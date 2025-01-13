@@ -3127,6 +3127,16 @@ export type DirectMessageFragmentFragment = {
       image?: string | null;
       lastName?: string | null;
     }> | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+    }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      duration?: string | null;
+      time?: string | null;
+    } | null;
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -3269,6 +3279,16 @@ export type DirectMessageFragment = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -3388,6 +3408,16 @@ export type DirectMessageFragment = {
       image?: string | null;
       lastName?: string | null;
     }> | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+    }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      duration?: string | null;
+      time?: string | null;
+    } | null;
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -3608,6 +3638,16 @@ export type AdminMessageQuery = {
             image?: string | null;
             lastName?: string | null;
           }> | null;
+          scheduleMeetMembers?: Array<{
+            __typename?: "ScheduleMessageMemberType";
+            meetingJoinStatus?: MeetingJoinStatusEnum | null;
+          }> | null;
+          scheduleMessageSetting?: {
+            __typename?: "ScheduleMessageSetting";
+            date?: string | null;
+            duration?: string | null;
+            time?: string | null;
+          } | null;
         } | null;
         replySiblingParentId?: {
           __typename?: "Message";
@@ -3727,6 +3767,16 @@ export type AdminMessageQuery = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -3893,6 +3943,16 @@ export type DirectMessageQuery = {
             image?: string | null;
             lastName?: string | null;
           }> | null;
+          scheduleMeetMembers?: Array<{
+            __typename?: "ScheduleMessageMemberType";
+            meetingJoinStatus?: MeetingJoinStatusEnum | null;
+          }> | null;
+          scheduleMessageSetting?: {
+            __typename?: "ScheduleMessageSetting";
+            date?: string | null;
+            duration?: string | null;
+            time?: string | null;
+          } | null;
         } | null;
         replySiblingParentId?: {
           __typename?: "Message";
@@ -4012,6 +4072,16 @@ export type DirectMessageQuery = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -4162,6 +4232,16 @@ export type PostDirectMessageMutation = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -4281,6 +4361,16 @@ export type PostDirectMessageMutation = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -4431,6 +4521,16 @@ export type OnDirectMessageSubscription = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -4550,6 +4650,16 @@ export type OnDirectMessageSubscription = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -6050,6 +6160,16 @@ export type UserMessagesQuery = {
             image?: string | null;
             lastName?: string | null;
           }> | null;
+          scheduleMeetMembers?: Array<{
+            __typename?: "ScheduleMessageMemberType";
+            meetingJoinStatus?: MeetingJoinStatusEnum | null;
+          }> | null;
+          scheduleMessageSetting?: {
+            __typename?: "ScheduleMessageSetting";
+            date?: string | null;
+            duration?: string | null;
+            time?: string | null;
+          } | null;
         } | null;
         replySiblingParentId?: {
           __typename?: "Message";
@@ -6196,6 +6316,16 @@ export type UserMessagesQuery = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -8261,6 +8391,16 @@ export type SpaceMessageQuery = {
             image?: string | null;
             lastName?: string | null;
           }> | null;
+          scheduleMeetMembers?: Array<{
+            __typename?: "ScheduleMessageMemberType";
+            meetingJoinStatus?: MeetingJoinStatusEnum | null;
+          }> | null;
+          scheduleMessageSetting?: {
+            __typename?: "ScheduleMessageSetting";
+            date?: string | null;
+            duration?: string | null;
+            time?: string | null;
+          } | null;
         } | null;
         replySiblingParentId?: {
           __typename?: "Message";
@@ -8407,6 +8547,16 @@ export type SpaceMessageQuery = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -8595,6 +8745,16 @@ export type OnSpaceMessageSubscription = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -8737,6 +8897,16 @@ export type OnSpaceMessageSubscription = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -8924,6 +9094,16 @@ export type OnHubMessageSubscription = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -9066,6 +9246,16 @@ export type OnHubMessageSubscription = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -9252,6 +9442,16 @@ export type CreatePostMutation = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -9394,6 +9594,16 @@ export type CreatePostMutation = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -9580,6 +9790,16 @@ export type EditPostMutation = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -9722,6 +9942,16 @@ export type EditPostMutation = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -9936,6 +10166,16 @@ export type MessageFragmentFragment = {
       image?: string | null;
       lastName?: string | null;
     }> | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+    }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      duration?: string | null;
+      time?: string | null;
+    } | null;
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -10111,6 +10351,16 @@ export type MessageFragment = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -10253,6 +10503,16 @@ export type MessageFragment = {
       image?: string | null;
       lastName?: string | null;
     }> | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+    }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      duration?: string | null;
+      time?: string | null;
+    } | null;
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -10349,6 +10609,16 @@ export type MeetupFragmentFragment = {
     image?: string | null;
     lastName?: string | null;
   }> | null;
+  scheduleMeetMembers?: Array<{
+    __typename?: "ScheduleMessageMemberType";
+    meetingJoinStatus?: MeetingJoinStatusEnum | null;
+  }> | null;
+  scheduleMessageSetting?: {
+    __typename?: "ScheduleMessageSetting";
+    date?: string | null;
+    duration?: string | null;
+    time?: string | null;
+  } | null;
 };
 
 export type UserQueryVariables = Exact<{
@@ -10913,6 +11183,31 @@ export const MeetupFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -11208,6 +11503,31 @@ export const DirectMessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -11401,6 +11721,31 @@ export const DirectMessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -12988,6 +13333,31 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -13154,6 +13524,31 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -16904,6 +17299,31 @@ export const AdminMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -17487,6 +17907,31 @@ export const DirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -17880,6 +18325,31 @@ export const PostDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -18301,6 +18771,31 @@ export const OnDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -22329,6 +22824,31 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -28934,6 +29454,31 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -29400,6 +29945,31 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -29875,6 +30445,31 @@ export const OnHubMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -30325,6 +30920,31 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -30775,6 +31395,31 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },

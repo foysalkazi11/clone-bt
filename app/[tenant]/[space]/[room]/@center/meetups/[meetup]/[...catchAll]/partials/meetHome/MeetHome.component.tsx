@@ -44,7 +44,8 @@ const MeetHome = () => {
         handleJoinMeetForGuest();
       }
     }
-  }, [handleJoinMeet, handleJoinMeetForGuest, id, userMeetupStatus?.isJoined]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Determine if it's a single participant view
   // const isSingleParticipant = state.remoteParticipant.length === 0;
