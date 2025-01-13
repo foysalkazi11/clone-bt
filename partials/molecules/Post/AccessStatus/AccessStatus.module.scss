@@ -54,3 +54,98 @@
     margin-bottom: 1.5rem;
   }
 }
+.meetupInvitePost {
+  display: flex;
+  padding: 1rem 2rem;
+  align-items: flex-start;
+  @include respond(md) {
+    &:hover {
+      background-color: #fff9f6;
+    }
+  }
+  &__profile {
+    height: 4rem;
+    width: 4rem;
+    border-radius: 50%;
+    margin-right: 2rem;
+  }
+  &__content {
+    color: #666;
+    flex-grow: 1;
+    text-align: left;
+  }
+  &__header {
+    @include flex(between);
+  }
+  &__info {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    h4 {
+      font-weight: 500;
+      margin-right: 1rem;
+      color: var(--foreground-dark);
+      font-size: 1.5rem;
+    }
+    span {
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+  }
+  &__status {
+    font-weight: 600;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    display: inline-block;
+    text-transform: capitalize;
+  }
+  &__message {
+    line-height: 2rem;
+  }
+  &__dateAndTime {
+    margin-top: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    color: var(--foreground);
+    font-size: 1.5rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+  }
+
+  &__responseBox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    @include respond(sm) {
+      flex-direction: column;
+    }
+
+    &__title {
+      font-size: 1.4rem;
+      color: var(--primary);
+    }
+    &__button {
+      font-size: 1.4rem;
+      border-radius: 4px;
+      border: 1px solid var(--primary);
+      // background-color: #F5F5F5;
+      color: var(--primary);
+      cursor: pointer;
+      outline: none;
+      padding: 0.5rem;
+      font-size: 1.5rem;
+      // font-weight: 600;
+    }
+    &--buttonActive {
+      border: 1px solid var(--primary);
+      color: var(--color-white);
+      background-color: var(--primary);
+    }
+  }
+  &:has(&__message) &__content_main {
+    margin-bottom: 1.5rem;
+  }
+}

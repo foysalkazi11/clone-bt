@@ -338,7 +338,7 @@ const PostForMeet = (props: PostProps) => {
 
 export default PostForMeet;
 
-const meetIcon = (meetupType: MeetupTypeEnum) => {
+export const meetIcon = (meetupType: MeetupTypeEnum) => {
   let icon = faCirclePlay;
   switch (meetupType) {
     case MeetupTypeEnum.Meet:
