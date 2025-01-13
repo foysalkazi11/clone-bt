@@ -11,6 +11,7 @@ export const AV_MEETUP_PARTICIPANT_GQL_SCHEMA = `
 export const AV_MEETUP_SESSION_REQUESTS_GQL_SCHEMA = `
     uuid
     clientId
+    email
     firstName
     lastName
     image

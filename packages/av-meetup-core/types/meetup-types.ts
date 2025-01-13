@@ -44,6 +44,7 @@ export interface AVMeetup {
 export interface AVSessionRequests {
   uuid?: string;
   clientId: string;
+  email: string;
   firstName?: string;
   lastName?: string;
   image?: string;

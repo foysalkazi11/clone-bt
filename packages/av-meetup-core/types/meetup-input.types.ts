@@ -4,6 +4,8 @@ import {
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
   AVMeetupType,
+  MeetingAccessLevel,
+  WaitingRoomType,
 } from "../enums";
 
 export interface MeetupRecurrenceDto {
@@ -37,6 +39,17 @@ export interface CreateMeetupParticipantInput {
   email: string;
   id: string;
 }
+
+export interface WaitingRoomDto {
+  enabled: boolean;
+  participantsType: WaitingRoomType;
+  waitForHost: boolean;
+}
+
+export interface MeetingAccessDto {
+  level: MeetingAccessLevel;
+}
+
 // Updated interface using enums
 export interface CreateMeetupInput {
   spaceId: string | undefined;
@@ -49,6 +62,8 @@ export interface CreateMeetupInput {
   recurrence?: MeetupRecurrenceDto;
   startTime?: Date;
   duration?: number;
+  waitingRoom?: WaitingRoomDto;
+  meetingAccess?: MeetingAccessDto;
 }
 
 export interface MeetupUpdateInput {
