@@ -32,6 +32,7 @@ const AccessStatus = (props: AccessStatusProps) => {
   const { inviteType, status } = inviteInfo!;
   const date = parseISO(createdAt);
   const inviteStatus = STATUS[status];
+
   return (
     <article className={styles.post}>
       <Avatar

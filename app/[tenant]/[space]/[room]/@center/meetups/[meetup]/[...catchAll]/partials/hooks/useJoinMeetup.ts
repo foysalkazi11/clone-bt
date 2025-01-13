@@ -45,13 +45,13 @@ const useJoinMeetup = () => {
         passcode,
       });
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
-      handleUpdateMeetStatus({
-        createEditMeetStream: {
-          meetStatus: MeetStatusEnum.Started,
-          participants: [id],
-        },
-        editId: meetup as string,
-      });
+      // handleUpdateMeetStatus({
+      //   createEditMeetStream: {
+      //     meetStatus: MeetStatusEnum.Started,
+      //     participants: [id],
+      //   },
+      //   editId: meetup as string,
+      // });
     } catch (error) {}
   });
 

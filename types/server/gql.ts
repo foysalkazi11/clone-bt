@@ -334,7 +334,7 @@ const documents = {
     types.MessageFragmentFragmentDoc,
   "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n      lastName\n      }\n    }\n  }\n":
     types.EmojiFragmentFragmentDoc,
-  "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n  }\n":
+  "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n        }\n  }\n":
     types.MeetupFragmentFragmentDoc,
   "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n    }\n  }\n":
     types.UserDocument,
@@ -1342,8 +1342,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n  }\n",
-): (typeof documents)["\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n  }\n"];
+  source: "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n        }\n  }\n",
+): (typeof documents)["\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n        }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
