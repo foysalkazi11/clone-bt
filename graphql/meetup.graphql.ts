@@ -184,6 +184,7 @@ query GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {
   }
 }
 `);
+
 export const UPDATE_USER_MEETING_JOIN_STATUS = gql(`
 mutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {
   updateUserMeetingJoinStatus(input: $input) {

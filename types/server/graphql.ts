@@ -172,6 +172,12 @@ export type ApplicationSettingInput = {
   spaceId: Scalars["String"]["input"];
 };
 
+export enum ArchiveTypeEnum {
+  FlowDown = "FLOW_DOWN",
+  FlowUp = "FLOW_UP",
+  ViewOnly = "VIEW_ONLY",
+}
+
 export type AudioMetaDataInput = {
   album?: InputMaybe<Scalars["String"]["input"]>;
   artist?: InputMaybe<Scalars["String"]["input"]>;
@@ -442,6 +448,7 @@ export type CreateEditSpaceArchive = {
   access?: InputMaybe<SpaceAccessEnum>;
   archiveName?: InputMaybe<Scalars["String"]["input"]>;
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
+  archiveType?: InputMaybe<ArchiveTypeEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -560,6 +567,22 @@ export type CreateNewMeetupInput = {
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
+export type CreateNewShelfVersionInput = {
+  access?: InputMaybe<SpaceAccessEnum>;
+  archiveId: Scalars["String"]["input"];
+  embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["ID"]["input"]>;
+  spaceSlug: Scalars["String"]["input"];
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+  users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+};
+
 export type CreateNewSpace = {
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   /**   isEnabledJoin: Boolean */
@@ -596,6 +619,7 @@ export type CreateNewSpaceArchive = {
   /**  note */
   archiveName: Scalars["String"]["input"];
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
+  archiveType?: InputMaybe<ArchiveTypeEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -3171,6 +3195,7 @@ export type DirectMessageFragmentFragment = {
     displayName: string;
     lastName?: string | null;
     firstName?: string | null;
+    image?: string | null;
   } | null;
   inviteInfo?: {
     __typename?: "Invite";
@@ -3194,6 +3219,13 @@ export type DirectMessageFragmentFragment = {
     displayName: string;
     lastName?: string | null;
     firstName?: string | null;
+    image?: string | null;
+  } | null;
+  inheritance?: {
+    __typename?: "MessageInheritance";
+    source: string;
+    link: string;
+    breadcrumb: string;
   } | null;
 };
 
@@ -3323,6 +3355,7 @@ export type DirectMessageFragment = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
     } | null;
     inviteInfo?: {
       __typename?: "Invite";
@@ -3346,6 +3379,13 @@ export type DirectMessageFragment = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
+    } | null;
+    inheritance?: {
+      __typename?: "MessageInheritance";
+      source: string;
+      link: string;
+      breadcrumb: string;
     } | null;
   }> | null;
   files?: Array<{
@@ -3452,6 +3492,7 @@ export type DirectMessageFragment = {
     displayName: string;
     lastName?: string | null;
     firstName?: string | null;
+    image?: string | null;
   } | null;
   inviteInfo?: {
     __typename?: "Invite";
@@ -3475,6 +3516,13 @@ export type DirectMessageFragment = {
     displayName: string;
     lastName?: string | null;
     firstName?: string | null;
+    image?: string | null;
+  } | null;
+  inheritance?: {
+    __typename?: "MessageInheritance";
+    source: string;
+    link: string;
+    breadcrumb: string;
   } | null;
 };
 
@@ -3682,6 +3730,7 @@ export type AdminMessageQuery = {
           displayName: string;
           lastName?: string | null;
           firstName?: string | null;
+          image?: string | null;
         } | null;
         inviteInfo?: {
           __typename?: "Invite";
@@ -3705,6 +3754,13 @@ export type AdminMessageQuery = {
           displayName: string;
           lastName?: string | null;
           firstName?: string | null;
+          image?: string | null;
+        } | null;
+        inheritance?: {
+          __typename?: "MessageInheritance";
+          source: string;
+          link: string;
+          breadcrumb: string;
         } | null;
       }> | null;
       files?: Array<{
@@ -3811,6 +3867,7 @@ export type AdminMessageQuery = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
       } | null;
       inviteInfo?: {
         __typename?: "Invite";
@@ -3834,6 +3891,13 @@ export type AdminMessageQuery = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
+      } | null;
+      inheritance?: {
+        __typename?: "MessageInheritance";
+        source: string;
+        link: string;
+        breadcrumb: string;
       } | null;
     }>;
   };
@@ -3987,6 +4051,7 @@ export type DirectMessageQuery = {
           displayName: string;
           lastName?: string | null;
           firstName?: string | null;
+          image?: string | null;
         } | null;
         inviteInfo?: {
           __typename?: "Invite";
@@ -4010,6 +4075,13 @@ export type DirectMessageQuery = {
           displayName: string;
           lastName?: string | null;
           firstName?: string | null;
+          image?: string | null;
+        } | null;
+        inheritance?: {
+          __typename?: "MessageInheritance";
+          source: string;
+          link: string;
+          breadcrumb: string;
         } | null;
       }> | null;
       files?: Array<{
@@ -4116,6 +4188,7 @@ export type DirectMessageQuery = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
       } | null;
       inviteInfo?: {
         __typename?: "Invite";
@@ -4139,6 +4212,13 @@ export type DirectMessageQuery = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
+      } | null;
+      inheritance?: {
+        __typename?: "MessageInheritance";
+        source: string;
+        link: string;
+        breadcrumb: string;
       } | null;
     }>;
   };
@@ -4276,6 +4356,7 @@ export type PostDirectMessageMutation = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
       } | null;
       inviteInfo?: {
         __typename?: "Invite";
@@ -4299,6 +4380,13 @@ export type PostDirectMessageMutation = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
+      } | null;
+      inheritance?: {
+        __typename?: "MessageInheritance";
+        source: string;
+        link: string;
+        breadcrumb: string;
       } | null;
     }> | null;
     files?: Array<{
@@ -4405,6 +4493,7 @@ export type PostDirectMessageMutation = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
     } | null;
     inviteInfo?: {
       __typename?: "Invite";
@@ -4428,6 +4517,13 @@ export type PostDirectMessageMutation = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
+    } | null;
+    inheritance?: {
+      __typename?: "MessageInheritance";
+      source: string;
+      link: string;
+      breadcrumb: string;
     } | null;
   } | null;
 };
@@ -4565,6 +4661,7 @@ export type OnDirectMessageSubscription = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
       } | null;
       inviteInfo?: {
         __typename?: "Invite";
@@ -4588,6 +4685,13 @@ export type OnDirectMessageSubscription = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
+      } | null;
+      inheritance?: {
+        __typename?: "MessageInheritance";
+        source: string;
+        link: string;
+        breadcrumb: string;
       } | null;
     }> | null;
     files?: Array<{
@@ -4694,6 +4798,7 @@ export type OnDirectMessageSubscription = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
     } | null;
     inviteInfo?: {
       __typename?: "Invite";
@@ -4717,6 +4822,13 @@ export type OnDirectMessageSubscription = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
+    } | null;
+    inheritance?: {
+      __typename?: "MessageInheritance";
+      source: string;
+      link: string;
+      breadcrumb: string;
     } | null;
   };
 };
@@ -11377,6 +11489,7 @@ export const DirectMessageFragmentFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -11418,6 +11531,22 @@ export const DirectMessageFragmentFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -11932,6 +12061,7 @@ export const DirectMessageFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -11973,6 +12103,22 @@ export const DirectMessageFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -17510,6 +17656,7 @@ export const AdminMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -17551,6 +17698,22 @@ export const AdminMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -18118,6 +18281,7 @@ export const DirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -18159,6 +18323,22 @@ export const DirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -18536,6 +18716,7 @@ export const PostDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -18577,6 +18758,22 @@ export const PostDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -18982,6 +19179,7 @@ export const OnDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -19023,6 +19221,22 @@ export const OnDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },

@@ -112,7 +112,8 @@ const Post = (props: PostProps) => {
     files,
   } = message;
 
-  const userInfo = adminSenderInfo || senderInfo;
+  // const userInfo = adminSenderInfo || senderInfo;
+  const userInfo = senderInfo;
 
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
@@ -155,11 +156,12 @@ const Post = (props: PostProps) => {
           <Link href={participantURL}>
             <Avatar
               size="4rem"
-              src={
-                adminSenderInfo
-                  ? imagePaths.tenant.logo(tenant, true)
-                  : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
-              }
+              // src={
+              //   adminSenderInfo
+              //     ? imagePaths.tenant.logo(tenant, true)
+              //     : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
+              // }
+              src={imagePaths.profile(tenant, userInfo!._id, "avatar", true)}
               className="mr-20"
             />
           </Link>
@@ -183,7 +185,7 @@ const Post = (props: PostProps) => {
           <header className={styles.post__header}>
             <div className={styles.post__info}>
               <h4>
-                {getUserName(userInfo)}
+                {`${getUserName(userInfo)} ${adminSenderInfo ? `(Admin)` : ""}`}
                 {props.isPrivate && (
                   <Icon
                     icon={faLock}
