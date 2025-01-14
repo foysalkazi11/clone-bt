@@ -17,6 +17,8 @@ import {
 } from "@graphql/meetup.graphql";
 import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faPlus } from "@fortawesome/pro-light-svg-icons";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -38,6 +40,7 @@ const Invite = ({
   message = "",
 }: InviteProps) => {
   const editorRef = useRef<EditorRef>(null);
+  const editorRefInvite = useRef<EditorRef>(null);
   const [inviteLoading, setInviteLoading] = React.useState(false);
   const [resendMessageLoading, setResendMessageLoading] = React.useState(false);
   const [inputValue, setInputValue] = useState<string>(""); // Input value
@@ -48,6 +51,7 @@ const Invite = ({
     SEND_MESSAGES_TO_MEET_PARTICIPANTS,
   );
   const [rowSelection, setRowSelection] = React.useState({});
+  const [messageParticipant, setMessageParticipant] = React.useState(false);
   //console.log({ message });
 
   const { data: scheduleMeetingInviteListData } = useQuery(
@@ -79,19 +83,9 @@ const Invite = ({
     scheduleMeetingInviteListData?.getAMeetInfo?.scheduleMeetMembers,
   ]);
 
-  useEffect(() => {
-    if (editorRef.current) {
-      editorRef.current?.setPlaceholder("Write a message...");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editorRef.current]);
-  const handleReset = () => {
-    editorRef.current?.setPlaceholder("Write a message...");
-    editorRef.current?.reset();
-    //  setSelected(DEFAULT_SELECTED);
-  };
-
-  const inviteSubmit = async () => {
+  const inviteSubmit = async (
+    content: MessageContent = {} as MessageContent,
+  ) => {
     if (!selectedUsers.length)
       return notification("error", "No users selected");
     if (!editMeetupId)
@@ -108,17 +102,17 @@ const Invite = ({
               email: user?.email || "",
               userId: user?._id || null,
               message,
-              // plainContent: content.plainContent || "",
-              // content: content.content || "",
-              // files: content.files || "",
-              // linkUrls: content.linkUrls || "",
+              plainContent: content?.plainContent || "",
+              content: content?.content || "",
+              files: content?.files || "",
+              linkUrls: content?.linkUrls || "",
             })),
           },
         },
       });
 
       setInviteLoading(false);
-      // handleReset();
+      handleResetInvite();
       setSelectedUsers([]);
       notification("success", "Initiated successfully");
     } catch (error) {
@@ -198,33 +192,91 @@ const Invite = ({
     }
   };
 
+  useEffect(() => {
+    if (editorRef.current) {
+      editorRef.current?.setPlaceholder("Write a message...");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editorRef.current]);
+  const handleReset = () => {
+    editorRef.current?.setPlaceholder("Write a message...");
+    editorRef.current?.reset();
+    //  setSelected(DEFAULT_SELECTED);
+  };
+  useEffect(() => {
+    if (editorRefInvite.current) {
+      editorRefInvite.current?.setPlaceholder("Invite message...");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editorRefInvite.current]);
+
+  const handleResetInvite = () => {
+    editorRefInvite.current?.setPlaceholder("Invite message...");
+    editorRefInvite.current?.reset();
+    //  setSelected(DEFAULT_SELECTED);
+  };
+
   return (
     <div className={styles.inviteTabContainer}>
       <div>
-        <div className="d-flex ai-center jc-between ">
-          <div></div>
-          <Button
-            type="button"
-            align="center"
-            variant="contained"
-            color="secondary"
-            butSize="sm"
-            onClick={inviteSubmit}
-          >
-            {inviteLoading ? <Spinner variant="white" /> : "Invite"}
-          </Button>
-        </div>
-        <SearchParticipantWithCheckbox
-          selectedUsers={selectedUsers}
-          setSelectedUsers={setSelectedUsers}
-          // showIncludeMe
-          // spaceId="home"
-          tagAndInputInSameRow
-          users={data?.getUserMentionList}
-          inputValue={inputValue}
-          setInputValue={setInputValue}
-          canEnterUserWithoutLists
-        />
+        {messageParticipant || selectedEntry?.length ? (
+          <MessageForm
+            ref={editorRef}
+            onClick={messagePostHandler}
+            loading={resendMessageLoading}
+          />
+        ) : (
+          <>
+            <SearchParticipantWithCheckbox
+              selectedUsers={selectedUsers}
+              setSelectedUsers={setSelectedUsers}
+              // showIncludeMe
+              // spaceId="home"
+              tagAndInputInSameRow
+              users={data?.getUserMentionList}
+              inputValue={inputValue}
+              setInputValue={setInputValue}
+              canEnterUserWithoutLists
+            />
+            <div className="d-flex ai-center jc-between mt-10">
+              <div className="d-flex ai-center gap-10 ">
+                <IconButton
+                  icon={faPlus}
+                  size={20}
+                  variant="secondary"
+                  onClick={() => setMessageParticipant((pre) => !pre)}
+                />
+                <span
+                  className={styles.inviteTabContainer__smallText}
+                >{`${messageParticipant ? "Add" : "Message"} Participants`}</span>
+              </div>
+              <Button
+                type="button"
+                align="center"
+                variant="contained"
+                color="secondary"
+                // butSize="sm"
+                onClick={() => inviteSubmit()}
+              >
+                {inviteLoading ? <Spinner variant="white" /> : "Sent Invite"}
+              </Button>
+            </div>
+          </>
+        )}
+
+        {messageParticipant && (
+          <div className="d-flex ai-center gap-10 mt-20">
+            <IconButton
+              icon={faPlus}
+              size={20}
+              variant="secondary"
+              onClick={() => setMessageParticipant((pre) => !pre)}
+            />
+            <span
+              className={styles.inviteTabContainer__smallText}
+            >{`${messageParticipant ? "Add" : "Message"} Participants`}</span>
+          </div>
+        )}
         {/* <Button
           type="button"
           align="center"
@@ -242,13 +294,13 @@ const Invite = ({
 
       {/* <Textarea label="Message" name="message" /> */}
 
-      {selectedEntry?.length ? (
+      {/* {selectedEntry?.length ? (
         <MessageForm
           ref={editorRef}
           onClick={messagePostHandler}
           loading={resendMessageLoading}
         />
-      ) : null}
+      ) : null} */}
 
       <SentInvite
         editMeetupId={editMeetupId}
