@@ -75,6 +75,9 @@ export const Streams = (props: StreamsProps) => {
         >
           {stream.inviteInfo ? (
             <AccessStatus
+              onModal={methods?.onModal}
+              isReply={methods?.isReply}
+              isComment={methods?.isComment}
               message={stream}
               onReply={() => onReplies({ parent: stream, sibling: null })}
               // onEdit={methods.onEdit}
