@@ -24,6 +24,7 @@ import {
   PauseMeetupParticipantInput,
   PinSpeakerInput,
   UnpinSpeakerInput,
+  UpcomingMeetupSchedule,
   UpdateParticipantRoleInput,
 } from "../types";
 
@@ -51,9 +52,12 @@ import {
   GET_GUEST_MEETUP,
   GET_MEETUP,
   GET_MEETUPS,
+  GET_UPCOMING_MEETUP_SCHEDULE,
   GetGuestMeetupResponse,
   GetGuestMeetupVariables,
   GetMeetupResponse,
+  GetMeetupScheduleResponse,
+  GetMeetupScheduleVariables,
   GetMeetupsResponse,
   GetMeetupsVariables,
   GetMeetupVariables,
@@ -528,6 +532,23 @@ export class MeetupService {
         variables: { data },
       });
       return response.data!.pinSpeaker;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getUpcomingMeetingSchedule(
+    id: string,
+  ): Promise<UpcomingMeetupSchedule> {
+    try {
+      const response = await this.client.mutate<
+        GetMeetupScheduleResponse,
+        GetMeetupScheduleVariables
+      >({
+        mutation: GET_UPCOMING_MEETUP_SCHEDULE,
+        variables: { id },
+      });
+      return response.data!.getUpcomingMeetingSchedule;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }

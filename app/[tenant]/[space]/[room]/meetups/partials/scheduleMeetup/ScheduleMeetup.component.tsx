@@ -12,6 +12,8 @@ import {
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
   AVMeetupType,
+  MeetingAccessLevel,
+  WaitingRoomType,
 } from "@av-meetup-core/enums";
 import { z } from "zod";
 import notification from "library/notification";
@@ -46,6 +48,7 @@ import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import Button from "@atomic/atoms/Button/Button.component";
+import ScheduleMeetingSettings from "./partials/settings/ScheduleMeetingSettings.component";
 
 export enum MonthlyWeekEnum {
   First = "First",
@@ -128,6 +131,10 @@ const meetupDetailsSchema = z
     endByDate: z.string().optional(), // Initially optional
     endByOccurrence: z.string().optional(),
     meetupEndPreference: z.nativeEnum(MeetupEndPreferenceEnum).optional(),
+    waitingRoomEnable: z.boolean().optional(),
+    waitingRoomParticipantType: z.nativeEnum(WaitingRoomType),
+    waitForHost: z.boolean().optional(),
+    meetingAccessLabel: z.nativeEnum(MeetingAccessLevel),
   })
   // .refine(
   //   (data) =>
@@ -190,6 +197,10 @@ const defaultMeetupDetails: TMeetupDetails = {
   monthlyDay: AVMeetupDaysEnum.Monday,
   meetupEndPreference: MeetupEndPreferenceEnum.ByDate,
   yearsInterval: "",
+  waitingRoomEnable: false,
+  waitingRoomParticipantType: WaitingRoomType.GuestsOnly,
+  waitForHost: false,
+  meetingAccessLabel: MeetingAccessLevel.OPEN,
 };
 
 type ScheduleMeetupProps = {
@@ -229,6 +240,7 @@ const ScheduleMeetup = ({
   const menu = React.useMemo(
     () => [
       { menu: "Details", disable: false },
+      { menu: "Settings", disable: false },
       { menu: "Invites", disable: editMeetupId ? false : true },
     ],
     [editMeetupId],
@@ -580,6 +592,13 @@ const ScheduleMeetup = ({
                 // setSelectedUsers={setSelectedUsers}
                 createMeetupLoading={createMeetupLoading}
               />
+              {/* </form> */}
+            </FormProvider>
+          </TabContent>
+          <TabContent id="Settings" value={tabValue}>
+            <FormProvider {...methods}>
+              {/* <form onSubmit={methods.handleSubmit(handleCreateMeetup)}> */}
+              <ScheduleMeetingSettings />
               {/* </form> */}
             </FormProvider>
           </TabContent>

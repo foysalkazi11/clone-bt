@@ -294,5 +294,13 @@ gql(`
       slug
       createdAt
       _id
+      scheduleMeetMembers {
+          meetingJoinStatus
+        }
+        scheduleMessageSetting {
+          date
+          duration
+          time
+        }
   }
 `);

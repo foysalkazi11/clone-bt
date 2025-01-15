@@ -31,6 +31,8 @@ export function formatEventTime(
   endTime: string = "",
   duration = 0,
 ) {
+  if (!startTime) return "";
+
   const startDate = new Date(startTime);
   const endDate = new Date(endTime);
 
