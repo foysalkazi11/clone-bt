@@ -285,10 +285,14 @@ const ScheduleMeetup = ({
             : `${recurrence?.intervalCount}`,
         waitForHost: waitingRoom?.waitForHost ? ["waitForHost"] : [],
         waitingRoomEnable: waitingRoom?.enabled ? ["waitingRoomEnable"] : [],
-        waitingRoomParticipantType:
-          waitingRoom?.participantsType || WaitingRoomType.GuestsOnly,
-        meetingAccessLabel: meetingAccess?.level || MeetingAccessLevel.OPEN,
       };
+      if (waitingRoom?.participantsType) {
+        resetDate.waitingRoomParticipantType = waitingRoom?.participantsType;
+      }
+      if (meetingAccess?.level) {
+        resetDate.meetingAccessLabel = meetingAccess?.level;
+      }
+
       if (recurring) {
         const { date: endTime } = separateDateAndTime(
           recurrence?.endDate || new Date(),
@@ -466,7 +470,11 @@ const ScheduleMeetup = ({
               participantsType: value?.waitingRoomParticipantType,
             },
             meetingAccess: {
-              level: value?.meetingAccessLabel,
+              //@ts-ignore
+              level:
+                value?.meetingAccessLabel === "Open"
+                  ? "OPEN"
+                  : value?.meetingAccessLabel,
             },
           });
       const input = {
