@@ -12,6 +12,16 @@ import styles from "./Call.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 
+interface Call {
+  meetId: string;
+  meetName: string;
+  userList?: Array<{
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+    email?: string | null;
+  }>;
+}
 interface CallProps {
   calling: boolean;
   onJoin: () => void;

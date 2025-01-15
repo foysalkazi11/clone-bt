@@ -1,6 +1,7 @@
 import { useUser } from "context/Auth.context";
 import { useEffect, useState } from "react";
 import { io, Socket } from "socket.io-client";
+import playNotification from "utils/ui/playNotification";
 
 const useCallNotification = (callback?: () => void) => {
   const { id, token, tenant } = useUser();
@@ -11,7 +12,7 @@ const useCallNotification = (callback?: () => void) => {
 
     const connectSocket = () => {
       // Create a new Socket.IO connection
-      socket = io(process.env.NEXT_PUBLIC_CALL_NOTIFICATION, {
+      socket = io(`${process.env.NEXT_PUBLIC_NOTIFICATION_SOCKET}/meeting`, {
         reconnectionAttempts: 5, // Max number of reconnection attempts
         reconnectionDelay: 1000, // Delay between attempts (in milliseconds)
         reconnectionDelayMax: 5000, // Max delay time for reconnections
@@ -34,6 +35,7 @@ const useCallNotification = (callback?: () => void) => {
       // // Handle incoming messages
       socket.on("meetNow", () => {
         setCalling(true);
+        playNotification("call");
         if (callback) callback();
       });
 

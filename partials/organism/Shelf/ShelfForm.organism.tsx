@@ -180,6 +180,14 @@ const ShelfForm = (props: ArchiveFormProps) => {
       </div>
 
       <FormProvider {...methods}>
+        <div className="flex ai-center mb-30">
+          <RadioButton
+            options={["Flow Up", "Flow Down"]}
+            // selected={shelfType}
+            // onChange={(e) => setShelfType(e.target.value as SpaceAccessEnum)}
+          />
+          <Checkbox label="View Only" className="ml-50" />
+        </div>
         <Textfield label="Name" name="name" className="mb-20" />
         <Textarea label="Description" name="description" />
         <fieldset className={styles.shelf__access}>

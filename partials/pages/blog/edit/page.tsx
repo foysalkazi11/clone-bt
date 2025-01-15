@@ -32,7 +32,7 @@ import parseImage from "@atomic/molecules/Editor/utils/parseImage";
 import getUserName from "utils/string/userName";
 import { getAvatarPath } from "configs/images";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
-import ResizableImageExtension from "@atomic/molecules/Editor/Document/partials/ImageResize";
+import { LinkEmbed } from "library/tiptap/LinkEmbed";
 
 interface BlogDetailsProps {
   params: {
@@ -70,7 +70,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
         openOnClick: false,
       }),
       Image,
-      ImageResize,
+      LinkEmbed,
     ],
     autofocus: true,
     content: ``,
