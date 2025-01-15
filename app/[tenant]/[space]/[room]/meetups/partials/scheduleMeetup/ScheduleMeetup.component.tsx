@@ -131,9 +131,9 @@ const meetupDetailsSchema = z
     endByDate: z.string().optional(), // Initially optional
     endByOccurrence: z.string().optional(),
     meetupEndPreference: z.nativeEnum(MeetupEndPreferenceEnum).optional(),
-    waitingRoomEnable: z.boolean().optional(),
+    waitingRoomEnable: z.array(z.string()).optional(),
     waitingRoomParticipantType: z.nativeEnum(WaitingRoomType),
-    waitForHost: z.boolean().optional(),
+    waitForHost: z.array(z.string()).optional(),
     meetingAccessLabel: z.nativeEnum(MeetingAccessLevel),
   })
   // .refine(
@@ -197,9 +197,9 @@ const defaultMeetupDetails: TMeetupDetails = {
   monthlyDay: AVMeetupDaysEnum.Monday,
   meetupEndPreference: MeetupEndPreferenceEnum.ByDate,
   yearsInterval: "",
-  waitingRoomEnable: false,
+  waitingRoomEnable: [],
   waitingRoomParticipantType: WaitingRoomType.GuestsOnly,
-  waitForHost: false,
+  waitForHost: [],
   meetingAccessLabel: MeetingAccessLevel.OPEN,
 };
 
@@ -252,8 +252,16 @@ const ScheduleMeetup = ({
 
   useEffect(() => {
     if (currentMeetup) {
-      const { recurring, title, description, duration, endTime, recurrence } =
-        currentMeetup;
+      const {
+        recurring,
+        title,
+        description,
+        duration,
+        endTime,
+        recurrence,
+        waitingRoom,
+        meetingAccess,
+      } = currentMeetup;
       const { date: startDate, time: startTime } = separateDateAndTime(
         currentMeetup?.startTime || new Date(),
       );
@@ -275,6 +283,11 @@ const ScheduleMeetup = ({
           recurrence?.intervalCount === -1 || null
             ? ""
             : `${recurrence?.intervalCount}`,
+        waitForHost: waitingRoom?.waitForHost ? ["waitForHost"] : [],
+        waitingRoomEnable: waitingRoom?.enabled ? ["waitingRoomEnable"] : [],
+        waitingRoomParticipantType:
+          waitingRoom?.participantsType || WaitingRoomType.GuestsOnly,
+        meetingAccessLabel: meetingAccess?.level || MeetingAccessLevel.OPEN,
       };
       if (recurring) {
         const { date: endTime } = separateDateAndTime(
@@ -447,6 +460,14 @@ const ScheduleMeetup = ({
             spaceId: (space as string) || "",
             // everyone: participants?.length ? false : true,
             everyone: false,
+            waitingRoom: {
+              waitForHost: value?.waitForHost?.length ? true : false,
+              enabled: value?.waitingRoomEnable?.length ? true : false,
+              participantsType: value?.waitingRoomParticipantType,
+            },
+            meetingAccess: {
+              level: value?.meetingAccessLabel,
+            },
           });
       const input = {
         //meetId: response.id || "",
@@ -465,17 +486,13 @@ const ScheduleMeetup = ({
         // })),
         meetStatus: MeetStatusEnum.Scheduled,
         isScheduleMeetup: true,
-        scheduleMessageSetting:
-          value.recurring === ReoccurringIntervalEnum.None
-            ? {}
-            : {
-                date: new Date(
-                  `${value.date} ${value?.time}` || new Date(),
-                ).toISOString(),
-                duration: value.duration,
-                recurring: capitalizeFirstLetter(value.recurring),
-                weekdays: dataToSend.recurrence?.weeklyDays,
-              },
+        scheduleMessageSetting: {
+          date: new Date(`${value.date}` || new Date()).toISOString(),
+          duration: value.duration,
+          recurring: capitalizeFirstLetter(value.recurring),
+          weekdays: dataToSend.recurrence?.weeklyDays,
+          time: value?.time || "",
+        },
       };
       const inputForCreateNewStream: MeetForStreamInput = {
         ...input,

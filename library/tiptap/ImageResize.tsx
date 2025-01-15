@@ -63,25 +63,27 @@ export const ResizableImage = Node.create({
 });
 
 // Image Component with Resize and Crop
-const ImageComponent = ({ node, updateAttributes }) => {
+const ImageComponent = ({ node, updateAttributes }: any) => {
   const [isResizing, setIsResizing] = useState(false);
   const [isCropping, setIsCropping] = useState(false);
-  const imageRef = useRef(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef(null);
 
   // Resize functionality
-  const startResize = (e) => {
+  const startResize = (e: any) => {
     e.preventDefault();
     setIsResizing(true);
 
-    const startWidth = imageRef.current.clientWidth;
+    const startWidth = imageRef?.current?.clientWidth;
     const startX = e.clientX;
 
-    const handleMouseMove = (e) => {
-      const newWidth = startWidth + (e.clientX - startX);
-      updateAttributes({
-        width: `${newWidth}px`,
-      });
+    const handleMouseMove = (e: any) => {
+      if (startWidth) {
+        const newWidth = startWidth + (e.clientX - startX);
+        updateAttributes({
+          width: `${newWidth}px`,
+        });
+      }
     };
 
     const handleMouseUp = () => {
@@ -95,17 +97,17 @@ const ImageComponent = ({ node, updateAttributes }) => {
   };
 
   // Crop functionality
-  const startCrop = (e) => {
+  const startCrop = (e: any) => {
     e.preventDefault();
     setIsCropping(true);
 
-    const imageRect = imageRef.current.getBoundingClientRect();
-    const startX = e.clientX - imageRect.left;
-    const startY = e.clientY - imageRect.top;
+    const imageRect = imageRef?.current?.getBoundingClientRect();
+    const startX = e.clientX - imageRect!.left;
+    const startY = e.clientY - imageRect!.top;
 
-    const handleMouseMove = (e) => {
-      const currentX = e.clientX - imageRect.left;
-      const currentY = e.clientY - imageRect.top;
+    const handleMouseMove = (e: any) => {
+      const currentX = e.clientX - imageRect!.left;
+      const currentY = e.clientY - imageRect!.top;
 
       const cropX = Math.min(startX, currentX);
       const cropY = Math.min(startY, currentY);
