@@ -179,7 +179,8 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
   const { email } = useUser();
   const { slug: tenant } = useTenant();
   const meetupDateAndTime = formatEventTime(
-    meetInfo?.startedTime?.toString() as string,
+    `${meetInfo?.scheduleMessageSetting?.date} ${meetInfo?.scheduleMessageSetting?.time}` ||
+      "",
     "",
     parseInt(meetInfo?.scheduleMessageSetting?.duration || "0"),
   );
