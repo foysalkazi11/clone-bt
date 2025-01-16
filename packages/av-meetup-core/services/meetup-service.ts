@@ -21,6 +21,7 @@ import {
   GetGuestMeetupInput,
   KickParticipantInput,
   MeetupUpdateInput,
+  NextUpcomingMeetingScheduleInput,
   PauseMeetupParticipantInput,
   PinSpeakerInput,
   UnpinSpeakerInput,
@@ -114,6 +115,11 @@ import {
   ReScheduleMeetupResponse,
   ReScheduleMeetupVariables,
 } from "@av-meetup-core/schemas/mutations/re-schedule-meetup.graphql";
+import {
+  GET_NEXT_UPCOMING_MEETUP_SCHEDULE,
+  GetNextMeetupScheduleResponse,
+  GetNextMeetupScheduleVariables,
+} from "@av-meetup-core/schemas/quries/get-next-upcoming-meetup-schedule.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -537,15 +543,32 @@ export class MeetupService {
     }
   }
 
+  async getNextUpcomingMeetingSchedule(
+    filter: NextUpcomingMeetingScheduleInput,
+  ): Promise<UpcomingMeetupSchedule> {
+    try {
+      const response = await this.client.query<
+        GetNextMeetupScheduleResponse,
+        GetNextMeetupScheduleVariables
+      >({
+        query: GET_NEXT_UPCOMING_MEETUP_SCHEDULE,
+        variables: { filter },
+      });
+      return response.data!.getNextUpcomingMeetingSchedule;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
   async getUpcomingMeetingSchedule(
     id: string,
   ): Promise<UpcomingMeetupSchedule> {
     try {
-      const response = await this.client.mutate<
+      const response = await this.client.query<
         GetMeetupScheduleResponse,
         GetMeetupScheduleVariables
       >({
-        mutation: GET_UPCOMING_MEETUP_SCHEDULE,
+        query: GET_UPCOMING_MEETUP_SCHEDULE,
         variables: { id },
       });
       return response.data!.getUpcomingMeetingSchedule;
