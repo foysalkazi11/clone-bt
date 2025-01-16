@@ -4,7 +4,8 @@ import {
   JoinDateFilterObject,
 } from "@type/graphql";
 import { TSpaceType } from "data/menu";
-import { Account } from "";
+import { IconDefinition as CustomIconDefinition } from "node_modules/@awesome.me/kit-9001a4104b/icons/modules/icon-types";
+import { IconDefinition as CoreIconDefinition } from "@fortawesome/fontawesome-svg-core";
 
 declare global {
   type Dispatch<T> = SetState<SetStateAction<T>>;
@@ -73,6 +74,8 @@ declare global {
     data: Account | null;
     success: boolean;
   };
+
+  type TFontawesomeIcon = CustomIconDefinition | CoreIconDefinition;
 }
 
 interface Content {

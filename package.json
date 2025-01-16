@@ -19,7 +19,7 @@
   "dependencies": {
     "@apollo/client": "^3.11.4",
     "@apollo/experimental-nextjs-app-support": "^0.11.2",
-    "@awesome.me/kit-9001a4104b": "latest",
+    "@awesome.me/kit-9001a4104b": "^1.0.41",
     "@aws-amplify/adapter-nextjs": "^1.0.13",
     "@fortawesome/fontawesome-pro": "^6.5.1",
     "@fortawesome/fontawesome-svg-core": "^6.5.1",

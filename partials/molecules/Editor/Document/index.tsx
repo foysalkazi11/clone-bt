@@ -178,7 +178,7 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
 };
 
 type HeadersType = {
-  [key: number]: IconDefinition;
+  [key: number]: TFontawesomeIcon;
 };
 const Headers: HeadersType = {
   1: faH1,

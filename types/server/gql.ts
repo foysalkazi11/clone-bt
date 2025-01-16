@@ -240,7 +240,7 @@ const documents = {
     types.MediaVersionDocument,
   "\n  query GetAMediaData($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...MediaContent\n      _id\n      createdAt\n      modifiedAt\n      averageRatings\n      myRating\n      ratingsCount\n      totalRatings\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n\n      access\n      description\n      name\n      url\n      type\n      image\n      mediaType\n      linkType\n      blogId\n      hash\n      thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    }\n  }\n":
     types.GetAMediaDataDocument,
-  "\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n":
+  "\n  mutation AddMediaRating($input: AddMediaRatingInput!) {\n    addMediaRating(input: $input) {\n      totalRatings\n      ratingsCount\n      myRating\n      averageRatings\n    }\n  }\n":
     types.AddMediaRatingDocument,
   "\n  query ShareShelfSuggestions(\n    $getAllSpaceArchivesForCreatingVersionInput2: GetAllSpaceBlogInput!\n  ) {\n    getAllSpaceArchivesForCreatingVersion(\n      input: $getAllSpaceArchivesForCreatingVersionInput2\n    ) {\n      _id\n      archiveName\n      source\n    }\n  }\n":
     types.ShareShelfSuggestionsDocument,
@@ -1064,8 +1064,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n",
-): (typeof documents)["\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n"];
+  source: "\n  mutation AddMediaRating($input: AddMediaRatingInput!) {\n    addMediaRating(input: $input) {\n      totalRatings\n      ratingsCount\n      myRating\n      averageRatings\n    }\n  }\n",
+): (typeof documents)["\n  mutation AddMediaRating($input: AddMediaRatingInput!) {\n    addMediaRating(input: $input) {\n      totalRatings\n      ratingsCount\n      myRating\n      averageRatings\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

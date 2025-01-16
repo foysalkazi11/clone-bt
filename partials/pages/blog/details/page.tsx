@@ -19,7 +19,7 @@ interface BlogDetailsProps {
 }
 
 const BlogDetails = (props: BlogDetailsProps) => {
-  const { space, blogId } = props.params;
+  const { tenant, space, blogId } = props.params;
 
   const { data, loading } = useQuery(GET_BLOG, {
     variables: {
@@ -42,7 +42,7 @@ const BlogDetails = (props: BlogDetailsProps) => {
             <h3 className={styles.blog__title}>{blog?.title}</h3>
             <div className={styles.blog__info}>
               <Avatar
-                src={getAvatarPath("blending", blog?.author._id!, {
+                src={getAvatarPath(tenant, blog?.author._id!, {
                   domain: true,
                 })}
                 size="3rem"

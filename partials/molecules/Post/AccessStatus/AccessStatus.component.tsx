@@ -503,7 +503,7 @@ const STATUS: {
   [key: string]: {
     title: string;
     status: string;
-    icon: IconDefinition;
+    icon: TFontawesomeIcon;
     color: string;
   };
 } = {

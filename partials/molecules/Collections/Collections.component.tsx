@@ -196,7 +196,7 @@ type FilterHeaderProps = {
   onClosePanel?: () => void;
   onOpenCollectionForm?: (state: TCollectionComponentState) => void;
   title?: string;
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
 };
 export const CollectionHeader = ({
   isOpenCollectionForm = false,

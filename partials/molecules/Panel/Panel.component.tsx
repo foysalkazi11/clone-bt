@@ -15,7 +15,7 @@ interface PanelProps {
   /** To make the drawer button visible always */
   always?: boolean;
   /** Font-Awesome icon or image */
-  icon: any;
+  icon?: any;
   /** Floating panel */
   float?: boolean;
   width?: string;

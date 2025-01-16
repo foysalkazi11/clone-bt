@@ -1,4 +1,4 @@
-import { icon } from "@fortawesome/fontawesome-svg-core";
+import { icon, IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import {
   faCameraWeb,
   faCircleUser,
@@ -12,7 +12,6 @@ import {
   faBuilding,
   faChartColumn,
   faGrid2,
-  IconDefinition,
   faSquarePen,
   faCommentDots,
   faTableLayout,
@@ -26,7 +25,6 @@ import {
 import { SpaceType } from "@type/graphql";
 import routes from "routes";
 import {
-  faIconSpaceSqu,
   faMirror,
   faSpacesOpen,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
@@ -35,7 +33,7 @@ export type TSpaceType = keyof typeof SPACE_SETTINGS_MENU;
 export type TLink = {
   link: string;
   title: string;
-  icon: IconDefinition;
+  icon: TFontawesomeIcon;
   size?: number;
 };
 

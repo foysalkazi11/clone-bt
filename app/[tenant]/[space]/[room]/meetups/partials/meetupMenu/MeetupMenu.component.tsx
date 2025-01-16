@@ -80,7 +80,7 @@ const MeetupMenu = ({ activeMenu = "" }: MeetupMenuProps) => {
 
 type MenuItemProps = {
   title: string;
-  icon: IconDefinition | string;
+  icon?: TFontawesomeIcon | string;
   link: string;
   active: boolean;
   notification?: number | string;

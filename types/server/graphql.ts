@@ -1377,6 +1377,7 @@ export type MediaFileInput = {
   meetInfo?: InputMaybe<Scalars["ID"]["input"]>;
   name: Scalars["String"]["input"];
   platform?: InputMaybe<PlatformInput>;
+  previewUrl?: InputMaybe<Scalars["String"]["input"]>;
   roomInfo?: InputMaybe<Scalars["ID"]["input"]>;
   senderInfo?: InputMaybe<Scalars["String"]["input"]>;
   size?: InputMaybe<Scalars["String"]["input"]>;

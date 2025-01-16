@@ -57,7 +57,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const toolBoxMenus: {
   name: string;
-  icon: IconDefinition;
+  icon: TFontawesomeIcon;
   handler?: () => void;
 }[] = [
   {
@@ -184,7 +184,7 @@ const Toolbar = () => {
 
   const toolbarMenus: {
     name: string;
-    icon: IconDefinition;
+    icon: TFontawesomeIcon;
     active?: boolean;
     handler?: () => void;
     activeColor?: string;

@@ -231,7 +231,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
 const ARCHIVE_TYPE = [
   { id: "Flow Up", value: ArchiveTypeEnum.FlowUp },
   { id: "Flow Down", value: ArchiveTypeEnum.FlowDown },
-  { id: "View Only", value: ArchiveTypeEnum.ViewOnly },
+  { id: "No Flow", value: ArchiveTypeEnum.ViewOnly },
 ];
 
 const CONTENT_ACCESS = [

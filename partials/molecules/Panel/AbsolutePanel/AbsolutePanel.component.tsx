@@ -65,7 +65,7 @@ AbsolutePanelPanel.defaultProps = {
 
 type HeaderProps = {
   onClosePanel?: () => void;
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
   title?: string;
   rightSide?: React.ReactNode;
 };

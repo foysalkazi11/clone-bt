@@ -9,9 +9,9 @@ import routes from "routes";
 //import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 export type AdminHeaderProps = {
-  leftIcon?: IconDefinition;
+  leftIcon?: TFontawesomeIcon;
   leftSide?: React.ReactNode;
-  middleIcon?: IconDefinition;
+  middleIcon?: any;
   middleText?: string;
   rightSide?: React.ReactNode;
   onClose?: () => void;

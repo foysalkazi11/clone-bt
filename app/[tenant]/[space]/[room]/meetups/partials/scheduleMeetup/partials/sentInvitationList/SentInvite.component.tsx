@@ -224,7 +224,7 @@ const SentInvite = ({
 };
 
 type SmallInfoBoxType = {
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
   color?: string;
   iconSize?: number;
   text: string;

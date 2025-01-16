@@ -71,7 +71,7 @@ const BreakoutRooms = () => {
 
 type ToolProps = {
   title?: string;
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
 };
 
 const Tool = ({ title = "Name", icon = faPlus }: ToolProps) => {

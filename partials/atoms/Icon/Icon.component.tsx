@@ -8,7 +8,7 @@ import React, { HTMLAttributes } from "react";
 
 // type IconProps = (React.HTMLAttributes<HTMLImageElement> | FontAwesomeIconProps) & {
 //   /** Fontawesome icon */
-//   icon: IconDefinition;
+//   icon: TFontawesomeIcon;
 //   /** Size for the Icon. i.e "2rem"|"20px"|20 */
 //   size?: Size;
 //   /** Color for the icon; Must be in hexa code. i.e #eee | #333 */

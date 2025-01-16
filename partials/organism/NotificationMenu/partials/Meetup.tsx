@@ -15,7 +15,7 @@ interface NotificationProps {
   title?: string;
   subtitle?: string;
   message?: string | React.ReactNode;
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
   user?: string;
   time?: Date;
   action?: React.ReactNode;

@@ -144,7 +144,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@awesome.me/kit-9001a4104b@npm:latest":
+"@awesome.me/kit-9001a4104b@npm:^1.0.41":
   version: 1.0.41
   resolution: "@awesome.me/kit-9001a4104b@npm:1.0.41::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40awesome.me%2Fkit-9001a4104b%2F-%2F1.0.41%2Fkit-9001a4104b-1.0.41.tgz"
   dependencies:
@@ -19233,7 +19233,7 @@ __metadata:
   dependencies:
     "@apollo/client": ^3.11.4
     "@apollo/experimental-nextjs-app-support": ^0.11.2
-    "@awesome.me/kit-9001a4104b": latest
+    "@awesome.me/kit-9001a4104b": ^1.0.41
     "@aws-amplify/adapter-nextjs": ^1.0.13
     "@fortawesome/fontawesome-pro": ^6.5.1
     "@fortawesome/fontawesome-svg-core": ^6.5.1

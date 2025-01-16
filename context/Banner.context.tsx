@@ -12,7 +12,7 @@ type TBanner = {
   id: string;
   title: string;
   description: string;
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
   variant: "success" | "error" | "warning";
   options?: {
     autoclose?: boolean;

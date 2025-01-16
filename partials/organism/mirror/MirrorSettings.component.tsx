@@ -314,7 +314,7 @@ type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
   loading?: boolean;
   variant?: "primary" | "stream";
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
 };
 
 export const MeetupButton = ({

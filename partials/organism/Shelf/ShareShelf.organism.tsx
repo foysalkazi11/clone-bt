@@ -75,7 +75,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
     },
   });
 
-  const [createShelfVersion] = useMutation(CREATE_SHELF_VERSION, {
+  const [createShelfVersion, { loading }] = useMutation(CREATE_SHELF_VERSION, {
     update: (cache, { data }) => {
       cache.modify({
         fields: {
