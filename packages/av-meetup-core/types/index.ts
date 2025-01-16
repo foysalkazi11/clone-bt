@@ -5,3 +5,4 @@ export * from "./socket-service.types";
 export * from "./accept-guest-request.types";
 export * from "./deny-guest-request.types";
 export * from "./upcoming-meetup-schedule";
+export * from "./get-next-upcoming-meeting-schedule-input";
