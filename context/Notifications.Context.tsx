@@ -115,8 +115,6 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, [id, tenant, token]);
 
-  const call = useCallNotification();
-
   const newCountReset = () => {
     setNewCount(0);
   };
@@ -125,7 +123,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     <NotificationsContext.Provider
       value={{ notifications, newCount, newCountReset }}
     >
-      <Call {...call} />
+      <Call />
       {children}
     </NotificationsContext.Provider>
   );

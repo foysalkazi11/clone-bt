@@ -1,12 +1,10 @@
+import { ICall } from "@atomic/organism/Alert/Call.component";
 import { useUser } from "context/Auth.context";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { io, Socket } from "socket.io-client";
-import playNotification from "utils/ui/playNotification";
 
-const useCallNotification = (callback?: () => void) => {
+export const useCallNotification = (callback?: (data: ICall) => void) => {
   const { id, token, tenant } = useUser();
-  const [calling, setCalling] = useState(false);
-
   useEffect(() => {
     let socket: Socket;
 
@@ -33,10 +31,8 @@ const useCallNotification = (callback?: () => void) => {
       });
 
       // // Handle incoming messages
-      socket.on("meetNow", () => {
-        setCalling(true);
-        playNotification("call");
-        if (callback) callback();
+      socket.on("meetNow", (data) => {
+        if (callback) callback(data.payload);
       });
 
       // Handle socket disconnection (attempt reconnection after 2 minutes)
@@ -62,16 +58,6 @@ const useCallNotification = (callback?: () => void) => {
       }
     };
   }, [callback, id, tenant, token]);
-
-  const onJoining = () => {};
-
-  const onJoin = () => {};
-
-  const onReject = () => {
-    setCalling(false);
-  };
-
-  return { calling, onJoining, onJoin, onReject };
 };
 
 export default useCallNotification;

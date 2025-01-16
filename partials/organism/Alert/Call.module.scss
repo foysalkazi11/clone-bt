@@ -43,6 +43,9 @@ $width: 70%;
       line-height: 3.5rem;
       border-radius: 5px;
       transition: 0.3s border ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       &:last-child {
         color: #fff;
         background-color: var(--primary);
