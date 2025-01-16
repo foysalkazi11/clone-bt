@@ -13,7 +13,7 @@ import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
 
 const MeetCountdown = () => {
-  const { id } = useSpace();
+  const { id, tenant } = useSpace();
   const { slug } = useRoom();
   const { service } = useMeetup();
 
@@ -23,7 +23,8 @@ const MeetCountdown = () => {
 
   useEffect(() => {
     service
-      ?.getNextMeeting({
+      ?.getNextUpcomingMeetingSchedule({
+        tenantId: tenant,
         spaceId: id,
         roomId: slug,
       })
@@ -41,7 +42,7 @@ const MeetCountdown = () => {
         if (!isUpcoming) return;
         setMeetingTime(meetingTime);
       });
-  }, [id, service, slug]);
+  }, [id, service, slug, tenant]);
 
   useEffect(() => {
     if (!meetingTime) return;
@@ -56,6 +57,11 @@ const MeetCountdown = () => {
 
       // Calculate the remaining seconds after accounting for full minutes
       const remainingSeconds = totalSeconds - totalMinutes * 60;
+
+      if (totalSeconds <= 0) {
+        clearInterval(interval);
+        setMeetingTime(null);
+      }
 
       setMinutes(totalMinutes);
       setSeconds(remainingSeconds);

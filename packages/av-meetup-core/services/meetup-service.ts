@@ -439,32 +439,6 @@ export class MeetupService {
     }
   }
 
-  async getNextMeeting(
-    filter?: FilterOptionsInput,
-  ): Promise<{ id: string; startTime: string } | null> {
-    try {
-      const response = await this.client.query<
-        GetMeetupsResponse,
-        GetMeetupsVariables
-      >({
-        query: GET_MEETUPS,
-        variables: { filter },
-      });
-
-      if (response.data.getMeetups.length === 0) return null;
-
-      // As the order is not sorted thats why picking the last meet
-      const meetup =
-        response.data.getMeetups[response.data.getMeetups.length - 1];
-      return {
-        id: meetup.id!,
-        startTime: meetup.startTime as unknown as string,
-      };
-    } catch (error) {
-      throw new ApolloError(error as ApolloError);
-    }
-  }
-
   async getGuestMeetup(data: GetGuestMeetupInput) {
     try {
       const response = await this.client.query<
