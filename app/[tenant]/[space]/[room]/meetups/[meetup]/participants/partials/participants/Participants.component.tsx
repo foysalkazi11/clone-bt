@@ -11,6 +11,10 @@ import {
   faMagnifyingGlass,
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
+import {
+  faCircleCheck as faCircleCheckBold,
+  faCircleXmark as faCircleXmarkBold,
+} from "@fortawesome/pro-solid-svg-icons";
 import React from "react";
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
@@ -27,6 +31,7 @@ import getUserName from "utils/string/userName";
 import notification from "library/notification";
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -82,8 +87,8 @@ const WaitingRoomParticipants = () =>
     const { currentMeetup } = currentMeetups;
     if (!currentMeetup) return null;
     const { id: meetupId, session } = currentMeetup;
-
     console.log({ waitingParticipant: session?.requests });
+    if (!session?.requests?.length) return null;
 
     const handleAcceptOrRejectGuestJoinRequest = async (
       uuid: string,
@@ -121,6 +126,29 @@ const WaitingRoomParticipants = () =>
 
     return (
       <div className={styles.participantContainer}>
+        <div className={styles.singleParticipantContainer}>
+          <div className={styles.singleParticipantContainer__leftSide}>
+            <h4 className={styles.singleParticipantContainer__leftSide__header}>
+              Waiting Room
+            </h4>
+          </div>
+          <div className={styles.singleParticipantContainer__rightSide}>
+            <TippyTooltip content="Accept">
+              <Icon icon={faCircleCheckBold} size={18} color="#28C397" />
+            </TippyTooltip>
+            <TippyTooltip content="Reject">
+              <Icon
+                icon={faCircleXmarkBold}
+                size={18}
+                color="#F00"
+                className="mr-20"
+              />
+            </TippyTooltip>
+
+            {/* <IconButton icon={faEllipsisVertical} size={32} iconSize={18} /> */}
+          </div>
+        </div>
+
         {session?.requests?.map((participant) => {
           const { image, uuid } = participant;
           return (
@@ -138,11 +166,11 @@ const WaitingRoomParticipants = () =>
               </div>
               <div className={styles.singleParticipantContainer__rightSide}>
                 <TippyTooltip content="Accept">
-                  <IconButton
+                  <Icon
                     icon={faCircleCheck}
-                    size={32}
-                    iconSize={18}
-                    iconColor="#28C397"
+                    size={18}
+                    color="#28C397"
+                    className="pointer"
                     onClick={() =>
                       handleAcceptOrRejectGuestJoinRequest(
                         uuid || "",
@@ -154,10 +182,11 @@ const WaitingRoomParticipants = () =>
                   />
                 </TippyTooltip>
                 <TippyTooltip content="Reject">
-                  <IconButton
+                  <Icon
                     icon={faCircleXmark}
-                    size={32}
-                    iconSize={18}
+                    size={18}
+                    color="#F00"
+                    className="pointer mr-20"
                     onClick={() =>
                       handleAcceptOrRejectGuestJoinRequest(
                         uuid || "",
@@ -174,6 +203,7 @@ const WaitingRoomParticipants = () =>
             </div>
           );
         })}
+        <div className={styles.participantContainer__borderBottom}></div>
       </div>
     );
   };
@@ -241,3 +271,28 @@ const CurrentParticipant = () => {
 };
 
 export default Participants;
+
+export const sessionRequests: AVSessionRequests[] = [
+  {
+    uuid: "req-123-456",
+    clientId: "client-001",
+    email: "john.doe@example.com",
+    firstName: "John",
+    lastName: "Doe",
+    image: "https://example.com/avatars/john.jpg",
+    displayName: "John D.",
+    createdAt: "2024-03-20T10:00:00Z",
+    updatedAt: "2024-03-20T10:00:00Z",
+  },
+  {
+    uuid: "req-789-012",
+    clientId: "client-002",
+    email: "jane.smith@example.com",
+    firstName: "Jane",
+    lastName: "Smith",
+    image: "https://example.com/avatars/john.jpg",
+    displayName: "Jane S.",
+    createdAt: "2024-03-20T11:30:00Z",
+    updatedAt: "2024-03-20T11:30:00Z",
+  },
+];
