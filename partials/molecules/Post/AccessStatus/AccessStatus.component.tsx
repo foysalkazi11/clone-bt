@@ -179,11 +179,11 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
   const { email } = useUser();
   const { slug: tenant } = useTenant();
   const meetupDateAndTime = formatEventTime(
-    `${meetInfo?.scheduleMessageSetting?.date} ${meetInfo?.scheduleMessageSetting?.time}` ||
-      "",
+    `${meetInfo?.scheduleMessageSetting?.date}` || "",
     "",
     parseInt(meetInfo?.scheduleMessageSetting?.duration || "0"),
   );
+
   const { room, space } = useParams();
   const { toSpace } = useNavigation();
   const router = useRouter();
