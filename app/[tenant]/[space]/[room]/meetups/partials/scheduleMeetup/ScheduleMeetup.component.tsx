@@ -495,7 +495,9 @@ const ScheduleMeetup = ({
         meetStatus: MeetStatusEnum.Scheduled,
         isScheduleMeetup: true,
         scheduleMessageSetting: {
-          date: new Date(`${value.date}` || new Date()).toISOString(),
+          date: new Date(
+            `${value.date} ${value?.time}` || new Date(),
+          ).toISOString(),
           duration: value.duration,
           recurring: capitalizeFirstLetter(value.recurring),
           weekdays: dataToSend.recurrence?.weeklyDays,
