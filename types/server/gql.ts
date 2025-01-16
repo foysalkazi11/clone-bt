@@ -242,6 +242,10 @@ const documents = {
     types.GetAMediaDataDocument,
   "\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n":
     types.AddMediaRatingDocument,
+  "\n  query ShareShelfSuggestions(\n    $getAllSpaceArchivesForCreatingVersionInput2: GetAllSpaceBlogInput!\n  ) {\n    getAllSpaceArchivesForCreatingVersion(\n      input: $getAllSpaceArchivesForCreatingVersionInput2\n    ) {\n      _id\n      archiveName\n      source\n    }\n  }\n":
+    types.ShareShelfSuggestionsDocument,
+  "\n  mutation CreateNewShelfVersion($input: CreateNewShelfVersionInput!) {\n    createNewShelfVersion(input: $input) {\n      ...Shelf\n    }\n  }\n":
+    types.CreateNewShelfVersionDocument,
   "\n  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n":
     types.GetAllMediaTagsForAArchiveDocument,
   "\n  query GetAllMembersOfAContent($input: GetAllMembersOfAContent!) {\n    getAllMembersOfAContent(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n    }\n  }\n":
@@ -1062,6 +1066,18 @@ export function gql(
 export function gql(
   source: "\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n",
 ): (typeof documents)["\n mutation AddMediaRating($input: AddMediaRatingInput!) {\n  addMediaRating(input: $input) {\n    totalRatings\n    ratingsCount\n    myRating\n    averageRatings\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query ShareShelfSuggestions(\n    $getAllSpaceArchivesForCreatingVersionInput2: GetAllSpaceBlogInput!\n  ) {\n    getAllSpaceArchivesForCreatingVersion(\n      input: $getAllSpaceArchivesForCreatingVersionInput2\n    ) {\n      _id\n      archiveName\n      source\n    }\n  }\n",
+): (typeof documents)["\n  query ShareShelfSuggestions(\n    $getAllSpaceArchivesForCreatingVersionInput2: GetAllSpaceBlogInput!\n  ) {\n    getAllSpaceArchivesForCreatingVersion(\n      input: $getAllSpaceArchivesForCreatingVersionInput2\n    ) {\n      _id\n      archiveName\n      source\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateNewShelfVersion($input: CreateNewShelfVersionInput!) {\n    createNewShelfVersion(input: $input) {\n      ...Shelf\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateNewShelfVersion($input: CreateNewShelfVersionInput!) {\n    createNewShelfVersion(input: $input) {\n      ...Shelf\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -104,31 +104,30 @@ const GroupInput: React.FC<GroupInputProps> = ({ groups, setGroups }) => {
       </div>
       <TippyPopover
         maxWidth={"100%"}
-        visible
-        // visible={showUserList && allUsers.length > 0} // Show when user list is available
+        // visible
+        visible={showUserList && allUsers.length > 0} // Show when user list is available
         interactive={true}
         placement="bottom-start"
-        content={<div>HEllo</div>}
         // onClickOutside={() => setShowUserList(false)} //
-        // content={
-        //   <ul className={styles["user-list"]}>
-        //     {allUsers && allUsers?.length > 0 ? (
-        //       allUsers?.map((user, index) => (
-        //         <li
-        //           key={index}
-        //           className={styles["user-item"]}
-        //           // onClick={() => handleUserSelect(user)}
-        //         >
-        //           <span className={styles["user-list__displayName"]}>
-        //             {user.name}
-        //           </span>
-        //         </li>
-        //       ))
-        //     ) : (
-        //       <li className={styles["no-user"]}>No users found</li>
-        //     )}
-        //   </ul>
-        // }
+        content={
+          <ul className={styles["user-list"]}>
+            {allUsers && allUsers?.length > 0 ? (
+              allUsers?.map((user, index) => (
+                <li
+                  key={index}
+                  className={styles["user-item"]}
+                  // onClick={() => handleUserSelect(user)}
+                >
+                  <span className={styles["user-list__displayName"]}>
+                    {user.name}
+                  </span>
+                </li>
+              ))
+            ) : (
+              <li className={styles["no-user"]}>No users found</li>
+            )}
+          </ul>
+        }
       >
         <Textfield
           type="text"

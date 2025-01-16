@@ -1,4 +1,4 @@
-import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import {
   FontAwesomeIcon,
   FontAwesomeIconProps,
@@ -28,7 +28,7 @@ interface IconProps
   /** For accessibility and testing */
   title?: string;
   /** Fontawesome icon */
-  icon?: IconDefinition;
+  icon?: any;
   /** If the icon is hosted on some external url */
   url?: string;
   /** Size for the Icon. i.e "2rem"|"20px"|20 */

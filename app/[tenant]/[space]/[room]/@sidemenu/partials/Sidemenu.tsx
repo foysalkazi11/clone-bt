@@ -88,7 +88,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
       always
       float={float}
       width="17%"
-      icon={PARENT_MENU_ICONS[active]}
+      icon={PARENT_MENU_ICONS[active]!}
       open={float ? !left : left}
       onToggle={() => toggle("left")}
     >

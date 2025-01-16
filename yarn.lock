@@ -145,11 +145,11 @@ __metadata:
   linkType: hard
 
 "@awesome.me/kit-9001a4104b@npm:latest":
-  version: 1.0.38
-  resolution: "@awesome.me/kit-9001a4104b@npm:1.0.38::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40awesome.me%2Fkit-9001a4104b%2F-%2F1.0.38%2Fkit-9001a4104b-1.0.38.tgz"
+  version: 1.0.41
+  resolution: "@awesome.me/kit-9001a4104b@npm:1.0.41::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40awesome.me%2Fkit-9001a4104b%2F-%2F1.0.41%2Fkit-9001a4104b-1.0.41.tgz"
   dependencies:
-    "@fortawesome/fontawesome-common-types": ^6.6.0
-  checksum: c88466b1b2d415b2c48fc734ed9829041af03813fb71eca33168e42cc73132dd20057a2d237e00ab18795ef7bd933b10e3be16a0e71265d0ec28c208b8197c13
+    "@fortawesome/fontawesome-common-types": ^6.7.1
+  checksum: 3ae40899d0b494b87b8f4d7c06f8c4bd77693d1dfe9dd8caf52b18bb974f8a080e8dc33178dbbb0307c577bfd6be9f364b5c75b70a7719394efa6be852e748d3
   languageName: node
   linkType: hard
 
@@ -2966,10 +2966,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fortawesome/fontawesome-common-types@npm:6.6.0, @fortawesome/fontawesome-common-types@npm:^6.6.0":
+"@fortawesome/fontawesome-common-types@npm:6.6.0":
   version: 6.6.0
   resolution: "@fortawesome/fontawesome-common-types@npm:6.6.0::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40fortawesome%2Ffontawesome-common-types%2F-%2F6.6.0%2Ffontawesome-common-types-6.6.0.tgz"
   checksum: f8753e3ea603224df1b975059f6cea6168aac3c16d3e73d1a1a95c9a6d7550e3d843162f87946f746b6d8a7be7f8602c399c7e35356c9033d628ce23e83a819f
+  languageName: node
+  linkType: hard
+
+"@fortawesome/fontawesome-common-types@npm:^6.7.1":
+  version: 6.7.2
+  resolution: "@fortawesome/fontawesome-common-types@npm:6.7.2::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40fortawesome%2Ffontawesome-common-types%2F-%2F6.7.2%2Ffontawesome-common-types-6.7.2.tgz"
+  checksum: 9c17f03032e56b8e8e996e5b2c15c8b47baf6f8d5c0703025b0b2711907245f94a7032b3da52d2714b5aeff1c14d3535e6869a82086136dcacae9ccd479dc6a2
   languageName: node
   linkType: hard
 

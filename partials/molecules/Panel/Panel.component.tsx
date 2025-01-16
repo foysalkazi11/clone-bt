@@ -1,4 +1,4 @@
-import { IconDefinition } from "@fortawesome/pro-light-svg-icons";
+import { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import { faGrid2 } from "@fortawesome/pro-regular-svg-icons";
 import React from "react";
 
@@ -15,7 +15,7 @@ interface PanelProps {
   /** To make the drawer button visible always */
   always?: boolean;
   /** Font-Awesome icon or image */
-  icon?: string | IconDefinition;
+  icon: any;
   /** Floating panel */
   float?: boolean;
   width?: string;

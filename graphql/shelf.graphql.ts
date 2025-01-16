@@ -287,31 +287,37 @@ export const GET_A_MEDIA_DATA = gql(`
 `);
 
 export const ADD_MEDIA_RATING = gql(`
- mutation AddMediaRating($input: AddMediaRatingInput!) {
-  addMediaRating(input: $input) {
-    totalRatings
-    ratingsCount
-    myRating
-    averageRatings
+  mutation AddMediaRating($input: AddMediaRatingInput!) {
+    addMediaRating(input: $input) {
+      totalRatings
+      ratingsCount
+      myRating
+      averageRatings
+    }
   }
-}
 `);
 
-// export const GET_MEDIA_MUTE_STATUS = gql(`
-//  query GetMediaMuteStatus($mediaId: String!) {
-//   getMediaMuteStatus(mediaId: $mediaId)
-// }
-// `);
-// export const TOGGLE_MUTE_STATUS_FOR_MEDIA = gql(`
-//  mutation ToggleMuteStatusForAMedia($toggleMuteStatusForAMediaMediaId2: String!) {
-//   toggleMuteStatusForAMedia(mediaId: $toggleMuteStatusForAMediaMediaId2)
-// }
-// `);
-// export const LEAVE_A_SPACE = gql(`
-// mutation LeaveASpace($input: LeaveASpaceInput!) {
-//   leaveASpace(input: $input)
-// }
-// `);
+export const GET_SHARE_SHELF_SUGGESTIONS = gql(`
+  query ShareShelfSuggestions(
+    $getAllSpaceArchivesForCreatingVersionInput2: GetAllSpaceBlogInput!
+  ) {
+    getAllSpaceArchivesForCreatingVersion(
+      input: $getAllSpaceArchivesForCreatingVersionInput2
+    ) {
+      _id
+      archiveName
+      source
+    }
+  }
+`);
+
+export const CREATE_SHELF_VERSION = gql(`
+  mutation CreateNewShelfVersion($input: CreateNewShelfVersionInput!) {
+    createNewShelfVersion(input: $input) {
+      ...Shelf
+    }
+  }
+`);
 
 export const GET_ALL_MEDIA_TAGS_FOR_A_ARCHIVE = gql(`
   query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {

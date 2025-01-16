@@ -18,7 +18,11 @@ import { toastSuccess } from "library/toast";
 import styles from "./ShelfForm.module.scss";
 import { useRoom } from "context/Room.context";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import { ChatHistoryEnum, SpaceAccessEnum } from "@type/graphql";
+import {
+  ArchiveTypeEnum,
+  ChatHistoryEnum,
+  SpaceAccessEnum,
+} from "@type/graphql";
 import MentionInput from "../Mention/Mention.component";
 import GroupInput from "../Mention/Group.component";
 import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
@@ -57,6 +61,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
   const { slug: roomSlug } = useRoom();
   const [shelfType, setShelfType] = useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
+  );
+  const [flowType, setFlowType] = useState<ArchiveTypeEnum>(
+    ArchiveTypeEnum.ViewOnly,
   );
   const [participants, setParticipants] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
@@ -128,6 +135,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
               archiveId: shelf.id,
               editableObject: {
                 archiveName: data.name,
+                archiveType: flowType,
                 description: data.description,
                 access: shelfType,
                 users: participants.map((user) => user._id),
@@ -143,6 +151,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
               spaceSlug: spaceId,
               roomSlug,
               archiveName: data.name,
+              archiveType: flowType,
               description: data.description,
               access: shelfType,
               users: participants.map((user) => user._id),
@@ -182,22 +191,18 @@ const ShelfForm = (props: ArchiveFormProps) => {
       <FormProvider {...methods}>
         <div className="flex ai-center mb-30">
           <RadioButton
-            options={["Flow Up", "Flow Down"]}
-            // selected={shelfType}
-            // onChange={(e) => setShelfType(e.target.value as SpaceAccessEnum)}
+            options={ARCHIVE_TYPE}
+            selected={flowType}
+            onChange={(e) => setFlowType(e.target.value as ArchiveTypeEnum)}
           />
-          <Checkbox label="View Only" className="ml-50" />
         </div>
         <Textfield label="Name" name="name" className="mb-20" />
         <Textarea label="Description" name="description" />
         <fieldset className={styles.shelf__access}>
           <p>Content Access</p>
           <RadioButton
-            options={[
-              SpaceAccessEnum.Public,
-              SpaceAccessEnum.Private,
-              SpaceAccessEnum.Secret,
-            ]}
+            size={10}
+            options={CONTENT_ACCESS}
             selected={shelfType}
             onChange={(e) => setShelfType(e.target.value as SpaceAccessEnum)}
           />
@@ -222,5 +227,17 @@ const ShelfForm = (props: ArchiveFormProps) => {
     </div>
   );
 };
+
+const ARCHIVE_TYPE = [
+  { id: "Flow Up", value: ArchiveTypeEnum.FlowUp },
+  { id: "Flow Down", value: ArchiveTypeEnum.FlowDown },
+  { id: "View Only", value: ArchiveTypeEnum.ViewOnly },
+];
+
+const CONTENT_ACCESS = [
+  { id: "Open", value: SpaceAccessEnum.Public },
+  { id: "Private", value: SpaceAccessEnum.Private },
+  { id: "Secret", value: SpaceAccessEnum.Secret },
+];
 
 export default ShelfForm;

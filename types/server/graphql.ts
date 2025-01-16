@@ -7639,6 +7639,51 @@ export type AddMediaRatingMutation = {
   };
 };
 
+export type ShareShelfSuggestionsQueryVariables = Exact<{
+  getAllSpaceArchivesForCreatingVersionInput2: GetAllSpaceBlogInput;
+}>;
+
+export type ShareShelfSuggestionsQuery = {
+  __typename?: "Query";
+  getAllSpaceArchivesForCreatingVersion: Array<{
+    __typename?: "BasicSpaceArchive";
+    _id: string;
+    archiveName: string;
+    source?: string | null;
+  }>;
+};
+
+export type CreateNewShelfVersionMutationVariables = Exact<{
+  input: CreateNewShelfVersionInput;
+}>;
+
+export type CreateNewShelfVersionMutation = {
+  __typename?: "Mutation";
+  createNewShelfVersion: {
+    __typename?: "ShelfVersion";
+    _id: string;
+    accessStatus?: InviteStatusType | null;
+    hasAccess?: boolean | null;
+    settings: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    };
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
+    archiveInfo: {
+      __typename?: "SimpleSpaceArchive";
+      _id: string;
+      archiveName: string;
+      description: string;
+      files?: Array<string> | null;
+    };
+  };
+};
+
 export type GetAllMediaTagsForAArchiveQueryVariables = Exact<{
   spaceArchiveId: Scalars["ID"]["input"];
 }>;
@@ -26543,6 +26588,199 @@ export const AddMediaRatingDocument = {
 } as unknown as DocumentNode<
   AddMediaRatingMutation,
   AddMediaRatingMutationVariables
+>;
+export const ShareShelfSuggestionsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ShareShelfSuggestions" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: {
+              kind: "Name",
+              value: "getAllSpaceArchivesForCreatingVersionInput2",
+            },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: {
+              kind: "Name",
+              value: "getAllSpaceArchivesForCreatingVersion",
+            },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: {
+                    kind: "Name",
+                    value: "getAllSpaceArchivesForCreatingVersionInput2",
+                  },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ShareShelfSuggestionsQuery,
+  ShareShelfSuggestionsQueryVariables
+>;
+export const CreateNewShelfVersionDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateNewShelfVersion" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateNewShelfVersionInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewShelfVersion" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Shelf" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ShelfDetail" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SimpleSpaceArchive" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "files" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ShelfVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "settings" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "archiveAccess" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ShelfDetail" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateNewShelfVersionMutation,
+  CreateNewShelfVersionMutationVariables
 >;
 export const GetAllMediaTagsForAArchiveDocument = {
   kind: "Document",
