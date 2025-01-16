@@ -19,6 +19,7 @@ import {
   DenyGuestRequestTypes,
   FilterOptionsInput,
   GetGuestMeetupInput,
+  GuestRequestActionTypes,
   KickParticipantInput,
   MeetupUpdateInput,
   NextUpcomingMeetingScheduleInput,
@@ -62,8 +63,11 @@ import {
   GetMeetupsResponse,
   GetMeetupsVariables,
   GetMeetupVariables,
+  GUEST_REQUEST_ACTION,
   GuestJoinMeetupInput,
   GuestJoinPeekInput,
+  GuestRequestActionResponse,
+  GuestRequestActionVariables,
   JOIN_MEETUP,
   JOIN_MEETUP_AS_GUEST,
   JOIN_PEEK,
@@ -215,6 +219,26 @@ export class MeetupService {
       });
       if (response.data) {
         return response.data.joinMeetup;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async guestRequestAction(
+    data: GuestRequestActionTypes,
+  ): Promise<GuestRequestActionResponse["guestRequestAction"]> {
+    try {
+      const response = await this.client.mutate<
+        GuestRequestActionResponse,
+        GuestRequestActionVariables
+      >({
+        mutation: GUEST_REQUEST_ACTION,
+        variables: { data },
+      });
+      if (response.data) {
+        return response.data.guestRequestAction;
       }
       throw response.errors;
     } catch (error) {
