@@ -18,7 +18,7 @@ import {
   faDownload,
   faFolders,
 } from "@fortawesome/pro-regular-svg-icons";
-import { MediaTypeEnum } from "@type/graphql";
+import { MediaTypeEnum, MediaFileInput } from "@type/graphql";
 import { useShelves } from "hooks/api/useShelf";
 import { useParams, useSearchParams } from "next/navigation";
 import { useUser } from "context/Auth.context";
@@ -31,6 +31,7 @@ import shareFile from "../utils/shareFile";
 import generateMessageOfLink from "@atomic/molecules/Editor/Message/utils/generateLink";
 import { CREATE_POST } from "@graphql/thread.graphql";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
+import { modifyGoogleDriveLink } from "../utils/driveFile";
 
 type DataTableProps = {
   files: FileData[];
@@ -76,12 +77,28 @@ const DataTable = ({ files }: DataTableProps) => {
       if (!account) return;
       try {
         const file = await getFile(fileId, { token, account, tenant });
+        const modifiedUrl = await modifyGoogleDriveLink(file.url, "preview");
+        file.url = modifiedUrl;
+        
+        console.log(file);
+        const fileInput: MediaFileInput = {
+          image: file.image,
+          downloadUrl: file.url,
+          mediaType: MediaTypeEnum.Link,
+          name: file.name,
+          url: modifiedUrl,
+          size: file.size,
+          linkMetaData: {
+            title: file.name,
+            canEmbed: true,
+          },
+        }
 
         await addToShelf({
           variables: {
             input: {
               archiveId: folderId,
-              files: [file],
+              files: [fileInput],
             },
           },
         });
@@ -114,8 +131,10 @@ const DataTable = ({ files }: DataTableProps) => {
 
       try {
         const file = await getFile(fileId, { token, account, tenant });
-        const content = generateMessageOfLink(file.url);
-
+        const modifiedUrl = await modifyGoogleDriveLink(file.url, "preview");
+        // console.log("MODIFIED URL", modifiedUrl);
+        const content = generateMessageOfLink(file.url); 
+        // console.log("File info", file);
         await addToStream({
           variables: {
             input: {
@@ -129,10 +148,11 @@ const DataTable = ({ files }: DataTableProps) => {
                   downloadUrl: file.image,
                   mediaType: MediaTypeEnum.Link,
                   name: file.name,
-                  url: file.url,
+                  url: modifiedUrl,
                   size: file.size,
                   linkMetaData: {
                     title: file.name,
+                    canEmbed: true,
                   },
                 },
               ],
@@ -155,6 +175,7 @@ const DataTable = ({ files }: DataTableProps) => {
 
         toastSuccess("File added to the stream");
       } catch (error) {
+        console.log(error);
         toastError("File could not be added to the stream. Please try again.");
       }
     },
@@ -318,3 +339,4 @@ function getType(mimeType: string) {
     return mimeType;
   }
 }
+
