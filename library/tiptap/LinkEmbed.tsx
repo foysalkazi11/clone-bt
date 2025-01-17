@@ -4,7 +4,7 @@ import {
   ReactNodeViewRenderer,
   ITiptapLink,
 } from "@tiptap/react";
-
+import { TextSelection } from "prosemirror-state";
 import styles from "./LinkEmbed.module.scss";
 
 const LinkEmbed = Node.create({
@@ -23,30 +23,18 @@ const LinkEmbed = Node.create({
       url: {
         default: null,
         parseHTML: (element) => element.getAttribute("data-url"),
-        // renderHTML: (attributes) => ({
-        //   "data-url": attributes.url,
-        // }),
       },
       title: {
         default: null,
         parseHTML: (element) => element.getAttribute("data-title"),
-        // renderHTML: (attributes) => ({
-        //   "data-title": attributes.title,
-        // }),
       },
       description: {
         default: null,
         parseHTML: (element) => element.getAttribute("data-description"),
-        // renderHTML: (attributes) => ({
-        //   "data-description": attributes.description,
-        // }),
       },
       image: {
         default: null,
         parseHTML: (element) => element.getAttribute("data-image"),
-        // renderHTML: (attributes) => ({
-        //   "data-image": attributes.image,
-        // }),
       },
       favicon: {
         default: null,
@@ -103,23 +91,40 @@ const LinkEmbed = Node.create({
     return {
       setLinkEmbed:
         (metadata: ITiptapLink) =>
-        ({ chain }) => {
-          return chain()
-            .insertContent({
-              type: this.name,
-              attrs: metadata,
-            })
-            .run();
+        ({ chain, editor }) => {
+          return (
+            chain()
+              .insertContent([
+                {
+                  type: this.name,
+                  attrs: metadata,
+                },
+                {
+                  type: "paragraph",
+                  content: [],
+                },
+              ])
+              // Move to the end of the newly inserted content
+              .command(({ tr, dispatch }) => {
+                if (dispatch) {
+                  const pos = tr.selection.$head.after();
+                  tr.setSelection(TextSelection.create(tr.doc, pos));
+                  tr.scrollIntoView();
+                }
+                return true;
+              })
+              .focus()
+              .run()
+          );
         },
     };
   },
 });
 
-export { LinkEmbed };
-
 const LinkEmbedView = (props: NodeViewProps) => {
   const { node } = props;
   const attributes = node.attrs as ITiptapLink;
+
   return (
     <NodeViewWrapper className="react-component">
       <article className={styles.link}>
@@ -139,3 +144,5 @@ const LinkEmbedView = (props: NodeViewProps) => {
     </NodeViewWrapper>
   );
 };
+
+export { LinkEmbed };

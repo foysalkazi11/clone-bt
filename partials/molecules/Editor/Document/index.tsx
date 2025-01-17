@@ -293,17 +293,21 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
 
     if (!data) return;
     const metadata = data.linkPreview;
-    editor.commands.setLinkEmbed({
-      url: metadata.url,
-      title: metadata.title,
-      description: metadata.description,
-      image: metadata.image,
-      favicon: metadata.platform?.favicon,
-    });
+    editor
+      .chain()
+      .focus()
+      .setLinkEmbed({
+        url: metadata.url,
+        title: metadata.title,
+        description: metadata.description,
+        image: metadata.image,
+        favicon: metadata.platform?.favicon,
+      })
+      .run();
   };
   return (
     <div className={styles.link}>
-      <button onClick={embedLink}>
+      <button className={getBtnClass()} onClick={embedLink}>
         <Icon icon={faLink} size={15} />
       </button>
       {open && (
@@ -326,27 +330,7 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
 const ImageTool = ({ editor }: { editor: Editor }) => {
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] as File;
-    editor
-      ?.chain()
-      .focus()
-      .setImage({ src: URL.createObjectURL(file) })
-      .run();
-
-    const fileName = file.name;
-    const folderName = "space_blogs";
-    axios({
-      method: "post",
-      headers: {
-        "content-type": "image/png",
-      },
-      url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}`,
-      data: file,
-    }).then((res) => {
-      const url = res.data?.data?.file_url;
-      if (url) {
-        editor?.chain().focus().setImage({ src: url }).run();
-      }
-    });
+    editor?.chain().focus().setImageEmbed({ file }).run();
   };
 
   return (

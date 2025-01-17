@@ -1,4 +1,5 @@
 import "@tiptap/core";
+import { CSSProperties } from "react";
 
 declare module "@tiptap/core" {
   interface ITiptapLink {
@@ -11,14 +12,18 @@ declare module "@tiptap/core" {
 
   interface ITiptapImage {
     src: string;
+    alt: string;
+    alignment: CSSProperties["textAlign"];
+    width: string;
+    file?: File;
   }
 
   interface Commands<ReturnType> {
     linkEmbed: {
       setLinkEmbed: (metadata: TiptapLink) => ReturnType;
     };
-    resizableImage: {
-      setResizableImage: (metadata: TiptapImage) => ReturnType;
+    setImage: {
+      setImageEmbed: (metadata: TiptapImage) => ReturnType;
     };
   }
 }
