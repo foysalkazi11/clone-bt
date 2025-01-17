@@ -59,6 +59,7 @@ export const addConversation = (
           space,
           room,
           limit: 10,
+          notSeenOnly: false,
           nextToken: "",
         },
       },

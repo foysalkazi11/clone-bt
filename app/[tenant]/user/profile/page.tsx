@@ -13,7 +13,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import { useMutation, useQuery } from "@apollo/client";
 import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
-import { FlowEnum, UserQuery } from "@type/graphql";
+import { CreateEditUser, FlowEnum, UserQuery } from "@type/graphql";
 import styles from "./page.module.scss";
 import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths, { getAvatarPath } from "configs/images";
@@ -141,6 +141,12 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
   // const [updateUser] = useMutation(UPDATE_USER);
   const { handleUpdateUserProfile } = useUpdateUserProfile();
 
+  const onChangeSettings = async (value: Partial<CreateEditUser>) => {
+    await handleUpdateUserProfile({
+      editableObject: value,
+    });
+  };
+
   const onUserUpdate: SubmitHandler<TUser> = async (data) => {
     setLoading(true);
     try {
@@ -229,8 +235,7 @@ type TProfile = {
 };
 const Profile = React.forwardRef(
   ({ loading, onSubmit }: TProfile, ref: any) => {
-    const [tabValue, setTabValue] =
-      useState<(typeof Menu)[number]>("Notification");
+    const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("About");
 
     return (
       <div className={styles.profile}>

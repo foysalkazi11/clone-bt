@@ -30,11 +30,6 @@ const AboutTab = (props: AboutProps) => {
   const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
     useState(false);
   const { handleSubmit, setValue } = useFormContext<TUser>();
-  const isMd = useMediaQuery("md");
-  const [isValidPhoneNumber, setIsValidPhoneNumber] = useState<null | boolean>(
-    null,
-  );
-  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
 
   const handleLocationSelect = async (value: TDropdownListObj) => {
     setValue("location", value.label);
@@ -102,7 +97,7 @@ const AboutTab = (props: AboutProps) => {
           <Textfield label="Title" name="title" type="text" />
         </div>
 
-        <fieldset className="flex jc-center">
+        {/* <fieldset className="flex jc-center">
           <Button
             variant="contained"
             color="secondary"
@@ -111,7 +106,7 @@ const AboutTab = (props: AboutProps) => {
           >
             {loading ? <Spinner /> : "Update"}
           </Button>
-        </fieldset>
+        </fieldset> */}
       </div>
     </TabContent>
   );

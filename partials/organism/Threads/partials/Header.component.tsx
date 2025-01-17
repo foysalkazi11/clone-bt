@@ -4,20 +4,16 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import {
-  faHome,
   faEllipsisV,
   faDoorOpen,
   faArrowLeft,
   faUser,
   faCommentSlash,
-  faComments,
   faBarsStaggered,
-  faOctagonXmark,
   faHexagonXmark,
-  faComment,
   faCameraWeb,
   faStar,
-} from "@fortawesome/pro-light-svg-icons";
+} from "@fortawesome/pro-regular-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -557,7 +553,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             <IconButton
               onClick={() => createOneToOneMeetup(users, memberName)}
               icon={faCameraWeb}
-              // size={20}
+              size={32}
               className="mr-10"
               variant="outline"
             />
@@ -571,7 +567,12 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               <Icon icon={faStar} size={20} />
             )}
             <Menu placement="bottom-end" items={menus}>
-              <IconButton size={32} icon={faEllipsisV} className="pointer" />
+              <IconButton
+                size={32}
+                icon={faEllipsisV}
+                className="pointer"
+                variant="outline"
+              />
             </Menu>
           </div>
         )}

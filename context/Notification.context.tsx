@@ -15,6 +15,7 @@ import routes from "routes";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { getTenantImage } from "configs/images";
 import { io, Socket } from "socket.io-client";
+import playNotification from "utils/ui/playNotification";
 
 type Notification = Partial<NotificationsQuery["listNotification"]>;
 const DEFAULT_NOTIFICATION: Notification = {
@@ -41,8 +42,8 @@ const NotificationContext = createContext<INotificationContext>({
 const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
   const { id, token, tenant } = useUser();
   const { id: tenantId } = useTenant();
-  const { space, room } = useParams<Params>();
-
+  const { space, room, profile } = useParams<Params>();
+  console.log(profile);
   const [notification, setNotification] = useState(DEFAULT_NOTIFICATION);
 
   useQuery(NOTIFICATIONS, {
@@ -112,11 +113,15 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
         room: room !== "room" ? room : "",
       });
 
-      // Sidemenu count update
-      setNotification((prev) => ({
-        ...prev,
-        messages: (prev.messages || 0) + 1,
-      }));
+      if (!profile) {
+        setNotification((prev) => ({
+          ...prev,
+          messages: (prev.messages || 0) + 1,
+        }));
+      }
+      if (conversation.chatId !== profile) {
+        playNotification();
+      }
     },
   });
 

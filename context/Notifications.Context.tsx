@@ -85,7 +85,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
       socket.on("notification", (message) => {
         console.log(message);
         if (message?.payload?.priority === "High") {
-          playNotification(); // Play sound only for high priority messages
+          playNotification();
         }
         setNewCount((prev) => prev + 1);
         setNotifications((prev) => [message.payload, ...prev]);
