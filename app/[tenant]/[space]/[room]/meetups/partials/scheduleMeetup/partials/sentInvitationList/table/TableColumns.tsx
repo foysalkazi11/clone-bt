@@ -18,9 +18,10 @@ import {
   faCircleQuestion,
   faHourglassStart,
 } from "@fortawesome/pro-solid-svg-icons";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 const columnHelper = createColumnHelper<TRequestList>();
-export const columns = () => [
+export const columns = (toggleAdminMessagePanel: (value: string) => void) => [
   columnHelper.accessor("userId", {
     enableSorting: false,
     header: ({ table }) => (
@@ -130,12 +131,15 @@ export const columns = () => [
       // const [show, setShow] = useState(false);
       return (
         <Fragment>
-          <Icon
+          <IconButton
             // className={styles.menu}
-            // onClick={() => setShow(true)}
+            onClick={() => {
+              //@ts-ignore
+              toggleAdminMessagePanel(info.row.original?.meetId || "");
+            }}
             icon={faCommentLines}
-            size={18}
-            color={isMessageSeen ? "primary" : "gray"}
+            // size={18}
+            variant={isMessageSeen ? "primary" : "fade"}
           />
 
           {/* <UserProfile
@@ -148,11 +152,13 @@ export const columns = () => [
       );
     },
     header: () => (
-      <Icon
+      <IconButton
         // className={styles.menu}
-        // onClick={() => setShow(true)}
+        onClick={() => {
+          toggleAdminMessagePanel("");
+        }}
         icon={faCommentLines}
-        size={18}
+        // size={18}
       />
     ),
     size: 50,
@@ -164,11 +170,11 @@ export const columns = () => [
       const [show, setShow] = useState(false);
       return (
         <Fragment>
-          <Icon
+          <IconButton
             // className={styles.menu}
             // onClick={() => setShow(true)}
             icon={faEllipsisV}
-            size={18}
+            // size={18}
           />
 
           {/* <UserProfile
@@ -181,11 +187,11 @@ export const columns = () => [
       );
     },
     header: () => (
-      <Icon
+      <IconButton
         // className={styles.menu}
         // onClick={() => setShow(true)}
         icon={faEllipsisV}
-        size={18}
+        // size={18}
       />
     ),
     size: 50,

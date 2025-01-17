@@ -147,6 +147,7 @@ $sideTrayWidth: 0px;
   transform-origin: left;
   transition: transform 1.5s ease-in-out;
   overflow: auto;
+  overflow-x: hidden;
   @include autoScrollbar(6px);
   @include respond(md) {
     height: 100%;

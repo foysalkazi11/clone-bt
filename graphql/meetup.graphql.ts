@@ -245,3 +245,11 @@ mutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {
   sendMessagesToMeetParticipants(input: $input)
 }
 `);
+export const GET_CHAT_ID_FOR_ADMIN_MESSAGE = gql(`
+query GetChatIdForAdminMessage($meetId: String!) {
+  getChatIdForAdminMessage(meetId: $meetId) {
+    chatId
+    inviteId
+  }
+}
+`);
