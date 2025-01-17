@@ -16,7 +16,8 @@ import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { AccessStatus } from "@type/graphql";
+import { AccessStatus, SpaceAccessEnum } from "@type/graphql";
+import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 
 const createRoomSchema = z.object({
   name: z.string().trim().min(1, { message: "Required" }),
@@ -50,8 +51,9 @@ const RoomForm = ({
     resolver: zodResolver(createRoomSchema),
   });
 
-  const [toggler, setToggler] = useState(true);
-  // const [isActive, setIsActive] = useState(false);
+  const [roomType, setRoomType] = useState<SpaceAccessEnum>(
+    SpaceAccessEnum.Public,
+  );
 
   const [createRoom, createState] = useMutation(CREATE_ROOM, {
     update: (cache, { data }) => {
@@ -80,17 +82,22 @@ const RoomForm = ({
       broadCast: false,
     };
 
-    await publish({
-      mutate: createRoom,
-      state: createState,
+    await createRoom({
       variables: {
         data: {
           createdBy: id,
           spaceSlug: spaceId,
           meetupSolutions,
-          // isActive,
           ...rest,
         },
+      },
+    });
+
+    await publish({
+      mutate: createRoom,
+      state: createState,
+      variables: {
+        data: {},
       },
       success: "Created Room",
       onSuccess: () => {
@@ -107,47 +114,20 @@ const RoomForm = ({
         <IconButton icon={faTimes} variant="outline" onClick={onClose} />
       </Actionbar>
       <div className={styles.form}>
-        <ToggleCard
-          noRoute
-          toggler={toggler}
-          setTogglerFunc={setToggler}
-          leftToggleHeading="About"
-          rightToggleHeading="Settings"
-          headingStyle={{
-            padding: "15px 5px",
-          }}
-        />
         <FormProvider {...methods}>
           <form onSubmit={methods.handleSubmit(onSubmit)}>
             <div className={styles.form__body}>
-              {toggler ? (
-                <Fragment>
-                  <Textfield name="name" label="Room Name" />
-                  <Textarea name="description" label="Description" />
-                  <CheckboxPermission
-                    name="isPrivate"
-                    title="Private"
-                    description="Only participants added to this room will have access"
-                  />
-                </Fragment>
-              ) : (
-                <Fragment>
-                  <CheckboxPermission
-                    name="isRequestAccess"
-                    title="Request Access"
-                    description="Non-participants can request access"
-                  />
-                  <CheckboxPermission
-                    name="isSendNotification"
-                    title="Send Notification"
-                    description="Send notice to participants"
-                  />
-                </Fragment>
-              )}
+              <Textfield name="name" label="Room Name" />
+              <Textarea name="description" label="Description" />
+              <RadioButton
+                size={10}
+                options={ROOM_ACCESS}
+                selected={roomType}
+                onChange={(e) => setRoomType(e.target.value as SpaceAccessEnum)}
+              />
             </div>
             <button
               className={styles.form__button}
-              // onClick={methods.handleSubmit(onSubmit)}
               type="submit"
               disabled={createState.loading}
             >
@@ -159,6 +139,12 @@ const RoomForm = ({
     </Fragment>
   );
 };
+
+const ROOM_ACCESS = [
+  { id: "Open", value: SpaceAccessEnum.Public },
+  { id: "Private", value: SpaceAccessEnum.Private },
+  { id: "Secret", value: SpaceAccessEnum.Secret },
+];
 
 type CheckboxPermission = {
   // checked: boolean;

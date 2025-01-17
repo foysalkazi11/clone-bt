@@ -6,6 +6,7 @@ gql(`
     archiveName
     description
     files
+    createdBy
   }
 
   fragment Shelf on ShelfVersion {

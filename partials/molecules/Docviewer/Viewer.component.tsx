@@ -44,7 +44,11 @@ export type ContentFragment =
 
 type ViewerProps = ReturnType<typeof useModal> & {
   contentFrom?: "archive" | "pageContent";
-  onAddToShelf?: (folderId: string, fileId: string) => void;
+  onAddToShelf?: (
+    folderId: string,
+    fileId: string,
+    file?: ContentFragment,
+  ) => void;
 };
 
 const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
@@ -145,7 +149,11 @@ export const EmbedViewer = (props: ViewerProps) => {
                         isSelected: folder.files?.includes(content?._id || ""),
                         handler: () =>
                           onAddToShelf
-                            ? onAddToShelf(folder._id, content?._id || "")
+                            ? onAddToShelf(
+                                folder._id,
+                                content?._id || "",
+                                content,
+                              )
                             : toggleShelf(
                                 {
                                   files: [

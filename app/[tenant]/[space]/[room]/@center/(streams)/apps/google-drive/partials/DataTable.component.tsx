@@ -72,15 +72,14 @@ const DataTable = ({ files }: DataTableProps) => {
   const room = params.room === "room" ? "" : params.room;
 
   const addFileToShelf = useCallback(
-    async (folderId: string, fileId: string) => {
+    async (folderId: string, fileId: string, fileIcon: string) => {
       const account = searchParams.get("email");
       if (!account) return;
       try {
         const file = await getFile(fileId, { token, account, tenant });
         const modifiedUrl = await modifyGoogleDriveLink(file.url, "preview");
         file.url = modifiedUrl;
-        
-        console.log(file);
+
         const fileInput: MediaFileInput = {
           image: file.image,
           downloadUrl: file.url,
@@ -91,8 +90,12 @@ const DataTable = ({ files }: DataTableProps) => {
           linkMetaData: {
             title: file.name,
             canEmbed: true,
+            platform: {
+              name: "Google Drive",
+              favicon: fileIcon,
+            },
           },
-        }
+        };
 
         await addToShelf({
           variables: {
@@ -125,7 +128,8 @@ const DataTable = ({ files }: DataTableProps) => {
   );
 
   const addFileToStream = useCallback(
-    async (fileId: string) => {
+    async (row: FileData) => {
+      const fileId = row.id;
       const account = searchParams.get("email");
       if (!account) return;
 
@@ -133,7 +137,7 @@ const DataTable = ({ files }: DataTableProps) => {
         const file = await getFile(fileId, { token, account, tenant });
         const modifiedUrl = await modifyGoogleDriveLink(file.url, "preview");
         // console.log("MODIFIED URL", modifiedUrl);
-        const content = generateMessageOfLink(file.url); 
+        const content = generateMessageOfLink(file.url);
         // console.log("File info", file);
         await addToStream({
           variables: {
@@ -152,6 +156,10 @@ const DataTable = ({ files }: DataTableProps) => {
                   size: file.size,
                   linkMetaData: {
                     title: file.name,
+                    platform: {
+                      name: "Google Drive",
+                      favicon: row.iconLink,
+                    },
                     canEmbed: true,
                   },
                 },
@@ -190,7 +198,17 @@ const DataTable = ({ files }: DataTableProps) => {
 
   return (
     <Fragment>
-      <Viewer {...modal} onAddToShelf={addFileToShelf} />
+      <Viewer
+        {...modal}
+        onAddToShelf={(folderId, fileId, file) =>
+          addFileToShelf(
+            folderId,
+            fileId,
+            file?.linkMetaData?.platform?.favicon ||
+              "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png",
+          )
+        }
+      />
       <table className={styles.table}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -251,8 +269,8 @@ export default DataTable;
 const columnHelper = createColumnHelper<FileData>();
 const getColumns = (
   shelves: any[],
-  addFileToShelf: (folderId: string, fileId: string) => void,
-  addFileToStream: (fileId: string) => void,
+  addFileToShelf: (folderId: string, fileId: string, fileIcon: string) => void,
+  addFileToStream: (file: FileData) => void,
 ) => [
   columnHelper.accessor("name", {
     header: "Name",
@@ -292,13 +310,18 @@ const getColumns = (
                 title: folder.archiveInfo.archiveName,
                 icon: faFolders,
                 isSelected: false,
-                handler: () => addFileToShelf(folder._id, info.row.original.id),
+                handler: () =>
+                  addFileToShelf(
+                    folder._id,
+                    info.row.original.id,
+                    info.row.original.iconLink,
+                  ),
               })),
             },
             {
               title: "Add to Stream",
               icon: faBarsStaggered,
-              handler: () => addFileToStream(info.row.original.id),
+              handler: () => addFileToStream(info.row.original),
             },
             {
               title: "Download",
@@ -339,4 +362,3 @@ function getType(mimeType: string) {
     return mimeType;
   }
 }
-

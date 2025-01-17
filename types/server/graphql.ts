@@ -6786,6 +6786,7 @@ export type ShelfDetailFragment = {
   archiveName: string;
   description: string;
   files?: Array<string> | null;
+  createdBy?: string | null;
 };
 
 export type ShelfFragment = {
@@ -6809,6 +6810,7 @@ export type ShelfFragment = {
     archiveName: string;
     description: string;
     files?: Array<string> | null;
+    createdBy?: string | null;
   };
 };
 
@@ -6999,6 +7001,7 @@ export type CreateArchiveMutation = {
       archiveName: string;
       description: string;
       files?: Array<string> | null;
+      createdBy?: string | null;
     };
   };
 };
@@ -7030,6 +7033,7 @@ export type EditShelfMutation = {
       archiveName: string;
       description: string;
       files?: Array<string> | null;
+      createdBy?: string | null;
     };
   };
 };
@@ -7070,6 +7074,7 @@ export type GetArchivesQuery = {
       archiveName: string;
       description: string;
       files?: Array<string> | null;
+      createdBy?: string | null;
     };
   }>;
 };
@@ -7101,6 +7106,7 @@ export type GetArchiveQuery = {
       archiveName: string;
       description: string;
       files?: Array<string> | null;
+      createdBy?: string | null;
     };
   };
 };
@@ -7681,6 +7687,7 @@ export type CreateNewShelfVersionMutation = {
       archiveName: string;
       description: string;
       files?: Array<string> | null;
+      createdBy?: string | null;
     };
   };
 };
@@ -12669,6 +12676,7 @@ export const ShelfDetailFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
         ],
       },
     },
@@ -12745,6 +12753,7 @@ export const ShelfFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
         ],
       },
     },
@@ -24477,6 +24486,7 @@ export const CreateArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
         ],
       },
     },
@@ -24605,6 +24615,7 @@ export const EditShelfDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
         ],
       },
     },
@@ -24775,6 +24786,7 @@ export const GetArchivesDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
         ],
       },
     },
@@ -24897,6 +24909,7 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
         ],
       },
     },
@@ -26721,6 +26734,7 @@ export const CreateNewShelfVersionDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
         ],
       },
     },

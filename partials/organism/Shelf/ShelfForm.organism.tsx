@@ -1,11 +1,10 @@
 "use client";
 
-import { useQuery, useMutation, useLazyQuery } from "@apollo/client";
-import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
+import { useMutation } from "@apollo/client";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
-import { CREATE_ARCHIVE, EDIT_SHELF } from "@graphql/shelf.graphql";
-import React, { Fragment, useEffect, useMemo, useState } from "react";
+import { ModalProps } from "@atomic/molecules/Modal/Modal.component";
+import { CREATE_ARCHIVE } from "@graphql/shelf.graphql";
+import React, { useEffect, useMemo, useState } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-regular-svg-icons";
 
@@ -18,14 +17,7 @@ import { toastSuccess } from "library/toast";
 import styles from "./ShelfForm.module.scss";
 import { useRoom } from "context/Room.context";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import {
-  ArchiveTypeEnum,
-  ChatHistoryEnum,
-  SpaceAccessEnum,
-} from "@type/graphql";
-import MentionInput from "../Mention/Mention.component";
-import GroupInput from "../Mention/Group.component";
-import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
+import { ArchiveTypeEnum, SpaceAccessEnum } from "@type/graphql";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
 
@@ -95,20 +87,6 @@ const ShelfForm = (props: ArchiveFormProps) => {
       });
     },
   });
-  const [editShelf] = useMutation(EDIT_SHELF, {
-    update: (cache, { data }) => {
-      cache.modify({
-        id: `SpaceArchive:${shelf?.id}`,
-        fields: {
-          getASpaceArchiveById(existing) {
-            return {
-              ...existing,
-            };
-          },
-        },
-      });
-    },
-  });
 
   useEffect(() => {
     if (isEdit && shelf) {
@@ -121,49 +99,24 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   const onCreate: SubmitHandler<TArchive> = async (data) => {
     try {
-      // const userIds = await getGroupUsers({
-      //   variables: {
-      //     input: {
-      //       slug:
-      //     }
-      //   }
-      // })
-      if (isEdit && shelf?.id) {
-        await editShelf({
-          variables: {
-            input: {
-              archiveId: shelf.id,
-              editableObject: {
-                archiveName: data.name,
-                archiveType: flowType,
-                description: data.description,
-                access: shelfType,
-                users: participants.map((user) => user._id),
-                groupIds: groups.map((group) => group?._id),
-              },
-            },
+      await createShelf({
+        variables: {
+          data: {
+            spaceSlug: spaceId,
+            roomSlug,
+            archiveName: data.name,
+            archiveType: flowType,
+            description: data.description,
+            access: shelfType,
+            users: participants.map((user) => user._id),
+            groupIds: groups.map((group) => group?._id),
+            meetId,
           },
-        });
-      } else {
-        await createShelf({
-          variables: {
-            data: {
-              spaceSlug: spaceId,
-              roomSlug,
-              archiveName: data.name,
-              archiveType: flowType,
-              description: data.description,
-              access: shelfType,
-              users: participants.map((user) => user._id),
-              groupIds: groups.map((group) => group?._id),
-              meetId,
-            },
-          },
-        });
-      }
+        },
+      });
       if (hideModal) hideModal();
       if (onSuccess) onSuccess();
-      toastSuccess(`${isEdit ? "Edited" : "Created"} shelf successfully`);
+      toastSuccess(`Created shelf successfully`);
     } catch (error) {
       console.log(error);
     }
@@ -206,15 +159,6 @@ const ShelfForm = (props: ArchiveFormProps) => {
             selected={shelfType}
             onChange={(e) => setShelfType(e.target.value as SpaceAccessEnum)}
           />
-          {shelfType !== SpaceAccessEnum.Public && (
-            <Fragment>
-              {/* <MentionInput
-                selectedUsers={participants}
-                setSelectedUsers={setParticipants}
-              /> */}
-              <GroupInput groups={groups} setGroups={setGroups} />
-            </Fragment>
-          )}
         </fieldset>
 
         <button

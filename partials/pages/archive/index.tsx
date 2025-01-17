@@ -17,7 +17,7 @@ import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useRouter } from "next/navigation";
 import React, { Fragment, useState } from "react";
 import useNavigation from "hooks/useNavigation";
-import ShelfForm from "@atomic/organism/Shelf/ShelfForm.organism";
+import ShelfForm from "./partials/editForm/ShelfForm";
 import routes from "routes";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -104,8 +104,8 @@ const ArchiveList = (
     <Fragment>
       <Actionbar
         onCustomBack={isEdit ? () => setIsEdit(false) : null}
-        hasSearch={true}
-        title={shelf?.archiveName}
+        hasSearch={!isEdit}
+        title={isEdit ? "Edit Shelf" : shelf?.archiveName}
         titleSuffix={
           shelfdata?.getASpaceArchiveById.settings.archiveAccess ===
           SpaceAccessEnum.Private ? (
@@ -127,39 +127,37 @@ const ArchiveList = (
           onReset: () => setSearchTerm(""),
         }}
       >
-        {/* <Searchbox
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value.trim())}
-          onReset={() => setSearchTerm("")}
-          // containerStyle={{ right: "10.5rem", maxWidth: "calc(100% - 12rem)" }}
-        /> */}
-        <IconButton
-          className="mr-10"
-          variant="outline"
-          icon={faPlus}
-          onClick={() => router.push(`${archiveId}/upload`)}
-        />
+        {!isEdit && (
+          <Fragment>
+            <IconButton
+              className="mr-10"
+              variant="outline"
+              icon={faPlus}
+              onClick={() => router.push(`${archiveId}/upload`)}
+            />
 
-        <Options
-          variant="outline"
-          icon={faEllipsisV}
-          size={32}
-          onEdit={() => setIsEdit(!isEdit)}
-          onDelete={async () => {
-            await deleteShelf({
-              variables: {
-                input: {
-                  archiveId,
-                },
-              },
-            });
-            router.push(
-              toSpace({
-                page: routes.library.meetups,
-              }),
-            );
-          }}
-        />
+            <Options
+              variant="outline"
+              icon={faEllipsisV}
+              size={32}
+              onEdit={() => setIsEdit(!isEdit)}
+              onDelete={async () => {
+                await deleteShelf({
+                  variables: {
+                    input: {
+                      archiveId,
+                    },
+                  },
+                });
+                router.push(
+                  toSpace({
+                    page: routes.library.meetups,
+                  }),
+                );
+              }}
+            />
+          </Fragment>
+        )}
       </Actionbar>
       <div
         style={{ display: isEdit ? "none" : "block" }}
@@ -215,6 +213,7 @@ const ArchiveList = (
           <ShelfForm
             isEdit
             spaceId={space}
+            data={shelfdata?.getASpaceArchiveById.archiveInfo!}
             shelf={{
               id: archiveId,
               name: shelf?.archiveName ?? "",

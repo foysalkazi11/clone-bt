@@ -91,7 +91,7 @@ const GroupInput: React.FC<GroupInputProps> = ({ groups, setGroups }) => {
   };
 
   return (
-    <div className={`mt-20 ${styles["mention-input"]}`}>
+    <div className={`${styles["mention-input"]}`}>
       <div className={styles["selected-users"]}>
         {/* {groups?.map((user, index) => (
           <Tag
@@ -133,8 +133,7 @@ const GroupInput: React.FC<GroupInputProps> = ({ groups, setGroups }) => {
           type="text"
           value={inputValue}
           onChange={handleInputChange}
-          placeholder="Type @ to Select a group"
-          label="Select Group"
+          label="Enter name or email"
         />
       </TippyPopover>
     </div>
