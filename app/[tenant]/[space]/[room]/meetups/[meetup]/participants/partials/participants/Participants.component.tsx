@@ -8,7 +8,9 @@ import {
   faCommentLines,
   faEar,
   faEllipsisVertical,
+  faGear,
   faMagnifyingGlass,
+  faMicrophoneSlash,
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
 import {
@@ -32,6 +34,9 @@ import notification from "library/notification";
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import { GuestRequestActionTypes } from "@av-meetup-core/types/guest-request-action.types";
+import { MeetupGuestRequestActionEnum } from "@av-meetup-core/enums";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -43,7 +48,67 @@ type ParticipantsPageProps = {
 
 const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   //const chatId = searchParams?.["chatId"];
-  const { state } = useMeetup();
+  const { state, service } = useMeetup();
+  const { currentMeetups } = useMeetupContext();
+  const { currentMeetup } = currentMeetups;
+
+  const handleGuestRequestAction = React.useCallback(
+    async (data: GuestRequestActionTypes) => {
+      if (!service) return;
+      try {
+        await service?.guestRequestAction(data);
+        notification("success", `Requested ${data.action} successfully`);
+      } catch (error) {
+        notification("error", `Failed to request ${data.action}`);
+      }
+    },
+    [service],
+  );
+
+  const menus: TMenu[] = React.useMemo(() => {
+    let menu: TMenu[] = [
+      {
+        title: "Settings",
+        icon: faGear,
+        // handler: () => changePanel("participants"),
+      },
+    ];
+    if (currentMeetup?.session?.requests?.length) {
+      menu.push({
+        title: "Accept All",
+        icon: faCircleCheck,
+        handler: () =>
+          handleGuestRequestAction({
+            action: MeetupGuestRequestActionEnum.AcceptAll,
+            meetup: currentMeetup.id || "",
+            session: currentMeetup.session?._id || "",
+          }),
+      });
+      menu.push({
+        title: "Deny All",
+        icon: faCircleXmark,
+        handler: () =>
+          handleGuestRequestAction({
+            action: MeetupGuestRequestActionEnum.DenyAll,
+            meetup: currentMeetup.id || "",
+            session: currentMeetup.session?._id || "",
+          }),
+      });
+    }
+    menu.push({
+      title: "Mute All",
+      icon: faMicrophoneSlash,
+      handler: () => {
+        // TODO: handle leave room
+      },
+    });
+    return menu;
+  }, [
+    currentMeetup?.id,
+    currentMeetup?.session?._id,
+    currentMeetup?.session?.requests?.length,
+    handleGuestRequestAction,
+  ]);
 
   return (
     <React.Fragment>
@@ -54,7 +119,18 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           variant="outline"
           icon={faPlus}
         />
-        <IconButton variant="outline" icon={faMagnifyingGlass} />
+        <IconButton
+          variant="outline"
+          className="mr-10"
+          icon={faMagnifyingGlass}
+        />
+        <Menu items={menus}>
+          <IconButton
+            variant="outline"
+            className="mr-10"
+            icon={faEllipsisVertical}
+          />
+        </Menu>
       </Actionbar>
       <div>
         {chatId ? (
