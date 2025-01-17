@@ -38,6 +38,9 @@ import {
   TabMenu,
 } from "@atomic/molecules/Tab/Tabmenu.component";
 import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import AddMember, {
+  AddUserSuggestion,
+} from "@atomic/organism/AddMember/AddMember.organism";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -67,20 +70,18 @@ type ArchiveFormProps = {
   onSuccess?: () => void;
 };
 
-const TAB_OPTIONS = ["Details", "Access"] as const;
 const ShelfForm = (props: ArchiveFormProps) => {
   const { isEdit, shelf, data, hideModal, onSuccess } = props;
   const { slug } = useTenant();
 
-  const [tab, setTab] = useState<(typeof TAB_OPTIONS)[number]>(TAB_OPTIONS[0]);
+  const [viewOnly, setViewOnly] = useState<boolean>(false);
   const [shelfType, setShelfType] = useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
   );
   const [flowType, setFlowType] = useState<ArchiveTypeEnum>(
-    ArchiveTypeEnum.ViewOnly,
+    ArchiveTypeEnum.NoFlow,
   );
-  const [participants, setParticipants] = useState<any[]>([]);
-  const [groups, setGroups] = useState<any[]>([]);
+  const [users, setUsers] = useState<AddUserSuggestion[]>([]);
 
   const methods = useForm<TArchive>({
     resolver: zodResolver(archiveSchema),
@@ -104,16 +105,22 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   useEffect(() => {
     if (isEdit && shelf) {
+      setFlowType(data.archiveType!);
+      setViewOnly(data.viewOnly!);
       setShelfType(shelf.access);
-      setGroups(shelf.groupIds);
-      setParticipants([]);
       methods.reset(shelf);
     }
-  }, [isEdit, shelf, methods]);
+  }, [isEdit, shelf, methods, data]);
 
   const onCreate: SubmitHandler<TArchive> = async (data) => {
     if (!shelf) return;
     try {
+      const userlist: string[] = [];
+      const grouplist: string[] = [];
+      users.forEach((user) => {
+        if (user.isGroup) grouplist.push(user._id);
+        else userlist.push(user._id);
+      });
       await editShelf({
         variables: {
           input: {
@@ -123,8 +130,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
               archiveType: flowType,
               description: data.description,
               access: shelfType,
-              users: participants.map((user) => user._id),
-              groupIds: groups.map((group) => group?._id),
+              viewOnly: viewOnly,
+              users: userlist,
+              groupIds: grouplist,
             },
           },
         },
@@ -159,13 +167,18 @@ const ShelfForm = (props: ArchiveFormProps) => {
               label: "Details",
               content: (
                 <Fragment>
-                  <div className="flex ai-center mt-20 mb-30">
+                  <div className="flex ai-center jc-between mt-20 mb-30">
                     <RadioButton
                       options={ARCHIVE_TYPE}
                       selected={flowType}
                       onChange={(e) =>
                         setFlowType(e.target.value as ArchiveTypeEnum)
                       }
+                    />
+                    <Checkbox
+                      label="View Only"
+                      checked={viewOnly}
+                      onChange={(e) => setViewOnly(e.target.checked)}
                     />
                   </div>
                   <Textfield label="Name" name="name" className="mb-30" />
@@ -186,7 +199,8 @@ const ShelfForm = (props: ArchiveFormProps) => {
                     }
                   />
                   <p className="mt-30 mb-10">Invite People and Groups</p>
-                  <GroupInput groups={groups} setGroups={setGroups} />
+                  <AddMember className="mt-30" usersState={[users, setUsers]} />
+                  {/* <GroupInput groups={groups} setGroups={setGroups} /> */}
                 </fieldset>
               ),
             },
@@ -207,7 +221,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
 const ARCHIVE_TYPE = [
   { id: "Flow Up", value: ArchiveTypeEnum.FlowUp },
   { id: "Flow Down", value: ArchiveTypeEnum.FlowDown },
-  { id: "No Flow", value: ArchiveTypeEnum.ViewOnly },
+  { id: "No Flow", value: ArchiveTypeEnum.NoFlow },
 ];
 
 const CONTENT_ACCESS = [

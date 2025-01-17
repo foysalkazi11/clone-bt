@@ -175,7 +175,7 @@ export type ApplicationSettingInput = {
 export enum ArchiveTypeEnum {
   FlowDown = "FLOW_DOWN",
   FlowUp = "FLOW_UP",
-  ViewOnly = "VIEW_ONLY",
+  NoFlow = "NO_FLOW",
 }
 
 export type AudioMetaDataInput = {
@@ -459,6 +459,7 @@ export type CreateEditSpaceArchive = {
   removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   spaceBlogs?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  viewOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export type CreateEditSpaceBlog = {
@@ -635,6 +636,7 @@ export type CreateNewSpaceArchive = {
   spaceSlug: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  viewOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export type CreateNewSpaceBlog = {
@@ -666,12 +668,6 @@ export type CreateNewSpaceRoom = {
   /**   enablingAddingMembers: Boolean */
   discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
-  /**
-   *   accessTo: AccessToType
-   *  participantsSettings: ParticipantsSettingsInput
-   *  streamSettings: StreamSettingsInput
-   *  roomAccess: SpaceAccessEnum
-   */
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   /**
    *   isPublishedToDiscovery: Boolean
@@ -681,6 +677,12 @@ export type CreateNewSpaceRoom = {
   meetupSolutions: MeetupSolutionsInput;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name: Scalars["String"]["input"];
+  /**
+   *   accessTo: AccessToType
+   *  participantsSettings: ParticipantsSettingsInput
+   *  streamSettings: StreamSettingsInput
+   */
+  roomAccess?: InputMaybe<SpaceAccessEnum>;
   roomImage?: InputMaybe<ImageInput>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -2909,6 +2911,8 @@ export type GetUserAndGroupDataQuery = {
     _id: string;
     isGroup?: boolean | null;
     name: string;
+    firstName?: string | null;
+    lastName?: string | null;
   }>;
 };
 
@@ -6787,6 +6791,8 @@ export type ShelfDetailFragment = {
   description: string;
   files?: Array<string> | null;
   createdBy?: string | null;
+  archiveType?: ArchiveTypeEnum | null;
+  viewOnly?: boolean | null;
 };
 
 export type ShelfFragment = {
@@ -6811,6 +6817,8 @@ export type ShelfFragment = {
     description: string;
     files?: Array<string> | null;
     createdBy?: string | null;
+    archiveType?: ArchiveTypeEnum | null;
+    viewOnly?: boolean | null;
   };
 };
 
@@ -7002,6 +7010,8 @@ export type CreateArchiveMutation = {
       description: string;
       files?: Array<string> | null;
       createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
     };
   };
 };
@@ -7034,6 +7044,8 @@ export type EditShelfMutation = {
       description: string;
       files?: Array<string> | null;
       createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
     };
   };
 };
@@ -7075,6 +7087,8 @@ export type GetArchivesQuery = {
       description: string;
       files?: Array<string> | null;
       createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
     };
   }>;
 };
@@ -7107,6 +7121,8 @@ export type GetArchiveQuery = {
       description: string;
       files?: Array<string> | null;
       createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
     };
   };
 };
@@ -7688,6 +7704,8 @@ export type CreateNewShelfVersionMutation = {
       description: string;
       files?: Array<string> | null;
       createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
     };
   };
 };
@@ -12677,6 +12695,8 @@ export const ShelfDetailFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -12754,6 +12774,8 @@ export const ShelfFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -16401,6 +16423,8 @@ export const GetUserAndGroupDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "isGroup" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -24487,6 +24511,8 @@ export const CreateArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -24616,6 +24642,8 @@ export const EditShelfDocument = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -24787,6 +24815,8 @@ export const GetArchivesDocument = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -24910,6 +24940,8 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -26735,6 +26767,8 @@ export const CreateNewShelfVersionDocument = {
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },

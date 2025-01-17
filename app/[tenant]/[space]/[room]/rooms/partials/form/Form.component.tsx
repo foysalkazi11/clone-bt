@@ -89,21 +89,8 @@ const RoomForm = ({
           spaceSlug: spaceId,
           meetupSolutions,
           ...rest,
+          roomAccess: roomType,
         },
-      },
-    });
-
-    await publish({
-      mutate: createRoom,
-      state: createState,
-      variables: {
-        data: {},
-      },
-      success: "Created Room",
-      onSuccess: () => {
-        methods.reset(defaultRoom);
-        // setIsActive(false);
-        onClose();
       },
     });
   };

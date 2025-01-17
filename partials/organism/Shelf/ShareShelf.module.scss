@@ -9,19 +9,9 @@
     padding: 1rem 1.5rem;
   }
   &__list {
-    padding: 2rem;
-    li {
-      display: flex;
-      align-items: center;
-      &:not(:last-child) {
-        margin-bottom: 1.25rem;
-      }
-      label {
-        min-width: 15rem;
-      }
-      span {
-        margin-left: 5rem;
-      }
+    margin: 2rem 0;
+    td {
+      padding: 1rem;
     }
   }
   &__btn {

@@ -7,6 +7,8 @@ gql(`
     description
     files
     createdBy
+    archiveType
+    viewOnly
   }
 
   fragment Shelf on ShelfVersion {

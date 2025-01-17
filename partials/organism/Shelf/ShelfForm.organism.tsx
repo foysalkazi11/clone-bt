@@ -20,6 +20,7 @@ import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { ArchiveTypeEnum, SpaceAccessEnum } from "@type/graphql";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
+import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -55,10 +56,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
     SpaceAccessEnum.Public,
   );
   const [flowType, setFlowType] = useState<ArchiveTypeEnum>(
-    ArchiveTypeEnum.ViewOnly,
+    ArchiveTypeEnum.NoFlow,
   );
-  const [participants, setParticipants] = useState<any[]>([]);
-  const [groups, setGroups] = useState<any[]>([]);
+  const [viewOnly, setViewOnly] = useState<boolean>(false);
 
   const methods = useForm<TArchive>({
     resolver: zodResolver(archiveSchema),
@@ -91,8 +91,6 @@ const ShelfForm = (props: ArchiveFormProps) => {
   useEffect(() => {
     if (isEdit && shelf) {
       setShelfType(shelf.access);
-      setGroups(shelf.groupIds);
-      setParticipants([]);
       methods.reset(shelf);
     }
   }, [isEdit, shelf, methods]);
@@ -108,9 +106,10 @@ const ShelfForm = (props: ArchiveFormProps) => {
             archiveType: flowType,
             description: data.description,
             access: shelfType,
-            users: participants.map((user) => user._id),
-            groupIds: groups.map((group) => group?._id),
+            users: [],
+            groupIds: [],
             meetId,
+            viewOnly,
           },
         },
       });
@@ -142,11 +141,16 @@ const ShelfForm = (props: ArchiveFormProps) => {
       </div>
 
       <FormProvider {...methods}>
-        <div className="flex ai-center mb-30">
+        <div className="flex ai-center jc-between mb-30">
           <RadioButton
             options={ARCHIVE_TYPE}
             selected={flowType}
             onChange={(e) => setFlowType(e.target.value as ArchiveTypeEnum)}
+          />
+          <Checkbox
+            label="View Only"
+            checked={viewOnly}
+            onChange={(e) => setViewOnly(e.target.checked)}
           />
         </div>
         <Textfield label="Name" name="name" className="mb-20" />
@@ -175,7 +179,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
 const ARCHIVE_TYPE = [
   { id: "Flow Up", value: ArchiveTypeEnum.FlowUp },
   { id: "Flow Down", value: ArchiveTypeEnum.FlowDown },
-  { id: "No Flow", value: ArchiveTypeEnum.ViewOnly },
+  { id: "No Flow", value: ArchiveTypeEnum.NoFlow },
 ];
 
 const CONTENT_ACCESS = [

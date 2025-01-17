@@ -17,6 +17,8 @@ export const GET_INVITE_SUGGESTIONS = gql(`
       _id
       isGroup
       name
+      firstName
+      lastName
     }
   }
 `);

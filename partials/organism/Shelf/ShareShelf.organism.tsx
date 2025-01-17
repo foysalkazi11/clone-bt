@@ -47,7 +47,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
   const { spaceId, hideModal } = props;
   const { slug: roomSlug } = useRoom();
   const [query, setQuery] = useState("");
-  const [archives, setArchives] = useState<string[]>([]);
+  const [archives, setArchives] = useState("");
 
   const { meetupId, currentMeetups, isMeetup } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
@@ -101,8 +101,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
   };
 
   const onSelectShelf = (id: string) => {
-    if (archives.includes(id)) return;
-    setArchives((prev) => [...prev, id]);
+    setArchives(id);
   };
 
   return (
@@ -128,17 +127,20 @@ const ShareShelf = (props: ArchiveFormProps) => {
           }
         }}
       />
-      <ul className={styles.shelf__list}>
+      <table className={styles.shelf__list}>
         {data?.getAllSpaceArchivesForCreatingVersion.map((archive) => (
-          <li key={archive._id}>
-            <Checkbox
-              label={archive.archiveName}
-              onChange={() => onSelectShelf(archive._id)}
-            />
-            <span>{archive.source}</span>
-          </li>
+          <tr key={archive._id}>
+            <td>
+              <Checkbox
+                label={archive.archiveName}
+                checked={archives === archive._id}
+                onChange={() => onSelectShelf(archive._id)}
+              />
+            </td>
+            <td>{archive.source}</td>
+          </tr>
         ))}
-      </ul>
+      </table>
       <button className={styles.shelf__btn} onClick={onCreateVersion}>
         Save
       </button>
