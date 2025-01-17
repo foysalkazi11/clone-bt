@@ -144,6 +144,8 @@ const documents = {
     types.GetMeetUpListDocument,
   "\nmutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {\n  sendMessagesToMeetParticipants(input: $input)\n}\n":
     types.SendMessagesToMeetParticipantsDocument,
+  "\nquery GetChatIdForAdminMessage($meetId: String!) {\n  getChatIdForAdminMessage(meetId: $meetId) {\n    chatId\n    inviteId\n  }\n}\n":
+    types.GetChatIdForAdminMessageDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -772,6 +774,12 @@ export function gql(
 export function gql(
   source: "\nmutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {\n  sendMessagesToMeetParticipants(input: $input)\n}\n",
 ): (typeof documents)["\nmutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {\n  sendMessagesToMeetParticipants(input: $input)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery GetChatIdForAdminMessage($meetId: String!) {\n  getChatIdForAdminMessage(meetId: $meetId) {\n    chatId\n    inviteId\n  }\n}\n",
+): (typeof documents)["\nquery GetChatIdForAdminMessage($meetId: String!) {\n  getChatIdForAdminMessage(meetId: $meetId) {\n    chatId\n    inviteId\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

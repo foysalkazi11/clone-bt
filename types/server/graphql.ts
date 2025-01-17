@@ -5798,6 +5798,19 @@ export type SendMessagesToMeetParticipantsMutation = {
   sendMessagesToMeetParticipants: string;
 };
 
+export type GetChatIdForAdminMessageQueryVariables = Exact<{
+  meetId: Scalars["String"]["input"];
+}>;
+
+export type GetChatIdForAdminMessageQuery = {
+  __typename?: "Query";
+  getChatIdForAdminMessage: {
+    __typename?: "AdminMessageSendData";
+    chatId?: string | null;
+    inviteId?: string | null;
+  };
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -21441,6 +21454,61 @@ export const SendMessagesToMeetParticipantsDocument = {
 } as unknown as DocumentNode<
   SendMessagesToMeetParticipantsMutation,
   SendMessagesToMeetParticipantsMutationVariables
+>;
+export const GetChatIdForAdminMessageDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetChatIdForAdminMessage" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getChatIdForAdminMessage" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "meetId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "meetId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "chatId" } },
+                { kind: "Field", name: { kind: "Name", value: "inviteId" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetChatIdForAdminMessageQuery,
+  GetChatIdForAdminMessageQueryVariables
 >;
 export const MentionsDocument = {
   kind: "Document",
