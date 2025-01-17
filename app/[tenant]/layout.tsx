@@ -10,6 +10,8 @@ import PushNotification from "@atomic/atoms/PushNotification.component";
 import NotificationsProvider from "context/Notifications.Context";
 import BannerProvider from "context/Banner.context";
 import Call from "@atomic/organism/Alert/Call.component";
+import { redirect } from "next/navigation";
+
 interface TenantLayoutProps {
   params: {
     tenant: string;
@@ -27,14 +29,27 @@ const TenantLayout = async ({
   if (!tenant) return <></>;
 
   const client = getClient();
-  const { data } = await client.query({
-    query: GET_TENANT_INFO,
-    variables: {
-      tenantId: tenant,
-    },
-  });
+  let result = null;
 
-  const result = data.getATenantByTenantIdGlobal;
+  try {
+    const { data } = await client.query({
+      query: GET_TENANT_INFO,
+      variables: {
+        tenantId: tenant,
+      },
+    });
+
+    result = data.getATenantByTenantIdGlobal;
+  } catch (error) {
+    console.error("Error fetching tenant data:", error);
+    redirect("/"); // Redirect to an error page
+    return
+  }
+
+  if (!result) {
+    return <div>Error: Tenant data not found</div>;
+  }
+
 
   return (
     <Fragment>
@@ -67,16 +82,28 @@ export async function generateMetadata(
 
   // fetch data
   const client = getClient();
-  const { data } = await client.query({
-    query: GET_TENANT_META_INFO,
-    variables: {
-      tenantId: tenant,
-    },
-  });
+
+  let metaData = null;
+
+  try {
+    const { data } = await client.query({
+      query: GET_TENANT_META_INFO,
+      variables: {
+        tenantId: tenant,
+      },
+    });
+
+    metaData = data.getATenantByTenantIdGlobal;
+  } catch (error) {
+    console.error("Error fetching tenant data:", error);
+  }
+
+  if (!metaData) {
+    return {};
+  }
 
   // optionally access and extend (rather than replace) parent metadata
   const previousImages = (await parent).openGraph?.images || [];
-  const metaData = data.getATenantByTenantIdGlobal;
   const url = `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${tenant}`;
   return {
     title: metaData.tenantName,

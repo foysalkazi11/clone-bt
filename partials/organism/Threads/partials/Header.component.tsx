@@ -487,6 +487,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     const filterUser = users?.filter((user) => user?._id !== userId);
     if (!filterUser?.length)
       return notification("error", "Participant not found!!!");
+    console.log("Call filterUser", filterUser);
+    // We can emit the socket event here
     handleCreateOneToOneMeetup(
       { displayName: memberName },
       filterUser?.map((user) => ({
