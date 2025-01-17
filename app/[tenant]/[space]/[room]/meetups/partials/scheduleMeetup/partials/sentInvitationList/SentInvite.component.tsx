@@ -1,8 +1,12 @@
-import React, { useMemo, useState } from "react";
+import React, { Fragment, useMemo, useState } from "react";
 import styles from "./SentInvite.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { IconDefinition } from "@fortawesome/pro-light-svg-icons";
-import { useQuery } from "@apollo/client";
+import {
+  faCommentLines,
+  faTimes,
+  IconDefinition,
+} from "@fortawesome/pro-light-svg-icons";
+import { useLazyQuery, useQuery } from "@apollo/client";
 import { useParams } from "next/navigation";
 import { useRoom } from "context/Room.context";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
@@ -11,6 +15,7 @@ import { format, parseISO } from "date-fns";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import useInviteUser from "hooks/api/useInviteUser";
 import {
+  AdminMessageFilter,
   GetAScheduleMeetupInviteListQuery,
   GetSpaceInviteInfoQuery,
   InviteInput,
@@ -38,7 +43,14 @@ import {
 } from "@tanstack/react-table";
 import { columns } from "./table/TableColumns";
 import Table from "@atomic/molecules/Table/Table.component";
-import { GET_A_SCHEDULE_MEETUP_INVITE_LIST } from "@graphql/meetup.graphql";
+import {
+  GET_A_SCHEDULE_MEETUP_INVITE_LIST,
+  GET_CHAT_ID_FOR_ADMIN_MESSAGE,
+} from "@graphql/meetup.graphql";
+import Panel from "@atomic/molecules/Panel/Panel.component";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import Conversation from "app/[tenant]/[space]/[room]/settings/participants/access/partials/Conversation";
+import { filter } from "rxjs";
 const numArray = createNumArray(7);
 
 export type TInviteUser = {
@@ -91,6 +103,28 @@ const SentInvite = ({
   });
   // const [rowSelection, setRowSelection] = React.useState({});
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [filter, setFilter] = useState<AdminMessageFilter>({});
+  const [invites, setInvites] = useState<string[]>([]);
+  const [showMessages, setShowMessages] = useState(false);
+  const [getChatIdForAdmin] = useLazyQuery(GET_CHAT_ID_FOR_ADMIN_MESSAGE);
+
+  const openAdminMessagePanel = async (value: string) => {
+    try {
+      if (value) {
+        const { data } = await getChatIdForAdmin({
+          variables: { meetId: value },
+        });
+        setInvites([data?.getChatIdForAdminMessage?.inviteId || ""]);
+        toggleAdminMessagePanel();
+      } else {
+        setInvites([]);
+        toggleAdminMessagePanel();
+      }
+    } catch (error) {}
+  };
+  const toggleAdminMessagePanel = () => {
+    setShowMessages((pre) => !pre);
+  };
 
   const funWithdrawInvite = async (inviteId: string) => {
     const toastId = notificationLoading();
@@ -155,18 +189,22 @@ const SentInvite = ({
 
   const invitees = useMemo(() => {
     return {
-      spaceInvites: getAMeetInfo.scheduleMeetMembers,
+      spaceInvites: getAMeetInfo.scheduleMeetMembers?.map((invitee) => ({
+        ...invitee,
+        meetId: getAMeetInfo?.meetId,
+      })),
       total: getAMeetInfo.scheduleMeetMembers?.length,
       scheduleMemberAcceptanceChart: getAMeetInfo.scheduleMemberAcceptanceChart,
     };
   }, [
+    getAMeetInfo.meetId,
     getAMeetInfo.scheduleMeetMembers,
     getAMeetInfo.scheduleMemberAcceptanceChart,
   ]);
 
   const table = useReactTable({
     data: invitees.spaceInvites || [],
-    columns: columns(),
+    columns: columns(openAdminMessagePanel),
     manualPagination: true,
     pageCount: -1,
     onPaginationChange: setPagination,
@@ -185,7 +223,31 @@ const SentInvite = ({
   });
 
   return (
-    <div>
+    <Fragment>
+      <Panel
+        float={true}
+        always={false}
+        // width="200px"
+        className={styles.panel}
+        icon={faCommentLines}
+        direction="right"
+        open={showMessages}
+        onToggle={() => {
+          toggleAdminMessagePanel();
+          // setShowHubMessages(false);
+          // setSelected(null);
+          // if (!showMessages) onHubStream();
+        }}
+      >
+        <Actionbar title="Admin Stream">
+          <IconButton
+            variant="outline"
+            icon={faTimes}
+            onClick={toggleAdminMessagePanel}
+          />
+        </Actionbar>
+        <Conversation invites={invites} filter={filter} />
+      </Panel>
       <div className={styles.inviteInfoBar}>
         <SmallInfoBox
           text="Invited"
@@ -219,7 +281,7 @@ const SentInvite = ({
         </div>
       </div>
       <Table table={table} pagination={true} totalCount={invitees?.total} />
-    </div>
+    </Fragment>
   );
 };
 
