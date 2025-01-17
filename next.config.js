@@ -20,6 +20,23 @@ const nextConfig = {
         destination: "/account/dashboard",
         permanent: true,
       },
+      {
+        source: "/:tenant/:space",
+        destination: "/:tenant/:space/participants",
+        permanent: true,
+        has: [
+          {
+            type: 'query',
+            key: 'account',
+            value: 'false',
+          },
+        ],
+      },
+      {
+        source: "/:tenant/:space/rooms/:room",
+        destination: "/:tenant/:space/rooms/:room/participants",
+        permanent: true
+      },
     ];
   },
   async rewrites() {
@@ -49,7 +66,7 @@ const nextConfig = {
         destination: "/:tenant/:space/:room/:path*",
       },
       {
-        source: `/:tenant/:space/:path*`,
+        source: "/:tenant/:space/:path*",
         destination: "/:tenant/:space/room/:path*",
       },
     ];
