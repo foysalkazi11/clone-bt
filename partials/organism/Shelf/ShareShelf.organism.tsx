@@ -94,7 +94,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
         input: {
           spaceSlug: spaceId,
           roomSlug,
-          archiveId: archives[0],
+          archiveId: archives,
         },
       },
     });
