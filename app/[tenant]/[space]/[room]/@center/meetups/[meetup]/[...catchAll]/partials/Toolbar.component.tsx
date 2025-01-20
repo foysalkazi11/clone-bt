@@ -93,9 +93,6 @@ const withMeetupParticipantProvider = (
   const WrappedComponentWithDisplayName = (props: any) => {
     // Use ToolbarProps for props
     const { state } = useMeetup();
-    console.log({
-      localParticipantInfo: JSON.parse(state.localParticipant?.metadata || ""),
-    });
 
     if (!state.localParticipant) return <WrappedComponent {...props} />;
     return (
