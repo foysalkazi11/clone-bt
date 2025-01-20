@@ -36,7 +36,12 @@ import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { GuestRequestActionTypes } from "@av-meetup-core/types/guest-request-action.types";
-import { MeetupGuestRequestActionEnum } from "@av-meetup-core/enums";
+import {
+  AVMeetupParticipantRoleType,
+  MeetupGuestRequestActionEnum,
+} from "@av-meetup-core/enums";
+import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -48,7 +53,7 @@ type ParticipantsPageProps = {
 
 const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   //const chatId = searchParams?.["chatId"];
-  const { state, service } = useMeetup();
+  const { service } = useMeetup();
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
 
@@ -79,7 +84,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         icon: faCircleCheck,
         handler: () =>
           handleGuestRequestAction({
-            action: MeetupGuestRequestActionEnum.AcceptAll,
+            action: "AcceptAll" as MeetupGuestRequestActionEnum.AcceptAll,
             meetup: currentMeetup.id || "",
             session: currentMeetup.session?._id || "",
           }),
@@ -89,7 +94,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         icon: faCircleXmark,
         handler: () =>
           handleGuestRequestAction({
-            action: MeetupGuestRequestActionEnum.DenyAll,
+            action: "DenyAll" as MeetupGuestRequestActionEnum.DenyAll,
             meetup: currentMeetup.id || "",
             session: currentMeetup.session?._id || "",
           }),
@@ -151,138 +156,149 @@ type WaitingRoomParticipantsProps = {
   sessionId: string;
   meetupId: string;
 };
-const WaitingRoomParticipants = () =>
-  //   {
-  //   waitingParticipants,
-  //   meetupId,
-  //   sessionId
-  // }: WaitingRoomParticipantsProps
-  {
-    const { service } = useMeetup();
-    const { currentMeetups } = useMeetupContext();
-    const { currentMeetup } = currentMeetups;
-    if (!currentMeetup) return null;
-    const { id: meetupId, session } = currentMeetup;
-    console.log({ waitingParticipant: session?.requests });
-    if (!session?.requests?.length) return null;
+const WaitingRoomParticipants = () => {
+  const { currentMeetups } = useMeetupContext();
+  const { currentMeetup } = currentMeetups;
+  const { handleAcceptOrRejectGuestJoinRequest, acceptLoading, rejectLoading } =
+    useAcceptOrDenyJoinRequest();
+  const { state } = useMeetup();
+  const userInfo = JSON.parse(state.localParticipant?.metadata || "");
+  if (!currentMeetup) return null;
+  const { id: meetupId, session } = currentMeetup;
+  console.log({ waitingParticipant: session?.requests });
+  if (!session?.requests?.length) return null;
+  if (userInfo.role !== AVMeetupParticipantRoleType.Host) return null;
 
-    const handleAcceptOrRejectGuestJoinRequest = async (
-      uuid: string,
-      guestEmail: string,
-      acceptJoinRequest: boolean = true,
-    ) => {
-      if (!uuid || !session?._id)
-        return notification("error", "No session found");
-      if (!meetupId) return notification("error", "No Meetup found");
-      if (!guestEmail) return notification("error", "Guest email not found");
+  // const handleAcceptOrRejectGuestJoinRequest = async (
+  //   uuid: string,
+  //   guestEmail: string,
+  //   acceptJoinRequest: boolean = true,
+  // ) => {
+  //   if (!uuid || !session?._id)
+  //     return notification("error", "No session found");
+  //   if (!meetupId) return notification("error", "No Meetup found");
+  //   if (!guestEmail) return notification("error", "Guest email not found");
+  //   console.log({ uuid, guestEmail, acceptJoinRequest });
 
-      try {
-        if (acceptJoinRequest) {
-          await service?.acceptGuestJoinRequest({
-            uuid,
-            session: session?._id,
-            meetup: meetupId,
-            email: guestEmail,
-          });
-        } else {
-          await service?.denyGuestJoinRequest({
-            uuid,
-            session: session?._id,
-            meetup: meetupId,
-            email: guestEmail,
-          });
-        }
-      } catch (error) {
-        notification(
-          "error",
-          `Failed to ${acceptJoinRequest ? "accept" : "reject"} guest join request`,
-        );
-      }
-    };
+  //   try {
+  //     if (acceptJoinRequest) {
+  //       await service?.acceptGuestJoinRequest({
+  //         uuid,
+  //         session: session?._id,
+  //         meetup: meetupId,
+  //         email: guestEmail,
+  //       });
+  //     } else {
+  //       await service?.denyGuestJoinRequest({
+  //         uuid,
+  //         session: session?._id,
+  //         meetup: meetupId,
+  //         email: guestEmail,
+  //       });
+  //     }
+  //   } catch (error) {
+  //     notification(
+  //       "error",
+  //       `Failed to ${acceptJoinRequest ? "accept" : "reject"} guest join request`,
+  //     );
+  //   }
+  // };
 
-    return (
-      <div className={styles.participantContainer}>
-        <div className={styles.singleParticipantContainer}>
-          <div className={styles.singleParticipantContainer__leftSide}>
-            <h4 className={styles.singleParticipantContainer__leftSide__header}>
-              Waiting Room
-            </h4>
-          </div>
-          <div className={styles.singleParticipantContainer__rightSide}>
-            <TippyTooltip content="Accept">
-              <Icon icon={faCircleCheckBold} size={18} color="#28C397" />
-            </TippyTooltip>
-            <TippyTooltip content="Reject">
-              <Icon
-                icon={faCircleXmarkBold}
-                size={18}
-                color="#F00"
-                className="mr-20"
-              />
-            </TippyTooltip>
-
-            {/* <IconButton icon={faEllipsisVertical} size={32} iconSize={18} /> */}
-          </div>
+  return (
+    <div className={styles.participantContainer}>
+      <div className={styles.singleParticipantContainer}>
+        <div className={styles.singleParticipantContainer__leftSide}>
+          <h4 className={styles.singleParticipantContainer__leftSide__header}>
+            Waiting Room
+          </h4>
         </div>
+        <div className={styles.singleParticipantContainer__rightSide}>
+          <TippyTooltip content="Accept">
+            <Icon
+              icon={faCircleCheckBold}
+              size={18}
+              color="var(--color-accepted)"
+            />
+          </TippyTooltip>
+          <TippyTooltip content="Reject">
+            <Icon
+              icon={faCircleXmarkBold}
+              size={18}
+              color="var(--color-rejected)"
+              className="mr-20"
+            />
+          </TippyTooltip>
 
-        {session?.requests?.map((participant) => {
-          const { image, uuid } = participant;
-          return (
-            <div
-              key={participant.uuid}
-              className={styles.singleParticipantContainer}
-            >
-              <div className={styles.singleParticipantContainer__leftSide}>
-                <Avatar src={image || ""} size={38} />
-                <p
-                  className={styles.singleParticipantContainer__participantName}
-                >
-                  {getUserName(participant)}
-                </p>
-              </div>
-              <div className={styles.singleParticipantContainer__rightSide}>
-                <TippyTooltip content="Accept">
+          {/* <IconButton icon={faEllipsisVertical} size={32} iconSize={18} /> */}
+        </div>
+      </div>
+
+      {session?.requests?.map((participant) => {
+        const { image, uuid } = participant;
+        return (
+          <div
+            key={participant.uuid}
+            className={styles.singleParticipantContainer}
+          >
+            <div className={styles.singleParticipantContainer__leftSide}>
+              <Avatar src={image || ""} size={38} />
+              <p className={styles.singleParticipantContainer__participantName}>
+                {getUserName(participant)}
+              </p>
+            </div>
+            <div className={styles.singleParticipantContainer__rightSide}>
+              <TippyTooltip content="Accept">
+                {acceptLoading ? (
+                  <Spinner size={18} variant="primary" />
+                ) : (
                   <Icon
                     icon={faCircleCheck}
                     size={18}
-                    color="#28C397"
+                    color="var(--color-accepted)"
                     className="pointer"
                     onClick={() =>
                       handleAcceptOrRejectGuestJoinRequest(
                         uuid || "",
-                        //@ts-ignore
                         participant?.email || "",
+                        session?._id || "",
+                        meetupId || "",
                         true,
                       )
                     }
                   />
-                </TippyTooltip>
-                <TippyTooltip content="Reject">
+                )}
+              </TippyTooltip>
+              <TippyTooltip content="Reject">
+                {rejectLoading ? (
+                  <Spinner size={18} variant="primary" />
+                ) : (
                   <Icon
                     icon={faCircleXmark}
                     size={18}
-                    color="#F00"
+                    color="var(--color-rejected)"
                     className="pointer mr-20"
                     onClick={() =>
                       handleAcceptOrRejectGuestJoinRequest(
                         uuid || "",
-                        //@ts-ignore
                         participant?.email || "",
+                        session?._id || "",
+                        meetupId || "",
                         false,
                       )
                     }
                   />
-                </TippyTooltip>
+                )}
+              </TippyTooltip>
 
-                {/* <IconButton icon={faEllipsisVertical} size={32} iconSize={18} /> */}
-              </div>
+              {/* <IconButton icon={faEllipsisVertical} size={32} iconSize={18} /> */}
             </div>
-          );
-        })}
-        <div className={styles.participantContainer__borderBottom}></div>
-      </div>
-    );
-  };
+          </div>
+        );
+      })}
+      <div className={styles.participantContainer__borderBottom}></div>
+    </div>
+  );
+};
 
 type ParticipantProps = {
   participant: RemoteParticipant;

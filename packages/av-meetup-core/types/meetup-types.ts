@@ -114,4 +114,6 @@ export type AVPermissions = {
   canAddOffers: boolean;
   canCreateBlog: boolean;
   canCreateCanvasPages: boolean;
+  role?: AVMeetupParticipantRoleType;
+  userType?: string;
 };

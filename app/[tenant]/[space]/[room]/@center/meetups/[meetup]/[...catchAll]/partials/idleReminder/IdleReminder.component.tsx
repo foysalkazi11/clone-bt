@@ -8,7 +8,9 @@ import Button from "@atomic/atoms/Button/Button.component";
 import { useOnActivityStatusChange } from "@av-meetup-react/hooks";
 import useCountdown from "hooks/interface/useCountdown";
 import useJoinMeetup from "../hooks/useJoinMeetup";
-import AudioPlay from "@atomic/atoms/Audio/AudioPlay.component";
+import AudioPlay, {
+  useAudioController,
+} from "@atomic/atoms/Audio/AudioPlay.component";
 
 const IdleReminder = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -19,27 +21,28 @@ const IdleReminder = () => {
     });
   //   console.log(count);
   const [showModal, setShowModal] = React.useState(false);
-  const checkSpeakerStart = useCallback(() => {
-    if (audioRef.current && audioRef.current.paused) {
-      audioRef.current.play();
-    }
-  }, []);
+  const { paly, pause } = useAudioController(audioRef);
+  // const checkSpeakerStart = useCallback(() => {
+  //   if (audioRef.current && audioRef.current.paused) {
+  //     audioRef.current.play();
+  //   }
+  // }, []);
 
-  const checkSpeakerStop = useCallback(() => {
-    if (audioRef.current && !audioRef.current.paused) {
-      audioRef.current.pause();
-    }
-  }, []);
+  // const checkSpeakerStop = useCallback(() => {
+  //   if (audioRef.current && !audioRef.current.paused) {
+  //     audioRef.current.pause();
+  //   }
+  // }, []);
 
   const hideModal = () => {
-    checkSpeakerStop();
+    pause();
     resetCountdown();
     setShowModal(false);
   };
   const openModal = () => {
     setShowModal(true);
     startCountdown();
-    checkSpeakerStart();
+    paly();
   };
   useOnActivityStatusChange((value) => {
     if (value) {
