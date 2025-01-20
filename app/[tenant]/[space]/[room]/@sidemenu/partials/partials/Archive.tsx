@@ -18,6 +18,7 @@ const AddToArchive = () => {
   const { id } = useSpace();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showSharedForm, setShowSharedForm] = useState(false);
+
   return (
     <Fragment>
       <Modal
@@ -26,11 +27,7 @@ const AddToArchive = () => {
         show={showCreateForm}
         hideModal={() => setShowCreateForm(false)}
       >
-        <ArchiveForm
-          isEdit={false}
-          spaceId={id}
-          hideModal={() => setShowCreateForm(false)}
-        />
+        <ArchiveForm hideModal={() => setShowCreateForm(false)} />
       </Modal>
       <Modal
         width="60rem"
@@ -38,11 +35,7 @@ const AddToArchive = () => {
         show={showSharedForm}
         hideModal={() => setShowSharedForm(false)}
       >
-        <ShareShelf
-          isEdit={false}
-          spaceId={id}
-          hideModal={() => setShowSharedForm(false)}
-        />
+        <ShareShelf hideModal={() => setShowSharedForm(false)} />
       </Modal>
       <Menu
         items={[

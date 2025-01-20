@@ -31,11 +31,10 @@
     }
   }
   &__access {
-    > * {
-      margin: 2rem 0;
-    }
+    margin-bottom: 2rem;
     p {
       font-weight: 600;
+      margin-bottom: 1rem;
     }
   }
   &__checkbox {

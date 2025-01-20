@@ -23,6 +23,7 @@ const RadioButton = (props: RadioButtonProps) => {
     name,
     className,
     selected,
+    disabled,
     radioButtonsContainerStyle = {},
     ...InputProps
   } = props;
@@ -53,7 +54,7 @@ const RadioButton = (props: RadioButtonProps) => {
                 <label
                   key={value}
                   htmlFor={id}
-                  className={`${styles.custom_radio}`}
+                  className={`${styles.custom_radio} ${disabled ? styles.disabled : ""}`}
                 >
                   <input
                     type="radio"
@@ -61,10 +62,13 @@ const RadioButton = (props: RadioButtonProps) => {
                     name={name}
                     value={value}
                     checked={value === selected}
+                    disabled={disabled}
                     {...InputProps}
                     {...register(name)}
                   />
-                  <div className={styles.custom_radio_content}>
+                  <div
+                    className={`${styles.custom_radio_content}  ${disabled ? styles.disabled : ""}`}
+                  >
                     <h5>{id}</h5>
                   </div>
                 </label>

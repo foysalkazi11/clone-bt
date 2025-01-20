@@ -85,6 +85,8 @@ export const DetailsAndCommentsRoute = (content: ContentFragment) => {
     isMeetup,
   );
 
+  console.log(details);
+
   const commentsRoute = toSpace(
     {
       page: "archive",

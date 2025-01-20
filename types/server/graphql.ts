@@ -175,6 +175,7 @@ export type ApplicationSettingInput = {
 export enum ArchiveTypeEnum {
   FlowDown = "FLOW_DOWN",
   FlowUp = "FLOW_UP",
+  FullFlow = "FULL_FLOW",
   NoFlow = "NO_FLOW",
 }
 
@@ -1915,6 +1916,13 @@ export type SearchContextInput = {
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export enum ShelfTypeEnum {
+  Hub = "HUB",
+  Meet = "MEET",
+  Room = "ROOM",
+  Space = "SPACE",
+}
 
 export type SingleUserMessagesInput = {
   limit: Scalars["Int"]["input"];
@@ -7686,6 +7694,9 @@ export type ShareShelfSuggestionsQuery = {
     _id: string;
     archiveName: string;
     source?: string | null;
+    alreadyExists?: boolean | null;
+    archiveType?: ArchiveTypeEnum | null;
+    sourceFrom?: ShelfTypeEnum | null;
   }>;
 };
 
@@ -26757,6 +26768,12 @@ export const ShareShelfSuggestionsDocument = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "archiveName" } },
                 { kind: "Field", name: { kind: "Name", value: "source" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "alreadyExists" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+                { kind: "Field", name: { kind: "Name", value: "sourceFrom" } },
               ],
             },
           },

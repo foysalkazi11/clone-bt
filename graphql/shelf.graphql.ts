@@ -310,6 +310,9 @@ export const GET_SHARE_SHELF_SUGGESTIONS = gql(`
       _id
       archiveName
       source
+      alreadyExists
+      archiveType
+      sourceFrom
     }
   }
 `);

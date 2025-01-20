@@ -67,3 +67,14 @@ $radioButtonSize: 2rem;
     }
   }
 }
+
+.disabled {
+  &::before,
+  &::after {
+    border: 2px solid var(--border);
+  }
+
+  &:after {
+    background-color: var(--border);
+  }
+}

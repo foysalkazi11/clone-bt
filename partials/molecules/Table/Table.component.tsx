@@ -10,12 +10,13 @@ interface TableProps {
   table: TableType<any>;
   pagination?: boolean;
   totalCount?: number;
+  className?: string;
 }
 
 const Table = (props: TableProps) => {
   const { table, pagination, totalCount = 0 } = props;
   return (
-    <div className={styles.tableWrapper}>
+    <div className={[styles.tableWrapper, props.className].join(" ")}>
       <table className={styles.table}>
         <thead>
           {table.getHeaderGroups().map((headerGroup, index1) => (
