@@ -31,6 +31,7 @@ import {
 } from "../types";
 
 import {
+  ACCEPT_GUEST_JOIN_REQUEST,
   AcceptGuestJoinRequestResponse,
   AcceptGuestJoinRequestVariables,
   ADD_PARTICIPANT,
@@ -254,7 +255,7 @@ export class MeetupService {
         AcceptGuestJoinRequestResponse,
         AcceptGuestJoinRequestVariables
       >({
-        mutation: DENY_GUEST_JOIN_REQUEST,
+        mutation: ACCEPT_GUEST_JOIN_REQUEST,
         variables: { data },
       });
       if (response.data) {
