@@ -12,6 +12,7 @@ import EdnReminder from "./partials/endReminder/EndReminder.component";
 import GroupStream from "app/[tenant]/[space]/[room]/meetups/[meetup]/stream/partials/groupStrem/GroupStream.component";
 import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import MessageThread from "@atomic/templates/messages/thread/Thread.template";
+import AcceptOrRejectGuestRequestReminder from "./partials/acceptOrRejectGuestRequest/AcceptOrRejectGuestRequest.component";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
@@ -41,6 +42,7 @@ const MeetupLayout = (props: PageProps) => {
       {toolbarPosition === "Dock Bottom" && <Toolbar />}
       <IdleReminder />
       <EdnReminder />
+      <AcceptOrRejectGuestRequestReminder />
     </main>
   );
 };

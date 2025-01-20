@@ -93,6 +93,10 @@ const withMeetupParticipantProvider = (
   const WrappedComponentWithDisplayName = (props: any) => {
     // Use ToolbarProps for props
     const { state } = useMeetup();
+    console.log({
+      localParticipantInfo: JSON.parse(state.localParticipant?.metadata || ""),
+    });
+
     if (!state.localParticipant) return <WrappedComponent {...props} />;
     return (
       <MeetupParticipantProvider participant={state.localParticipant}>
@@ -111,6 +115,7 @@ const Toolbar = () => {
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
+  console.log({ participantState: participantState });
   //console.log({ isPushedToolbar: participantState.isPaused });
   const pathname = usePathname();
   // const isRoom = room !== "room";
