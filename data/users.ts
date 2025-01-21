@@ -23,10 +23,10 @@ export type UserType = {
 };
 
 export const TENANT_USER_TYPE: UserType[] = [
-  {
-    id: "Owner",
-    value: TenantRoleType.Owner,
-  },
+  // {
+  //   id: "Owner",
+  //   value: TenantRoleType.Owner,
+  // },
   {
     id: "Admin",
     value: TenantRoleType.Admin,
@@ -63,7 +63,7 @@ export const SPACE_USER_TYPE: UserType[] = [
     value: SpaceRoleType.Facilitator,
   },
   {
-    id: "Facilitator",
+    id: "Restricted",
     value: SpaceRoleType.Restricted,
   },
 ];

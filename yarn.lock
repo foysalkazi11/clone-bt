@@ -144,12 +144,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@awesome.me/kit-9001a4104b@npm:^1.0.41":
-  version: 1.0.41
-  resolution: "@awesome.me/kit-9001a4104b@npm:1.0.41::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40awesome.me%2Fkit-9001a4104b%2F-%2F1.0.41%2Fkit-9001a4104b-1.0.41.tgz"
+"@awesome.me/kit-9001a4104b@npm:^1.0.44":
+  version: 1.0.44
+  resolution: "@awesome.me/kit-9001a4104b@npm:1.0.44::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40awesome.me%2Fkit-9001a4104b%2F-%2F1.0.44%2Fkit-9001a4104b-1.0.44.tgz"
   dependencies:
-    "@fortawesome/fontawesome-common-types": ^6.7.1
-  checksum: 3ae40899d0b494b87b8f4d7c06f8c4bd77693d1dfe9dd8caf52b18bb974f8a080e8dc33178dbbb0307c577bfd6be9f364b5c75b70a7719394efa6be852e748d3
+    "@fortawesome/fontawesome-common-types": ^6.7.2
+  checksum: 7011c8b92b82d0a1917df9b41d5bbffb888d37a27cc5b468267102d96298b35459d7a3c8caf251456d586be3bdee085aa82a461b757211a9e087b3da87139753
   languageName: node
   linkType: hard
 
@@ -2973,7 +2973,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fortawesome/fontawesome-common-types@npm:^6.7.1":
+"@fortawesome/fontawesome-common-types@npm:^6.7.2":
   version: 6.7.2
   resolution: "@fortawesome/fontawesome-common-types@npm:6.7.2::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40fortawesome%2Ffontawesome-common-types%2F-%2F6.7.2%2Ffontawesome-common-types-6.7.2.tgz"
   checksum: 9c17f03032e56b8e8e996e5b2c15c8b47baf6f8d5c0703025b0b2711907245f94a7032b3da52d2714b5aeff1c14d3535e6869a82086136dcacae9ccd479dc6a2
@@ -19233,7 +19233,7 @@ __metadata:
   dependencies:
     "@apollo/client": ^3.11.4
     "@apollo/experimental-nextjs-app-support": ^0.11.2
-    "@awesome.me/kit-9001a4104b": ^1.0.41
+    "@awesome.me/kit-9001a4104b": ^1.0.44
     "@aws-amplify/adapter-nextjs": ^1.0.13
     "@fortawesome/fontawesome-pro": ^6.5.1
     "@fortawesome/fontawesome-svg-core": ^6.5.1

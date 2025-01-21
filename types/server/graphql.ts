@@ -7088,6 +7088,7 @@ export type GetArchivesQuery = {
   __typename?: "Query";
   getAllSpaceArchives: Array<{
     __typename?: "ShelfVersion";
+    isSourceVersion?: boolean | null;
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
@@ -24872,6 +24873,10 @@ export const GetArchivesDocument = {
                 {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Shelf" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "isSourceVersion" },
                 },
               ],
             },

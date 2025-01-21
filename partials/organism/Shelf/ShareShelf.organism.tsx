@@ -10,31 +10,15 @@ import {
 } from "@graphql/shelf.graphql";
 import React, { useEffect, useMemo, useState } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import {
-  faArrowCircleDown,
-  faFolders,
-  faGrid2,
-  faTimes,
-} from "@fortawesome/pro-regular-svg-icons";
+import { faMagnifyingGlass, faTimes } from "@fortawesome/pro-regular-svg-icons";
 
-import { z } from "zod";
-
-import styles from "./ShareShelf.module.scss";
 import { useRoom } from "context/Room.context";
-import {
-  ArchiveTypeEnum,
-  ShareShelfSuggestionsQuery,
-  ShelfTypeEnum,
-  SpaceAccessEnum,
-} from "@type/graphql";
+import { ShareShelfSuggestionsQuery } from "@type/graphql";
 
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import {
-  faBtHub,
-  faFolderShortcut,
-} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { faSharedShelf } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import Table from "@atomic/molecules/Table/Table.component";
 import {
   createColumnHelper,
@@ -43,15 +27,10 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import ShelfForm from "./ShelfForm.organism";
 import { useParams } from "next/navigation";
-import {
-  faArrowCircleUp,
-  faDoorOpen,
-  faMagnifyingGlass,
-  IconDefinition,
-} from "@fortawesome/pro-light-svg-icons";
+import { FlowDict, IconDict } from "data/shelf";
+import styles from "./ShareShelf.module.scss";
 
 interface AddSharedShelfProps {
   hideModal: ModalProps["hideModal"];
@@ -192,7 +171,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
       <div className="d-flex ai-center jc-between mb-30">
         <h3 className={styles.shelf__title}>
           <Icon
-            icon={faFolderShortcut}
+            icon={faSharedShelf}
             size={24}
             className="mr-10"
             color="primary"
@@ -223,7 +202,11 @@ const ShareShelf = (props: ArchiveFormProps) => {
       <div className="mt-20 mb-10">
         <Table table={table} pagination={false} className={styles.table} />
       </div>
-      <button className={styles.shelf__btn} onClick={() => showForm(archive)}>
+      <button
+        className={styles.shelf__btn}
+        disabled={!archive}
+        onClick={() => showForm(archive)}
+      >
         Next
       </button>
     </div>
@@ -288,16 +271,3 @@ const getColumns = (selected: string, onSelectShelf: (id: string) => void) => [
     },
   }),
 ];
-
-const FlowDict: { [key: string]: TFontawesomeIcon } = {
-  [ArchiveTypeEnum.NoFlow]: faFolders,
-  [ArchiveTypeEnum.FlowUp]: faArrowCircleUp,
-  [ArchiveTypeEnum.FlowDown]: faArrowCircleDown,
-  [ArchiveTypeEnum.FullFlow]: faArrowCircleDown,
-};
-const IconDict: { [key: string]: TFontawesomeIcon } = {
-  [ShelfTypeEnum.Hub]: faBtHub,
-  [ShelfTypeEnum.Space]: faGrid2,
-  [ShelfTypeEnum.Room]: faDoorOpen,
-  [ShelfTypeEnum.Meet]: faDoorOpen,
-};

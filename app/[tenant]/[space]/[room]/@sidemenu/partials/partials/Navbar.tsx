@@ -37,6 +37,10 @@ import TippyTooltip from "library/tippy";
 import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
 import RequestStatus from "@atomic/organism/Alert/RequestStatus.component";
 import { theme } from "configs/themes";
+import {
+  faBtHub,
+  faSharedShelf,
+} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 const globalVariables: RecommendedSpaceListQueryVariables = {
@@ -346,7 +350,11 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             }}
           >
             <a>
-              <Icon className={styles.link__icon} icon={faFolders} size={20} />
+              <Icon
+                className={styles.link__icon}
+                icon={archive.isSourceVersion ? faFolders : faSharedShelf}
+                size={20}
+              />
               <h4>
                 {archive.archiveInfo.archiveName}
                 {archive.settings.archiveAccess === SpaceAccessEnum.Private &&

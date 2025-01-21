@@ -222,7 +222,7 @@ const documents = {
     types.EditShelfDocument,
   "\n  mutation DeleteShelf($input: DeleteSpaceArchiveInput!) {\n    deleteSpaceArchive(input: $input)\n  }\n":
     types.DeleteShelfDocument,
-  "\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n    }\n  }\n":
+  "\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n      isSourceVersion\n    }\n  }\n":
     types.GetArchivesDocument,
   "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      ...Shelf\n    }\n  }\n":
     types.GetArchiveDocument,
@@ -1012,8 +1012,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n    }\n  }\n",
-): (typeof documents)["\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n    }\n  }\n"];
+  source: "\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n      isSourceVersion\n    }\n  }\n",
+): (typeof documents)["\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n      isSourceVersion\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

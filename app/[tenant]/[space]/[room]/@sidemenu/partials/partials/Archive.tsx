@@ -1,7 +1,7 @@
 "use client";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import React, { Fragment, useState } from "react";
-// import { faFolderShortcut } from "@awesome.me/kit-9001a4104b/icons/kit/custom"; // this icon not found
+// import { faSharedShelf } from "@awesome.me/kit-9001a4104b/icons/kit/custom"; // this icon not found
 
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {

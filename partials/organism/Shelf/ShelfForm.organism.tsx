@@ -23,6 +23,8 @@ import { useMeetupContext } from "context/Meetup.context";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useParams } from "next/navigation";
+import { CONTENT_ACCESS } from "data/access";
+import { ARCHIVE_TYPE } from "data/shelf";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -226,18 +228,5 @@ const ShelfForm = (props: ArchiveFormProps) => {
     </div>
   );
 };
-
-const ARCHIVE_TYPE = [
-  { id: "No Flow", value: ArchiveTypeEnum.NoFlow },
-  { id: "Flow Down", value: ArchiveTypeEnum.FlowDown },
-  { id: "Flow Up", value: ArchiveTypeEnum.FlowUp },
-  { id: "Full Flow", value: ArchiveTypeEnum.FullFlow },
-];
-
-const CONTENT_ACCESS = [
-  { id: "Open", value: SpaceAccessEnum.Public },
-  { id: "Private", value: SpaceAccessEnum.Private },
-  { id: "Secret", value: SpaceAccessEnum.Secret },
-];
 
 export default ShelfForm;

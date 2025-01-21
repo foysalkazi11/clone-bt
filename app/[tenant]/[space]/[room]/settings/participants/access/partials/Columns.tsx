@@ -42,6 +42,7 @@ import styles from "../index.module.scss";
 import { format } from "date-fns";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { faHome } from "@fortawesome/pro-regular-svg-icons";
 
 const columnHelper = createColumnHelper<TRequestList>();
 const getColumns = (
@@ -81,22 +82,29 @@ const getColumns = (
     size: 220,
     cell: (info) => {
       const member = info.getValue();
+      const isGuest = info.row.original.role === "GUEST";
       const { slug } = useTenant();
       return (
-        <div className={styles.nameContainer}>
-          <Avatar
-            src={imagePaths.profile(slug, member._id, "avatar", true)}
-            size={30}
-          />
-          <p>
-            <span className={styles.nameContainer__name}>
-              {getUserName(member)}
-            </span>
-            <span className={styles.nameContainer__email}>
-              {info.row.original.role?.toLocaleLowerCase()}
-            </span>
-          </p>
-        </div>
+        <TippyTooltip>
+          <div className={styles.nameContainer}>
+            <Avatar
+              src={
+                isGuest
+                  ? ""
+                  : imagePaths.profile(slug, member._id, "avatar", true)
+              }
+              size={30}
+            />
+            <p>
+              <span className={styles.nameContainer__name}>
+                {getUserName(member)}
+              </span>
+              <span className={styles.nameContainer__email}>
+                {info.row.original.role?.toLocaleLowerCase()}
+              </span>
+            </p>
+          </div>
+        </TippyTooltip>
       );
     },
   }),
@@ -134,6 +142,7 @@ const getColumns = (
     cell: (info) => {
       const row = info.row.original;
       const navigate = useNavigation();
+      const { name: tenantName, slug: tenantSlug } = useTenant();
       const { name, icon, url } = useMemo(() => {
         if (row.inviteType === InviteType.Space) {
           return {
@@ -165,12 +174,26 @@ const getColumns = (
             }),
           };
         }
+        if (row.inviteType === InviteType.Tenant) {
+          return {
+            name: tenantName,
+            icon: faHome,
+            url: tenantSlug,
+          };
+        }
+        if (row.inviteType === InviteType.Meet) {
+          return {
+            name: "Meeting",
+            icon: faPaperPlane,
+            url: "#",
+          };
+        }
         return {
           name: "Unhandled",
           icon: faSack,
           url: "#",
         };
-      }, [row, navigate]);
+      }, [row, navigate, tenantName, tenantSlug]);
       return (
         <Link href={url} className={styles.table__link}>
           <Icon icon={icon} size={16} className="mr-5" />
