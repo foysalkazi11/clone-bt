@@ -38,6 +38,7 @@ export const GET_SPACE_MEMBERS = gql(`
           location
           timeZone
           createdAt
+          isInMeet
         }
         roleType
         postCount

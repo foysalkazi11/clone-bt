@@ -38,6 +38,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import getDateAgo from "utils/date/getDateAgo";
 import getUserName from "utils/string/userName";
 import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
+import { faWifi } from "@fortawesome/pro-regular-svg-icons";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -196,7 +197,12 @@ const Post = (props: PostProps) => {
                 )}
               </h4>
               {senderInfo?.isInMeet && (
-                <Icon icon={faHeadphones} size={14} color="var(--foreground)" />
+                <Icon
+                  icon={faWifi}
+                  size={14}
+                  color="var(--color-accepted)"
+                  style={{ transform: "rotate(45deg)" }}
+                />
               )}
               <a></a>
               {createdAt ? (

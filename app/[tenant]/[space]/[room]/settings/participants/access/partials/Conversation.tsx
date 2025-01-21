@@ -231,6 +231,7 @@ const MessageThread = (props: MessageThreadProps) => {
                 setSelected({ parent: message, sibling: null });
                 setShowDrawer(true);
               }}
+              viewFrom="admin"
             />
             <div id="top" ref={topRef} />
             {loading && data?.listAdminMessages.nextToken && <PostSkeleton />}

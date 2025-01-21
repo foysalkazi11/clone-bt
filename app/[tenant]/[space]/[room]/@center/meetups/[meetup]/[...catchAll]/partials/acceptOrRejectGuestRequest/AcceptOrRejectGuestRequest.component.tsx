@@ -11,15 +11,11 @@ import AudioPlay, {
 import { faCircleCheck, faCircleXmark } from "@fortawesome/pro-light-svg-icons";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useMeetupContext } from "context/Meetup.context";
-import { AVPermissions, AVSessionRequests } from "@av-meetup-core/types";
+import { AVSessionRequests } from "@av-meetup-core/types";
 import { usePathname } from "next/navigation";
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMeetup } from "@av-meetup-react/contexts/meetup/use-meetup";
-import {
-  MeetupParticipantProvider,
-  useMeetupParticipant,
-} from "@av-meetup-react/contexts";
 import { AVMeetupParticipantRoleType } from "@av-meetup-core/enums";
 
 const AcceptOrRejectGuestRequest = () => {
@@ -65,7 +61,7 @@ const AcceptOrDenyModal = ({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { paly, pause } = useAudioController(audioRef);
   const { state } = useMeetup();
-  const userInfo = JSON.parse(state.localParticipant?.metadata || "");
+  const userInfo = JSON.parse(state?.localParticipant?.metadata || "");
 
   const hideModal = () => {
     pause();
@@ -82,7 +78,7 @@ const AcceptOrDenyModal = ({
     openModal();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  if (userInfo.role !== AVMeetupParticipantRoleType.Host) {
+  if (userInfo?.role !== AVMeetupParticipantRoleType.Host) {
     return null;
   }
 
@@ -174,24 +170,3 @@ const AcceptOrDenyModal = ({
     </>
   );
 };
-
-function formatTime(seconds: number) {
-  // Ensure the input is a number
-  if (isNaN(seconds) || seconds < 0) {
-    throw new Error("Input must be a non-negative number");
-  }
-
-  // Calculate minutes and remaining seconds
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = seconds % 60;
-
-  // Format as two digits with leading zeros
-  const formattedMinutes = String(minutes).padStart(2, "0");
-  const formattedSeconds = String(remainingSeconds).padStart(2, "0");
-
-  return `${formattedMinutes}:${formattedSeconds}`;
-}
-
-// Example Usage:
-//console.log(formatTime(83)); // "01:23"
-//console.log(formatTime(34)); // "00:34"

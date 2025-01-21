@@ -47,6 +47,7 @@ import notification from "library/notification";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
+import { MessageViewFrom } from "@atomic/organism/Streams/Streams.component";
 
 interface AccessStatusProps {
   /** If the post is a comment */
@@ -60,6 +61,8 @@ interface AccessStatusProps {
   onReply: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  /** message view from client or admin */
+  viewFrom?: MessageViewFrom;
 }
 const AccessStatus = (props: AccessStatusProps) => {
   const { message, onReply, onEdit, onDelete } = props;
@@ -160,6 +163,7 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
     isComment,
     isReply,
     onModal = () => {},
+    viewFrom,
   } = props;
   const {
     createdAt,
@@ -178,10 +182,17 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
   const { profile } = useParams<MessageParams>();
   const { email } = useUser();
   const { slug: tenant } = useTenant();
-  const meetupDateAndTime = formatEventTime(
-    `${meetInfo?.scheduleMessageSetting?.date}` || "",
-    "",
-    parseInt(meetInfo?.scheduleMessageSetting?.duration || "0"),
+  const meetupDateAndTime = React.useMemo(
+    () =>
+      formatEventTime(
+        `${meetInfo?.scheduleMessageSetting?.date}` || "",
+        "",
+        parseInt(meetInfo?.scheduleMessageSetting?.duration || "0"),
+      ),
+    [
+      meetInfo?.scheduleMessageSetting?.date,
+      meetInfo?.scheduleMessageSetting?.duration,
+    ],
   );
 
   const { room, space } = useParams();
@@ -401,98 +412,100 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
             <div className={styles.meetupInvitePost__dateAndTime}>
               <div className="d-flex ai-center gap-10">
                 <Icon icon={faCalendarDays} size={16} color="primary" />
-                <span> {meetupDateAndTime.slice(17)}</span>
+                <span> {meetupDateAndTime?.time}</span>
               </div>
               <div className="d-flex ai-center gap-10">
                 <Icon icon={faClock} size={16} color="primary" />
-                <span> {meetupDateAndTime.slice(0, 16)}</span>
+                <span> {meetupDateAndTime?.duration}</span>
               </div>
             </div>
           )}
 
-          {meetInfo?.meetStatus !== MeetStatusEnum.Started &&
-          meetInfo?.meetStatus !== MeetStatusEnum.Closed ? (
-            <div className="d-flex ai-center gap-30 mt-20">
-              <div className={styles.meetupInvitePost__responseBox}>
+          {
+            viewFrom === "client" &&
+            meetInfo?.meetStatus !== MeetStatusEnum.Started &&
+            meetInfo?.meetStatus !== MeetStatusEnum.Closed ? (
+              <div className="d-flex ai-center gap-30 mt-20">
+                <div className={styles.meetupInvitePost__responseBox}>
+                  <button
+                    className={`${styles.meetupInvitePost__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.Yes ? styles["meetupInvitePost__responseBox--buttonActive"] : ""}`}
+                    onClick={() =>
+                      handleUpdateMeetupJoinStatus(
+                        MeetingJoinStatusEnum.Yes,
+                        meetInfo?.meetId || "",
+                      )
+                    }
+                  >
+                    Yes
+                  </button>
+                  <button
+                    className={`${styles.meetupInvitePost__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.Maybe ? styles["meetupInvitePost__responseBox--buttonActive"] : ""}`}
+                    onClick={() =>
+                      handleUpdateMeetupJoinStatus(
+                        MeetingJoinStatusEnum.Maybe,
+                        meetInfo?.meetId || "",
+                      )
+                    }
+                  >
+                    Maybe
+                  </button>
+                  <button
+                    className={`${styles.meetupInvitePost__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.No ? styles["meetupInvitePost__responseBox--buttonActive"] : ""}`}
+                    onClick={() =>
+                      handleUpdateMeetupJoinStatus(
+                        MeetingJoinStatusEnum.No,
+                        meetInfo?.meetId || "",
+                      )
+                    }
+                  >
+                    No
+                  </button>
+                  <button
+                    className={`${styles.meetupInvitePost__responseBox__button} `}
+                    onClick={() =>
+                      handleUpdateMeetupJoinStatus(
+                        MeetingJoinStatusEnum.No,
+                        meetInfo?.meetId || "",
+                      )
+                    }
+                  >
+                    <Icon
+                      // onClick={() => setIsAddNote((pre) => !pre)}
+                      icon={faEllipsis}
+                      size={16}
+                      color="primary"
+                    />
+                  </button>
+                </div>
                 <button
-                  className={`${styles.meetupInvitePost__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.Yes ? styles["meetupInvitePost__responseBox--buttonActive"] : ""}`}
-                  onClick={() =>
-                    handleUpdateMeetupJoinStatus(
-                      MeetingJoinStatusEnum.Yes,
-                      meetInfo?.meetId || "",
-                    )
-                  }
-                >
-                  Yes
-                </button>
-                <button
-                  className={`${styles.meetupInvitePost__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.Maybe ? styles["meetupInvitePost__responseBox--buttonActive"] : ""}`}
-                  onClick={() =>
-                    handleUpdateMeetupJoinStatus(
-                      MeetingJoinStatusEnum.Maybe,
-                      meetInfo?.meetId || "",
-                    )
-                  }
-                >
-                  Maybe
-                </button>
-                <button
-                  className={`${styles.meetupInvitePost__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.No ? styles["meetupInvitePost__responseBox--buttonActive"] : ""}`}
-                  onClick={() =>
-                    handleUpdateMeetupJoinStatus(
-                      MeetingJoinStatusEnum.No,
-                      meetInfo?.meetId || "",
-                    )
-                  }
-                >
-                  No
-                </button>
-                <button
-                  className={`${styles.meetupInvitePost__responseBox__button} `}
-                  onClick={() =>
-                    handleUpdateMeetupJoinStatus(
-                      MeetingJoinStatusEnum.No,
-                      meetInfo?.meetId || "",
-                    )
-                  }
+                  className={`${styles.meetupInvitePost__responseBox__button} d-flex ai-center gap-10`}
                 >
                   <Icon
                     // onClick={() => setIsAddNote((pre) => !pre)}
-                    icon={faEllipsis}
+                    icon={faCalendarPlus}
                     size={16}
                     color="primary"
                   />
+                  <span className={styles.meetupInvitePost__responseBox__title}>
+                    Add To Calender
+                  </span>
                 </button>
               </div>
-              <button
-                className={`${styles.meetupInvitePost__responseBox__button} d-flex ai-center gap-10`}
-              >
-                <Icon
-                  // onClick={() => setIsAddNote((pre) => !pre)}
-                  icon={faCalendarPlus}
-                  size={16}
-                  color="primary"
-                />
-                <span className={styles.meetupInvitePost__responseBox__title}>
-                  Add To Calender
-                </span>
-              </button>
-            </div>
-          ) : (
-            <button
-              className={`${styles.meetupInvitePost__responseBox__button} d-flex ai-center gap-10`}
-            >
-              <Icon
-                onClick={() => handleJoinMeet(meetInfo)}
-                icon={faRightToBracket}
-                size={16}
-                color="primary"
-              />
-              <span className={styles.meetupInvitePost__responseBox__title}>
-                Join Now
-              </span>
-            </button>
-          )}
+            ) : null
+            // <button
+            //   className={`${styles.meetupInvitePost__responseBox__button} d-flex ai-center gap-10 mt-20`}
+            // >
+            //   <Icon
+            //     onClick={() => handleJoinMeet(meetInfo)}
+            //     icon={faRightToBracket}
+            //     size={16}
+            //     color="primary"
+            //   />
+            //   <span className={styles.meetupInvitePost__responseBox__title}>
+            //     Join Now
+            //   </span>
+            // </button>
+          }
         </div>
       </div>
     </article>

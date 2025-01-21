@@ -33,7 +33,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
   faBtHub,
-  faFolderShortcut,
+  faSharedShelf,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import Table from "@atomic/molecules/Table/Table.component";
 import {
@@ -192,7 +192,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
       <div className="d-flex ai-center jc-between mb-30">
         <h3 className={styles.shelf__title}>
           <Icon
-            icon={faFolderShortcut}
+            icon={faSharedShelf}
             size={24}
             className="mr-10"
             color="primary"
