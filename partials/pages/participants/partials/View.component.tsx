@@ -152,7 +152,18 @@ export const List = (props: IParticipants) => {
       <div className={styles.list__content}>
         <header className={styles.list__header}>
           <h3>
-            <Status className="mr-10" online={onlineStatus[member._id]} />
+            {member?.isInMeet ? (
+              <Icon
+                icon={faWifi}
+                size={16}
+                color="var(--color-accepted)"
+                style={{ transform: "rotate(45deg)" }}
+                className="mr-10"
+              />
+            ) : (
+              <Status className="mr-10" online={onlineStatus[member._id]} />
+            )}
+
             {member.displayName}
           </h3>
           <LocationAndTime
