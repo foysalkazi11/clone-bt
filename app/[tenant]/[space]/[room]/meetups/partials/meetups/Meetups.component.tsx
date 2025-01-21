@@ -285,6 +285,16 @@ const SingleMeetup = ({
     [space, router, isRoom, toSpace],
   );
 
+  const meetEvent = React.useMemo(
+    () =>
+      formatEventTime(
+        meetup.startTime?.toString() as string,
+        meetup.endTime?.toString() as string,
+        meetup.duration as number,
+      ),
+    [meetup.duration, meetup.endTime, meetup.startTime],
+  );
+
   return (
     <div className={styles.meetup}>
       <div className="flex ai-center jc-between">
@@ -301,11 +311,9 @@ const SingleMeetup = ({
         {meetup?.type === AVMeetupType.ScheduledMeeting
           ? meetup?.session
             ? "Now Today"
-            : formatEventTime(
-                meetup.startTime?.toString() as string,
-                meetup.endTime?.toString() as string,
-                meetup.duration as number,
-              )
+            : meetEvent
+              ? `${meetEvent?.duration} , ${meetEvent?.time}`
+              : ""
           : "Now, Today"}{" "}
       </span>
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (

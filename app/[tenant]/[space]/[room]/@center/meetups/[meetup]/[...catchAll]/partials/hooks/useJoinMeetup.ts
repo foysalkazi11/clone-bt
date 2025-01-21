@@ -18,7 +18,7 @@ import routes from "routes";
 const useJoinMeetup = () => {
   const { actions, service } = useMeetup();
   const { actions: previewActions } = usePreview();
-  const { space, room, meetup } = useParams();
+  const { space, room, meetup: meetupId } = useParams();
   const { updateUserMeetupStatus, currentMeetups } = useMeetupContext();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
   const router = useRouter();
@@ -29,30 +29,29 @@ const useJoinMeetup = () => {
   const chatId = queryParams.get("chatId");
   const email = queryParams.get("email");
   const passcode = queryParams.get("passcode");
+  const meetup = meetupId || queryParams.get("meetupId");
   const isRoom = room !== "room";
   const socket = useMeetupGuestSocket();
   const { currentMeetup } = currentMeetups;
+  const hasJoinedRef = React.useRef(false);
 
   // Listener for join request acceptance
   useMeetupGuestSocketListener("join-request-accepted", async (data) => {
     console.log("Join request accepted:", data);
+    if (hasJoinedRef.current) return; // Skip if already joined
     if (!meetup) return notification("error", "Meetup not found");
     if (!passcode) return notification("error", "passcode not found");
     try {
+      hasJoinedRef.current = true; // Mark as joined before the async operation
       await actions.joinMeetupAsGuest({
         email: data.email,
         id: (meetup as string) || "",
         passcode,
       });
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
-      // handleUpdateMeetStatus({
-      //   createEditMeetStream: {
-      //     meetStatus: MeetStatusEnum.Started,
-      //     participants: [id],
-      //   },
-      //   editId: meetup as string,
-      // });
-    } catch (error) {}
+    } catch (error) {
+      hasJoinedRef.current = false; // Reset if join fails
+    }
   });
 
   // Listener for join request denial

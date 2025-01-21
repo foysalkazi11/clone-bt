@@ -42,5 +42,9 @@ export function formatEventTime(
   const formattedDate = format(startDate, "EEEE, MMM d, yyyy");
 
   // Combine into the desired output format
-  return `${formattedStartTime} - ${formattedEndTime}, ${formattedDate}`;
+  // return `${formattedStartTime} - ${formattedEndTime}, ${formattedDate}`;
+  return {
+    duration: `${formattedStartTime} - ${formattedEndTime}`,
+    time: `${formattedDate}`,
+  };
 }

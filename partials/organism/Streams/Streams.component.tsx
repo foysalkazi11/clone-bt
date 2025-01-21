@@ -14,6 +14,8 @@ import { parseISO, isSameDay, format, isToday, isYesterday } from "date-fns";
 import PostForMeet from "@atomic/molecules/Post/postForMeet/PostForMeet.component";
 import AccessStatus from "@atomic/molecules/Post/AccessStatus/AccessStatus.component";
 
+export type MessageViewFrom = "client" | "admin";
+
 export interface StreamsProps extends PostProps {
   /** Selected message */
   selected?: TSelectedMessage;
@@ -27,6 +29,8 @@ export interface StreamsProps extends PostProps {
   onReplies: (id: TSelectedMessage, type?: "STATUS" | "MEET") => void;
   /** Handler for viewing all the replies */
   onViewReply?: (id: string) => void;
+  /** message view from client or admin */
+  viewFrom?: MessageViewFrom;
 }
 
 export const Streams = (props: StreamsProps) => {
@@ -37,6 +41,7 @@ export const Streams = (props: StreamsProps) => {
     selected,
     onReplies,
     onViewReply,
+    viewFrom = "client",
     ...methods
   } = props;
 
@@ -80,6 +85,7 @@ export const Streams = (props: StreamsProps) => {
               isComment={methods?.isComment}
               message={stream}
               onReply={() => onReplies({ parent: stream, sibling: null })}
+              viewFrom={viewFrom}
               // onEdit={methods.onEdit}
               // onDelete={methods.onDelete}
             />

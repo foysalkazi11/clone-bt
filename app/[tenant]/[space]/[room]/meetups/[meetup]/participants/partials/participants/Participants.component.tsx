@@ -162,12 +162,12 @@ const WaitingRoomParticipants = () => {
   const { handleAcceptOrRejectGuestJoinRequest, acceptLoading, rejectLoading } =
     useAcceptOrDenyJoinRequest();
   const { state } = useMeetup();
-  const userInfo = JSON.parse(state.localParticipant?.metadata || "");
+  const userInfo = JSON.parse(state?.localParticipant?.metadata || "");
   if (!currentMeetup) return null;
   const { id: meetupId, session } = currentMeetup;
   console.log({ waitingParticipant: session?.requests });
   if (!session?.requests?.length) return null;
-  if (userInfo.role !== AVMeetupParticipantRoleType.Host) return null;
+  if (userInfo?.role !== AVMeetupParticipantRoleType.Host) return null;
 
   // const handleAcceptOrRejectGuestJoinRequest = async (
   //   uuid: string,

@@ -22,6 +22,8 @@ import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import TippyTooltip from "library/tippy";
 import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
+import { faWifi } from "@fortawesome/pro-regular-svg-icons";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 interface IParticipants extends Member {
   onlineStatus: {
@@ -57,7 +59,18 @@ export const Grid = (props: IParticipants) => {
 
         <figcaption className={styles.member__content}>
           <div className="flex ai-center pb-5">
-            <Status className="mr-5" online={onlineStatus[member._id]} />{" "}
+            {member?.isInMeet ? (
+              <Icon
+                icon={faWifi}
+                size={16}
+                color="var(--color-accepted)"
+                style={{ transform: "rotate(45deg)" }}
+                className="mr-5"
+              />
+            ) : (
+              <Status className="mr-5" online={onlineStatus[member._id]} />
+            )}
+
             <h3 className="truncate line-clamp-one">{getUserName(member)}</h3>
           </div>
 
@@ -139,7 +152,18 @@ export const List = (props: IParticipants) => {
       <div className={styles.list__content}>
         <header className={styles.list__header}>
           <h3>
-            <Status className="mr-10" online={onlineStatus[member._id]} />
+            {member?.isInMeet ? (
+              <Icon
+                icon={faWifi}
+                size={16}
+                color="var(--color-accepted)"
+                style={{ transform: "rotate(45deg)" }}
+                className="mr-10"
+              />
+            ) : (
+              <Status className="mr-10" online={onlineStatus[member._id]} />
+            )}
+
             {member.displayName}
           </h3>
           <LocationAndTime

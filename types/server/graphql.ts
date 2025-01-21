@@ -6129,6 +6129,7 @@ export type GetAllMembersQuery = {
         location?: string | null;
         timeZone?: string | null;
         createdAt?: any | null;
+        isInMeet?: boolean | null;
       };
     }>;
   };
@@ -22860,6 +22861,10 @@ export const GetAllMembersDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "createdAt" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isInMeet" },
                             },
                           ],
                         },

@@ -10,16 +10,12 @@ import { useMeetupLayout } from "./layout";
 import IdleReminder from "./partials/idleReminder/IdleReminder.component";
 import EdnReminder from "./partials/endReminder/EndReminder.component";
 import GroupStream from "app/[tenant]/[space]/[room]/meetups/[meetup]/stream/partials/groupStrem/GroupStream.component";
-import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
-import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 import AcceptOrRejectGuestRequestReminder from "./partials/acceptOrRejectGuestRequest/AcceptOrRejectGuestRequest.component";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
   const { toolbarPosition } = useMeetupLayout();
-  const chatId = props?.searchParams["chatId"];
   const viewStatus = props?.searchParams["viewStatus"];
-  const [showStream, setShowStream] = React.useState(false);
 
   if (viewStatus === "past") {
     return (
