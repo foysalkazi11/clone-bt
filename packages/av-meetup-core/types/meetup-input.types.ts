@@ -77,6 +77,8 @@ export interface MeetupUpdateInput {
   duration?: number;
   spaceId?: string;
   recurrence?: MeetupRecurrenceDto;
+  waitingRoom?: WaitingRoomDto;
+  meetingAccess?: MeetingAccessDto;
   metadata?: Record<string, string>;
 }
 

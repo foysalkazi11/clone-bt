@@ -102,7 +102,7 @@ const Invite = ({
               email: user?.email || "",
               userId: user?._id || null,
               message,
-              plainContent: content?.plainContent || "",
+              plainContent: content?.plainContent || message,
               content: content?.content || "",
               files: content?.files || [],
               linkUrls: content?.linkUrls || [],
