@@ -29,6 +29,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import { useInviteUserUtilityFunction } from "app/[tenant]/user/partials/InviteContainer.component";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
 import UpdateProfile from "./partials/UpdateProfile/UpdateProfile.component";
+import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 
 const meetupEmailAccessSchema = z.object({
   firstName: z.string().trim().min(1, { message: "First name required" }),
@@ -58,7 +59,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     space = "",
     roomId = "",
     passcode = "",
-    verification,
+    // verification,
   } = searchParams;
   const tenant = params?.tenant;
   const user = useUser();
@@ -74,7 +75,6 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   const [loading, setLoading] = useState(false);
   const { currentMeetups, isMeetup } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
-  //console.log({ currentMeetup });
 
   const isCurrentUser = useMemo(
     () => user?.email === email,
@@ -109,7 +109,6 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   };
 
   //https://dev.bigtopa.com/blending/home/meetups/675f952ee81dd966d2b0c05f/stream
-  //https://dev.bigtopa.com/blending/kazi's-space/rooms/education-room/meetups/6774cb2c84aee1835f2e5771/stream
 
   const handleScheduleMeetingSetup = React.useCallback(
     (value: { isPreviewed: boolean; isJoined: boolean }) => {
@@ -143,13 +142,16 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
 
   const onSubmit = async (data: TMeetupEmailAccess) => {
     if (!meetupId) return notification("error", "Meetup not found");
-    if (!verification) {
-      if (!email) return notification("error", "Invite email not found");
-    }
+    if (!email) return notification("error", "Invite email not found");
+    if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private)
+      return notification("error", "Please sing in to join a private meetup");
+    // if (!verification) {
+    //   if (!email) return notification("error", "Invite email not found");
+    // }
 
     try {
-      if (verification) {
-        if (!user?.id) return notification("error", "User not found");
+      if (user?.id) {
+        // if (!user?.id) return notification("error", "User not found");
         setLoading(true);
         await handleUpdateUserProfile({
           editId: user?.id,
@@ -241,7 +243,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
           </PreviewProvider>
         </div>
         <div className={styles.meetupLandingContainer__signInContainer}>
-          {verification ? (
+          {user?.id ? (
             <UpdateProfile />
           ) : (
             <SignIn signupRedirectLink={signupRedirectLink} />

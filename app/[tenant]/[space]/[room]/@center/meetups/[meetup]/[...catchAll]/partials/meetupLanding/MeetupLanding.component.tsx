@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./MeetupLanding.module.scss";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
@@ -19,19 +19,51 @@ import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider"
 import Picked from "@atomic/organism/peek/Peek.component";
 import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
 import { useTenant } from "context/Tenant.context";
+import { useUser } from "context/Auth.context";
+import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
+import notification from "library/notification";
+import { useParams, usePathname, useRouter } from "next/navigation";
 
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
   const { meetupId, currentMeetups } = useMeetupContext();
+  const { id } = useUser();
+  const router = useRouter();
+  const { tenant } = useParams();
+  const pathname = usePathname();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  const currentMeetup = React.useMemo(
-    () => currentMeetups?.findMeetup(meetupId),
-    [meetupId, currentMeetups],
-  );
+  // const currentMeetup = React.useMemo(
+  //   () => currentMeetups?.findMeetup(meetupId),
+  //   [meetupId, currentMeetups],
+  // );
+  const { currentMeetup } = currentMeetups;
 
   const { handleJoinMeet, loading } = useJoinMeetup();
   const { slug: tenantId } = useTenant();
+
+  // for accept space invite first need to login tenant (if not already)
+  // const signupRedirectLink = () => {
+  //   // const redirectUrl = `/${tenant}/user/invite/meetup/guest?meetupId=${meetupId}&itk=${token}&space=${space || params.space}&email=${email}&passcode=${passcode}`;
+  //   const redirectUrl = `/${tenant}/${space || params.space}/meetups/${meetupId}/stream/guest?meetupId=${meetupId}&itk=${token}&space=${space || params.space}&email=${email}&passcode=${passcode}`;
+  //   //https://dev.bigtopa.com/blending101/av-testing/meetups/6790d4c420f101dad271004d/stream
+  //   const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+  //   router.push(
+  //     `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+  //   );
+  // };
+
+  const handleJoinMeetup = () => {
+    if (id) {
+      // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) {
+      handleJoinMeet();
+    } else {
+      notification("error", "Please sing in to join meetup");
+      router.push(
+        `/${tenant}/signup?redirectUrl=${encodeURIComponent(pathname)}`,
+      );
+    }
+  };
 
   return (
     <div className={styles.meetupLandingContainer}>
@@ -46,7 +78,7 @@ const MeetupLanding = () => {
         {currentMeetup?.description}
       </p>
       <div className={styles.meetupLandingContainer__joinBtn}>
-        <Button disabled={loading} onClick={handleJoinMeet} butSize="lg">
+        <Button disabled={loading} onClick={handleJoinMeetup} butSize="lg">
           {loading ? (
             <Spinner variant="white" size={20} />
           ) : (
