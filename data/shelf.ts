@@ -9,7 +9,7 @@ import {
   faArrowCircleDown,
   faDoorOpen,
   faWebcam,
-} from "@fortawesome/pro-regular-svg-icons";
+} from "@fortawesome/pro-light-svg-icons";
 import { ArchiveTypeEnum, ShelfTypeEnum } from "@type/graphql";
 
 export const ARCHIVE_TYPE = [
@@ -19,8 +19,8 @@ export const ARCHIVE_TYPE = [
   { id: "Full Flow", value: ArchiveTypeEnum.FullFlow },
 ];
 
-export const FlowDict: { [key: string]: TFontawesomeIcon } = {
-  [ArchiveTypeEnum.NoFlow]: faFolders,
+export const FlowDict: { [key: string]: TFontawesomeIcon | null } = {
+  [ArchiveTypeEnum.NoFlow]: null,
   [ArchiveTypeEnum.FlowUp]: faArrowCircleUp,
   [ArchiveTypeEnum.FlowDown]: faArrowCircleDown,
   [ArchiveTypeEnum.FullFlow]: faFullFlow,

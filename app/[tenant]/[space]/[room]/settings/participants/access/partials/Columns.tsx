@@ -8,7 +8,9 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import RowSelect from "@atomic/molecules/Table/partials/RowSelect/RowSelect.component";
 import {
-  faPaperPlane,
+  faCalendarClock,
+  faHome,
+  faWarning,
   faDoorOpen,
   faSack,
   faCommentLines,
@@ -42,7 +44,6 @@ import styles from "../index.module.scss";
 import { format } from "date-fns";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import { faHome } from "@fortawesome/pro-regular-svg-icons";
 
 const columnHelper = createColumnHelper<TRequestList>();
 const getColumns = (
@@ -182,10 +183,19 @@ const getColumns = (
           };
         }
         if (row.inviteType === InviteType.Meet) {
+          if (!row.meetId)
+            return {
+              name: "Not Found",
+              icon: faWarning,
+              url: "#",
+            };
           return {
-            name: "Meeting",
-            icon: faPaperPlane,
-            url: "#",
+            name: row.meetId.name,
+            icon: faCalendarClock,
+            url: navigate.toSpace({
+              page: routes.library.meetups,
+              extension: [row.meetId?._id!, "stream"],
+            }),
           };
         }
         return {

@@ -123,6 +123,10 @@ export const GET_REQUESTING_PARTICIPANTS = gql(`
           name
           slug
         }
+        meetId {
+          _id
+          name
+        }
         mediaVersion {
           _id
           mediaInfo {

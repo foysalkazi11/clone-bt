@@ -6,7 +6,6 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faChevronDown,
   faEllipsisV,
-  faEye,
   faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
@@ -35,6 +34,7 @@ import ContentList from "./partials/contents/ContentList.component";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import { theme } from "configs/themes";
 import { FlowDict } from "data/shelf";
+import { faEye } from "@fortawesome/pro-light-svg-icons";
 
 const ArchiveList = (
   props: PageProps & { contentFrom?: "archive" | "pageContent" },
@@ -101,7 +101,7 @@ const ArchiveList = (
   };
 
   const observer = useIntersectionObserver(onFetchMore);
-
+  const flowIcon = shelf?.archiveType && FlowDict[shelf?.archiveType];
   return (
     <Fragment>
       <Actionbar
@@ -124,9 +124,7 @@ const ArchiveList = (
               />
             ) : null}
             <span className="ml-30">
-              {shelf?.archiveType && (
-                <Icon icon={FlowDict[shelf?.archiveType]} />
-              )}
+              {flowIcon && <Icon icon={flowIcon} />}
               {shelf?.viewOnly && <Icon icon={faEye} className="ml-10" />}
             </span>
           </Fragment>

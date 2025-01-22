@@ -15,6 +15,7 @@ import React, { useEffect, useState } from "react";
 import styles from "../page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
+  faBell,
   faClock,
   faMusic,
   faPaperPlane,
@@ -35,6 +36,7 @@ import {
   SET_STREAM_FLOW,
 } from "@graphql/user.graphql";
 import { useSpace } from "context/Space.context";
+import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 
 interface NotificationProps {
   tabValue: string;
@@ -46,12 +48,35 @@ const NotificationTab = (props: NotificationProps) => {
 
   if (!data?.getControlSetting) return null;
   const { streamControlSetting: flow, soundControlSettings: sound } =
-    data.getControlSetting;
+    data.getControlSetting || {};
 
   const ringtones = ringtoneData?.getAllNotificationsSounds!;
   return (
     <TabContent id="Notification" value={tabValue} className="mt-50">
-      <section>
+      <section className="mt-50">
+        <h3 className={styles.notification__title}>
+          <Icon icon={faBell} size={20} /> Notification Center
+        </h3>
+        <ul className={styles.notification__center}>
+          <li>
+            <span>Activity Updates</span>
+            <Togglebutton size={36} />
+          </li>
+          <li>
+            <span>System Alerts</span>
+            <Togglebutton size={36} />
+          </li>
+          <li>
+            <span>Reminders</span>
+            <Togglebutton size={36} />
+          </li>
+          <li>
+            <span>Promotional</span>
+            <Togglebutton size={36} />
+          </li>
+        </ul>
+      </section>
+      <section className="mt-50">
         <h3 className={styles.notification__title}>
           <Icon icon={faPaperPlane} size={20} /> Post Settings
         </h3>
@@ -110,6 +135,28 @@ const NotificationTab = (props: NotificationProps) => {
             ringtones={ringtones}
             values={sound.meetings!}
           />
+          <div className={styles.quiet}>
+            <header>
+              <h5>
+                <Icon icon={faClock} size={20} /> Quiet Hours
+              </h5>
+              <Togglebutton size={36} />
+            </header>
+            <div className={styles.quiet__fieldset}>
+              <Textfield
+                className={styles.quiet__field}
+                type="time"
+                label="Time"
+                name="time"
+              />
+              <Textfield
+                className={styles.quiet__field}
+                type="time"
+                label="Time"
+                name="time"
+              />
+            </div>
+          </div>
         </ul>
       </section>
     </TabContent>

@@ -1,56 +1,29 @@
 "use client";
 import React, { Fragment, useRef, useState } from "react";
-import {
-  FormProvider,
-  SubmitHandler,
-  useForm,
-  useFormContext,
-} from "react-hook-form";
+import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { faAngleDown, faCamera } from "@fortawesome/pro-regular-svg-icons";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
-import { useMutation, useQuery } from "@apollo/client";
-import { GET_USER, UPDATE_USER } from "@graphql/user.graphql";
-import { CreateEditUser, FlowEnum, UserQuery } from "@type/graphql";
+import { TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import { useQuery } from "@apollo/client";
+import { GET_USER } from "@graphql/user.graphql";
+import { CreateEditUser } from "@type/graphql";
 import styles from "./page.module.scss";
 import { uploadImageByPath } from "utils/image/uploadImage";
-import imagePaths, { getAvatarPath } from "configs/images";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { getAvatarPath } from "configs/images";
 import { toastSuccess } from "library/toast";
-import ShowSuggestion from "@atomic/molecules/SuggestionWithInput/ShowSuggestionWithInput.component";
-import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import getGeoTimeZone, { getLocalTime } from "utils/date/geotimezone";
 import admin1 from "../../../../node_modules/cities.json/admin1.json";
 import Hero from "@atomic/organism/Hero/Hero.component";
 import { useRouter } from "next/navigation";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import BottomDrawer from "@atomic/molecules/BottomDrawer/BottomDrawer.component";
-import Upload from "@atomic/organism/Upload/Upload.component";
-import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import { faUserGear } from "@fortawesome/pro-light-svg-icons";
-import Button from "@atomic/atoms/Button/Button.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
 import notification from "library/notification";
-import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
-import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import NotificationTab from "./partials/Notification";
-import LocationSearch from "@atomic/molecules/LocationSearch/LocationSearch.component";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
 import Summary from "./partials/Summary";
 import AboutTab from "./partials/About";
 
 const cities: CityInfoType[] = require("cities.json");
-
-type TDropdownListObj = {
-  label: string;
-  value: string;
-  [key: string]: string;
-};
 
 type CityInfoType = {
   name: string;
@@ -64,14 +37,6 @@ type CityInfoType = {
 const adminOneObj: any = {};
 admin1.forEach((code) => {
   adminOneObj[code.code] = code.name;
-});
-
-const optionsListForCities = cities.map((city) => {
-  const label = `${city.name}, ${adminOneObj[`${city.country}.${city.admin1}`] || ""} ${city.country}`;
-  return {
-    label,
-    value: JSON.stringify(city),
-  };
 });
 
 const userSchema = z.object({
@@ -98,12 +63,9 @@ const userDefault: TUser = {
   description: "",
   timeZone: "",
   title: "",
-  // phoneNumber: "",
-  // countryCode: "",
 };
 
 const UserProfile = ({ params }: { params: { tenant: string } }) => {
-  // const { name } = useTenant();
   const phoneNumberRef = useRef<IntlTelInputRef>(null);
   const [loading, setLoading] = React.useState(false);
   const methods = useForm({

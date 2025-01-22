@@ -41,6 +41,8 @@ import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 import AddMember, {
   AddUserSuggestion,
 } from "@atomic/organism/AddMember/AddMember.organism";
+import { ARCHIVE_TYPE } from "data/shelf";
+import { CONTENT_ACCESS } from "data/access";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -115,12 +117,6 @@ const ShelfForm = (props: ArchiveFormProps) => {
   const onCreate: SubmitHandler<TArchive> = async (data) => {
     if (!shelf) return;
     try {
-      const userlist: string[] = [];
-      const grouplist: string[] = [];
-      users.forEach((user) => {
-        if (user.isGroup) grouplist.push(user._id);
-        else userlist.push(user._id);
-      });
       await editShelf({
         variables: {
           input: {
@@ -131,8 +127,6 @@ const ShelfForm = (props: ArchiveFormProps) => {
               description: data.description,
               access: shelfType,
               viewOnly: viewOnly,
-              users: userlist,
-              groupIds: grouplist,
             },
           },
         },
@@ -140,6 +134,33 @@ const ShelfForm = (props: ArchiveFormProps) => {
       if (hideModal) hideModal();
       if (onSuccess) onSuccess();
       toastSuccess(`Edited shelf successfully`);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const sendInvitation = async () => {
+    if (!shelf) return;
+    try {
+      const userlist: string[] = [];
+      const grouplist: string[] = [];
+      users.forEach((user) => {
+        if (user.isGroup) grouplist.push(user._id);
+        else userlist.push(user._id);
+      });
+
+      await editShelf({
+        variables: {
+          input: {
+            archiveId: shelf.id,
+            editableObject: {
+              users: userlist,
+              groupIds: grouplist,
+            },
+          },
+        },
+      });
+      toastSuccess(`Sent invite successfully`);
     } catch (error) {
       console.log(error);
     }
@@ -167,67 +188,65 @@ const ShelfForm = (props: ArchiveFormProps) => {
               label: "Details",
               content: (
                 <Fragment>
-                  <div className="flex ai-center jc-between mt-20 mb-30">
-                    <RadioButton
-                      options={ARCHIVE_TYPE}
-                      selected={flowType}
-                      onChange={(e) =>
-                        setFlowType(e.target.value as ArchiveTypeEnum)
-                      }
-                    />
-                    <Checkbox
-                      label="View Only"
-                      checked={viewOnly}
-                      onChange={(e) => setViewOnly(e.target.checked)}
-                    />
-                  </div>
+                  <RadioButton
+                    options={ARCHIVE_TYPE}
+                    selected={flowType}
+                    className="mt-20 mb-30"
+                    onChange={(e) =>
+                      setFlowType(e.target.value as ArchiveTypeEnum)
+                    }
+                  />
                   <Textfield label="Name" name="name" className="mb-30" />
                   <Textarea label="Description" name="description" />
+                  <button
+                    className={styles.shelf__btn}
+                    onClick={methods.handleSubmit(onCreate)}
+                  >
+                    Save
+                  </button>
                 </Fragment>
               ),
             },
             {
               label: "Access",
               content: (
-                <fieldset className={styles.shelf__access}>
-                  <RadioButton
-                    size={10}
-                    options={CONTENT_ACCESS}
-                    selected={shelfType}
-                    onChange={(e) =>
-                      setShelfType(e.target.value as SpaceAccessEnum)
-                    }
-                  />
-                  <p className="mt-30 mb-10">Invite People and Groups</p>
-                  <AddMember className="mt-30" usersState={[users, setUsers]} />
-                  {/* <GroupInput groups={groups} setGroups={setGroups} /> */}
-                </fieldset>
+                <Fragment>
+                  <fieldset className={styles.shelf__access}>
+                    <div className="flex ai-center jc-between">
+                      <RadioButton
+                        size={10}
+                        options={CONTENT_ACCESS}
+                        selected={shelfType}
+                        onChange={(e) =>
+                          setShelfType(e.target.value as SpaceAccessEnum)
+                        }
+                      />
+                      <Checkbox
+                        label="View Only"
+                        checked={viewOnly}
+                        onChange={(e) => setViewOnly(e.target.checked)}
+                      />
+                    </div>
+                    <p className="mt-30 mb-10">Invite People and Groups</p>
+                    <AddMember
+                      className="mt-30"
+                      usersState={[users, setUsers]}
+                    />
+                  </fieldset>
+                  <button
+                    className={styles.shelf__btn}
+                    onClick={sendInvitation}
+                  >
+                    Sent Invitation
+                  </button>
+                </Fragment>
               ),
             },
           ]}
         />
-
-        <button
-          className={styles.shelf__btn}
-          onClick={methods.handleSubmit(onCreate)}
-        >
-          Save
-        </button>
       </FormProvider>
     </div>
   );
 };
-
-const ARCHIVE_TYPE = [
-  { id: "Flow Up", value: ArchiveTypeEnum.FlowUp },
-  { id: "Flow Down", value: ArchiveTypeEnum.FlowDown },
-  { id: "No Flow", value: ArchiveTypeEnum.NoFlow },
-];
-
-const CONTENT_ACCESS = [
-  { id: "Open", value: SpaceAccessEnum.Public },
-  { id: "Private", value: SpaceAccessEnum.Private },
-  { id: "Secret", value: SpaceAccessEnum.Secret },
-];
 
 export default ShelfForm;

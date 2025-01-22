@@ -147,6 +147,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
         },
       },
     },
+    fetchPolicy: "no-cache",
   });
 
   const onSelectShelf = (id: string) => {
@@ -247,11 +248,10 @@ const getColumns = (selected: string, onSelectShelf: (id: string) => void) => [
     cell: (info) => {
       const archiveName = info.getValue();
       const archiveType = info.row?.original?.archiveType;
+      const icon = archiveType && FlowDict[archiveType];
       return (
         <h5>
-          {archiveType && (
-            <Icon icon={FlowDict[archiveType]} size={16} className="mr-5" />
-          )}
+          {icon && <Icon icon={icon} size={16} className="mr-5" />}
           {archiveName}
         </h5>
       );

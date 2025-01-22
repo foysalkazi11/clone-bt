@@ -6561,6 +6561,11 @@ export type RequestsQuery = {
         name: string;
         slug: string;
       } | null;
+      meetId?: {
+        __typename?: "BasicMeetup";
+        _id?: string | null;
+        name?: string | null;
+      } | null;
       mediaVersion?: {
         __typename?: "MediaVersion";
         _id: string;
@@ -23680,6 +23685,23 @@ export const RequestsDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "slug" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetId" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
                             },
                           ],
                         },

@@ -236,6 +236,7 @@
   }
 }
 
+// NOTIFICATION PANEL
 .notification {
   width: 100%;
   border: 1px solid var(--background-dark);
@@ -281,6 +282,20 @@
     display: flex;
     justify-content: center;
     gap: 3rem;
+  }
+  &__center {
+    border: 1px solid var(--background-dark);
+    padding: 2rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    li {
+      display: flex;
+      align-items: center;
+      > span {
+        margin-right: 1rem;
+      }
+    }
   }
 }
 
@@ -369,5 +384,30 @@
   select {
     background-color: var(--background-light);
     min-width: 15rem;
+  }
+}
+
+.quiet {
+  padding: 2rem 18.5rem 2rem 1.5rem;
+  border-top: 1px solid var(--border);
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 3rem;
+    h5 {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+  }
+  &__fieldset {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+  }
+  &__field {
+    width: 15rem !important;
   }
 }

@@ -7,6 +7,7 @@ import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
   AccessStatus,
+  ArchiveTypeEnum,
   GetArchivesQuery,
   InviteStatusType,
   InviteType,
@@ -40,6 +41,7 @@ import { theme } from "configs/themes";
 import {
   faBtHub,
   faSharedShelf,
+  faSourceShelf,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
@@ -352,7 +354,13 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             <a>
               <Icon
                 className={styles.link__icon}
-                icon={archive.isSourceVersion ? faFolders : faSharedShelf}
+                icon={
+                  archive.archiveInfo.archiveType === ArchiveTypeEnum.NoFlow
+                    ? faFolders
+                    : archive.isSourceVersion
+                      ? faSourceShelf
+                      : faSharedShelf
+                }
                 size={20}
               />
               <h4>
