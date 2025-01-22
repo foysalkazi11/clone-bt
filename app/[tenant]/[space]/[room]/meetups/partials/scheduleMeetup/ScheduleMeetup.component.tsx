@@ -262,6 +262,15 @@ const ScheduleMeetup = ({
         waitingRoom,
         meetingAccess,
       } = currentMeetup;
+      // console.log({
+      //   meetingAccess: meetingAccess?.level,
+      //   meetingAccessLabel: MeetingAccessLevel.Private,
+      // });
+      // console.log({
+      //   meetingAccess: meetingAccess?.level,
+      //   meetingAccessLabel: MeetingAccessLevel.OPEN,
+      // });
+
       const { date: startDate, time: startTime } = separateDateAndTime(
         currentMeetup?.startTime || new Date(),
       );
@@ -449,6 +458,18 @@ const ScheduleMeetup = ({
       // })),
       participants: [],
       id: editMeetupId,
+      waitingRoom: {
+        waitForHost: value?.waitForHost?.length ? true : false,
+        enabled: value?.waitingRoomEnable?.length ? true : false,
+        participantsType: value?.waitingRoomParticipantType,
+      },
+      meetingAccess: {
+        //@ts-ignore
+        level:
+          value?.meetingAccessLabel === "Open"
+            ? "OPEN"
+            : value?.meetingAccessLabel,
+      },
     };
 
     console.log({ value, dataToSend });
