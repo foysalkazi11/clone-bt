@@ -7,12 +7,20 @@ import {
   MeetupGuestSocketProvider,
   MeetupProvider,
   useMeetup,
+  useMeetupGuestSocketListener,
 } from "@av-meetup-react/contexts";
-import { useParams, usePathname, useSearchParams } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useSearchParams,
+  useRouter,
+} from "next/navigation";
 import React, { use, useMemo } from "react";
 import { createContext, useContext } from "react";
 import { useTenant } from "./Tenant.context";
 import { useUser } from "./Auth.context";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 interface IMeetupContext {
   userMeetupStatus: {
@@ -81,9 +89,9 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
 
   return (
     <MeetupProvider tenantId={(slug as string) || ""}>
-      <MeetupContextProvider>
-        <MeetupGuestSocketProvider>{children}</MeetupGuestSocketProvider>
-      </MeetupContextProvider>
+      <MeetupGuestSocketProvider>
+        <MeetupContextProvider>{children}</MeetupContextProvider>
+      </MeetupGuestSocketProvider>
     </MeetupProvider>
   );
 };
@@ -106,11 +114,15 @@ const MeetupContextProvider: React.FC<{
   const { tenant, meetup, space, room } = useParams();
   const isMeetup = meetup ? meetup !== "meetup" : false;
   //   if (!idTokenString) return children;
-  const { service } = useMeetup();
+  const { service, actions } = useMeetup();
   const isRoom = room !== "room";
   const passcode = searchParams.get("passcode");
   const pathName = usePathname();
   const isMeetupPath = pathName.includes(`/meetups`);
+  const hasJoinedRef = React.useRef(false);
+  const hasDenyRef = React.useRef(false);
+  const router = useRouter();
+  const navigate = useNavigation();
 
   const meetupId = useMemo(
     () => (isMeetup ? (meetup as string) : ""),
@@ -281,6 +293,39 @@ const MeetupContextProvider: React.FC<{
     () => findMeetup(meetupId),
     [findMeetup, meetupId],
   );
+
+  //Listener for join request acceptance
+  useMeetupGuestSocketListener("join-request-accepted", async (data) => {
+    console.log("Join request accepted:", data);
+    if (hasJoinedRef.current) return; // Skip if already joined
+    if (!meetup) return notification("error", "Meetup not found");
+    if (!passcode) return notification("error", "passcode not found");
+    try {
+      hasJoinedRef.current = true; // Mark as joined before the async operation
+      await actions.joinMeetupAsGuest({
+        email: data.email,
+        id: (meetup as string) || "",
+        passcode,
+      });
+      updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
+    } catch (error) {
+      hasJoinedRef.current = false; // Reset if join fails
+    }
+  });
+
+  // Listener for join request denial
+  useMeetupGuestSocketListener("join-request-denied", (data) => {
+    if (hasDenyRef.current) return; // Skip if already deny
+    try {
+      hasDenyRef.current = true; // Mark as deny before the async operation
+      console.log("Join request denied:", data);
+      notification("error", "Join request denied");
+      router.push(navigate.toSpace({ page: routes.library.meetups }, isRoom));
+    } catch (error) {
+      console.log(error);
+      hasDenyRef.current = false; // Reset if deny fails
+    }
+  });
 
   // React.useEffect(() => {
   //   if (!currentMeetup && isMeetup && meetupId) {
