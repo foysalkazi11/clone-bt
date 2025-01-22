@@ -14,6 +14,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 import React from "react";
 import routes from "routes";
+import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 
 const useJoinMeetup = () => {
   const { actions, service } = useMeetup();
@@ -84,10 +85,10 @@ const useJoinMeetup = () => {
       router.push(navigate.toSpace({ page: routes.library.meetups }, isRoom));
     }
   }, [chatId, router, navigate, isRoom]);
-
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
     if (!meetup) return notification("error", "Meetup not found");
+    // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
     try {
       await previewActions.exitPreview();
       await actions.joinMeetup(
@@ -106,24 +107,23 @@ const useJoinMeetup = () => {
       // service?.updateMeetup({ startTime: new Date() });
       setLoading(false);
     } catch (error: any) {
-      updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
+      // updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       setLoading(false);
       notification(
         "error",
         error?.response?.data?.message || "Not able to join meeting",
       );
-      // handleRedirect();
+      handleRedirect();
     }
   }, [
+    meetup,
     previewActions,
     actions,
-    meetup,
     space,
     updateUserMeetupStatus,
     handleUpdateMeetStatus,
     id,
-    // service,
-    //handleRedirect,
+    handleRedirect,
   ]);
 
   const handleJoinMeetForGuest = React.useCallback(async () => {

@@ -123,11 +123,14 @@ const MeetupContextProvider: React.FC<{
   const hasDenyRef = React.useRef(false);
   const router = useRouter();
   const navigate = useNavigation();
-
   const meetupId = useMemo(
-    () => (isMeetup ? (meetup as string) : ""),
-    [isMeetup, meetup],
+    () => (meetup as string) || (searchParams.get("meetupId") as string),
+    [meetup, searchParams],
   );
+  // const meetupId = useMemo(
+  //   () => (isMeetup ? (meetup as string) : ""),
+  //   [isMeetup, meetup],
+  // );
 
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
@@ -320,20 +323,12 @@ const MeetupContextProvider: React.FC<{
       hasDenyRef.current = true; // Mark as deny before the async operation
       console.log("Join request denied:", data);
       notification("error", "Join request denied");
-      router.push(navigate.toSpace({ page: routes.library.meetups }, isRoom));
+      router.push(navigate.toTenant());
     } catch (error) {
       console.log(error);
       hasDenyRef.current = false; // Reset if deny fails
     }
   });
-
-  // React.useEffect(() => {
-  //   if (!currentMeetup && isMeetup && meetupId) {
-  //     getMeetupById(meetupId);
-  //   }
-
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [currentMeetup, isMeetup, meetupId]);
 
   React.useEffect(() => {
     if (isMeetupPath && userId) {
