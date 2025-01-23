@@ -355,6 +355,11 @@ export enum ColorMoodEnum {
   Light = "LIGHT",
 }
 
+export type CreateAReoccurringMeeting = {
+  meetId: Scalars["String"]["input"];
+  nextStartDate: Scalars["String"]["input"];
+};
+
 export type CreateEditChatInfo = {
   altName?: InputMaybe<Scalars["String"]["input"]>;
   chatLogo?: InputMaybe<Scalars["String"]["input"]>;
@@ -767,8 +772,9 @@ export type EditAHubSettingInput = {
 };
 
 export type EditASoundControlSetting = {
-  settings: SoundControlSettingType;
-  soundControlType: SoundTypeEnum;
+  notificationCentre?: InputMaybe<NotificationCentreSettingInput>;
+  quietHours?: InputMaybe<QuietHoursInput>;
+  soundControl?: InputMaybe<SoundControlInput>;
 };
 
 export type EditAStreamControlSetting = {
@@ -1674,6 +1680,13 @@ export type NewMediaDataInput = {
   files?: InputMaybe<Array<MediaFileInput>>;
 };
 
+export type NotificationCentreSettingInput = {
+  activityUpdates?: InputMaybe<Scalars["Boolean"]["input"]>;
+  promotional?: InputMaybe<Scalars["Boolean"]["input"]>;
+  remainders?: InputMaybe<Scalars["Boolean"]["input"]>;
+  systemAlerts?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
 export type NotificationInput = {
   space: Scalars["String"]["input"];
 };
@@ -1787,6 +1800,17 @@ export enum QueryType {
   Image = "IMAGE",
   Link = "LINK",
 }
+
+export type QuietHoursInput = {
+  from?: InputMaybe<Scalars["String"]["input"]>;
+  to?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QuietHoursInputData = {
+  hours: Scalars["Int"]["input"];
+  minutes: Scalars["Int"]["input"];
+  shift: ShiftEnum;
+};
 
 export enum Recording {
   Daily = "DAILY",
@@ -1924,12 +1948,22 @@ export enum ShelfTypeEnum {
   Space = "SPACE",
 }
 
+export enum ShiftEnum {
+  Am = "AM",
+  Pm = "PM",
+}
+
 export type SingleUserMessagesInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SoundControlInput = {
+  settings: SoundControlSettingType;
+  soundControlType: SoundTypeEnum;
 };
 
 export type SoundControlSettingType = {
@@ -6827,6 +6861,7 @@ export type ShelfFragment = {
   _id: string;
   accessStatus?: InviteStatusType | null;
   hasAccess?: boolean | null;
+  isSourceVersion?: boolean | null;
   settings: {
     __typename?: "ArchiveSettingData";
     archiveAccess?: SpaceAccessEnum | null;
@@ -7020,6 +7055,7 @@ export type CreateArchiveMutation = {
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -7054,6 +7090,7 @@ export type EditShelfMutation = {
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -7094,10 +7131,10 @@ export type GetArchivesQuery = {
   __typename?: "Query";
   getAllSpaceArchives: Array<{
     __typename?: "ShelfVersion";
-    isSourceVersion?: boolean | null;
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -7132,6 +7169,7 @@ export type GetArchiveQuery = {
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -7718,6 +7756,7 @@ export type CreateNewShelfVersionMutation = {
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -10954,6 +10993,13 @@ export type UserNotificationSettingQuery = {
   __typename?: "Query";
   getControlSetting: {
     __typename?: "ControlSetting";
+    notificationControlSetting: {
+      __typename?: "NotificationCentreSetting";
+      activityUpdates?: boolean | null;
+      systemAlerts?: boolean | null;
+      remainders?: boolean | null;
+      promotional?: boolean | null;
+    };
     streamControlSetting: {
       __typename?: "StreamControlSetting";
       streams: {
@@ -11026,6 +11072,7 @@ export type UserNotificationSettingQuery = {
         } | null;
       } | null;
     };
+    quietHours?: { __typename?: "QuietHours"; from: string; to: string } | null;
   };
 };
 
@@ -12787,6 +12834,7 @@ export const ShelfFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -24674,6 +24722,7 @@ export const CreateArchiveDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -24805,6 +24854,7 @@ export const EditShelfDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -24901,10 +24951,6 @@ export const GetArchivesDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Shelf" },
                 },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "isSourceVersion" },
-                },
               ],
             },
           },
@@ -24982,6 +25028,7 @@ export const GetArchivesDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -25107,6 +25154,7 @@ export const GetArchiveDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -26940,6 +26988,7 @@ export const CreateNewShelfVersionDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -33160,6 +33209,31 @@ export const UserNotificationSettingDocument = {
               selections: [
                 {
                   kind: "Field",
+                  name: { kind: "Name", value: "notificationControlSetting" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "activityUpdates" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "systemAlerts" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "remainders" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "promotional" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
                   name: { kind: "Name", value: "streamControlSetting" },
                   selectionSet: {
                     kind: "SelectionSet",
@@ -33264,6 +33338,17 @@ export const UserNotificationSettingDocument = {
                           ],
                         },
                       },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "quietHours" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "from" } },
+                      { kind: "Field", name: { kind: "Name", value: "to" } },
                     ],
                   },
                 },

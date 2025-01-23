@@ -204,9 +204,9 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
             />
           ) : (
             <LinkUpload
-              onLinkUploadToBacked={onLinkUploadToBacked}
               linkInfo={linkInfo}
               setLinkInfo={setLinkInfo}
+              onLinkUploadToBacked={onLinkUploadToBacked}
             />
           )}
         </div>

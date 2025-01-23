@@ -86,6 +86,12 @@ gql(`
 export const GET_USER_NOTIFICATION_SETTINGS = gql(`
   query UserNotificationSetting {
     getControlSetting(spaceId: "home") {
+      notificationControlSetting{
+        activityUpdates
+        systemAlerts
+        remainders
+        promotional
+      }
       streamControlSetting {
         streams {
           ...ThreadFlow
@@ -110,6 +116,10 @@ export const GET_USER_NOTIFICATION_SETTINGS = gql(`
         meetings {
           ...SoundSettings
         }
+      }
+      quietHours{
+        from
+        to
       }
     }
   }

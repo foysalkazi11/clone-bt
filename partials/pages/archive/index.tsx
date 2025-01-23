@@ -233,6 +233,7 @@ const ArchiveList = (
                 shelfdata?.getASpaceArchiveById.settings.archiveAccess ||
                 SpaceAccessEnum.Public,
             }}
+            isSource={shelfdata?.getASpaceArchiveById.isSourceVersion || true}
             onSuccess={() => setIsEdit(false)}
           />
         </div>

@@ -26,6 +26,7 @@ gql(`
     archiveInfo {
       ...ShelfDetail
     }
+    isSourceVersion
   }
 `);
 
@@ -134,7 +135,6 @@ export const GET_ARCHIVES = gql(`
   query GetArchives($input: GetAllSpaceBlogInput!) {
     getAllSpaceArchives(input: $input) {
       ...Shelf
-      isSourceVersion
     }
   }
 `);

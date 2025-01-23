@@ -47,8 +47,12 @@ const NotificationTab = (props: NotificationProps) => {
   const { data: ringtoneData } = useQuery(GET_RINGTONES);
 
   if (!data?.getControlSetting) return null;
-  const { streamControlSetting: flow, soundControlSettings: sound } =
-    data.getControlSetting || {};
+  const {
+    streamControlSetting: flow,
+    soundControlSettings: sound,
+    notificationControlSetting: notification,
+    quietHours,
+  } = data.getControlSetting || {};
 
   const ringtones = ringtoneData?.getAllNotificationsSounds!;
   return (
@@ -58,22 +62,26 @@ const NotificationTab = (props: NotificationProps) => {
           <Icon icon={faBell} size={20} /> Notification Center
         </h3>
         <ul className={styles.notification__center}>
-          <li>
-            <span>Activity Updates</span>
-            <Togglebutton size={36} />
-          </li>
-          <li>
-            <span>System Alerts</span>
-            <Togglebutton size={36} />
-          </li>
-          <li>
-            <span>Reminders</span>
-            <Togglebutton size={36} />
-          </li>
-          <li>
-            <span>Promotional</span>
-            <Togglebutton size={36} />
-          </li>
+          <NotificationSetting
+            keyName="activityUpdates"
+            title="Activity Updates"
+            checked={notification.activityUpdates!}
+          />
+          <NotificationSetting
+            keyName="systemAlerts"
+            title="System Alerts"
+            checked={notification.systemAlerts!}
+          />
+          <NotificationSetting
+            keyName="remainders"
+            title="Reminders"
+            checked={notification.remainders!}
+          />
+          <NotificationSetting
+            keyName="promotional"
+            title="Promotional"
+            checked={notification.promotional!}
+          />
         </ul>
       </section>
       <section className="mt-50">
@@ -135,34 +143,44 @@ const NotificationTab = (props: NotificationProps) => {
             ringtones={ringtones}
             values={sound.meetings!}
           />
-          <div className={styles.quiet}>
-            <header>
-              <h5>
-                <Icon icon={faClock} size={20} /> Quiet Hours
-              </h5>
-              <Togglebutton size={36} />
-            </header>
-            <div className={styles.quiet__fieldset}>
-              <Textfield
-                className={styles.quiet__field}
-                type="time"
-                label="Time"
-                name="time"
-              />
-              <Textfield
-                className={styles.quiet__field}
-                type="time"
-                label="Time"
-                name="time"
-              />
-            </div>
-          </div>
+          <QuietHours values={quietHours} />
         </ul>
       </section>
     </TabContent>
   );
 };
 export default NotificationTab;
+
+interface NotificationSettingProps {
+  keyName: string;
+  title: string;
+  checked: boolean;
+}
+const NotificationSetting = (props: NotificationSettingProps) => {
+  const { keyName, title, checked } = props;
+  const [setSoundSettings] = useMutation(SET_SOUND_SETTINGS);
+  const onChangeSettings = (key: string, checked: boolean) => {
+    setSoundSettings({
+      variables: {
+        input: {
+          notificationCentre: {
+            [key]: checked,
+          },
+        },
+      },
+    });
+  };
+  return (
+    <li>
+      <span>{title}</span>
+      <Togglebutton
+        size={36}
+        defaultChecked={checked}
+        onChange={(e) => onChangeSettings(keyName, e.target.checked!)}
+      />
+    </li>
+  );
+};
 
 interface PostSettingProps {
   title: string;
@@ -261,13 +279,15 @@ const SoundControl = (props: SoundControlProps) => {
     setSoundSettings({
       variables: {
         input: {
-          soundControlType: type,
-          settings: {
-            [type.toLowerCase()]: {
-              sound: values.sound?._id,
-              soundPercentage: values.soundPercentage,
-              isTurnedOn: values.isTurnedOn,
-              [key]: value,
+          soundControl: {
+            soundControlType: type,
+            settings: {
+              [type.toLowerCase()]: {
+                sound: values.sound?._id,
+                soundPercentage: values.soundPercentage,
+                isTurnedOn: values.isTurnedOn,
+                [key]: value,
+              },
             },
           },
         },
@@ -315,6 +335,50 @@ const SoundControl = (props: SoundControlProps) => {
         />
       </div>
     </li>
+  );
+};
+
+interface QuietHoursProps {
+  values: UserNotificationSettingQuery["getControlSetting"]["quietHours"];
+}
+const QuietHours = ({ values }: QuietHoursProps) => {
+  const [setQuietHours] = useMutation(SET_SOUND_SETTINGS);
+  const onChangeHours = (key: "from" | "to", value: string) => {
+    setQuietHours({
+      variables: {
+        input: {
+          quietHours: {
+            [key]: value,
+          },
+        },
+      },
+    });
+  };
+  return (
+    <div className={styles.quiet}>
+      <header>
+        <h5>
+          <Icon icon={faClock} size={20} /> Quiet Hours
+        </h5>
+        <Togglebutton size={36} />
+      </header>
+      <div className={styles.quiet__fieldset}>
+        <Textfield
+          className={styles.quiet__field}
+          type="time"
+          label="From"
+          defaultValue={values?.from}
+          onChange={(e) => onChangeHours("from", e.target.value)}
+        />
+        <Textfield
+          className={styles.quiet__field}
+          type="time"
+          label="To"
+          defaultValue={values?.to}
+          onChange={(e) => onChangeHours("to", e.target.value)}
+        />
+      </div>
+    </div>
   );
 };
 

@@ -68,12 +68,14 @@ type ArchiveFormProps = {
         access: SpaceAccessEnum;
       })
     | null;
+  isSource: boolean;
   hideModal?: ModalProps["hideModal"];
   onSuccess?: () => void;
 };
 
 const ShelfForm = (props: ArchiveFormProps) => {
-  const { isEdit, shelf, data, hideModal, onSuccess } = props;
+  const { isEdit, shelf, data, isSource, hideModal, onSuccess } = props;
+
   const { slug } = useTenant();
 
   const [viewOnly, setViewOnly] = useState<boolean>(false);
@@ -192,14 +194,25 @@ const ShelfForm = (props: ArchiveFormProps) => {
                     options={ARCHIVE_TYPE}
                     selected={flowType}
                     className="mt-20 mb-30"
+                    disabled={!isSource}
                     onChange={(e) =>
                       setFlowType(e.target.value as ArchiveTypeEnum)
                     }
                   />
-                  <Textfield label="Name" name="name" className="mb-30" />
-                  <Textarea label="Description" name="description" />
+                  <Textfield
+                    label="Name"
+                    name="name"
+                    className="mb-30"
+                    disabled={!isSource}
+                  />
+                  <Textarea
+                    label="Description"
+                    name="description"
+                    disabled={!isSource}
+                  />
                   <button
                     className={styles.shelf__btn}
+                    disabled={!isSource}
                     onClick={methods.handleSubmit(onCreate)}
                   >
                     Save

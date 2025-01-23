@@ -212,7 +212,7 @@ const documents = {
     types.TogglePinMessageDocument,
   "\n  query SavedMessages($input: PinQueryInput!) {\n    listPinMessages(input: $input) {\n      items {\n        _id\n        content\n        senderInfo {\n          _id\n          displayName\n          image\n        }\n      }\n      nextToken\n    }\n  }\n":
     types.SavedMessagesDocument,
-  "\n  fragment ShelfDetail on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n    createdBy\n    archiveType\n    viewOnly\n  }\n\n  fragment Shelf on ShelfVersion {\n    _id\n    accessStatus\n    hasAccess\n    settings {\n      archiveAccess\n    }\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveInfo {\n      ...ShelfDetail\n    }\n  }\n":
+  "\n  fragment ShelfDetail on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n    createdBy\n    archiveType\n    viewOnly\n  }\n\n  fragment Shelf on ShelfVersion {\n    _id\n    accessStatus\n    hasAccess\n    settings {\n      archiveAccess\n    }\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveInfo {\n      ...ShelfDetail\n    }\n    isSourceVersion\n  }\n":
     types.ShelfDetailFragmentDoc,
   "\n  fragment MediaContent on MediaDataType {\n    _id\n    name\n    description\n    url\n    type\n    image\n    mediaType\n    hash\n    thumbnail\n    downloadUrl\n    location\n    size\n    customThumbnail\n    linkType\n    blogId\n    averageRatings\n    myRating\n    ratingsCount\n    totalRatings\n    tags\n    audioMetaData {\n      duration\n    }\n    videoMetaData {\n      duration\n    }\n    linkMetaData {\n      canEmbed\n      platform {\n        name\n        favicon\n      }\n    }\n    platform {\n      favicon\n      name\n    }\n    pricing {\n      cost\n      currency\n      discount\n    }\n    spaceInfo {\n      name\n      slug\n      spaceType\n      _id\n    }\n    roomInfo {\n      slug\n      _id\n    }\n    senderInfo {\n      image\n      displayName\n      firstName\n      lastName\n      _id\n    }\n    createdAt\n    modifiedAt\n  }\n  fragment MediaWithVersion on MediaVersion {\n    _id\n    access\n    accessStatus\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    mediaInfo {\n      ...MediaContent\n    }\n  }\n":
     types.MediaContentFragmentDoc,
@@ -222,7 +222,7 @@ const documents = {
     types.EditShelfDocument,
   "\n  mutation DeleteShelf($input: DeleteSpaceArchiveInput!) {\n    deleteSpaceArchive(input: $input)\n  }\n":
     types.DeleteShelfDocument,
-  "\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n      isSourceVersion\n    }\n  }\n":
+  "\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n    }\n  }\n":
     types.GetArchivesDocument,
   "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      ...Shelf\n    }\n  }\n":
     types.GetArchiveDocument,
@@ -360,7 +360,7 @@ const documents = {
     types.UserNameDocument,
   "\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n":
     types.ThreadFlowFragmentDoc,
-  '\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n    }\n  }\n':
+  '\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      notificationControlSetting{\n        activityUpdates\n        systemAlerts\n        remainders\n        promotional\n      }\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n      quietHours{\n        from\n        to\n      }\n    }\n  }\n':
     types.UserNotificationSettingDocument,
   "\n  query Ringtones {\n    getAllNotificationsSounds {\n      _id\n      soundName\n      url\n      soundType\n    }\n  }\n":
     types.RingtonesDocument,
@@ -982,8 +982,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment ShelfDetail on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n    createdBy\n    archiveType\n    viewOnly\n  }\n\n  fragment Shelf on ShelfVersion {\n    _id\n    accessStatus\n    hasAccess\n    settings {\n      archiveAccess\n    }\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveInfo {\n      ...ShelfDetail\n    }\n  }\n",
-): (typeof documents)["\n  fragment ShelfDetail on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n    createdBy\n    archiveType\n    viewOnly\n  }\n\n  fragment Shelf on ShelfVersion {\n    _id\n    accessStatus\n    hasAccess\n    settings {\n      archiveAccess\n    }\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveInfo {\n      ...ShelfDetail\n    }\n  }\n"];
+  source: "\n  fragment ShelfDetail on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n    createdBy\n    archiveType\n    viewOnly\n  }\n\n  fragment Shelf on ShelfVersion {\n    _id\n    accessStatus\n    hasAccess\n    settings {\n      archiveAccess\n    }\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveInfo {\n      ...ShelfDetail\n    }\n    isSourceVersion\n  }\n",
+): (typeof documents)["\n  fragment ShelfDetail on SimpleSpaceArchive {\n    _id\n    archiveName\n    description\n    files\n    createdBy\n    archiveType\n    viewOnly\n  }\n\n  fragment Shelf on ShelfVersion {\n    _id\n    accessStatus\n    hasAccess\n    settings {\n      archiveAccess\n    }\n    groupIds {\n      _id\n      groupName\n      slug\n    }\n    archiveInfo {\n      ...ShelfDetail\n    }\n    isSourceVersion\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1012,8 +1012,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n      isSourceVersion\n    }\n  }\n",
-): (typeof documents)["\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n      isSourceVersion\n    }\n  }\n"];
+  source: "\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n    }\n  }\n",
+): (typeof documents)["\n  query GetArchives($input: GetAllSpaceBlogInput!) {\n    getAllSpaceArchives(input: $input) {\n      ...Shelf\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1426,8 +1426,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: '\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n    }\n  }\n',
-): (typeof documents)['\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n    }\n  }\n'];
+  source: '\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      notificationControlSetting{\n        activityUpdates\n        systemAlerts\n        remainders\n        promotional\n      }\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n      quietHours{\n        from\n        to\n      }\n    }\n  }\n',
+): (typeof documents)['\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      notificationControlSetting{\n        activityUpdates\n        systemAlerts\n        remainders\n        promotional\n      }\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n      quietHours{\n        from\n        to\n      }\n    }\n  }\n'];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

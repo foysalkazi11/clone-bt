@@ -83,31 +83,6 @@ const Space = ({ params }: PageProps) => {
         <LinkButtons />
       </HideOnDesktop>
       <Hero />
-      <button
-        onClick={() => {
-          pushNotification({
-            title: "Badhon",
-            body: "Zedge only allows download in mobile app for premium sounds. But not to mps",
-            icon: "https://development-bigtopa-bucket.s3.amazonaws.com/blending101/users/677764da41b2f14d2d68dbdd/avatar?v=1737551243840",
-            tag: "Blending101",
-          });
-        }}
-      >
-        Blending
-      </button>
-      <button
-        className="ml-20"
-        onClick={() => {
-          pushNotification({
-            title: "Wahid",
-            body: "Whatsupppppp?",
-            icon: "https://development-bigtopa-bucket.s3.amazonaws.com/blending101/users/677764da41b2f14d2d68dbdd/avatar?v=1737551243840",
-            tag: "Poily",
-          });
-        }}
-      >
-        Poily
-      </button>
       <div className={styles.wrapper}>
         <div className={styles.wrapper__data}>
           <div className={styles.menu}>
