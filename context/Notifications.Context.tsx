@@ -5,8 +5,8 @@ import { notification } from "library/axios";
 import playNotification from "utils/ui/playNotification";
 import { io, Socket } from "socket.io-client";
 import { v4 as uuidv4 } from "uuid";
-import useCallNotification from "./Notification/useCallNotification";
-import Call from "@atomic/organism/Alert/Call.component";
+// import useCallNotification from "./Notification/useCallNotification";
+// import Call from "@atomic/organism/Alert/Call.component";
 
 interface INotificationsContext {
   newCount: number;
@@ -123,7 +123,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     <NotificationsContext.Provider
       value={{ notifications, newCount, newCountReset }}
     >
-      <Call />
+      {/* <Call /> called this component within meetup content so that it got meet state */}
       {children}
     </NotificationsContext.Provider>
   );

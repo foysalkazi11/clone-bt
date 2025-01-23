@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useNotifications } from "context/Notifications.Context";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
@@ -7,7 +7,6 @@ import { useUser } from "context/Auth.context";
 import { ChatFragment } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faTimer } from "@fortawesome/pro-regular-svg-icons";
-
 import styles from "./Call.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
@@ -17,6 +16,8 @@ import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { playRingtone } from "utils/ui/playNotification";
+import { useMeetupContext } from "context/Meetup.context";
+import { useMeetup } from "@av-meetup-react/contexts";
 
 export interface ICall {
   type: "Meeting";
@@ -43,6 +44,13 @@ const Call = () => {
   const [calling, setCalling] = useState<ICall | null>(null);
   const [loading, setLoading] = useState(false);
   const [joining, setJoining] = React.useState(false);
+  const { updateUserMeetupStatus, isMeetup, meetupId } = useMeetupContext();
+  // const { actions } = useMeetup()
+
+  const isInAlreadyMeetup = useMemo(
+    () => isMeetup && meetupId,
+    [isMeetup, meetupId],
+  );
 
   const clearLoader = () => {
     setLoading(false);
@@ -54,6 +62,8 @@ const Call = () => {
   const navigate = useNavigation();
 
   useCallNotification((call: ICall) => {
+    console.log({ call });
+
     // Reseting join status before showing the call modal
     clearLoader();
     setCalling(call);
@@ -79,19 +89,46 @@ const Call = () => {
 
   const onJoin = () => {
     if (!calling) return;
+
     endRingtone();
     setJoining(false);
     setCalling(null);
     setLoading(true);
-    router.push(
-      navigate.toSpace({
-        page: routes.library.meetups,
-        extension: [calling.meetId, "stream"],
-        queryParams: {
-          chatId: calling.context?.chatId || "",
-        },
-      }),
-    );
+    // toggle("right");
+    // await actions.leaveMeetup();
+
+    if (calling?.context?.chatId) {
+      router.push(
+        navigate.toSpace({
+          space: "home",
+          page: routes.library.messages,
+          extension: [calling?.context?.chatId, "conversation", "mirror"],
+          queryParams: {
+            meetup: calling?.meetId || "",
+          },
+        }),
+      );
+    } else {
+      router.push(
+        navigate.toSpace(
+          {
+            space: calling.context?.space,
+            room: calling.context?.room,
+            page: routes.library.meetups,
+            extension: ["mirror", calling.meetId],
+            queryParams: {
+              chatId: calling.context?.chatId || "",
+            },
+          },
+          !!calling.context?.room,
+        ),
+      );
+    }
+
+    updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
+    // if (isInAlreadyMeetup) {
+    //    actions.leaveMeetup();
+    // }
   };
 
   const onReject = () => {
@@ -131,7 +168,13 @@ const Call = () => {
           {joining ? <Spinner size={20} variant="primary" /> : "Joining Soon"}
         </button>
         <button onClick={onJoin}>
-          {loading ? <Spinner size={20} /> : "Join Now"}
+          {loading ? (
+            <Spinner size={20} />
+          ) : isInAlreadyMeetup ? (
+            "Join New Call"
+          ) : (
+            "Join Now"
+          )}
         </button>
       </footer>
     </Modal>
