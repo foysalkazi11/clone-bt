@@ -45,7 +45,7 @@ const Call = () => {
   const [loading, setLoading] = useState(false);
   const [joining, setJoining] = React.useState(false);
   const { updateUserMeetupStatus, isMeetup, meetupId } = useMeetupContext();
-  // const { actions } = useMeetup()
+  const { actions } = useMeetup();
 
   const isInAlreadyMeetup = useMemo(
     () => isMeetup && meetupId,
@@ -87,9 +87,11 @@ const Call = () => {
     endRingtone();
   };
 
-  const onJoin = () => {
+  const onJoin = async () => {
     if (!calling) return;
-
+    if (isInAlreadyMeetup) {
+      await actions.leaveMeetup();
+    }
     endRingtone();
     setJoining(false);
     setCalling(null);
@@ -126,9 +128,6 @@ const Call = () => {
     }
 
     updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
-    // if (isInAlreadyMeetup) {
-    //    actions.leaveMeetup();
-    // }
   };
 
   const onReject = () => {
