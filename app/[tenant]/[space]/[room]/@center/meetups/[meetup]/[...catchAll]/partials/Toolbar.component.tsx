@@ -112,7 +112,7 @@ const Toolbar = () => {
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
-  console.log({ participantState: participantState });
+  // console.log({ participantState: participantState });
   //console.log({ isPushedToolbar: participantState.isPaused });
   const pathname = usePathname();
   // const isRoom = room !== "room";
