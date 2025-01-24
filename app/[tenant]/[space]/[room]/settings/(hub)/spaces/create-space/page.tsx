@@ -18,6 +18,7 @@ import {
 import {
   CreateNewSpace,
   GetAllGroupsForATenantQuery,
+  InviteType,
   RoleType,
   SpaceAccessEnum,
   SpaceType,
@@ -46,6 +47,10 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import ParticipantList from "./partials/participantList/ParticipantList.component";
 import CollectionList from "./partials/groupList/GroupList.component";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
+import InvitePanel, {
+  User,
+} from "../../../participants/members/partials/invite/InvitePanel";
+import { SPACE_USER_TYPE } from "data/users";
 
 const spaceSchema = z.object({
   name: z.string().trim().min(1, { message: "Required" }),
@@ -79,14 +84,9 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     resolver: zodResolver(spaceSchema),
     defaultValues: spaceDefault,
   });
-  const [selectedCollections, setSelectedCollections] = useState<
-    TSelectedCollection[]
-  >([]);
-  const [selectedUser, setSelectedUser] = React.useState<UseData[]>([]);
-  const handleRemoveSelectUser = (value: UseData) => {
-    setSelectedUser((pre) => pre.filter((item) => item.email !== value.email));
-  };
-
+  const [show, setShow] = useState(true);
+  const [selectedUsers, setSelectedUsers] = React.useState<User[]>([]);
+  const [inviteMessage, setInviteMessage] = useState("");
   const [solutions, setSolutions] = useState(defaultSolutions);
   const spaceId = searchParams?.slug;
 
@@ -140,15 +140,12 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   });
 
   const onSpaceCreate: SubmitHandler<TSpace> = async (data) => {
-    const groupIds: CreateNewSpace["groupIds"] = selectedCollections.map(
-      (group) => group?._id,
-    );
-    const userIds: CreateNewSpace["userIds"] = selectedUser.map((user) => ({
-      email: user?.email,
-      message: user?.message,
-      role: user?.role as RoleType,
-      userId: user?._id,
-    }));
+    // const userIds: CreateNewSpace["userIds"] = selectedUser.map((user) => ({
+    //   email: user?.email,
+    //   message: user?.message,
+    //   role: user?.role as RoleType,
+    //   userId: user?._id,
+    // }));
 
     try {
       if (spaceId) {
@@ -175,8 +172,12 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
               description: data?.description,
               spaceType: data.spaceType,
               meetupSolutions: solutions,
-              groupIds,
-              userIds,
+              userIds: selectedUsers.map((user) => ({
+                role: user.role!,
+                email: user.email!,
+                message: "",
+                userId: user._id,
+              })),
             },
           },
           optimisticResponse: {
@@ -196,8 +197,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
         "success",
         `${spaceId ? "Edited" : "Created"} space successfully`,
       );
-      setSelectedUser([]);
-      setSelectedCollections([]);
+      setSelectedUsers([]);
     } catch (error) {
       notification("error", `Failed to ${spaceId ? "edit" : "create"} space`);
     }
@@ -219,6 +219,15 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     //   middleIcon:faGrid2,
     // }}
     >
+      <InvitePanel
+        showState={[show, setShow]}
+        inviteType={InviteType.Space}
+        roles={SPACE_USER_TYPE}
+        onSubmit={(users, message) => {
+          setSelectedUsers(users);
+          setInviteMessage(message);
+        }}
+      />
       <AdminHeader
         onClose={() => router.push(spaces)}
         leftIcon={spaceId ? faArrowLeft : faTimes}
@@ -231,19 +240,6 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
             className={styles.spaceform}
             onSubmit={methods.handleSubmit(onSpaceCreate)}
           >
-            {/* <HideOnMobile>
-              <header className="flex ai-center jc-between mb-30">
-                <h1
-                  className={styles.spaceform__heading}
-                >{`${spaceId ? "Edit" : "Create"} Space`}</h1>
-                <SaveButton
-                  type="submit"
-                  // onClick={() => methods.handleSubmit(onSpaceCreate)}
-                  butText={"Save"}
-                  loading={loading || updateSpaceLoading}
-                />
-              </header>
-            </HideOnMobile> */}
             <div className={styles.spaceContentContainer}>
               <div>
                 <h2 className={styles.spaceform__title}>About Space</h2>
@@ -301,22 +297,23 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                     />
                   </fieldset>
                 </div>
-                <Group
+                <button onClick={() => setShow(true)}>Add Participant</button>
+                {/* <Group
                   selectedCollections={selectedCollections}
                   setSelectedCollections={setSelectedCollections}
                   selectedUser={selectedUser}
                   setSelectedUser={setSelectedUser}
                   handleRemoveSelectUser={handleRemoveSelectUser}
                   spaceId={spaceId}
-                />
+                /> */}
 
-                <fieldset className={styles.participant__field}>
+                {/* <fieldset className={styles.participant__field}>
                   <label>Enable adding Members from space</label>
                   <Togglebutton
                     name="isEnabledJoin"
                     checked={methods.watch("isEnabledJoin")}
                   />
-                </fieldset>
+                </fieldset> */}
               </div>
             </div>
             <div className={styles.bottomSaveBtn}>

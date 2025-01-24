@@ -38,6 +38,8 @@ interface InvitePanelProps {
   usersOnly?: boolean;
   inviteType: InviteType;
   roles: UserType[];
+  // In case of controlled invite component
+  onSubmit?: (users: User[], message: string) => void;
 }
 const InvitePanel = (props: InvitePanelProps) => {
   const {
@@ -46,6 +48,7 @@ const InvitePanel = (props: InvitePanelProps) => {
     roles,
     emailOnly = false,
     usersOnly = false,
+    onSubmit,
   } = props;
   const { tenant, space, room } = useParams<Params>();
 
@@ -165,6 +168,7 @@ const InvitePanel = (props: InvitePanelProps) => {
   };
 
   const onInviteSubmit = async () => {
+    if (onSubmit) return onSubmit(selectedUsers, message);
     const inviteUserPromises = selectedUsers.map((user) => {
       return inviteUsers({
         variables: {
@@ -467,7 +471,7 @@ const InvitePanel = (props: InvitePanelProps) => {
   );
 };
 
-type User =
+export type User =
   GetUsersForSpaceInviteListQuery["getUsersForSpaceInviteList"][number];
 
 type Group = GetAllGroupsForASpaceQuery["getAllGroupsForASpace"][number] & {

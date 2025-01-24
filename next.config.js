@@ -26,16 +26,16 @@ const nextConfig = {
         permanent: true,
         has: [
           {
-            type: 'query',
-            key: 'account',
-            value: 'false',
+            type: "query",
+            key: "account",
+            value: "false",
           },
         ],
       },
       {
         source: "/:tenant/:space/rooms/:room",
         destination: "/:tenant/:space/rooms/:room/participants",
-        permanent: true
+        permanent: true,
       },
     ];
   },
@@ -56,6 +56,10 @@ const nextConfig = {
       {
         source: "/:tenant/user/:path*",
         destination: "/:tenant/user/:path*",
+      },
+      {
+        source: "/:tenant/map/:path*",
+        destination: "/:tenant/map/:path*",
       },
       {
         source: "/:tenant/viewall/:path*",

@@ -145,3 +145,17 @@ export const EDIT_TENANT_THEME = gql(`
     }
   }
 `);
+
+export const GET_SPACE_MAP = gql(`
+  query GetSpaceMap {
+    getSpaceTree {
+      name
+      slug
+      spaceType
+      children {
+        name
+        slug
+      }
+    }
+  }
+`);

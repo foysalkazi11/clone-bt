@@ -721,6 +721,10 @@ export type CreateNewTenantUserInput = {
   tenantId: Scalars["String"]["input"];
 };
 
+export type CreateReoccurringMeetInviteInput = {
+  meetId: Scalars["String"]["input"];
+};
+
 export type CreateUserChatInput = {
   chatUserName?: InputMaybe<Scalars["String"]["input"]>;
   userIds: Array<Scalars["ID"]["input"]>;
@@ -1971,6 +1975,10 @@ export type SoundControlSettingType = {
   direct_message?: InputMaybe<SoundSettingType>;
   meet_now?: InputMaybe<SoundSettingType>;
   meetings?: InputMaybe<SoundSettingType>;
+};
+
+export type SoundFilter = {
+  soundCategory?: InputMaybe<SoundTypeEnum>;
 };
 
 export enum SoundTypeEnum {
@@ -8471,6 +8479,23 @@ export type TenantEditThemeQuery = {
   getATenantByTenantIdGlobal: { __typename?: "TenantGlobal"; _id: string };
 };
 
+export type GetSpaceMapQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetSpaceMapQuery = {
+  __typename?: "Query";
+  getSpaceTree: Array<{
+    __typename?: "SpaceTree";
+    name: string;
+    slug: string;
+    spaceType: SpaceType;
+    children: Array<{
+      __typename?: "RoomTree";
+      name: string;
+      slug?: string | null;
+    }>;
+  }>;
+};
+
 export type SpaceMessageQueryVariables = Exact<{
   space: Scalars["String"]["input"];
   user?: InputMaybe<Scalars["String"]["input"]>;
@@ -10983,6 +11008,43 @@ export type SoundSettingsFragment = {
     url: string;
     soundType?: SoundTypeEnum | null;
   } | null;
+};
+
+export type UserProfileQueryVariables = Exact<{ [key: string]: never }>;
+
+export type UserProfileQuery = {
+  __typename?: "Query";
+  getControlSetting: {
+    __typename?: "ControlSetting";
+    soundControlSettings: {
+      __typename?: "SoundControlSetting";
+      direct_message?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: { __typename?: "NotificationSound"; url: string } | null;
+      } | null;
+      direct_meet?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: { __typename?: "NotificationSound"; url: string } | null;
+      } | null;
+      meet_now?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: { __typename?: "NotificationSound"; url: string } | null;
+      } | null;
+      meetings?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: { __typename?: "NotificationSound"; url: string } | null;
+      } | null;
+    };
+    quietHours?: { __typename?: "QuietHours"; from: string; to: string } | null;
+  };
 };
 
 export type UserNotificationSettingQueryVariables = Exact<{
@@ -29675,6 +29737,44 @@ export const TenantEditThemeDocument = {
   TenantEditThemeQuery,
   TenantEditThemeQueryVariables
 >;
+export const GetSpaceMapDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceMap" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceTree" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "children" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetSpaceMapQuery, GetSpaceMapQueryVariables>;
 export const SpaceMessageDocument = {
   kind: "Document",
   definitions: [
@@ -33184,6 +33284,177 @@ export const UserNameDocument = {
     },
   ],
 } as unknown as DocumentNode<UserNameQuery, UserNameQueryVariables>;
+export const UserProfileDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "UserProfile" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getControlSetting" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: { kind: "StringValue", value: "home", block: false },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "soundControlSettings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "direct_message" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sound" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "url" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isTurnedOn" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "soundPercentage" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "direct_meet" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sound" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "url" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isTurnedOn" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "soundPercentage" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meet_now" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sound" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "url" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isTurnedOn" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "soundPercentage" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sound" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "url" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isTurnedOn" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "soundPercentage" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "quietHours" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "from" } },
+                      { kind: "Field", name: { kind: "Name", value: "to" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UserProfileQuery, UserProfileQueryVariables>;
 export const UserNotificationSettingDocument = {
   kind: "Document",
   definitions: [

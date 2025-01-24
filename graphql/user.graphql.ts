@@ -65,6 +65,7 @@ export const GET_USER_NAME = gql(`
     }
   }
 `);
+
 gql(`
   fragment ThreadFlow on ThreadSetting {
     email
@@ -83,6 +84,48 @@ gql(`
     soundPercentage
   }
 `);
+
+export const GET_SOUND_SETTINGS = gql(`
+  query UserProfile {
+    getControlSetting(spaceId: "home") {
+      soundControlSettings {
+        direct_message {
+          sound {
+            url
+          }
+          isTurnedOn
+          soundPercentage
+        }
+        direct_meet {
+          sound {
+            url
+          }
+          isTurnedOn
+          soundPercentage
+        }
+        meet_now {
+          sound {
+            url
+          }
+          isTurnedOn
+          soundPercentage
+        }
+        meetings {
+          sound {
+            url
+          }
+          isTurnedOn
+          soundPercentage
+        }
+      }
+      quietHours {
+        from
+        to
+      }
+    }
+  }
+`);
+
 export const GET_USER_NOTIFICATION_SETTINGS = gql(`
   query UserNotificationSetting {
     getControlSetting(spaceId: "home") {

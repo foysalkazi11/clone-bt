@@ -18,6 +18,8 @@ interface PanelProps {
   icon?: any;
   /** Floating panel */
   float?: boolean;
+  /** Show panel button */
+  showFloatButton?: boolean;
   width?: string;
   /** Custom classname */
   className?: string;
@@ -34,6 +36,7 @@ const Panel: React.FC<PanelProps> = (props) => {
     direction = "left",
     icon = faGrid2,
     float = false,
+    showFloatButton = true,
     className,
     ...swiperHandlers
   } = props;
@@ -48,7 +51,7 @@ const Panel: React.FC<PanelProps> = (props) => {
       {...swiperHandlers}
     >
       <div className={styles.image} onClick={onToggle}>
-        {!open && !always ? null : (
+        {(!open && !always) || !showFloatButton ? null : (
           <div className={styles.button} onClick={onOpen}>
             {typeof icon === "string" ? (
               <img src={icon} alt="icon" />

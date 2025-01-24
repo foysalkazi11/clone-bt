@@ -46,6 +46,7 @@
     "@tiptap/starter-kit": "^2.1.13",
     "@tiptap/suggestion": "^2.1.16",
     "@types/react-datepicker": "^4.19.5",
+    "@xyflow/react": "^12.4.2",
     "aws-amplify": "^6.0.13",
     "aws-appsync-auth-link": "^3.0.7",
     "aws-appsync-subscription-link": "^3.1.2",

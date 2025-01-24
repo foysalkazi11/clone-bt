@@ -17,12 +17,50 @@ import { DEFAULT_USER } from "data/users";
 import { useParams } from "next/navigation";
 import useActivitiyStatus from "hooks/api/useActivitiyStatus";
 import { v4 as uuidv4 } from "uuid";
+import { useQuery } from "@apollo/client";
+import { GET_SOUND_SETTINGS } from "@graphql/user.graphql";
+import { UserProfileQuery } from "@type/graphql";
 
 type TProvider = "Amazon" | "Google" | "Facebook" | "Apple" | "Cognito";
 Amplify.configure(AmplifyConfig, { ssr: true });
 
+const defaultSoundControlSettings = {
+  soundControlSettings: {
+    direct_message: {
+      sound: {
+        url: "default_sound.mp3",
+      },
+      isTurnedOn: true,
+      soundPercentage: 100,
+    },
+    direct_meet: {
+      sound: {
+        url: "default_sound.mp3",
+      },
+      isTurnedOn: true,
+      soundPercentage: 100,
+    },
+    meet_now: {
+      sound: {
+        url: "default_sound.mp3",
+      },
+      isTurnedOn: true,
+      soundPercentage: 100,
+    },
+    meetings: {
+      sound: {
+        url: "default_sound.mp3",
+      },
+      isTurnedOn: true,
+      soundPercentage: 100,
+    },
+  },
+};
+
 interface IAuthContext {
   user: typeof DEFAULT_USER;
+  sound: UserProfileQuery["getControlSetting"]["soundControlSettings"];
+  isQuietHours: boolean;
   signIn: (
     email: string,
     password: string,
@@ -39,6 +77,9 @@ interface IAuthContext {
 
 const AuthContext = createContext<IAuthContext>({
   user: DEFAULT_USER,
+  //@ts-ignore
+  sound: defaultSoundControlSettings,
+  isQuietHours: false,
   signIn: () => {},
   oAuthSignIn: () => {},
   signOut: () => {},
@@ -52,11 +93,20 @@ interface AuthProviderProps {
 const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const { user, children } = props;
   const [profile, setProfile] = useState(user);
+  const [isQuietHours, setIsQuietHours] = useState(false);
 
   const { tenant } = useParams<Params>();
 
   const [deviceId, setDeviceId] = useState<string>("");
   const broadcastChannel = useRef<BroadcastChannel | null>(null);
+
+  const { data } = useQuery(GET_SOUND_SETTINGS, {
+    onCompleted(data) {
+      const quietHours = data.getControlSetting.quietHours;
+      const isQuiet = isQuietTime(quietHours?.from!, quietHours?.to!);
+      setIsQuietHours(isQuiet);
+    },
+  });
 
   useEffect(() => {
     const getDeviceId = (): string => {
@@ -118,6 +168,8 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
     <AuthContext.Provider
       value={{
         user: profile,
+        isQuietHours,
+        sound: data?.getControlSetting.soundControlSettings!,
         signIn: handleSignIn,
         oAuthSignIn: () => {},
         signOut,
@@ -135,7 +187,48 @@ export const useUser = () => {
   return user;
 };
 
+export const useRingtone = () => {
+  const { sound, isQuietHours } = useContext(AuthContext);
+  function getRingtone(
+    type:
+      | "direct_message"
+      | "direct_meet"
+      | "meet_now"
+      | "meetings" = "direct_meet",
+  ) {
+    const audio = sound[type];
+    const ringtone = new Audio(audio?.sound?.url || `/assets/audio/call.mp3`);
+    ringtone.volume = +audio?.soundPercentage! / 100 || 100;
+    ringtone.muted = isQuietHours;
+    return ringtone;
+  }
+  return getRingtone;
+};
+
 export const useAuthMethod = () => {
   const { user, ...methods } = useContext(AuthContext);
   return methods;
 };
+
+function isQuietTime(start: string, end: string): boolean {
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const [startHours, startMinutes] = start.split(":").map(Number);
+  const [endHours, endMinutes] = end.split(":").map(Number);
+
+  const startTotalMinutes = startHours * 60 + startMinutes;
+  const endTotalMinutes = endHours * 60 + endMinutes;
+
+  if (startTotalMinutes <= endTotalMinutes) {
+    // Normal range, e.g., 16:44 to 23:21
+    return (
+      currentMinutes >= startTotalMinutes && currentMinutes <= endTotalMinutes
+    );
+  } else {
+    // Range spans midnight, e.g., 23:00 to 05:00
+    return (
+      currentMinutes >= startTotalMinutes || currentMinutes <= endTotalMinutes
+    );
+  }
+}
