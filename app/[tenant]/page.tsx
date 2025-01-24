@@ -83,7 +83,7 @@ const Space = ({ params }: PageProps) => {
         <LinkButtons />
       </HideOnDesktop>
       <Hero />
-      <button
+      {/* <button
         onClick={() => {
           pushNotification({
             title: "Badhon",
@@ -107,7 +107,7 @@ const Space = ({ params }: PageProps) => {
         }}
       >
         Poily
-      </button>
+      </button> */}
       <div className={styles.wrapper}>
         <div className={styles.wrapper__data}>
           <div className={styles.menu}>

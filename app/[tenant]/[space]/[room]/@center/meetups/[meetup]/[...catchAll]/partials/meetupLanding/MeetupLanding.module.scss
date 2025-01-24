@@ -6,7 +6,10 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  margin: 1rem;
+  margin: 2rem;
+  @include respond(md) {
+    margin-top: 8rem;
+  }
 
   &__todayDate {
     font-size: 1.6rem;

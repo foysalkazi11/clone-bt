@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -45,7 +45,7 @@ const MeetupMirrorPage = () => {
   const router = useRouter();
   const { actions } = usePreview();
   const meetupActions = useMeetupActions();
-  const { toggle } = usePanel();
+  const { toggle, openPanel } = usePanel();
 
   const handleJoinMeet = async () => {
     // await actions.joinMeeting((space as string) || "");
@@ -77,6 +77,11 @@ const MeetupMirrorPage = () => {
       console.log(error);
     }
   };
+
+  useEffect(() => {
+    openPanel("right");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <React.Fragment>

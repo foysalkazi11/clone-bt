@@ -25,6 +25,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { usePreview } from "@av-meetup-react/contexts/preview";
 import { useMeetupActions } from "@av-meetup-react/contexts";
+import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const StreamLayout = ({ children }: any) => {
   const { right, toggle, closePanel } = usePanel();
@@ -88,6 +89,10 @@ function getIcon(pathname: string, params: Params, spaceType: SpaceType) {
   if (pathname.includes("/archive")) {
     if (pathname.includes("/comments")) return faCommentLines;
     else return faFolders;
+  }
+  // mirror Menu
+  if (pathname.includes("/mirror")) {
+    return faMirror;
   }
 
   // Room Panel

@@ -11,7 +11,7 @@
   z-index: 1000;
   width: 100%;
   height: var(--header);
-  padding: 0 3rem 0 1.25rem;
+  padding: 0 1.5rem 0 3.5rem;
   gap: 2rem;
   &--space {
     @include respond(md) {
@@ -21,6 +21,9 @@
   &__wrapper {
     display: flex;
     align-items: center;
+    // @include respond(md) {
+    //   display: none;
+    // }
   }
   &__logo {
     @include flex(center);
@@ -55,6 +58,12 @@
     font-size: 2.4rem;
     color: var(--foreground-dark);
     font-weight: 500;
+    @include respond(sm) {
+      max-width: 10rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
   &__timerBox {
     display: flex;

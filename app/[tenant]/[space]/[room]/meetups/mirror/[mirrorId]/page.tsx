@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -16,6 +16,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 import Picked from "@atomic/organism/peek/Peek.component";
 import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
+import { usePanel } from "context/Panel.context";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -50,6 +51,7 @@ const MeetupMirror = ({ params }: PageProps) => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
+  const { openPanel } = usePanel();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -77,6 +79,11 @@ const MeetupMirror = ({ params }: PageProps) => {
     },
     isRoom,
   );
+
+  useEffect(() => {
+    openPanel("right");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // try {
   //   await actions.joinMeetup("66ed99fc1d4eeafa247468d3");
