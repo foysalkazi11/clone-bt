@@ -207,3 +207,30 @@
     width: 100%;
   }
 }
+
+.button {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  padding: 1rem 2rem;
+  border-radius: 5px;
+  color: var(--foreground);
+  text-wrap: nowrap;
+  &:disabled {
+    cursor: not-allowed;
+    background-color: var(--background-dark);
+  }
+  svg {
+    color: var(--secondary);
+  }
+  @include respond(md) {
+    &__text {
+      display: none;
+    }
+  }
+  &__text {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-left: 1rem;
+  }
+}

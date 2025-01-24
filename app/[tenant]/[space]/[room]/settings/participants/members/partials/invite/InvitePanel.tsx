@@ -38,6 +38,7 @@ interface InvitePanelProps {
   usersOnly?: boolean;
   inviteType: InviteType;
   roles: UserType[];
+  defaultSpace?: string;
   // In case of controlled invite component
   onSubmit?: (users: User[], message: string) => void;
 }
@@ -46,12 +47,15 @@ const InvitePanel = (props: InvitePanelProps) => {
     showState,
     inviteType,
     roles,
+    defaultSpace,
     emailOnly = false,
     usersOnly = false,
     onSubmit,
   } = props;
-  const { tenant, space, room } = useParams<Params>();
+  const { tenant, space: spaceSlug, room } = useParams<Params>();
 
+  const space = defaultSpace || spaceSlug;
+  console.log(space);
   const [type, setType] = useState<"People" | "Groups">("People");
   const [show, setShow] = showState;
   const [showSuggestion, setShowSuggestion] = useState(false);

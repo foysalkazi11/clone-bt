@@ -84,7 +84,8 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     resolver: zodResolver(spaceSchema),
     defaultValues: spaceDefault,
   });
-  const [show, setShow] = useState(true);
+  const [show, setShow] = useState(false);
+  const [spaceSlug, setSpaceSlug] = useState("");
   const [selectedUsers, setSelectedUsers] = React.useState<User[]>([]);
   const [inviteMessage, setInviteMessage] = useState("");
   const [solutions, setSolutions] = useState(defaultSolutions);
@@ -165,7 +166,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
           },
         });
       } else {
-        await createSpace({
+        const response = await createSpace({
           variables: {
             data: {
               name: data?.name,
@@ -191,6 +192,8 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
             },
           },
         });
+        setShow(true);
+        setSpaceSlug(response.data?.createNewSpace.slug || "");
       }
 
       notification(
@@ -220,13 +223,11 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
     // }}
     >
       <InvitePanel
+        defaultSpace={spaceSlug}
         showState={[show, setShow]}
         inviteType={InviteType.Space}
         roles={SPACE_USER_TYPE}
-        onSubmit={(users, message) => {
-          setSelectedUsers(users);
-          setInviteMessage(message);
-        }}
+        // onSubmit={() => setShow(false)}
       />
       <AdminHeader
         onClose={() => router.push(spaces)}
@@ -297,23 +298,13 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                     />
                   </fieldset>
                 </div>
-                <button onClick={() => setShow(true)}>Add Participant</button>
-                {/* <Group
-                  selectedCollections={selectedCollections}
-                  setSelectedCollections={setSelectedCollections}
-                  selectedUser={selectedUser}
-                  setSelectedUser={setSelectedUser}
-                  handleRemoveSelectUser={handleRemoveSelectUser}
-                  spaceId={spaceId}
-                /> */}
-
-                {/* <fieldset className={styles.participant__field}>
-                  <label>Enable adding Members from space</label>
-                  <Togglebutton
-                    name="isEnabledJoin"
-                    checked={methods.watch("isEnabledJoin")}
-                  />
-                </fieldset> */}
+                <button
+                  disabled={spaceSlug === ""}
+                  className={styles.button}
+                  onClick={() => setShow(true)}
+                >
+                  Add Participant
+                </button>
               </div>
             </div>
             <div className={styles.bottomSaveBtn}>
@@ -322,10 +313,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                 variant="contained"
                 color="secondary"
                 butSize="lg"
-                // loading={loading || updateSpaceLoading}
-                // onClick={() => methods.handleSubmit(onSpaceCreate)}
               >
-                {" "}
                 {loading || updateSpaceLoading ? (
                   <Spinner />
                 ) : spaceId ? (
