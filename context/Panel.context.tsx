@@ -102,12 +102,12 @@ const PanelProvider = (prop: PropsWithChildren) => {
     }));
   }, []);
 
-  useEffect(() => {
-    if (isTriggered.current && isMobile) {
-      navigatePanel(isTriggered.current);
-      isTriggered.current = null;
-    }
-  }, [isMobile, navigatePanel, pathname]);
+  // useEffect(() => {
+  //   if (isTriggered.current && isMobile) {
+  //     navigatePanel(isTriggered.current);
+  //     isTriggered.current = null;
+  //   }
+  // }, [isMobile, navigatePanel, pathname]);
 
   const navigate = (panel: TPanel, link?: string) => {
     /** Skipping navigation handling on desktop */

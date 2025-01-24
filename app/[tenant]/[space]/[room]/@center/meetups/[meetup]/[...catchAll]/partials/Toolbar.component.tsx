@@ -181,8 +181,8 @@ const Toolbar = () => {
         },
       }),
     );
-    toggle("right");
-  }, [router, navigation, meetup, queryParamsObject, toggle]);
+    // toggle("right");
+  }, [router, navigation, meetup, queryParamsObject]);
 
   const toolbarMenus: {
     name: string;
