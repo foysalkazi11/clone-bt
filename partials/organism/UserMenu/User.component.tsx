@@ -30,36 +30,8 @@ import NotificationMenu from "../NotificationMenu/NotificationMenu.component";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
-  const { id: user, existInTenant } = useUser();
-  const { signOut } = useAuthMethod();
+  const { existInTenant } = useUser();
   const isMd = useMediaQuery("md");
-  const menus = useMemo(() => {
-    let menu: TMenu[] = [];
-
-    if (user) {
-      menu = [
-        {
-          title: "Profile",
-          icon: faUser,
-          url: `/${tenant}/${routes.userProfile}`,
-        },
-        {
-          title: "Log Out",
-          icon: faRightFromBracket,
-          handler: () => signOut(`/${tenant}`),
-        },
-      ];
-    }
-
-    if (isMd && !user) {
-      menu = [
-        ...menu,
-        { title: "Login", icon: faRightToBracket, url: `/${tenant}/login` },
-        { title: "Sign Up", icon: faRightToBracket, url: `/${tenant}/signup` },
-      ];
-    }
-    return menu;
-  }, [isMd, signOut, tenant, user]);
 
   if (!existInTenant && !isMd) {
     return (
@@ -94,15 +66,7 @@ const UserMenu = () => {
         variant="outline"
         className="mr-20"
       /> */}
-      <Menu items={menus}>
-        <Avatar
-          size="3.5rem"
-          src={imagePaths.profile(tenant, user, "avatar", true)}
-          status={user ? "online" : "offline"}
-          isUser={!!user}
-          className="pointer"
-        />
-      </Menu>
+      <UserAvatarWithMenu />
     </div>
   );
 };
@@ -175,3 +139,49 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
 };
 
 export default UserMenu;
+
+export const UserAvatarWithMenu = () => {
+  const { id: tenant } = useTenant();
+  const { id: user, existInTenant } = useUser();
+  const { signOut } = useAuthMethod();
+  const isMd = useMediaQuery("md");
+  const menus = useMemo(() => {
+    let menu: TMenu[] = [];
+
+    if (user) {
+      menu = [
+        {
+          title: "Profile",
+          icon: faUser,
+          url: `/${tenant}/${routes.userProfile}`,
+        },
+        {
+          title: "Log Out",
+          icon: faRightFromBracket,
+          handler: () => signOut(`/${tenant}`),
+        },
+      ];
+    }
+
+    if (isMd && !user) {
+      menu = [
+        ...menu,
+        { title: "Login", icon: faRightToBracket, url: `/${tenant}/login` },
+        { title: "Sign Up", icon: faRightToBracket, url: `/${tenant}/signup` },
+      ];
+    }
+    return menu;
+  }, [isMd, signOut, tenant, user]);
+
+  return (
+    <Menu items={menus}>
+      <Avatar
+        size="3.5rem"
+        src={imagePaths.profile(tenant, user, "avatar", true)}
+        status={user ? "online" : "offline"}
+        isUser={!!user}
+        className="pointer"
+      />
+    </Menu>
+  );
+};

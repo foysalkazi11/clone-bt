@@ -21,6 +21,7 @@ import { useTenant } from "./Tenant.context";
 import { useUser } from "./Auth.context";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import Call from "@atomic/organism/Alert/Call.component";
 
 interface IMeetupContext {
   userMeetupStatus: {
@@ -414,6 +415,7 @@ const MeetupContextProvider: React.FC<{
         },
       }}
     >
+      <Call />
       {children}
     </MeetupContext.Provider>
   );

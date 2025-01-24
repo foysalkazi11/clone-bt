@@ -2,6 +2,7 @@
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import React, { PropsWithChildren, useEffect } from "react";
+import styles from "./layout.module.scss";
 export type ToolbarPositionType = "Show - Hide" | "Dock Top" | "Dock Bottom";
 export type MeetupLayoutContentProps = {
   toolbarPosition: ToolbarPositionType;
