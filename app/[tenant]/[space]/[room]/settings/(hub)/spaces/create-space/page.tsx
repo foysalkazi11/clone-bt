@@ -87,7 +87,6 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   const [show, setShow] = useState(false);
   const [spaceSlug, setSpaceSlug] = useState("");
   const [selectedUsers, setSelectedUsers] = React.useState<User[]>([]);
-  const [inviteMessage, setInviteMessage] = useState("");
   const [solutions, setSolutions] = useState(defaultSolutions);
   const spaceId = searchParams?.slug;
 

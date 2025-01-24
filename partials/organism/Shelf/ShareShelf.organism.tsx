@@ -155,9 +155,15 @@ const ShareShelf = (props: ArchiveFormProps) => {
     setArchive(id);
   };
 
+  const rows = useMemo(
+    () => data?.getAllSpaceArchivesForCreatingVersion || [],
+    [data],
+  );
+  const columns = useMemo(() => getColumns(archive, onSelectShelf), [archive]);
+
   const table = useReactTable({
-    data: data?.getAllSpaceArchivesForCreatingVersion || [],
-    columns: getColumns(archive, onSelectShelf),
+    data: rows,
+    columns: columns,
     enableMultiSort: true,
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
@@ -166,7 +172,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
       sorting,
     },
   });
-
+  console.log("RENDERING SHARE SHELF");
   return (
     <div className={styles.shelf}>
       <div className="d-flex ai-center jc-between mb-30">
@@ -193,9 +199,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
         <input
           placeholder="Search"
           onChange={(e) => {
-            if (e.target.value) {
-              setQuery(e.target.value);
-            }
+            setQuery(e.target.value);
           }}
         />
         <Icon icon={faMagnifyingGlass} />
