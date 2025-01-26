@@ -16,12 +16,29 @@ const Unsupported = (props: UnsupportedProps) => {
         alt="Error Loading Website"
       />
       <h4>SORRY</h4>
-      <p>The {placeholder} could not be load.</p>
-      <a target="_blank" href={url}>
+      <p>The {placeholder} could not be loaded.</p>
+      <a target="_blank" href={url} rel="noopener noreferrer">
         Try opening in browser <Icon icon={faArrowUpRightFromSquare} />
       </a>
     </div>
   );
 };
 
-export default Unsupported;
+const UnsupportedFileType = (props: UnsupportedProps) => {
+  const { url, placeholder } = props;
+  return (
+    <div className={styles.link__error}>
+      {/* <img
+        src="/assets/images/background/errorWebsite.png"
+        alt="Error Loading Website"
+      /> */}
+      <h4>SORRY</h4>
+      <p>The {placeholder} could not be loaded.</p>
+      <a target="_blank" href={url} rel="noopener noreferrer">
+        Try opening in browser <Icon icon={faArrowUpRightFromSquare} />
+      </a>
+    </div>
+  );
+};
+
+export { Unsupported, UnsupportedFileType };

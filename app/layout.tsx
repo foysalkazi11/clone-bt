@@ -1,5 +1,7 @@
 import AuthProvider from "context/Auth.context";
 import ApolloProvider from "context/Apollo.context";
+// import { loadErrorMessages, loadDevMessages } from "@apollo/client/dev";
+
 import { Inter, Roboto } from "next/font/google";
 
 import "react-toastify/dist/ReactToastify.css";
@@ -12,6 +14,14 @@ import { ToastContainer } from "react-toastify";
 import getUser from "utils/server/getUser";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import BannerProvider from "context/Banner.context";
+
+// // if you want to see apollo dev log messages, uncomment the following block
+// if (process.env.NODE_ENV === "development") {
+//   // Adds messages only in a dev environment
+//   loadDevMessages();
+//   loadErrorMessages();
+// }
+
 config.autoAddCss = false;
 
 const inter = Inter({
