@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ContentFragment } from "@type/graphql";
 import Loader from "@atomic/atoms/Loader/Loader.component";
-import Unsupported from "./Unsupported";
+import {Unsupported} from "./Unsupported";
 
 const ExternalLink = (props: ContentFragment) => {
   const { name, url, linkMetaData } = props;
