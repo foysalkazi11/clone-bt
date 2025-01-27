@@ -339,16 +339,18 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             onClick={() => !editor.isFocused && editor.chain().focus()}
             onKeyDown={onEnterPress}
           />
-          <section className={styles.images}>
-            {contents.map((content, idx) => (
-              <ContentPreview
-                key={idx}
-                content={content}
-                setContents={setContents}
-                onRemoveFile={onRemoveFile}
-              />
-            ))}
-          </section>
+          {contents?.length ? (
+            <section className={styles.images}>
+              {contents.map((content, idx) => (
+                <ContentPreview
+                  key={idx}
+                  content={content}
+                  setContents={setContents}
+                  onRemoveFile={onRemoveFile}
+                />
+              ))}
+            </section>
+          ) : null}
 
           <div
             // className={`${styles.toolbar} ${isMd && styles.toolbar__hideToolbar} ${

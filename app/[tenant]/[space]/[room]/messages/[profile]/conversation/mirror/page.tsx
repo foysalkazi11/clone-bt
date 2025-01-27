@@ -49,7 +49,7 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
-  const { openPanel } = usePanel();
+  const { openPanel, closePanel } = usePanel();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -80,6 +80,7 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
 
     updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
     router.push(streamRoute);
+    closePanel("right");
   };
 
   // const backRoute = navigate.toSpace(
@@ -109,7 +110,10 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
 
   useEffect(() => {
     openPanel("right");
-  }, [openPanel]);
+    // return () => {
+    //   closePanel("right");
+    // };
+  }, [closePanel, openPanel]);
 
   return (
     <React.Fragment>
