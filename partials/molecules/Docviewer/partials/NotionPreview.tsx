@@ -2,6 +2,9 @@
 import { Fragment } from "react";
 import { NotionRenderer } from "react-notion-x";
 import Link from "next/link";
+import 'react-notion-x/src/styles.css'
+import 'prismjs/themes/prism-tomorrow.css'
+import 'katex/dist/katex.min.css'
 
 interface PreviewProps {
     blocks: any;

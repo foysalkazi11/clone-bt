@@ -223,7 +223,7 @@ const Frame = (props: ContentFragment) => {
   const { token } = useUser();
   const { slug: tenant } = useTenant();
 
-  const { mediaType, url } = props;
+  const { mediaType, url, previewUrl } = props;
   const [isNotionLink, isPublic] = url?.includes("notion.site") ? [true, true] :  url?.includes("notion.so")? [true, false] : [false, false];
   const [recordMap, setRecordMap] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -235,7 +235,7 @@ const Frame = (props: ContentFragment) => {
     setRecordMap(null); // Reset recordMap for a fresh fetch
 
     if (mediaType === MediaTypeEnum.Link && isNotionLink) {
-      const pageId = extractNotionPageId(url);
+     
 
       const fetchNotionPage = async (pageId: string, accessType: 'public' | 'private') => {
         try {
@@ -255,12 +255,15 @@ const Frame = (props: ContentFragment) => {
         }
       };
 
-      if(isPublic &&  pageId){
-        fetchNotionPage(pageId, "public");
+      if(isPublic){
+        const pageId = extractNotionPageId(url, "public");
+        pageId ? fetchNotionPage(pageId, "public") : setLoading(false);
+      }else if(!isPublic && previewUrl){
+        const pageId = extractNotionPageId(previewUrl, "private");
+        pageId ? fetchNotionPage(pageId, "private") : setLoading(false);
       }else{
         setLoading(false);
       }
-  
     } else {
       // Stop loading immediately for non-Notion links or other media types
       setLoading(false);
@@ -302,12 +305,19 @@ const Frame = (props: ContentFragment) => {
   }
 };
 
-const extractNotionPageId = (url: string): string | null => {
-  // This regex matches both scenarios: a pure ID and one that includes a descriptive name before the ID
-  const regex = /notion\.site\/(?:.*-)?([a-zA-Z0-9\-]+)/;
-  const match = url.match(regex);
-  
-  return match ? match[1] : null; // Return the ID if found, otherwise return null
+const extractNotionPageId = (url: string, pageType: 'public' | 'private'): string | null => {
+  if(pageType === 'public'){
+    const regex = /notion\.site\/(?:.*-)?([a-zA-Z0-9\-]+)/;
+    const match = url.match(regex);
+    
+    return match ? match[1] : null; // Return the ID if found, otherwise return null
+  }else{
+    const params = new URLSearchParams(url.split('?')[1]);
+    const pId = params.get('pId');
+    const wId = params.get('wId'); // might need later
+    console.log(pId, wId);
+    return pId || null;
+  }
 }
 
 export const useModal = () => {

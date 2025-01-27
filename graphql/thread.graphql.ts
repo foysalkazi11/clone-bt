@@ -64,6 +64,7 @@ export const GET_SPACE_MESSAGES = gql(`
         thumbnail
         customThumbnail
         linkType
+        previewUrl
       }
 
       items {
