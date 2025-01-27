@@ -205,7 +205,12 @@ const ShareShelf = (props: ArchiveFormProps) => {
         <Icon icon={faMagnifyingGlass} />
       </fieldset>
       <div className="mt-20 mb-10">
-        <Table table={table} pagination={false} className={styles.table} />
+        <Table
+          table={table}
+          pagination={false}
+          totalCount={rows.length}
+          className={styles.table}
+        />
       </div>
       <button
         className={styles.shelf__btn}
@@ -224,6 +229,8 @@ const getColumns = (selected: string, onSelectShelf: (id: string) => void) => [
   columnHelper.accessor("_id", {
     header: "",
     size: 30,
+    enableSorting: false,
+
     cell: (info) => {
       const id = info.row.original._id!;
       const isExist = info.row.original.alreadyExists!;
@@ -263,7 +270,7 @@ const getColumns = (selected: string, onSelectShelf: (id: string) => void) => [
   }),
   columnHelper.accessor("source", {
     header: "LOCATION",
-    size: 100,
+    enableSorting: false,
     cell: (info) => {
       const sourceFrom = info.row.original.sourceFrom;
       return (

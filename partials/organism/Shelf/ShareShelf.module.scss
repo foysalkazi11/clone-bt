@@ -1,5 +1,5 @@
 .shelf {
-  padding: 2.5rem 2rem 2rem;
+  padding: 3.5rem 3rem 3rem;
   &__title {
     display: flex;
     align-items: center;
@@ -43,13 +43,14 @@
 }
 
 .table {
-  border-bottom: none !important;
+  border: none !important;
   td,
   th {
     padding: 1.25rem !important;
   }
   td {
     color: var(--foreground) !important;
+    border-bottom: none !important;
   }
 }
 
@@ -103,8 +104,8 @@ $radioButtonSize: 2rem;
 .disabled {
   &::before,
   &::after {
-    border: 2px solid var(--border-light);
-    background-color: var(--border);
+    border: 1px solid var(--border-light);
+    background-color: var(--background-dark);
   }
 
   &:after {

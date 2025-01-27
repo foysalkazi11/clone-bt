@@ -16,12 +16,6 @@ import useNavigation from "hooks/useNavigation";
 import styles from "../Viewer.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
-const ViewerFooter = ({ children }: { children: React.ReactNode }) => {
-  return <div className={styles.toolbar}>{children}</div>;
-};
-
-export default ViewerFooter;
-
 export const GeneralViewerFooter = ({
   content,
   middlePortion = <div></div>,
@@ -30,7 +24,7 @@ export const GeneralViewerFooter = ({
   content: ContentFragment;
 }) => {
   return (
-    <ViewerFooter>
+    <div className={styles.toolbar}>
       <AvatarWithTimestamp {...content} />
       {middlePortion}
       <div>
@@ -38,7 +32,7 @@ export const GeneralViewerFooter = ({
           <DetailsAndCommentsRoute {...content} />
         )}
       </div>
-    </ViewerFooter>
+    </div>
   );
 };
 
@@ -65,6 +59,7 @@ export const AvatarWithTimestamp = (content: ContentFragment) => {
   );
 };
 
+// http://localhost:3000/blending101/fruit/archive/6789898c11ccdaf9b975527a?mediaId=6797656cf8c1508383021ea4
 export const DetailsAndCommentsRoute = (content: ContentFragment) => {
   const router = useRouter();
   const params = useParams();
@@ -76,9 +71,13 @@ export const DetailsAndCommentsRoute = (content: ContentFragment) => {
   const details = toSpace(
     {
       page: "archive",
-      extension: [(params?.archiveId as string) || "", "details", content?._id],
+      extension: [
+        (params?.archiveId as string) || "",
+        "details",
+        content?.versionId!,
+      ],
       queryParams: {
-        [SearchParams.MEDIA_ID]: content?._id,
+        [SearchParams.MEDIA_ID]: content?.versionId!,
       },
     },
     isRoom,
@@ -96,7 +95,7 @@ export const DetailsAndCommentsRoute = (content: ContentFragment) => {
         `${content?.linkType === LinkTypeEnum.Blog ? `blogId_${content?.blogId}` : `mediaId_${content?._id}`}`,
       ],
       queryParams: {
-        [SearchParams.MEDIA_ID]: content?._id,
+        [SearchParams.MEDIA_ID]: content?.versionId!,
       },
     },
     isRoom,

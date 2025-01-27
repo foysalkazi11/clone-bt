@@ -40,6 +40,7 @@ import { GeneralViewerFooter as Footer } from "./partials/ViewerFooter";
 export type ContentFragment =
   ContentsQuery["listUserFileBundle"]["mediaData"][number] & {
     contentFrom?: "archive" | "pageContent";
+    versionId?: string;
   };
 
 type ViewerProps = ReturnType<typeof useModal> & {
@@ -203,7 +204,13 @@ export const EmbedViewer = (props: ViewerProps) => {
         <Frame {...content} contentFrom={props?.contentFrom} />
       </div>
       {content.mediaType !== MediaTypeEnum.Image && (
-        <Footer content={{ ...content, contentFrom: props?.contentFrom }} />
+        <Footer
+          content={{
+            ...content,
+            contentFrom: props?.contentFrom,
+            versionId: content?.versionId,
+          }}
+        />
       )}
     </Fragment>
   );

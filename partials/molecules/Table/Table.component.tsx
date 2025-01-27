@@ -4,7 +4,11 @@ import { flexRender, Table as TableType } from "@tanstack/react-table";
 import styles from "./Table.module.scss";
 import Pagination from "../Pagination/Pagination.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faCaretUp, faCaretDown } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faCaretUp,
+  faCaretDown,
+  faAnglesUpDown,
+} from "@fortawesome/pro-solid-svg-icons";
 
 interface TableProps {
   table: TableType<any>;
@@ -41,10 +45,16 @@ const Table = (props: TableProps) => {
                           header.column.columnDef.header,
                           header.getContext(),
                         )}
-                    {sortable && sortType && (
+                    {sortable && (
                       <Icon
                         className="ml-10"
-                        icon={sortType === "asc" ? faCaretUp : faCaretDown}
+                        icon={
+                          sortType
+                            ? sortType === "asc"
+                              ? faCaretUp
+                              : faCaretDown
+                            : faAnglesUpDown
+                        }
                       />
                     )}
                   </th>

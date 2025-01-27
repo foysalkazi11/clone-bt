@@ -53,6 +53,7 @@ const ThreadView = ({
               content={{
                 ...data?.getAMediaVersionData.mediaInfo!,
                 contentFrom: "archive",
+                versionId: data?.getAMediaVersionData._id!,
               }}
               contentFrom="archive"
               show={false}
