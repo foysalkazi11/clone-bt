@@ -90,7 +90,7 @@ export const arrangeMetadataInfo = (
     audioMetaData,
     videoMetaData,
     imageMetaData,
-    fileMetaData,
+    ratingsCount,
     linkMetaData,
     totalRatings,
     averageRatings,
@@ -119,7 +119,7 @@ export const arrangeMetadataInfo = (
       : "";
 
   if (totalRatings) {
-    metadata["Total Rating"] = totalRatings;
+    metadata["Total Rating"] = totalRatings + `(${ratingsCount})`;
   }
   if (averageRatings) {
     metadata["Average Rating"] = averageRatings?.toString() || "";
