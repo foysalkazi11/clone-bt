@@ -83,13 +83,15 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isMobile = useMediaQuery("md");
 
   const router = useRouter();
+  // console.log({ float, left, leftReverse: !left });
+
   return (
     <Panel
       always
       float={float}
       width="17%"
       icon={PARENT_MENU_ICONS[active]!}
-      open={float ? !left : left}
+      open={float ? (isMobile ? false : !left) : left}
       onToggle={() => toggle("left")}
     >
       <div className={styles.menu} {...handlers}>

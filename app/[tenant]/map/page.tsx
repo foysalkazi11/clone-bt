@@ -101,7 +101,7 @@ export default function App() {
 
   useEffect(() => {
     fitView();
-  }, [nodes]);
+  }, [fitView, nodes]);
 
   return (
     <Fragment>

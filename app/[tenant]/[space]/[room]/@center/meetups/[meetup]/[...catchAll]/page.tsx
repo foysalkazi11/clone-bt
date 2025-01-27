@@ -16,6 +16,11 @@ const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
   const { toolbarPosition } = useMeetupLayout();
   const viewStatus = props?.searchParams["viewStatus"];
+  // const { closePanel } = usePanel();
+
+  // useEffect(() => {
+  //   closePanel("left");
+  // }, [closePanel]);
 
   if (viewStatus === "past") {
     return (

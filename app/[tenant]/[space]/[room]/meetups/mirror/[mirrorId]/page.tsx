@@ -51,7 +51,7 @@ const MeetupMirror = ({ params }: PageProps) => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
-  const { openPanel } = usePanel();
+  const { openPanel, closePanel } = usePanel();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -71,6 +71,7 @@ const MeetupMirror = ({ params }: PageProps) => {
     );
     updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
     router.push(streamRoute);
+    closePanel("right");
   };
 
   const backRoute = navigate.toSpace(
@@ -82,8 +83,10 @@ const MeetupMirror = ({ params }: PageProps) => {
 
   useEffect(() => {
     openPanel("right");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // return () => {
+    //   closePanel("right");
+    // };
+  }, [closePanel, openPanel]);
 
   // try {
   //   await actions.joinMeetup("66ed99fc1d4eeafa247468d3");
