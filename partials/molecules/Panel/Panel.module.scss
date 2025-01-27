@@ -83,6 +83,9 @@ $sideTrayWidth: 0px;
   // When we hover over the right panel then chip pops out
   &__right:hover .image {
     left: -40px;
+    @include respond(md) {
+      left: -25px;
+    }
   }
   &__right:hover .button {
     color: var(--color-white);

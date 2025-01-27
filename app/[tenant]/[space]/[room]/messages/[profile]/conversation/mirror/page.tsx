@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -15,6 +15,7 @@ import notification from "library/notification";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useMeetupContext } from "context/Meetup.context";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
+import { usePanel } from "context/Panel.context";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -48,6 +49,7 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
+  const { openPanel } = usePanel();
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -104,6 +106,10 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   //     console.error("Error leaving meeting:", error);
   //   }
   // };
+
+  useEffect(() => {
+    openPanel("right");
+  }, [openPanel]);
 
   return (
     <React.Fragment>
