@@ -37,18 +37,16 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   let loading: boolean = true;
 
   if (!workspace || !page) return <PreviewSkeleton />;
-
+  const accessType = "private"; // "public" or "private"
   try {
-    const data = await addons.get("/notion/token", {
+    const resp = await addons.get(`/notion/page/${page}/data/${accessType}`, {
       headers: {
         Authorization: token,
         Tenant: tenant,
         "x-service-account-id": workspace,
       },
     });
-    const notionToken = data.data.data.token;
-    const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
-    recordMap = await notion.getPage(page);
+    recordMap = resp.data.data;
   } catch (err: any) {
     error = err.message;
   } finally {

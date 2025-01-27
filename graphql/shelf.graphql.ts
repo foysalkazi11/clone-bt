@@ -91,6 +91,7 @@ gql(`
       lastName
       _id
     }
+    previewUrl
     createdAt
     modifiedAt
   }

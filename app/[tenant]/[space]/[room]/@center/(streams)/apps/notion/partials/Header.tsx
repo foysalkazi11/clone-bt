@@ -85,6 +85,7 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
               icon: faFolders,
               handler: async () => {
                 const page = await getPage();
+                const previewUrl = `${page.url}?pId=${page.id}&&wId=${workspace}`;
                 await addToShelf({
                   variables: {
                     input: {
@@ -95,6 +96,7 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
                           mediaType: MediaTypeEnum.Link,
                           name: page.name,
                           url: page.url,
+                          previewUrl: previewUrl,
                         },
                       ],
                     },
@@ -108,6 +110,7 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
             icon: faBarsStaggered,
             handler: async () => {
               const page = await getPage();
+              const previewUrl = `${page.url}?pId=${page.id}&&wId=${workspace}`;
               const content = generateMessageOfLink(page.url);
               await addToStream({
                 variables: {
@@ -120,6 +123,7 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
                       {
                         image: page.cover,
                         downloadUrl: page.cover,
+                        previewUrl: previewUrl,
                         mediaType: MediaTypeEnum.Link,
                         name: page.name,
                         url: page.url,

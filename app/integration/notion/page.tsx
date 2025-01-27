@@ -1,6 +1,6 @@
 "use client";
 import Loader from "@atomic/atoms/Loader/Loader.component";
-import Unsupported from "@atomic/molecules/Docviewer/partials/Unsupported";
+import {Unsupported} from "@atomic/molecules/Docviewer/partials/Unsupported";
 import { useUser } from "context/Auth.context";
 import { addons } from "library/axios";
 import { useSearchParams } from "next/navigation";
