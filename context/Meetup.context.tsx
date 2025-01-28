@@ -15,7 +15,7 @@ import {
   useSearchParams,
   useRouter,
 } from "next/navigation";
-import React, { use, useMemo } from "react";
+import React, { use, useCallback, useMemo } from "react";
 import { createContext, useContext } from "react";
 import { useTenant } from "./Tenant.context";
 import { useUser } from "./Auth.context";
@@ -260,21 +260,28 @@ const MeetupContextProvider: React.FC<{
     //   console.log({ updateMeetup: meetup });
     // }
   }, []);
-  const reminderMeetup = (meetup: AVMeetup) => {
-    setCurrentMeetups((preMeetups) =>
-      preMeetups?.map((meet) =>
-        meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-      ),
-    );
-    if (meetup.status === AVMeetupModeStatus.Closed) {
-      setPastMeetups((preMeetups) =>
-        preMeetups?.map((meet) =>
-          meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-        ),
-      );
-    }
-    console.log({ reminderMeetup: meetup });
-  };
+  const reminderMeetup = useCallback(
+    (meetup: AVMeetup) => {
+      if (findMeetup(meetup?.id || "")) {
+        setCurrentMeetups((preMeetups) =>
+          preMeetups?.map((meet) =>
+            meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+          ),
+        );
+        if (meetup.status === AVMeetupModeStatus.Closed) {
+          setPastMeetups((preMeetups) =>
+            preMeetups?.map((meet) =>
+              meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+            ),
+          );
+        }
+        console.log({ reminderMeetup: meetup });
+      } else {
+        createMeetup(meetup);
+      }
+    },
+    [findMeetup],
+  );
 
   const subScriptionVariableMeetNow: MeetupSubscriptionInput = useMemo(
     () => ({
@@ -374,6 +381,7 @@ const MeetupContextProvider: React.FC<{
     subScriptionVariableMeetNow,
     updateMeetup,
     removeMeetup,
+    reminderMeetup,
   ]);
 
   const updateUserMeetupStatus = (
