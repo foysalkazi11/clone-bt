@@ -62,6 +62,7 @@ const MeetupMirrorPage = () => {
   const handleCancelChanges = () => {
     try {
       meetupActions.resume();
+      toggle("right");
       handleJoinMeet();
     } catch (error) {
       console.log(error);
@@ -85,10 +86,7 @@ const MeetupMirrorPage = () => {
 
   return (
     <React.Fragment>
-      <Actionbar
-        title="Meetup Mirror"
-        //onCustomBack={handleCancelChanges}
-      />
+      <Actionbar title="Meetup Mirror" onCustomBack={handleCancelChanges} />
 
       <div className={styles.meetupMirrorContainer}>
         {isMeetup && (
