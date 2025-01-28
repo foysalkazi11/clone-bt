@@ -9,12 +9,12 @@
 }
 
 .messagePanelContainer {
-  height: calc(100vh - (var(--header) * 2));
-  display: flex;
-  flex-direction: column;
-  @include respond(md) {
-    height: 100%;
-  }
+  // height: calc(100vh - (var(--header) * 2));
+  // display: flex;
+  // flex-direction: column;
+  // @include respond(md) {
+  //   height: 100%;
+  // }
 
   &__messagesContainer {
     flex-grow: 1;

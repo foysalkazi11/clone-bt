@@ -144,8 +144,8 @@ const Toolbar = () => {
   const leaveMeetup = React.useCallback(async () => {
     try {
       await actions.leaveMeetup();
-      await actions.disableCamera();
-      await actions.disableMicrophone();
+      // await actions.disableCamera();
+      // await actions.disableMicrophone();
       handleRedirect();
     } catch (error) {
       handleRedirect();
@@ -155,8 +155,8 @@ const Toolbar = () => {
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
       await actions.exitForAll((meetup as string) || "");
-      await actions.disableCamera();
-      await actions.disableMicrophone();
+      // await actions.disableCamera();
+      // await actions.disableMicrophone();
       handleUpdateMeetStatus({
         createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
         editId: (meetup as string) || "",
