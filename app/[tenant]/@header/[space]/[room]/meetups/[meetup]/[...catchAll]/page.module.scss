@@ -11,8 +11,11 @@
   z-index: 1000;
   width: 100%;
   height: var(--header);
-  padding: 0 1.5rem 0 3.5rem;
+  padding: 0 3.5rem;
   gap: 2rem;
+  @include respond(md) {
+    z-index: 998;
+  }
   &--space {
     @include respond(md) {
       display: none;
