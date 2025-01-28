@@ -197,7 +197,11 @@ const MeetupHeader = ({ params }: HeaderProps) => {
               <h2
                 className={`${styles.headerMiddleInfo__title} `}
                 style={{
-                  maxWidth: isSM && meetupTimer === "NONE" ? "20rem" : "10rem",
+                  maxWidth: isSM
+                    ? meetupTimer === "NONE"
+                      ? "20rem"
+                      : "10rem"
+                    : "100%",
                 }}
               >
                 {currentMeetup?.title}
