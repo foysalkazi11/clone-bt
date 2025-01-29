@@ -8,7 +8,7 @@
   }
 }
 
-.messagePanelContainer {
+.streamPanelContainer {
   // height: calc(100vh - (var(--header) * 2));
   // display: flex;
   // flex-direction: column;
@@ -18,19 +18,39 @@
 
   &__messagesContainer {
     flex-grow: 1;
-    overflow: auto;
-    width: 100%;
+    //  overflow: auto;
+    overflow: hidden;
+    overflow-y: auto;
     display: flex;
     flex-direction: column-reverse;
-    // gap: 3.5rem;
-    // @include sidePanelPaddingWrapper;
+    padding-bottom: 2rem;
+    overflow-anchor: none;
+    text-wrap: wrap;
     @include autoScrollbar(5px);
+    @include respond(md) {
+      width: 100%;
+      overflow-x: hidden;
+    }
   }
 
   &__editor {
     width: 100%;
     padding: 1.5rem;
-    // box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
     border-top: 1px solid var(--border);
+    transition: height 0.2s ease-out;
+    &__hub {
+      // position: absolute;
+      // z-index: 100;
+      // bottom: -100%;
+      // background: white;
+      // transform: scaleY(0);
+      height: 0;
+      padding: 0;
+    }
+    &__active {
+      height: auto;
+      padding: 1.5rem;
+      // transform: scaleY(1);
+    }
   }
 }
