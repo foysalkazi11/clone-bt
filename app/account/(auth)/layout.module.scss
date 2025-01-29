@@ -2,14 +2,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100vh;
+  height: auto;
   background-color: var(--background-light);
+  padding-top: 2rem;
+  overflow: auto;
   &__content {
     display: flex;
     flex-direction: column;
     align-items: center;
     max-width: 120rem;
-    width: 100%;
+    width: auto;
     // background-color: red;
   }
   &__logo {
@@ -27,6 +29,16 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2rem;
     width: 60rem;
+    width: 100%;
+    max-width: 60rem;
+    justify-content: center;
+    a {
+      text-align: center;
+      flex: 1 1 auto;
+      min-width: max-content;
+    }
   }
 }
