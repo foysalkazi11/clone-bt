@@ -43,8 +43,11 @@ import { useParams, useRouter } from "next/navigation";
 import { useMeetupContext } from "context/Meetup.context";
 import BlogDetails from "@atomic/pages/blog/details/page";
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import { getAvatarPath } from "configs/images";
+import { getAvatarPath, getTenantImage } from "configs/images";
 import { useTenant } from "context/Tenant.context";
+import addContentToStream from "utils/storage/addContentToStream";
+import { DEFAULT_BLOG_PLACEHOLDER } from "data/icons";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 const numberArray = createNumArray(6);
 type TBlogView = "pageView" | "modalView";
 
@@ -54,12 +57,10 @@ type TSingleBlog = BlogsQuery["getAllSpaceBlogs"]["blogs"][number] & {
 
 const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
   const { id } = useSpace();
-  const { slug: roomId, isRoom } = useRoom();
+  const { slug: roomId } = useRoom();
+  const router = useRouter();
   const navigation = useNavigation();
-  const navigate = usePanelNavigation("center");
   const [searchTerm, setSearchTerm] = useState("");
-  const { isMeetup, meetupId } = useMeetupContext();
-  // const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.NewFirst,
   );
@@ -164,12 +165,13 @@ const BlogListSkeleton = () =>
 
 const useBlogFunctionality = (props: TSingleBlog) => {
   const { __typename, _id, slug, spaceId } = props;
+  const { name, slug: tenantSlug } = useTenant();
   const { isHome, space } = useSpace();
   const { slug: roomId, isRoom } = useRoom();
   const { isMeetup, meetupId } = useMeetupContext();
   const shelves = useShelves();
   const addToShelf = useShelf(shelves);
-  const { addToStream } = useStream();
+  const router = useRouter();
   const { toSpace } = useNavigation();
   const blogRoute = toSpace(
     {
@@ -240,20 +242,6 @@ const useBlogFunctionality = (props: TSingleBlog) => {
                     spaceBlogIds: [_id],
                     archiveId: folder._id,
                     spaceId: spaceId.slug,
-                    // files: [
-                    //   {
-                    //     _id: _id!,
-                    //     mediaType: MediaTypeEnum.Link,
-                    //     linkType: LinkTypeEnum.Blog,
-                    //     spaceId: spaceId.slug || "",
-                    //     createdAt: props.createdAt,
-                    //     // roomId: roomInfo?._id,
-                    //     url: "",
-                    //     name: props.title || "",
-                    //     title: props.title || "",
-                    //     image: props.coverImage || `/assets/images/placeholder/blog.png`,
-                    //   },
-                    // ],
                   }),
               })),
             },
@@ -265,13 +253,39 @@ const useBlogFunctionality = (props: TSingleBlog) => {
             {
               icon: faBarsStaggered,
               title: "Add To Stream",
-              handler: () =>
-                addToStream({
-                  content: "",
-                  space: spaceId.slug,
-                  linkUrls: [_id],
-                  // blogIds: [_id],
-                }),
+              handler: () => {
+                const uid = addContentToStream({
+                  _id: _id,
+                  url: process.env.NEXT_PUBLIC_HOSTING_DOMAIN + blogRoute,
+                  // blogId: _id,
+                  name: props.title,
+                  description: props.description,
+                  type: "html",
+                  image: props.coverImage || DEFAULT_BLOG_PLACEHOLDER,
+                  mediaType: MediaTypeEnum.Link,
+                  linkMetaData: {
+                    canEmbed: true,
+                    platform: {
+                      name: name,
+                      favicon: getTenantImage("logo", tenantSlug, {
+                        domain: true,
+                      }),
+                    },
+                  },
+                });
+                router.push(
+                  toSpace(
+                    {
+                      page: routes.library.blogs,
+                      queryParams: {
+                        [SearchParams.MESSAGE_SHARE_POINTER]: uid,
+                      },
+                    },
+                    isRoom,
+                    isMeetup,
+                  ),
+                );
+              },
             },
           ]),
       {
@@ -286,15 +300,19 @@ const useBlogFunctionality = (props: TSingleBlog) => {
       },
     ];
   }, [
+    shelves,
+    isHome,
+    blogRoute,
+    deleteBlog,
+    spaceId.slug,
+    slug,
     _id,
     addToShelf,
-    addToStream,
-    blogRoute,
-    isHome,
-    shelves,
-    spaceId.slug,
-    deleteBlog,
-    slug,
+    props,
+    router,
+    toSpace,
+    isRoom,
+    isMeetup,
   ]);
 
   return {
@@ -341,7 +359,7 @@ const BlogView = (
     >
       <img
         className={`${styles[`${blogView}__coverImage`]}`}
-        src={coverImage || `/assets/images/placeholder/blog.png`}
+        src={coverImage || DEFAULT_BLOG_PLACEHOLDER}
         alt={title}
       />
 
@@ -362,7 +380,7 @@ const BlogView = (
             />
             <span>{convertToRelativeTime(createdAt)}</span>
           </div>
-          <div className="flex ai-center gap-20">
+          <div className="flex ai-center gap-10">
             <Icon
               className="pointer"
               icon={faCommentLines}
@@ -409,33 +427,7 @@ const BlogModalView = ({
             onClick={handleHideModal}
             className="mr-10"
           />
-          {/* {mediaType === MediaTypeEnum.Link ? (
-            <img
-              src={linkMetaData?.platform?.favicon!}
-              alt={linkMetaData?.platform?.name!}
-              height={32}
-              width={32}
-              className="mr-10"
-            />
-          ) : (
-            <Icon size={32} className="mr-10">
-              {icon}
-            </Icon>
-          )}
-          <h3 className={`truncate line-clamp-two`}>{name}</h3>
-          <div className="flex ai-center">
-            <IconButton
-              style={{ marginRight: "0.5rem" }}
-              iconSize={20}
-              icon={faShareNodes}
-              onClick={() => {
-                navigator.share({
-                  text: url || "",
-                });
-              }}
-            /> */}
         </header>
-        {/* <div className={styles.viewer__body}></div> */}
         <BlogDetails
           /* @ts-ignore */
           params={{ ...params, blogId: (content?.slug as string) || "" }}

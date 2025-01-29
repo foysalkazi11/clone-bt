@@ -48,6 +48,8 @@ import notification from "library/notification";
 import getLocaleDateString from "utils/date/getLocaleDateString";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
+import { uniqueId } from "lodash";
+import addContentToStream from "utils/storage/addContentToStream";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
@@ -317,19 +319,25 @@ const ContentList = (props: ContentListProps) => {
                               {
                                 icon: faBarsStaggered,
                                 title: "Add To Stream",
-                                url: navigation.toSpace(
-                                  {
-                                    page: isMeetup
-                                      ? routes.library_meetup.stream
-                                      : routes.library.contents,
-                                    space: spaceInfo?.slug,
-                                    queryParams: {
-                                      [SearchParams.MESSAGE_SHARE_POINTER]: _id,
-                                    },
-                                  },
-                                  isRoom,
-                                  isMeetup,
-                                ),
+                                handler: () => {
+                                  const uid = addContentToStream(media);
+                                  router.push(
+                                    navigation.toSpace(
+                                      {
+                                        page: isMeetup
+                                          ? routes.library_meetup.stream
+                                          : routes.library.contents,
+                                        space: spaceInfo?.slug,
+                                        queryParams: {
+                                          [SearchParams.MESSAGE_SHARE_POINTER]:
+                                            uid,
+                                        },
+                                      },
+                                      isRoom,
+                                      isMeetup,
+                                    ),
+                                  );
+                                },
                               },
                             ]),
                         media.mediaType === MediaTypeEnum.Link

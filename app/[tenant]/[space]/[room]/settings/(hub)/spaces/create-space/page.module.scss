@@ -219,6 +219,9 @@
   &:disabled {
     cursor: not-allowed;
     background-color: var(--background-dark);
+    svg {
+      color: var(--foreground-light);
+    }
   }
   svg {
     color: var(--secondary);

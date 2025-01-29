@@ -258,7 +258,7 @@ const Invite = ({
                 // butSize="sm"
                 onClick={() => inviteSubmit()}
               >
-                {inviteLoading ? <Spinner variant="white" /> : "Sent Invite"}
+                {inviteLoading ? <Spinner variant="white" /> : "Send Invite"}
               </Button>
             </div>
           </>

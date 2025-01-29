@@ -51,6 +51,8 @@ import InvitePanel, {
   User,
 } from "../../../participants/members/partials/invite/InvitePanel";
 import { SPACE_USER_TYPE } from "data/users";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faPlus } from "@fortawesome/pro-solid-svg-icons";
 
 const spaceSchema = z.object({
   name: z.string().trim().min(1, { message: "Required" }),
@@ -302,6 +304,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                   className={styles.button}
                   onClick={() => setShow(true)}
                 >
+                  <Icon icon={faPlus} className="mr-10" />
                   Add Participant
                 </button>
               </div>
@@ -326,103 +329,6 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
         </FormProvider>
       </div>
     </Fragment>
-  );
-};
-
-type GroupProps = {
-  selectedCollections: TSelectedCollection[];
-  setSelectedCollections: React.Dispatch<
-    React.SetStateAction<TSelectedCollection[]>
-  >;
-  selectedUser: UseData[];
-  setSelectedUser: React.Dispatch<React.SetStateAction<UseData[]>>;
-  handleRemoveSelectUser?: (value: UseData) => void;
-  spaceId?: string;
-};
-
-const Group = ({
-  selectedCollections,
-  setSelectedCollections,
-  selectedUser,
-  setSelectedUser,
-  handleRemoveSelectUser = () => {},
-}: GroupProps) => {
-  const [isOpenCollectionPanel, setIsOpenCollectionPanel] =
-    useState<boolean>(false);
-  const [isOpenParticipantListPanel, setIsOpenParticipantListPanel] =
-    useState<boolean>(false);
-  const [toggler, setToggler] = React.useState(true);
-
-  // toggle collection panel
-  const toggleCollectionPanel = () => {
-    setIsOpenCollectionPanel(!isOpenCollectionPanel);
-  };
-  // toggle collection panel
-  const toggleParticipantListPanel = () => {
-    setIsOpenParticipantListPanel(!isOpenParticipantListPanel);
-  };
-
-  return (
-    <div>
-      <div className={styles.spaceform__heading}>
-        <div>
-          <h2 className={styles.spaceform__title}>Assign Groups</h2>
-          <p className={styles.spaceform__subtitle}>
-            Add participant and space collections
-          </p>
-        </div>
-        <div className="flex ai-center gap-10">
-          {/* <Togglebutton
-            checked={isShowCollection}
-            onChange={(e) => setIsShowCollection(e.target.checked)}
-          /> */}
-          <IconButton
-            type="button"
-            icon={toggler ? faTags : faUsers}
-            // color="primary"
-            variant="outline"
-            onClick={
-              toggler ? toggleCollectionPanel : toggleParticipantListPanel
-            }
-          />
-        </div>
-      </div>
-      <div className={styles.togglerContainer}>
-        <ToggleCard
-          noRoute
-          toggler={toggler}
-          setTogglerFunc={setToggler}
-          leftToggleHeading="Groups"
-          rightToggleHeading="Participants"
-          headingStyle={{
-            padding: "15px 5px",
-          }}
-        />
-      </div>
-
-      {toggler ? (
-        <CollectionList
-          toggleCollectionPanel={toggleCollectionPanel}
-          selectedCollections={selectedCollections}
-          setSelectedCollections={setSelectedCollections}
-          isOpenCollectionPanel={isOpenCollectionPanel}
-        />
-      ) : (
-        <>
-          <ParticipantList
-            // handleInviteSubmit={handleInviteSubmit}
-            // role={role}
-            // inviteSubmittedLoading={inviteSubmittedLoading}
-            // messageBoxPlacement={messageBoxPlacement}
-            selectedUser={selectedUser}
-            setSelectedUser={setSelectedUser}
-            handleRemoveSelectUser={handleRemoveSelectUser}
-            toggleParticipantListPanel={toggleParticipantListPanel}
-            isOpenParticipantListPanel={isOpenParticipantListPanel}
-          />
-        </>
-      )}
-    </div>
   );
 };
 
