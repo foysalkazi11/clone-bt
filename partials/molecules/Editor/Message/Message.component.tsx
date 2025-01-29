@@ -69,7 +69,7 @@ export interface MessageContent {
   plainContent: string;
 }
 interface DocumentEditorProps {
-  id: string;
+  id?: string;
   draftKeys?: string[];
   placeholder?: string;
   onClick: (content: MessageContent, editId: string) => void;

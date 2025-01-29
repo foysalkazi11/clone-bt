@@ -20,7 +20,7 @@ export interface FileState {
 }
 
 interface FileToolProps {
-  id: string;
+  id?: string;
   onContentsUpload: ReturnType<typeof useContents>["onContentsUpload"];
 }
 

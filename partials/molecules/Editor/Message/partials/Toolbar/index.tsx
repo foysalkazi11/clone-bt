@@ -21,7 +21,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { Editor } from "@tiptap/react";
 
 interface ToolbarProps {
-  id: string;
+  id?: string;
   loading: boolean;
   editor: Editor;
   onSubmit: () => void;
