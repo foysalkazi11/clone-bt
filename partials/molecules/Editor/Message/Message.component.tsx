@@ -1,27 +1,15 @@
 "use client";
-import { faCode, faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
-import {
-  faArrowTurnDownRight,
-  faBold,
-  faDash,
-  faItalic,
-  faListOl,
-  faListUl,
-  faQuoteRight,
-  faSend,
-  faStrikethrough,
-} from "@fortawesome/pro-regular-svg-icons";
+import { faDash } from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import CodeBlock from "@tiptap/extension-code-block";
-import { EditorContent, JSONContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, {
   Fragment,
-  LegacyRef,
   forwardRef,
   useEffect,
   useRef,
@@ -30,34 +18,25 @@ import React, {
 import { Plugin, PluginKey } from "prosemirror-state";
 
 import styles from "./Message.module.scss";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import suggestion, {
-  CustomMention,
-  ExtendedMention,
-} from "./partials/Mentions";
-import getBtnClass from "./utils/getBtnClass";
-import LinkTool from "./partials/Link";
+import suggestion, { ExtendedMention } from "./partials/Mentions";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useSpace } from "context/Space.context";
 import parseLink from "./utils/parseLink";
 import parseMentions from "./utils/parseMentions";
-import FileTool, { getMediaType, useContents } from "./partials/File";
+import { getMediaType } from "./partials/File";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useEditorHandler, { EditorRef } from "./hooks/useEditor";
 import useEditorResize from "./hooks/useEditorResize";
-import Tippy from "library/tippy";
-import useImageUpload from "./hooks/useImageUpload";
 import ContentPreview from "./partials/ContentPreview";
 import { ContentFragment, MediaContentFragment } from "@type/graphql";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
-import { usePathname, useSearchParams } from "next/navigation";
-import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
+import { useSearchParams } from "next/navigation";
 import useMessageDraft from "./hooks/useMessageDraft";
 import parsePrivateMessages from "./utils/parsePrivateMessages";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { uploadFile } from "utils/image/uploadFile";
+import Toolbar from "./partials/Toolbar";
 
 export interface MessageContent {
   content: string;
@@ -77,8 +56,6 @@ interface DocumentEditorProps {
 }
 
 const initialHeight = 60;
-
-const PrivateMention = Mention.extend({ name: "PrivateMessage" });
 
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
@@ -111,6 +88,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         ]);
       }
     };
+
+    console.log({ placeholder, contents });
 
     useEffect(() => {
       if (shareId) {
@@ -229,21 +208,13 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       resizeIconRef,
     } = useEditorResize();
 
-    const editId = useEditorHandler({
-      ref: ref,
-      editor: editor,
-      setContents,
-      placeholder,
-    });
-
-    const submitBtnRef = useRef<HTMLButtonElement>(null);
-    // useEffect(() => {
-    //   if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
-    //     submitBtnRef.current.style.top = `${10}px`;
-    //   } else if (editor?.isFocused && submitBtnRef.current) {
-    //     submitBtnRef.current.style.top = `${height + 10}px`;
-    //   }
-    // }, [editor?.isEmpty, editor?.isFocused, height]);
+    // SAFE
+    // const editId = useEditorHandler({
+    //   ref: ref,
+    //   editor: editor,
+    //   setContents,
+    //   placeholder,
+    // });
 
     const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
       /**
@@ -273,7 +244,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           privateMessageReceivers: privateMentions,
           plainContent,
         },
-        editId,
+        "dasf",
       );
       localStorage.removeItem("tiptap:" + draftKey);
       setHeight(initialHeight);
@@ -283,16 +254,10 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       const newContents = contents.filter((media) => media._id !== content._id);
       setContents(newContents);
     };
+
     const isMd = useMediaQuery("md");
 
-    // useEffect(() => {
-    //   if (editor && !editor?.isFocused) {
-    //     setHeight(initialHeight);
-    //   }
-    // }, [editor, editor?.isFocused]);
-
     if (!editor) return <Fragment />;
-    // editorRef.current = editor;
 
     return (
       <Fragment>
@@ -314,7 +279,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             id={id}
             data-testid={id}
             editor={editor}
-            // Adjusting the height based on the availability of images
             style={{
               height: isMd ? `${height}px` : "auto",
               maxHeight: isMd
@@ -323,12 +287,11 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                   ? "calc(25rem - 60px)"
                   : "25rem",
             }}
-            // style={{ height: `${height}px` }}
             className={styles.editor__field}
             onClick={() => !editor.isFocused && editor.chain().focus()}
             onKeyDown={onEnterPress}
           />
-          {contents?.length ? (
+          {/* {contents?.length ? (
             <section className={styles.images}>
               {contents.map((content, idx) => (
                 <ContentPreview
@@ -339,113 +302,15 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                 />
               ))}
             </section>
-          ) : null}
-
-          <div
-            // className={`${styles.toolbar} ${isMd && styles.toolbar__hideToolbar} ${
-            //   isMd && editor.isFocused && styles.toolbar__isFocused
-            // }`}
-            className={`${styles.toolbar} 
-          
-            `}
-          >
-            <div className={styles.toolbar__btns}>
-              <Tippy content="Enter">
-                <button
-                  className={getBtnClass()}
-                  onClick={() => editor.commands.enter()}
-                >
-                  <Icon icon={faArrowTurnDownRight} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Bold">
-                <button
-                  className={getBtnClass(editor?.isActive("bold"))}
-                  onClick={() => editor.chain().focus().toggleBold().run()}
-                >
-                  <Icon icon={faBold} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Italic">
-                <button
-                  className={getBtnClass(editor?.isActive("italic"))}
-                  onClick={() => editor.chain().focus().toggleItalic().run()}
-                >
-                  <Icon icon={faItalic} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Strikethrough">
-                <button
-                  className={getBtnClass()}
-                  onClick={() => editor.chain().focus().toggleStrike().run()}
-                >
-                  <Icon icon={faStrikethrough} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Blockquote">
-                <button
-                  className={getBtnClass(editor?.isActive("blockquote"))}
-                  onClick={() =>
-                    editor.chain().focus().toggleBlockquote().run()
-                  }
-                >
-                  <Icon icon={faQuoteRight} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Ordered List">
-                <button
-                  className={getBtnClass()}
-                  onClick={() =>
-                    editor.chain().focus().toggleOrderedList().run()
-                  }
-                >
-                  <Icon icon={faListOl} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Unordered List">
-                <button
-                  className={getBtnClass()}
-                  onClick={() =>
-                    editor.chain().focus().toggleBulletList().run()
-                  }
-                >
-                  <Icon icon={faListUl} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Codeblock">
-                <button
-                  className={getBtnClass(editor?.isActive("codeBlock"))}
-                  onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-                >
-                  <Icon icon={faCode} size={13} />
-                </button>
-              </Tippy>
-              <LinkTool editor={editor} />
-              <FileTool onContentsUpload={onContentsUpload} />
-            </div>
-
-            <SubmitButton
-              className={`${styles.toolbar__send}`}
-              onClick={onSubmit}
-              ref={null}
-              loading={loading}
-            />
-          </div>
-          {/* {isMd && (
-            <SubmitButton
-              className={`${styles.fakeSentBut}`}
-              onClick={onSubmit}
-              ref={submitBtnRef}
-              loading={loading}
-            />
-          )} */}
+          ) : null} */}
+          <Toolbar
+            loading={loading}
+            editor={editor}
+            onSubmit={onSubmit}
+            onUpload={onContentsUpload}
+          />
         </div>
         <div
-          // className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${
-          //   isMd &&
-          //   editor.isFocused &&
-          //   styles.editorPaddingBoxWhenFixed__isFocused
-          // }`}
           className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${
             isMd && styles.editorPaddingBoxWhenFixed__isFocused
           }`}
@@ -456,29 +321,5 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 );
 
 MessageForm.displayName = "MessageForm";
-
-type SubmitButtonProps = React.ComponentPropsWithRef<"button"> & {
-  loading?: boolean;
-};
-
-const SubmitButton = forwardRef<HTMLButtonElement, SubmitButtonProps>(
-  (props, ref) => {
-    return (
-      <button
-        aria-label="Submit"
-        {...props}
-        ref={ref as LegacyRef<HTMLButtonElement> | undefined}
-      >
-        {props?.loading ? (
-          <Spinner size={13} variant="white" />
-        ) : (
-          <Icon size={13} icon={faSend} />
-        )}
-      </button>
-    );
-  },
-);
-
-SubmitButton.displayName = "SubmitButton";
 
 export default MessageForm;

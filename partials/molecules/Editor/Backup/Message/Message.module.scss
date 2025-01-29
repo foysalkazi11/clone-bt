@@ -1,0 +1,317 @@
+@import "mixins";
+@import "components/editor/file.scss";
+@import "components/editor/document.scss";
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--background);
+  padding: 10px 30px;
+  border-top: 1px solid var(--background-dark);
+  transition: all 0.01s;
+  position: relative;
+
+  &__hideToolbar {
+    display: none;
+  }
+  &__isFocused {
+    display: flex;
+  }
+  @include respond(md) {
+    padding: 1rem;
+  }
+
+  &__btns {
+    display: flex;
+    overflow: auto;
+    & > *:not(:last-child) {
+      margin-right: 0.7rem;
+      @include respond(md) {
+        margin-right: 0.3rem;
+      }
+    }
+  }
+  &__btn {
+    height: 2.5rem;
+    width: 2.5rem;
+    border-radius: 3px;
+    transition: 0.2s background-color ease-in-out;
+    border-radius: 7px;
+    color: var(--foreground-dark);
+    &:hover,
+    &--active {
+      background-color: #e1f3ff;
+    }
+  }
+  &__folders {
+    display: block;
+    width: 20rem;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid #c5c4c4;
+    color: #777;
+    &:focus {
+      outline: none;
+    }
+  }
+  &__send {
+    background-color: var(--primary, #fe5d1f);
+    color: white;
+    height: 3rem;
+    width: 3rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    // position: absolute;
+    // top: 10;
+    // right: 10px;
+    // transition: all 0.3s ease;
+  }
+}
+
+.editorPositionFixed {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+.editorPaddingBoxWhenFixed {
+  padding: 0;
+
+  &__isMobile {
+    padding: 1rem;
+  }
+  &__isFocused {
+    padding: 3rem;
+  }
+}
+
+.editor {
+  border: 1px solid var(--background-dark);
+  background-color: var(--background, #f8f8f8);
+  overflow: hidden;
+  transition: all 0.3s;
+  position: relative;
+
+  &__positionFixed {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+  }
+
+  &__grip {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--foreground-light);
+    z-index: 11;
+    display: none;
+    @include respond(md) {
+      display: block;
+    }
+    // border-bottom: 2px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+    // width: 2.5rem;
+  }
+  &__field {
+    // When the editor hook has not run yet
+    min-height: 6rem;
+    background-color: var(--background-light);
+    padding: 1.5rem 1rem;
+
+    overflow: auto;
+    @include EditorContent();
+    @include scrollbar(4px);
+    @include respond(md) {
+      padding: 1rem;
+    }
+  }
+}
+
+.images {
+  background-color: var(--background-light);
+  display: flex;
+  gap: 15px;
+  // overflow: auto;
+  padding-left: 10px;
+  padding-bottom: 1.5rem;
+  &__figure {
+    position: relative;
+    height: 5rem;
+    width: 5rem;
+    & > img {
+      height: 100%;
+      width: 100%;
+      border-radius: 9px;
+      object-fit: cover;
+    }
+    &:hover > button {
+      opacity: 1;
+    }
+  }
+}
+
+.files {
+  @include file();
+}
+
+.align {
+  position: relative;
+  &__options {
+    position: absolute;
+    display: flex;
+    background-color: var(--background, #f8f8f8);
+    box-shadow: 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+    top: 110%;
+    left: -5px;
+    padding: 5px;
+    z-index: 1;
+    & > *:not(:last-child) {
+      margin-right: 5px;
+    }
+  }
+}
+
+.link {
+  // position: relative;
+
+  &__options {
+    display: flex;
+    padding: 5px 0;
+    // background-color: var(--background, #f8f8f8);
+    // box-shadow: 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+    // bottom: 110%;
+    // left: 0%;
+    // padding: 5px;
+    // z-index: 1;
+    & > *:not(:last-child) {
+      margin-right: 5px;
+    }
+    > button {
+      background-color: var(--primary-light-10);
+    }
+  }
+  &__field {
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    width: 25rem;
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.upload {
+  > label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  > input {
+    display: none;
+  }
+}
+
+.mention {
+  background-color: var(--background-dark);
+  padding: 4px 8px;
+  border-radius: 5px;
+  margin-right: 5px;
+  &__suggestions {
+    overflow: auto;
+    max-height: 20rem;
+    min-width: 30rem;
+    padding: 1rem;
+    position: relative;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: rgba(0, 0, 0, 0.8);
+    font-size: 0.9rem;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.05),
+      0px 10px 20px rgba(0, 0, 0, 0.1);
+    @include scrollbar(4px);
+  }
+  &__suggestion {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 1.5rem;
+    line-height: 3rem;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border-radius: 0.4rem;
+    border: 1px solid transparent;
+    padding: 0.2rem 0.4rem;
+    &__image {
+      height: 2.4rem;
+      width: 2.4rem;
+      object-position: center;
+      border-radius: 50%;
+    }
+    &__displayname {
+      font-weight: 600;
+    }
+    &__name {
+      font-weight: 400;
+      color: var(--foreground);
+    }
+    &--selected {
+      background-color: light-dark(
+        var(--primary-light-10),
+        var(--primary-dark-10)
+      );
+    }
+  }
+}
+
+.closebutton {
+  opacity: 0;
+  position: absolute;
+  border: 1px solid white;
+  right: -9px;
+  top: -9px;
+  background-color: #555;
+  border-radius: 50%;
+  color: white;
+  height: 20px;
+  width: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  &:hover {
+    background-color: #000;
+  }
+}
+
+.loader {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  color: #adb5bd;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.fakeSentBut {
+  background-color: var(--primary, #fe5d1f);
+  color: white;
+  height: 3rem;
+  width: 3rem;
+  border-radius: 50%;
+  position: absolute;
+  top: 10;
+  right: 10px;
+  transition: all 0.1s ease;
+}
