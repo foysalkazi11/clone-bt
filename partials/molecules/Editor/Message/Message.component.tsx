@@ -1,15 +1,27 @@
 "use client";
-import { faDash } from "@fortawesome/pro-regular-svg-icons";
+import { faCode, faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
+import {
+  faArrowTurnDownRight,
+  faBold,
+  faDash,
+  faItalic,
+  faListOl,
+  faListUl,
+  faQuoteRight,
+  faSend,
+  faStrikethrough,
+} from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import TextAlign from "@tiptap/extension-text-align";
 import Placeholder from "@tiptap/extension-placeholder";
 import CodeBlock from "@tiptap/extension-code-block";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, JSONContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import React, {
   Fragment,
+  LegacyRef,
   forwardRef,
   useEffect,
   useRef,
@@ -18,25 +30,34 @@ import React, {
 import { Plugin, PluginKey } from "prosemirror-state";
 
 import styles from "./Message.module.scss";
-import suggestion, { ExtendedMention } from "./partials/Mentions";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import suggestion, {
+  CustomMention,
+  ExtendedMention,
+} from "./partials/Mentions";
+import getBtnClass from "./utils/getBtnClass";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useSpace } from "context/Space.context";
 import parseLink from "./utils/parseLink";
 import parseMentions from "./utils/parseMentions";
-import { getMediaType } from "./partials/File";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useEditorHandler, { EditorRef } from "./hooks/useEditor";
 import useEditorResize from "./hooks/useEditorResize";
+import Tippy from "library/tippy";
+import useImageUpload from "./hooks/useImageUpload";
 import ContentPreview from "./partials/ContentPreview";
 import { ContentFragment, MediaContentFragment } from "@type/graphql";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
 import useMessageDraft from "./hooks/useMessageDraft";
 import parsePrivateMessages from "./utils/parsePrivateMessages";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { uploadFile } from "utils/image/uploadFile";
 import Toolbar from "./partials/Toolbar";
+import { getMediaType } from "./partials/Toolbar/_File";
 
 export interface MessageContent {
   content: string;
@@ -48,7 +69,7 @@ export interface MessageContent {
   plainContent: string;
 }
 interface DocumentEditorProps {
-  id?: string;
+  id: string;
   draftKeys?: string[];
   placeholder?: string;
   onClick: (content: MessageContent, editId: string) => void;
@@ -56,6 +77,8 @@ interface DocumentEditorProps {
 }
 
 const initialHeight = 60;
+
+const PrivateMention = Mention.extend({ name: "PrivateMessage" });
 
 const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
@@ -88,8 +111,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         ]);
       }
     };
-
-    console.log({ placeholder, contents });
 
     useEffect(() => {
       if (shareId) {
@@ -208,13 +229,12 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       resizeIconRef,
     } = useEditorResize();
 
-    // SAFE
-    // const editId = useEditorHandler({
-    //   ref: ref,
-    //   editor: editor,
-    //   setContents,
-    //   placeholder,
-    // });
+    const editId = useEditorHandler({
+      ref: ref,
+      editor: editor,
+      setContents,
+      placeholder,
+    });
 
     const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
       /**
@@ -244,7 +264,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           privateMessageReceivers: privateMentions,
           plainContent,
         },
-        "dasf",
+        editId,
       );
       localStorage.removeItem("tiptap:" + draftKey);
       setHeight(initialHeight);
@@ -254,10 +274,16 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       const newContents = contents.filter((media) => media._id !== content._id);
       setContents(newContents);
     };
-
     const isMd = useMediaQuery("md");
 
+    // useEffect(() => {
+    //   if (editor && !editor?.isFocused) {
+    //     setHeight(initialHeight);
+    //   }
+    // }, [editor, editor?.isFocused]);
+
     if (!editor) return <Fragment />;
+    // editorRef.current = editor;
 
     return (
       <Fragment>
@@ -279,6 +305,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             id={id}
             data-testid={id}
             editor={editor}
+            // Adjusting the height based on the availability of images
             style={{
               height: isMd ? `${height}px` : "auto",
               maxHeight: isMd
@@ -287,11 +314,12 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                   ? "calc(25rem - 60px)"
                   : "25rem",
             }}
+            // style={{ height: `${height}px` }}
             className={styles.editor__field}
             onClick={() => !editor.isFocused && editor.chain().focus()}
             onKeyDown={onEnterPress}
           />
-          {/* {contents?.length ? (
+          {contents?.length ? (
             <section className={styles.images}>
               {contents.map((content, idx) => (
                 <ContentPreview
@@ -302,8 +330,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                 />
               ))}
             </section>
-          ) : null} */}
+          ) : null}
           <Toolbar
+            id={id}
             loading={loading}
             editor={editor}
             onSubmit={onSubmit}
@@ -321,5 +350,29 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 );
 
 MessageForm.displayName = "MessageForm";
+
+type SubmitButtonProps = React.ComponentPropsWithRef<"button"> & {
+  loading?: boolean;
+};
+
+const SubmitButton = forwardRef<HTMLButtonElement, SubmitButtonProps>(
+  (props, ref) => {
+    return (
+      <button
+        aria-label="Submit"
+        {...props}
+        ref={ref as LegacyRef<HTMLButtonElement> | undefined}
+      >
+        {props?.loading ? (
+          <Spinner size={13} variant="white" />
+        ) : (
+          <Icon size={13} icon={faSend} />
+        )}
+      </button>
+    );
+  },
+);
+
+SubmitButton.displayName = "SubmitButton";
 
 export default MessageForm;

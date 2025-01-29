@@ -1,8 +1,8 @@
 import Tippy from "library/tippy";
 import React, { forwardRef, LegacyRef } from "react";
 
-import styles from "../Message.module.scss";
-import getBtnClass from "../utils/getBtnClass";
+import styles from "../../Message.module.scss";
+import getBtnClass from "../../utils/getBtnClass";
 import {
   faArrowTurnDownRight,
   faBold,
@@ -15,19 +15,20 @@ import {
   faStrikethrough,
 } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import FileTool from "./File";
-import LinkTool from "./Link";
+import FileTool from "./_File";
+import LinkTool from "./_Link";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { Editor } from "@tiptap/react";
 
 interface ToolbarProps {
+  id: string;
   loading: boolean;
   editor: Editor;
   onSubmit: () => void;
   onUpload: (files: FileList | null) => Promise<void>;
 }
 const Toolbar = (props: ToolbarProps) => {
-  const { editor, onSubmit, onUpload, loading } = props;
+  const { id, editor, onSubmit, onUpload, loading } = props;
   return (
     <div className={styles.toolbar}>
       <div className={styles.toolbar__btns}>
@@ -96,7 +97,7 @@ const Toolbar = (props: ToolbarProps) => {
           </button>
         </Tippy>
         <LinkTool editor={editor} />
-        <FileTool onContentsUpload={onUpload} />
+        <FileTool id={id} onContentsUpload={onUpload} />
       </div>
 
       <SubmitButton

@@ -32,7 +32,7 @@ const Contents = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
-    FileBundleSortEnum.Ascending,
+    FileBundleSortEnum.NewFirst,
   );
 
   const { menuItems, mediaFilterCriteria, updateFilterCriteria } =
@@ -43,7 +43,7 @@ const Contents = () => {
 
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
-      limit: 5,
+      limit: 30,
       space: id,
       room,
       searchTerm: query,
@@ -51,6 +51,7 @@ const Contents = () => {
       chatId: profile || chatId,
       nextToken: null,
       meetId: scheduleMeetId,
+      sortBy: sortBy,
     },
   });
 

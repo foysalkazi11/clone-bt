@@ -39,6 +39,31 @@ const useEditorHandler = (props: EditorProps) => {
 
       editor?.commands.focus();
       editor?.commands.setContent(JSON.parse(message.content));
+
+      // const images: ImageState[] =
+      //   message.images?.map((message, index) => ({
+      //     id: message.fileName! + index,
+      //     name: message.fileName!,
+      //     url: message.url!,
+      //     hash: message.hash!,
+      //     loading: false,
+      //     objectUrl: "",
+      //   })) || [];
+      // setImages(images);
+
+      // const files: FileState[] =
+      //   message?.files?.map((file, index) => ({
+      //     id: file.name! + index,
+      //     name: file.name!,
+      //     url: file.url,
+      //     loading: false,
+      //     uploadUrl: "",
+      //     type: file.type,
+      //     size: 0,
+      //     thumbnail: "",
+      //   })) ?? [];
+      // setFiles(files);
+
       setEditId(message._id!);
     },
     reset() {

@@ -1,8 +1,8 @@
 import React, { ChangeEvent, useEffect, useRef, useState } from "react";
-import styles from "../Message.module.scss";
+import styles from "../../Message.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faFile, faFilePlus } from "@fortawesome/pro-regular-svg-icons";
-import getBtnClass from "../utils/getBtnClass";
+import getBtnClass from "../../utils/getBtnClass";
 import { uploadFile } from "utils/image/uploadFile";
 import axios from "axios";
 import Tippy from "library/tippy";
@@ -20,11 +20,12 @@ export interface FileState {
 }
 
 interface FileToolProps {
+  id: string;
   onContentsUpload: ReturnType<typeof useContents>["onContentsUpload"];
 }
 
 const FileTool = (props: FileToolProps) => {
-  const { onContentsUpload } = props;
+  const { id, onContentsUpload } = props;
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -36,16 +37,10 @@ const FileTool = (props: FileToolProps) => {
   return (
     <Tippy content="Files">
       <div className={styles.upload}>
-        <label htmlFor="file-upload" className={getBtnClass()}>
+        <label htmlFor={id} className={getBtnClass()}>
           <Icon icon={faFilePlus} size={13} />
         </label>
-        <input
-          ref={fileRef}
-          type="file"
-          id="file-upload"
-          multiple
-          onChange={onUpload}
-        />
+        <input ref={fileRef} type="file" id={id} multiple onChange={onUpload} />
       </div>
     </Tippy>
   );

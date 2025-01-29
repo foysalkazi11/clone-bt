@@ -2,9 +2,9 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faLink, faCheck } from "@fortawesome/pro-regular-svg-icons";
 import { Editor } from "@tiptap/react";
 import React, { useEffect, useState } from "react";
-import getBtnClass from "../utils/getBtnClass";
+import getBtnClass from "../../utils/getBtnClass";
 
-import styles from "../Message.module.scss";
+import styles from "../../Message.module.scss";
 import Tippy from "library/tippy";
 
 const LinkTool = ({ editor }: { editor: Editor }) => {
