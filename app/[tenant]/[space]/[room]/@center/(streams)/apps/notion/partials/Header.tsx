@@ -6,6 +6,7 @@ import generateMessageOfLink from "@atomic/molecules/Editor/Message/utils/genera
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
   faFolders,
   faBarsStaggered,
@@ -23,9 +24,13 @@ import { useShelves } from "hooks/api/useShelf";
 import useNavigation from "hooks/useNavigation";
 import { addons } from "library/axios";
 import { toastSuccess, toastError } from "library/toast";
+import { uniqueId } from "lodash";
+import { useParams } from "next/navigation";
+import { useRouter } from "next/router";
 import React from "react";
 import routes from "routes";
 import { generate } from "rxjs";
+import addContentToStream from "utils/storage/addContentToStream";
 
 type IPageMetaData = {
   id: string;
@@ -40,9 +45,9 @@ interface HeaderProps {
   workspace: string;
 }
 const Header = ({ pageId, workspace }: HeaderProps) => {
-  const { id: space } = useSpace();
-  const { slug: room } = useRoom();
+  const router = useRouter();
   const navigation = useNavigation();
+  const params = useParams<Params>();
 
   const { token } = useUser();
   const { slug: tenant } = useTenant();
@@ -110,55 +115,39 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
             icon: faBarsStaggered,
             handler: async () => {
               const page = await getPage();
+              const isRoom = params?.room !== "room";
+              const isMeetup = params?.meetup
+                ? params?.meetup !== "meetup"
+                : false;
+
               const previewUrl = `${page.url}?pId=${page.id}&&wId=${workspace}`;
-              const content = generateMessageOfLink(page.url);
-              await addToStream({
-                variables: {
-                  input: {
-                    space: space,
-                    room: room,
-                    content: content,
-                    plainContent: page.url,
-                    files: [
-                      {
-                        image: page.cover,
-                        downloadUrl: page.cover,
-                        previewUrl: previewUrl,
-                        mediaType: MediaTypeEnum.Link,
-                        name: page.name,
-                        url: page.url,
-                        linkMetaData: {
-                          title: page.name,
-                        },
-                      },
-                    ],
+              const uid = addContentToStream({
+                image: page.cover,
+                downloadUrl: page.cover,
+                previewUrl: previewUrl,
+                mediaType: MediaTypeEnum.Link,
+                name: page.name,
+                url: page.url,
+                linkMetaData: {
+                  canEmbed: false,
+                  platform: {
+                    name: page.name,
+                    favicon: "",
                   },
                 },
               });
-              // axios
-              //   .post(
-              //     "notion/add-stream",
-              //     {
-              //       page: pageId,
-              //       space,
-              //       room,
-              //     },
-              //     {
-              //       headers: {
-              //         Authorization: token,
-              //         Tenant: tenant,
-              //         "x-service-account-id": workspace,
-              //       },
-              //     },
-              //   )
-              //   .then(() => {
-              //     toastSuccess("Notion page added to the stream");
-              //   })
-              //   .catch(() => {
-              //     toastError(
-              //       "Notion page could not be added to the stream. Please try again.",
-              //     );
-              //   });
+              router.push(
+                navigation.toSpace(
+                  {
+                    page: routes.library.apps,
+                    queryParams: {
+                      [SearchParams.MESSAGE_SHARE_POINTER]: uid,
+                    },
+                  },
+                  isRoom,
+                  isMeetup,
+                ),
+              );
             },
           },
         ]}

@@ -10,7 +10,7 @@ import {
   ThreadFlowFragment,
   UserNotificationSettingQuery,
 } from "@type/graphql";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import styles from "../page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -43,6 +43,7 @@ interface NotificationProps {
 }
 const NotificationTab = (props: NotificationProps) => {
   const { tabValue } = props;
+  const [playing, setPlaying] = useState<HTMLAudioElement>();
   const { data } = useQuery(GET_USER_NOTIFICATION_SETTINGS);
   const { data: ringtoneData } = useQuery(GET_RINGTONES);
 
@@ -124,24 +125,28 @@ const NotificationTab = (props: NotificationProps) => {
             type={SoundTypeEnum.DirectMessage}
             ringtones={ringtones}
             values={sound.direct_message!}
+            playingState={[playing, setPlaying]}
           />
           <SoundControl
             title="Direct Meets"
             type={SoundTypeEnum.DirectMeet}
             ringtones={ringtones}
             values={sound.direct_meet!}
+            playingState={[playing, setPlaying]}
           />
           <SoundControl
             title="MeetNow"
             type={SoundTypeEnum.MeetNow}
             ringtones={ringtones}
             values={sound.meet_now!}
+            playingState={[playing, setPlaying]}
           />
           <SoundControl
             title="Meetings"
             type={SoundTypeEnum.Meetings}
             ringtones={ringtones}
             values={sound.meetings!}
+            playingState={[playing, setPlaying]}
           />
           <QuietHours values={quietHours} />
         </ul>
@@ -158,6 +163,7 @@ interface NotificationSettingProps {
 }
 const NotificationSetting = (props: NotificationSettingProps) => {
   const { keyName, title, checked } = props;
+
   const [setSoundSettings] = useMutation(SET_SOUND_SETTINGS);
   const onChangeSettings = (key: string, checked: boolean) => {
     setSoundSettings({
@@ -252,9 +258,14 @@ interface SoundControlProps {
   type: SoundTypeEnum;
   values: SoundSettingsFragment;
   ringtones: RingtonesQuery["getAllNotificationsSounds"];
+  playingState: [
+    HTMLAudioElement | undefined,
+    Dispatch<HTMLAudioElement | undefined>,
+  ];
 }
 const SoundControl = (props: SoundControlProps) => {
-  const { title, type, ringtones, values } = props;
+  const { title, type, ringtones, values, playingState } = props;
+  const [playing, setPlaying] = playingState;
   const [volume, setVolume] = useState(0);
   const [isMute, setIsMute] = useState(false);
   const [ringtone, setRingtone] = useState("");
@@ -265,9 +276,24 @@ const SoundControl = (props: SoundControlProps) => {
     setVolume(values.soundPercentage!);
     setIsMute(values.isTurnedOn!);
     setRingtone(values.sound?._id!);
-  }, [values]);
+    if (values.sound?.url) {
+      setPlaying(new Audio(values.sound?.url));
+    }
+  }, [setPlaying, values]);
+
+  // useEffect(() => {
+  //   if (!playing) return;
+  //   playing.play();
+  // }, [playing]);
 
   const onVolumeChange = (e: any) => {
+    setPlaying((prev) => {
+      prev?.pause();
+      const audio = new Audio(values.sound?.url);
+      audio.volume = e.target.valueAsNumber / 100;
+      audio.play();
+      return audio;
+    });
     setVolume(e.target.valueAsNumber);
     onChange("soundPercentage", e.target.valueAsNumber);
   };
@@ -329,8 +355,17 @@ const SoundControl = (props: SoundControlProps) => {
           }
           value={ringtone}
           onChange={(e) => {
+            const ringtone = ringtones?.find((r) => r._id === e.target.value);
+            if (!ringtone) return;
+
+            const audio = new Audio(ringtone.url);
             onChange("sound", e.target.value);
             setRingtone(e.target.value);
+            setPlaying((prevAudio) => {
+              prevAudio?.pause();
+              audio.play();
+              return audio;
+            });
           }}
         />
       </div>
@@ -382,11 +417,6 @@ const QuietHours = ({ values }: QuietHoursProps) => {
   );
 };
 
-const RINGTONES = [
-  { id: "Ringtone 1", value: "Ringtone 1" },
-  { id: "Ringtone 2", value: "Ringtone 2" },
-  { id: "Ringtone 3", value: "Ringtone 3" },
-];
 const FLOW_OPTIONS: Option[] = [
   { value: FlowEnum.AllThreads, id: "All threads" },
   { value: FlowEnum.MyThreads, id: "My threads" },

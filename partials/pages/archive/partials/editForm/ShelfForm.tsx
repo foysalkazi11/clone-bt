@@ -4,10 +4,9 @@ import { useQuery, useMutation, useLazyQuery } from "@apollo/client";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
-import { CREATE_ARCHIVE, EDIT_SHELF } from "@graphql/shelf.graphql";
-import React, { Fragment, useEffect, useMemo, useState } from "react";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faFolders, faTimes } from "@fortawesome/pro-regular-svg-icons";
+import { EDIT_SHELF } from "@graphql/shelf.graphql";
+import React, { Fragment, useEffect, useState } from "react";
+import { faFolders } from "@fortawesome/pro-regular-svg-icons";
 
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -250,7 +249,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
                     className={styles.shelf__btn}
                     onClick={sendInvitation}
                   >
-                    Sent Invitation
+                    Send Invitation
                   </button>
                 </Fragment>
               ),

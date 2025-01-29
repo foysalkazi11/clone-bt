@@ -1,3 +1,5 @@
+@import "mixins";
+
 .shelf {
   padding: 3.5rem 3rem 3rem;
   &__title {
@@ -44,6 +46,8 @@
 
 .table {
   border: none !important;
+  max-height: 25rem;
+  @include autoScrollbar(5px);
   td,
   th {
     padding: 1.25rem !important;

@@ -50,7 +50,7 @@ import useEditorResize from "./hooks/useEditorResize";
 import Tippy from "library/tippy";
 import useImageUpload from "./hooks/useImageUpload";
 import ContentPreview from "./partials/ContentPreview";
-import { ContentFragment } from "@type/graphql";
+import { ContentFragment, MediaContentFragment } from "@type/graphql";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
@@ -84,8 +84,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
     const { id, draftKeys, onClick, placeholder, loading = false } = props;
     const searchParams = useSearchParams();
-    const contentId =
-      searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
+    const shareId = searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
 
     const { id: space } = useSpace();
 
@@ -113,26 +112,16 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       }
     };
 
-    useQuery(GET_CONTENT_BY_ID, {
-      variables: {
-        mediaId: contentId,
-      },
-      skip: !contentId,
-      onCompleted(data) {
-        setContents([
-          {
-            _id: data.getAMediaData._id,
-            image: data.getAMediaData.image,
-            mediaType: data.getAMediaData.mediaType,
-            name: data.getAMediaData.name,
-            url: data.getAMediaData.url,
-            downloadUrl: data.getAMediaData.downloadUrl,
-            loading: data.getAMediaData.loading,
-            type: data.getAMediaData.type,
-          },
-        ]);
-      },
-    });
+    useEffect(() => {
+      if (shareId) {
+        const jsonContent = sessionStorage.getItem(shareId);
+        if (!jsonContent) return;
+
+        const content = JSON.parse(jsonContent) as MediaContentFragment;
+        setContents([content]);
+      }
+    }, [shareId]);
+
     const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
       variables: {
         input: {

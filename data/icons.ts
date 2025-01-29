@@ -24,3 +24,5 @@ export const FILE_TYPE_ICONS: { [key: string]: string } = {
   [MediaTypeEnum.Audio]: "audio",
   [MediaTypeEnum.Link]: "link",
 };
+
+export const DEFAULT_BLOG_PLACEHOLDER = `/assets/images/placeholder/blog.png`;

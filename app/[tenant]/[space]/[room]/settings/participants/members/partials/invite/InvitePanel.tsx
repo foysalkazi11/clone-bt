@@ -209,7 +209,10 @@ const InvitePanel = (props: InvitePanelProps) => {
       }}
     >
       <section className={styles.invite__wrapper}>
-        <h2 className={styles.invite__title}>Invite Participants</h2>
+        <h2 className={styles.invite__title}>
+          <Icon icon={faPaperPlane} color="primary" className="mr-10" />
+          Invite Participants
+        </h2>
         {usersOnly ? null : (
           <RadioButton
             options={["People", "Groups"]}
