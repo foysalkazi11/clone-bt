@@ -25,7 +25,7 @@ interface FileToolProps {
 }
 
 const FileTool = (props: FileToolProps) => {
-  const { id, onContentsUpload } = props;
+  const { onContentsUpload } = props;
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -33,6 +33,8 @@ const FileTool = (props: FileToolProps) => {
     onContentsUpload(files);
     if (fileRef.current) fileRef.current.value = "";
   };
+
+  const id = Math.random().toString();
 
   return (
     <Tippy content="Files">
