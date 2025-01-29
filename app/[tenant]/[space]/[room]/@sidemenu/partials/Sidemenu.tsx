@@ -83,6 +83,8 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const isMobile = useMediaQuery("md");
 
   const router = useRouter();
+  //console.log({ float, left, leftReverse: !left });
+
   return (
     <Panel
       always

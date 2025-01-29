@@ -18,6 +18,7 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
   const { userMeetupStatus, meetupId, currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
   const viewStatus = searchParams["viewStatus"];
+
   const { id } = useUser();
   // const currentMeetup = React.useMemo(
   //   () => currentMeetups?.findMeetup(meetupId),
@@ -59,8 +60,8 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
 
   return (
     <Sidemenu
-      float={viewStatus !== "past"}
-      isHome={params?.space === "home"}
+      float={viewStatus ? viewStatus !== "past" : false}
+      isHome={false}
       params={params}
       // spaces={[]}
       libraries={meetUpLibraryMenu}

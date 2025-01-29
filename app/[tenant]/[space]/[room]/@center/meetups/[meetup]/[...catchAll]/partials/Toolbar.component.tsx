@@ -54,6 +54,7 @@ import { AVMeetupModeStatus } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
 
 const toolBoxMenus: {
   name: string;
@@ -143,8 +144,8 @@ const Toolbar = () => {
   const leaveMeetup = React.useCallback(async () => {
     try {
       await actions.leaveMeetup();
-      await actions.disableCamera();
-      await actions.disableMicrophone();
+      // await actions.disableCamera();
+      // await actions.disableMicrophone();
       handleRedirect();
     } catch (error) {
       handleRedirect();
@@ -154,8 +155,8 @@ const Toolbar = () => {
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
       await actions.exitForAll((meetup as string) || "");
-      await actions.disableCamera();
-      await actions.disableMicrophone();
+      // await actions.disableCamera();
+      // await actions.disableMicrophone();
       handleUpdateMeetStatus({
         createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
         editId: (meetup as string) || "",
@@ -305,13 +306,10 @@ const Toolbar = () => {
     return className;
   }, [toolbarPosition]);
 
-  React.useEffect(() => {
-    if (currentMeetup?.status === AVMeetupModeStatus.Closed) {
-      console.log("Meeting closed");
-
-      leaveMeetup();
-    }
-  }, [currentMeetup?.status, leaveMeetup]);
+  useRoomDisconnect(() => {
+    console.log("Meeting closed");
+    leaveMeetup();
+  });
 
   const isMd = useMediaQuery("md");
   //const isMd = false;

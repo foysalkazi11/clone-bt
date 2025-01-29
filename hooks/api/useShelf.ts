@@ -7,7 +7,7 @@ import {
   MediaContentFragment,
 } from "@type/graphql";
 import { TNewMediaData } from "./useCreateNewMediaData";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useMeetupContext } from "context/Meetup.context";
 import { useMemo } from "react";
 import { AVMeetupType } from "@av-meetup-core/enums";
@@ -123,8 +123,10 @@ export default useShelf;
 
 export const useShelves = () => {
   const { space, room, profile, meetup } = useParams<Params>();
+  const searchParams = useSearchParams();
   const isRoom = room !== "room";
   const { scheduleMeetId } = useMeetupContext();
+  const chatId = searchParams.get("chatId");
 
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
@@ -134,7 +136,7 @@ export const useShelves = () => {
         meetId: scheduleMeetId,
       },
     },
-    skip: !!profile,
+    skip: !!profile || !!chatId,
   });
   return data?.getAllSpaceArchives || [];
 };

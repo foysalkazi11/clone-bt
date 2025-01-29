@@ -43,6 +43,9 @@ $sideTrayWidth: 39rem;
     left: -25px;
     &:hover {
       left: -40px;
+      @include respond(md) {
+        left: -25px;
+      }
     }
   }
   &__button {
