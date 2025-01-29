@@ -15,8 +15,10 @@ const TenantHubAuthLayout = ({ children }: React.PropsWithChildren) => {
           />
         </header>
         {children}
-        <footer>
-          <a href="#">©2024 All rights reserved by BigTopa</a>
+        <footer className={styles.wrapper__footer}>
+          <a href="#">
+            ©{new Date().getFullYear()} All rights reserved by BigTopa
+          </a>
           <a href="https://bigtopa.com/index.html">Terms of Service</a>
           <a href="https://policy.app.bigtopa.com/bigtopa/pp.html">
             Privacy Policy
