@@ -16,11 +16,12 @@ const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
   const { toolbarPosition } = useMeetupLayout();
   const viewStatus = props?.searchParams["viewStatus"];
-  // const { closePanel } = usePanel();
+  const { closePanel } = usePanel();
 
-  // useEffect(() => {
-  //   closePanel("left");
-  // }, [closePanel]);
+  useEffect(() => {
+    closePanel("left");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (viewStatus === "past") {
     return (

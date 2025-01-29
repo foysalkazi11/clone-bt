@@ -58,7 +58,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
 
   const [state, setState] = useState({
     ...DEFAULT_PANEL_STATE,
-    left: !Boolean(meetup || breakoutRoom),
+    // left: !Boolean(meetup || breakoutRoom),
   });
 
   useLayoutEffect(() => {
