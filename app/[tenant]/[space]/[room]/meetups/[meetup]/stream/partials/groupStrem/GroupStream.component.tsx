@@ -205,7 +205,7 @@ const GroupStream = () => {
       <Viewer {...modal} />
       {/* <Actionbar title="Stream" /> */}
 
-      <div className={styles.messagePanelContainer__messagesContainer}>
+      <div className={styles.streamPanelContainer__messagesContainer}>
         {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
         <div id="bottom" ref={bottomRef} />
         <Streams
@@ -232,8 +232,15 @@ const GroupStream = () => {
         <div id="top" ref={topRef} />
         {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
       </div>
-      <div className={styles.messagePanelContainer__editor}>
-        <MessageForm ref={editorRef} onClick={messagePostHandler} />
+      <div className={styles.streamPanelContainer__editor}>
+        <MessageForm
+          id="Editor"
+          key="Thread"
+          ref={editorRef}
+          draftKeys={[tenant, space, room]}
+          placeholder={`Message`}
+          onClick={messagePostHandler}
+        />
       </div>
       <OptionDrawer
         selected={selected}
