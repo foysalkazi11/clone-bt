@@ -90,54 +90,39 @@ export const useMediaPermissionBanner = () => {
         title: "Camera and Microphone Access Required",
         description:
           "Please enable camera and microphone access in your browser settings to join the meetup",
-        actions: [{ label: "Open Settings", handler: openBrowserSettings }],
+        // actions: [
+        //   {
+        //     label: "Allow",
+        //     handler: () => {
+
+        //       navigator.permissions
+        //         .query({ name: "camera" as PermissionName })
+        //         .then(() =>
+        //           navigator.permissions.query({
+        //             name: "microphone" as PermissionName,
+        //           }),
+        //         )
+        //         .then(() => {
+        //           removeBanner("media-permissions");
+        //         })
+        //         .catch(() => {
+        //           addBanner({
+        //             variant: "error",
+        //             id: "media-permissions-error",
+        //             title: "Permission Denied",
+        //             description:
+        //               "Please enable camera and microphone access in your browser settings",
+        //             // actions: [
+        //             //   { label: "Open Settings", handler: openBrowserSettings },
+        //             // ],
+        //           });
+        //         });
+        //     },
+        //   },
+        // ],
       });
     }
-    if (
-      cameraPermissionState === "prompt" ||
-      microphonePermissionState === "prompt"
-    ) {
-      setIsMediaGranted(false);
-      addBanner({
-        variant: "warning",
-        id: "media-permissions",
-        title: "Camera and Microphone Access",
-        description:
-          "Please allow access to your camera and microphone to join the meetup",
-        actions: [
-          {
-            label: "Allow",
-            handler: () => {
-              navigator.mediaDevices
-                .getUserMedia({
-                  video: cameraPermissionState === "prompt",
-                  audio: microphonePermissionState === "prompt",
-                })
-                .then(() => removeBanner("media-permissions"))
-                .catch(() => {
-                  addBanner({
-                    variant: "error",
-                    id: "media-permissions-error",
-                    title: "Permission Denied",
-                    description:
-                      "Please enable camera and microphone access in your browser settings",
-                    actions: [
-                      { label: "Open Settings", handler: openBrowserSettings },
-                    ],
-                  });
-                });
-            },
-          },
-        ],
-      });
-    }
-  }, [
-    cameraPermissionState,
-    microphonePermissionState,
-    addBanner,
-    removeBanner,
-    openBrowserSettings,
-  ]);
+  }, [addBanner, cameraPermissionState, microphonePermissionState]);
 
   return { checkAndRequestPermissions };
 };
