@@ -92,13 +92,17 @@ const Banner = (props: BannerProps) => {
       {banners.map((banner) => (
         <li key={banner.id} className="banner">
           <div className="banner__main">
-            <Icon icon={faInfoCircle} size={30} className="banner__icon" />
+            <Icon
+              icon={faInfoCircle}
+              size={30}
+              className="banner__icon ml-20"
+            />
             <div className="banner__content">
               <h3>{banner.title}</h3>
               <p>{banner.description}</p>
             </div>
             <div className="banner__actions">
-              {banner.actions!.map((action) => (
+              {banner.actions?.map((action) => (
                 <button
                   key={action.label}
                   className="banner__action"
