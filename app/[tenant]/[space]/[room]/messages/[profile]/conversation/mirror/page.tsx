@@ -16,6 +16,7 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useMeetupContext } from "context/Meetup.context";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 import { usePanel } from "context/Panel.context";
+import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -50,6 +51,10 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
   const { openPanel, closePanel } = usePanel();
+  const { checkAndRequestPermissions } = useMediaPermissionBanner();
+  useEffect(() => {
+    checkAndRequestPermissions();
+  }, [checkAndRequestPermissions]);
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
