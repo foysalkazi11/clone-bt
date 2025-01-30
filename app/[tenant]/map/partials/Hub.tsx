@@ -15,25 +15,6 @@ const Hub = ({ data }: { data: { handleCount: number } }) => {
         <Icon icon={faBtHub} className="mr-10" color="primary" size={20} />
         Spaces Hub
       </h2>
-
-      {/* Render multiple source handles for outgoing connections */}
-      {Array.from({ length: handleCount }).map((_, index) => {
-        // Distribute handles around the hub node
-        const angle = (2 * Math.PI * index) / handleCount; // Spread handles evenly
-        const radius = 50; // Distance from center of node
-
-        const x = radius * Math.cos(angle);
-        const y = radius * Math.sin(angle);
-
-        return (
-          <Handle
-            key={index}
-            type="source"
-            id={`source-${index}`}
-            position={Position.Bottom} // Keep position for
-          />
-        );
-      })}
     </div>
   );
 };

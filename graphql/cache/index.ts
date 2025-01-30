@@ -63,17 +63,17 @@ const cache: InMemoryCacheConfig = {
             // ];
             // console.log({ existing, incoming });
 
-            incoming?.mediaData.forEach((iMedia: any) => {
-              const isExisting = existingMedia.some(
-                (eMedia: any) => eMedia.__ref === iMedia.__ref,
-              );
+            // incoming?.mediaData.forEach((iMedia: any) => {
+            //   const isExisting = existingMedia.some(
+            //     (eMedia: any) => eMedia.__ref === iMedia.__ref,
+            //   );
 
-              //! need to change logic add to to the end of data array
-              if (!isExisting) newMedia.push(iMedia);
-            });
-            // console.log({ newMedia });
+            //   //! need to change logic add to to the end of data array
+            //   if (!isExisting) newMedia.push(iMedia);
+            // });
+            // // console.log({ newMedia });
 
-            return { ...incoming, mediaData: existingMedia.concat(newMedia) };
+            return { ...incoming, mediaData: existingMedia };
           },
         },
       },
