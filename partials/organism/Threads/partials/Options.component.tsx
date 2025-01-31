@@ -15,6 +15,8 @@ import {
 import { Drawer } from "vaul";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import { useUser } from "context/Auth.context";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO } from "date-fns";
 
 interface DrawerProps {
   /** Context message for the opened menu */
@@ -130,7 +132,9 @@ const OptionDrawer: React.FC<DrawerProps> = (props) => {
         <hr className={styles.drawer__divider} />
         <div className={styles.drawer__info}>
           <h3>{message?.senderInfo?.displayName}</h3>
-          <p>Yesterday 3:15 PM</p>
+          <p>
+            {message?.createdAt && getDateAgo(parseISO(message?.createdAt))}
+          </p>
         </div>
       </Drawer.Content>
       <Drawer.Overlay className={styles.drawer__overlay} onClick={onHide} />
