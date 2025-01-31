@@ -9,13 +9,21 @@
 }
 
 .messagePanelContainer {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  background-color: var(--background-light);
+  width: 100%;
   height: calc(100vh - (var(--header) * 2));
   display: flex;
   flex-direction: column;
+  position: relative;
+
   // padding-top: var(--header);
-  @include respond(md) {
-    height: calc(100vh - (var(--header)));
-  }
+  // @include respond(md) {
+  //   height: calc(100vh - (var(--header)));
+  // }
 
   // &__messagesContainer {
   //   flex-grow: 1;

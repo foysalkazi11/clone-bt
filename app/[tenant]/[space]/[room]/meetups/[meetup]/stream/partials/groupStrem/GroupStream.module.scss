@@ -27,10 +27,10 @@
     overflow-anchor: none;
     text-wrap: wrap;
     @include autoScrollbar(5px);
-    @include respond(md) {
-      width: 100%;
-      overflow-x: hidden;
-    }
+    // @include respond(md) {
+    //   width: 100%;
+    //   overflow-x: hidden;
+    // }
   }
 
   &__editor {
