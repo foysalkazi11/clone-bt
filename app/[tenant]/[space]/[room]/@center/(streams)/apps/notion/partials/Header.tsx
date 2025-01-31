@@ -25,8 +25,7 @@ import useNavigation from "hooks/useNavigation";
 import { addons } from "library/axios";
 import { toastSuccess, toastError } from "library/toast";
 import { uniqueId } from "lodash";
-import { useParams } from "next/navigation";
-import { useRouter } from "next/router";
+import { useParams, useRouter } from "next/navigation";
 import React from "react";
 import routes from "routes";
 import { generate } from "rxjs";
@@ -102,6 +101,16 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
                           name: page.name,
                           url: page.url,
                           previewUrl: previewUrl,
+                          platform: {
+                            favicon: page.icon,
+                          },
+                          linkMetaData: {
+                            canEmbed: true,
+                            platform: {
+                              name: page.name,
+                              favicon: page.icon,
+                            },
+                          },
                         },
                       ],
                     },
@@ -129,10 +138,10 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
                 name: page.name,
                 url: page.url,
                 linkMetaData: {
-                  canEmbed: false,
+                  canEmbed: true,
                   platform: {
                     name: page.name,
-                    favicon: "",
+                    favicon: page.icon,
                   },
                 },
               });
