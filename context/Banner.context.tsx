@@ -93,7 +93,7 @@ const Banner = (props: BannerProps) => {
         <li key={banner.id} className="banner">
           <div className="banner__main">
             <Icon
-              icon={faInfoCircle}
+              icon={banner?.icon || faInfoCircle}
               size={30}
               className="banner__icon ml-20"
             />

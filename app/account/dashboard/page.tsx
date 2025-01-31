@@ -87,13 +87,13 @@ const BottomText = () => {
         className={`${styles["bottomTextContainer__text"]} ${styles["bottomTextContainer__text--black"]}`}
       >
         Not seeing your spaces?{" "}
-        <span
-          className={`${styles["bottomTextContainer__text"]} ${styles["bottomTextContainer__text--primary"]}`}
-          onClick={handleRedirect}
-        >
-          Try using a different email{" "}
-        </span>
       </p>
+      <span
+        className={`${styles["bottomTextContainer__text"]} ${styles["bottomTextContainer__text--primary"]}`}
+        onClick={handleRedirect}
+      >
+        Try using a different email{" "}
+      </span>
 
       <FontAwesomeIcon
         icon={faArrowRight}
