@@ -41,4 +41,24 @@ const UnsupportedFileType = (props: UnsupportedProps) => {
   );
 };
 
-export { Unsupported, UnsupportedFileType };
+const AppIntegrationError = (props: UnsupportedProps) => {
+  const { url, placeholder } = props;
+  return (
+    <div className={styles.centeredContainer}>
+      <img
+        src="/assets/images/background/cancelled-rocket.svg"
+        alt="Error Loading Website"
+        width={300}
+        height={300}
+      />
+      <div>
+        <h4 className={styles.errorTitle}>{placeholder} Integration Failed</h4>
+        <p className={styles.errorMessage}>
+          We couldn&apos;t connect to {placeholder}. Please try again later.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export { Unsupported, UnsupportedFileType, AppIntegrationError };
