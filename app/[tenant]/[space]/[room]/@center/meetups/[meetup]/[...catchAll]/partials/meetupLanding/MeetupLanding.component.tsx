@@ -23,6 +23,7 @@ import { useUser } from "context/Auth.context";
 import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 import notification from "library/notification";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 
 const MeetupLanding = () => {
   const today = new Date();
@@ -41,6 +42,10 @@ const MeetupLanding = () => {
 
   const { handleJoinMeet, loading } = useJoinMeetup();
   const { slug: tenantId } = useTenant();
+  const { checkAndRequestPermissions } = useMediaPermissionBanner();
+  useEffect(() => {
+    checkAndRequestPermissions();
+  }, [checkAndRequestPermissions]);
 
   // for accept space invite first need to login tenant (if not already)
   // const signupRedirectLink = () => {

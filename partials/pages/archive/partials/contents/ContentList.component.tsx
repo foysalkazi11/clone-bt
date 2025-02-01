@@ -133,6 +133,16 @@ const ContentList = (props: ContentListProps) => {
     [spaceId, toggleShelf],
   );
 
+  const isEmoji = (str: string) => {
+    const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
+      if (urlRegex.test(str)) {
+      return false;
+    }
+  
+    const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
+    return emojiRegex.test(str);
+  };
+
   return (
     <section className={styles.contentContainer}>
       <Viewer {...modal} contentFrom={contentFrom} />
@@ -220,11 +230,18 @@ const ContentList = (props: ContentListProps) => {
                 <div className="flex ai-center">
                   {mediaType === MediaTypeEnum.Link &&
                   linkMetaData?.platform?.favicon ? (
-                    <img
-                      src={linkMetaData?.platform?.favicon!}
-                      alt={linkMetaData?.platform?.name!}
-                      className={styles.image__linkImage}
-                    />
+                    !isEmoji(linkMetaData?.platform?.favicon) ? (
+                      <img
+                        src={linkMetaData?.platform?.favicon}
+                        alt={linkMetaData?.platform?.name!}
+                        className={styles.image__linkImage}
+                      />
+                    ) : (
+                      <span className={styles.image__linkImage}>
+                        {/* If the favicon is not an image, display it as text (emoji) */}
+                        {linkMetaData?.platform?.favicon}
+                      </span>
+                    )
                   ) : (
                     <Icon
                       size={20}

@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useCallback } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -17,6 +17,10 @@ import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider"
 import Picked from "@atomic/organism/peek/Peek.component";
 import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
 import { usePanel } from "context/Panel.context";
+import { useMediaDevicesPermissions } from "@av-meetup-react/hooks/useMediaDevicesPermissions";
+import Permission from "@atomic/organism/Alert/Permission.component";
+import { useBanner } from "context/Banner.context";
+import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -52,7 +56,7 @@ const MeetupMirror = ({ params }: PageProps) => {
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
   const { openPanel, closePanel } = usePanel();
-
+  const { checkAndRequestPermissions } = useMediaPermissionBanner();
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
@@ -106,8 +110,19 @@ const MeetupMirror = ({ params }: PageProps) => {
   //   }
   // };
 
+  useEffect(() => {
+    checkAndRequestPermissions();
+  }, [checkAndRequestPermissions]);
+
   return (
     <React.Fragment>
+      {/* <Permission
+        title="Check camera and mic permissions"
+        message="This website needs permission to access your microphone and camera. Please check your browser settings"
+        show={true}
+        onSubmit={() => {}}
+        
+      /> */}
       {/* <MeetupHeader
         title="Meetup Mirror"
         onBack={() => changePanel("meetup")}

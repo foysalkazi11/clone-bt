@@ -23,6 +23,7 @@ import { getClient } from "library/apollo/server";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
 import Sidemenu from "../partials/Sidemenu";
 import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU } from "data/menu";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 interface SpaceSidemenuProps {
   params: Params;

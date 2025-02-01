@@ -13,6 +13,7 @@ import routes from "routes";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 import { useMeetupActions, usePreview } from "@av-meetup-react/contexts";
 import { usePanel } from "context/Panel.context";
+import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 
 type MeetupPanel = "meetup" | "schedule" | "mirror";
 
@@ -46,6 +47,10 @@ const MeetupMirrorPage = () => {
   const { actions } = usePreview();
   const meetupActions = useMeetupActions();
   const { toggle, openPanel } = usePanel();
+  const { checkAndRequestPermissions } = useMediaPermissionBanner();
+  useEffect(() => {
+    checkAndRequestPermissions();
+  }, [checkAndRequestPermissions]);
 
   const handleJoinMeet = async () => {
     // await actions.joinMeeting((space as string) || "");

@@ -560,3 +560,24 @@
     }
   }
 }
+
+.centeredContainer {
+  display: flex;
+  flex-direction: column; /* Align items vertically */
+  justify-content: center; /* Center vertically */
+  align-items: center; /* Center horizontally */
+  height: 80vh; /* Full viewport height */
+  text-align: center; /* Center text */
+}
+
+.errorTitle {
+  margin: 20px 0 10px; /* Add margin above and below the title */
+  font-size: 2rem; /* Adjust font size as needed */
+  color: #333; /* Change color for better visibility */
+}
+
+.errorMessage {
+  margin: 10px 0; /* Add margin above and below the message */
+  font-size: 1.2rem; /* Adjust font size as needed */
+  color: #666; /* Change color for better visibility */
+}
