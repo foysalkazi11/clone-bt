@@ -18,16 +18,34 @@ const Content = (props: ContentProps) => {
   const { _id, name, image, type, mediaType } = content;
   const { icon } = getImage(content);
   const isLink = mediaType === MediaTypeEnum.Link;
+  const isEmoji = (str: string) => {
+    const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
+      if (urlRegex.test(str)) {
+      return false;
+    }
+  
+    const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
+    return emojiRegex.test(str);
+  };
+
   return (
     <li className={styles.content}>
       <p className={styles.content__meta}>
         <span>
           {isLink && content.linkMetaData?.platform?.favicon ? (
-            <img
-              src={content.linkMetaData?.platform?.favicon!}
-              alt={content.linkMetaData?.platform?.name!}
-              className={styles.content__linkIcon}
-            />
+            !isEmoji(content.linkMetaData?.platform?.favicon) ? (
+              <img
+                src={content.linkMetaData?.platform?.favicon}
+                alt={content.linkMetaData?.platform?.name!}
+                className={styles.content__linkIcon}
+
+              />
+            ) : (
+              <span className="mr-10">
+                {/* If the favicon is not an image, display it as text (emoji) */}
+                {content.linkMetaData?.platform?.favicon}
+              </span>
+            )
           ) : (
             <Icon size={18} className="mr-5">
               {icon}

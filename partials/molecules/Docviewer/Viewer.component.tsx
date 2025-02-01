@@ -78,6 +78,16 @@ export const EmbedViewer = (props: ViewerProps) => {
   const isMeetup = params?.meetup !== "meetup";
   const toggleShelf = useShelf(shelves);
 
+  const isEmoji = (str: string) => {
+    const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
+      if (urlRegex.test(str)) {
+      return false;
+    }
+  
+    const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
+    return emojiRegex.test(str);
+  };
+
   if (!content) return;
 
   const { name, url, linkMetaData, mediaType } = content;
@@ -91,14 +101,21 @@ export const EmbedViewer = (props: ViewerProps) => {
           onClick={onHide}
           className="mr-10"
         />
-        {mediaType === MediaTypeEnum.Link ? (
-          <img
-            src={linkMetaData?.platform?.favicon!}
-            alt={linkMetaData?.platform?.name!}
-            height={32}
-            width={32}
-            className="mr-10"
-          />
+        {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
+          !isEmoji(linkMetaData?.platform?.favicon) ? (
+            <img
+              src={linkMetaData?.platform?.favicon}
+              alt={linkMetaData?.platform?.name!}
+              height={32}
+              width={32}
+              className="mr-10"
+            />
+          ) : (
+            <span className="mr-10">
+              {/* If the favicon is not an image, display it as text (emoji) */}
+              {linkMetaData?.platform?.favicon}
+            </span>
+          )
         ) : (
           <Icon size={32} className="mr-10">
             {icon}
@@ -275,7 +292,7 @@ const Frame = (props: ContentFragment) => {
       // Stop loading immediately for non-Notion links or other media types
       setLoading(false);
     }
-  }, [mediaType, isNotionLink, isPublic, url, tenant, token]);
+  }, [mediaType, isNotionLink, isPublic, url, tenant, token, previewUrl]);
 
   useEffect(() => {
     console.log("RecordMap updated:", recordMap);
