@@ -23,6 +23,7 @@ type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
 
   title?: string;
   titleSuffix?: React.ReactNode;
+  titlePrefix?: React.ReactNode;
   image?: string;
   hasSearch?: boolean;
   onAdd?: () => void;
@@ -46,6 +47,7 @@ const Actionbar = (props: ActionbarProps) => {
     hasSearch,
     isForm,
     titleSuffix,
+    titlePrefix,
     className,
     ...rest
   } = props;
@@ -99,6 +101,7 @@ const Actionbar = (props: ActionbarProps) => {
               <Icon icon={icon} className="mr-10" color="primary" size={24} />
             ))}
           {image && <img src={image} alt="logo" width={32} className="mr-10" />}
+          {titlePrefix}
           {title}
           {titleSuffix}
         </h2>

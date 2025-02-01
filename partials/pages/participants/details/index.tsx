@@ -276,7 +276,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             </div>
           </div>
         </div>
-        <h4 className={styles.divider}>
+        <hr className={styles.divider}>
           <Tabs
             centered
             ariaLabel="Latest Data from Participants"
@@ -317,7 +317,7 @@ const ProfileFeed = ({ params }: PageProps) => {
               },
             ]}
           />
-        </h4>
+        </hr>
         <div className={styles.latestPostContainer}></div>
       </Fragment>
     </SpaceWrapper>

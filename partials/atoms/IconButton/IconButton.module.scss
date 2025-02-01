@@ -97,10 +97,9 @@
 }
 .btn-icon-gray {
   @extend .btn-icon;
-  background-color: var(--background-dark);
-
+  background-color: var(--color-grey-1);
   svg {
-    color: var(--primary);
+    color: var(--background-light);
   }
   &:hover {
     background-color: var(--background-dark);

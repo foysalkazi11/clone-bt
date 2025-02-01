@@ -28,185 +28,114 @@ import { faInfoCircle } from "@fortawesome/pro-light-svg-icons";
 import styles from "./page.module.scss";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { faTimes, faTree } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faChartTreeMap,
+  faEdit,
+  faTimes,
+  faTree,
+} from "@fortawesome/pro-regular-svg-icons";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import CurvedEdge from "./partials/Edge";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MAP } from "@graphql/tenant.graphql";
 import { debounce } from "lodash";
 import { GetSpaceMapQuery } from "@type/graphql";
+import Link from "next/link";
+import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import InfoPanel, { InfoPanelContext } from "./partials/InfoPanel";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
-type Tree = GetSpaceMapQuery["getSpaceTree"];
+type Tree = GetSpaceMapQuery["getSpaceTree"][number];
 
-export default function App() {
-  const { fitView } = useReactFlow();
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
-
-  const [tree, setTree] = useState<Tree[] | null>(null);
-
-  const { data } = useQuery(GET_SPACE_MAP, {
-    // Update the onCompleted handler
+function SpaceNavigator() {
+  const [tree, setTree] = useState<Tree[]>([]);
+  const [params, setParams] = useState<InfoPanelContext | null>(null);
+  const [showPanel, setShowPanel] = useState(false);
+  useQuery(GET_SPACE_MAP, {
     onCompleted(data) {
-      const spaces = data.getSpaceTree || [];
-      const { hubNode, spaceNodes } = calculateGridLayout(
-        spaces,
-        window.innerWidth,
-      );
-      setNodes([hubNode, ...spaceNodes]);
+      if (!data || !data?.getSpaceTree) return;
+      setTree(data.getSpaceTree);
     },
   });
-
-  useEffect(() => {
-    const handleResize = debounce(() => {
-      if (data?.getSpaceTree) {
-        const { hubNode, spaceNodes } = calculateGridLayout(
-          data.getSpaceTree,
-          window.innerWidth,
-        );
-        setNodes([hubNode, ...spaceNodes]);
-      }
-    }, 100);
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [data, setNodes]);
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
 
     if (!over) return;
+    if (!active.data.current) return;
 
     const roomId = active.id;
-    const spaceId = over.id;
+    const currentSpace = over.id;
+    const { prevSpace, room } = active.data.current;
+    console.log({ prevSpace, currentSpace, room });
+    if (prevSpace === currentSpace) return;
 
-    console.log(roomId, spaceId);
-    // setTree(() =>
-    //   tasks.map((task) =>
-    //     task.id === taskId
-    //       ? {
-    //           ...task,
-    //           status: newStatus,
-    //         }
-    //       : task,
-    //   ),
-    // );
+    const newTree: Tree[] = [];
+    tree.forEach((node) => {
+      if (node.slug === prevSpace) {
+        newTree.push({
+          ...node,
+          children: node.children.filter((child) => child.slug !== roomId),
+        });
+      } else if (node.slug === currentSpace) {
+        newTree.push({
+          ...node,
+          children: [...node.children, room],
+        });
+      } else {
+        newTree.push(node);
+      }
+    });
+
+    setTree(newTree);
   }
 
-  const nodeTypes = useMemo(() => ({ hub: Hub, space: Space }), []);
-  // const edgeTypes = useMemo(() => ({ line: CurvedEdge }), []);
-
-  useEffect(() => {
-    fitView();
-  }, [fitView, nodes]);
+  function onSelect(params: InfoPanelContext) {
+    console.log(params);
+    setParams(params);
+  }
 
   return (
-    <Fragment>
-      <div className={styles.page}>
-        <main>
-          <AdminHeader middleText="Spaces Map" middleIcon={faTree} />
-          <div className={styles.page__flow}>
-            <DndContext onDragEnd={handleDragEnd}>
-              <ReactFlow
-                nodesDraggable={false}
-                panOnDrag={false}
-                nodes={nodes}
-                nodeTypes={nodeTypes}
-                onNodesChange={onNodesChange}
-              />
-            </DndContext>
+    <div className={styles.page} style={{ gap: showPanel ? "5rem" : "0" }}>
+      <main style={{ width: showPanel ? "calc(100% - (33% + 2rem))" : "100%" }}>
+        <AdminHeader
+          middleText="Spaces Map"
+          middleIcon={faChartTreeMap}
+          rightSide={<IconButton icon={faEdit} variant="outline" />}
+        />
+        <div className="flex jc-center ai-center mt-50 mb-30 ml-20">
+          <div className={styles.space}>
+            <h3 className={styles.space__title}>
+              <span className={styles.space__type}>
+                <Icon icon={faBtHub} color="primary" />
+              </span>
+              Space Hub
+            </h3>
           </div>
-        </main>
-        <Panel
-          open
-          direction="right"
-          width="200"
-          always={false}
-          float={false}
-          showFloatButton={false}
-          icon={faInfoCircle}
-          className={styles.info}
-        >
-          <Actionbar title="Family Room">
-            <IconButton icon={faTimes} variant="gray" />
-          </Actionbar>
-        </Panel>
-      </div>
-    </Fragment>
+        </div>
+        <DndContext onDragEnd={handleDragEnd}>
+          <div
+            className={styles.page__flow}
+            style={{ maxWidth: showPanel ? "100rem" : "125rem" }}
+          >
+            {tree?.map((tree) => (
+              <Space key={tree.slug} data={tree} onSelect={onSelect} />
+            ))}
+          </div>
+        </DndContext>
+      </main>
+      <InfoPanel
+        show={showPanel}
+        params={params}
+        onShow={() => setShowPanel(true)}
+        onClose={() => {
+          setShowPanel(false);
+          setParams(null);
+        }}
+      />
+    </div>
   );
 }
 
-const calculateGridLayout = (spaces: any[], windowWidth: number) => {
-  const GRID_CONFIG = {
-    COLUMNS: 4,
-    NODE_WIDTH: 280,
-    COLUMN_GAP: 40,
-    ROW_GAP: 40,
-    HUB_Y: 50, // Hub's Y position
-    SPACE_INITIAL_Y: 150, // Starting Y position for space nodes (below hub)
-  };
-
-  // Calculate grid measurements
-  const totalGaps = GRID_CONFIG.COLUMNS - 1;
-  const totalGapWidth = totalGaps * GRID_CONFIG.COLUMN_GAP;
-  const totalNodesWidth = GRID_CONFIG.COLUMNS * GRID_CONFIG.NODE_WIDTH;
-  const startX = (windowWidth - (totalNodesWidth + totalGapWidth)) / 2;
-
-  // Create centered hub node
-  const hubNode = {
-    id: "hub",
-    type: "hub",
-    position: {
-      x: windowWidth / 2 - GRID_CONFIG.NODE_WIDTH / 2,
-      y: GRID_CONFIG.HUB_Y,
-    },
-    data: {
-      label: "Spaces Hub",
-      handleCount: spaces.length,
-    },
-  };
-
-  // Initialize column trackers for space nodes
-  const columns = Array(GRID_CONFIG.COLUMNS).fill(GRID_CONFIG.SPACE_INITIAL_Y);
-
-  // Place space nodes in grid
-  const spaceNodes = spaces.map((space) => {
-    // Find column with lowest height
-    const minHeight = Math.min(...columns);
-    const columnIndex = columns.indexOf(minHeight);
-
-    // Calculate position
-    const x =
-      startX + columnIndex * (GRID_CONFIG.NODE_WIDTH + GRID_CONFIG.COLUMN_GAP);
-    const y = columns[columnIndex];
-
-    // Update column height
-    const nodeHeight = estimateNodeHeight(space);
-    columns[columnIndex] = y + nodeHeight + GRID_CONFIG.ROW_GAP;
-
-    return {
-      id: space.slug,
-      type: "space",
-      position: { x, y },
-      data: {
-        label: space.name,
-        children: space.children,
-        ...space,
-      },
-    };
-  });
-
-  return {
-    hubNode,
-    spaceNodes,
-  };
-};
-
-// Helper function to estimate node height based on content
-const estimateNodeHeight = (space: any) => {
-  const BASE_HEIGHT = 100;
-  const ITEM_HEIGHT = 40;
-  const PADDING = 20;
-
-  const childCount = space.children?.length || 0;
-  return BASE_HEIGHT + childCount * ITEM_HEIGHT + PADDING;
-};
+export default SpaceNavigator;
