@@ -71,7 +71,9 @@ const ArchiveList = (
 
   const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
     variables,
+    fetchPolicy: "no-cache",  // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
   });
+  
   const shelf = shelfdata?.getASpaceArchiveById.archiveInfo || null;
   const toggleShelf = useShelf({});
 
