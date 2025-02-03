@@ -2,6 +2,7 @@
 
 .container {
   width: 100%;
+  overflow: auto; // makes container scrollable if overflow (smaller devices content doesn't show)
   &__wrapper {
     margin-left: 4.5rem;
     background-color: var(--background-light);

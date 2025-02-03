@@ -73,16 +73,6 @@ const LinkUpload = ({
     } catch (error) {
       notification("error", "Error Processing Link Preview");
     }
-
-    // const formData = new FormData(e.currentTarget);
-    // const formObject: { [key: string]: FormDataEntryValue } = {};
-    // formData.forEach((value, key) => {
-    //   formObject[key] = value;
-    // });
-  };
-
-  const onChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
   };
   return (
     <div>

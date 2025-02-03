@@ -1,0 +1,74 @@
+$background: rgba(255, 255, 255, 0.2);
+$backgroundDark: rgba(0, 0, 0, 0.9);
+$overlay: rgb(0 0 0 / 50%);
+
+.wrapper {
+  text-align: center;
+}
+.figure {
+  position: relative;
+  display: inline-block;
+  max-height: 40rem;
+  &:hover &__menu {
+    display: flex;
+  }
+  &:hover &__resize_left,
+  &:hover &__resize_right {
+    display: block;
+  }
+  &:hover &__overlay {
+    visibility: visible;
+  }
+  &__overlay {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background-color: $overlay;
+    visibility: hidden;
+  }
+  &__resize_left,
+  &__resize_right {
+    display: none;
+    position: absolute;
+    top: 50%;
+    transform: translate(0, -50%);
+    height: 30%;
+    width: 5px;
+    background-color: $background;
+  }
+  &__resize_left {
+    left: 0;
+    cursor: w-resize;
+  }
+  &__resize_right {
+    right: 0;
+    cursor: e-resize;
+  }
+  &__menu {
+    background-color: $background;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1;
+    padding: 0.3rem 1rem;
+    border-radius: 5px;
+    // visibility: hidden;
+    > button {
+      padding: 3px 6px;
+      border-radius: 5px;
+      &:hover {
+        background-color: $backgroundDark;
+      }
+      svg {
+        color: white;
+      }
+    }
+  }
+}

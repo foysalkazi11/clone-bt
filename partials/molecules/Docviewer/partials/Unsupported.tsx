@@ -16,12 +16,49 @@ const Unsupported = (props: UnsupportedProps) => {
         alt="Error Loading Website"
       />
       <h4>SORRY</h4>
-      <p>The {placeholder} could not be load.</p>
-      <a target="_blank" href={url}>
+      <p>The {placeholder} could not be loaded.</p>
+      <a target="_blank" href={url} rel="noopener noreferrer">
         Try opening in browser <Icon icon={faArrowUpRightFromSquare} />
       </a>
     </div>
   );
 };
 
-export default Unsupported;
+const UnsupportedFileType = (props: UnsupportedProps) => {
+  const { url, placeholder } = props;
+  return (
+    <div className={styles.link__error}>
+      {/* <img
+        src="/assets/images/background/errorWebsite.png"
+        alt="Error Loading Website"
+      /> */}
+      <h4>SORRY</h4>
+      <p>The {placeholder} could not be loaded.</p>
+      <a target="_blank" href={url} rel="noopener noreferrer">
+        Try opening in browser <Icon icon={faArrowUpRightFromSquare} />
+      </a>
+    </div>
+  );
+};
+
+const AppIntegrationError = (props: UnsupportedProps) => {
+  const { url, placeholder } = props;
+  return (
+    <div className={styles.centeredContainer}>
+      <img
+        src="/assets/images/background/cancelled-rocket.svg"
+        alt="Error Loading Website"
+        width={300}
+        height={300}
+      />
+      <div>
+        <h4 className={styles.errorTitle}>{placeholder} Integration Failed</h4>
+        <p className={styles.errorMessage}>
+          We couldn&apos;t connect to {placeholder}. Please try again later.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export { Unsupported, UnsupportedFileType, AppIntegrationError };

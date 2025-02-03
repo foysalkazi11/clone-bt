@@ -19,23 +19,31 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import { useMeetupLayout } from "../../layout";
 import { usePathname } from "next/navigation";
+import { useUser } from "context/Auth.context";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 
 const MeetHome = () => {
   const { userMeetupStatus } = useMeetupContext();
-  const { handleJoinMeet, loading } = useJoinMeetup();
+  const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
+  const { state } = useMeetup();
+  const { id } = useUser();
 
   // console.log({
   //   localParticipant: state.localParticipant,
   //   remoteParticipant: state.remoteParticipant,
   // });
 
+  //console.log({ userMeetupStatus });
+
   useEffect(() => {
     if (!userMeetupStatus?.isJoined) {
-      handleJoinMeet();
+      if (id) {
+        handleJoinMeet();
+      } else {
+        handleJoinMeetForGuest();
+      }
     }
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -48,6 +56,9 @@ const MeetHome = () => {
         <Spinner variant="primary" size={50} />
       </div>
     );
+  }
+  if (userMeetupStatus?.isJoined && !state.localParticipant) {
+    return <></>;
   }
 
   return <Layout />;

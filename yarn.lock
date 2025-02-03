@@ -144,12 +144,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@awesome.me/kit-9001a4104b@npm:latest":
-  version: 1.0.38
-  resolution: "@awesome.me/kit-9001a4104b@npm:1.0.38::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40awesome.me%2Fkit-9001a4104b%2F-%2F1.0.38%2Fkit-9001a4104b-1.0.38.tgz"
+"@awesome.me/kit-9001a4104b@npm:^1.0.49":
+  version: 1.0.49
+  resolution: "@awesome.me/kit-9001a4104b@npm:1.0.49::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40awesome.me%2Fkit-9001a4104b%2F-%2F1.0.49%2Fkit-9001a4104b-1.0.49.tgz"
   dependencies:
-    "@fortawesome/fontawesome-common-types": ^6.6.0
-  checksum: c88466b1b2d415b2c48fc734ed9829041af03813fb71eca33168e42cc73132dd20057a2d237e00ab18795ef7bd933b10e3be16a0e71265d0ec28c208b8197c13
+    "@fortawesome/fontawesome-common-types": ^6.7.2
+  checksum: f552bf0af31a4ed50ae50a481e12266550885fb861caab86ec7630da0f083a073172c8f3dee0fe88c7a5b4abebf7913f86f6e48007cc9ee2a44a72fc8edca504
   languageName: node
   linkType: hard
 
@@ -2548,6 +2548,42 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@dnd-kit/accessibility@npm:^3.1.1":
+  version: 3.1.1
+  resolution: "@dnd-kit/accessibility@npm:3.1.1"
+  dependencies:
+    tslib: ^2.0.0
+  peerDependencies:
+    react: ">=16.8.0"
+  checksum: f71b98b29e005d15c1300922b201bea9189aceeb15662e6e86231034f72b53812566361f8c14b0521278ac104f9703ca069d43f2c73862ea10181a2211ca5b27
+  languageName: node
+  linkType: hard
+
+"@dnd-kit/core@npm:^6.3.1":
+  version: 6.3.1
+  resolution: "@dnd-kit/core@npm:6.3.1"
+  dependencies:
+    "@dnd-kit/accessibility": ^3.1.1
+    "@dnd-kit/utilities": ^3.2.2
+    tslib: ^2.0.0
+  peerDependencies:
+    react: ">=16.8.0"
+    react-dom: ">=16.8.0"
+  checksum: abe5ca5c63af2652b50df2636111a8eecb1560338f3b57e27af0d4eac31f89a278347049dbd59897aeec262477ef88d7a906a79254360c40480e490ee910947c
+  languageName: node
+  linkType: hard
+
+"@dnd-kit/utilities@npm:^3.2.2":
+  version: 3.2.2
+  resolution: "@dnd-kit/utilities@npm:3.2.2"
+  dependencies:
+    tslib: ^2.0.0
+  peerDependencies:
+    react: ">=16.8.0"
+  checksum: 8a5015c2faa52760ab82a64287b2ac6a3d798867a1bca5ccbc1178560dbd9a1f9f1a21faea80f590ba1a4277c3eb7e7c4d3b4a39f1f32171bf6bc8174b370547
+  languageName: node
+  linkType: hard
+
 "@emotion/use-insertion-effect-with-fallbacks@npm:^1.0.0":
   version: 1.1.0
   resolution: "@emotion/use-insertion-effect-with-fallbacks@npm:1.1.0"
@@ -2966,10 +3002,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fortawesome/fontawesome-common-types@npm:6.6.0, @fortawesome/fontawesome-common-types@npm:^6.6.0":
+"@fortawesome/fontawesome-common-types@npm:6.6.0":
   version: 6.6.0
   resolution: "@fortawesome/fontawesome-common-types@npm:6.6.0::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40fortawesome%2Ffontawesome-common-types%2F-%2F6.6.0%2Ffontawesome-common-types-6.6.0.tgz"
   checksum: f8753e3ea603224df1b975059f6cea6168aac3c16d3e73d1a1a95c9a6d7550e3d843162f87946f746b6d8a7be7f8602c399c7e35356c9033d628ce23e83a819f
+  languageName: node
+  linkType: hard
+
+"@fortawesome/fontawesome-common-types@npm:^6.7.2":
+  version: 6.7.2
+  resolution: "@fortawesome/fontawesome-common-types@npm:6.7.2::__archiveUrl=https%3A%2F%2Fnpm.fontawesome.com%2F%40fortawesome%2Ffontawesome-common-types%2F-%2F6.7.2%2Ffontawesome-common-types-6.7.2.tgz"
+  checksum: 9c17f03032e56b8e8e996e5b2c15c8b47baf6f8d5c0703025b0b2711907245f94a7032b3da52d2714b5aeff1c14d3535e6869a82086136dcacae9ccd479dc6a2
   languageName: node
   linkType: hard
 
@@ -3827,12 +3870,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@livekit/protocol@npm:1.24.0":
-  version: 1.24.0
-  resolution: "@livekit/protocol@npm:1.24.0"
+"@livekit/mutex@npm:1.0.0":
+  version: 1.0.0
+  resolution: "@livekit/mutex@npm:1.0.0"
+  checksum: 9085325d7fc988d4bb595a51f5672ed92867a3c58ae6a6e06ebf0a967c038f64b665dae88d2d46e445792cd27f117796e7bdc69bef29e08c34c00f1682065e34
+  languageName: node
+  linkType: hard
+
+"@livekit/protocol@npm:1.29.4":
+  version: 1.29.4
+  resolution: "@livekit/protocol@npm:1.29.4"
   dependencies:
     "@bufbuild/protobuf": ^1.10.0
-  checksum: 2c993ba779f0fc08b7f5e7305ba8dac3ddd5895520371203cfaecab1d1787c389a195e37c5c09cf667481a38b2548f77e21949571cffc5b592fdb086d557e3e7
+  checksum: f9113aafb559d0a924593dc95d7d71819ed06c6ac7da622073a3a78ad2cec8f7a6a3df9f53352308b515ed6eb3617aa0a217e58f54cb4ca2f65f525b7f5b6e5b
   languageName: node
   linkType: hard
 
@@ -7457,6 +7507,57 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/d3-color@npm:*":
+  version: 3.1.3
+  resolution: "@types/d3-color@npm:3.1.3"
+  checksum: 8a0e79a709929502ec4effcee2c786465b9aec51b653ba0b5d05dbfec3e84f418270dd603002d94021885061ff592f614979193bd7a02ad76317f5608560e357
+  languageName: node
+  linkType: hard
+
+"@types/d3-drag@npm:^3.0.7":
+  version: 3.0.7
+  resolution: "@types/d3-drag@npm:3.0.7"
+  dependencies:
+    "@types/d3-selection": "*"
+  checksum: 1107cb1667ead79073741c06ea4a9e8e4551698f6c9c60821e327a6aa30ca2ba0b31a6fe767af85a2e38a22d2305f6c45b714df15c2bba68adf58978223a5fc5
+  languageName: node
+  linkType: hard
+
+"@types/d3-interpolate@npm:*":
+  version: 3.0.4
+  resolution: "@types/d3-interpolate@npm:3.0.4"
+  dependencies:
+    "@types/d3-color": "*"
+  checksum: efd2770e174e84fc7316fdafe03cf3688451f767dde1fa6211610137f495be7f3923db7e1723a6961a0e0e9ae0ed969f4f47c038189fa0beb1d556b447922622
+  languageName: node
+  linkType: hard
+
+"@types/d3-selection@npm:*, @types/d3-selection@npm:^3.0.10":
+  version: 3.0.11
+  resolution: "@types/d3-selection@npm:3.0.11"
+  checksum: 4b76630f76dffdafc73cdc786d73e7b4c96f40546483074b3da0e7fe83fd7f5ed9bc6c50f79bcef83595f943dcc9ed6986953350f39371047af644cc39c41b43
+  languageName: node
+  linkType: hard
+
+"@types/d3-transition@npm:^3.0.8":
+  version: 3.0.9
+  resolution: "@types/d3-transition@npm:3.0.9"
+  dependencies:
+    "@types/d3-selection": "*"
+  checksum: c8608b1ac7cf09acfe387f3d41074631adcdfd7f2c8ca2efb378309adf0e9fc8469dbcf0d7a8c40fd1f03f2d2bf05fcda0cde7aa356ae8533a141dcab4dff221
+  languageName: node
+  linkType: hard
+
+"@types/d3-zoom@npm:^3.0.8":
+  version: 3.0.8
+  resolution: "@types/d3-zoom@npm:3.0.8"
+  dependencies:
+    "@types/d3-interpolate": "*"
+    "@types/d3-selection": "*"
+  checksum: a1685728949ed39faf8ce162cc13338639c57bc2fd4d55fc7902b2632cad2bc2a808941263e57ce6685647e8a6a0a556e173386a52d6bb74c9ed6195b68be3de
+  languageName: node
+  linkType: hard
+
 "@types/detect-port@npm:^1.3.0":
   version: 1.3.5
   resolution: "@types/detect-port@npm:1.3.5"
@@ -8471,6 +8572,35 @@ __metadata:
   version: 4.2.2
   resolution: "@xtuc/long@npm:4.2.2"
   checksum: 8ed0d477ce3bc9c6fe2bf6a6a2cc316bb9c4127c5a7827bae947fa8ec34c7092395c5a283cc300c05b5fa01cbbfa1f938f410a7bf75db7c7846fea41949989ec
+  languageName: node
+  linkType: hard
+
+"@xyflow/react@npm:^12.4.2":
+  version: 12.4.2
+  resolution: "@xyflow/react@npm:12.4.2"
+  dependencies:
+    "@xyflow/system": 0.0.50
+    classcat: ^5.0.3
+    zustand: ^4.4.0
+  peerDependencies:
+    react: ">=17"
+    react-dom: ">=17"
+  checksum: d5db8096a80d1535e01cad1e636ff3919818473374779cd38279d8a32f8012f9b1907b717278f604bf3f7eae8b6ad195263f4f78c4169aa501bade15430bf44a
+  languageName: node
+  linkType: hard
+
+"@xyflow/system@npm:0.0.50":
+  version: 0.0.50
+  resolution: "@xyflow/system@npm:0.0.50"
+  dependencies:
+    "@types/d3-drag": ^3.0.7
+    "@types/d3-selection": ^3.0.10
+    "@types/d3-transition": ^3.0.8
+    "@types/d3-zoom": ^3.0.8
+    d3-drag: ^3.0.0
+    d3-selection: ^3.0.0
+    d3-zoom: ^3.0.0
+  checksum: e9aeabcaecd0c2a8477e676da1bc1b089d766168b7ec11dce883940a073f2830704cd31d63472feae7bc4702cacc87448f95cf345d298fd9988ffb5fbd77a683
   languageName: node
   linkType: hard
 
@@ -9986,6 +10116,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"classcat@npm:^5.0.3":
+  version: 5.0.5
+  resolution: "classcat@npm:5.0.5"
+  checksum: 19bdeb99b8923b47f9df978b6ef2c5a4cc3bcaa8fb6be16244e31fad619b291b366429747331903ac2ea27560ffd6066d14089a99c95535ce0f1e897525fa63d
+  languageName: node
+  linkType: hard
+
 "classnames@npm:2.x, classnames@npm:^2.2.1, classnames@npm:^2.2.6":
   version: 2.5.1
   resolution: "classnames@npm:2.5.1"
@@ -10676,6 +10813,88 @@ __metadata:
   version: 3.1.3
   resolution: "csstype@npm:3.1.3"
   checksum: 8db785cc92d259102725b3c694ec0c823f5619a84741b5c7991b8ad135dfaa66093038a1cc63e03361a6cd28d122be48f2106ae72334e067dd619a51f49eddf7
+  languageName: node
+  linkType: hard
+
+"d3-color@npm:1 - 3":
+  version: 3.1.0
+  resolution: "d3-color@npm:3.1.0"
+  checksum: 4931fbfda5d7c4b5cfa283a13c91a954f86e3b69d75ce588d06cde6c3628cebfc3af2069ccf225e982e8987c612aa7948b3932163ce15eb3c11cd7c003f3ee3b
+  languageName: node
+  linkType: hard
+
+"d3-dispatch@npm:1 - 3":
+  version: 3.0.1
+  resolution: "d3-dispatch@npm:3.0.1"
+  checksum: fdfd4a230f46463e28e5b22a45dd76d03be9345b605e1b5dc7d18bd7ebf504e6c00ae123fd6d03e23d9e2711e01f0e14ea89cd0632545b9f0c00b924ba4be223
+  languageName: node
+  linkType: hard
+
+"d3-drag@npm:2 - 3, d3-drag@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "d3-drag@npm:3.0.0"
+  dependencies:
+    d3-dispatch: 1 - 3
+    d3-selection: 3
+  checksum: d297231e60ecd633b0d076a63b4052b436ddeb48b5a3a11ff68c7e41a6774565473a6b064c5e9256e88eca6439a917ab9cea76032c52d944ddbf4fd289e31111
+  languageName: node
+  linkType: hard
+
+"d3-ease@npm:1 - 3":
+  version: 3.0.1
+  resolution: "d3-ease@npm:3.0.1"
+  checksum: 06e2ee5326d1e3545eab4e2c0f84046a123dcd3b612e68858219aa034da1160333d9ce3da20a1d3486d98cb5c2a06f7d233eee1bc19ce42d1533458bd85dedcd
+  languageName: node
+  linkType: hard
+
+"d3-interpolate@npm:1 - 3":
+  version: 3.0.1
+  resolution: "d3-interpolate@npm:3.0.1"
+  dependencies:
+    d3-color: 1 - 3
+  checksum: a42ba314e295e95e5365eff0f604834e67e4a3b3c7102458781c477bd67e9b24b6bb9d8e41ff5521050a3f2c7c0c4bbbb6e187fd586daa3980943095b267e78b
+  languageName: node
+  linkType: hard
+
+"d3-selection@npm:2 - 3, d3-selection@npm:3, d3-selection@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "d3-selection@npm:3.0.0"
+  checksum: f4e60e133309115b99f5b36a79ae0a19d71ee6e2d5e3c7216ef3e75ebd2cb1e778c2ed2fa4c01bef35e0dcbd96c5428f5bd6ca2184fe2957ed582fde6841cbc5
+  languageName: node
+  linkType: hard
+
+"d3-timer@npm:1 - 3":
+  version: 3.0.1
+  resolution: "d3-timer@npm:3.0.1"
+  checksum: 1cfddf86d7bca22f73f2c427f52dfa35c49f50d64e187eb788dcad6e927625c636aa18ae4edd44d084eb9d1f81d8ca4ec305dae7f733c15846a824575b789d73
+  languageName: node
+  linkType: hard
+
+"d3-transition@npm:2 - 3":
+  version: 3.0.1
+  resolution: "d3-transition@npm:3.0.1"
+  dependencies:
+    d3-color: 1 - 3
+    d3-dispatch: 1 - 3
+    d3-ease: 1 - 3
+    d3-interpolate: 1 - 3
+    d3-timer: 1 - 3
+  peerDependencies:
+    d3-selection: 2 - 3
+  checksum: cb1e6e018c3abf0502fe9ff7b631ad058efb197b5e14b973a410d3935aead6e3c07c67d726cfab258e4936ef2667c2c3d1cd2037feb0765f0b4e1d3b8788c0ea
+  languageName: node
+  linkType: hard
+
+"d3-zoom@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "d3-zoom@npm:3.0.0"
+  dependencies:
+    d3-dispatch: 1 - 3
+    d3-drag: 2 - 3
+    d3-interpolate: 1 - 3
+    d3-selection: 2 - 3
+    d3-transition: 2 - 3
+  checksum: 8056e3527281cfd1ccbcbc458408f86973b0583e9dac00e51204026d1d36803ca437f970b5736f02fafed9f2b78f145f72a5dbc66397e02d4d95d4c594b8ff54
   languageName: node
   linkType: hard
 
@@ -14853,11 +15072,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"livekit-client@npm:^2.5.9":
-  version: 2.5.9
-  resolution: "livekit-client@npm:2.5.9"
+"livekit-client@npm:^2.7.5":
+  version: 2.7.5
+  resolution: "livekit-client@npm:2.7.5"
   dependencies:
-    "@livekit/protocol": 1.24.0
+    "@livekit/mutex": 1.0.0
+    "@livekit/protocol": 1.29.4
     events: ^3.3.0
     loglevel: ^1.8.0
     sdp-transform: ^2.14.1
@@ -14865,7 +15085,7 @@ __metadata:
     tslib: 2.7.0
     typed-emitter: ^2.1.0
     webrtc-adapter: ^9.0.0
-  checksum: d143fc9e1b3af9d84306d84eb702132eb6cd501ac875934e6d07d6e73b92431e022e2e41821850b8e3cebb84f4a043484bcfd4a11951d98b9c8056d2c33f6ced
+  checksum: 8586862fae8545971fb106438e7de14452da6bd6bfc87da0ee7dab29005971e0bac72e13ca05619f48034cf727907583e5998fd481f04cb5ad498a2a3f227e14
   languageName: node
   linkType: hard
 
@@ -19218,8 +19438,9 @@ __metadata:
   dependencies:
     "@apollo/client": ^3.11.4
     "@apollo/experimental-nextjs-app-support": ^0.11.2
-    "@awesome.me/kit-9001a4104b": latest
+    "@awesome.me/kit-9001a4104b": ^1.0.49
     "@aws-amplify/adapter-nextjs": ^1.0.13
+    "@dnd-kit/core": ^6.3.1
     "@fortawesome/fontawesome-pro": ^6.5.1
     "@fortawesome/fontawesome-svg-core": ^6.5.1
     "@fortawesome/pro-light-svg-icons": ^6.5.1
@@ -19263,6 +19484,7 @@ __metadata:
     "@types/react-dom": ^18
     "@types/react-window": ^1.8.8
     "@typescript-eslint/eslint-plugin": ^7.11.0
+    "@xyflow/react": ^12.4.2
     aws-amplify: ^6.0.13
     aws-appsync-auth-link: ^3.0.7
     aws-appsync-subscription-link: ^3.1.2
@@ -19281,7 +19503,7 @@ __metadata:
     husky: ^9.0.11
     intl-tel-input: ^23.8.1
     jsdom: ^23.0.1
-    livekit-client: ^2.5.9
+    livekit-client: ^2.7.5
     lodash: ^4.17.21
     next: ^14.2.5
     next-nprogress-bar: ^2.3.5
@@ -21736,5 +21958,25 @@ __metadata:
   version: 3.23.8
   resolution: "zod@npm:3.23.8"
   checksum: 15949ff82118f59c893dacd9d3c766d02b6fa2e71cf474d5aa888570c469dbf5446ac5ad562bb035bf7ac9650da94f290655c194f4a6de3e766f43febd432c5c
+  languageName: node
+  linkType: hard
+
+"zustand@npm:^4.4.0":
+  version: 4.5.6
+  resolution: "zustand@npm:4.5.6"
+  dependencies:
+    use-sync-external-store: ^1.2.2
+  peerDependencies:
+    "@types/react": ">=16.8"
+    immer: ">=9.0.6"
+    react: ">=16.8"
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+    immer:
+      optional: true
+    react:
+      optional: true
+  checksum: c4e9c809c92195fa2f9e8e0cd6631b6830fc9676343c8584c20cf26d402f220c54ae0479a299dbcd5e1cdfc5977f116838f1b5f39d6a4997ff727c6cebe60d3f
   languageName: node
   linkType: hard

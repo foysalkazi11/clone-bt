@@ -7,6 +7,10 @@ import {
   AVMeetupType,
   MeetupSessionStateEnum,
 } from "../enums";
+import {
+  MeetingAccessDto,
+  WaitingRoomDto,
+} from "@av-meetup-core/types/meetup-input.types";
 
 export interface MeetupRecurrence {
   interval: AVMeetupIntervalEnum;
@@ -37,8 +41,22 @@ export interface AVMeetup {
   roomId: string;
   recurring: boolean;
   recurrence?: MeetupRecurrence;
+  waitingRoom?: WaitingRoomDto;
+  meetingAccess?: MeetingAccessDto;
   metadata?: Record<string, string>;
   session?: AVMeetupSession;
+}
+
+export interface AVSessionRequests {
+  uuid?: string;
+  clientId: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  image?: string;
+  displayName?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AVMeetupSession {
@@ -50,6 +68,7 @@ export interface AVMeetupSession {
   startedAt?: Date;
   closedAt?: Date;
   participants?: AVParticipant[];
+  requests?: AVSessionRequests[];
   activeParticipants?: AVParticipant[];
 }
 
@@ -95,4 +114,6 @@ export type AVPermissions = {
   canAddOffers: boolean;
   canCreateBlog: boolean;
   canCreateCanvasPages: boolean;
+  role?: AVMeetupParticipantRoleType;
+  userType?: string;
 };

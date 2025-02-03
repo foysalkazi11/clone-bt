@@ -176,9 +176,15 @@ query GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {
         email
       }
     }
+     scheduleMessageSetting {
+      date
+      time
+      duration
+    }
   }
 }
 `);
+
 export const UPDATE_USER_MEETING_JOIN_STATUS = gql(`
 mutation UpdateUserMeetingJoinStatus($input: MeetInfoGlobalInput!) {
   updateUserMeetingJoinStatus(input: $input) {
@@ -208,6 +214,7 @@ query GetAMeetInfoByCode($code: String!) {
   }
 }
 `);
+
 export const GET_MEETUP_LIST = gql(`
 query GetMeetUpList($input: GetMeetUpsInput!) {
   getMeetUpList(input: $input) {
@@ -229,6 +236,20 @@ query GetMeetUpList($input: GetMeetUpsInput!) {
       slug
       createdAt
       messageId
+  }
+}
+`);
+
+export const SEND_MESSAGES_TO_MEET_PARTICIPANTS = gql(`
+mutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {
+  sendMessagesToMeetParticipants(input: $input)
+}
+`);
+export const GET_CHAT_ID_FOR_ADMIN_MESSAGE = gql(`
+query GetChatIdForAdminMessage($meetId: String!) {
+  getChatIdForAdminMessage(meetId: $meetId) {
+    chatId
+    inviteId
   }
 }
 `);

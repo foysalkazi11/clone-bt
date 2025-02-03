@@ -172,6 +172,13 @@ export type ApplicationSettingInput = {
   spaceId: Scalars["String"]["input"];
 };
 
+export enum ArchiveTypeEnum {
+  FlowDown = "FLOW_DOWN",
+  FlowUp = "FLOW_UP",
+  FullFlow = "FULL_FLOW",
+  NoFlow = "NO_FLOW",
+}
+
 export type AudioMetaDataInput = {
   album?: InputMaybe<Scalars["String"]["input"]>;
   artist?: InputMaybe<Scalars["String"]["input"]>;
@@ -348,6 +355,11 @@ export enum ColorMoodEnum {
   Light = "LIGHT",
 }
 
+export type CreateAReoccurringMeeting = {
+  meetId: Scalars["String"]["input"];
+  nextStartDate: Scalars["String"]["input"];
+};
+
 export type CreateEditChatInfo = {
   altName?: InputMaybe<Scalars["String"]["input"]>;
   chatLogo?: InputMaybe<Scalars["String"]["input"]>;
@@ -442,6 +454,7 @@ export type CreateEditSpaceArchive = {
   access?: InputMaybe<SpaceAccessEnum>;
   archiveName?: InputMaybe<Scalars["String"]["input"]>;
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
+  archiveType?: InputMaybe<ArchiveTypeEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -452,6 +465,7 @@ export type CreateEditSpaceArchive = {
   removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   spaceBlogs?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  viewOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export type CreateEditSpaceBlog = {
@@ -560,6 +574,22 @@ export type CreateNewMeetupInput = {
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
+export type CreateNewShelfVersionInput = {
+  access?: InputMaybe<SpaceAccessEnum>;
+  archiveId: Scalars["String"]["input"];
+  embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
+  enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  link?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["ID"]["input"]>;
+  spaceSlug: Scalars["String"]["input"];
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+  users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+};
+
 export type CreateNewSpace = {
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   /**   isEnabledJoin: Boolean */
@@ -596,6 +626,7 @@ export type CreateNewSpaceArchive = {
   /**  note */
   archiveName: Scalars["String"]["input"];
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
+  archiveType?: InputMaybe<ArchiveTypeEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -611,6 +642,7 @@ export type CreateNewSpaceArchive = {
   spaceSlug: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  viewOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export type CreateNewSpaceBlog = {
@@ -642,12 +674,6 @@ export type CreateNewSpaceRoom = {
   /**   enablingAddingMembers: Boolean */
   discoveryImage?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
-  /**
-   *   accessTo: AccessToType
-   *  participantsSettings: ParticipantsSettingsInput
-   *  streamSettings: StreamSettingsInput
-   *  roomAccess: SpaceAccessEnum
-   */
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   /**
    *   isPublishedToDiscovery: Boolean
@@ -657,6 +683,12 @@ export type CreateNewSpaceRoom = {
   meetupSolutions: MeetupSolutionsInput;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name: Scalars["String"]["input"];
+  /**
+   *   accessTo: AccessToType
+   *  participantsSettings: ParticipantsSettingsInput
+   *  streamSettings: StreamSettingsInput
+   */
+  roomAccess?: InputMaybe<SpaceAccessEnum>;
   roomImage?: InputMaybe<ImageInput>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -687,6 +719,10 @@ export type CreateNewTenantInput = {
 
 export type CreateNewTenantUserInput = {
   tenantId: Scalars["String"]["input"];
+};
+
+export type CreateReoccurringMeetInviteInput = {
+  meetId: Scalars["String"]["input"];
 };
 
 export type CreateUserChatInput = {
@@ -739,9 +775,16 @@ export type EditAHubSettingInput = {
   editId: Scalars["ID"]["input"];
 };
 
+export type EditASoundControlSetting = {
+  notificationCentre?: InputMaybe<NotificationCentreSettingInput>;
+  quietHours?: InputMaybe<QuietHoursInput>;
+  soundControl?: InputMaybe<SoundControlInput>;
+};
+
 export type EditAStreamControlSetting = {
   settings: StreamControlSettingInput;
   spaceId: Scalars["String"]["input"];
+  streamControlType: StreamControlTypeEnum;
 };
 
 export type EditApplicationSetting = {
@@ -962,6 +1005,11 @@ export type GetASpaceBlogById = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogId: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type GetASpaceByIdGlobalInput = {
+  spaceId: Scalars["String"]["input"];
+  tenantId: Scalars["String"]["input"];
 };
 
 export type GetAllGroupsForASpaceInput = {
@@ -1342,6 +1390,7 @@ export type MediaFileInput = {
   meetInfo?: InputMaybe<Scalars["ID"]["input"]>;
   name: Scalars["String"]["input"];
   platform?: InputMaybe<PlatformInput>;
+  previewUrl?: InputMaybe<Scalars["String"]["input"]>;
   roomInfo?: InputMaybe<Scalars["ID"]["input"]>;
   senderInfo?: InputMaybe<Scalars["String"]["input"]>;
   size?: InputMaybe<Scalars["String"]["input"]>;
@@ -1635,8 +1684,21 @@ export type NewMediaDataInput = {
   files?: InputMaybe<Array<MediaFileInput>>;
 };
 
+export type NotificationCentreSettingInput = {
+  activityUpdates?: InputMaybe<Scalars["Boolean"]["input"]>;
+  promotional?: InputMaybe<Scalars["Boolean"]["input"]>;
+  remainders?: InputMaybe<Scalars["Boolean"]["input"]>;
+  systemAlerts?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
 export type NotificationInput = {
   space: Scalars["String"]["input"];
+};
+
+export type NotificationSoundInput = {
+  soundName: Scalars["String"]["input"];
+  soundType?: InputMaybe<SoundTypeEnum>;
+  url: Scalars["String"]["input"];
 };
 
 export enum NotificationType {
@@ -1742,6 +1804,17 @@ export enum QueryType {
   Image = "IMAGE",
   Link = "LINK",
 }
+
+export type QuietHoursInput = {
+  from?: InputMaybe<Scalars["String"]["input"]>;
+  to?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QuietHoursInputData = {
+  hours: Scalars["Int"]["input"];
+  minutes: Scalars["Int"]["input"];
+  shift: ShiftEnum;
+};
 
 export enum Recording {
   Daily = "DAILY",
@@ -1872,6 +1945,18 @@ export type SearchContextInput = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export enum ShelfTypeEnum {
+  Hub = "HUB",
+  Meet = "MEET",
+  Room = "ROOM",
+  Space = "SPACE",
+}
+
+export enum ShiftEnum {
+  Am = "AM",
+  Pm = "PM",
+}
+
 export type SingleUserMessagesInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
@@ -1879,6 +1964,29 @@ export type SingleUserMessagesInput = {
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export type SoundControlInput = {
+  settings: SoundControlSettingType;
+  soundControlType: SoundTypeEnum;
+};
+
+export type SoundControlSettingType = {
+  direct_meet?: InputMaybe<SoundSettingType>;
+  direct_message?: InputMaybe<SoundSettingType>;
+  meet_now?: InputMaybe<SoundSettingType>;
+  meetings?: InputMaybe<SoundSettingType>;
+};
+
+export type SoundFilter = {
+  soundCategory?: InputMaybe<SoundTypeEnum>;
+};
+
+export enum SoundTypeEnum {
+  DirectMeet = "DIRECT_MEET",
+  DirectMessage = "DIRECT_MESSAGE",
+  Meetings = "MEETINGS",
+  MeetNow = "MEET_NOW",
+}
 
 export enum SpaceAccessEnum {
   Private = "PRIVATE",
@@ -1947,10 +2055,16 @@ export enum StatusType {
 }
 
 export type StreamControlSettingInput = {
-  email: FlowEnum;
-  feedFlow: FlowEnum;
-  notification: FlowEnum;
+  comments?: InputMaybe<ThreadSettingInput>;
+  meetups?: InputMaybe<ThreadSettingInput>;
+  streams?: InputMaybe<ThreadSettingInput>;
 };
+
+export enum StreamControlTypeEnum {
+  Comments = "COMMENTS",
+  Meetups = "MEETUPS",
+  Streams = "STREAMS",
+}
 
 export type StreamSettingsInput = {
   createPosts: Scalars["Boolean"]["input"];
@@ -1995,6 +2109,12 @@ export enum TenantRoleType {
 export type Test = {
   age?: InputMaybe<Scalars["Int"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type ThreadSettingInput = {
+  email: FlowEnum;
+  feedFlow: FlowEnum;
+  notification: FlowEnum;
 };
 
 export type TurnOnMeetActiveStatusInput = {
@@ -2211,6 +2331,12 @@ export enum InviteCategoryEnum {
 export type InviteInputData = {
   invites?: InputMaybe<Array<InviteInput>>;
   notRegisteredEmails?: InputMaybe<Array<Scalars["String"]["input"]>>;
+};
+
+export type SoundSettingType = {
+  isTurnedOn: Scalars["Boolean"]["input"];
+  sound: Scalars["ID"]["input"];
+  soundPercentage: Scalars["Int"]["input"];
 };
 
 export type BreadcrumbQueryVariables = Exact<{
@@ -2835,6 +2961,8 @@ export type GetUserAndGroupDataQuery = {
     _id: string;
     isGroup?: boolean | null;
     name: string;
+    firstName?: string | null;
+    lastName?: string | null;
   }>;
 };
 
@@ -2848,6 +2976,7 @@ export type ContentFragment = {
   loading?: boolean | null;
   type?: string | null;
   mediaType: MediaTypeEnum;
+  previewUrl?: string | null;
   linkMetaData?: {
     __typename?: "LinkMetaData";
     canEmbed?: boolean | null;
@@ -2886,6 +3015,7 @@ export type ContentsQuery = {
       customThumbnail?: string | null;
       linkType?: LinkTypeEnum | null;
       blogId?: string | null;
+      previewUrl?: string | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
       _id: string;
@@ -2963,6 +3093,7 @@ export type GetContentQuery = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    previewUrl?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3028,6 +3159,7 @@ export type DirectMessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    previewUrl?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3048,6 +3180,7 @@ export type DirectMessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    previewUrl?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3078,6 +3211,16 @@ export type DirectMessageFragmentFragment = {
       image?: string | null;
       lastName?: string | null;
     }> | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+    }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      duration?: string | null;
+      time?: string | null;
+    } | null;
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -3112,6 +3255,7 @@ export type DirectMessageFragmentFragment = {
     displayName: string;
     lastName?: string | null;
     firstName?: string | null;
+    image?: string | null;
   } | null;
   inviteInfo?: {
     __typename?: "Invite";
@@ -3135,6 +3279,13 @@ export type DirectMessageFragmentFragment = {
     displayName: string;
     lastName?: string | null;
     firstName?: string | null;
+    image?: string | null;
+  } | null;
+  inheritance?: {
+    __typename?: "MessageInheritance";
+    source: string;
+    link: string;
+    breadcrumb: string;
   } | null;
 };
 
@@ -3170,6 +3321,7 @@ export type DirectMessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -3190,6 +3342,7 @@ export type DirectMessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -3220,6 +3373,16 @@ export type DirectMessageFragment = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -3254,6 +3417,7 @@ export type DirectMessageFragment = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
     } | null;
     inviteInfo?: {
       __typename?: "Invite";
@@ -3277,6 +3441,13 @@ export type DirectMessageFragment = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
+    } | null;
+    inheritance?: {
+      __typename?: "MessageInheritance";
+      source: string;
+      link: string;
+      breadcrumb: string;
     } | null;
   }> | null;
   files?: Array<{
@@ -3289,6 +3460,7 @@ export type DirectMessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    previewUrl?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3309,6 +3481,7 @@ export type DirectMessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    previewUrl?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3339,6 +3512,16 @@ export type DirectMessageFragment = {
       image?: string | null;
       lastName?: string | null;
     }> | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+    }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      duration?: string | null;
+      time?: string | null;
+    } | null;
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -3373,6 +3556,7 @@ export type DirectMessageFragment = {
     displayName: string;
     lastName?: string | null;
     firstName?: string | null;
+    image?: string | null;
   } | null;
   inviteInfo?: {
     __typename?: "Invite";
@@ -3396,6 +3580,13 @@ export type DirectMessageFragment = {
     displayName: string;
     lastName?: string | null;
     firstName?: string | null;
+    image?: string | null;
+  } | null;
+  inheritance?: {
+    __typename?: "MessageInheritance";
+    source: string;
+    link: string;
+    breadcrumb: string;
   } | null;
 };
 
@@ -3509,6 +3700,7 @@ export type AdminMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -3529,6 +3721,7 @@ export type AdminMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -3559,6 +3752,16 @@ export type AdminMessageQuery = {
             image?: string | null;
             lastName?: string | null;
           }> | null;
+          scheduleMeetMembers?: Array<{
+            __typename?: "ScheduleMessageMemberType";
+            meetingJoinStatus?: MeetingJoinStatusEnum | null;
+          }> | null;
+          scheduleMessageSetting?: {
+            __typename?: "ScheduleMessageSetting";
+            date?: string | null;
+            duration?: string | null;
+            time?: string | null;
+          } | null;
         } | null;
         replySiblingParentId?: {
           __typename?: "Message";
@@ -3593,6 +3796,7 @@ export type AdminMessageQuery = {
           displayName: string;
           lastName?: string | null;
           firstName?: string | null;
+          image?: string | null;
         } | null;
         inviteInfo?: {
           __typename?: "Invite";
@@ -3616,6 +3820,13 @@ export type AdminMessageQuery = {
           displayName: string;
           lastName?: string | null;
           firstName?: string | null;
+          image?: string | null;
+        } | null;
+        inheritance?: {
+          __typename?: "MessageInheritance";
+          source: string;
+          link: string;
+          breadcrumb: string;
         } | null;
       }> | null;
       files?: Array<{
@@ -3628,6 +3839,7 @@ export type AdminMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -3648,6 +3860,7 @@ export type AdminMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -3678,6 +3891,16 @@ export type AdminMessageQuery = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -3712,6 +3935,7 @@ export type AdminMessageQuery = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
       } | null;
       inviteInfo?: {
         __typename?: "Invite";
@@ -3735,6 +3959,13 @@ export type AdminMessageQuery = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
+      } | null;
+      inheritance?: {
+        __typename?: "MessageInheritance";
+        source: string;
+        link: string;
+        breadcrumb: string;
       } | null;
     }>;
   };
@@ -3794,6 +4025,7 @@ export type DirectMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -3814,6 +4046,7 @@ export type DirectMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -3844,6 +4077,16 @@ export type DirectMessageQuery = {
             image?: string | null;
             lastName?: string | null;
           }> | null;
+          scheduleMeetMembers?: Array<{
+            __typename?: "ScheduleMessageMemberType";
+            meetingJoinStatus?: MeetingJoinStatusEnum | null;
+          }> | null;
+          scheduleMessageSetting?: {
+            __typename?: "ScheduleMessageSetting";
+            date?: string | null;
+            duration?: string | null;
+            time?: string | null;
+          } | null;
         } | null;
         replySiblingParentId?: {
           __typename?: "Message";
@@ -3878,6 +4121,7 @@ export type DirectMessageQuery = {
           displayName: string;
           lastName?: string | null;
           firstName?: string | null;
+          image?: string | null;
         } | null;
         inviteInfo?: {
           __typename?: "Invite";
@@ -3901,6 +4145,13 @@ export type DirectMessageQuery = {
           displayName: string;
           lastName?: string | null;
           firstName?: string | null;
+          image?: string | null;
+        } | null;
+        inheritance?: {
+          __typename?: "MessageInheritance";
+          source: string;
+          link: string;
+          breadcrumb: string;
         } | null;
       }> | null;
       files?: Array<{
@@ -3913,6 +4164,7 @@ export type DirectMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -3933,6 +4185,7 @@ export type DirectMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -3963,6 +4216,16 @@ export type DirectMessageQuery = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -3997,6 +4260,7 @@ export type DirectMessageQuery = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
       } | null;
       inviteInfo?: {
         __typename?: "Invite";
@@ -4020,6 +4284,13 @@ export type DirectMessageQuery = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
+      } | null;
+      inheritance?: {
+        __typename?: "MessageInheritance";
+        source: string;
+        link: string;
+        breadcrumb: string;
       } | null;
     }>;
   };
@@ -4063,6 +4334,7 @@ export type PostDirectMessageMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4083,6 +4355,7 @@ export type PostDirectMessageMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4113,6 +4386,16 @@ export type PostDirectMessageMutation = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -4147,6 +4430,7 @@ export type PostDirectMessageMutation = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
       } | null;
       inviteInfo?: {
         __typename?: "Invite";
@@ -4170,6 +4454,13 @@ export type PostDirectMessageMutation = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
+      } | null;
+      inheritance?: {
+        __typename?: "MessageInheritance";
+        source: string;
+        link: string;
+        breadcrumb: string;
       } | null;
     }> | null;
     files?: Array<{
@@ -4182,6 +4473,7 @@ export type PostDirectMessageMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4202,6 +4494,7 @@ export type PostDirectMessageMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4232,6 +4525,16 @@ export type PostDirectMessageMutation = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -4266,6 +4569,7 @@ export type PostDirectMessageMutation = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
     } | null;
     inviteInfo?: {
       __typename?: "Invite";
@@ -4289,6 +4593,13 @@ export type PostDirectMessageMutation = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
+    } | null;
+    inheritance?: {
+      __typename?: "MessageInheritance";
+      source: string;
+      link: string;
+      breadcrumb: string;
     } | null;
   } | null;
 };
@@ -4332,6 +4643,7 @@ export type OnDirectMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4352,6 +4664,7 @@ export type OnDirectMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4382,6 +4695,16 @@ export type OnDirectMessageSubscription = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -4416,6 +4739,7 @@ export type OnDirectMessageSubscription = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
       } | null;
       inviteInfo?: {
         __typename?: "Invite";
@@ -4439,6 +4763,13 @@ export type OnDirectMessageSubscription = {
         displayName: string;
         lastName?: string | null;
         firstName?: string | null;
+        image?: string | null;
+      } | null;
+      inheritance?: {
+        __typename?: "MessageInheritance";
+        source: string;
+        link: string;
+        breadcrumb: string;
       } | null;
     }> | null;
     files?: Array<{
@@ -4451,6 +4782,7 @@ export type OnDirectMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4471,6 +4803,7 @@ export type OnDirectMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4501,6 +4834,16 @@ export type OnDirectMessageSubscription = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -4535,6 +4878,7 @@ export type OnDirectMessageSubscription = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
     } | null;
     inviteInfo?: {
       __typename?: "Invite";
@@ -4558,6 +4902,13 @@ export type OnDirectMessageSubscription = {
       displayName: string;
       lastName?: string | null;
       firstName?: string | null;
+      image?: string | null;
+    } | null;
+    inheritance?: {
+      __typename?: "MessageInheritance";
+      source: string;
+      link: string;
+      breadcrumb: string;
     } | null;
   };
 };
@@ -5431,6 +5782,12 @@ export type GetAMeetInfoGlobalQuery = {
         email?: string | null;
       } | null;
     }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      time?: string | null;
+      duration?: string | null;
+    } | null;
   };
 };
 
@@ -5505,6 +5862,28 @@ export type GetMeetUpListQuery = {
       lastName?: string | null;
     }> | null;
   }>;
+};
+
+export type SendMessagesToMeetParticipantsMutationVariables = Exact<{
+  input: CreateMeetInviteInput;
+}>;
+
+export type SendMessagesToMeetParticipantsMutation = {
+  __typename?: "Mutation";
+  sendMessagesToMeetParticipants: string;
+};
+
+export type GetChatIdForAdminMessageQueryVariables = Exact<{
+  meetId: Scalars["String"]["input"];
+}>;
+
+export type GetChatIdForAdminMessageQuery = {
+  __typename?: "Query";
+  getChatIdForAdminMessage: {
+    __typename?: "AdminMessageSendData";
+    chatId?: string | null;
+    inviteId?: string | null;
+  };
 };
 
 export type MentionFragment = {
@@ -5793,6 +6172,7 @@ export type GetAllMembersQueryVariables = Exact<{
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
 export type GetAllMembersQuery = {
@@ -5816,6 +6196,7 @@ export type GetAllMembersQuery = {
         location?: string | null;
         timeZone?: string | null;
         createdAt?: any | null;
+        isInMeet?: boolean | null;
       };
     }>;
   };
@@ -5924,6 +6305,7 @@ export type UserMessagesQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -5944,6 +6326,7 @@ export type UserMessagesQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -5985,6 +6368,16 @@ export type UserMessagesQuery = {
             image?: string | null;
             lastName?: string | null;
           }> | null;
+          scheduleMeetMembers?: Array<{
+            __typename?: "ScheduleMessageMemberType";
+            meetingJoinStatus?: MeetingJoinStatusEnum | null;
+          }> | null;
+          scheduleMessageSetting?: {
+            __typename?: "ScheduleMessageSetting";
+            date?: string | null;
+            duration?: string | null;
+            time?: string | null;
+          } | null;
         } | null;
         replySiblingParentId?: {
           __typename?: "Message";
@@ -6070,6 +6463,7 @@ export type UserMessagesQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -6090,6 +6484,7 @@ export type UserMessagesQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -6131,6 +6526,16 @@ export type UserMessagesQuery = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -6226,6 +6631,11 @@ export type RequestsQuery = {
         _id?: string | null;
         name: string;
         slug: string;
+      } | null;
+      meetId?: {
+        __typename?: "BasicMeetup";
+        _id?: string | null;
+        name?: string | null;
       } | null;
       mediaVersion?: {
         __typename?: "MediaVersion";
@@ -6478,6 +6888,9 @@ export type ShelfDetailFragment = {
   archiveName: string;
   description: string;
   files?: Array<string> | null;
+  createdBy?: string | null;
+  archiveType?: ArchiveTypeEnum | null;
+  viewOnly?: boolean | null;
 };
 
 export type ShelfFragment = {
@@ -6485,6 +6898,7 @@ export type ShelfFragment = {
   _id: string;
   accessStatus?: InviteStatusType | null;
   hasAccess?: boolean | null;
+  isSourceVersion?: boolean | null;
   settings: {
     __typename?: "ArchiveSettingData";
     archiveAccess?: SpaceAccessEnum | null;
@@ -6501,6 +6915,9 @@ export type ShelfFragment = {
     archiveName: string;
     description: string;
     files?: Array<string> | null;
+    createdBy?: string | null;
+    archiveType?: ArchiveTypeEnum | null;
+    viewOnly?: boolean | null;
   };
 };
 
@@ -6526,6 +6943,7 @@ export type MediaContentFragment = {
   ratingsCount?: number | null;
   totalRatings?: number | null;
   tags?: Array<string> | null;
+  previewUrl?: string | null;
   createdAt?: string | null;
   modifiedAt?: string | null;
   audioMetaData?: {
@@ -6611,6 +7029,7 @@ export type MediaWithVersionFragment = {
     ratingsCount?: number | null;
     totalRatings?: number | null;
     tags?: Array<string> | null;
+    previewUrl?: string | null;
     createdAt?: string | null;
     modifiedAt?: string | null;
     audioMetaData?: {
@@ -6675,6 +7094,7 @@ export type CreateArchiveMutation = {
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -6691,6 +7111,9 @@ export type CreateArchiveMutation = {
       archiveName: string;
       description: string;
       files?: Array<string> | null;
+      createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
     };
   };
 };
@@ -6706,6 +7129,7 @@ export type EditShelfMutation = {
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -6722,6 +7146,9 @@ export type EditShelfMutation = {
       archiveName: string;
       description: string;
       files?: Array<string> | null;
+      createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
     };
   };
 };
@@ -6746,6 +7173,7 @@ export type GetArchivesQuery = {
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -6762,6 +7190,9 @@ export type GetArchivesQuery = {
       archiveName: string;
       description: string;
       files?: Array<string> | null;
+      createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
     };
   }>;
 };
@@ -6777,6 +7208,7 @@ export type GetArchiveQuery = {
     _id: string;
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -6793,6 +7225,9 @@ export type GetArchiveQuery = {
       archiveName: string;
       description: string;
       files?: Array<string> | null;
+      createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
     };
   };
 };
@@ -6850,6 +7285,7 @@ export type ShelfContentQuery = {
         ratingsCount?: number | null;
         totalRatings?: number | null;
         tags?: Array<string> | null;
+        previewUrl?: string | null;
         createdAt?: string | null;
         modifiedAt?: string | null;
         audioMetaData?: {
@@ -6955,6 +7391,7 @@ export type CreateNewMediaDataMutation = {
         ratingsCount?: number | null;
         totalRatings?: number | null;
         tags?: Array<string> | null;
+        previewUrl?: string | null;
         createdAt?: string | null;
         modifiedAt?: string | null;
         audioMetaData?: {
@@ -7049,6 +7486,7 @@ export type EditAMediaDataMutation = {
       ratingsCount?: number | null;
       totalRatings?: number | null;
       tags?: Array<string> | null;
+      previewUrl?: string | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
       audioMetaData?: {
@@ -7175,6 +7613,7 @@ export type MediaVersionQuery = {
       ratingsCount?: number | null;
       totalRatings?: number | null;
       tags?: Array<string> | null;
+      previewUrl?: string | null;
       createdAt?: string | null;
       modifiedAt?: string | null;
       audioMetaData?: {
@@ -7260,6 +7699,7 @@ export type GetAMediaDataQuery = {
     customThumbnail?: string | null;
     tags?: Array<string> | null;
     downloadUrl?: string | null;
+    previewUrl?: string | null;
     senderInfo?: {
       __typename?: "Member";
       _id: string;
@@ -7332,6 +7772,58 @@ export type AddMediaRatingMutation = {
   };
 };
 
+export type ShareShelfSuggestionsQueryVariables = Exact<{
+  getAllSpaceArchivesForCreatingVersionInput2: GetAllSpaceBlogInput;
+}>;
+
+export type ShareShelfSuggestionsQuery = {
+  __typename?: "Query";
+  getAllSpaceArchivesForCreatingVersion: Array<{
+    __typename?: "BasicSpaceArchive";
+    _id: string;
+    archiveName: string;
+    source?: string | null;
+    alreadyExists?: boolean | null;
+    archiveType?: ArchiveTypeEnum | null;
+    sourceFrom?: ShelfTypeEnum | null;
+  }>;
+};
+
+export type CreateNewShelfVersionMutationVariables = Exact<{
+  input: CreateNewShelfVersionInput;
+}>;
+
+export type CreateNewShelfVersionMutation = {
+  __typename?: "Mutation";
+  createNewShelfVersion: {
+    __typename?: "ShelfVersion";
+    _id: string;
+    accessStatus?: InviteStatusType | null;
+    hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
+    settings: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    };
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
+    archiveInfo: {
+      __typename?: "SimpleSpaceArchive";
+      _id: string;
+      archiveName: string;
+      description: string;
+      files?: Array<string> | null;
+      createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
+    };
+  };
+};
+
 export type GetAllMediaTagsForAArchiveQueryVariables = Exact<{
   spaceArchiveId: Scalars["ID"]["input"];
 }>;
@@ -7396,6 +7888,58 @@ export type SpaceQueryVariables = Exact<{
 export type SpaceQuery = {
   __typename?: "Query";
   getSpaceById: {
+    __typename?: "Space";
+    description?: string | null;
+    accessStatus?: InviteStatusType | null;
+    _id: string;
+    name: string;
+    slug: string;
+    spaceType: SpaceType;
+    banner?: string | null;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: {
+        __typename?: "HubSetting";
+        spaceAccess: SpaceAccessEnum;
+        profileVisibility: {
+          __typename?: "ProfileVisibility";
+          directMessage: boolean;
+          directMeet: boolean;
+          location: boolean;
+          isTurnedOn: boolean;
+          latestPostAndContent: boolean;
+        };
+        participantAccess: {
+          __typename?: "ParticipantAccess";
+          creatingRoom: TenantRoleType;
+          invitingParticipants: TenantRoleType;
+          publishingPosts: TenantRoleType;
+          libraryCollection: TenantRoleType;
+        };
+      };
+    } | null;
+    meetupSolutions?: {
+      __typename?: "MeetupSolutions";
+      broadCast: boolean;
+      meet: boolean;
+      meetings: boolean;
+      webinars: boolean;
+    } | null;
+    image?: {
+      __typename?: "ImageWithHash";
+      hash?: string | null;
+      url?: string | null;
+    } | null;
+  };
+};
+
+export type GetASpaceGlobalQueryVariables = Exact<{
+  input: GetASpaceByIdGlobalInput;
+}>;
+
+export type GetASpaceGlobalQuery = {
+  __typename?: "Query";
+  getASpaceGlobal: {
     __typename?: "Space";
     description?: string | null;
     accessStatus?: InviteStatusType | null;
@@ -7971,6 +8515,23 @@ export type TenantEditThemeQuery = {
   getATenantByTenantIdGlobal: { __typename?: "TenantGlobal"; _id: string };
 };
 
+export type GetSpaceMapQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetSpaceMapQuery = {
+  __typename?: "Query";
+  getSpaceTree: Array<{
+    __typename?: "SpaceTree";
+    name: string;
+    slug: string;
+    spaceType: SpaceType;
+    children: Array<{
+      __typename?: "RoomTree";
+      name: string;
+      slug?: string | null;
+    }>;
+  }>;
+};
+
 export type SpaceMessageQueryVariables = Exact<{
   space: Scalars["String"]["input"];
   user?: InputMaybe<Scalars["String"]["input"]>;
@@ -8021,6 +8582,7 @@ export type SpaceMessageQuery = {
       thumbnail?: string | null;
       customThumbnail?: string | null;
       linkType?: LinkTypeEnum | null;
+      previewUrl?: string | null;
     } | null;
     items: Array<{
       __typename?: "Message";
@@ -8083,6 +8645,7 @@ export type SpaceMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -8103,6 +8666,7 @@ export type SpaceMessageQuery = {
           loading?: boolean | null;
           type?: string | null;
           mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -8144,6 +8708,16 @@ export type SpaceMessageQuery = {
             image?: string | null;
             lastName?: string | null;
           }> | null;
+          scheduleMeetMembers?: Array<{
+            __typename?: "ScheduleMessageMemberType";
+            meetingJoinStatus?: MeetingJoinStatusEnum | null;
+          }> | null;
+          scheduleMessageSetting?: {
+            __typename?: "ScheduleMessageSetting";
+            date?: string | null;
+            duration?: string | null;
+            time?: string | null;
+          } | null;
         } | null;
         replySiblingParentId?: {
           __typename?: "Message";
@@ -8229,6 +8803,7 @@ export type SpaceMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -8249,6 +8824,7 @@ export type SpaceMessageQuery = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -8290,6 +8866,16 @@ export type SpaceMessageQuery = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -8417,6 +9003,7 @@ export type OnSpaceMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -8437,6 +9024,7 @@ export type OnSpaceMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -8478,6 +9066,16 @@ export type OnSpaceMessageSubscription = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -8563,6 +9161,7 @@ export type OnSpaceMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -8583,6 +9182,7 @@ export type OnSpaceMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -8620,6 +9220,16 @@ export type OnSpaceMessageSubscription = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -8746,6 +9356,7 @@ export type OnHubMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -8766,6 +9377,7 @@ export type OnHubMessageSubscription = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -8807,6 +9419,16 @@ export type OnHubMessageSubscription = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -8892,6 +9514,7 @@ export type OnHubMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -8912,6 +9535,7 @@ export type OnHubMessageSubscription = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -8949,6 +9573,16 @@ export type OnHubMessageSubscription = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -9074,6 +9708,7 @@ export type CreatePostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9094,6 +9729,7 @@ export type CreatePostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9135,6 +9771,16 @@ export type CreatePostMutation = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -9220,6 +9866,7 @@ export type CreatePostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9240,6 +9887,7 @@ export type CreatePostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9277,6 +9925,16 @@ export type CreatePostMutation = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -9402,6 +10060,7 @@ export type EditPostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9422,6 +10081,7 @@ export type EditPostMutation = {
         loading?: boolean | null;
         type?: string | null;
         mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9463,6 +10123,16 @@ export type EditPostMutation = {
           image?: string | null;
           lastName?: string | null;
         }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+        } | null;
       } | null;
       replySiblingParentId?: {
         __typename?: "Message";
@@ -9548,6 +10218,7 @@ export type EditPostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9568,6 +10239,7 @@ export type EditPostMutation = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9605,6 +10277,16 @@ export type EditPostMutation = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -9762,6 +10444,7 @@ export type MessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    previewUrl?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -9782,6 +10465,7 @@ export type MessageFragmentFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    previewUrl?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -9819,6 +10503,16 @@ export type MessageFragmentFragment = {
       image?: string | null;
       lastName?: string | null;
     }> | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+    }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      duration?: string | null;
+      time?: string | null;
+    } | null;
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -9937,6 +10631,7 @@ export type MessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9957,6 +10652,7 @@ export type MessageFragment = {
       loading?: boolean | null;
       type?: string | null;
       mediaType: MediaTypeEnum;
+      previewUrl?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9994,6 +10690,16 @@ export type MessageFragment = {
         image?: string | null;
         lastName?: string | null;
       }> | null;
+      scheduleMeetMembers?: Array<{
+        __typename?: "ScheduleMessageMemberType";
+        meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      }> | null;
+      scheduleMessageSetting?: {
+        __typename?: "ScheduleMessageSetting";
+        date?: string | null;
+        duration?: string | null;
+        time?: string | null;
+      } | null;
     } | null;
     replySiblingParentId?: {
       __typename?: "Message";
@@ -10079,6 +10785,7 @@ export type MessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    previewUrl?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -10099,6 +10806,7 @@ export type MessageFragment = {
     loading?: boolean | null;
     type?: string | null;
     mediaType: MediaTypeEnum;
+    previewUrl?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -10136,6 +10844,16 @@ export type MessageFragment = {
       image?: string | null;
       lastName?: string | null;
     }> | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+    }> | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      duration?: string | null;
+      time?: string | null;
+    } | null;
   } | null;
   replySiblingParentId?: {
     __typename?: "Message";
@@ -10232,6 +10950,16 @@ export type MeetupFragmentFragment = {
     image?: string | null;
     lastName?: string | null;
   }> | null;
+  scheduleMeetMembers?: Array<{
+    __typename?: "ScheduleMessageMemberType";
+    meetingJoinStatus?: MeetingJoinStatusEnum | null;
+  }> | null;
+  scheduleMessageSetting?: {
+    __typename?: "ScheduleMessageSetting";
+    date?: string | null;
+    duration?: string | null;
+    time?: string | null;
+  } | null;
 };
 
 export type UserQueryVariables = Exact<{
@@ -10323,6 +11051,185 @@ export type UserNameQuery = {
     firstName?: string | null;
     lastName?: string | null;
   };
+};
+
+export type ThreadFlowFragment = {
+  __typename?: "ThreadSetting";
+  email: FlowEnum;
+  feedFlow: FlowEnum;
+  notification: FlowEnum;
+};
+
+export type SoundSettingsFragment = {
+  __typename?: "soundSetting";
+  isTurnedOn?: boolean | null;
+  soundPercentage?: number | null;
+  sound?: {
+    __typename?: "NotificationSound";
+    _id: string;
+    soundName: string;
+    url: string;
+    soundType?: SoundTypeEnum | null;
+  } | null;
+};
+
+export type UserProfileQueryVariables = Exact<{ [key: string]: never }>;
+
+export type UserProfileQuery = {
+  __typename?: "Query";
+  getControlSetting: {
+    __typename?: "ControlSetting";
+    soundControlSettings: {
+      __typename?: "SoundControlSetting";
+      direct_message?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: { __typename?: "NotificationSound"; url: string } | null;
+      } | null;
+      direct_meet?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: { __typename?: "NotificationSound"; url: string } | null;
+      } | null;
+      meet_now?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: { __typename?: "NotificationSound"; url: string } | null;
+      } | null;
+      meetings?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: { __typename?: "NotificationSound"; url: string } | null;
+      } | null;
+    };
+    quietHours?: { __typename?: "QuietHours"; from: string; to: string } | null;
+  };
+};
+
+export type UserNotificationSettingQueryVariables = Exact<{
+  [key: string]: never;
+}>;
+
+export type UserNotificationSettingQuery = {
+  __typename?: "Query";
+  getControlSetting: {
+    __typename?: "ControlSetting";
+    notificationControlSetting: {
+      __typename?: "NotificationCentreSetting";
+      activityUpdates?: boolean | null;
+      systemAlerts?: boolean | null;
+      remainders?: boolean | null;
+      promotional?: boolean | null;
+    };
+    streamControlSetting: {
+      __typename?: "StreamControlSetting";
+      streams: {
+        __typename?: "ThreadSetting";
+        email: FlowEnum;
+        feedFlow: FlowEnum;
+        notification: FlowEnum;
+      };
+      comments: {
+        __typename?: "ThreadSetting";
+        email: FlowEnum;
+        feedFlow: FlowEnum;
+        notification: FlowEnum;
+      };
+      meetups: {
+        __typename?: "ThreadSetting";
+        email: FlowEnum;
+        feedFlow: FlowEnum;
+        notification: FlowEnum;
+      };
+    };
+    soundControlSettings: {
+      __typename?: "SoundControlSetting";
+      direct_message?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: {
+          __typename?: "NotificationSound";
+          _id: string;
+          soundName: string;
+          url: string;
+          soundType?: SoundTypeEnum | null;
+        } | null;
+      } | null;
+      direct_meet?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: {
+          __typename?: "NotificationSound";
+          _id: string;
+          soundName: string;
+          url: string;
+          soundType?: SoundTypeEnum | null;
+        } | null;
+      } | null;
+      meet_now?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: {
+          __typename?: "NotificationSound";
+          _id: string;
+          soundName: string;
+          url: string;
+          soundType?: SoundTypeEnum | null;
+        } | null;
+      } | null;
+      meetings?: {
+        __typename?: "soundSetting";
+        isTurnedOn?: boolean | null;
+        soundPercentage?: number | null;
+        sound?: {
+          __typename?: "NotificationSound";
+          _id: string;
+          soundName: string;
+          url: string;
+          soundType?: SoundTypeEnum | null;
+        } | null;
+      } | null;
+    };
+    quietHours?: { __typename?: "QuietHours"; from: string; to: string } | null;
+  };
+};
+
+export type RingtonesQueryVariables = Exact<{ [key: string]: never }>;
+
+export type RingtonesQuery = {
+  __typename?: "Query";
+  getAllNotificationsSounds: Array<{
+    __typename?: "NotificationSound";
+    _id: string;
+    soundName: string;
+    url: string;
+    soundType?: SoundTypeEnum | null;
+  }>;
+};
+
+export type SetStreamFlowMutationVariables = Exact<{
+  input: EditAStreamControlSetting;
+}>;
+
+export type SetStreamFlowMutation = {
+  __typename?: "Mutation";
+  editAStreamControlSetting: { __typename: "ControlSetting" };
+};
+
+export type SetSoundSettingsMutationVariables = Exact<{
+  input?: InputMaybe<EditASoundControlSetting>;
+}>;
+
+export type SetSoundSettingsMutation = {
+  __typename?: "Mutation";
+  editASoundControlSetting: { __typename: "ControlSetting" };
 };
 
 export const ApplicationFragmentDoc = {
@@ -10596,6 +11503,7 @@ export const ContentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -10662,6 +11570,31 @@ export const MeetupFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -10831,6 +11764,7 @@ export const DirectMessageFragmentFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -10872,6 +11806,22 @@ export const DirectMessageFragmentFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -10896,6 +11846,7 @@ export const DirectMessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -10957,6 +11908,31 @@ export const DirectMessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -11089,6 +12065,7 @@ export const DirectMessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -11150,6 +12127,31 @@ export const DirectMessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -11336,6 +12338,7 @@ export const DirectMessageFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -11377,6 +12380,22 @@ export const DirectMessageFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -11881,6 +12900,9 @@ export const ShelfDetailFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -11940,6 +12962,7 @@ export const ShelfFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -11957,6 +12980,9 @@ export const ShelfFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -12100,6 +13126,7 @@ export const MediaContentFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
         ],
@@ -12286,6 +13313,7 @@ export const MediaWithVersionFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
         ],
@@ -12676,6 +13704,7 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -12737,6 +13766,31 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -12842,6 +13896,7 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -12903,6 +13958,31 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -13192,6 +14272,60 @@ export const MessageFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<MessageFragment, unknown>;
+export const ThreadFlowFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ThreadFlow" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ThreadSetting" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "email" } },
+          { kind: "Field", name: { kind: "Name", value: "feedFlow" } },
+          { kind: "Field", name: { kind: "Name", value: "notification" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ThreadFlowFragment, unknown>;
+export const SoundSettingsFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SoundSettings" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "soundSetting" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sound" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "soundName" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "soundType" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
+          { kind: "Field", name: { kind: "Name", value: "soundPercentage" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SoundSettingsFragment, unknown>;
 export const BreadcrumbDocument = {
   kind: "Document",
   definitions: [
@@ -15500,6 +16634,8 @@ export const GetUserAndGroupDataDocument = {
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "isGroup" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
@@ -15838,6 +16974,10 @@ export const ContentsDocument = {
                       },
                       {
                         kind: "Field",
+                        name: { kind: "Name", value: "previewUrl" },
+                      },
+                      {
+                        kind: "Field",
                         name: { kind: "Name", value: "createdAt" },
                       },
                       {
@@ -15872,6 +17012,7 @@ export const ContentsDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -16026,6 +17167,7 @@ export const GetContentDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -16538,6 +17680,7 @@ export const AdminMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -16599,6 +17742,31 @@ export const AdminMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -16785,6 +17953,7 @@ export const AdminMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -16826,6 +17995,22 @@ export const AdminMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -17121,6 +18306,7 @@ export const DirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -17182,6 +18368,31 @@ export const DirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -17368,6 +18579,7 @@ export const DirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -17409,6 +18621,22 @@ export const DirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -17514,6 +18742,7 @@ export const PostDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -17575,6 +18804,31 @@ export const PostDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -17761,6 +19015,7 @@ export const PostDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -17802,6 +19057,22 @@ export const PostDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -17935,6 +19206,7 @@ export const OnDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -17996,6 +19268,31 @@ export const OnDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -18182,6 +19479,7 @@ export const OnDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -18223,6 +19521,22 @@ export const OnDirectMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "displayName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
               ],
             },
           },
@@ -20010,6 +21324,21 @@ export const GetAMeetInfoGlobalDocument = {
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleMessageSetting" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "date" } },
+                      { kind: "Field", name: { kind: "Name", value: "time" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "duration" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -20286,6 +21615,109 @@ export const GetMeetUpListDocument = {
     },
   ],
 } as unknown as DocumentNode<GetMeetUpListQuery, GetMeetUpListQueryVariables>;
+export const SendMessagesToMeetParticipantsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SendMessagesToMeetParticipants" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateMeetInviteInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sendMessagesToMeetParticipants" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SendMessagesToMeetParticipantsMutation,
+  SendMessagesToMeetParticipantsMutationVariables
+>;
+export const GetChatIdForAdminMessageDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetChatIdForAdminMessage" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getChatIdForAdminMessage" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "meetId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "meetId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "chatId" } },
+                { kind: "Field", name: { kind: "Name", value: "inviteId" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetChatIdForAdminMessageQuery,
+  GetChatIdForAdminMessageQueryVariables
+>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
@@ -21473,6 +22905,14 @@ export const GetAllMembersDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -21549,6 +22989,14 @@ export const GetAllMembersDocument = {
                         name: { kind: "Name", value: "chatId" },
                       },
                     },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "meetId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "meetId" },
+                      },
+                    },
                   ],
                 },
               },
@@ -21608,6 +23056,10 @@ export const GetAllMembersDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "createdAt" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isInMeet" },
                             },
                           ],
                         },
@@ -21884,6 +23336,7 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -21945,6 +23398,31 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -22398,6 +23876,23 @@ export const RequestsDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "slug" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetId" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
                             },
                           ],
                         },
@@ -23313,6 +24808,9 @@ export const CreateArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -23367,6 +24865,7 @@ export const CreateArchiveDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -23441,6 +24940,9 @@ export const EditShelfDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -23495,6 +24997,7 @@ export const EditShelfDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -23611,6 +25114,9 @@ export const GetArchivesDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -23665,6 +25171,7 @@ export const GetArchivesDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -23733,6 +25240,9 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "archiveName" } },
           { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
         ],
       },
     },
@@ -23787,6 +25297,7 @@ export const GetArchiveDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
         ],
       },
     },
@@ -24151,6 +25662,7 @@ export const ShelfContentDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
         ],
@@ -24446,6 +25958,7 @@ export const CreateNewMediaDataDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
         ],
@@ -24684,6 +26197,7 @@ export const EditAMediaDataDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
         ],
@@ -25028,6 +26542,7 @@ export const MediaVersionDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
         ],
@@ -25353,6 +26868,7 @@ export const GetAMediaDataDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
         ],
@@ -25425,6 +26941,209 @@ export const AddMediaRatingDocument = {
 } as unknown as DocumentNode<
   AddMediaRatingMutation,
   AddMediaRatingMutationVariables
+>;
+export const ShareShelfSuggestionsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ShareShelfSuggestions" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: {
+              kind: "Name",
+              value: "getAllSpaceArchivesForCreatingVersionInput2",
+            },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: {
+              kind: "Name",
+              value: "getAllSpaceArchivesForCreatingVersion",
+            },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: {
+                    kind: "Name",
+                    value: "getAllSpaceArchivesForCreatingVersionInput2",
+                  },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "alreadyExists" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+                { kind: "Field", name: { kind: "Name", value: "sourceFrom" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ShareShelfSuggestionsQuery,
+  ShareShelfSuggestionsQueryVariables
+>;
+export const CreateNewShelfVersionDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateNewShelfVersion" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateNewShelfVersionInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewShelfVersion" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Shelf" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ShelfDetail" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SimpleSpaceArchive" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ShelfVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "settings" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "archiveAccess" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ShelfDetail" },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateNewShelfVersionMutation,
+  CreateNewShelfVersionMutationVariables
 >;
 export const GetAllMediaTagsForAArchiveDocument = {
   kind: "Document",
@@ -25744,6 +27463,224 @@ export const SpaceDocument = {
     },
   ],
 } as unknown as DocumentNode<SpaceQuery, SpaceQueryVariables>;
+export const GetASpaceGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetASpaceGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetASpaceByIdGlobalInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getASpaceGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Space" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "accessStatus" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "hubSettingInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaceAccess" },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "profileVisibility",
+                              },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "directMessage",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "directMeet" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "location" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "isTurnedOn" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "latestPostAndContent",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "participantAccess",
+                              },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "creatingRoom",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "invitingParticipants",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "publishingPosts",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "libraryCollection",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetupSolutions" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "broadCast" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "meet" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetings" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "webinars" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Space" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Space" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "banner" },
+            name: { kind: "Name", value: "discoveryImage" },
+          },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "image" },
+            name: { kind: "Name", value: "spaceImage" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "hash" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetASpaceGlobalQuery,
+  GetASpaceGlobalQueryVariables
+>;
 export const GlobalSpacesDocument = {
   kind: "Document",
   definitions: [
@@ -27886,6 +29823,44 @@ export const TenantEditThemeDocument = {
   TenantEditThemeQuery,
   TenantEditThemeQueryVariables
 >;
+export const GetSpaceMapDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceMap" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceTree" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "children" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetSpaceMapQuery, GetSpaceMapQueryVariables>;
 export const SpaceMessageDocument = {
   kind: "Document",
   definitions: [
@@ -28231,6 +30206,10 @@ export const SpaceMessageDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "linkType" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "previewUrl" },
+                      },
                     ],
                   },
                 },
@@ -28271,6 +30250,7 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -28332,6 +30312,31 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -28737,6 +30742,7 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -28798,6 +30804,31 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -29212,6 +31243,7 @@ export const OnHubMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -29273,6 +31305,31 @@ export const OnHubMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -29662,6 +31719,7 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -29723,6 +31781,31 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -30112,6 +32195,7 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "loading" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -30173,6 +32257,31 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -31270,3 +33379,530 @@ export const UserNameDocument = {
     },
   ],
 } as unknown as DocumentNode<UserNameQuery, UserNameQueryVariables>;
+export const UserProfileDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "UserProfile" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getControlSetting" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: { kind: "StringValue", value: "home", block: false },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "soundControlSettings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "direct_message" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sound" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "url" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isTurnedOn" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "soundPercentage" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "direct_meet" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sound" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "url" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isTurnedOn" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "soundPercentage" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meet_now" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sound" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "url" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isTurnedOn" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "soundPercentage" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sound" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "url" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "isTurnedOn" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "soundPercentage" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "quietHours" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "from" } },
+                      { kind: "Field", name: { kind: "Name", value: "to" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UserProfileQuery, UserProfileQueryVariables>;
+export const UserNotificationSettingDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "UserNotificationSetting" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getControlSetting" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: { kind: "StringValue", value: "home", block: false },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "notificationControlSetting" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "activityUpdates" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "systemAlerts" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "remainders" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "promotional" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "streamControlSetting" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "streams" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "ThreadFlow" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "comments" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "ThreadFlow" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetups" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "ThreadFlow" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "soundControlSettings" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "direct_message" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SoundSettings" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "direct_meet" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SoundSettings" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meet_now" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SoundSettings" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SoundSettings" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "quietHours" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "from" } },
+                      { kind: "Field", name: { kind: "Name", value: "to" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ThreadFlow" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ThreadSetting" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "email" } },
+          { kind: "Field", name: { kind: "Name", value: "feedFlow" } },
+          { kind: "Field", name: { kind: "Name", value: "notification" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SoundSettings" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "soundSetting" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sound" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "soundName" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "soundType" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isTurnedOn" } },
+          { kind: "Field", name: { kind: "Name", value: "soundPercentage" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UserNotificationSettingQuery,
+  UserNotificationSettingQueryVariables
+>;
+export const RingtonesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Ringtones" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllNotificationsSounds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "soundName" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "soundType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<RingtonesQuery, RingtonesQueryVariables>;
+export const SetStreamFlowDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetStreamFlow" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditAStreamControlSetting" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAStreamControlSetting" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SetStreamFlowMutation,
+  SetStreamFlowMutationVariables
+>;
+export const SetSoundSettingsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SetSoundSettings" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "EditASoundControlSetting" },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editASoundControlSetting" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "__typename" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SetSoundSettingsMutation,
+  SetSoundSettingsMutationVariables
+>;

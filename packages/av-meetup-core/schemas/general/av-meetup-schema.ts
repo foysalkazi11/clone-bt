@@ -8,6 +8,18 @@ export const AV_MEETUP_PARTICIPANT_GQL_SCHEMA = `
     displayName
 `.trim();
 
+export const AV_MEETUP_SESSION_REQUESTS_GQL_SCHEMA = `
+    uuid
+    clientId
+    email
+    firstName
+    lastName
+    image
+    displayName
+    createdAt
+    updatedAt
+`.trim();
+
 export const AV_MEETUP_SESSION_GQL_SCHEMA = `
   _id 
   sid 
@@ -17,6 +29,9 @@ export const AV_MEETUP_SESSION_GQL_SCHEMA = `
   closedAt
   participants {
     ${AV_MEETUP_PARTICIPANT_GQL_SCHEMA}
+  }
+  requests {
+    ${AV_MEETUP_SESSION_REQUESTS_GQL_SCHEMA}
   }
   activeParticipants {
     ${AV_MEETUP_PARTICIPANT_GQL_SCHEMA}
@@ -52,6 +67,14 @@ export const AV_MEETUP_GQL_SCHEMA = `
     yearlyDate
     monthlyWeek
     monthlyDay
+  }
+  meetingAccess {
+    level
+  }
+  waitingRoom {
+    enabled
+    participantsType
+    waitForHost
   }
   session {
   ${AV_MEETUP_SESSION_GQL_SCHEMA}

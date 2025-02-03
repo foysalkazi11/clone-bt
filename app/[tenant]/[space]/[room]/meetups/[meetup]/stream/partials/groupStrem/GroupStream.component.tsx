@@ -29,6 +29,9 @@ import {
   useRouter,
 } from "next/navigation";
 import generatePrivateMessage from "@atomic/molecules/Editor/Message/utils/generatePrivateMessage";
+import OptionDrawer from "@atomic/organism/Threads/partials/Options.component";
+import { Drawer } from "vaul";
+import { useSpace } from "context/Space.context";
 const GroupStream = () => {
   const {
     tenant = "",
@@ -47,9 +50,15 @@ const GroupStream = () => {
   const router = useRouter();
   const PMUserId = searchParams.get("PMUserId");
   const PMUserName = searchParams.get("PMUserName");
-
+  const [showDrawer, setShowDrawer] = useState(false);
+  const [selected, setSelected] = useState(DEFAULT_SELECTED);
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
+
+  const onHideDrawer = () => {
+    setShowDrawer(false);
+    setSelected(DEFAULT_SELECTED);
+  };
 
   const variables: TSpaceMessageQuery = React.useMemo(
     () => ({
@@ -63,7 +72,6 @@ const GroupStream = () => {
     [space, meetup, room, isRoom],
   );
 
-  const [selected, setSelected] = useState(DEFAULT_SELECTED);
   //   // Exposing imperative editor relevant methods
   //   const editorRef = useRef<EditorRef>(null);
   // Storing all the currently rendered messages
@@ -117,13 +125,32 @@ const GroupStream = () => {
   const posts = data?.listMessagesForSpace?.items || [];
 
   // handle post reply
-  const handleReply = (post: TSelectedMessage) => {
+  const onReply = (post: TSelectedMessage, type?: "STATUS" | "MEET") => {
     setSelected(post);
-    editorRef.current?.setPlaceholder(
-      `Reply ${post.parent?.senderInfo?.displayName}`,
-    );
     editorRef.current?.focus();
+
+    const message = post.sibling || post.parent;
+    switch (type) {
+      case "MEET":
+        editorRef.current?.setPlaceholder(
+          `Message on "${message?.meetInfo?.name}"`,
+        );
+        break;
+      default:
+        editorRef.current?.setPlaceholder(
+          `Reply ${message?.senderInfo?.displayName}`,
+        );
+        break;
+    }
   };
+  // handle post reply
+  // const handleReply = (post: TSelectedMessage) => {
+  //   setSelected(post);
+  //   editorRef.current?.setPlaceholder(
+  //     `Reply ${post.parent?.senderInfo?.displayName}`,
+  //   );
+  //   editorRef.current?.focus();
+  // };
   const modal = useModal();
   const onCopyMessage = useCopyMessage(editorRef);
   const onDeleteMessage = useDelete();
@@ -170,11 +197,15 @@ const GroupStream = () => {
   }, [editorRef.current, PMUserId, PMUserName]);
 
   return (
-    <React.Fragment>
+    <Drawer.Root
+      open={showDrawer}
+      onClose={onHideDrawer}
+      onRelease={onHideDrawer}
+    >
       <Viewer {...modal} />
       {/* <Actionbar title="Stream" /> */}
 
-      <div className={styles.messagePanelContainer__messagesContainer}>
+      <div className={styles.streamPanelContainer__messagesContainer}>
         {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
         <div id="bottom" ref={bottomRef} />
         <Streams
@@ -183,7 +214,7 @@ const GroupStream = () => {
           selected={selected}
           streamsElements={postsRef.current}
           onModal={modal.onShow}
-          onReplies={handleReply}
+          onReplies={onReply}
           onViewReply={() => {}} //
           // onSubscribe={onSubscribe}//
           onDelete={onDeleteMessage}
@@ -201,10 +232,27 @@ const GroupStream = () => {
         <div id="top" ref={topRef} />
         {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
       </div>
-      <div className={styles.messagePanelContainer__editor}>
-        <MessageForm ref={editorRef} onClick={messagePostHandler} />
+      <div className={styles.streamPanelContainer__editor}>
+        <MessageForm
+          id="Editor"
+          key="Thread"
+          ref={editorRef}
+          draftKeys={[tenant, space, room]}
+          placeholder={`Message`}
+          onClick={messagePostHandler}
+        />
       </div>
-    </React.Fragment>
+      <OptionDrawer
+        selected={selected}
+        onHide={onHideDrawer}
+        onCopyText={onCopyMessage}
+        onDelete={onDeleteMessage}
+        onPinMessage={onPinMessage}
+        onReply={onReply}
+        onReact={onReactMessage}
+        onEdit={(message) => editorRef.current?.edit(message)}
+      />
+    </Drawer.Root>
   );
 };
 

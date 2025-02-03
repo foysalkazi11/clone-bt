@@ -38,6 +38,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import getDateAgo from "utils/date/getDateAgo";
 import getUserName from "utils/string/userName";
 import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
+import { faWifi } from "@fortawesome/pro-regular-svg-icons";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -112,7 +113,8 @@ const Post = (props: PostProps) => {
     files,
   } = message;
 
-  const userInfo = adminSenderInfo || senderInfo;
+  // const userInfo = adminSenderInfo || senderInfo;
+  const userInfo = senderInfo;
 
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
@@ -155,11 +157,12 @@ const Post = (props: PostProps) => {
           <Link href={participantURL}>
             <Avatar
               size="4rem"
-              src={
-                adminSenderInfo
-                  ? imagePaths.tenant.logo(tenant, true)
-                  : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
-              }
+              // src={
+              //   adminSenderInfo
+              //     ? imagePaths.tenant.logo(tenant, true)
+              //     : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
+              // }
+              src={imagePaths.profile(tenant, userInfo!._id, "avatar", true)}
               className="mr-20"
             />
           </Link>
@@ -183,7 +186,7 @@ const Post = (props: PostProps) => {
           <header className={styles.post__header}>
             <div className={styles.post__info}>
               <h4>
-                {getUserName(userInfo)}
+                {`${getUserName(userInfo)} ${adminSenderInfo ? `(Admin)` : ""}`}
                 {props.isPrivate && (
                   <Icon
                     icon={faLock}
@@ -194,7 +197,12 @@ const Post = (props: PostProps) => {
                 )}
               </h4>
               {senderInfo?.isInMeet && (
-                <Icon icon={faHeadphones} size={14} color="var(--foreground)" />
+                <Icon
+                  icon={faWifi}
+                  size={14}
+                  color="var(--color-accepted)"
+                  style={{ transform: "rotate(45deg)" }}
+                />
               )}
               <a></a>
               {createdAt ? (

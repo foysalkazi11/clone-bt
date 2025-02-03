@@ -25,7 +25,7 @@ export interface IconButtonProps {
   /** Size for the button. i.e "2rem"|"20px"|20 */
   size?: Size;
   /** Fontawesome icon */
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
   /** Size for the icon*/
   iconSize?: Size;
   /** Color for the icon; Must be in hexa code. i.e #eee | #333 */
@@ -110,7 +110,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           children
         ) : (
           <FontAwesomeIcon
-            icon={icon!}
+            icon={icon as IconDefinition}
             color={getColor(iconColor)}
             style={{
               width: iconSize,

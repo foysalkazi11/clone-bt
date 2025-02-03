@@ -54,22 +54,23 @@ const PanelProvider = (prop: PropsWithChildren) => {
 
   const { meetup, breakoutRoom } = useParams<Params>();
   const pathname = usePathname();
-  const isMobile = useMediaQuery("md");
+  // const isMobile = useMediaQuery("md");
+  const isTablet = useMediaQuery("lg");
 
   const [state, setState] = useState({
     ...DEFAULT_PANEL_STATE,
-    left: !Boolean(meetup || breakoutRoom),
+    // left: !Boolean(meetup || breakoutRoom),
   });
 
   useLayoutEffect(() => {
-    if (isMobile) {
+    if (isTablet) {
       setState({
         left: false,
         center: true,
         right: false,
       });
     }
-  }, [isMobile]);
+  }, [isTablet]);
 
   /** Handling mobile panel navigation */
   const navigatePanel = useCallback((panel: TPanel) => {
@@ -103,15 +104,15 @@ const PanelProvider = (prop: PropsWithChildren) => {
   }, []);
 
   useEffect(() => {
-    if (isTriggered.current && isMobile) {
+    if (isTriggered.current && isTablet) {
       navigatePanel(isTriggered.current);
       isTriggered.current = null;
     }
-  }, [isMobile, navigatePanel, pathname]);
+  }, [isTablet, navigatePanel, pathname]);
 
   const navigate = (panel: TPanel, link?: string) => {
     /** Skipping navigation handling on desktop */
-    if (!isMobile) return;
+    if (!isTablet) return;
     /** If we click on the same menu link which is already activated then we directly open the right panel */
     if (link && pathname === link) return navigatePanel(panel);
     /** If we are visiting a different page */

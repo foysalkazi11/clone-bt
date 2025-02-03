@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/alt-text */
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client";
-import React, { Fragment, useMemo, useState } from "react";
+import React, { Fragment, useEffect, useMemo, useState } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faArrowDownToLine,
@@ -24,7 +24,7 @@ import getFileExtension from "utils/string/getFileExtension";
 import ExternalLink from "./partials/ExternalLink";
 import Audio from "./partials/Audio";
 import Video from "./partials/Video";
-import Unsupported from "./partials/Unsupported";
+import {Unsupported, UnsupportedFileType} from "./partials/Unsupported";
 import Document from "./partials/Document";
 import Image from "./partials/Image";
 import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
@@ -37,14 +37,27 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { GeneralViewerFooter as Footer } from "./partials/ViewerFooter";
+import {NotionPreview} from "./partials/NotionPreview";
+import { Client } from '@notionhq/client'
+import { NotionCompatAPI } from 'notion-compat'
+import { addons } from "library/axios";
+import { set } from "lodash";
+import { useUser } from "context/Auth.context";
+import { useTenant } from "context/Tenant.context";
+
 export type ContentFragment =
   ContentsQuery["listUserFileBundle"]["mediaData"][number] & {
     contentFrom?: "archive" | "pageContent";
+    versionId?: string;
   };
 
 type ViewerProps = ReturnType<typeof useModal> & {
   contentFrom?: "archive" | "pageContent";
-  onAddToShelf?: (folderId: string, fileId: string) => void;
+  onAddToShelf?: (
+    folderId: string,
+    fileId: string,
+    file?: ContentFragment,
+  ) => void;
 };
 
 const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
@@ -65,6 +78,16 @@ export const EmbedViewer = (props: ViewerProps) => {
   const isMeetup = params?.meetup !== "meetup";
   const toggleShelf = useShelf(shelves);
 
+  const isEmoji = (str: string) => {
+    const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
+      if (urlRegex.test(str)) {
+      return false;
+    }
+  
+    const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
+    return emojiRegex.test(str);
+  };
+
   if (!content) return;
 
   const { name, url, linkMetaData, mediaType } = content;
@@ -78,14 +101,21 @@ export const EmbedViewer = (props: ViewerProps) => {
           onClick={onHide}
           className="mr-10"
         />
-        {mediaType === MediaTypeEnum.Link ? (
-          <img
-            src={linkMetaData?.platform?.favicon!}
-            alt={linkMetaData?.platform?.name!}
-            height={32}
-            width={32}
-            className="mr-10"
-          />
+        {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
+          !isEmoji(linkMetaData?.platform?.favicon) ? (
+            <img
+              src={linkMetaData?.platform?.favicon}
+              alt={linkMetaData?.platform?.name!}
+              height={32}
+              width={32}
+              className="mr-10"
+            />
+          ) : (
+            <span className="mr-10">
+              {/* If the favicon is not an image, display it as text (emoji) */}
+              {linkMetaData?.platform?.favicon}
+            </span>
+          )
         ) : (
           <Icon size={32} className="mr-10">
             {icon}
@@ -145,7 +175,11 @@ export const EmbedViewer = (props: ViewerProps) => {
                         isSelected: folder.files?.includes(content?._id || ""),
                         handler: () =>
                           onAddToShelf
-                            ? onAddToShelf(folder._id, content?._id || "")
+                            ? onAddToShelf(
+                                folder._id,
+                                content?._id || "",
+                                content,
+                              )
                             : toggleShelf(
                                 {
                                   files: [
@@ -195,7 +229,13 @@ export const EmbedViewer = (props: ViewerProps) => {
         <Frame {...content} contentFrom={props?.contentFrom} />
       </div>
       {content.mediaType !== MediaTypeEnum.Image && (
-        <Footer content={{ ...content, contentFrom: props?.contentFrom }} />
+        <Footer
+          content={{
+            ...content,
+            contentFrom: props?.contentFrom,
+            versionId: content?.versionId,
+          }}
+        />
       )}
     </Fragment>
   );
@@ -204,15 +244,105 @@ export const EmbedViewer = (props: ViewerProps) => {
 export default Viewer;
 
 const Frame = (props: ContentFragment) => {
-  const { mediaType } = props;
+  const { token } = useUser();
+  const { slug: tenant } = useTenant();
 
-  if (mediaType === MediaTypeEnum.Video) return <Video {...props} />;
-  else if (mediaType === MediaTypeEnum.Image) return <Image {...props} />;
-  else if (mediaType === MediaTypeEnum.Link) return <ExternalLink {...props} />;
-  else if (mediaType === MediaTypeEnum.File) return <Document {...props} />;
-  else if (mediaType === MediaTypeEnum.Audio) return <Audio {...props} />;
-  else return <Unsupported url={props.url} placeholder="opened file" />;
+  const { mediaType, url, previewUrl } = props;
+  const [isNotionLink, isPublic] = url?.includes("notion.site") ? [true, true] :  url?.includes("notion.so")? [true, false] : [false, false];
+  const [recordMap, setRecordMap] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    setLoading(true); // Start loading whenever mediaType changes
+    setError(null); // Clear any previous errors
+    setRecordMap(null); // Reset recordMap for a fresh fetch
+
+    if (mediaType === MediaTypeEnum.Link && isNotionLink) {
+     
+
+      const fetchNotionPage = async (pageId: string, accessType: 'public' | 'private') => {
+        try {
+          const resp = await addons.get(`/notion/page/${pageId}/data/${accessType}`, {
+            headers: {
+              Authorization: token,
+              Tenant: tenant,
+            },
+          });
+          const recordMap = resp?.data?.data;
+          setRecordMap(recordMap);
+        } catch (err) {
+          console.error("Error fetching Notion page:", err);
+          setError(err as any);
+        } finally {
+          setLoading(false); // Stop loading after fetch completes
+        }
+      };
+
+      if(isPublic){
+        const pageId = extractNotionPageId(url, "public");
+        pageId ? fetchNotionPage(pageId, "public") : setLoading(false);
+      }else if(!isPublic && previewUrl){
+        const pageId = extractNotionPageId(previewUrl, "private");
+        pageId ? fetchNotionPage(pageId, "private") : setLoading(false);
+      }else{
+        setLoading(false);
+      }
+    } else {
+      // Stop loading immediately for non-Notion links or other media types
+      setLoading(false);
+    }
+  }, [mediaType, isNotionLink, isPublic, url, tenant, token, previewUrl]);
+
+  useEffect(() => {
+    console.log("RecordMap updated:", recordMap);
+  }, [recordMap]);
+
+  if (loading) {
+    return <div className={styles.loadingIndicator}>Loading...</div>;
+  }
+
+  if (error) {
+    console.error("Error fetching content:", error);
+    return <ExternalLink {...props} />;
+  }
+
+  // Render appropriate component based on mediaType
+  switch (mediaType) {
+    case MediaTypeEnum.Video:
+      return <Video {...props} />;
+    case MediaTypeEnum.Image:
+      return <Image {...props} />;
+    case MediaTypeEnum.Link:
+      if (isNotionLink && recordMap) {
+        return <NotionPreview blocks={recordMap} loading={loading} />;
+      } else {
+        return <ExternalLink {...props} />;
+      }
+    case MediaTypeEnum.File:
+      return <Document {...props} />;
+    case MediaTypeEnum.Audio:
+      return <Audio {...props} />;
+    default:
+      if(!loading && url)
+        return <ExternalLink {...props} />;
+  }
 };
+
+const extractNotionPageId = (url: string, pageType: 'public' | 'private'): string | null => {
+  if(pageType === 'public'){
+    const regex = /notion\.site\/(?:.*-)?([a-zA-Z0-9\-]+)/;
+    const match = url.match(regex);
+    
+    return match ? match[1] : null; // Return the ID if found, otherwise return null
+  }else{
+    const params = new URLSearchParams(url.split('?')[1]);
+    const pId = params.get('pId');
+    const wId = params.get('wId'); // might need later
+    console.log(pId, wId);
+    return pId || null;
+  }
+}
 
 export const useModal = () => {
   const [modal, setModal] = useState(false);

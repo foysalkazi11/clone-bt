@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -13,6 +13,7 @@ import routes from "routes";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 import { useMeetupActions, usePreview } from "@av-meetup-react/contexts";
 import { usePanel } from "context/Panel.context";
+import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 
 type MeetupPanel = "meetup" | "schedule" | "mirror";
 
@@ -45,7 +46,11 @@ const MeetupMirrorPage = () => {
   const router = useRouter();
   const { actions } = usePreview();
   const meetupActions = useMeetupActions();
-  const { toggle } = usePanel();
+  const { toggle, openPanel } = usePanel();
+  const { checkAndRequestPermissions } = useMediaPermissionBanner();
+  useEffect(() => {
+    checkAndRequestPermissions();
+  }, [checkAndRequestPermissions]);
 
   const handleJoinMeet = async () => {
     // await actions.joinMeeting((space as string) || "");
@@ -62,6 +67,7 @@ const MeetupMirrorPage = () => {
   const handleCancelChanges = () => {
     try {
       meetupActions.resume();
+      toggle("right");
       handleJoinMeet();
     } catch (error) {
       console.log(error);
@@ -78,12 +84,14 @@ const MeetupMirrorPage = () => {
     }
   };
 
+  useEffect(() => {
+    openPanel("right");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <React.Fragment>
-      <Actionbar
-        title="Meetup Mirror"
-        //onCustomBack={handleCancelChanges}
-      />
+      <Actionbar title="Meetup Mirror" onCustomBack={handleCancelChanges} />
 
       <div className={styles.meetupMirrorContainer}>
         {isMeetup && (

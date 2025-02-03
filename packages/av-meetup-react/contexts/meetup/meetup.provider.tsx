@@ -39,7 +39,10 @@ import {
 import { encoder } from "../../utility/helpers";
 import { MeetupContext } from "./meetup.context";
 import { MeetupService } from "@av-meetup-core/services";
-import { JoinMeetupResponse } from "@av-meetup-core/schemas";
+import {
+  GuestJoinMeetupInput,
+  JoinMeetupResponse,
+} from "@av-meetup-core/schemas";
 import { BrowserStorage } from "@av-meetup-core/utility";
 import {
   AVMeetup,
@@ -58,7 +61,6 @@ import {
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 
 interface MeetupProviderProps {
-  token?: string;
   tenantId?: string;
 }
 
@@ -118,17 +120,16 @@ export class MeetupProvider extends Component<
       canCreateCanvasPages: false,
     },
   };
+  subjects: MeetupLiveSubject = {
+    roomDisconnect: new Subject<string>(),
+    updateParticipants: new Subject<boolean>(),
+  };
   private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
   private readonly lockKey = "meetup-operations-lock";
   private readonly meetupService: MeetupService;
   private meetupEndStatus$ = new Subject<MeetupEndReminder>();
   private inactivityTimer$ = new BehaviorSubject<boolean>(false);
   private debounceTimeMs = 60000 * 5;
-  subjects: MeetupLiveSubject = {
-    roomDisconnect: new Subject<string>(),
-    updateParticipants: new Subject<boolean>(),
-  };
-
   observer: MeetupLiveObservable = {
     activityObserver: this.inactivityTimer$.asObservable().pipe(
       switchMap((isInactive) =>
@@ -142,21 +143,6 @@ export class MeetupProvider extends Component<
     meetupEndObserver: this.meetupEndStatus$.asObservable(),
   };
 
-  get isPaused() {
-    return (
-      this.state.externalState.isPreviewActive ||
-      !this.state.externalState.isActive
-    );
-  }
-
-  get room() {
-    return this.state.externalState.room;
-  }
-
-  get isConnected() {
-    return this.state.externalState.isConnected;
-  }
-
   constructor(props: MeetupProviderProps) {
     super(props);
     const participantSession = this.storage.getItem("session-state");
@@ -168,15 +154,16 @@ export class MeetupProvider extends Component<
         participantSession.isMicrophoneEnabled;
     }
 
-    this.meetupService = new MeetupService();
-    if (props.token && props.tenantId) {
-      this.meetupService.update(props.token, props.tenantId);
+    this.meetupService = new MeetupService(props.tenantId);
+    if (props.tenantId) {
+      this.meetupService.update(props.tenantId);
     }
 
     this.actions = {
       changeLayout: this.changeLayout.bind(this),
       getLocalTracks: this.getLocalTracks.bind(this),
       joinMeetup: this.joinMeetup.bind(this),
+      joinMeetupAsGuest: this.joinMeetupAsGuest.bind(this),
       exitForAll: this.exitForAll.bind(this),
       leaveMeetup: this.leaveMeetup.bind(this),
       enableCamera: this.enableCamera.bind(this),
@@ -198,21 +185,31 @@ export class MeetupProvider extends Component<
     };
   }
 
+  get isPaused() {
+    return (
+      this.state.externalState.isPreviewActive ||
+      !this.state.externalState.isActive
+    );
+  }
+
+  get room() {
+    return this.state.externalState.room;
+  }
+
+  get isConnected() {
+    return this.state.externalState.isConnected;
+  }
+
   async componentDidUpdate(prevProps: PropsWithChildren<MeetupProviderProps>) {
-    if (
-      (prevProps.token !== this.props.token ||
-        prevProps.tenantId !== this.props.tenantId) &&
-      this.props.token &&
-      this.props.tenantId
-    ) {
-      this.meetupService.update(this.props.token, this.props.tenantId);
+    if (prevProps.tenantId !== this.props.tenantId && this.props.tenantId) {
+      this.meetupService.update(this.props.tenantId);
     }
   }
 
   async componentDidMount() {
     const participantSession = this.storage.getItem("session-state");
-    if (this.props.token && this.props.tenantId) {
-      this.meetupService.update(this.props.token, this.props.tenantId);
+    if (this.props.tenantId) {
+      this.meetupService.update(this.props.tenantId);
     }
     if (participantSession) {
       this.setState((prevState) => ({
@@ -245,19 +242,6 @@ export class MeetupProvider extends Component<
   async leave(meetupId: string) {
     console.log("leaving meetup");
     await this.meetupService.exitForAll(meetupId);
-  }
-
-  private async muteTrack(track: LocalTrack<Track.Kind>) {
-    if (track) {
-      await track.mute();
-    }
-  }
-
-  private async unmuteTrack(track: LocalTrack<Track.Kind>) {
-    if (track) {
-      track.stop();
-      await track.unmute();
-    }
   }
 
   pauseMediaStream = (disableSpeaker: boolean) => {
@@ -406,280 +390,6 @@ export class MeetupProvider extends Component<
     }
   };
 
-  private async joinMeetup(
-    id: string,
-    spaceId: string,
-  ): Promise<JoinMeetupResponse["joinMeetup"]> {
-    {
-      try {
-        const participantSession = this.storage.getItem("session-state");
-
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            isCameraEnabled: participantSession?.isCameraEnabled ?? false,
-            isMicrophoneEnabled:
-              participantSession?.isMicrophoneEnabled ?? false,
-            activeDeviceMap: {
-              ...prevState.externalState.activeDeviceMap,
-              camera: participantSession?.defaultCamera,
-              microphone: participantSession?.defaultMicrophone,
-              speaker: participantSession?.defaultSpeaker,
-            },
-          },
-        }));
-
-        // Update session state with camera and microphone availability
-        this.updateSessionState({
-          isCameraEnabled: participantSession?.isCameraEnabled ?? false,
-          isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
-          defaultCamera: participantSession?.defaultCamera,
-          defaultMicrophone: participantSession?.defaultMicrophone,
-          defaultSpeaker: participantSession?.defaultSpeaker,
-        });
-
-        const response = await this.meetupService.joinMeetup(id, spaceId);
-        console.log("checking response", response);
-        if (response) {
-          const {
-            permissions,
-            tokenResponse: { token, serverUri },
-          } = response;
-
-          const { time } = response;
-
-          console.log("checking time", time);
-          if (time?.endTime) {
-            const currentTime = Date.now();
-            const endTime = new Date(time?.endTime).getTime();
-
-            const tenMinutesBefore = calculateTenMinutesBeforeEnd(
-              time?.endTime,
-            );
-            const oneMinuteBefore = calculateOneMinuteBeforeEnd(time?.endTime);
-
-            if (tenMinutesBefore > currentTime) {
-              setTimeout(() => {
-                const newCurrentTime = Date.now();
-                const remainingTime = endTime - newCurrentTime;
-                console.log("10 minutes before meetup ends");
-                this.meetupEndStatus$.next({
-                  type: AVMeetupEndStatus.TenMinutesBefore,
-                  remainingTime: remainingTime,
-                });
-              }, tenMinutesBefore - currentTime);
-            }
-
-            if (oneMinuteBefore > currentTime) {
-              setTimeout(() => {
-                const newCurrentTime = Date.now();
-                const remainingTime = endTime - newCurrentTime;
-                console.log("1 minute before meetup ends");
-                this.meetupEndStatus$.next({
-                  type: AVMeetupEndStatus.OneMinuteBefore,
-                  remainingTime: remainingTime,
-                });
-              }, oneMinuteBefore - currentTime);
-            }
-          }
-
-          await this.connectRoom(serverUri, token);
-
-          // Update state with connection information and permissions
-          this.setState((prevState) => ({
-            externalState: {
-              ...prevState.externalState,
-              isConnected: true,
-              isActive: true,
-              session: response.session,
-            },
-            permissions: {
-              ...prevState.permissions,
-              ...permissions,
-            },
-          }));
-
-          return response;
-        }
-
-        return response;
-      } catch (error) {
-        console.log("Failed to join meetup:", error);
-
-        console.error("Failed to join meetup:", error);
-        throw error;
-      }
-    }
-  }
-
-  private participantMetadataToJSON = (
-    metadata?: string,
-  ): MeetupParticipantMetadata => {
-    if (metadata) {
-      try {
-        return JSON.parse(metadata);
-      } catch (error) {
-        console.error("Error parsing localParticipant metadata:", error);
-      }
-    }
-
-    return {
-      role: AVMeetupParticipantRoleType.Guest,
-      id: "",
-      uid: "",
-      userId: "",
-      image: "",
-      displayName: "",
-      title: "",
-      firstName: "",
-      lastName: "",
-      email: "",
-      permissions: defaultPermissions,
-      isPinned: false,
-      isPaused: false,
-    };
-  };
-
-  private roomMetadataToJSON = (metadata?: string): MeetupRoomMetadata => {
-    if (metadata) {
-      try {
-        const roomMetadata: MeetupRoomMetadata = JSON.parse(metadata);
-        if (!roomMetadata.layout) {
-          roomMetadata.layout = "grid";
-        }
-        return roomMetadata;
-      } catch (error) {
-        console.error("Error parsing localParticipant metadata:", error);
-      }
-    }
-
-    return {
-      layout: "grid",
-      pinnedSpeakers: [],
-    };
-  };
-
-  private async leaveMeetup(): Promise<LeaveMeetupResponse> {
-    return navigator.locks.request(this.lockKey, async () => {
-      const { localParticipant, remoteParticipant, localTracks } =
-        this.state.externalState;
-      const participants = [localParticipant, ...remoteParticipant];
-
-      let userInfo: MeetupParticipantMetadata | undefined;
-
-      if (localParticipant?.metadata) {
-        try {
-          userInfo = JSON.parse(
-            localParticipant.metadata,
-          ) as MeetupParticipantMetadata;
-        } catch (error) {
-          console.error("Error parsing localParticipant metadata:", error);
-          userInfo = undefined;
-        }
-      }
-
-      if (userInfo?.role === "Host") {
-        const hostCount = participants.filter((participant) => {
-          try {
-            if (participant?.metadata) {
-              const participantInfo = JSON.parse(
-                participant.metadata,
-              ) as MeetupParticipantMetadata;
-              return participantInfo.role === "Host";
-            }
-          } catch (error) {
-            console.error("Error parsing participant metadata:", error);
-            return false;
-          }
-        }).length;
-
-        if (hostCount > 1) {
-          localTracks.forEach((track) => {
-            track.stop();
-          });
-          this.storage.setItem("session-state", {
-            isCameraEnabled: false,
-            isMicrophoneEnabled: false,
-          });
-
-          this.setState((prevState) => ({
-            externalState: {
-              ...prevState.externalState,
-              isConnected: false,
-              isCameraEnabled: false,
-              isMicrophoneEnabled: false,
-              isCanvasStarted: false,
-              isScreenShared: false,
-            },
-          }));
-
-          await this.disconnectRoom();
-          this.handleDisconnect();
-          return {
-            state: true,
-            message: "More than one host detected, leaving meetup.",
-          };
-        } else if (hostCount === 1 && participants.length === 1) {
-          localTracks.forEach((track) => {
-            track.stop();
-          });
-          this.storage.setItem("session-state", {
-            isCameraEnabled: false,
-            isMicrophoneEnabled: false,
-          });
-
-          this.setState((prevState) => ({
-            externalState: {
-              ...prevState.externalState,
-              isConnected: false,
-              isCameraEnabled: false,
-              isMicrophoneEnabled: false,
-              isCanvasStarted: false,
-              isScreenShared: false,
-            },
-          }));
-
-          await this.disconnectRoom();
-          this.handleDisconnect();
-
-          return {
-            state: true,
-            message: "More than one host detected, leaving meetup.",
-          };
-        } else {
-          console.error("Cannot leave. You are the only host in the meetup.");
-          return {
-            state: false,
-            message: "Cannot leave. You are the only host in the meetup.",
-          };
-        }
-      } else {
-        this.state.externalState.localTracks.forEach((track) => {
-          track.stop();
-        });
-        this.storage.setItem("session-state", {
-          isCameraEnabled: false,
-          isMicrophoneEnabled: false,
-        });
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            isConnected: false,
-            isCameraEnabled: false,
-            isMicrophoneEnabled: false,
-            isCanvasStarted: false,
-            isScreenShared: false,
-          },
-        }));
-
-        await this.disconnectRoom();
-        this.handleDisconnect();
-
-        return { state: true, message: "Left meeting successfully" };
-      }
-    });
-  }
-
   async componentWillUnmount() {
     this.cleanupLocalTracks();
     await this.disconnectRoom();
@@ -744,6 +454,7 @@ export class MeetupProvider extends Component<
     }
     return undefined;
   }
+
   async getAudioTrackById(deviceId: string): Promise<LocalTrack | undefined> {
     if (this.room) {
       const options: CreateLocalTracksOptions = {
@@ -1394,13 +1105,6 @@ export class MeetupProvider extends Component<
     });
   };
 
-  private async stopTrack(track: LocalTrack<Track.Kind>) {
-    if (track) {
-      track.stop();
-      track.mediaStreamTrack.stop();
-    }
-  }
-
   enableCanvas = async () => {
     return navigator.locks.request(this.lockKey, async () => {
       this.setState((prevState) => ({
@@ -1426,6 +1130,7 @@ export class MeetupProvider extends Component<
       }
     });
   };
+
   disableCanvas = async () => {
     return navigator.locks.request(this.lockKey, async () => {
       this.setState((prevState) => ({
@@ -1451,6 +1156,397 @@ export class MeetupProvider extends Component<
       }
     });
   };
+
+  private async muteTrack(track: LocalTrack<Track.Kind>) {
+    if (track) {
+      await track.mute();
+    }
+  }
+
+  private async unmuteTrack(track: LocalTrack<Track.Kind>) {
+    if (track) {
+      track.stop();
+      await track.unmute();
+    }
+  }
+
+  private async joinMeetupAsGuest(data: GuestJoinMeetupInput) {
+    try {
+      const participantSession = this.storage.getItem("session-state");
+
+      this.setState((prevState) => ({
+        externalState: {
+          ...prevState.externalState,
+          isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+          isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
+          activeDeviceMap: {
+            ...prevState.externalState.activeDeviceMap,
+            camera: participantSession?.defaultCamera,
+            microphone: participantSession?.defaultMicrophone,
+            speaker: participantSession?.defaultSpeaker,
+          },
+        },
+      }));
+
+      // Update session state with camera and microphone availability
+      this.updateSessionState({
+        isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+        isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
+        defaultCamera: participantSession?.defaultCamera,
+        defaultMicrophone: participantSession?.defaultMicrophone,
+        defaultSpeaker: participantSession?.defaultSpeaker,
+      });
+
+      const response = await this.meetupService.joinMeetupAsGuest(data);
+      console.log("checking response", response);
+      if (response) {
+        const {
+          permissions,
+          tokenResponse: { token, serverUri },
+        } = response;
+
+        const { time } = response;
+
+        console.log("checking time", time);
+        if (time?.endTime) {
+          const currentTime = Date.now();
+          const endTime = new Date(time?.endTime).getTime();
+
+          const tenMinutesBefore = calculateTenMinutesBeforeEnd(time?.endTime);
+          const oneMinuteBefore = calculateOneMinuteBeforeEnd(time?.endTime);
+
+          if (tenMinutesBefore > currentTime) {
+            setTimeout(() => {
+              const newCurrentTime = Date.now();
+              const remainingTime = endTime - newCurrentTime;
+              console.log("10 minutes before meetup ends");
+              this.meetupEndStatus$.next({
+                type: AVMeetupEndStatus.TenMinutesBefore,
+                remainingTime: remainingTime,
+              });
+            }, tenMinutesBefore - currentTime);
+          }
+
+          if (oneMinuteBefore > currentTime) {
+            setTimeout(() => {
+              const newCurrentTime = Date.now();
+              const remainingTime = endTime - newCurrentTime;
+              console.log("1 minute before meetup ends");
+              this.meetupEndStatus$.next({
+                type: AVMeetupEndStatus.OneMinuteBefore,
+                remainingTime: remainingTime,
+              });
+            }, oneMinuteBefore - currentTime);
+          }
+        }
+
+        await this.connectRoom(serverUri, token);
+
+        // Update state with connection information and permissions
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            isConnected: true,
+            isActive: true,
+            session: response.session,
+          },
+          permissions: {
+            ...prevState.permissions,
+            ...permissions,
+          },
+        }));
+
+        return response;
+      }
+
+      return response;
+    } catch (error) {
+      console.log("Failed to join meetup:", error);
+
+      console.error("Failed to join meetup:", error);
+      throw error;
+    }
+  }
+  private async joinMeetup(
+    id: string,
+    spaceId: string,
+  ): Promise<JoinMeetupResponse["joinMeetup"]> {
+    {
+      try {
+        const participantSession = this.storage.getItem("session-state");
+
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+            isMicrophoneEnabled:
+              participantSession?.isMicrophoneEnabled ?? false,
+            activeDeviceMap: {
+              ...prevState.externalState.activeDeviceMap,
+              camera: participantSession?.defaultCamera,
+              microphone: participantSession?.defaultMicrophone,
+              speaker: participantSession?.defaultSpeaker,
+            },
+          },
+        }));
+
+        // Update session state with camera and microphone availability
+        this.updateSessionState({
+          isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+          isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
+          defaultCamera: participantSession?.defaultCamera,
+          defaultMicrophone: participantSession?.defaultMicrophone,
+          defaultSpeaker: participantSession?.defaultSpeaker,
+        });
+
+        const response = await this.meetupService.joinMeetup(id, spaceId);
+        console.log("checking response", response);
+        if (response) {
+          const {
+            permissions,
+            tokenResponse: { token, serverUri },
+          } = response;
+
+          const { time } = response;
+
+          console.log("checking time", time);
+          if (time?.endTime) {
+            const currentTime = Date.now();
+            const endTime = new Date(time?.endTime).getTime();
+
+            const tenMinutesBefore = calculateTenMinutesBeforeEnd(
+              time?.endTime,
+            );
+            const oneMinuteBefore = calculateOneMinuteBeforeEnd(time?.endTime);
+
+            if (tenMinutesBefore > currentTime) {
+              setTimeout(() => {
+                const newCurrentTime = Date.now();
+                const remainingTime = endTime - newCurrentTime;
+                console.log("10 minutes before meetup ends");
+                this.meetupEndStatus$.next({
+                  type: AVMeetupEndStatus.TenMinutesBefore,
+                  remainingTime: remainingTime,
+                });
+              }, tenMinutesBefore - currentTime);
+            }
+
+            if (oneMinuteBefore > currentTime) {
+              setTimeout(() => {
+                const newCurrentTime = Date.now();
+                const remainingTime = endTime - newCurrentTime;
+                console.log("1 minute before meetup ends");
+                this.meetupEndStatus$.next({
+                  type: AVMeetupEndStatus.OneMinuteBefore,
+                  remainingTime: remainingTime,
+                });
+              }, oneMinuteBefore - currentTime);
+            }
+          }
+
+          await this.connectRoom(serverUri, token);
+
+          // Update state with connection information and permissions
+          this.setState((prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              isConnected: true,
+              isActive: true,
+              session: response.session,
+            },
+            permissions: {
+              ...prevState.permissions,
+              ...permissions,
+            },
+          }));
+
+          return response;
+        }
+
+        return response;
+      } catch (error) {
+        console.log("Failed to join meetup:", error);
+
+        console.error("Failed to join meetup:", error);
+        throw error;
+      }
+    }
+  }
+
+  private participantMetadataToJSON = (
+    metadata?: string,
+  ): MeetupParticipantMetadata => {
+    if (metadata) {
+      try {
+        return JSON.parse(metadata);
+      } catch (error) {
+        console.error("Error parsing localParticipant metadata:", error);
+      }
+    }
+
+    return {
+      role: AVMeetupParticipantRoleType.Guest,
+      id: "",
+      uid: "",
+      userId: "",
+      image: "",
+      displayName: "",
+      title: "",
+      firstName: "",
+      lastName: "",
+      email: "",
+      permissions: defaultPermissions,
+      isPinned: false,
+      isPaused: false,
+    };
+  };
+
+  private roomMetadataToJSON = (metadata?: string): MeetupRoomMetadata => {
+    if (metadata) {
+      try {
+        const roomMetadata: MeetupRoomMetadata = JSON.parse(metadata);
+        if (!roomMetadata.layout) {
+          roomMetadata.layout = "grid";
+        }
+        return roomMetadata;
+      } catch (error) {
+        console.error("Error parsing localParticipant metadata:", error);
+      }
+    }
+
+    return {
+      layout: "grid",
+      pinnedSpeakers: [],
+    };
+  };
+
+  private async leaveMeetup(): Promise<LeaveMeetupResponse> {
+    return navigator.locks.request(this.lockKey, async () => {
+      const { localParticipant, remoteParticipant, localTracks } =
+        this.state.externalState;
+      const participants = [localParticipant, ...remoteParticipant];
+
+      let userInfo: MeetupParticipantMetadata | undefined;
+
+      if (localParticipant?.metadata) {
+        try {
+          userInfo = JSON.parse(
+            localParticipant.metadata,
+          ) as MeetupParticipantMetadata;
+        } catch (error) {
+          console.error("Error parsing localParticipant metadata:", error);
+          userInfo = undefined;
+        }
+      }
+
+      if (userInfo?.role === "Host") {
+        const hostCount = participants.filter((participant) => {
+          try {
+            if (participant?.metadata) {
+              const participantInfo = JSON.parse(
+                participant.metadata,
+              ) as MeetupParticipantMetadata;
+              return participantInfo.role === "Host";
+            }
+          } catch (error) {
+            console.error("Error parsing participant metadata:", error);
+            return false;
+          }
+        }).length;
+
+        if (hostCount > 1) {
+          localTracks.forEach((track) => {
+            track.stop();
+          });
+          this.storage.setItem("session-state", {
+            isCameraEnabled: false,
+            isMicrophoneEnabled: false,
+          });
+
+          this.setState((prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              isConnected: false,
+              isCameraEnabled: false,
+              isMicrophoneEnabled: false,
+              isCanvasStarted: false,
+              isScreenShared: false,
+            },
+          }));
+
+          await this.disconnectRoom();
+          this.handleDisconnect();
+          return {
+            state: true,
+            message: "More than one host detected, leaving meetup.",
+          };
+        } else if (hostCount === 1 && participants.length === 1) {
+          localTracks.forEach((track) => {
+            track.stop();
+          });
+          this.storage.setItem("session-state", {
+            isCameraEnabled: false,
+            isMicrophoneEnabled: false,
+          });
+
+          this.setState((prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              isConnected: false,
+              isCameraEnabled: false,
+              isMicrophoneEnabled: false,
+              isCanvasStarted: false,
+              isScreenShared: false,
+            },
+          }));
+
+          await this.disconnectRoom();
+          this.handleDisconnect();
+
+          return {
+            state: true,
+            message: "More than one host detected, leaving meetup.",
+          };
+        } else {
+          console.error("Cannot leave. You are the only host in the meetup.");
+          return {
+            state: false,
+            message: "Cannot leave. You are the only host in the meetup.",
+          };
+        }
+      } else {
+        this.state.externalState.localTracks.forEach((track) => {
+          track.stop();
+        });
+        this.storage.setItem("session-state", {
+          isCameraEnabled: false,
+          isMicrophoneEnabled: false,
+        });
+        this.setState((prevState) => ({
+          externalState: {
+            ...prevState.externalState,
+            isConnected: false,
+            isCameraEnabled: false,
+            isMicrophoneEnabled: false,
+            isCanvasStarted: false,
+            isScreenShared: false,
+          },
+        }));
+
+        await this.disconnectRoom();
+        this.handleDisconnect();
+
+        return { state: true, message: "Left meeting successfully" };
+      }
+    });
+  }
+
+  private async stopTrack(track: LocalTrack<Track.Kind>) {
+    if (track) {
+      track.stop();
+      track.mediaStreamTrack.stop();
+    }
+  }
 
   handleDisconnect = async () => {
     if (this.state.externalState.room) {
@@ -1494,6 +1590,7 @@ export class MeetupProvider extends Component<
   }
 
   private readonly actions: MeetupActions;
+
   render() {
     const { children } = this.props;
 

@@ -1,9 +1,20 @@
+@import "mixins";
+
+.wrapper {
+  // overflow: auto;
+  @include sidePanelPaddingWrapper;
+}
 .participantContainer {
   width: 100%;
   padding: 2rem;
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  &__borderBottom {
+    width: 70%;
+    border-bottom: 1px solid var(--border);
+    margin: auto;
+  }
 }
 .singleParticipantContainer {
   width: 100%;
@@ -15,6 +26,11 @@
     display: flex;
     align-items: center;
     gap: 2rem;
+    &__header {
+      color: var(--foreground-dark);
+      font-size: 1.6rem;
+      font-weight: 400;
+    }
   }
   &__participantName {
     // font-family: Segoe UI;
@@ -24,6 +40,6 @@
   &__rightSide {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 2rem;
   }
 }

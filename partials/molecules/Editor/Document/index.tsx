@@ -1,4 +1,4 @@
-import { useQuery } from "@apollo/client";
+import { useLazyQuery, useQuery } from "@apollo/client";
 import { IconDefinition, faCheck } from "@fortawesome/pro-light-svg-icons";
 import {
   faAlignCenter,
@@ -28,9 +28,10 @@ import React, { ChangeEvent, Fragment, useEffect, useState } from "react";
 
 import styles from "./index.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { GET_ARCHIVES } from "@graphql/shelf.graphql";
+import { GET_ARCHIVES, LINK_PREVIEW } from "@graphql/shelf.graphql";
 import { useSpace } from "context/Space.context";
 import { TippyPopover } from "library/tippy";
+import isValidLink from "utils/string/isValidLink";
 
 const getBtnClass = (isActive?: boolean, customClass?: string) => {
   return `${styles.toolbar__btn} ${isActive ? styles["toolbar__btn--active"] : ""} ${customClass || ""}`;
@@ -177,7 +178,7 @@ const AlignTool = ({ editor }: { editor: Editor }) => {
 };
 
 type HeadersType = {
-  [key: number]: IconDefinition;
+  [key: number]: TFontawesomeIcon;
 };
 const Headers: HeadersType = {
   1: faH1,
@@ -241,6 +242,8 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState("");
 
+  const [getMetaData] = useLazyQuery(LINK_PREVIEW);
+
   useEffect(() => {
     if (editor?.isFocused) {
       setOpen(false);
@@ -275,12 +278,36 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
     setOpen(false);
   };
 
+  const embedLink = async () => {
+    const { state } = editor;
+    const { from, to } = state.selection;
+    const selectedText = state.doc.textBetween(from, to, " ");
+
+    if (!isValidLink(selectedText)) return;
+
+    const { data } = await getMetaData({
+      variables: {
+        link: selectedText,
+      },
+    });
+
+    if (!data) return;
+    const metadata = data.linkPreview;
+    editor
+      .chain()
+      .focus()
+      .setLinkEmbed({
+        url: metadata.url,
+        title: metadata.title,
+        description: metadata.description,
+        image: metadata.image,
+        favicon: metadata.platform?.favicon,
+      })
+      .run();
+  };
   return (
     <div className={styles.link}>
-      <button
-        className={getBtnClass(editor?.isActive("link"), styles.align__active)}
-        onClick={onLinkOpen}
-      >
+      <button className={getBtnClass()} onClick={embedLink}>
         <Icon icon={faLink} size={15} />
       </button>
       {open && (
@@ -303,27 +330,7 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
 const ImageTool = ({ editor }: { editor: Editor }) => {
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] as File;
-    editor
-      ?.chain()
-      .focus()
-      .setImage({ src: URL.createObjectURL(file) })
-      .run();
-
-    const fileName = file.name;
-    const folderName = "space_blogs";
-    axios({
-      method: "post",
-      headers: {
-        "content-type": "image/png",
-      },
-      url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}/api/v1/image/convert-webp?image_name=${fileName}&folder_name=${folderName}`,
-      data: file,
-    }).then((res) => {
-      const url = res.data?.data?.file_url;
-      if (url) {
-        editor?.chain().focus().setImage({ src: url }).run();
-      }
-    });
+    editor?.chain().focus().setImageEmbed({ file }).run();
   };
 
   return (

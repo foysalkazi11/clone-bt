@@ -26,7 +26,7 @@ const tokenDefault: TToken = {
 };
 //redirectUrl
 const VerificationPage = ({ params, searchParams }: PageProps) => {
-  const { description } = useTenant();
+  const { slug, description } = useTenant();
   // const searchParams = useSearchParams();
   const { redirectUrl = "" } = searchParams;
   const email = searchParams?.email || searchParams?.verifyEmail;
@@ -84,7 +84,10 @@ const VerificationPage = ({ params, searchParams }: PageProps) => {
   return (
     <section className={styles.auth}>
       <aside className={styles.auth__aside}>
-        <img src={getTenantImage("logo", params.tenant)} alt="Tenant Logo" />
+        <img
+          src={getTenantImage("logo", slug, { domain: true })}
+          alt="Tenant Logo"
+        />
         <p>{description}</p>
       </aside>
       <main className={styles.auth__main}>

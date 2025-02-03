@@ -1,0 +1,39 @@
+.link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background-color: var(--background);
+  cursor: pointer;
+  &__content {
+    display: flex;
+    flex-direction: column;
+    width: 70%;
+    padding: 0.5rem 1.5rem;
+    h3 {
+      font-size: 1.6rem;
+      color: var(--foreground-dark);
+    }
+    p {
+      font-size: 1.4rem;
+      color: var(--foreground);
+    }
+  }
+  &__url {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    i {
+      font-style: normal;
+      font-weight: 500;
+      font-size: 1.2rem;
+    }
+    img {
+      height: 2rem;
+      width: 2rem;
+    }
+  }
+  &__cover {
+    width: 30%;
+    height: 100%;
+  }
+}

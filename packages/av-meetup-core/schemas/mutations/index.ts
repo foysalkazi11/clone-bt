@@ -14,3 +14,6 @@ export * from "./update-participant-role.graphql";
 export * from "./pause-meetup-participant.graphql";
 export * from "./join-meetup-guest.graphql";
 export * from "./join-peek-guest.graphql";
+export * from "./accept-guest-request";
+export * from "./deny-guest-request";
+export * from "./guest-request-action";

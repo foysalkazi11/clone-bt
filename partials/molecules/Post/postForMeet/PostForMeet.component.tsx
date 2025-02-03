@@ -125,7 +125,7 @@ const PostForMeet = (props: PostProps) => {
     receiverInfo,
     chatId,
   } = message;
-  // console.log({ postForMeet: message });
+  //console.log({ postForMeet: meetInfo });
 
   const params = useParams<MessageParams>();
   const searchParams = useSearchParams();
@@ -338,7 +338,7 @@ const PostForMeet = (props: PostProps) => {
 
 export default PostForMeet;
 
-const meetIcon = (meetupType: MeetupTypeEnum) => {
+export const meetIcon = (meetupType: MeetupTypeEnum) => {
   let icon = faCirclePlay;
   switch (meetupType) {
     case MeetupTypeEnum.Meet:

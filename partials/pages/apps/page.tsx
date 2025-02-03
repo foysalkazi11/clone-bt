@@ -29,6 +29,7 @@ const AppsPage = ({ params }: { params: Params }) => {
         filterOnlyActiveOnes: true,
       },
     },
+    fetchPolicy: "network-only",
   });
 
   return (

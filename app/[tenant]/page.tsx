@@ -3,6 +3,16 @@ import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import RecentSpaces from "@atomic/organism/Cards/RecentSpace/Community.component";
+// core styles shared by all of react-notion-x (required)
+import 'react-notion-x/src/styles.css'
+
+// used for code syntax highlighting (optional)
+import 'prismjs/themes/prism-tomorrow.css'
+
+// used for rendering equations (optional)
+import 'katex/dist/katex.min.css'
+
+
 import {
   faMoonStars,
   faSearch,
@@ -41,6 +51,7 @@ import { GET_A_MEET_INFO_BY_CODE } from "@graphql/meetup.graphql";
 import { useRouter } from "next/navigation";
 import notification from "library/notification";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import pushNotification from "utils/ui/pushNotification";
 
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();

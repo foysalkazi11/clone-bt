@@ -1,86 +1,37 @@
 "use client";
-import { useApolloClient } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import {
   faUser,
   faRightFromBracket,
   faRightToBracket,
-  faSunBright,
-  faMoonStars,
 } from "@fortawesome/pro-regular-svg-icons";
 import imagePaths from "configs/images";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useParams, useRouter } from "next/navigation";
-import React, { useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import React, { useMemo } from "react";
 import routes from "routes";
 import styles from "./UserMenu.module.scss";
 import Link from "next/link";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBell } from "@fortawesome/pro-solid-svg-icons";
 import {
   faCommentLines,
   faCameraWeb,
-  faPhone,
-  faPersonCircleCheck,
-  faEllipsisV,
-  faCommentSlash,
   faCircleUser,
 } from "@fortawesome/pro-light-svg-icons";
-import { useMutation, useQuery } from "@apollo/client";
-import { EDIT_TENANT_THEME } from "@graphql/tenant.graphql";
-import { useTheme } from "context/Theme.context";
-import { TippyPopover } from "library/tippy";
 import useNavigation from "hooks/useNavigation";
-import { SearchParams } from "../Threads/types/enums";
-import {
-  TOneToOneMeetupInput,
-  useToCreateOneToOneMeetup,
-} from "hooks/api/meetup/useToCreateNewMeetup";
+import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import notification from "library/notification";
 import QuickNavigation from "./QuickNavigation/QuickNavigation.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import NotificationMenu from "../NotificationMenu/NotificationMenu.component";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
-  const { space } = useParams();
-  const { id: user, existInTenant } = useUser();
-  const { signOut } = useAuthMethod();
-  const { theme, toggleTheme } = useTheme();
-
+  const { existInTenant } = useUser();
   const isMd = useMediaQuery("md");
-  const menus = useMemo(() => {
-    let menu: TMenu[] = [];
-
-    if (user) {
-      menu = [
-        {
-          title: "Profile",
-          icon: faUser,
-          url: `/${tenant}/${routes.userProfile}`,
-        },
-        {
-          title: "Log Out",
-          icon: faRightFromBracket,
-          handler: () => signOut(`/${tenant}`),
-        },
-      ];
-    }
-
-    if (isMd && !user) {
-      menu = [
-        ...menu,
-        { title: "Login", icon: faRightToBracket, url: `/${tenant}/login` },
-        { title: "Sign Up", icon: faRightToBracket, url: `/${tenant}/signup` },
-      ];
-    }
-    return menu;
-  }, [isMd, signOut, tenant, user]);
 
   if (!existInTenant && !isMd) {
     return (
@@ -115,15 +66,7 @@ const UserMenu = () => {
         variant="outline"
         className="mr-20"
       /> */}
-      <Menu items={menus}>
-        <Avatar
-          size="3.5rem"
-          src={imagePaths.profile(tenant, user, "avatar", true)}
-          status={user ? "online" : "offline"}
-          isUser={!!user}
-          className="pointer"
-        />
-      </Menu>
+      <UserAvatarWithMenu />
     </div>
   );
 };
@@ -196,3 +139,49 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
 };
 
 export default UserMenu;
+
+export const UserAvatarWithMenu = () => {
+  const { id: tenant } = useTenant();
+  const { id: user, existInTenant } = useUser();
+  const { signOut } = useAuthMethod();
+  const isMd = useMediaQuery("md");
+  const menus = useMemo(() => {
+    let menu: TMenu[] = [];
+
+    if (user) {
+      menu = [
+        {
+          title: "Profile",
+          icon: faUser,
+          url: `/${tenant}/${routes.userProfile}`,
+        },
+        {
+          title: "Log Out",
+          icon: faRightFromBracket,
+          handler: () => signOut(`/${tenant}`),
+        },
+      ];
+    }
+
+    if (isMd && !user) {
+      menu = [
+        ...menu,
+        { title: "Login", icon: faRightToBracket, url: `/${tenant}/login` },
+        { title: "Sign Up", icon: faRightToBracket, url: `/${tenant}/signup` },
+      ];
+    }
+    return menu;
+  }, [isMd, signOut, tenant, user]);
+
+  return (
+    <Menu items={menus}>
+      <Avatar
+        size="3.5rem"
+        src={imagePaths.profile(tenant, user, "avatar", true)}
+        status={user ? "online" : "offline"}
+        isUser={!!user}
+        className="pointer"
+      />
+    </Menu>
+  );
+};

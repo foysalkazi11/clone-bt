@@ -1,5 +1,10 @@
 import notification from "library/notification";
-import { useMeetup, usePreview } from "@av-meetup-react/contexts";
+import {
+  useMeetup,
+  useMeetupGuestSocket,
+  useMeetupGuestSocketListener,
+  usePreview,
+} from "@av-meetup-react/contexts";
 import { MeetStatusEnum } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
@@ -9,12 +14,13 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 import React from "react";
 import routes from "routes";
+import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 
 const useJoinMeetup = () => {
   const { actions, service } = useMeetup();
   const { actions: previewActions } = usePreview();
-  const { space, room, meetup } = useParams();
-  const { updateUserMeetupStatus } = useMeetupContext();
+  const { space, room, meetup: meetupId } = useParams();
+  const { updateUserMeetupStatus, currentMeetups } = useMeetupContext();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
   const router = useRouter();
   const { id } = useUser();
@@ -22,7 +28,43 @@ const useJoinMeetup = () => {
   const [loading, setLoading] = React.useState(false);
   const queryParams = useSearchParams();
   const chatId = queryParams.get("chatId");
+  const email = queryParams.get("email");
+  const passcode = queryParams.get("passcode");
+  const meetup = meetupId || queryParams.get("meetupId");
   const isRoom = room !== "room";
+  const socket = useMeetupGuestSocket();
+  const { currentMeetup } = currentMeetups;
+  const hasJoinedRef = React.useRef(false);
+
+  // // Listener for join request acceptance
+  // useMeetupGuestSocketListener("join-request-accepted", async (data) => {
+  //   console.log("Join request accepted:", data);
+  //   if (hasJoinedRef.current) return; // Skip if already joined
+  //   if (!meetup) return notification("error", "Meetup not found");
+  //   if (!passcode) return notification("error", "passcode not found");
+  //   try {
+  //     hasJoinedRef.current = true; // Mark as joined before the async operation
+  //     await actions.joinMeetupAsGuest({
+  //       email: data.email,
+  //       id: (meetup as string) || "",
+  //       passcode,
+  //     });
+  //     updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
+  //   } catch (error) {
+  //     hasJoinedRef.current = false; // Reset if join fails
+  //   }
+  // });
+
+  // // Listener for join request denial
+  // useMeetupGuestSocketListener("join-request-denied", (data) => {
+  //   try {
+  //     console.log("Join request denied:", data);
+  //     notification("error", "Join request denied");
+  //     handleRedirect();
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // });
 
   const handleRedirect = React.useCallback(() => {
     if (chatId) {
@@ -43,9 +85,10 @@ const useJoinMeetup = () => {
       router.push(navigate.toSpace({ page: routes.library.meetups }, isRoom));
     }
   }, [chatId, router, navigate, isRoom]);
-
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
+    if (!meetup) return notification("error", "Meetup not found");
+    // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
     try {
       await previewActions.exitPreview();
       await actions.joinMeetup(
@@ -64,6 +107,7 @@ const useJoinMeetup = () => {
       // service?.updateMeetup({ startTime: new Date() });
       setLoading(false);
     } catch (error: any) {
+      // updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       setLoading(false);
       notification(
         "error",
@@ -72,18 +116,51 @@ const useJoinMeetup = () => {
       handleRedirect();
     }
   }, [
+    meetup,
     previewActions,
     actions,
-    meetup,
     space,
     updateUserMeetupStatus,
     handleUpdateMeetStatus,
     id,
-    // service,
     handleRedirect,
   ]);
 
-  return { loading, handleJoinMeet, handleRedirect };
+  const handleJoinMeetForGuest = React.useCallback(async () => {
+    // console.log(
+    //   "handleJoinMeetForGuest",
+    //   meetup,
+    //   email,
+    //   currentMeetup?.session?._id,
+    // );
+
+    if (!meetup) return notification("error", "Meetup not found");
+    if (!email) return notification("error", "Guest email not found");
+    if (!currentMeetup?.session?._id)
+      return notification("error", "Meetup session timed out");
+    setLoading(true);
+    try {
+      // console.log("calling requestToJoinMeetup");
+
+      await socket.requestToJoinMeetup({
+        meetup: (meetup as string) || "", // The unique identifier of the meetup
+        email, // Guest's email address
+        session: currentMeetup?.session?._id, // Session identifier
+      });
+
+      setLoading(false);
+    } catch (error: any) {
+      console.log(error);
+      setLoading(false);
+      notification(
+        "error",
+        error?.response?.data?.message || "Not able to join meeting",
+      );
+      // handleRedirect();
+    }
+  }, [meetup, email, currentMeetup?.session?._id, socket]);
+
+  return { loading, handleJoinMeet, handleRedirect, handleJoinMeetForGuest };
 };
 
 export default useJoinMeetup;

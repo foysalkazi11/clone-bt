@@ -25,9 +25,11 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { usePreview } from "@av-meetup-react/contexts/preview";
 import { useMeetupActions } from "@av-meetup-react/contexts";
+import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const StreamLayout = ({ children }: any) => {
-  const { right, toggle, closePanel } = usePanel();
+  const { right, left, toggle, closePanel } = usePanel();
   const params = useParams<Params>();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
@@ -44,12 +46,15 @@ const StreamLayout = ({ children }: any) => {
   const Wrapper = pathname.includes("/settings") ? Fragment : Panel;
   const { actions } = usePreview();
   const meetupActions = useMeetupActions();
+  const isTablet = useMediaQuery("lg");
+  const isMobile = useMediaQuery("md");
 
   if (isMeetup && !userMeetupStatus?.isJoined) return null;
 
   const togglePanel = () => {
     if (isMeetup && pathname.includes("/mirror") && right) {
       toggle("right");
+      if (left && isTablet && !isMobile) closePanel("left");
       const streamRoute = navigate.toSpace(
         {
           page: routes.library_meetup.stream,
@@ -62,6 +67,7 @@ const StreamLayout = ({ children }: any) => {
       router.push(streamRoute);
     } else {
       toggle("right");
+      if (left && isTablet && !isMobile) closePanel("left");
     }
   };
 
@@ -88,6 +94,10 @@ function getIcon(pathname: string, params: Params, spaceType: SpaceType) {
   if (pathname.includes("/archive")) {
     if (pathname.includes("/comments")) return faCommentLines;
     else return faFolders;
+  }
+  // mirror Menu
+  if (pathname.includes("/mirror")) {
+    return faMirror;
   }
 
   // Room Panel

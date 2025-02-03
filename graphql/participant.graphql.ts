@@ -12,6 +12,7 @@ export const GET_SPACE_MEMBERS = gql(`
     $searchTerm: String
     $sortBy: FileBundleSortEnum
     $chatId: String
+    $meetId: String
   ) {
     getAllMembersOfASpace(
       input: {
@@ -22,6 +23,7 @@ export const GET_SPACE_MEMBERS = gql(`
         filter: { searchTerm: $searchTerm }
         sortBy: $sortBy
         chatId: $chatId
+        meetId: $meetId
       }
     ) {
       users {
@@ -36,6 +38,7 @@ export const GET_SPACE_MEMBERS = gql(`
           location
           timeZone
           createdAt
+          isInMeet
         }
         roleType
         postCount
@@ -119,6 +122,10 @@ export const GET_REQUESTING_PARTICIPANTS = gql(`
           _id
           name
           slug
+        }
+        meetId {
+          _id
+          name
         }
         mediaVersion {
           _id

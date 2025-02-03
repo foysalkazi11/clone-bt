@@ -48,6 +48,8 @@ import notification from "library/notification";
 import getLocaleDateString from "utils/date/getLocaleDateString";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
+import { uniqueId } from "lodash";
+import addContentToStream from "utils/storage/addContentToStream";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
@@ -91,10 +93,20 @@ const ContentList = (props: ContentListProps) => {
   const searchParams: any = useSearchParams();
   const paramsMediaId = searchParams.get("mediaId");
 
+  const isEmoji = (str: string) => {
+    const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
+      if (urlRegex.test(str)) {
+      return false;
+    }
+  
+    const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
+    return emojiRegex.test(str);
+  };
+ 
   const addMediaToShelf = React.useCallback(
     (media: Content, shelveId: string, isExist: boolean) => {
       const { _id, spaceInfo, createdAt } = media;
-
+     
       if (isExist) {
         notification("info", "Media already exists");
       } else {
@@ -151,7 +163,7 @@ const ContentList = (props: ContentListProps) => {
             createdAt && getLocaleDateString(new Date(createdAt || ""));
           const isLastItem = index + 1 === contents.length;
           const userName = getUserName(senderInfo);
-
+          
           return (
             <figure
               key={_id + media.url + Math.random()}
@@ -207,13 +219,19 @@ const ContentList = (props: ContentListProps) => {
               />
               <figcaption>
                 <div className="flex ai-center">
-                  {mediaType === MediaTypeEnum.Link &&
-                  linkMetaData?.platform?.favicon ? (
-                    <img
-                      src={linkMetaData?.platform?.favicon!}
-                      alt={linkMetaData?.platform?.name!}
-                      className={styles.image__linkImage}
-                    />
+                {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
+                    !isEmoji(linkMetaData?.platform?.favicon) ? (
+                      <img
+                        src={linkMetaData?.platform?.favicon}
+                        alt={linkMetaData?.platform?.name!}
+                        className={styles.image__linkImage}
+                      />
+                    ) : (
+                      <span className="mr-5">
+                        {/* If the favicon is not an image, display it as text (emoji) */}
+                        {linkMetaData?.platform?.favicon}
+                      </span>
+                    )
                   ) : (
                     <Icon
                       size={20}
@@ -221,7 +239,7 @@ const ContentList = (props: ContentListProps) => {
                       onClick={() =>
                         onFileIconClick(
                           getFileExtension(media?.url || ""),
-                          mediaType,
+                          mediaType
                         )
                       }
                     >
@@ -317,19 +335,25 @@ const ContentList = (props: ContentListProps) => {
                               {
                                 icon: faBarsStaggered,
                                 title: "Add To Stream",
-                                url: navigation.toSpace(
-                                  {
-                                    page: isMeetup
-                                      ? routes.library_meetup.stream
-                                      : routes.library.contents,
-                                    space: spaceInfo?.slug,
-                                    queryParams: {
-                                      [SearchParams.MESSAGE_SHARE_POINTER]: _id,
-                                    },
-                                  },
-                                  isRoom,
-                                  isMeetup,
-                                ),
+                                handler: () => {
+                                  const uid = addContentToStream(media);
+                                  router.push(
+                                    navigation.toSpace(
+                                      {
+                                        page: isMeetup
+                                          ? routes.library_meetup.stream
+                                          : routes.library.contents,
+                                        space: spaceInfo?.slug,
+                                        queryParams: {
+                                          [SearchParams.MESSAGE_SHARE_POINTER]:
+                                            uid,
+                                        },
+                                      },
+                                      isRoom,
+                                      isMeetup,
+                                    ),
+                                  );
+                                },
                               },
                             ]),
                         media.mediaType === MediaTypeEnum.Link

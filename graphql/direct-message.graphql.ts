@@ -53,6 +53,7 @@ gql(`
       displayName
       lastName
       firstName
+      image
     }
     inviteInfo {
       status
@@ -70,6 +71,12 @@ gql(`
       displayName
       lastName
       firstName
+      image
+    }
+    inheritance @client {
+      source
+      link
+      breadcrumb
     }
   }
   fragment DirectMessage on Message {

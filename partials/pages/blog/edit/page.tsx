@@ -32,7 +32,8 @@ import parseImage from "@atomic/molecules/Editor/utils/parseImage";
 import getUserName from "utils/string/userName";
 import { getAvatarPath } from "configs/images";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
-import ResizableImageExtension from "@atomic/molecules/Editor/Document/partials/ImageResize";
+import { LinkEmbed } from "library/tiptap/LinkEmbed";
+import { ImageEditor } from "library/tiptap/ImageEditor";
 
 interface BlogDetailsProps {
   params: {
@@ -69,11 +70,18 @@ const BlogEditor = (props: BlogDetailsProps) => {
       TiptapLink.configure({
         openOnClick: false,
       }),
-      Image,
-      ImageResize,
+      LinkEmbed,
+      ImageEditor,
     ],
     autofocus: true,
-    content: ``,
+    content: {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+        },
+      ],
+    },
   });
 
   const { data } = useQuery(GET_BLOG, {

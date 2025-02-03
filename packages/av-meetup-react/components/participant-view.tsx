@@ -43,6 +43,7 @@ export function ParticipantView(props: PropsWithChildren<Props>) {
       }}
     >
       {!state.isLocal &&
+        !props.peek &&
         state.isAudioEnabled &&
         meetupState.isSpeakerEnabled && (
           <AudioTrackView

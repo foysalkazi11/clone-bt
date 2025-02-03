@@ -10,7 +10,10 @@ import { SPACE_USER_TYPE } from "data/users";
 import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
+  AVMeetupModeStatus,
   AVMeetupType,
+  MeetingAccessLevel,
+  WaitingRoomType,
 } from "@av-meetup-core/enums";
 import { z } from "zod";
 import notification from "library/notification";
@@ -23,6 +26,7 @@ import {
 } from "@av-meetup-core/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  useReschedulePastMeetup,
   useToCreateNewMeetup,
   useToCreateNewMeetupForStream,
   useToUpdateMeetup,
@@ -40,6 +44,11 @@ import {
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
+import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import Button from "@atomic/atoms/Button/Button.component";
+import ScheduleMeetingSettings from "./partials/settings/ScheduleMeetingSettings.component";
 
 export enum MonthlyWeekEnum {
   First = "First",
@@ -122,6 +131,10 @@ const meetupDetailsSchema = z
     endByDate: z.string().optional(), // Initially optional
     endByOccurrence: z.string().optional(),
     meetupEndPreference: z.nativeEnum(MeetupEndPreferenceEnum).optional(),
+    waitingRoomEnable: z.array(z.string()).optional(),
+    waitingRoomParticipantType: z.nativeEnum(WaitingRoomType),
+    waitForHost: z.array(z.string()).optional(),
+    meetingAccessLabel: z.nativeEnum(MeetingAccessLevel),
   })
   // .refine(
   //   (data) =>
@@ -170,11 +183,11 @@ const defaultMeetupDetails: TMeetupDetails = {
   daysInterval: "",
   weeksInterval: "",
   weeksOccursOn: [
-    AVMeetupDaysEnum.Monday,
-    AVMeetupDaysEnum.Tuesday,
-    AVMeetupDaysEnum.Wednesday,
-    AVMeetupDaysEnum.Thursday,
-    AVMeetupDaysEnum.Friday,
+    // AVMeetupDaysEnum.Monday,
+    // AVMeetupDaysEnum.Tuesday,
+    // AVMeetupDaysEnum.Wednesday,
+    // AVMeetupDaysEnum.Thursday,
+    // AVMeetupDaysEnum.Friday,
   ],
   monthsInterval: "",
   monthlyOccurOnDayInterval: "",
@@ -184,6 +197,10 @@ const defaultMeetupDetails: TMeetupDetails = {
   monthlyDay: AVMeetupDaysEnum.Monday,
   meetupEndPreference: MeetupEndPreferenceEnum.ByDate,
   yearsInterval: "",
+  waitingRoomEnable: [],
+  waitingRoomParticipantType: WaitingRoomType.GuestsOnly,
+  waitForHost: [],
+  meetingAccessLabel: MeetingAccessLevel.OPEN,
 };
 
 type ScheduleMeetupProps = {
@@ -209,6 +226,7 @@ const ScheduleMeetup = ({
   const [createMeetupLoading, setCreateMeetupLoading] = React.useState(false);
   const handleCreateNewMeetup = useToCreateNewMeetup();
   const handleUpdateMeetup = useToUpdateMeetup();
+  const handleReschedulePastMeetup = useReschedulePastMeetup();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const handleUpdateMeetupStream = useUpdateMeetStream();
@@ -222,6 +240,7 @@ const ScheduleMeetup = ({
   const menu = React.useMemo(
     () => [
       { menu: "Details", disable: false },
+      { menu: "Settings", disable: false },
       { menu: "Invites", disable: editMeetupId ? false : true },
     ],
     [editMeetupId],
@@ -233,8 +252,25 @@ const ScheduleMeetup = ({
 
   useEffect(() => {
     if (currentMeetup) {
-      const { recurring, title, description, duration, endTime, recurrence } =
-        currentMeetup;
+      const {
+        recurring,
+        title,
+        description,
+        duration,
+        endTime,
+        recurrence,
+        waitingRoom,
+        meetingAccess,
+      } = currentMeetup;
+      // console.log({
+      //   meetingAccess: meetingAccess?.level,
+      //   meetingAccessLabel: MeetingAccessLevel.Private,
+      // });
+      // console.log({
+      //   meetingAccess: meetingAccess?.level,
+      //   meetingAccessLabel: MeetingAccessLevel.OPEN,
+      // });
+
       const { date: startDate, time: startTime } = separateDateAndTime(
         currentMeetup?.startTime || new Date(),
       );
@@ -256,7 +292,16 @@ const ScheduleMeetup = ({
           recurrence?.intervalCount === -1 || null
             ? ""
             : `${recurrence?.intervalCount}`,
+        waitForHost: waitingRoom?.waitForHost ? ["waitForHost"] : [],
+        waitingRoomEnable: waitingRoom?.enabled ? ["waitingRoomEnable"] : [],
       };
+      if (waitingRoom?.participantsType) {
+        resetDate.waitingRoomParticipantType = waitingRoom?.participantsType;
+      }
+      if (meetingAccess?.level) {
+        resetDate.meetingAccessLabel = meetingAccess?.level;
+      }
+
       if (recurring) {
         const { date: endTime } = separateDateAndTime(
           recurrence?.endDate || new Date(),
@@ -413,19 +458,45 @@ const ScheduleMeetup = ({
       // })),
       participants: [],
       id: editMeetupId,
+      waitingRoom: {
+        waitForHost: value?.waitForHost?.length ? true : false,
+        enabled: value?.waitingRoomEnable?.length ? true : false,
+        participantsType: value?.waitingRoomParticipantType,
+      },
+      meetingAccess: {
+        //@ts-ignore
+        level:
+          value?.meetingAccessLabel === "Open"
+            ? "OPEN"
+            : value?.meetingAccessLabel,
+      },
     };
 
     console.log({ value, dataToSend });
     try {
       setCreateMeetupLoading(true);
       const response = editMeetupId
-        ? await handleUpdateMeetup(dataToSendForEdit)
+        ? currentMeetup?.status === AVMeetupModeStatus.Closed
+          ? await handleReschedulePastMeetup(editMeetupId, dataToSendForEdit)
+          : await handleUpdateMeetup(dataToSendForEdit)
         : await handleCreateNewMeetup({
             ...dataToSend,
             roomId: isRoom ? (room as string) : "",
             spaceId: (space as string) || "",
             // everyone: participants?.length ? false : true,
             everyone: false,
+            waitingRoom: {
+              waitForHost: value?.waitForHost?.length ? true : false,
+              enabled: value?.waitingRoomEnable?.length ? true : false,
+              participantsType: value?.waitingRoomParticipantType,
+            },
+            meetingAccess: {
+              //@ts-ignore
+              level:
+                value?.meetingAccessLabel === "Open"
+                  ? "OPEN"
+                  : value?.meetingAccessLabel,
+            },
           });
       const input = {
         //meetId: response.id || "",
@@ -444,17 +515,15 @@ const ScheduleMeetup = ({
         // })),
         meetStatus: MeetStatusEnum.Scheduled,
         isScheduleMeetup: true,
-        scheduleMessageSetting:
-          value.recurring === ReoccurringIntervalEnum.None
-            ? {}
-            : {
-                date: new Date(
-                  `${value.date} ${value?.time}` || new Date(),
-                ).toISOString(),
-                duration: value.duration,
-                recurring: capitalizeFirstLetter(value.recurring),
-                weekdays: dataToSend.recurrence?.weeklyDays,
-              },
+        scheduleMessageSetting: {
+          date: new Date(
+            `${value.date} ${value?.time}` || new Date(),
+          ).toISOString(),
+          duration: value.duration,
+          recurring: capitalizeFirstLetter(value.recurring),
+          weekdays: dataToSend.recurrence?.weeklyDays,
+          time: value?.time || "",
+        },
       };
       const inputForCreateNewStream: MeetForStreamInput = {
         ...input,
@@ -499,9 +568,60 @@ const ScheduleMeetup = ({
     console.log(value);
   };
 
+  useEffect(() => {
+    if (editMeetupId) {
+      currentMeetups.getMeetupById(editMeetupId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editMeetupId]);
+
   return (
     <div className={styles.meetups}>
-      <MeetupHeader title="Schedule Meetup" onBack={handleChangePanel} />
+      <Actionbar
+        title={"Schedule Meetup"}
+        // title={
+        //   currentMeetup?.status === AVMeetupModeStatus.Closed
+        //     ? "Reschedule Meetup"
+        //     : editMeetupId
+        //       ? "Update Meetup"
+        //       : "Schedule Meetup"
+        // }
+        onCustomBack={handleChangePanel}
+      >
+        {tabValue === "Details" && (
+          <Button
+            type="button"
+            align="center"
+            variant="contained"
+            color="secondary"
+            butSize="sm"
+            disabled={createMeetupLoading}
+            onClick={methods.handleSubmit(handleCreateMeetup)}
+          >
+            {createMeetupLoading ? (
+              <Spinner variant="white" />
+            ) : currentMeetup?.status === AVMeetupModeStatus.Closed ? (
+              "Reschedule"
+            ) : editMeetupId ? (
+              "Update"
+            ) : (
+              "Save"
+            )}
+          </Button>
+        )}
+
+        {/* <div className={styles.meetupActionButtons}>
+          <IconButton variant="outline" icon={faCalendarDays} />
+        </div> */}
+      </Actionbar>
+      {/* <MeetupHeader
+        title={
+          currentMeetup?.status === AVMeetupModeStatus.Closed
+            ? "Reschedule Meetup"
+            : "Schedule Meetup"
+        }
+        onBack={handleChangePanel}
+      /> */}
       <div className={styles.meetups__content}>
         <TabMenu
           menus={menu}
@@ -513,14 +633,21 @@ const ScheduleMeetup = ({
         >
           <TabContent id="Details" value={tabValue}>
             <FormProvider {...methods}>
-              <form onSubmit={methods.handleSubmit(handleCreateMeetup)}>
-                <Schedule
-                  changePanel={handleChangePanel}
-                  // selectedUsers={selectedUsers}
-                  // setSelectedUsers={setSelectedUsers}
-                  createMeetupLoading={createMeetupLoading}
-                />
-              </form>
+              {/* <form onSubmit={methods.handleSubmit(handleCreateMeetup)}> */}
+              <Schedule
+                changePanel={handleChangePanel}
+                // selectedUsers={selectedUsers}
+                // setSelectedUsers={setSelectedUsers}
+                createMeetupLoading={createMeetupLoading}
+              />
+              {/* </form> */}
+            </FormProvider>
+          </TabContent>
+          <TabContent id="Settings" value={tabValue}>
+            <FormProvider {...methods}>
+              {/* <form onSubmit={methods.handleSubmit(handleCreateMeetup)}> */}
+              <ScheduleMeetingSettings />
+              {/* </form> */}
             </FormProvider>
           </TabContent>
           <TabContent id="Invites" value={tabValue}>
@@ -529,6 +656,7 @@ const ScheduleMeetup = ({
               selectedUsers={selectedUsers}
               setSelectedUsers={setSelectedUsers}
               editMeetupId={editMeetupId}
+              message={methods.watch("description") || ""}
               // role={SPACE_USER_TYPE}
             />
           </TabContent>

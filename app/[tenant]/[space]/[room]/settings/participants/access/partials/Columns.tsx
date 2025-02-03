@@ -8,7 +8,9 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import RowSelect from "@atomic/molecules/Table/partials/RowSelect/RowSelect.component";
 import {
-  faPaperPlane,
+  faCalendarClock,
+  faHome,
+  faWarning,
   faDoorOpen,
   faSack,
   faCommentLines,
@@ -81,22 +83,29 @@ const getColumns = (
     size: 220,
     cell: (info) => {
       const member = info.getValue();
+      const isGuest = info.row.original.role === "GUEST";
       const { slug } = useTenant();
       return (
-        <div className={styles.nameContainer}>
-          <Avatar
-            src={imagePaths.profile(slug, member._id, "avatar", true)}
-            size={30}
-          />
-          <p>
-            <span className={styles.nameContainer__name}>
-              {getUserName(member)}
-            </span>
-            <span className={styles.nameContainer__email}>
-              {info.row.original.role?.toLocaleLowerCase()}
-            </span>
-          </p>
-        </div>
+        <TippyTooltip>
+          <div className={styles.nameContainer}>
+            <Avatar
+              src={
+                isGuest
+                  ? ""
+                  : imagePaths.profile(slug, member._id, "avatar", true)
+              }
+              size={30}
+            />
+            <p>
+              <span className={styles.nameContainer__name}>
+                {getUserName(member)}
+              </span>
+              <span className={styles.nameContainer__email}>
+                {info.row.original.role?.toLocaleLowerCase()}
+              </span>
+            </p>
+          </div>
+        </TippyTooltip>
       );
     },
   }),
@@ -134,6 +143,7 @@ const getColumns = (
     cell: (info) => {
       const row = info.row.original;
       const navigate = useNavigation();
+      const { name: tenantName, slug: tenantSlug } = useTenant();
       const { name, icon, url } = useMemo(() => {
         if (row.inviteType === InviteType.Space) {
           return {
@@ -165,12 +175,35 @@ const getColumns = (
             }),
           };
         }
+        if (row.inviteType === InviteType.Tenant) {
+          return {
+            name: tenantName,
+            icon: faHome,
+            url: tenantSlug,
+          };
+        }
+        if (row.inviteType === InviteType.Meet) {
+          if (!row.meetId)
+            return {
+              name: "Not Found",
+              icon: faWarning,
+              url: "#",
+            };
+          return {
+            name: row.meetId.name,
+            icon: faCalendarClock,
+            url: navigate.toSpace({
+              page: routes.library.meetups,
+              extension: [row.meetId?._id!, "stream"],
+            }),
+          };
+        }
         return {
           name: "Unhandled",
           icon: faSack,
           url: "#",
         };
-      }, [row, navigate]);
+      }, [row, navigate, tenantName, tenantSlug]);
       return (
         <Link href={url} className={styles.table__link}>
           <Icon icon={icon} size={16} className="mr-5" />

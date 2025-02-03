@@ -1,4 +1,4 @@
-$radioButtonSize: 2.5rem;
+$radioButtonSize: 2rem;
 @import "mixins";
 
 .radioButtonContainer {
@@ -40,6 +40,7 @@ $radioButtonSize: 2.5rem;
       font-size: 16px;
       margin: 0;
       font-weight: 200;
+      line-height: $radioButtonSize;
     }
     p {
       font-size: 16px;
@@ -64,5 +65,16 @@ $radioButtonSize: 2.5rem;
       transform: scale(0);
       transition: 0.3s;
     }
+  }
+}
+
+.disabled {
+  &::before,
+  &::after {
+    border: 2px solid var(--border);
+  }
+
+  &:after {
+    background-color: var(--border);
   }
 }

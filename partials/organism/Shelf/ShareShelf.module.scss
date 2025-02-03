@@ -1,0 +1,118 @@
+@import "mixins";
+
+.shelf {
+  padding: 3.5rem 3rem 3rem;
+  &__title {
+    display: flex;
+    align-items: center;
+    font-size: 2rem;
+  }
+  &__search {
+    position: relative;
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      padding: 1.25rem 1.75rem;
+      border-radius: 9px;
+      padding-left: 5rem;
+    }
+    svg {
+      position: absolute;
+      top: 50%;
+      left: 2rem;
+      transform: translateY(-50%);
+    }
+  }
+  &__list {
+    margin: 2rem 0;
+    td {
+      padding: 1rem;
+    }
+  }
+  &__btn {
+    display: block;
+    margin: 2rem auto 0;
+    background-color: var(--secondary, #fe5d1f);
+    color: white;
+    padding: 1.5rem;
+    width: 17.5rem;
+    border-radius: 5px;
+    &:disabled {
+      background-color: var(--background-dark);
+      cursor: not-allowed;
+    }
+  }
+}
+
+.table {
+  border: none !important;
+  max-height: 25rem;
+  @include autoScrollbar(5px);
+  td,
+  th {
+    padding: 1.25rem !important;
+  }
+  td {
+    color: var(--foreground) !important;
+    border-bottom: none !important;
+  }
+}
+
+$radioButtonSize: 2rem;
+.custom_radio {
+  display: flex;
+  align-items: flex-start;
+  cursor: pointer;
+  transform: translate(10px, -10px);
+  input {
+    display: none;
+
+    &:checked ~ .custom_radio_content:after {
+      transform: scale(0.5);
+    }
+  }
+
+  &_content {
+    padding-left: 4rem;
+    position: relative;
+    line-height: $radioButtonSize;
+    //margin-bottom: $radioButtonSize;
+    h5 {
+      text-transform: capitalize;
+      font-size: 16px;
+      margin: 0;
+      line-height: $radioButtonSize;
+      color: var(--foreground);
+    }
+    &::before,
+    &:after {
+      content: "";
+      position: absolute;
+      width: $radioButtonSize;
+      height: $radioButtonSize;
+      border: 2px solid var(--secondary);
+      background-color: white;
+      border-radius: 50%;
+      left: 0;
+      top: 0;
+    }
+
+    &:after {
+      background-color: var(--secondary);
+      transform: scale(0);
+      transition: 0.3s;
+    }
+  }
+}
+
+.disabled {
+  &::before,
+  &::after {
+    border: 1px solid var(--border-light);
+    background-color: var(--background-dark);
+  }
+
+  &:after {
+    background-color: var(--border);
+  }
+}

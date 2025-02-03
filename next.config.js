@@ -6,18 +6,35 @@ const nextConfig = {
   sassOptions: {
     includePaths: [path.join(__dirname, "styles")],
   },
-  webpack: (config, { dev }) => {
-    if (dev) {
-      config.infrastructureLogging = { level: "none" }; // Log only errors
-    }
-    config.resolve.alias.canvas = false;
-    return config;
-  },
+  // webpack: (config, { dev }) => {
+  //   if (dev) {
+  //     config.infrastructureLogging = { level: "none" }; // Log only errors
+  //   }
+  //   config.resolve.alias.canvas = false;
+  //   return config;
+  // },
   async redirects() {
     return [
       {
         source: "/",
         destination: "/account/dashboard",
+        permanent: true,
+      },
+      {
+        source: "/:tenant/:space",
+        destination: "/:tenant/:space/participants",
+        permanent: true,
+        has: [
+          {
+            type: "query",
+            key: "account",
+            value: "false",
+          },
+        ],
+      },
+      {
+        source: "/:tenant/:space/rooms/:room",
+        destination: "/:tenant/:space/rooms/:room/participants",
         permanent: true,
       },
     ];
@@ -41,6 +58,10 @@ const nextConfig = {
         destination: "/:tenant/user/:path*",
       },
       {
+        source: "/:tenant/map/:path*",
+        destination: "/:tenant/map/:path*",
+      },
+      {
         source: "/:tenant/viewall/:path*",
         destination: "/:tenant/viewall/:path*",
       },
@@ -49,7 +70,7 @@ const nextConfig = {
         destination: "/:tenant/:space/:room/:path*",
       },
       {
-        source: `/:tenant/:space/:path*`,
+        source: "/:tenant/:space/:path*",
         destination: "/:tenant/:space/room/:path*",
       },
     ];

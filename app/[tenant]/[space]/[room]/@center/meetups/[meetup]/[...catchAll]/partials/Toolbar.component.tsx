@@ -54,10 +54,11 @@ import { AVMeetupModeStatus } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
 
 const toolBoxMenus: {
   name: string;
-  icon: IconDefinition;
+  icon: TFontawesomeIcon;
   handler?: () => void;
 }[] = [
   {
@@ -93,6 +94,7 @@ const withMeetupParticipantProvider = (
   const WrappedComponentWithDisplayName = (props: any) => {
     // Use ToolbarProps for props
     const { state } = useMeetup();
+
     if (!state.localParticipant) return <WrappedComponent {...props} />;
     return (
       <MeetupParticipantProvider participant={state.localParticipant}>
@@ -111,6 +113,7 @@ const Toolbar = () => {
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
+  // console.log({ participantState: participantState });
   //console.log({ isPushedToolbar: participantState.isPaused });
   const pathname = usePathname();
   // const isRoom = room !== "room";
@@ -179,12 +182,12 @@ const Toolbar = () => {
         },
       }),
     );
-    toggle("right");
-  }, [router, navigation, meetup, queryParamsObject, toggle]);
+    // toggle("right");
+  }, [router, navigation, meetup, queryParamsObject]);
 
   const toolbarMenus: {
     name: string;
-    icon: IconDefinition;
+    icon: TFontawesomeIcon;
     active?: boolean;
     handler?: () => void;
     activeColor?: string;
@@ -303,13 +306,10 @@ const Toolbar = () => {
     return className;
   }, [toolbarPosition]);
 
-  React.useEffect(() => {
-    if (currentMeetup?.status === AVMeetupModeStatus.Closed) {
-      console.log("Meeting closed");
-
-      leaveMeetup();
-    }
-  }, [currentMeetup?.status, leaveMeetup]);
+  useRoomDisconnect(() => {
+    console.log("Meeting closed");
+    leaveMeetup();
+  });
 
   const isMd = useMediaQuery("md");
   //const isMd = false;
@@ -340,8 +340,7 @@ const Toolbar = () => {
       <TippyPopover
         placement="bottom"
         content={
-          participantState.userInfo?.permissions?.canCloseMeetForAll &&
-          state.remoteParticipant.length ? (
+          participantState.userInfo?.permissions?.canCloseMeetForAll ? (
             <LeaveMeetingPopover
               leaveMeetup={leaveMeetup}
               leaveMeetupForAll={leaveMeetupForAll}
@@ -359,13 +358,9 @@ const Toolbar = () => {
               size={isMd ? 20 : 24}
               className="pointer"
               onClick={
-                participantState.userInfo?.permissions?.canCloseMeetForAll &&
-                state.remoteParticipant.length
+                participantState.userInfo?.permissions?.canCloseMeetForAll
                   ? () => {}
-                  : participantState.userInfo?.permissions
-                        ?.canCloseMeetForAll && !state.remoteParticipant.length
-                    ? leaveMeetupForAll
-                    : leaveMeetup
+                  : leaveMeetup
               }
             />
           </i>

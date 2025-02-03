@@ -314,7 +314,7 @@ type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
   loading?: boolean;
   variant?: "primary" | "stream";
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
 };
 
 export const MeetupButton = ({
@@ -329,15 +329,14 @@ export const MeetupButton = ({
       {...props}
       className={`${styles.meetupButton} ${styles[`meetupButton--${variant}`]}  ${props?.className}`}
     >
-      {loading ? (
-        <Spinner variant="primary" size={20} />
-      ) : (
-        <div className="d-flex ai-center gap-10">
-          <span>{butText}</span>
-
+      <div className="d-flex ai-center gap-10">
+        <span>{butText}</span>
+        {loading ? (
+          <Spinner variant="gray" size={20} />
+        ) : (
           <Icon icon={icon} size={20} />
-        </div>
-      )}
+        )}
+      </div>
     </button>
   );
 };

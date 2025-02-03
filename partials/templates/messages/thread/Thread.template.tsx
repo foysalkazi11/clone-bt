@@ -249,6 +249,7 @@ const MessageThread = (props: MessageThreadProps) => {
       </div>
       <div className={`${styles.feed__editor}`}>
         <MessageForm
+          id="thread"
           ref={editorRef}
           placeholder={`Message`}
           draftKeys={[slug, conversationId]}

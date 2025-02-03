@@ -65,3 +65,132 @@ export const GET_USER_NAME = gql(`
     }
   }
 `);
+
+gql(`
+  fragment ThreadFlow on ThreadSetting {
+    email
+    feedFlow
+    notification
+  }
+
+  fragment SoundSettings on soundSetting {
+    sound {
+      _id
+      soundName
+      url
+      soundType
+    }
+    isTurnedOn
+    soundPercentage
+  }
+`);
+
+export const GET_SOUND_SETTINGS = gql(`
+  query UserProfile {
+    getControlSetting(spaceId: "home") {
+      soundControlSettings {
+        direct_message {
+          sound {
+            url
+          }
+          isTurnedOn
+          soundPercentage
+        }
+        direct_meet {
+          sound {
+            url
+          }
+          isTurnedOn
+          soundPercentage
+        }
+        meet_now {
+          sound {
+            url
+          }
+          isTurnedOn
+          soundPercentage
+        }
+        meetings {
+          sound {
+            url
+          }
+          isTurnedOn
+          soundPercentage
+        }
+      }
+      quietHours {
+        from
+        to
+      }
+    }
+  }
+`);
+
+export const GET_USER_NOTIFICATION_SETTINGS = gql(`
+  query UserNotificationSetting {
+    getControlSetting(spaceId: "home") {
+      notificationControlSetting{
+        activityUpdates
+        systemAlerts
+        remainders
+        promotional
+      }
+      streamControlSetting {
+        streams {
+          ...ThreadFlow
+        }
+        comments {
+          ...ThreadFlow
+        }
+        meetups {
+          ...ThreadFlow
+        }
+      }
+      soundControlSettings {
+        direct_message {
+          ...SoundSettings
+        }
+        direct_meet {
+          ...SoundSettings
+        }
+        meet_now {
+          ...SoundSettings
+        }
+        meetings {
+          ...SoundSettings
+        }
+      }
+      quietHours{
+        from
+        to
+      }
+    }
+  }
+`);
+
+export const GET_RINGTONES = gql(`
+  query Ringtones {
+    getAllNotificationsSounds {
+      _id
+      soundName
+      url
+      soundType
+    }
+  }
+`);
+
+export const SET_STREAM_FLOW = gql(`
+  mutation SetStreamFlow($input: EditAStreamControlSetting!) {
+    editAStreamControlSetting(input: $input) {
+      __typename
+    }
+  }
+`);
+
+export const SET_SOUND_SETTINGS = gql(`
+  mutation SetSoundSettings($input: EditASoundControlSetting) {
+    editASoundControlSetting(input: $input) {
+      __typename
+    }
+  }
+`);

@@ -4,20 +4,16 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import {
-  faHome,
   faEllipsisV,
   faDoorOpen,
   faArrowLeft,
   faUser,
   faCommentSlash,
-  faComments,
   faBarsStaggered,
-  faOctagonXmark,
   faHexagonXmark,
-  faComment,
   faCameraWeb,
   faStar,
-} from "@fortawesome/pro-light-svg-icons";
+} from "@fortawesome/pro-regular-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -487,6 +483,8 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     const filterUser = users?.filter((user) => user?._id !== userId);
     if (!filterUser?.length)
       return notification("error", "Participant not found!!!");
+    console.log("Call filterUser", filterUser);
+    // We can emit the socket event here
     handleCreateOneToOneMeetup(
       { displayName: memberName },
       filterUser?.map((user) => ({
@@ -496,7 +494,6 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     );
   };
 
-  console.log(iconColor);
   return (
     <>
       <header className={styles.header}>
@@ -555,7 +552,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             <IconButton
               onClick={() => createOneToOneMeetup(users, memberName)}
               icon={faCameraWeb}
-              // size={20}
+              size={32}
               className="mr-10"
               variant="outline"
             />
@@ -569,7 +566,12 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               <Icon icon={faStar} size={20} />
             )}
             <Menu placement="bottom-end" items={menus}>
-              <IconButton size={32} icon={faEllipsisV} className="pointer" />
+              <IconButton
+                size={32}
+                icon={faEllipsisV}
+                className="pointer"
+                variant="outline"
+              />
             </Menu>
           </div>
         )}
@@ -592,155 +594,3 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 };
 
 export default ThreadHeader;
-
-// type SearchMessageProps = {
-//   muteStatus?: boolean;
-// };
-
-// const SearchMessage = ({ muteStatus }: SearchMessageProps) => {
-//   const isMount = useIsMounted();
-//   const { isHome, space, id: spaceId } = useSpace();
-//   const { name, roomSlug, isRoom, exitRoom } = useRoom();
-//   const router = useRouter();
-//   const pathName = usePathname();
-
-//   const [searchTerm, setSearchTerm] = useState("");
-//   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
-//   const debounceValue = useDebounce(searchTerm, 300);
-//   const [searchMessage, { data, loading }] = useLazyQuery(SEARCH_MESSAGE);
-//   const suggestions = useMemo(() => {
-//     return (
-//       data?.listMessagesForSpace?.items.filter((list) => list?.content) || []
-//     );
-//   }, [data?.listMessagesForSpace?.items]);
-
-//   const handleSearchMessage = React.useCallback(
-//     async (searchText: string) => {
-//       try {
-//         await searchMessage({
-//           variables: {
-//             searchTerm: searchText,
-//             space: space.slug,
-//             room: roomSlug,
-//           },
-//         });
-//       } catch (error) {
-//         console.log(error);
-//       }
-//     },
-//     [searchMessage],
-//   );
-
-//   const closeSuggestion = () => {
-//     setShowSuggestionBox(false);
-//   };
-
-//   const handleInputFocus = (e: React.FocusEvent<HTMLInputElement, Element>) => {
-//     setShowSuggestionBox(true); // Set isInputFocused to true when input is focused
-//   };
-//   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement, Element>) => {
-//     closeSuggestion(); // Set isInputFocused to true when input is focused
-//   };
-
-//   const onSuggestionClick = (suggestion: TList) => {
-//     router.push(
-//       `${pathName}?${SearchParams.MESSAGE_POINTER}=${suggestion?._id}`,
-//     );
-//     closeSuggestion(); // Close suggestion box when suggestion is clicked
-//   };
-
-//   // message List
-//   const list = React.useCallback((value: TList) => {
-//     const { content, senderInfo, createdAt } = value;
-
-//     const userName = `${senderInfo?.firstName}${senderInfo?.lastName}`
-//       ? `${senderInfo?.firstName} ${senderInfo?.lastName}`
-//       : senderInfo?.displayName;
-//     if (!content) {
-//       return "";
-//     }
-//     let timestamp = "";
-//     if (createdAt) {
-//       // Convert the timestamp to a Date object
-//       const date = new Date(createdAt);
-
-//       if (isToday(date)) {
-//         // Format the date to "h:mm a" (e.g., "9:32 AM")
-//         timestamp = format(date, "h:mm a");
-//       } else {
-//         // Format the date to "MMM dd" (e.g., "Jul 20")
-//         timestamp = format(date, "MMM dd");
-//       }
-//     }
-//     let html = "";
-
-//     try {
-//       const perseContent: JSONContent = JSON.parse(content);
-//       html = generateHTML(perseContent, [
-//         StarterKit,
-//         TextAlign,
-//         Link,
-//         Image,
-//         Mention.configure({
-//           HTMLAttributes: {
-//             class: "mention",
-//           },
-//         }),
-//       ]);
-//     } catch (error) {
-//       html = content;
-//     }
-
-//     return (
-//       <div className={styles.userInfo}>
-//         <div className="flex ai-center">
-//           <Avatar src={senderInfo?.image || ""} className="mr-10" size={28} />
-//           <div className="flex direction-col gap-5">
-//             <p
-//               className={`${styles.userInfo__description} truncate line-clamp-one`}
-//               dangerouslySetInnerHTML={{ __html: html }}
-//             />
-//             <p className={styles.userInfo__timestamp}>{userName || ""}</p>
-//           </div>
-//         </div>
-//         <p className={styles.userInfo__timestamp}>{timestamp}</p>
-//       </div>
-//     );
-//   }, []);
-
-//   React.useEffect(() => {
-//     if (isMount) {
-//       handleSearchMessage(debounceValue);
-//     }
-//   }, [debounceValue]);
-
-//   return (
-//     <>
-//       <Searchbox
-//         value={searchTerm}
-//         onChange={(e) => setSearchTerm(e.target.value)}
-//         onReset={() => {
-//           setSearchTerm("");
-//           setShowSuggestionBox(false);
-//           router.push(pathName);
-//         }}
-//         searchContainerClassName={`${styles.searchInput} ${muteStatus ? styles[`searchInput--isSpaceMute`] : ""}`}
-//         onFocus={handleInputFocus}
-//         // onBlur={handleInputBlur}
-//       />
-
-//       <div className={styles.searchContainer}>
-//         <Suggestion
-//           suggestions={suggestions}
-//           onSuggestionClick={onSuggestionClick}
-//           loading={loading}
-//           isShowSuggestions={showSuggestionBox}
-//           style={{ top: 0 }}
-//         >
-//           {/* @ts-ignore */}
-//           {list}
-//         </Suggestion>
-//       </div>
-//     </>
-//   );
-// };

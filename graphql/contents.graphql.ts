@@ -10,6 +10,7 @@ gql(`
     loading
     type
     mediaType
+    previewUrl
     linkMetaData {
       canEmbed
       platform {
@@ -76,6 +77,7 @@ export const GET_CONTENTS = gql(`
           lastName
           _id
         }
+        previewUrl
         createdAt
         modifiedAt
       }

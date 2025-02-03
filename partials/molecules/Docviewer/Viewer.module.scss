@@ -77,6 +77,31 @@
   }
 }
 
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.loadingIndicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 1.5rem;
+  color: #555;
+  animation: pulse 1.5s infinite;
+}
+
 .document {
   height: 100%;
   width: 100%;
@@ -534,4 +559,25 @@
       }
     }
   }
+}
+
+.centeredContainer {
+  display: flex;
+  flex-direction: column; /* Align items vertically */
+  justify-content: center; /* Center vertically */
+  align-items: center; /* Center horizontally */
+  height: 80vh; /* Full viewport height */
+  text-align: center; /* Center text */
+}
+
+.errorTitle {
+  margin: 20px 0 10px; /* Add margin above and below the title */
+  font-size: 2rem; /* Adjust font size as needed */
+  color: #333; /* Change color for better visibility */
+}
+
+.errorMessage {
+  margin: 10px 0; /* Add margin above and below the message */
+  font-size: 1.2rem; /* Adjust font size as needed */
+  color: #666; /* Change color for better visibility */
 }

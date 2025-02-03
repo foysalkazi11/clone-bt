@@ -17,7 +17,6 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import formatTime from "../utils/formatTime";
 import { ContentFragment } from "@type/graphql";
-import { GeneralViewerFooter } from "./ViewerFooter";
 
 const Audio = (content: ContentFragment) => {
   const { name, url } = content;

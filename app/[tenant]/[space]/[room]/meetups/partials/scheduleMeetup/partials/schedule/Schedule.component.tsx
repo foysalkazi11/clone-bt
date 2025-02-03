@@ -355,7 +355,7 @@ const Schedule = ({
           />
         )} */}
         <div className={styles.meetups__dateTimeContainer}></div>
-        <fieldset className=" flex jc-center">
+        {/* <fieldset className=" flex jc-center">
           <Button
             type="submit"
             align="center"
@@ -366,7 +366,7 @@ const Schedule = ({
           >
             {createMeetupLoading ? <Spinner variant="white" /> : "Save Meetup"}
           </Button>
-        </fieldset>
+        </fieldset> */}
       </div>
     </div>
   );

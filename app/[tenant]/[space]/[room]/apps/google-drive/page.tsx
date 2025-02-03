@@ -19,6 +19,10 @@ const GoogleDrivePanel = () => {
   const [email, setEmail] = useState("");
   const router = useRouter();
   const navigation = useNavigation();
+  const configurePage = navigation.toSpace({
+    page: routes.library.apps,
+    extension: ["google-drive", "configure"],
+  });
 
   const onChangeAccount = (email: string) => {
     setEmail(email);
@@ -35,6 +39,8 @@ const GoogleDrivePanel = () => {
   const [users] = useAccounts({
     slug: GOOGLE_DRIVE.id,
     onCompleted: (accounts) => {
+      if (accounts.length === 0) return router.push(configurePage);
+      if (accounts[0].isExpired) return router.push(configurePage);
       onChangeAccount(accounts[0].accountId);
     },
   });
@@ -42,12 +48,7 @@ const GoogleDrivePanel = () => {
   return (
     <Fragment>
       <Actionbar title={GOOGLE_DRIVE.name} image={GOOGLE_DRIVE.image}>
-        <Link
-          href={navigation.toSpace({
-            page: routes.library.apps,
-            extension: ["google-drive", "configure"],
-          })}
-        >
+        <Link href={configurePage}>
           <IconButton icon={faGear} variant="outline" />
         </Link>
       </Actionbar>
@@ -58,7 +59,7 @@ const GoogleDrivePanel = () => {
           value={email}
           onChange={(e) => onChangeAccount(e.target.value)}
           options={users.map((user) => ({
-            id: user.accountId,
+            id: user.appName,
             value: user.accountId,
           }))}
         />

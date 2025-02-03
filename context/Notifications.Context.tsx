@@ -4,7 +4,9 @@ import { useUser } from "./Auth.context";
 import { notification } from "library/axios";
 import playNotification from "utils/ui/playNotification";
 import { io, Socket } from "socket.io-client";
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from "uuid";
+// import useCallNotification from "./Notification/useCallNotification";
+// import Call from "@atomic/organism/Alert/Call.component";
 
 interface INotificationsContext {
   newCount: number;
@@ -49,16 +51,20 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     let socket: Socket;
-    
-    let windowId = sessionStorage.getItem('notifyWindowId');
+
+    let windowId = sessionStorage.getItem("notifyWindowId");
     if (!windowId) {
       windowId = uuidv4();
-      sessionStorage.setItem('notifyWindowId', windowId);
+      sessionStorage.setItem("notifyWindowId", windowId);
     }
 
     const connectSocket = () => {
       // Create a new Socket.IO connection
       socket = io(process.env.NEXT_PUBLIC_NOTIFICATION_SOCKET, {
+        reconnectionAttempts: 5, // Max number of reconnection attempts
+        reconnectionDelay: 1000, // Delay between attempts (in milliseconds)
+        reconnectionDelayMax: 5000, // Max delay time for reconnections
+
         query: {
           tenantId: tenant,
           userId: id,
@@ -71,14 +77,15 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
       // Socket.IO connection established
       socket.on("connect", () => {
         console.info(
-          `Socket.IO connection established | Connected as Tenant: ${tenant}, User: ${id}`
+          `Socket.IO connection established | Connected as Tenant: ${tenant}, User: ${id}`,
         );
       });
 
       // Handle incoming messages
       socket.on("notification", (message) => {
+        console.log(message);
         if (message?.payload?.priority === "High") {
-          playNotification(); // Play sound only for high priority messages
+          playNotification();
         }
         setNewCount((prev) => prev + 1);
         setNotifications((prev) => [message.payload, ...prev]);
@@ -86,12 +93,12 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
       // Handle socket disconnection (attempt reconnection after 2 minutes)
       socket.on("disconnect", (reason) => {
-        console.warn('Socket.IO connection disconnected:', reason);
+        console.warn("Socket.IO connection disconnected:", reason);
       });
 
       // Handle socket errors
       socket.on("error", (error) => {
-        console.error('Socket.IO error:', error);
+        console.error("Socket.IO error:", error);
         socket.disconnect(); // Disconnect the socket on error to trigger the disconnect event
       });
     };
@@ -102,7 +109,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     // Cleanup function to close the socket when the component is unmounted
     return () => {
       if (socket) {
-        console.info('Closing Socket.IO connection...');
+        console.info("Closing Socket.IO connection...");
         socket.disconnect();
       }
     };
@@ -116,6 +123,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     <NotificationsContext.Provider
       value={{ notifications, newCount, newCountReset }}
     >
+      {/* <Call /> called this component within meetup content so that it got meet state */}
       {children}
     </NotificationsContext.Provider>
   );

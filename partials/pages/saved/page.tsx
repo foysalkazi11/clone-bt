@@ -24,16 +24,7 @@ const SavedPage = (props: SavedPageProps) => {
   const chatId = queryParams.get("chatId");
   const { id: space } = useSpace();
   const { slug: room } = useRoom();
-  const { meetupId, currentMeetups, isMeetup } = useMeetupContext();
-  const { currentMeetup } = currentMeetups;
-
-  const meetId = useMemo(
-    () =>
-      isMeetup && currentMeetup?.type === AVMeetupType.ScheduledMeeting
-        ? meetupId
-        : "",
-    [currentMeetup?.type, isMeetup, meetupId],
-  );
+  const { scheduleMeetId } = useMeetupContext();
 
   const { data, loading } = useQuery(GET_SAVED_MESSAGES, {
     variables: {
@@ -42,7 +33,7 @@ const SavedPage = (props: SavedPageProps) => {
         space,
         room,
         chatId: profile || chatId,
-        meetId,
+        meetId: scheduleMeetId,
       },
     },
   });

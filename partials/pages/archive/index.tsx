@@ -17,7 +17,7 @@ import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useRouter } from "next/navigation";
 import React, { Fragment, useState } from "react";
 import useNavigation from "hooks/useNavigation";
-import ShelfForm from "@atomic/organism/Shelf/ShelfForm.organism";
+import ShelfForm from "./partials/editForm/ShelfForm";
 import routes from "routes";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -33,6 +33,8 @@ import useShelf from "./hooks/useShelf";
 import ContentList from "./partials/contents/ContentList.component";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import { theme } from "configs/themes";
+import { FlowDict } from "data/shelf";
+import { faEye } from "@fortawesome/pro-light-svg-icons";
 
 const ArchiveList = (
   props: PageProps & { contentFrom?: "archive" | "pageContent" },
@@ -69,7 +71,9 @@ const ArchiveList = (
 
   const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
     variables,
+    fetchPolicy: "no-cache",  // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
   });
+  
   const shelf = shelfdata?.getASpaceArchiveById.archiveInfo || null;
   const toggleShelf = useShelf({});
 
@@ -99,27 +103,33 @@ const ArchiveList = (
   };
 
   const observer = useIntersectionObserver(onFetchMore);
-
+  const flowIcon = shelf?.archiveType && FlowDict[shelf?.archiveType];
   return (
     <Fragment>
       <Actionbar
         onCustomBack={isEdit ? () => setIsEdit(false) : null}
-        hasSearch={true}
-        title={shelf?.archiveName}
+        hasSearch={!isEdit}
+        title={isEdit ? "Edit Shelf" : shelf?.archiveName}
         titleSuffix={
-          shelfdata?.getASpaceArchiveById.settings.archiveAccess ===
-          SpaceAccessEnum.Private ? (
-            <Icon
-              icon={faLock}
-              size={12}
-              className="ml-10"
-              color={
-                theme.status[
-                  shelfdata?.getASpaceArchiveById.accessStatus || "default"
-                ]
-              }
-            />
-          ) : null
+          <Fragment>
+            {shelfdata?.getASpaceArchiveById.settings.archiveAccess ===
+            SpaceAccessEnum.Private ? (
+              <Icon
+                icon={faLock}
+                size={12}
+                className="ml-10"
+                color={
+                  theme.status[
+                    shelfdata?.getASpaceArchiveById.accessStatus || "default"
+                  ]
+                }
+              />
+            ) : null}
+            <span className="ml-30">
+              {flowIcon && <Icon icon={flowIcon} />}
+              {shelf?.viewOnly && <Icon icon={faEye} className="ml-10" />}
+            </span>
+          </Fragment>
         }
         searchboxProps={{
           value: searchTerm,
@@ -127,39 +137,37 @@ const ArchiveList = (
           onReset: () => setSearchTerm(""),
         }}
       >
-        {/* <Searchbox
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value.trim())}
-          onReset={() => setSearchTerm("")}
-          // containerStyle={{ right: "10.5rem", maxWidth: "calc(100% - 12rem)" }}
-        /> */}
-        <IconButton
-          className="mr-10"
-          variant="outline"
-          icon={faPlus}
-          onClick={() => router.push(`${archiveId}/upload`)}
-        />
+        {!isEdit && (
+          <Fragment>
+            <IconButton
+              className="mr-10"
+              variant="outline"
+              icon={faPlus}
+              onClick={() => router.push(`${archiveId}/upload`)}
+            />
 
-        <Options
-          variant="outline"
-          icon={faEllipsisV}
-          size={32}
-          onEdit={() => setIsEdit(!isEdit)}
-          onDelete={async () => {
-            await deleteShelf({
-              variables: {
-                input: {
-                  archiveId,
-                },
-              },
-            });
-            router.push(
-              toSpace({
-                page: routes.library.meetups,
-              }),
-            );
-          }}
-        />
+            <Options
+              variant="outline"
+              icon={faEllipsisV}
+              size={32}
+              onEdit={() => setIsEdit(!isEdit)}
+              onDelete={async () => {
+                await deleteShelf({
+                  variables: {
+                    input: {
+                      archiveId,
+                    },
+                  },
+                });
+                router.push(
+                  toSpace({
+                    page: routes.library.meetups,
+                  }),
+                );
+              }}
+            />
+          </Fragment>
+        )}
       </Actionbar>
       <div
         style={{ display: isEdit ? "none" : "block" }}
@@ -215,6 +223,7 @@ const ArchiveList = (
           <ShelfForm
             isEdit
             spaceId={space}
+            data={shelfdata?.getASpaceArchiveById.archiveInfo!}
             shelf={{
               id: archiveId,
               name: shelf?.archiveName ?? "",
@@ -226,6 +235,7 @@ const ArchiveList = (
                 shelfdata?.getASpaceArchiveById.settings.archiveAccess ||
                 SpaceAccessEnum.Public,
             }}
+            isSource={shelfdata?.getASpaceArchiveById.isSourceVersion || true}
             onSuccess={() => setIsEdit(false)}
           />
         </div>

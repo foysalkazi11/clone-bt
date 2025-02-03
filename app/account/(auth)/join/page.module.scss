@@ -1,8 +1,10 @@
+@import "mixins";
 .page {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  overflow: auto;
   &__headline {
     font-weight: 600;
     font-size: 2.4rem;
@@ -17,6 +19,17 @@
     box-shadow: 0px 8px 24px 0px #959da533;
     > div {
       width: 50%;
+      @include respond(md) {
+        width: 100%;
+        padding: 2rem 0;
+      }
+    }
+    @include respond(md) {
+      flex-direction: column;
+      // gap: 4rem;
+      height: auto;
+      width: 100%;
+      min-width: 35rem;
     }
   }
   // For verification and complete profile page

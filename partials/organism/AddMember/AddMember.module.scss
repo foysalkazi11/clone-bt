@@ -1,0 +1,92 @@
+@import "mixins";
+
+.field {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid #d6d6d6;
+  border-radius: 5px;
+  padding: 1.5rem 1.5rem 1rem;
+
+  > label {
+    position: absolute;
+    font-size: 1.4rem;
+    left: 0;
+    top: -8px;
+    background-color: var(--background-light);
+    color: gray;
+    padding: 0 0.3rem;
+    margin: 0 1.5rem;
+    transition: 0.1s ease-out;
+    transform-origin: left top;
+    pointer-events: none;
+  }
+
+  &__input {
+    font: inherit;
+    font-size: 1.6rem;
+    outline: none;
+    color: gray;
+    border: none;
+    width: 50px;
+  }
+  &__user {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    position: relative;
+    h6 {
+      padding: 0 1rem;
+    }
+    &:hover {
+      background-color: var(--background-dark);
+    }
+  }
+}
+
+.user-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  @include scrollbar(4px);
+
+  .user-item {
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &:hover {
+      background: light-dark(var(--primary-light-10), var(--primary-dark-10));
+    }
+  }
+  &__displayName {
+    color: var(--foreground-dark);
+  }
+
+  .no-user {
+    padding: 10px;
+    color: #999;
+  }
+  .checkbox {
+    > div {
+      &::before,
+      &:after {
+        border: 1px solid var(--foreground-light) !important;
+      }
+      &:after {
+        background: var(--foreground-light) !important;
+      }
+    }
+  }
+}

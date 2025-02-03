@@ -38,17 +38,24 @@ interface InvitePanelProps {
   usersOnly?: boolean;
   inviteType: InviteType;
   roles: UserType[];
+  defaultSpace?: string;
+  // In case of controlled invite component
+  onSubmit?: (users: User[], message: string) => void;
 }
 const InvitePanel = (props: InvitePanelProps) => {
   const {
     showState,
     inviteType,
     roles,
+    defaultSpace,
     emailOnly = false,
     usersOnly = false,
+    onSubmit,
   } = props;
-  const { tenant, space, room } = useParams<Params>();
+  const { tenant, space: spaceSlug, room } = useParams<Params>();
 
+  const space = defaultSpace || spaceSlug;
+  console.log(space);
   const [type, setType] = useState<"People" | "Groups">("People");
   const [show, setShow] = showState;
   const [showSuggestion, setShowSuggestion] = useState(false);
@@ -165,6 +172,7 @@ const InvitePanel = (props: InvitePanelProps) => {
   };
 
   const onInviteSubmit = async () => {
+    if (onSubmit) return onSubmit(selectedUsers, message);
     const inviteUserPromises = selectedUsers.map((user) => {
       return inviteUsers({
         variables: {
@@ -190,7 +198,7 @@ const InvitePanel = (props: InvitePanelProps) => {
   return (
     <Panel
       float
-      always
+      always={false}
       width="200px"
       className={styles.invite}
       icon={faPaperPlane}
@@ -201,7 +209,10 @@ const InvitePanel = (props: InvitePanelProps) => {
       }}
     >
       <section className={styles.invite__wrapper}>
-        <h2 className={styles.invite__title}>Invite Participants</h2>
+        <h2 className={styles.invite__title}>
+          <Icon icon={faPaperPlane} color="primary" className="mr-10" />
+          Invite Participants
+        </h2>
         {usersOnly ? null : (
           <RadioButton
             options={["People", "Groups"]}
@@ -467,7 +478,7 @@ const InvitePanel = (props: InvitePanelProps) => {
   );
 };
 
-type User =
+export type User =
   GetUsersForSpaceInviteListQuery["getUsersForSpaceInviteList"][number];
 
 type Group = GetAllGroupsForASpaceQuery["getAllGroupsForASpace"][number] & {

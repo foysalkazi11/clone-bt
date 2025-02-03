@@ -48,7 +48,7 @@ export const MediaInfo = ({ info }: MediaInfoProps) => {
     <>
       {Object.entries(info)?.map((obj, index) => {
         const [key, value] = obj;
-        if (!value) {
+        if (!value || value === "") {
           return null;
         }
         return <MediaSingleInfo key={index} property={key} value={value} />;
@@ -90,7 +90,7 @@ export const arrangeMetadataInfo = (
     audioMetaData,
     videoMetaData,
     imageMetaData,
-    fileMetaData,
+    ratingsCount,
     linkMetaData,
     totalRatings,
     averageRatings,
@@ -99,7 +99,7 @@ export const arrangeMetadataInfo = (
   } = media;
   const userName = getUserName(senderInfo);
   const metadata: { [key: string]: string } = {};
-  metadata["Formate"] =
+  metadata["Format"] =
     mediaType === MediaTypeEnum.File
       ? `${capitalizeFirstLetter(mediaType?.toLowerCase() || "")}/${getFileExtension(url || "unknown")}`
       : capitalizeFirstLetter(mediaType?.toLowerCase() || "");
@@ -117,9 +117,17 @@ export const arrangeMetadataInfo = (
           parseFloat(audioMetaData?.duration || videoMetaData?.duration || "0"),
         )
       : "";
-  metadata["Total Rating"] = totalRatings?.toString() || "";
-  metadata["average Rating"] = averageRatings?.toString() || "";
-  metadata["Location"] = location || "";
+
+  if (totalRatings) {
+    metadata["Total Rating"] = totalRatings + `(${ratingsCount})`;
+  }
+  if (averageRatings) {
+    metadata["Average Rating"] = averageRatings?.toString() || "";
+  }
+
+  if (location) {
+    metadata["Location"] = location || "";
+  }
 
   // metadata["Date Added"] = getLocaleDateString(new Date(createdAt || ""));
   metadata["Date Created"] = getLocaleDateString(new Date(createdAt || ""));

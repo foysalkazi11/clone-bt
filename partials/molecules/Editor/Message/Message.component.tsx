@@ -36,13 +36,11 @@ import suggestion, {
   ExtendedMention,
 } from "./partials/Mentions";
 import getBtnClass from "./utils/getBtnClass";
-import LinkTool from "./partials/Link";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { useSpace } from "context/Space.context";
 import parseLink from "./utils/parseLink";
 import parseMentions from "./utils/parseMentions";
-import FileTool, { getMediaType, useContents } from "./partials/File";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useEditorHandler, { EditorRef } from "./hooks/useEditor";
@@ -50,7 +48,7 @@ import useEditorResize from "./hooks/useEditorResize";
 import Tippy from "library/tippy";
 import useImageUpload from "./hooks/useImageUpload";
 import ContentPreview from "./partials/ContentPreview";
-import { ContentFragment } from "@type/graphql";
+import { ContentFragment, MediaContentFragment } from "@type/graphql";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
@@ -58,6 +56,8 @@ import useMessageDraft from "./hooks/useMessageDraft";
 import parsePrivateMessages from "./utils/parsePrivateMessages";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { uploadFile } from "utils/image/uploadFile";
+import Toolbar from "./partials/Toolbar";
+import { getMediaType } from "./partials/Toolbar/_File";
 
 export interface MessageContent {
   content: string;
@@ -84,8 +84,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
   (props, ref) => {
     const { id, draftKeys, onClick, placeholder, loading = false } = props;
     const searchParams = useSearchParams();
-    const contentId =
-      searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
+    const shareId = searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
 
     const { id: space } = useSpace();
 
@@ -113,26 +112,16 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       }
     };
 
-    useQuery(GET_CONTENT_BY_ID, {
-      variables: {
-        mediaId: contentId,
-      },
-      skip: !contentId,
-      onCompleted(data) {
-        setContents([
-          {
-            _id: data.getAMediaData._id,
-            image: data.getAMediaData.image,
-            mediaType: data.getAMediaData.mediaType,
-            name: data.getAMediaData.name,
-            url: data.getAMediaData.url,
-            downloadUrl: data.getAMediaData.downloadUrl,
-            loading: data.getAMediaData.loading,
-            type: data.getAMediaData.type,
-          },
-        ]);
-      },
-    });
+    useEffect(() => {
+      if (shareId) {
+        const jsonContent = sessionStorage.getItem(shareId);
+        if (!jsonContent) return;
+
+        const content = JSON.parse(jsonContent) as MediaContentFragment;
+        setContents([content]);
+      }
+    }, [shareId]);
+
     const [getSuggestion] = useLazyQuery(GET_MENTION_SUGGESTION, {
       variables: {
         input: {
@@ -247,15 +236,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       placeholder,
     });
 
-    const submitBtnRef = useRef<HTMLButtonElement>(null);
-    // useEffect(() => {
-    //   if (!editor?.isFocused && editor?.isEmpty && submitBtnRef.current) {
-    //     submitBtnRef.current.style.top = `${10}px`;
-    //   } else if (editor?.isFocused && submitBtnRef.current) {
-    //     submitBtnRef.current.style.top = `${height + 10}px`;
-    //   }
-    // }, [editor?.isEmpty, editor?.isFocused, height]);
-
     const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
       /**
        * Enter was pressed
@@ -339,122 +319,27 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             onClick={() => !editor.isFocused && editor.chain().focus()}
             onKeyDown={onEnterPress}
           />
-          <section className={styles.images}>
-            {contents.map((content, idx) => (
-              <ContentPreview
-                key={idx}
-                content={content}
-                setContents={setContents}
-                onRemoveFile={onRemoveFile}
-              />
-            ))}
-          </section>
-
-          <div
-            // className={`${styles.toolbar} ${isMd && styles.toolbar__hideToolbar} ${
-            //   isMd && editor.isFocused && styles.toolbar__isFocused
-            // }`}
-            className={`${styles.toolbar} 
-          
-            `}
-          >
-            <div className={styles.toolbar__btns}>
-              <Tippy content="Enter">
-                <button
-                  className={getBtnClass()}
-                  onClick={() => editor.commands.enter()}
-                >
-                  <Icon icon={faArrowTurnDownRight} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Bold">
-                <button
-                  className={getBtnClass(editor?.isActive("bold"))}
-                  onClick={() => editor.chain().focus().toggleBold().run()}
-                >
-                  <Icon icon={faBold} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Italic">
-                <button
-                  className={getBtnClass(editor?.isActive("italic"))}
-                  onClick={() => editor.chain().focus().toggleItalic().run()}
-                >
-                  <Icon icon={faItalic} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Strikethrough">
-                <button
-                  className={getBtnClass()}
-                  onClick={() => editor.chain().focus().toggleStrike().run()}
-                >
-                  <Icon icon={faStrikethrough} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Blockquote">
-                <button
-                  className={getBtnClass(editor?.isActive("blockquote"))}
-                  onClick={() =>
-                    editor.chain().focus().toggleBlockquote().run()
-                  }
-                >
-                  <Icon icon={faQuoteRight} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Ordered List">
-                <button
-                  className={getBtnClass()}
-                  onClick={() =>
-                    editor.chain().focus().toggleOrderedList().run()
-                  }
-                >
-                  <Icon icon={faListOl} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Unordered List">
-                <button
-                  className={getBtnClass()}
-                  onClick={() =>
-                    editor.chain().focus().toggleBulletList().run()
-                  }
-                >
-                  <Icon icon={faListUl} size={13} />
-                </button>
-              </Tippy>
-              <Tippy content="Codeblock">
-                <button
-                  className={getBtnClass(editor?.isActive("codeBlock"))}
-                  onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-                >
-                  <Icon icon={faCode} size={13} />
-                </button>
-              </Tippy>
-              <LinkTool editor={editor} />
-              <FileTool onContentsUpload={onContentsUpload} />
-            </div>
-
-            <SubmitButton
-              className={`${styles.toolbar__send}`}
-              onClick={onSubmit}
-              ref={null}
-              loading={loading}
-            />
-          </div>
-          {/* {isMd && (
-            <SubmitButton
-              className={`${styles.fakeSentBut}`}
-              onClick={onSubmit}
-              ref={submitBtnRef}
-              loading={loading}
-            />
-          )} */}
+          {contents?.length ? (
+            <section className={styles.images}>
+              {contents.map((content, idx) => (
+                <ContentPreview
+                  key={idx}
+                  content={content}
+                  setContents={setContents}
+                  onRemoveFile={onRemoveFile}
+                />
+              ))}
+            </section>
+          ) : null}
+          <Toolbar
+            id={id}
+            loading={loading}
+            editor={editor}
+            onSubmit={onSubmit}
+            onUpload={onContentsUpload}
+          />
         </div>
         <div
-          // className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${
-          //   isMd &&
-          //   editor.isFocused &&
-          //   styles.editorPaddingBoxWhenFixed__isFocused
-          // }`}
           className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${
             isMd && styles.editorPaddingBoxWhenFixed__isFocused
           }`}

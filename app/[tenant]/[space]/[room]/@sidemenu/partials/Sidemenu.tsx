@@ -64,7 +64,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const { space } = params;
 
   const { image } = useUser();
-  const { left, toggle } = usePanel();
+  const { left, toggle, right, closePanel } = usePanel();
 
   const navigation = useNavigation();
 
@@ -80,17 +80,25 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
     onSwipedLeft: () => toggle("left"),
   });
 
+  const isTablet = useMediaQuery("lg");
   const isMobile = useMediaQuery("md");
 
   const router = useRouter();
+  //console.log({ float, left, leftReverse: !left });
+
+  const toggleMenu = () => {
+    toggle("left");
+    if (right && isTablet && !isMobile) closePanel("right");
+  };
+
   return (
     <Panel
       always
       float={float}
       width="17%"
-      icon={PARENT_MENU_ICONS[active]}
+      icon={PARENT_MENU_ICONS[active]!}
       open={float ? !left : left}
-      onToggle={() => toggle("left")}
+      onToggle={toggleMenu}
     >
       <div className={styles.menu} {...handlers}>
         <header className={styles.menu__header}>

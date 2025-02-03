@@ -56,13 +56,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 1rem;
       > h3 {
         font-weight: 500;
         color: var(--foreground-dark);
         display: flex;
         align-items: center;
+        flex: 1;
         > svg {
           margin-right: 5px;
+        }
+        p {
+          font-weight: 400;
+          color: var(--color-warning);
+          font-size: 1.4rem;
+          margin-top: 5px;
+        }
+      }
+      > button {
+        border: 1px solid var(--border-light);
+        color: var(--foreground);
+        padding: 5px 10px;
+        margin-right: 1rem;
+        border-radius: 5px;
+        &:hover {
+          border: 1px solid var(--border);
+          color: var(--foreground-dark);
         }
       }
     }

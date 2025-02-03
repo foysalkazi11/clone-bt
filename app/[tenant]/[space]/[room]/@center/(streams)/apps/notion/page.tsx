@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, Suspense } from "react";
 import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
 import { headers } from "next/headers";
@@ -17,6 +17,7 @@ import { useUser } from "context/Auth.context";
 import Header from "./partials/Header";
 import ErrorDoc from "./partials/Error";
 import getUser from "utils/server/getUser";
+import PreviewSkeleton from "./partials/Skeleton";
 
 interface NotionEmbedProps {
   searchParams: {
@@ -33,24 +34,24 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
 
   let recordMap = null;
   let error: string | null = null;
-  let loading = true;
+  let loading: boolean = true;
+
+  if (!workspace || !page) return <PreviewSkeleton />;
+  const accessType = "private"; // "public" or "private"
   try {
-    if (!workspace || !page) return;
-    const data = await addons.get("/notion/token", {
+    const resp = await addons.get(`/notion/page/${page}/data/${accessType}`, {
       headers: {
         Authorization: token,
         Tenant: tenant,
         "x-service-account-id": workspace,
       },
     });
-    const notionToken = data.data.data.token;
-    const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
-    recordMap = await notion.getPage(page);
+    recordMap = resp.data.data;
   } catch (err: any) {
     error = err.message;
   } finally {
-    if (!workspace || !page) loading = true;
-    else loading = false;
+    // if (!workspace || !page) loading = true;
+    // else loading = false;
   }
   return (
     <Fragment>

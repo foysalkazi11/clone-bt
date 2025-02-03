@@ -9,7 +9,7 @@
   right: 0px;
   left: 0px;
   bottom: 0px;
-  background-color: #fff9f6;
+  background-color: var(--background);
   border-radius: 40px 40px 0px 0px;
   font-size: 16px;
   font-weight: 300;
@@ -48,9 +48,11 @@
     height: 1px;
   }
   &__info {
+    color: var(--foreground-dark);
     padding: 2rem;
     h3 {
-      margin-bottom: 5px;
+      margin-bottom: 1rem;
+      font-weight: 500;
     }
   }
 }

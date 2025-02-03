@@ -13,6 +13,14 @@ $sideTrayWidth: 0px;
   }
   &.open {
     min-width: 17%;
+    //min-width: calc(17% - 5rem);
+    @include respond(xl) {
+      min-width: 25%;
+      //min-width: calc(25% - 5rem);
+    }
+    // @include respond(lg) {
+    //   min-width: 30%;
+    // }
   }
   &.close {
     min-width: 0%;
@@ -34,6 +42,7 @@ $sideTrayWidth: 0px;
 
 .right {
   min-width: 33%;
+  //min-width: calc(33% - 5rem);
   border-left: 1px solid var(--border);
   &.open {
     transform: translateX(0%);
@@ -62,14 +71,22 @@ $sideTrayWidth: 0px;
 
 .tray {
   position: relative;
-  z-index: 999;
+  z-index: 998;
   background-color: #fff;
   height: 100vh;
+  // @include respond(lg) {
+  //   width: 33% !important;
+  //   transition: transform 0.5s ease-in-out;
+  // }
   @include respond(md) {
     position: fixed !important;
     width: 100% !important;
     transition: transform 0.5s ease-in-out;
   }
+  // @include respond(lg) {
+  //   width: 33% !important;
+  //   transition: transform 0.5s ease-in-out;
+  // }
 
   // When we hover over the left panel then chip pops out
   &__left:hover .image {
@@ -83,6 +100,9 @@ $sideTrayWidth: 0px;
   // When we hover over the right panel then chip pops out
   &__right:hover .image {
     left: -40px;
+    @include respond(md) {
+      left: -25px;
+    }
   }
   &__right:hover .button {
     color: var(--color-white);
@@ -100,7 +120,8 @@ $sideTrayWidth: 0px;
     width: 50px;
   }
   @include respond(md) {
-    top: 1.75rem;
+    //top: 1.75rem;
+    top: 1.5rem;
   }
 }
 
@@ -147,6 +168,7 @@ $sideTrayWidth: 0px;
   transform-origin: left;
   transition: transform 1.5s ease-in-out;
   overflow: auto;
+  overflow-x: hidden;
   @include autoScrollbar(6px);
   @include respond(md) {
     height: 100%;

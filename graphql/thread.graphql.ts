@@ -64,6 +64,7 @@ export const GET_SPACE_MESSAGES = gql(`
         thumbnail
         customThumbnail
         linkType
+        previewUrl
       }
 
       items {
@@ -294,5 +295,13 @@ gql(`
       slug
       createdAt
       _id
+      scheduleMeetMembers {
+          meetingJoinStatus
+        }
+        scheduleMessageSetting {
+          date
+          duration
+          time
+        }
   }
 `);

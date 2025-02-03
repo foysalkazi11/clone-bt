@@ -19,6 +19,7 @@ const ThreadView = ({
   searchParams: { [key in SearchParams]: string };
 }) => {
   const isMd = useMediaQuery("md");
+  const isLg = useMediaQuery("lg");
   const { left, right, toggle, closePanel, openPanel } = usePanel();
   const pathname = usePathname();
   const router = useRouter();
@@ -45,7 +46,7 @@ const ThreadView = ({
   // }
 
   return (
-    <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
+    <div style={getCenterWidth(left, right, isMd, isLg)} {...centerPanel}>
       <div className={styles.thread}>
         <div className={styles.thread__container}>
           {mediaId ? (
@@ -53,6 +54,7 @@ const ThreadView = ({
               content={{
                 ...data?.getAMediaVersionData.mediaInfo!,
                 contentFrom: "archive",
+                versionId: data?.getAMediaVersionData._id!,
               }}
               contentFrom="archive"
               show={false}

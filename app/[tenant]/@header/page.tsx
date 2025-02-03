@@ -7,6 +7,7 @@ import imagePaths from "configs/images";
 import UserMenu from "@atomic/organism/UserMenu/User.component";
 import TenantName from "./partials/TenantName";
 import Picture from "@atomic/atoms/Picture.component";
+import pushNotification from "utils/ui/pushNotification";
 
 interface HeaderProps {
   params: Params;

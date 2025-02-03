@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Background Circle with Stars -->
+  <circle cx="200" cy="200" r="180" fill="#f1f5f9"/>
+  
+  <!-- Stars -->
+  <g fill="#94a3b8">
+    <circle cx="100" cy="100" r="3"/>
+    <circle cx="150" cy="80" r="2"/>
+    <circle cx="300" cy="120" r="3"/>
+    <circle cx="280" cy="250" r="2"/>
+    <circle cx="120" cy="280" r="3"/>
+    <circle cx="320" cy="180" r="2"/>
+    <polygon points="250,100 252,104 256,104 253,107 254,111 250,109 246,111 247,107 244,104 248,104" fill="#e2e8f0"/>
+    <polygon points="150,200 152,204 156,204 153,207 154,211 150,209 146,211 147,207 144,204 148,204" fill="#e2e8f0"/>
+    <polygon points="330,220 332,224 336,224 333,227 334,231 330,229 326,231 327,227 324,224 328,224" fill="#e2e8f0"/>
+  </g>
+
+  <!-- Rocket Body -->
+  <g transform="translate(200,200) rotate(-15)">
+    <!-- Main Body -->
+    <path d="M-40,-80 L40,-80 Q50,-80 50,-70 L50,40 Q50,50 40,50 L-40,50 Q-50,50 -50,40 L-50,-70 Q-50,-80 -40,-80" 
+          fill="#e2e8f0" stroke="#64748b" stroke-width="4"/>
+    
+    <!-- Nose Cone -->
+    <path d="M-30,-80 L0,-120 L30,-80" fill="#94a3b8" stroke="#64748b" stroke-width="4"/>
+    
+    <!-- Window -->
+    <circle cx="0" cy="-30" r="20" fill="#cbd5e1" stroke="#64748b" stroke-width="4"/>
+    <circle cx="0" cy="-30" r="15" fill="#94a3b8"/>
+    
+    <!-- Fins -->
+    <path d="M-50,20 L-90,60 L-50,40" fill="#94a3b8" stroke="#64748b" stroke-width="4"/>
+    <path d="M50,20 L90,60 L50,40" fill="#94a3b8" stroke="#64748b" stroke-width="4"/>
+    
+    <!-- Engine Fire (crossed out) -->
+    <path d="M-30,50 Q0,120 30,50" fill="#f87171" stroke="#ef4444" stroke-width="4"/>
+  </g>
+
+  <!-- Red X -->
+  <g stroke="#ef4444" stroke-width="12" stroke-linecap="round">
+    <line x1="80" y1="80" x2="320" y2="320"/>
+    <line x1="320" y1="80" x2="80" y2="320"/>
+  </g>
+</svg>

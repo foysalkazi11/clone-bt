@@ -32,34 +32,26 @@ const Contents = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
-    FileBundleSortEnum.Ascending,
+    FileBundleSortEnum.NewFirst,
   );
 
   const { menuItems, mediaFilterCriteria, updateFilterCriteria } =
     useFilterContent();
   const query = useDebounce(searchTerm, 1000);
 
-  const { meetupId, currentMeetups, isMeetup } = useMeetupContext();
-  const { currentMeetup } = currentMeetups;
-
-  const meetId = useMemo(
-    () =>
-      isMeetup && currentMeetup?.type === AVMeetupType.ScheduledMeeting
-        ? meetupId
-        : "",
-    [currentMeetup?.type, isMeetup, meetupId],
-  );
+  const { scheduleMeetId } = useMeetupContext();
 
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
-      limit: 5,
+      limit: 30,
       space: id,
       room,
       searchTerm: query,
       mediaType,
       chatId: profile || chatId,
       nextToken: null,
-      meetId,
+      meetId: scheduleMeetId,
+      sortBy: sortBy,
     },
   });
 

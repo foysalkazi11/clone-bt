@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect, useCallback } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -16,7 +16,11 @@ import { useMeetupContext } from "context/Meetup.context";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 import Picked from "@atomic/organism/peek/Peek.component";
 import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
-import { useAuthSession } from "hooks/api/useAuthSession";
+import { usePanel } from "context/Panel.context";
+import { useMediaDevicesPermissions } from "@av-meetup-react/hooks/useMediaDevicesPermissions";
+import Permission from "@atomic/organism/Alert/Permission.component";
+import { useBanner } from "context/Banner.context";
+import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -51,8 +55,8 @@ const MeetupMirror = ({ params }: PageProps) => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
-  const { idTokenString } = useAuthSession();
-
+  const { openPanel, closePanel } = usePanel();
+  const { checkAndRequestPermissions } = useMediaPermissionBanner();
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
@@ -71,6 +75,7 @@ const MeetupMirror = ({ params }: PageProps) => {
     );
     updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
     router.push(streamRoute);
+    closePanel("right");
   };
 
   const backRoute = navigate.toSpace(
@@ -79,6 +84,13 @@ const MeetupMirror = ({ params }: PageProps) => {
     },
     isRoom,
   );
+
+  useEffect(() => {
+    openPanel("right");
+    // return () => {
+    //   closePanel("right");
+    // };
+  }, [closePanel, openPanel]);
 
   // try {
   //   await actions.joinMeetup("66ed99fc1d4eeafa247468d3");
@@ -98,8 +110,19 @@ const MeetupMirror = ({ params }: PageProps) => {
   //   }
   // };
 
+  useEffect(() => {
+    checkAndRequestPermissions();
+  }, [checkAndRequestPermissions]);
+
   return (
     <React.Fragment>
+      {/* <Permission
+        title="Check camera and mic permissions"
+        message="This website needs permission to access your microphone and camera. Please check your browser settings"
+        show={true}
+        onSubmit={() => {}}
+        
+      /> */}
       {/* <MeetupHeader
         title="Meetup Mirror"
         onBack={() => changePanel("meetup")}
@@ -121,8 +144,8 @@ const MeetupMirror = ({ params }: PageProps) => {
           </TabContent>
 
           <TabContent id="Peek" value={tabValue}>
-            {idTokenString && mirrorId ? (
-              <PeekProvider token={idTokenString} tenantId={tenantId}>
+            {mirrorId ? (
+              <PeekProvider tenantId={tenantId}>
                 <Picked meetupId={mirrorId} />
               </PeekProvider>
             ) : null}

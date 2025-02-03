@@ -10,6 +10,8 @@ import ImageResize from "tiptap-extension-resize-image";
 
 import styles from "../page.module.scss";
 import { GetASpaceBlogByIdQuery } from "@type/graphql";
+import { LinkEmbed } from "library/tiptap/LinkEmbed";
+import { ImageEditor } from "library/tiptap/ImageEditor";
 
 const Markup = (props: {
   blog: GetASpaceBlogByIdQuery["getASpaceBlogById"];
@@ -25,8 +27,8 @@ const Markup = (props: {
       StarterKit,
       Link,
       TextAlign,
-      Image,
-      ImageResize,
+      ImageEditor,
+      LinkEmbed,
     ]);
 
     setMarkup(markup);

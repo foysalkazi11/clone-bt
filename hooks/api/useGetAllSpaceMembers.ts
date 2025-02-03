@@ -2,6 +2,7 @@ import { useQuery } from "@apollo/client";
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import { PaginationState } from "@tanstack/react-table";
 import { FileBundleSortEnum } from "@type/graphql";
+import { useMeetupContext } from "context/Meetup.context";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
 import { useParams, useSearchParams } from "next/navigation";
@@ -15,6 +16,7 @@ const useGetAllSpaceMembers = (
   const queryParams = useSearchParams();
   const chatId = queryParams.get("chatId");
   const [page, setPage] = React.useState(1);
+  const { scheduleMeetId } = useMeetupContext();
   // const [{ pageIndex, pageSize }, setPagination] = React.useState<PaginationState>({
   //   pageIndex: 1,
   //   pageSize: 8,
@@ -30,6 +32,7 @@ const useGetAllSpaceMembers = (
       searchTerm,
       sortBy,
       chatId: (profile as string) || chatId,
+      meetId: scheduleMeetId,
     },
   });
   const onFetchMore = (pageNo: number | undefined | null = 0) => {

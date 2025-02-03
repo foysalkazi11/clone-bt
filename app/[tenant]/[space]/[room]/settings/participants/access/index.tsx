@@ -135,6 +135,7 @@ const InvitedList = () => {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               handleFilterButtonClick={toggleFilterPanel}
+              handleResetInput={() => setSearchInput("")}
             />
           </div>
         </div>

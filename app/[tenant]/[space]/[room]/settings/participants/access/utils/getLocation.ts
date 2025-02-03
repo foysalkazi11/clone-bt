@@ -22,11 +22,25 @@ export default function getInheritance(
       };
     case InviteType.Tenant:
       return {
-        source: "Tenant Hub",
+        source: "Tenant",
         link: `/${tenant}`,
         breadcrumb: "",
       };
     case InviteType.Shelf:
+      if (data.roomId) {
+        return {
+          source: data.roomId?.name ?? "",
+          link: `/${tenant}/${data.spaceId?.slug}/rooms/${data.roomId?.slug}`,
+          breadcrumb: data.spaceId?.name ?? "",
+        };
+      } else {
+        return {
+          source: data.spaceId?.name ?? "",
+          link: `/${tenant}/${data.spaceId?.slug}`,
+          breadcrumb: "",
+        };
+      }
+    case InviteType.Meet:
       if (data.roomId) {
         return {
           source: data.roomId?.name ?? "",

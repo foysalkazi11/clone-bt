@@ -7,6 +7,7 @@ import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
   AccessStatus,
+  ArchiveTypeEnum,
   GetArchivesQuery,
   InviteStatusType,
   InviteType,
@@ -16,10 +17,8 @@ import {
   SpaceAccessEnum,
 } from "@type/graphql";
 import { SPACE_ICON } from "data/spaces";
-import { TLink, TSpaceType } from "data/menu";
-
+import { TLink } from "data/menu";
 import Link from "./Link";
-import LinkHref from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useParams, useSearchParams } from "next/navigation";
@@ -37,9 +36,13 @@ import PublicJoin from "@atomic/organism/Alert/PublicJoin.component";
 import { useRouter } from "next/navigation";
 import TippyTooltip from "library/tippy";
 import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
-import { access } from "fs";
 import RequestStatus from "@atomic/organism/Alert/RequestStatus.component";
 import { theme } from "configs/themes";
+import {
+  faBtHub,
+  faSharedShelf,
+  faSourceShelf,
+} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 const globalVariables: RecommendedSpaceListQueryVariables = {
@@ -260,8 +263,9 @@ interface LibraryMenuProps {
 }
 const LibraryMenu = (props: LibraryMenuProps) => {
   const { libraries, activeMenu, basePath = "" } = props;
-  const queryParams = useSearchParams();
+
   // Convert URLSearchParams to a plain object
+  const queryParams = useSearchParams();
   const queryParamsObject = Object.fromEntries(queryParams.entries());
 
   const [requestingShelf, setRequestingShelf] = useState<TShelf | null>(null);
@@ -271,6 +275,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   const { space, room, meetup } = useParams<
     Params & { archiveId: string; profile: string }
   >();
+
   const router = useRouter();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -347,7 +352,17 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             }}
           >
             <a>
-              <Icon className={styles.link__icon} icon={faFolders} size={20} />
+              <Icon
+                className={styles.link__icon}
+                icon={
+                  archive.archiveInfo.archiveType === ArchiveTypeEnum.NoFlow
+                    ? faFolders
+                    : archive.isSourceVersion
+                      ? faSourceShelf
+                      : faSharedShelf
+                }
+                size={20}
+              />
               <h4>
                 {archive.archiveInfo.archiveName}
                 {archive.settings.archiveAccess === SpaceAccessEnum.Private &&

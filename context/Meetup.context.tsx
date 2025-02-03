@@ -3,12 +3,25 @@ import notification from "library/notification";
 import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
 import { AVMeetup } from "@av-meetup-core/types";
-import { MeetupProvider, useMeetup } from "@av-meetup-react/contexts";
-import { useAuthSession } from "hooks/api/useAuthSession";
-import { useParams, usePathname } from "next/navigation";
-import React, { useMemo } from "react";
+import {
+  MeetupGuestSocketProvider,
+  MeetupProvider,
+  useMeetup,
+  useMeetupGuestSocketListener,
+} from "@av-meetup-react/contexts";
+import {
+  useParams,
+  usePathname,
+  useSearchParams,
+  useRouter,
+} from "next/navigation";
+import React, { use, useCallback, useMemo } from "react";
 import { createContext, useContext } from "react";
 import { useTenant } from "./Tenant.context";
+import { useUser } from "./Auth.context";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+import Call from "@atomic/organism/Alert/Call.component";
 
 interface IMeetupContext {
   userMeetupStatus: {
@@ -18,6 +31,7 @@ interface IMeetupContext {
   updateUserMeetupStatus: (value: IMeetupContext["userMeetupStatus"]) => void;
   isMeetup: boolean;
   meetupId: string;
+  scheduleMeetId: string;
   currentMeetups: {
     meetups: AVMeetup[];
     setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
@@ -45,6 +59,7 @@ const MeetupContext = createContext<IMeetupContext>({
   updateUserMeetupStatus: () => {},
   isMeetup: false,
   meetupId: "",
+  scheduleMeetId: "",
   currentMeetups: {
     meetups: [],
     setMeetups: () => {},
@@ -71,17 +86,13 @@ const MeetupContext = createContext<IMeetupContext>({
 const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { idTokenString } = useAuthSession();
   const { slug } = useTenant();
 
-  // if (!idTokenString) return children;
-
   return (
-    <MeetupProvider
-      token={idTokenString || ""}
-      tenantId={(slug as string) || ""}
-    >
-      <MeetupContextProvider>{children}</MeetupContextProvider>
+    <MeetupProvider tenantId={(slug as string) || ""}>
+      <MeetupGuestSocketProvider>
+        <MeetupContextProvider>{children}</MeetupContextProvider>
+      </MeetupGuestSocketProvider>
     </MeetupProvider>
   );
 };
@@ -99,20 +110,28 @@ const MeetupContextProvider: React.FC<{
   const [pastMeetups, setPastMeetups] = React.useState<AVMeetup[]>([]);
   const [currentMeetupsLoading, setCurrentMeetupsLoading] =
     React.useState(false);
-
+  const { id: userId } = useUser();
+  const searchParams = useSearchParams();
   const { tenant, meetup, space, room } = useParams();
   const isMeetup = meetup ? meetup !== "meetup" : false;
   //   if (!idTokenString) return children;
-  const { service } = useMeetup();
+  const { service, actions } = useMeetup();
   const isRoom = room !== "room";
-
+  const passcode = searchParams.get("passcode");
   const pathName = usePathname();
   const isMeetupPath = pathName.includes(`/meetups`);
-
+  const hasJoinedRef = React.useRef(false);
+  const hasDenyRef = React.useRef(false);
+  const router = useRouter();
+  const navigate = useNavigation();
   const meetupId = useMemo(
-    () => (isMeetup ? (meetup as string) : ""),
-    [isMeetup, meetup],
+    () => (meetup as string) || (searchParams.get("meetupId") as string),
+    [meetup, searchParams],
   );
+  // const meetupId = useMemo(
+  //   () => (isMeetup ? (meetup as string) : ""),
+  //   [isMeetup, meetup],
+  // );
 
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
@@ -136,11 +155,12 @@ const MeetupContextProvider: React.FC<{
         //console.log({ endMeetupStatus });
         setCurrentMeetupsLoading(false);
       } catch (error: any) {
+        console.log(error);
         setCurrentMeetupsLoading(false);
-        notification(
-          "error",
-          error?.response?.data?.message || "Error getting  meetups",
-        );
+        // notification(
+        //   "error",
+        //   error?.response?.data?.message || "Error getting  meetups",
+        // );
       }
     }
   }, [space, service, isRoom, room]);
@@ -149,9 +169,20 @@ const MeetupContextProvider: React.FC<{
     async (id: string) => {
       if (service && id) {
         try {
-          const data = await service?.getMeetup(id);
-          //console.log("getMeetupById", data);
+          let data: AVMeetup = {} as AVMeetup;
+          if (userId) {
+            data = await service?.getMeetup(id);
+          } else {
+            if (!passcode)
+              return notification("error", "Meetup passcode not found");
+            data = await service?.getGuestMeetup({
+              id,
+              passcode: passcode || "",
+            });
+          }
 
+          //console.log("getMeetupById", data);
+          //getGuestMeetup
           if (data?.id) {
             createMeetup(data);
           }
@@ -161,7 +192,7 @@ const MeetupContextProvider: React.FC<{
       }
     },
 
-    [service],
+    [passcode, service, userId],
   );
 
   // useEffect(() => {
@@ -229,21 +260,28 @@ const MeetupContextProvider: React.FC<{
     //   console.log({ updateMeetup: meetup });
     // }
   }, []);
-  const reminderMeetup = (meetup: AVMeetup) => {
-    setCurrentMeetups((preMeetups) =>
-      preMeetups?.map((meet) =>
-        meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-      ),
-    );
-    if (meetup.status === AVMeetupModeStatus.Closed) {
-      setPastMeetups((preMeetups) =>
-        preMeetups?.map((meet) =>
-          meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-        ),
-      );
-    }
-    console.log({ reminderMeetup: meetup });
-  };
+  const reminderMeetup = useCallback(
+    (meetup: AVMeetup) => {
+      if (findMeetup(meetup?.id || "")) {
+        setCurrentMeetups((preMeetups) =>
+          preMeetups?.map((meet) =>
+            meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+          ),
+        );
+        if (meetup.status === AVMeetupModeStatus.Closed) {
+          setPastMeetups((preMeetups) =>
+            preMeetups?.map((meet) =>
+              meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+            ),
+          );
+        }
+        console.log({ reminderMeetup: meetup });
+      } else {
+        createMeetup(meetup);
+      }
+    },
+    [findMeetup],
+  );
 
   const subScriptionVariableMeetNow: MeetupSubscriptionInput = useMemo(
     () => ({
@@ -267,19 +305,51 @@ const MeetupContextProvider: React.FC<{
     [findMeetup, meetupId],
   );
 
-  // React.useEffect(() => {
-  //   if (!currentMeetup && isMeetup && meetupId) {
-  //     getMeetupById(meetupId);
-  //   }
+  //Listener for join request acceptance
+  useMeetupGuestSocketListener("join-request-accepted", async (data) => {
+    console.log("Join request accepted:", data);
+    if (hasJoinedRef.current) return; // Skip if already joined
+    if (!meetup) return notification("error", "Meetup not found");
+    if (!passcode) return notification("error", "passcode not found");
+    try {
+      hasJoinedRef.current = true; // Mark as joined before the async operation
+      await actions.joinMeetupAsGuest({
+        email: data.email,
+        id: (meetup as string) || "",
+        passcode,
+      });
+      updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
+    } catch (error) {
+      hasJoinedRef.current = false; // Reset if join fails
+    }
+  });
 
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [currentMeetup, isMeetup, meetupId]);
+  // Listener for join request denial
+  useMeetupGuestSocketListener("join-request-denied", (data) => {
+    if (hasDenyRef.current) return; // Skip if already deny
+    try {
+      hasDenyRef.current = true; // Mark as deny before the async operation
+      console.log("Join request denied:", data);
+      notification("error", "Join request denied");
+      router.push(navigate.toTenant());
+    } catch (error) {
+      console.log(error);
+      hasDenyRef.current = false; // Reset if deny fails
+    }
+  });
 
   React.useEffect(() => {
-    if (isMeetupPath) {
+    if (isMeetupPath && userId) {
       handleGetMeetups();
     }
-  }, [handleGetMeetups, isMeetupPath]);
+  }, [handleGetMeetups, isMeetupPath, userId]);
+
+  //  React.useEffect(() => {
+  //    if (!currentMeetup && isMeetup && meetupId) {
+  //    getMeetupById(meetupId);
+  //    }
+
+  //  }, [currentMeetup, getMeetupById, isMeetup, meetupId]);
 
   React.useEffect(() => {
     if (service) {
@@ -311,6 +381,7 @@ const MeetupContextProvider: React.FC<{
     subScriptionVariableMeetNow,
     updateMeetup,
     removeMeetup,
+    reminderMeetup,
   ]);
 
   const updateUserMeetupStatus = (
@@ -319,6 +390,14 @@ const MeetupContextProvider: React.FC<{
     setUserMeetupStatus(value);
   };
 
+  const scheduleMeetId = useMemo(
+    () =>
+      isMeetup && currentMeetup?.type === AVMeetupType.ScheduledMeeting
+        ? meetupId
+        : "",
+    [currentMeetup?.type, isMeetup, meetupId],
+  );
+
   return (
     <MeetupContext.Provider
       value={{
@@ -326,6 +405,7 @@ const MeetupContextProvider: React.FC<{
         updateUserMeetupStatus,
         isMeetup,
         meetupId,
+        scheduleMeetId,
         currentMeetups: {
           meetups: currentMeetups,
           setMeetups: setCurrentMeetups,
@@ -343,6 +423,7 @@ const MeetupContextProvider: React.FC<{
         },
       }}
     >
+      <Call />
       {children}
     </MeetupContext.Provider>
   );

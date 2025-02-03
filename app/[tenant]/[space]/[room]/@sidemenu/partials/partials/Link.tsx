@@ -2,14 +2,13 @@
 
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TLink } from "data/menu";
-import { useSpace } from "context/Space.context";
-import React, { useEffect, useState } from "react";
+import React from "react";
 
 import styles from "../Sidemenu.module.scss";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
-import TippyTooltip from "library/tippy";
+import { faLock } from "@fortawesome/pro-solid-svg-icons";
+import MeetCountdown from "./MeetCountdown";
 
 interface LinkProps extends TLink {
   /** If the menu is active */
@@ -37,8 +36,6 @@ const Link = (props: LinkProps) => {
     icon,
     active,
     notification,
-    isShelf,
-    description,
     onClick = () => {},
     size = 20,
     isPrivate,
@@ -58,6 +55,7 @@ const Link = (props: LinkProps) => {
       {notification && +notification !== 0 ? (
         <span className={styles.link__notification}>{notification}</span>
       ) : null}
+      {title === "Meetups" && <MeetCountdown />}
     </Anchor>
   );
 };

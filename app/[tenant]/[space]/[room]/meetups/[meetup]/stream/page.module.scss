@@ -9,28 +9,37 @@
 }
 
 .messagePanelContainer {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  background-color: var(--background-light);
+  width: 100%;
   height: calc(100vh - (var(--header) * 2));
   display: flex;
   flex-direction: column;
-  @include respond(md) {
-    height: 100%;
-  }
+  position: relative;
 
-  &__messagesContainer {
-    flex-grow: 1;
-    overflow: auto;
-    width: 100%;
-    display: flex;
-    flex-direction: column-reverse;
-    // gap: 3.5rem;
-    // @include sidePanelPaddingWrapper;
-    @include autoScrollbar(5px);
-  }
+  // padding-top: var(--header);
+  // @include respond(md) {
+  //   height: calc(100vh - (var(--header)));
+  // }
 
-  &__editor {
-    width: 100%;
-    padding: 1.5rem;
-    // box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
-    border-top: 1px solid var(--border);
-  }
+  // &__messagesContainer {
+  //   flex-grow: 1;
+  //   overflow: auto;
+  //   width: 100%;
+  //   display: flex;
+  //   flex-direction: column-reverse;
+  //   // gap: 3.5rem;
+  //   // @include sidePanelPaddingWrapper;
+  //   @include autoScrollbar(5px);
+  // }
+
+  // &__editor {
+  //   width: 100%;
+  //   padding: 1.5rem;
+  //   // box-shadow: 0 -7px 7px -1px rgba(0, 0, 0, 0.04);
+  //   border-top: 1px solid var(--border);
+  // }
 }

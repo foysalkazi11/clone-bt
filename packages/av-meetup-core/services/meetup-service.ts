@@ -7,25 +7,33 @@ import {
   split,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
+import { fetchAuthSession } from "aws-amplify/auth";
 
 import {
+  AcceptGuestRequestTypes,
   AddParticipantInput,
   AVMeetup,
   AVMeetupWithSession,
-  AVParticipant,
   ChangeLayoutInput,
   CreateMeetupInput,
+  DenyGuestRequestTypes,
   FilterOptionsInput,
+  GetGuestMeetupInput,
+  GuestRequestActionTypes,
   KickParticipantInput,
   MeetupUpdateInput,
-  ParticipantInput,
+  NextUpcomingMeetingScheduleInput,
   PauseMeetupParticipantInput,
   PinSpeakerInput,
   UnpinSpeakerInput,
+  UpcomingMeetupSchedule,
   UpdateParticipantRoleInput,
 } from "../types";
 
 import {
+  ACCEPT_GUEST_JOIN_REQUEST,
+  AcceptGuestJoinRequestResponse,
+  AcceptGuestJoinRequestVariables,
   ADD_PARTICIPANT,
   AddParticipantResponse,
   AddParticipantVariables,
@@ -38,20 +46,29 @@ import {
   DELETE_MEETUP,
   DeleteMeetupResponse,
   DeleteMeetupVariables,
+  DENY_GUEST_JOIN_REQUEST,
+  DenyGuestJoinRequestResponse,
+  DenyGuestJoinRequestVariables,
   EXIT_FOR_ALL,
   ExitForAllResponse,
   ExitForAllVariables,
+  GET_GUEST_MEETUP,
   GET_MEETUP,
   GET_MEETUPS,
-  GET_PARTICIPANT,
+  GET_UPCOMING_MEETUP_SCHEDULE,
+  GetGuestMeetupResponse,
+  GetGuestMeetupVariables,
   GetMeetupResponse,
+  GetMeetupScheduleResponse,
+  GetMeetupScheduleVariables,
   GetMeetupsResponse,
   GetMeetupsVariables,
   GetMeetupVariables,
-  GetParticipantResponse,
-  GetParticipantVariables,
+  GUEST_REQUEST_ACTION,
   GuestJoinMeetupInput,
   GuestJoinPeekInput,
+  GuestRequestActionResponse,
+  GuestRequestActionVariables,
   JOIN_MEETUP,
   JOIN_MEETUP_AS_GUEST,
   JOIN_PEEK,
@@ -67,9 +84,6 @@ import {
   KICK_PARTICIPANT,
   KickParticipantResponse,
   KickParticipantVariables,
-  LIST_PARTICIPANTS,
-  ListParticipantResponse,
-  ListParticipantVariables,
   MEETUP_CREATED_SUBSCRIPTION,
   MEETUP_DELETED_SUBSCRIPTION,
   MEETUP_REMINDER_SUBSCRIPTION,
@@ -85,9 +99,6 @@ import {
   PIN_SPEAKER,
   PinSpeakerResponse,
   PinSpeakerVariables,
-  REMOVE_PARTICIPANT,
-  RemoveParticipantResponse,
-  RemoveParticipantVariables,
   SESSION_ENDED_SUBSCRIPTION,
   SESSION_STARTED_SUBSCRIPTION,
   SessionEndedResponse,
@@ -109,6 +120,11 @@ import {
   ReScheduleMeetupResponse,
   ReScheduleMeetupVariables,
 } from "@av-meetup-core/schemas/mutations/re-schedule-meetup.graphql";
+import {
+  GET_NEXT_UPCOMING_MEETUP_SCHEDULE,
+  GetNextMeetupScheduleResponse,
+  GetNextMeetupScheduleVariables,
+} from "@av-meetup-core/schemas/quries/get-next-upcoming-meetup-schedule.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -123,7 +139,15 @@ export class MeetupService {
   private token?: string;
   private tenantId?: string;
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
-  private readonly authLink = setContext((_, con) => {
+  private readonly authLink = setContext(async (_, con) => {
+    if (!this.token) {
+      const authSession = await fetchAuthSession();
+      if (authSession.tokens) {
+        if (authSession.tokens.idToken) {
+          this.token = authSession.tokens.idToken.toString();
+        }
+      }
+    }
     return {
       headers: {
         ...con.headers,
@@ -132,13 +156,24 @@ export class MeetupService {
       },
     };
   });
+
   private readonly wsLink = new WebSocketLink({
     uri: wsServiceURL.href,
     options: {
       reconnect: true,
-      connectionParams: {
-        cognito: this.token,
-        tenant_id: this.tenantId,
+      connectionParams: async () => {
+        if (!this.token) {
+          const authSession = await fetchAuthSession();
+          if (authSession.tokens) {
+            if (authSession.tokens.idToken) {
+              this.token = authSession.tokens.idToken.toString();
+            }
+          }
+        }
+        return {
+          cognito: this.token,
+          tenant_id: this.tenantId,
+        };
       },
     },
   });
@@ -161,10 +196,13 @@ export class MeetupService {
     credentials: "include",
   });
 
-  constructor() {}
+  constructor(tenantId?: string) {
+    if (tenantId) {
+      this.tenantId = tenantId;
+    }
+  }
 
-  update(token: string, tenantId: string) {
-    this.token = token;
+  update(tenantId: string) {
     this.tenantId = tenantId;
   }
 
@@ -182,6 +220,66 @@ export class MeetupService {
       });
       if (response.data) {
         return response.data.joinMeetup;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async guestRequestAction(
+    data: GuestRequestActionTypes,
+  ): Promise<GuestRequestActionResponse["guestRequestAction"]> {
+    try {
+      const response = await this.client.mutate<
+        GuestRequestActionResponse,
+        GuestRequestActionVariables
+      >({
+        mutation: GUEST_REQUEST_ACTION,
+        variables: { data },
+      });
+      if (response.data) {
+        return response.data.guestRequestAction;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async acceptGuestJoinRequest(
+    data: AcceptGuestRequestTypes,
+  ): Promise<AcceptGuestJoinRequestResponse["acceptGuestRequest"]> {
+    try {
+      const response = await this.client.mutate<
+        AcceptGuestJoinRequestResponse,
+        AcceptGuestJoinRequestVariables
+      >({
+        mutation: ACCEPT_GUEST_JOIN_REQUEST,
+        variables: { data },
+      });
+      if (response.data) {
+        return response.data.acceptGuestRequest;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async denyGuestJoinRequest(
+    data: DenyGuestRequestTypes,
+  ): Promise<DenyGuestJoinRequestResponse["denyGuestRequest"]> {
+    try {
+      const response = await this.client.mutate<
+        DenyGuestJoinRequestResponse,
+        DenyGuestJoinRequestVariables
+      >({
+        mutation: DENY_GUEST_JOIN_REQUEST,
+        variables: { data },
+      });
+      if (response.data) {
+        return response.data.denyGuestRequest;
       }
       throw response.errors;
     } catch (error) {
@@ -342,6 +440,21 @@ export class MeetupService {
     }
   }
 
+  async getGuestMeetup(data: GetGuestMeetupInput) {
+    try {
+      const response = await this.client.query<
+        GetGuestMeetupResponse,
+        GetGuestMeetupVariables
+      >({
+        query: GET_GUEST_MEETUP,
+        variables: { data },
+      });
+      return response.data.getGuestMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
   async getMeetup(id: string): Promise<AVMeetup> {
     try {
       const response = await this.client.query<
@@ -450,6 +563,40 @@ export class MeetupService {
         variables: { data },
       });
       return response.data!.pinSpeaker;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getNextUpcomingMeetingSchedule(
+    filter: NextUpcomingMeetingScheduleInput,
+  ): Promise<UpcomingMeetupSchedule> {
+    try {
+      const response = await this.client.query<
+        GetNextMeetupScheduleResponse,
+        GetNextMeetupScheduleVariables
+      >({
+        query: GET_NEXT_UPCOMING_MEETUP_SCHEDULE,
+        variables: { filter },
+      });
+      return response.data!.getNextUpcomingMeetingSchedule;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getUpcomingMeetingSchedule(
+    id: string,
+  ): Promise<UpcomingMeetupSchedule> {
+    try {
+      const response = await this.client.query<
+        GetMeetupScheduleResponse,
+        GetMeetupScheduleVariables
+      >({
+        query: GET_UPCOMING_MEETUP_SCHEDULE,
+        variables: { id },
+      });
+      return response.data!.getUpcomingMeetingSchedule;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }

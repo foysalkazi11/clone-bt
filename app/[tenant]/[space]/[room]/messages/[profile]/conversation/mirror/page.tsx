@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -15,6 +15,8 @@ import notification from "library/notification";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { useMeetupContext } from "context/Meetup.context";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
+import { usePanel } from "context/Panel.context";
+import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -48,6 +50,11 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   const { updateUserMeetupStatus } = useMeetupContext();
+  const { openPanel, closePanel } = usePanel();
+  const { checkAndRequestPermissions } = useMediaPermissionBanner();
+  useEffect(() => {
+    checkAndRequestPermissions();
+  }, [checkAndRequestPermissions]);
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -78,6 +85,7 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
 
     updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
     router.push(streamRoute);
+    closePanel("right");
   };
 
   // const backRoute = navigate.toSpace(
@@ -104,6 +112,13 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   //     console.error("Error leaving meeting:", error);
   //   }
   // };
+
+  useEffect(() => {
+    openPanel("right");
+    // return () => {
+    //   closePanel("right");
+    // };
+  }, [closePanel, openPanel]);
 
   return (
     <React.Fragment>

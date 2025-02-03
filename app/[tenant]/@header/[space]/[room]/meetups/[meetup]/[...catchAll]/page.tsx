@@ -16,6 +16,7 @@ import { AVMeetup } from "@av-meetup-core/types";
 import {
   faCircle,
   faClock,
+  faEyeSlash,
   faHourglassEnd,
   faStopwatch,
 } from "@fortawesome/pro-light-svg-icons";
@@ -27,14 +28,23 @@ import {
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 
+import { format, differenceInSeconds, addSeconds } from "date-fns";
+import useLocalStorage from "hooks/utils/useLocalStorage";
+import { useMeetup } from "@av-meetup-react/contexts";
+import Link from "next/link";
+import UserMenu, {
+  UserAvatarWithMenu,
+} from "@atomic/organism/UserMenu/User.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+
 interface HeaderProps {
   params: Params;
 }
 
-type TMeetupTimer = "TIMER" | "CLOCK" | "DURATION";
+type TMeetupTimer = "TIMER" | "CLOCK" | "DURATION" | "NONE";
 const MeetupHeader = ({ params }: HeaderProps) => {
   const { tenant } = params;
-  const { id: user } = useUser();
+  const { id: userId } = useUser();
   const [meetupTimer, setMeetupTimer] = useLocalStorage<TMeetupTimer>(
     "meetupTimer",
     "DURATION",
@@ -71,6 +81,12 @@ const MeetupHeader = ({ params }: HeaderProps) => {
         icon: faHourglassEnd,
         isSelected: "DURATION" === meetupTimer,
         handler: () => setMeetupTimer("DURATION"),
+      },
+      {
+        title: "Hide",
+        icon: faEyeSlash,
+        isSelected: "NONE" === meetupTimer,
+        handler: () => setMeetupTimer("NONE"),
       },
     ];
     return menu;
@@ -135,20 +151,38 @@ const MeetupHeader = ({ params }: HeaderProps) => {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentMeetup, isMeetup, meetupId]);
+  const isMd = useMediaQuery("md");
+  const isSM = useMediaQuery("sm");
 
   return (
-    <header className={`${styles.header} ${styles["header--space"]}`}>
-      <div className={styles.header__wrapper}>
-        <Link href={`/${tenant}`} className={styles.header__logo}>
-          <img
-            src={imagePaths.tenant.logo(tenant, true)}
-            alt={`${tenant}`}
-            width={48}
-            height={48}
-          />
-          <TenantName />
-        </Link>
-      </div>
+    <header className={`${styles.header}`}>
+      {!userMeetupStatus.isPreviewed && (
+        <div className={styles.header__wrapper}>
+          <Link href={`/${tenant}`} className={styles.header__logo}>
+            <img
+              src={imagePaths.tenant.logo(tenant, true)}
+              alt={`${tenant}`}
+              width={48}
+              height={48}
+            />
+            <TenantName />
+          </Link>
+        </div>
+      )}
+      {userMeetupStatus.isPreviewed && !isMd && (
+        <div className={styles.header__wrapper}>
+          <Link href={`/${tenant}`} className={styles.header__logo}>
+            <img
+              src={imagePaths.tenant.logo(tenant, true)}
+              alt={`${tenant}`}
+              width={48}
+              height={48}
+            />
+            <TenantName />
+          </Link>
+        </div>
+      )}
+
       {/* <UserMenu /> */}
       {userMeetupStatus.isPreviewed && (
         <div className={`${styles.header__middle}`}>
@@ -160,22 +194,42 @@ const MeetupHeader = ({ params }: HeaderProps) => {
                 color="primary"
                 className="mr-10"
               />
-              <h2 className={`${styles.headerMiddleInfo__title}`}>
+              <h2
+                className={`${styles.headerMiddleInfo__title} `}
+                style={{
+                  maxWidth: isSM
+                    ? meetupTimer === "NONE"
+                      ? "20rem"
+                      : "10rem"
+                    : "100%",
+                }}
+              >
                 {currentMeetup?.title}
               </h2>
             </div>
-            {showTimer}
+            {meetupTimer !== "NONE" && showTimer}
+            {meetupTimer === "NONE" && (
+              <Menu items={timerMenu} placement="bottom-end">
+                <IconButton
+                  size={24}
+                  variant="primary"
+                  icon={faEllipsisVertical}
+                />
+              </Menu>
+            )}
           </div>
         </div>
       )}
+      {!isMd && userId && <UserAvatarWithMenu />}
+      {/* {!userMeetupStatus.isPreviewed && userId && <UserAvatarWithMenu />} */}
 
-      <Avatar
+      {/* <Avatar
         size="3.5rem"
-        src={imagePaths.profile(tenant, user, "avatar", true)}
-        status={user ? "online" : "offline"}
-        isUser={!!user}
+        src={imagePaths.profile(tenant, userId, "avatar", true)}
+        status={userId ? "online" : "offline"}
+        isUser={!!userId}
         className="pointer"
-      />
+      /> */}
     </header>
   );
 };
@@ -280,11 +334,6 @@ const Duration = ({
     </div>
   );
 };
-
-import { format, differenceInSeconds, addSeconds } from "date-fns";
-import useLocalStorage from "hooks/utils/useLocalStorage";
-import { useMeetup } from "@av-meetup-react/contexts";
-import Link from "next/link";
 
 const useTimeTracker = (startTime: Date) => {
   const [timerRunning, setTimerRunning] = useState(false); // Controls if the timer is running

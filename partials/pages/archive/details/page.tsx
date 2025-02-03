@@ -96,12 +96,14 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
               {media?.description}
             </p>
           </div>
-          <div>
-            <h4 className={styles.mediaDetailsContainer__title}>Tags</h4>
-            <div className={styles.mediaDetailsContainer__tagsContainer}>
-              {media?.tags?.map((tag, index) => <Tag key={tag} text={tag} />)}
+          {media?.tags && media?.tags?.length > 0 && (
+            <div>
+              <h4 className={styles.mediaDetailsContainer__title}>Tags</h4>
+              <div className={styles.mediaDetailsContainer__tagsContainer}>
+                {media?.tags?.map((tag, index) => <Tag key={tag} text={tag} />)}
+              </div>
             </div>
-          </div>
+          )}
           <div>
             <h4 className={styles.mediaDetailsContainer__title}>Pricing</h4>
             <div className={styles.mediaDetailsContainer__pricingContainer}>

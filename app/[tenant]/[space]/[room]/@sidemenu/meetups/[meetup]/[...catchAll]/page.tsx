@@ -10,12 +10,16 @@ import {
 } from "data/menu";
 import { useMeetupContext } from "context/Meetup.context";
 import { AVMeetupType } from "@av-meetup-core/enums";
+import { useUser } from "context/Auth.context";
 
 const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
   const chatId = searchParams["chatId"];
 
   const { userMeetupStatus, meetupId, currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
+  const viewStatus = searchParams["viewStatus"];
+
+  const { id } = useUser();
   // const currentMeetup = React.useMemo(
   //   () => currentMeetups?.findMeetup(meetupId),
   //   [currentMeetups, meetupId],
@@ -34,7 +38,14 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
         menu = LIBRARY_MENU_FOR_MEET_NOW;
         break;
       case AVMeetupType.ScheduledMeeting:
-        menu = LIBRARY_MENU_FOR_MEETING;
+        menu =
+          viewStatus === "past"
+            ? LIBRARY_MENU_FOR_MEETING.filter((menu) => menu.title !== "Stream")
+            : id
+              ? LIBRARY_MENU_FOR_MEETING
+              : LIBRARY_MENU_FOR_MEETING?.filter(
+                  (menu) => menu.title === "Stream",
+                );
         break;
 
       default:
@@ -43,13 +54,13 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
     }
 
     return menu;
-  }, [currentMeetup?.type]);
+  }, [currentMeetup?.type, id, viewStatus]);
 
   if (!userMeetupStatus?.isJoined) return null;
 
   return (
     <Sidemenu
-      float
+      float={viewStatus ? viewStatus !== "past" : false}
       isHome={false}
       params={params}
       // spaces={[]}

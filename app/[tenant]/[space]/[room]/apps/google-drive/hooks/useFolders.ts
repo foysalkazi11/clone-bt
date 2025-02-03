@@ -7,7 +7,7 @@ interface TreeNode {
   id: string;
   name: string;
   isLeaf?: boolean;
-  icon?: IconDefinition;
+  icon?: TFontawesomeIcon;
 }
 
 const useFolders = (email: string) => {
