@@ -29,6 +29,9 @@ const TenantLayout = async ({
   if (!tenant) return <></>;
 
   const client = getClient();
+  const Meetup = process.env.NEXT_PUBLIC_MEETUP_BUGS_FIX
+    ? Fragment
+    : MeetupContextProvider;
   let result = null;
 
   try {
@@ -43,13 +46,12 @@ const TenantLayout = async ({
   } catch (error) {
     console.error("Error fetching tenant data:", error);
     redirect("/"); // Redirect to an error page
-    return
+    return;
   }
 
   if (!result) {
     return <div>Error: Tenant data not found</div>;
   }
-
 
   return (
     <Fragment>
@@ -58,10 +60,10 @@ const TenantLayout = async ({
           <PushNotification />
           <NotificationsProvider>
             <NotificationProvider>
-              <MeetupContextProvider>
+              <Meetup>
                 {header}
                 {children}
-              </MeetupContextProvider>
+              </Meetup>
             </NotificationProvider>
           </NotificationsProvider>
         </ThemeProvider>
