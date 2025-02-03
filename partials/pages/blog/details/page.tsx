@@ -11,6 +11,8 @@ import Markup from "./partials/Markup.partial";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { getAvatarPath } from "configs/images";
 import getUserName from "utils/string/userName";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faMessageLines, faEye } from "@fortawesome/pro-regular-svg-icons";
 
 interface BlogDetailsProps {
   params: Params & {
@@ -40,16 +42,27 @@ const BlogDetails = (props: BlogDetailsProps) => {
         <div className={styles.blog__details}>
           <header>
             <h3 className={styles.blog__title}>{blog?.title}</h3>
+            <p className={styles.blog__description}>{blog?.description}</p>
             <div className={styles.blog__info}>
-              <Avatar
-                src={getAvatarPath(tenant, blog?.author._id!, {
-                  domain: true,
-                })}
-                size="3rem"
-                className="mr-10"
-              />
-              <h4>{getUserName(blog?.author)}</h4>
-              <span>{convertToRelativeTime(blog?.createdAt)}</span>
+              <h4>
+                <Avatar
+                  src={getAvatarPath(tenant, blog?.author._id!, {
+                    domain: true,
+                  })}
+                  size="4.5rem"
+                  className="mr-10"
+                />
+                {getUserName(blog?.author)}
+              </h4>
+              <div className={styles.blog__summary}>
+                <span>
+                  <Icon icon={faMessageLines} className="mr-5" size={16} />1
+                </span>
+                <span>
+                  <Icon icon={faEye} className="mr-5" size={16} />1
+                </span>
+              </div>
+              <i>{convertToRelativeTime(blog?.createdAt)}</i>
             </div>
           </header>
           <Markup blog={blog!} />
