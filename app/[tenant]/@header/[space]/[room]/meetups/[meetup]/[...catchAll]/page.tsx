@@ -152,7 +152,7 @@ const MeetupHeader = ({ params }: HeaderProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentMeetup, isMeetup, meetupId]);
   const isMd = useMediaQuery("md");
-  const isSM = useMediaQuery("md");
+  const isSM = useMediaQuery("sm");
 
   return (
     <header className={`${styles.header}`}>

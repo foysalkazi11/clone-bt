@@ -11,12 +11,18 @@ import IdleReminder from "./partials/idleReminder/IdleReminder.component";
 import EdnReminder from "./partials/endReminder/EndReminder.component";
 import GroupStream from "app/[tenant]/[space]/[room]/meetups/[meetup]/stream/partials/groupStrem/GroupStream.component";
 import AcceptOrRejectGuestRequestReminder from "./partials/acceptOrRejectGuestRequest/AcceptOrRejectGuestRequest.component";
+import getCenterWidth, {
+  getCenterWidthForMeetup,
+} from "utils/ui/getCenterWidth";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
   const { toolbarPosition } = useMeetupLayout();
   const viewStatus = props?.searchParams["viewStatus"];
-  const { closePanel } = usePanel();
+  const isMd = useMediaQuery("md");
+  const isLg = useMediaQuery("lg");
+  const { left, right, toggle, closePanel, openPanel } = usePanel();
 
   useEffect(() => {
     closePanel("left");
@@ -36,7 +42,10 @@ const MeetupLayout = (props: PageProps) => {
   if (!userMeetupStatus.isPreviewed) return <MeetupLanding />;
 
   return (
-    <main className={styles.meetup}>
+    <main
+      style={getCenterWidthForMeetup(left, right, isMd, isLg)}
+      className={styles.meetup}
+    >
       {toolbarPosition === "Show - Hide" && <Toolbar />}
       {toolbarPosition === "Dock Top" && <Toolbar />}
 
