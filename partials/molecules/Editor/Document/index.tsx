@@ -40,12 +40,10 @@ const getBtnClass = (isActive?: boolean, customClass?: string) => {
 interface DocumentEditorProps {
   height?: string;
   editor: any;
-  archiveState: [string, Dispatch<string>];
 }
 
 const DocumentEditor = (props: DocumentEditorProps) => {
   const { height, editor, archiveState } = props;
-  const [archive, setArchive] = archiveState;
 
   const { id: spaceId } = useSpace();
   const { data } = useQuery(GET_ARCHIVES, {
@@ -97,21 +95,6 @@ const DocumentEditor = (props: DocumentEditorProps) => {
           <LinkTool editor={editor} />
           <ImageTool editor={editor} />
         </div>
-        <select
-          className={styles.toolbar__folders}
-          value={archive}
-          onChange={(e) => {
-            setArchive(e.target.value);
-          }}
-        >
-          <option value=""></option>
-          {data?.getAllSpaceArchives.map((archive) => (
-            <option key={archive._id} value={archive._id}>
-              <Icon icon={faImage} size={15} />
-              {archive.archiveInfo.archiveName}
-            </option>
-          ))}
-        </select>
       </div>
       <EditorContent
         editor={editor}

@@ -56,10 +56,12 @@ const BlogDetails = (props: BlogDetailsProps) => {
               </h4>
               <div className={styles.blog__summary}>
                 <span>
-                  <Icon icon={faMessageLines} className="mr-5" size={16} />1
+                  <Icon icon={faMessageLines} className="mr-5" size={16} />
+                  {blog?.commentCounts || 0}
                 </span>
                 <span>
-                  <Icon icon={faEye} className="mr-5" size={16} />1
+                  <Icon icon={faEye} className="mr-5" size={16} />
+                  {blog?.viewCounts || 0}
                 </span>
               </div>
               <i>{convertToRelativeTime(blog?.createdAt)}</i>

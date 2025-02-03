@@ -16,6 +16,8 @@ export const SPACE_BLOG = gql(`
     totalRatings
     myRating
     type
+    commentCounts
+		viewCounts
     author {
       _id
       firstName
@@ -30,22 +32,8 @@ export const SPACE_BLOG = gql(`
 `);
 
 export const CREATE_SPACE_BLOG = gql(`
-  mutation CreateBlog(
-    $space: String!
-    $archive: ID!
-    $title: String!
-    $body: String
-    $description: String
-  ) {
-    createNewSpaceBlog(
-      input: {
-        spaceSlug: $space
-        title: $title
-        body: $body
-        description: $description
-        archiveId: $archive
-      }
-    ) {
+  mutation CreateBlog($input: CreateNewSpaceBlog!) {
+    createNewSpaceBlog(input: $input) {
       ...Blog
     }
   }

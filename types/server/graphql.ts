@@ -345,6 +345,11 @@ export type CheckAuthExamPleInput = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type CheckExistenceOfAMediaInShelfInput = {
+  mediaId: Scalars["String"]["input"];
+  shelves: Array<Scalars["String"]["input"]>;
+};
+
 export type CheckUserExistenceInput = {
   email: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1101,6 +1106,14 @@ export type GetMeetUpsInput = {
   page?: InputMaybe<Scalars["Int"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+};
+
+export type GetShelfAnFileExtendedInfoInput = {
+  isSpaceAsSlug?: InputMaybe<Scalars["Boolean"]["input"]>;
+  mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
+  shelfId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetSpaceInput = {
@@ -2508,6 +2521,8 @@ export type BlogFragment = {
   totalRatings?: number | null;
   myRating?: number | null;
   type?: string | null;
+  commentCounts?: number | null;
+  viewCounts?: number | null;
   author: {
     __typename?: "Member";
     _id: string;
@@ -2519,11 +2534,7 @@ export type BlogFragment = {
 };
 
 export type CreateBlogMutationVariables = Exact<{
-  space: Scalars["String"]["input"];
-  archive: Scalars["ID"]["input"];
-  title: Scalars["String"]["input"];
-  body?: InputMaybe<Scalars["String"]["input"]>;
-  description?: InputMaybe<Scalars["String"]["input"]>;
+  input: CreateNewSpaceBlog;
 }>;
 
 export type CreateBlogMutation = {
@@ -2544,6 +2555,8 @@ export type CreateBlogMutation = {
     totalRatings?: number | null;
     myRating?: number | null;
     type?: string | null;
+    commentCounts?: number | null;
+    viewCounts?: number | null;
     author: {
       __typename?: "Member";
       _id: string;
@@ -2577,6 +2590,8 @@ export type EditBlogMutation = {
     totalRatings?: number | null;
     myRating?: number | null;
     type?: string | null;
+    commentCounts?: number | null;
+    viewCounts?: number | null;
     author: {
       __typename?: "Member";
       _id: string;
@@ -2622,6 +2637,8 @@ export type BlogsQuery = {
       totalRatings?: number | null;
       myRating?: number | null;
       type?: string | null;
+      commentCounts?: number | null;
+      viewCounts?: number | null;
       author: {
         __typename?: "Member";
         _id: string;
@@ -2656,6 +2673,8 @@ export type GetASpaceBlogByIdQuery = {
     totalRatings?: number | null;
     myRating?: number | null;
     type?: string | null;
+    commentCounts?: number | null;
+    viewCounts?: number | null;
     author: {
       __typename?: "Member";
       _id: string;
@@ -11334,6 +11353,8 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -14981,53 +15002,15 @@ export const CreateBlogDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "space" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "CreateNewSpaceBlog" },
             },
           },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "archive" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "title" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "body" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "description" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
       ],
       selectionSet: {
@@ -15041,49 +15024,8 @@ export const CreateBlogDocument = {
                 kind: "Argument",
                 name: { kind: "Name", value: "input" },
                 value: {
-                  kind: "ObjectValue",
-                  fields: [
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "spaceSlug" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "space" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "title" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "title" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "body" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "body" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "description" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "description" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "archiveId" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "archive" },
-                      },
-                    },
-                  ],
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],
@@ -15124,6 +15066,8 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -15229,6 +15173,8 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -15389,6 +15335,8 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -15494,6 +15442,8 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
