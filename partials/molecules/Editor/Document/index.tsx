@@ -43,8 +43,7 @@ interface DocumentEditorProps {
 }
 
 const DocumentEditor = (props: DocumentEditorProps) => {
-  const { height, editor, archiveState } = props;
-
+  const { height, editor } = props;
   const { id: spaceId } = useSpace();
   const { data } = useQuery(GET_ARCHIVES, {
     variables: { input: { spaceId } },
