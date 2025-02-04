@@ -75,6 +75,7 @@ export const TYPE_POLICIES = {
           const mediaInfo = readField<Reference>("mediaInfo");
           const chatInfo = readField<Reference>("chatInfo");
           const blogInfo = readField<Reference>("blogInfo");
+          const meetInfo = readField<Reference>("meetInfo");
 
           // Media Handle
           if (mediaInfo) {
@@ -132,6 +133,16 @@ export const TYPE_POLICIES = {
 
             // Hub Level
             if (space === "home") {
+              if (meetInfo) {
+                return {
+                  source: "Direct Meet",
+                  link: getLink(
+                    `${routes.library.messages}/${readField("_id", chatInfo)}/${routes.library.participants}?${SearchParams.MESSAGE_POINTER}=${readField("_id")}`,
+                    { tenant, space: "home" },
+                  ),
+                  breadcrumb: "",
+                };
+              }
               if (chatInfo) {
                 return {
                   source: "Direct Message",
