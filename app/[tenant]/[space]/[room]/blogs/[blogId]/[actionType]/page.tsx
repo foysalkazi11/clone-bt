@@ -12,6 +12,7 @@ import { CONTENT_ACCESS } from "data/access";
 import React, { Fragment, useState } from "react";
 
 import styles from "./page.module.scss";
+import StatusTracker from "./partials/StatusTracker";
 
 const BlogPage = () => {
   const [shelfType, setShelfType] = React.useState<SpaceAccessEnum>(
@@ -37,7 +38,7 @@ const BlogPage = () => {
               label: "Access",
               content: (
                 <Fragment>
-                  <fieldset>
+                  <fieldset className={styles.settings__access}>
                     <div className="flex ai-center jc-between">
                       <RadioButton
                         size={10}
@@ -54,8 +55,12 @@ const BlogPage = () => {
                       usersState={[users, setUsers]}
                     />
                   </fieldset>
-                  <fieldset>
+                  <fieldset className={styles.settings__publish}>
                     <label>Publish to Hub</label>
+                    <div className={styles.settings__timeline}>
+                      <StatusTracker />
+                      <button>Status</button>
+                    </div>
                   </fieldset>
                 </Fragment>
               ),
