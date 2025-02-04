@@ -2,7 +2,7 @@
 
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import React from "react";
+import React, { useEffect } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
 
 import { useCallback } from "react";
@@ -17,7 +17,7 @@ import { GET_CHAT_INFO } from "@graphql/direct-message.graphql";
 
 const DirectMessage = () => {
   const isMd = useMediaQuery("md");
-  const { left, right, toggle } = usePanel();
+  const { left, right, toggle, closePanel } = usePanel();
   const { profile, tenant } = useParams<{ profile: string; tenant: string }>();
 
   const centerPanel = useSwipe({
@@ -30,6 +30,12 @@ const DirectMessage = () => {
       chatId: profile,
     },
   });
+  useEffect(() => {
+    if (isMd) {
+      closePanel("left");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
