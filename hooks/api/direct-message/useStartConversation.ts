@@ -2,9 +2,9 @@ import { useMutation } from "@apollo/client";
 import { START_CONVERSATION } from "@graphql/direct-message.graphql";
 import { ChatHistoryEnum } from "@type/graphql";
 import { useUser } from "context/Auth.context";
+import { usePanel } from "context/Panel.context";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
-import React from "react";
 import routes from "routes";
 
 const useStartConversation = () => {
@@ -12,6 +12,7 @@ const useStartConversation = () => {
   const navigation = useNavigation();
   const { id } = useUser();
   const [createChat, { loading }] = useMutation(START_CONVERSATION);
+  const { closePanel } = usePanel();
   async function startConversation(
     userIds: string[],
     chatHistory?: ChatHistoryEnum,
@@ -41,6 +42,7 @@ const useStartConversation = () => {
         ],
       }),
     );
+    closePanel("right");
   }
   return { startConversation, loading };
 };
