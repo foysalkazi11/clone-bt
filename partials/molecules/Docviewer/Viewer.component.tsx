@@ -294,10 +294,6 @@ const Frame = (props: ContentFragment) => {
     }
   }, [mediaType, isNotionLink, isPublic, url, tenant, token, previewUrl]);
 
-  useEffect(() => {
-    console.log("RecordMap updated:", recordMap);
-  }, [recordMap]);
-
   if (loading) {
     return <div className={styles.loadingIndicator}>Loading...</div>;
   }
@@ -339,7 +335,7 @@ const extractNotionPageId = (url: string, pageType: 'public' | 'private'): strin
     const params = new URLSearchParams(url.split('?')[1]);
     const pId = params.get('pId');
     const wId = params.get('wId'); // might need later
-    console.log(pId, wId);
+    // console.log(pId, wId);
     return pId || null;
   }
 }

@@ -23,7 +23,14 @@ import notification from "library/notification";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faMinus } from "@fortawesome/pro-light-svg-icons";
 
-const MeetupConfirmation = ({ searchParams, params }: PageProps) => {
+type MeetupConfirmationProps = PageProps & {
+  redirectLink?: string;
+};
+const MeetupConfirmation = ({
+  searchParams,
+  params,
+  redirectLink = "",
+}: MeetupConfirmationProps) => {
   const [isMeetupJoinStatusUpdated, setIsMeetupStatusUpdated] = useState(false);
   const [meetupJoinStatus, setMeetupJoinStatus] =
     useState<MeetingJoinStatusEnum>(MeetingJoinStatusEnum.Waiting);
@@ -125,8 +132,9 @@ const MeetupConfirmation = ({ searchParams, params }: PageProps) => {
       <InviteContainer>
         <div className="d-flex ai-center jc-center direction-col gap-20 mt-20">
           <Icon color="primary" icon={faBadgeCheck} size={48} />
+          <p style={{ fontWeight: "600" }}>Response Confirmed</p>
           <strong>
-            You have successfully updated the invite to join the meeting. You
+            s You have successfully updated the invite to join the meeting. You
             can close the tab.
           </strong>
         </div>

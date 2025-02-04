@@ -57,6 +57,17 @@ function Icon(props: IconProps): JSX.Element {
     children,
     ...others
   } = props;
+
+  const isEmoji = (str: string) => {
+    const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
+      if (urlRegex.test(str)) {
+      return false;
+    }
+  
+    const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
+    return emojiRegex.test(str);
+  };
+
   // If there is any custom icon url or icon stored in filestorage then we will be using this icon as a fallback icon
   if (icon && !url && !children) {
     return (
@@ -75,6 +86,15 @@ function Icon(props: IconProps): JSX.Element {
         color={getColor(color)}
       />
     );
+  }
+
+  if(url && isEmoji(url)){
+    return (
+      <span className="mr-10">
+        {/* If the favicon is not an image, display it as text (emoji) */}
+        {url}
+      </span>
+    )
   }
 
   return (

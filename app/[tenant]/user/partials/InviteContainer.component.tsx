@@ -75,13 +75,18 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
 
   const renderLoggedInDifferentEmail = (
     redirectCallBack: () => void = () => {},
+    messageText: string = "",
+    acceptBtnText: string = "",
+    declineBtnText: string = "",
   ) => (
     <InviteContainer>
       {btnContainer(
         () => handleSingOut(redirectCallBack),
         false,
-        `You are logged in with a different email. Do you want to log out?`,
-        "Logout",
+        messageText ||
+          `You are logged in with a different email. Do you want to log out?`,
+        acceptBtnText || "Switch",
+        declineBtnText || "Stay",
       )}
     </InviteContainer>
   );
@@ -107,12 +112,12 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
     </button>
   );
 
-  const declineBtn = () => (
+  const declineBtn = (btnText: string = "") => (
     <button
       onClick={handleDecline}
       className={`${styles.tenantInviteContainer__button} ${styles["tenantInviteContainer__button--outline"]}`}
     >
-      Decline
+      {btnText || "Decline"}
     </button>
   );
 
@@ -120,13 +125,14 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
     handleAccept = () => {},
     loading = false,
     messageText = "",
-    btnText = "Accept",
+    acceptBtnText = "Accept",
+    declineBtnText = "Decline",
   ) => (
     <>
       {message(messageText)}
       <div className={styles.tenantInviteContainer__buttonContainer}>
-        {acceptBtn(handleAccept, loading, btnText)}
-        {declineBtn()}
+        {acceptBtn(handleAccept, loading, acceptBtnText)}
+        {declineBtn(declineBtnText)}
       </div>
     </>
   );
