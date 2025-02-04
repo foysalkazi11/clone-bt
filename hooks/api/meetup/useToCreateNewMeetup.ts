@@ -143,7 +143,7 @@ export const useToCreateOneToOneMeetup = () => {
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const { space, room } = useParams();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
-  const { id: receiverId } = useUser();
+  const { id: receiverId, name } = useUser();
   const router = useRouter();
   const navigation = useNavigation();
   const isRoom = room !== "room";
@@ -156,8 +156,8 @@ export const useToCreateOneToOneMeetup = () => {
     const dataToSend: CreateMeetupInput = {
       spaceId: (space as string) || "",
       roomId: isRoom ? (room as string) : "",
-      title: member?.displayName || "",
-      description: `Meet with ${member?.displayName}`,
+      title: `${member?.displayName || ""} and ${name || ""} `,
+      description: `Meeting with ${member?.displayName} and ${name || ""}`,
       type: AVMeetupType.DMMeet,
       participants: participants?.length
         ? [...participants]
