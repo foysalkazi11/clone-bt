@@ -382,7 +382,7 @@ const Toolbar = () => {
       <Icon
         className={styles[`${toolbarClassName}__horizontalLine`]}
         icon={faHorizontalRule}
-        color="gray"
+        color="primary"
       />
     </div>
   );

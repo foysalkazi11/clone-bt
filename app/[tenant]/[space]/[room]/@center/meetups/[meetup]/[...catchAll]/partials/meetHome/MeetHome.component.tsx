@@ -126,7 +126,7 @@ const Layout = () => {
             <Icon
               className={styles.meetupGridContainer__horizontalLine}
               icon={faHorizontalRule}
-              color="gray"
+              color="primary"
             />
           </div>
         ) : null}

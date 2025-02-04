@@ -25,7 +25,9 @@ const MeetupLayout = (props: PageProps) => {
   const { left, right, toggle, closePanel, openPanel } = usePanel();
 
   useEffect(() => {
-    closePanel("left");
+    if (isMd) {
+      closePanel("left");
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
