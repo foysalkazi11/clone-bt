@@ -200,7 +200,7 @@ const MeetupHeader = ({ params }: HeaderProps) => {
                   maxWidth: isSM
                     ? meetupTimer === "NONE"
                       ? "20rem"
-                      : "10rem"
+                      : "15rem"
                     : "100%",
                 }}
               >

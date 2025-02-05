@@ -62,7 +62,7 @@
     color: var(--foreground-dark);
     font-weight: 500;
     @include respond(sm) {
-      max-width: 10rem;
+      max-width: 15rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;

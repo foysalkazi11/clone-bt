@@ -45,7 +45,7 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   } = useInviteUserUtilityFunction(email, token);
 
   // for accept space invite first need to login tenant (if not already)
-  const tenantLoginWithRedirectLink = () => {
+  const roomRedirectLink = () => {
     // notification(
     //   "warning",
     //   `You first need to login in ${tenant} tenant to accept the invite.`,
@@ -66,7 +66,7 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
         await acceptRoomInvite({ variables: { token: token } });
         router.push(`/${tenant}/${space}/rooms/${roomId}/participants`);
       } else {
-        tenantLoginWithRedirectLink();
+        roomRedirectLink();
       }
     } catch (error: any) {
       notification("error", error?.message || "Failed to accept invite");
@@ -151,7 +151,7 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   if (!isUser) {
     <InviteContainer>
       {btnContainer(
-        tenantLoginWithRedirectLink,
+        roomRedirectLink,
         false,
         `You are not logged in. Do you want to log in?`,
         "Login",
@@ -160,7 +160,21 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
   }
 
   if (user?.email && !isCurrentUser) {
-    return renderLoggedInDifferentEmail(() => window.location.reload());
+    return renderLoggedInDifferentEmail(
+      roomRedirectLink,
+      <strong>
+        You are signed in as:{" "}
+        <span className={styles.tenantInviteContainer__content__smallText}>
+          {user?.email}
+        </span>{" "}
+        and your invite is for{" "}
+        <span className={styles.tenantInviteContainer__content__smallText}>
+          {email}
+        </span>
+      </strong>,
+      "Switch",
+      "Stay",
+    );
   }
 
   return (
