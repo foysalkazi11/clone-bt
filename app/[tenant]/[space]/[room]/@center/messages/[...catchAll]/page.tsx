@@ -4,14 +4,11 @@ import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import React, { useEffect } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
-
-import { useCallback } from "react";
-
 import styles from "./page.module.scss";
 import useSwipe from "library/swipeable";
 import MessageThread from "@atomic/templates/messages/thread/Thread.template";
 import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import { GET_CHAT_INFO } from "@graphql/direct-message.graphql";
 

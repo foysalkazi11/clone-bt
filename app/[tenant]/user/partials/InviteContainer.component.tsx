@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Loader from "@atomic/atoms/Loader/Loader.component";
 import notification from "library/notification";
 import { useApolloClient } from "@apollo/client";
+import { ReactNode } from "react";
 type InviteContainerProps = {
   children: React.ReactNode;
 };
@@ -75,7 +76,7 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
 
   const renderLoggedInDifferentEmail = (
     redirectCallBack: () => void = () => {},
-    messageText: string = "",
+    messageText: string | React.ReactNode = "",
     acceptBtnText: string = "",
     declineBtnText: string = "",
   ) => (
@@ -97,7 +98,8 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
     router.push(`/${tenant}`);
   };
 
-  const message = (text: string) => <strong>{text}</strong>;
+  const message = (text: string | ReactNode): ReactNode =>
+    typeof text === "string" ? <strong>{text}</strong> : text;
 
   const acceptBtn = (
     handleAccept = () => {},
@@ -124,7 +126,7 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
   const btnContainer = (
     handleAccept = () => {},
     loading = false,
-    messageText = "",
+    messageText: string | ReactNode = "",
     acceptBtnText = "Accept",
     declineBtnText = "Decline",
   ) => (
