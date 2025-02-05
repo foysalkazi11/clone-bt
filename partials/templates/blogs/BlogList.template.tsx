@@ -267,9 +267,8 @@ const useBlogFunctionality = (props: TSingleBlog) => {
                     canEmbed: true,
                     platform: {
                       name: name,
-                      favicon: getTenantImage("logo", tenantSlug, {
-                        domain: true,
-                      }),
+                      favicon:
+                        "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/icons/blog_icon.svg",
                     },
                   },
                 });

@@ -95,18 +95,18 @@ const ContentList = (props: ContentListProps) => {
 
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
-      if (urlRegex.test(str)) {
+    if (urlRegex.test(str)) {
       return false;
     }
-  
+
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
- 
+
   const addMediaToShelf = React.useCallback(
     (media: Content, shelveId: string, isExist: boolean) => {
       const { _id, spaceInfo, createdAt } = media;
-     
+
       if (isExist) {
         notification("info", "Media already exists");
       } else {
@@ -163,7 +163,7 @@ const ContentList = (props: ContentListProps) => {
             createdAt && getLocaleDateString(new Date(createdAt || ""));
           const isLastItem = index + 1 === contents.length;
           const userName = getUserName(senderInfo);
-          
+
           return (
             <figure
               key={_id + media.url + Math.random()}
@@ -219,7 +219,8 @@ const ContentList = (props: ContentListProps) => {
               />
               <figcaption>
                 <div className="flex ai-center">
-                {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
+                  {mediaType === MediaTypeEnum.Link &&
+                  linkMetaData?.platform?.favicon ? (
                     !isEmoji(linkMetaData?.platform?.favicon) ? (
                       <img
                         src={linkMetaData?.platform?.favicon}
@@ -239,7 +240,7 @@ const ContentList = (props: ContentListProps) => {
                       onClick={() =>
                         onFileIconClick(
                           getFileExtension(media?.url || ""),
-                          mediaType
+                          mediaType,
                         )
                       }
                     >
@@ -484,12 +485,16 @@ function MediaHeading({ name }: { name: string }) {
 export function getImage(media: Content) {
   return {
     thumbnail: media?.customThumbnail || media?.image || "",
-    icon: FILE_TYPE_ICONS[
-      media?.mediaType === MediaTypeEnum.File
-        ? media?.type?.replace("application/", "") ||
-          getFileExtension(media?.url || media?.name || "unknown")
-        : media?.mediaType
-    ],
+    icon:
+      media?.linkMetaData?.platform?.favicon ||
+      `/icons/${
+        FILE_TYPE_ICONS[
+          media?.mediaType === MediaTypeEnum.File
+            ? media?.type?.replace("application/", "") ||
+              getFileExtension(media?.url || media?.name || "unknown")
+            : media?.mediaType
+        ]
+      }.svg`,
   };
 }
 

@@ -96,7 +96,8 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
                       archiveId: folder._id,
                       files: [
                         {
-                          image: page.cover,
+                          image:
+                            "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/apps/notion",
                           mediaType: MediaTypeEnum.Link,
                           name: page.name,
                           url: page.url,
@@ -131,7 +132,8 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
 
               const previewUrl = `${page.url}?pId=${page.id}&&wId=${workspace}`;
               const uid = addContentToStream({
-                image: page.cover,
+                image:
+                  "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/apps/notion",
                 downloadUrl: page.cover,
                 previewUrl: previewUrl,
                 mediaType: MediaTypeEnum.Link,

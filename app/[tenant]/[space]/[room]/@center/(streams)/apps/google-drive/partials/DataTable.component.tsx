@@ -20,7 +20,7 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import { MediaTypeEnum, MediaFileInput } from "@type/graphql";
 import { useShelves } from "hooks/api/useShelf";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { toastError, toastSuccess } from "library/toast";
@@ -32,6 +32,10 @@ import generateMessageOfLink from "@atomic/molecules/Editor/Message/utils/genera
 import { CREATE_POST } from "@graphql/thread.graphql";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { modifyGoogleDriveLink } from "../utils/driveFile";
+import addContentToStream from "utils/storage/addContentToStream";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 type DataTableProps = {
   files: FileData[];
@@ -57,6 +61,8 @@ const DataTable = ({ files }: DataTableProps) => {
   const params = useParams<Params>();
   const { slug: tenant } = useTenant();
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const navigation = useNavigation();
 
   const shelves = useShelves();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
@@ -130,64 +136,48 @@ const DataTable = ({ files }: DataTableProps) => {
   const addFileToStream = useCallback(
     async (row: FileData) => {
       const fileId = row.id;
+      const isRoom = params?.room !== "room";
+      const isMeetup = Boolean(params.meetup);
+
       const account = searchParams.get("email");
       if (!account) return;
 
       try {
         const file = await getFile(fileId, { token, account, tenant });
         const modifiedUrl = await modifyGoogleDriveLink(file.url, "preview");
-        // console.log("MODIFIED URL", modifiedUrl);
-        const content = generateMessageOfLink(file.url);
-        // console.log("File info", file);
-        await addToStream({
-          variables: {
-            input: {
-              space: space,
-              room: room,
-              content: content,
-              plainContent: file.url,
-              files: [
-                {
-                  image: file.image,
-                  downloadUrl: file.image,
-                  mediaType: MediaTypeEnum.Link,
-                  name: file.name,
-                  url: modifiedUrl,
-                  size: file.size,
-                  linkMetaData: {
-                    title: file.name,
-                    platform: {
-                      name: "Google Drive",
-                      favicon: row.iconLink,
-                    },
-                    canEmbed: true,
-                  },
-                },
-              ],
+        const uid = addContentToStream({
+          image: file.image,
+          downloadUrl: file.image,
+          mediaType: MediaTypeEnum.Link,
+          name: file.name,
+          url: modifiedUrl,
+          size: file.size,
+          linkMetaData: {
+            platform: {
+              name: "Google Drive",
+              favicon: row.iconLink,
             },
+            canEmbed: true,
           },
         });
-
-        await shareFile({
-          fileId,
-          context: {
-            space: space,
-            room: room,
-          },
-          headers: {
-            token,
-            account,
-            tenant,
-          },
-        });
-
-        toastSuccess("File added to the stream");
+        router.push(
+          navigation.toSpace(
+            {
+              page: routes.library.apps,
+              queryParams: {
+                [SearchParams.MESSAGE_SHARE_POINTER]: uid,
+              },
+            },
+            isRoom,
+            isMeetup,
+          ),
+        );
       } catch (error) {
         console.log(error);
         toastError("File could not be added to the stream. Please try again.");
       }
     },
-    [addToStream, room, searchParams, space, tenant, token],
+    [navigation, router, searchParams, tenant, token],
   );
 
   const table = useReactTable({

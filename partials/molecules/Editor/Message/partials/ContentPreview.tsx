@@ -37,16 +37,7 @@ const ContentPreview = (props: ContentPreviewProps) => {
       className={styles.files}
       onClick={() => onModal && onModal(content)}
     >
-      <Icon>
-        {/* {
-          FILE_TYPE_ICONS[
-            content.mediaType === MediaTypeEnum.File
-              ? (content.type ?? "unknown")
-              : content.mediaType
-          ]
-        } */}
-        {icon}
-      </Icon>
+      <Icon url={icon} />
       <div>
         <h4>{content.name} </h4>
         <p>{content.type?.toUpperCase()}</p>
