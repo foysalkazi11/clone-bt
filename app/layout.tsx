@@ -9,7 +9,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import "intl-tel-input/styles";
 import "styles/main.scss";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ToastContainer } from "react-toastify";
 import getUser from "utils/server/getUser";
 import { config } from "@fortawesome/fontawesome-svg-core";
@@ -37,9 +37,53 @@ const roboto = Roboto({
   display: "swap",
 });
 
+const APP_NAME = "BigTopa";
+const APP_DEFAULT_TITLE = "Your virtual space and meetup";
+const APP_TITLE_TEMPLATE = "Vertical space and meetup";
+const APP_DESCRIPTION = "Big Topa for your vertical space and meetup";
+
 export const metadata: Metadata = {
-  title: "Home - Space",
-  description: "Blending101 Spaces",
+  applicationName: APP_NAME,
+  title: {
+    default: APP_DEFAULT_TITLE,
+    template: APP_TITLE_TEMPLATE,
+  },
+  description: APP_DESCRIPTION,
+  manifest: "/manifest.json",
+  icons: [
+    { rel: "apple-touch-icon", url: "/icons/apple-icon.png" },
+    { rel: "icon", url: "/icons/favicon.ico" },
+  ],
+  themeColor: "#fe5d1f",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: APP_DEFAULT_TITLE,
+    // startUpImage: [],
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  openGraph: {
+    type: "website",
+    siteName: APP_NAME,
+    title: {
+      default: APP_DEFAULT_TITLE,
+      template: APP_TITLE_TEMPLATE,
+    },
+    description: APP_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary",
+    title: {
+      default: APP_DEFAULT_TITLE,
+      template: APP_TITLE_TEMPLATE,
+    },
+    description: APP_DESCRIPTION,
+  },
+};
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
 };
 
 async function RootLayout({ children }: { children: React.ReactNode }) {
