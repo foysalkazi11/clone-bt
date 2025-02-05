@@ -33,6 +33,10 @@
       line-height: 2rem;
       color: var(--color-text);
     }
+    &__smallText {
+      font-weight: 600;
+      color: var(--foreground-dark);
+    }
   }
 
   &__logo {

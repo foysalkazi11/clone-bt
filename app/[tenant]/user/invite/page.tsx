@@ -55,7 +55,11 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     //   "warning",
     //   `You first need to login in ${tenant} tenant to accept the invite.`,
     // );
-    const redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}`;
+    let redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}`;
+    if (!space) {
+      redirectUrl = `/${tenant}/user/invite?itk=${token}&&email=${email}`;
+    }
+
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(
       `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
@@ -187,7 +191,21 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     }
 
     if (user?.email && !isCurrentUser) {
-      return renderLoggedInDifferentEmail(() => window.location.reload());
+      return renderLoggedInDifferentEmail(
+        tenantLoginWithRedirectLink,
+        <strong>
+          You are signed in as:{" "}
+          <span className={styles.tenantInviteContainer__content__smallText}>
+            {user?.email}
+          </span>{" "}
+          and your invite is for{" "}
+          <span className={styles.tenantInviteContainer__content__smallText}>
+            {email}
+          </span>
+        </strong>,
+        "Switch",
+        "Stay",
+      );
     }
 
     return (
@@ -215,7 +233,21 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
   }
 
   if (user?.email && !isCurrentUser) {
-    return renderLoggedInDifferentEmail(() => window.location.reload());
+    return renderLoggedInDifferentEmail(
+      tenantLoginWithRedirectLink,
+      <strong>
+        You are signed in as:{" "}
+        <span className={styles.tenantInviteContainer__content__smallText}>
+          {user?.email}
+        </span>{" "}
+        and your invite is for{" "}
+        <span className={styles.tenantInviteContainer__content__smallText}>
+          {email}
+        </span>
+      </strong>,
+      "Switch",
+      "Stay",
+    );
   }
 
   return (

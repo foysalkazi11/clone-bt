@@ -1,5 +1,16 @@
 /** @type {import('next').NextConfig} */
 const path = require("path");
+const withPWA = require("@ducanh2912/next-pwa").default({
+  dest: "public",
+  disable: process.env.NODE_ENV === "development",
+  register: true,
+  sw: "service-worker.js",
+  // scope: "/",
+  //fallbacks: {
+  //  document: '/~offline', // if you want to fallback to a custom page rather than /_offline
+  //  image: '/static/images/fallback.png', // if you want to fallback to a custom image
+  //}
+});
 
 const nextConfig = {
   reactStrictMode: false,
@@ -77,4 +88,4 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = withPWA(nextConfig);

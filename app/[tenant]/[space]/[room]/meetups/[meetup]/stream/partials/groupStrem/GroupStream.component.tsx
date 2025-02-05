@@ -183,18 +183,18 @@ const GroupStream = () => {
     if (PMUserId && PMUserName) {
       const content = generatePrivateMessage(PMUserId, PMUserName);
       if (!content) return;
-      if (!editorRef.current) return;
-      editorRef.current?.setContent(content);
-      // router.push(pathName);
+      editorRef?.current?.setContent(content);
     }
   }, [PMUserId, PMUserName]);
 
+  // Add a new effect to watch for editorRef.current changes
   useEffect(() => {
-    if (editorRef.current && PMUserId && PMUserName) {
+    const currentEditor = editorRef.current;
+    if (currentEditor) {
       showPrivateMessage();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editorRef.current, PMUserId, PMUserName]);
+  }, [showPrivateMessage, editorRef?.current]);
 
   return (
     <Drawer.Root
