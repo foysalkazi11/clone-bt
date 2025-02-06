@@ -135,10 +135,10 @@ const ContentList = (props: ContentListProps) => {
 
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
-      if (urlRegex.test(str)) {
+    if (urlRegex.test(str)) {
       return false;
     }
-  
+
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };

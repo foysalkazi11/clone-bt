@@ -54,8 +54,12 @@ $roomHeight: 5rem;
     padding: 0.5rem 2rem;
     transition: visibility 0.3s ease-in-out;
     position: relative;
+    cursor: pointer;
   }
-  h3:hover > &__info {
+  h3:hover {
+    color: var(--primary);
+  }
+  h3:hover &__info {
     visibility: visible;
   }
   &__type {
@@ -94,6 +98,7 @@ $roomHeight: 5rem;
     cursor: pointer;
   }
   &:hover {
+    color: var(--primary);
     svg {
       visibility: visible;
     }

@@ -55,6 +55,7 @@ const InfoPanel = (props: InfoPanelProps) => {
         }),
         participants: 0,
       });
+      onShow();
     },
   });
   useQuery(GET_ROOM, {

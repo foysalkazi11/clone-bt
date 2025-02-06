@@ -7,14 +7,33 @@ import { SPACE_ICON } from "data/spaces";
 import { faInfoCircle } from "@fortawesome/pro-solid-svg-icons";
 import Room from "./Room";
 import { useDroppable } from "@dnd-kit/core";
+import { Tree } from "../types";
+import { InfoPanelContext } from "./InfoPanel";
+import useNavigation from "hooks/useNavigation";
+import { useRouter } from "next/navigation";
+import routes from "routes";
 
-const Space = ({ data, onSelect }: { data: any; onSelect: any }) => {
+interface SpaceDropProps {
+  isEdit: boolean;
+  data: Tree;
+  onSelect: (params: InfoPanelContext) => void;
+}
+const Space = (props: SpaceDropProps) => {
+  const { isEdit, data, onSelect } = props;
+  const router = useRouter();
+  const navigate = useNavigation();
   const { setNodeRef } = useDroppable({
+    disabled: !isEdit,
     id: data.slug,
   });
   const totalSpaceHeight = 7;
   const totalRoomHeight = data.children.length * 5;
   const marginBottom = 4;
+
+  function onSelectSpace(e: React.MouseEvent<HTMLButtonElement>) {
+    onSelect({ room: "", space: data.slug });
+    e.stopPropagation();
+  }
   return (
     <div
       style={{
@@ -26,15 +45,25 @@ const Space = ({ data, onSelect }: { data: any; onSelect: any }) => {
         className={styles.space}
         style={{ height: `calc(100% - ${marginBottom * 10}px)` }}
       >
-        <h3 className={styles.space__title}>
+        <h3
+          className={styles.space__title}
+          onClick={() => {
+            router.push(
+              navigate.toSpace({
+                space: data.slug,
+                page: routes.library.participants,
+              }),
+            );
+          }}
+        >
           <span className={styles.space__type}>
             <Icon icon={SPACE_ICON[data.spaceType]} color="primary" />
           </span>
           {data.name}
-          <button onClick={() => onSelect({ room: "", space: data.slug })}>
+          <button onClick={onSelectSpace}>
             <Icon
               icon={faInfoCircle}
-              className={styles.infoIcon}
+              className={styles.space__info}
               color="primary"
               size={16}
             />
@@ -42,7 +71,13 @@ const Space = ({ data, onSelect }: { data: any; onSelect: any }) => {
         </h3>
         <ul className={styles.space__list}>
           {data.children.map((room: any) => (
-            <Room key={room.slug} room={room} data={data} onSelect={onSelect} />
+            <Room
+              key={room.slug}
+              isEdit={isEdit}
+              room={room}
+              data={data}
+              onSelect={onSelect}
+            />
           ))}
         </ul>
       </div>
