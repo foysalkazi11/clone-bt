@@ -38,9 +38,9 @@ const roboto = Roboto({
 });
 
 const APP_NAME = "BigTopa";
-const APP_DEFAULT_TITLE = "Your virtual space and meetup";
-const APP_TITLE_TEMPLATE = "Vertical space and meetup";
-const APP_DESCRIPTION = "Big Topa for your vertical space and meetup";
+const APP_DEFAULT_TITLE = "Your Virtual space and meetup";
+const APP_TITLE_TEMPLATE = "Virtual space and meetup";
+const APP_DESCRIPTION = "Big Topa for your Virtual space and meetup";
 
 export const metadata: Metadata = {
   applicationName: APP_NAME,
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     { rel: "apple-touch-icon", url: "/icons/apple-icon.png" },
     { rel: "icon", url: "/icons/favicon.ico" },
   ],
-  themeColor: "#fe5d1f",
+  // themeColor: "#fe5d1f",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

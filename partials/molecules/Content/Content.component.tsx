@@ -8,6 +8,7 @@ import styles from "./Content.module.scss";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Clamp from "@atomic/atoms/Clamp/Clamp.component";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
+import { formatFileSize } from "utils/string/convertFileData";
 
 interface ContentProps {
   content: ContentFragment;
@@ -17,13 +18,14 @@ const Content = (props: ContentProps) => {
   const { content, onViewContent } = props;
   const { _id, name, image, type, mediaType } = content;
   const { icon } = getImage(content);
+
   const isLink = mediaType === MediaTypeEnum.Link;
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
-      if (urlRegex.test(str)) {
+    if (urlRegex.test(str)) {
       return false;
     }
-  
+
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
@@ -38,7 +40,6 @@ const Content = (props: ContentProps) => {
                 src={content.linkMetaData?.platform?.favicon}
                 alt={content.linkMetaData?.platform?.name!}
                 className={styles.content__linkIcon}
-
               />
             ) : (
               <span className="mr-10">
@@ -55,7 +56,9 @@ const Content = (props: ContentProps) => {
             ? getContentName(content.url, content.linkMetaData?.platform?.name)
             : type}
         </span>
-        {!isLink && <span>220kb</span>}
+        {!isLink && (
+          <span>{formatFileSize(parseFloat(content?.size || "0"))}</span>
+        )}
       </p>
       <figure key={_id} onClick={() => onViewContent(content)}>
         {image && <img src={image} alt={name} />}

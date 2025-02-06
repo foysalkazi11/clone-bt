@@ -177,6 +177,7 @@ const DataTable = ({ files }: DataTableProps) => {
         toastError("File could not be added to the stream. Please try again.");
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [navigation, router, searchParams, tenant, token],
   );
 
