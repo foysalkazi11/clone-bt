@@ -154,22 +154,22 @@ const useUpdateCacheMessage = () => {
       };
       addCommentToMeetStream(cache, message, CurrentMeetupVariables);
     }
-    if (
-      (!senderId || !isExist("muteUserList", senderId as string)) &&
-      meetInfo?.meetId &&
-      meetInfo.meetupType !== MeetupTypeEnum.Meet &&
-      !parentId
-    ) {
-      const variables: TSpaceMessageQuery = {
-        order: MessageOrderType.Ascending,
-        nextToken: "",
-        prevToken: "",
-        space: spaceInfo?.slug || "",
-        meetId: meetInfo?.meetId || "",
-        room: roomInfo?.slug || "",
-      };
-      addCommentToMeetStream(cache, message, variables);
-    }
+    // if (
+    //   (!senderId || !isExist("muteUserList", senderId as string)) &&
+    //   meetInfo?.meetId &&
+    //   meetInfo.meetupType !== MeetupTypeEnum.Meet &&
+    //   !parentId
+    // ) {
+    //   const variables: TSpaceMessageQuery = {
+    //     order: MessageOrderType.Ascending,
+    //     nextToken: "",
+    //     prevToken: "",
+    //     space: spaceInfo?.slug || "",
+    //     meetId: meetInfo?.meetId || "",
+    //     room: roomInfo?.slug || "",
+    //   };
+    //   addCommentToMeetStream(cache, message, variables);
+    // }
   };
 
   return handleToUpdateCacheMessage;
