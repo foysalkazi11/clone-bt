@@ -1,3 +1,4 @@
+"use client";
 import { useMutation, useQuery } from "@apollo/client";
 import {
   faBarsStaggered,
