@@ -177,15 +177,8 @@ const DataTable = ({ files }: DataTableProps) => {
         toastError("File could not be added to the stream. Please try again.");
       }
     },
-    [
-      navigation,
-      params.meetup,
-      params?.room,
-      router,
-      searchParams,
-      tenant,
-      token,
-    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [navigation, router, searchParams, tenant, token],
   );
 
   const table = useReactTable({
