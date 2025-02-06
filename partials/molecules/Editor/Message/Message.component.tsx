@@ -92,23 +92,76 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const [contents, setContents] = useState<ContentFragment[]>([]);
     const onContentsUpload = async (files: FileList | null) => {
       if (!files) return;
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const [name, ...extension] = file.name.split(".");
-        const data = await uploadFile({ file: files[i] });
-        setContents((prev) => [
-          ...prev,
-          {
-            _id: data.fileId,
-            name,
-            image: data.thumbnail,
-            url: data.url,
-            loading: true,
-            type: extension.pop(),
-            mediaType: getMediaType(file.type),
-            // size: `` + file.size,
-          },
-        ]);
+
+      try {
+        // Create array of upload promises to handle concurrent uploads
+        const uploadPromises = Array.from(files).map(async (file) => {
+          const fileNameParts = file.name.split(".");
+          const extension = fileNameParts.pop() || "";
+          const name = fileNameParts.join(".");
+          const tempId = crypto.randomUUID();
+
+          // Add loading state
+          setContents((prev) => [
+            ...prev,
+            {
+              _id: tempId,
+              name,
+              loading: true,
+              type: extension,
+              mediaType: getMediaType(file.type),
+              size: file.size.toString() || "",
+              image: "",
+              url: "",
+            },
+          ]);
+
+          try {
+            // Upload file
+            const data = await uploadFile({ file });
+            return {
+              success: true,
+              tempId,
+              finalContent: {
+                _id: data.fileId,
+                name,
+                type: extension,
+                mediaType: getMediaType(file.type),
+                size: file.size.toString() || "",
+                image: data.thumbnail,
+                url: data.url,
+                loading: false,
+              },
+            };
+          } catch (error) {
+            console.error(`Failed to upload file ${name}:`, error);
+            return { success: false, tempId };
+          }
+        });
+
+        // Wait for all uploads to complete
+        const results = await Promise.all(uploadPromises);
+
+        // Update state, keeping only successful uploads
+        setContents((prev) => {
+          const successfulUploads = results.filter((r) => r.success);
+          return prev
+            .map((content) => {
+              const result = successfulUploads.find(
+                (r) => r.tempId === content._id,
+              );
+              return result ? result.finalContent : content;
+            })
+            .filter((content): content is ContentFragment => {
+              // Remove failed uploads and loading items
+              const isFailedUpload = results
+                .filter((r) => !r.success)
+                .some((r) => r.tempId === content?._id);
+              return !isFailedUpload && !content?.loading;
+            });
+        });
+      } catch (error) {
+        console.error("Error in upload process:", error);
       }
     };
 

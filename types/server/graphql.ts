@@ -474,18 +474,23 @@ export type CreateEditSpaceArchive = {
 };
 
 export type CreateEditSpaceBlog = {
+  blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
+  publishDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
+  users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
 export type CreateEditSpaceEvent = {
@@ -653,15 +658,19 @@ export type CreateNewSpaceArchive = {
 export type CreateNewSpaceBlog = {
   /**  note */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
+  blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["ID"]["input"]>;
+  publishDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
@@ -670,6 +679,7 @@ export type CreateNewSpaceBlog = {
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   title: Scalars["String"]["input"];
   type?: InputMaybe<Scalars["String"]["input"]>;
+  users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
 export type CreateNewSpaceRoom = {
@@ -1293,6 +1303,7 @@ export type LinkMetaDataInput = {
   canonicalUrl?: InputMaybe<Scalars["String"]["input"]>;
   charset?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  isInternal?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   openGraphData?: InputMaybe<Scalars["String"]["input"]>;
   platform?: InputMaybe<PlatformInput>;
@@ -2996,6 +3007,7 @@ export type ContentFragment = {
   type?: string | null;
   mediaType: MediaTypeEnum;
   previewUrl?: string | null;
+  size?: string | null;
   linkMetaData?: {
     __typename?: "LinkMetaData";
     canEmbed?: boolean | null;
@@ -3113,6 +3125,7 @@ export type GetContentQuery = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3179,6 +3192,7 @@ export type DirectMessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3200,6 +3214,7 @@ export type DirectMessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3341,6 +3356,7 @@ export type DirectMessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -3362,6 +3378,7 @@ export type DirectMessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -3480,6 +3497,7 @@ export type DirectMessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3501,6 +3519,7 @@ export type DirectMessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3720,6 +3739,7 @@ export type AdminMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -3741,6 +3761,7 @@ export type AdminMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -3859,6 +3880,7 @@ export type AdminMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -3880,6 +3902,7 @@ export type AdminMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4045,6 +4068,7 @@ export type DirectMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -4066,6 +4090,7 @@ export type DirectMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -4184,6 +4209,7 @@ export type DirectMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4205,6 +4231,7 @@ export type DirectMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4354,6 +4381,7 @@ export type PostDirectMessageMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4375,6 +4403,7 @@ export type PostDirectMessageMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4493,6 +4522,7 @@ export type PostDirectMessageMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4514,6 +4544,7 @@ export type PostDirectMessageMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4663,6 +4694,7 @@ export type OnDirectMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4684,6 +4716,7 @@ export type OnDirectMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4802,6 +4835,7 @@ export type OnDirectMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4823,6 +4857,7 @@ export type OnDirectMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -6325,6 +6360,7 @@ export type UserMessagesQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -6346,6 +6382,7 @@ export type UserMessagesQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -6483,6 +6520,7 @@ export type UserMessagesQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -6504,6 +6542,7 @@ export type UserMessagesQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -8665,6 +8704,7 @@ export type SpaceMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -8686,6 +8726,7 @@ export type SpaceMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -8823,6 +8864,7 @@ export type SpaceMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -8844,6 +8886,7 @@ export type SpaceMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9023,6 +9066,7 @@ export type OnSpaceMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9044,6 +9088,7 @@ export type OnSpaceMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9181,6 +9226,7 @@ export type OnSpaceMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9202,6 +9248,7 @@ export type OnSpaceMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9376,6 +9423,7 @@ export type OnHubMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9397,6 +9445,7 @@ export type OnHubMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9534,6 +9583,7 @@ export type OnHubMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9555,6 +9605,7 @@ export type OnHubMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9728,6 +9779,7 @@ export type CreatePostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9749,6 +9801,7 @@ export type CreatePostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9886,6 +9939,7 @@ export type CreatePostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9907,6 +9961,7 @@ export type CreatePostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10080,6 +10135,7 @@ export type EditPostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -10101,6 +10157,7 @@ export type EditPostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -10238,6 +10295,7 @@ export type EditPostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10259,6 +10317,7 @@ export type EditPostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10464,6 +10523,7 @@ export type MessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -10485,6 +10545,7 @@ export type MessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -10651,6 +10712,7 @@ export type MessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10672,6 +10734,7 @@ export type MessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10805,6 +10868,7 @@ export type MessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -10826,6 +10890,7 @@ export type MessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -11525,6 +11590,7 @@ export const ContentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -11868,6 +11934,7 @@ export const DirectMessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -12087,6 +12154,7 @@ export const DirectMessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -13726,6 +13794,7 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -13918,6 +13987,7 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -16963,6 +17033,7 @@ export const ContentsDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -17118,6 +17189,7 @@ export const GetContentDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -17631,6 +17703,7 @@ export const AdminMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -18257,6 +18330,7 @@ export const DirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -18693,6 +18767,7 @@ export const PostDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -19157,6 +19232,7 @@ export const OnDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -23287,6 +23363,7 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -30201,6 +30278,7 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -30693,6 +30771,7 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -31194,6 +31273,7 @@ export const OnHubMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -31670,6 +31750,7 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -32146,6 +32227,7 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },

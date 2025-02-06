@@ -60,10 +60,10 @@ function Icon(props: IconProps): JSX.Element {
 
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
-      if (urlRegex.test(str)) {
+    if (urlRegex.test(str)) {
       return false;
     }
-  
+
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
@@ -88,18 +88,19 @@ function Icon(props: IconProps): JSX.Element {
     );
   }
 
-  if(url && isEmoji(url)){
+  if (url && isEmoji(url)) {
     return (
       <span className="mr-10">
         {/* If the favicon is not an image, display it as text (emoji) */}
         {url}
       </span>
-    )
+    );
   }
 
   return (
     <img
-      src={url || `/icons/${children}.svg`}
+      // src={url || `/icons/${children}.svg`}
+      src={url || (children as string)}
       alt="icon"
       style={{
         width: size,

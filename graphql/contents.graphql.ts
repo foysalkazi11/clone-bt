@@ -11,6 +11,7 @@ gql(`
     type
     mediaType
     previewUrl
+    size
     linkMetaData {
       canEmbed
       platform {
