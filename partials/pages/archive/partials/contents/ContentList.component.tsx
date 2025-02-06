@@ -49,6 +49,7 @@ import notification from "library/notification";
 import getLocaleDateString from "utils/date/getLocaleDateString";
 import { useMutation } from "@apollo/client";
 import { DELETE_MEDIA } from "@graphql/shelf.graphql";
+import { getImage } from "@atomic/templates/contents/ContentList.component";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
@@ -485,17 +486,21 @@ function MediaHeading({ name }: { name: string }) {
   );
 }
 
-export function getImage(media: Content) {
-  return {
-    thumbnail: media?.customThumbnail || media?.image || "",
-    icon: FILE_TYPE_ICONS[
-      media?.mediaType === MediaTypeEnum.File
-        ? media?.type?.replace("application/", "") ||
-          getFileExtension(media?.url || media?.name || "unknown")
-        : media?.mediaType
-    ],
-  };
-}
+// export function getImage(media: Content) {
+//   return {
+//     thumbnail: media?.customThumbnail || media?.image || "",
+//     icon:
+//       media?.linkMetaData?.platform?.favicon ||
+//       `/icons/${
+//         FILE_TYPE_ICONS[
+//           media?.mediaType === MediaTypeEnum.File
+//             ? media?.type?.replace("application/", "") ||
+//               getFileExtension(media?.url || media?.name || "unknown")
+//             : media?.mediaType
+//         ]
+//       }.svg`,
+//   };
+// }
 
 const getDetails = (content: Content, onShow: (content: Content) => void) => {
   if (content.mediaType === MediaTypeEnum.Blog) {
