@@ -1,13 +1,5 @@
 "use client";
-import Panel from "@atomic/molecules/Panel/Panel.component";
 import React, { Fragment, PropsWithChildren } from "react";
-
-import styles from "./layout.module.scss";
-import BlogList from "@atomic/templates/blogs/BlogList.template";
-
-import useSwipe from "library/swipeable";
-import { usePanel } from "context/Panel.context";
-import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 import {
   faEllipsisV,
@@ -44,16 +36,6 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
 
   const router = useRouter();
   const { toSpace } = useNavigation();
-
-  const isMobile = useMediaQuery("md");
-  const { left, right, toggle } = usePanel();
-  const centerPanel = useSwipe({
-    onSwipedLeft: () => toggle("right"),
-    onSwipedRight: () => toggle("left"),
-  });
-  const rightPanel = useSwipe({
-    onSwipedRight: () => toggle("right"),
-  });
 
   const { data } = useQuery(GET_BLOG, {
     variables: {
@@ -93,12 +75,6 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
     },
   });
 
-  // const blogs = toSpace({
-  //   spaceType: blog?.spaceId?.spaceType,
-  //   space: blog?.spaceId.slug,
-  //   page: routes.library.blogs,
-  // });
-
   const onDeleteBlog = async () => {
     try {
       await deleteBlog({
@@ -118,64 +94,38 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
 
   return (
     <Fragment>
-      <div
-        style={getCenterWidth(left, right, isMobile)}
-        className={styles.container}
-        {...centerPanel}
-      >
-        <AdminHeader
-          middleText="Blog"
-          onClose={() => {
-            router.push(
-              toSpace({
-                page: routes.library.blogs,
-                ...(actionType ? { extension: [blogId] } : {}),
-              }),
-            );
-          }}
-          // onClose={() => }
-          middleIcon={faMessagePen}
-          rightSide={
-            <Menu
-              items={[
-                {
-                  title: "Edit",
-                  icon: faPen,
-                  url: toSpace({
-                    page: routes.library.blogs,
-                    extension: [blogId, "edit"],
-                  }),
-                },
-                { title: "Delete", icon: faTrash, handler: onDeleteBlog },
-              ]}
-            >
-              <IconButton
-                icon={faEllipsisV}
-                size={30}
-                iconSize={20}
-                // iconColor="#000000"
-              />
-            </Menu>
-          }
-        />
-
-        {children}
-      </div>
+      <AdminHeader
+        middleText="Blog"
+        onClose={() => {
+          router.push(
+            toSpace({
+              page: routes.library.blogs,
+              ...(actionType ? { extension: [blogId] } : {}),
+            }),
+          );
+        }}
+        middleIcon={faMessagePen}
+        rightSide={
+          <Menu
+            items={[
+              {
+                title: "Edit",
+                icon: faPen,
+                url: toSpace({
+                  page: routes.library.blogs,
+                  extension: [blogId, "edit"],
+                }),
+              },
+              { title: "Delete", icon: faTrash, handler: onDeleteBlog },
+            ]}
+          >
+            <IconButton icon={faEllipsisV} size={30} iconSize={20} />
+          </Menu>
+        }
+      />
+      {children}
     </Fragment>
   );
 };
 
 export default BlogDetailsLayout;
-
-const getCenterWidth = (left: boolean, right: boolean, isMobile: boolean) => {
-  if (isMobile) return { width: "100%" };
-  if (left && right) {
-    return { width: "50%" };
-  } else if (left && !right) {
-    return { width: "83%" };
-  } else if (!left && right) {
-    return { width: "67%" };
-  } else {
-    return { width: "100%" };
-  }
-};
