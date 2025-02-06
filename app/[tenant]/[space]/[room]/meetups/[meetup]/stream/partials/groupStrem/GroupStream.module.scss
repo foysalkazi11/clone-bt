@@ -29,7 +29,7 @@
     @include autoScrollbar(5px);
     height: calc(100% - 144px);
     @include respond(md) {
-      height: calc(100% - 113px);
+      height: calc(100% - 53px);
       // width: 100%;
       // overflow-x: hidden;
     }
