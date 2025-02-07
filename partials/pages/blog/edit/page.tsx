@@ -38,6 +38,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
+import { format, formatISO, parseISO } from "date-fns";
 
 const blogSchema = z.object({
   title: z.string(),
@@ -77,6 +79,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
   });
 
   const [isEditMode, setIsEditMode] = useState(false);
+  const [type, setType] = useState<"Blog" | "Doc">("Blog");
 
   const editor = useEditor({
     extensions: [
@@ -116,8 +119,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
       hookForm.reset({
         title: blog.title,
         description: blog.description || "",
-        publishDate: new Date(),
+        publishDate: parseISO(blog.publishDate),
       });
+
+      setType(blog.type as any);
 
       const content = JSON.parse(blog?.body!);
       editor?.commands.setContent(content);
@@ -163,25 +168,29 @@ const BlogEditor = (props: BlogDetailsProps) => {
     refetchQueries: [GET_ARCHIVES],
   });
 
-  const onSubmit = async (data: TBlog) => {
+  const onSubmit = async (publishType: "Draft" | "Publish", data: TBlog) => {
     if (!editor) return;
 
     const body = JSON.stringify(editor.getJSON());
     if (!body) return;
 
     const coverImage = parseImage(editor);
+    const blogData = {
+      title: data.title,
+      description: data.description,
+      type: type,
+      publishDate: formatISO(data.publishDate!),
+      body,
+      coverImage,
+      isDraft: publishType === "Draft",
+    };
     if (isEditMode) {
       await editBlog({
         variables: {
           input: {
             spaceId: space,
             editId: blogId,
-            editableObject: {
-              title: data.title,
-              description: data.description,
-              body,
-              coverImage,
-            },
+            editableObject: blogData,
           },
         },
       });
@@ -197,10 +206,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
         variables: {
           input: {
             spaceSlug: space,
-            title: data.title,
-            description: data.description,
-            coverImage,
-            body,
+            ...blogData,
           },
         },
       });
@@ -215,23 +221,30 @@ const BlogEditor = (props: BlogDetailsProps) => {
     }
   };
 
+  async function onDraftPublish(data: TBlog) {
+    await onSubmit("Draft", data);
+  }
+  async function onPublish(data: TBlog) {
+    await onSubmit("Publish", data);
+  }
+
   return (
     <FormProvider {...hookForm}>
       <div className={styles.editor}>
         <header className={styles.editor__header}>
           <section className={styles.editor__action}>
-            <span>Draft</span>
+            <span>{blog?.isDraft ? "Draft" : "Published"}</span>
             <div>
               <button
                 className={styles.editor__btn_draft}
-                onClick={hookForm.handleSubmit(onSubmit)}
+                onClick={hookForm.handleSubmit(onDraftPublish)}
                 disabled={!Boolean(editor?.state.doc.textContent.trim().length)}
               >
                 {false ? <Spinner /> : "Save Draft"}
               </button>
               <button
                 className={styles.editor__btn_publish}
-                onClick={hookForm.handleSubmit(onSubmit)}
+                onClick={hookForm.handleSubmit(onPublish)}
                 disabled={!Boolean(editor?.state.doc.textContent.trim().length)}
               >
                 {createLoading || editLoading ? <Spinner /> : "Publish"}
@@ -256,6 +269,16 @@ const BlogEditor = (props: BlogDetailsProps) => {
                 {isEdit && <p>{convertToRelativeTime(blog?.createdAt)}</p>}
               </div>
             </div>
+            <fieldset className={styles.editor__type}>
+              <label>Type</label>
+              <RadioButton
+                options={["Blog", "Doc"]}
+                selected={type}
+                onChange={(e) => {
+                  setType(e.target.value as "Blog" | "Doc");
+                }}
+              />
+            </fieldset>
             <Datefield name="publishDate" />
           </section>
           <section className="mt-20">

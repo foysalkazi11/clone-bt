@@ -22,35 +22,38 @@ const StatusTracker = (props: ApproveStatus & { onPublish: () => void }) => {
 
   const status: Status[] = useMemo(() => {
     if (!props) return [];
+    console.log(props);
     return [
       {
         label: "Submitted",
-        active: submittedAt ? true : false,
-        completed: Boolean(approvedAt),
+        active: !Boolean(approvedAt) && !Boolean(publishedAt),
+        completed: currentStatus === BlogApproveStatusEnum.Submitted,
         date: submittedAt ? getDate(submittedAt) : null,
       },
       {
         label: "Approved",
-        active: Boolean(approvedAt),
-        completed: Boolean(publishedAt),
+        active:
+          !Boolean(publishedAt) &&
+          currentStatus !== BlogApproveStatusEnum.Published,
+        completed: currentStatus === BlogApproveStatusEnum.Approved,
         date: approvedAt ? getDate(approvedAt) : null,
       },
       {
         label: "Published",
-        active: Boolean(publishedAt),
+        active: currentStatus === BlogApproveStatusEnum.Published,
         completed: currentStatus === BlogApproveStatusEnum.Published,
         date: publishedAt ? getDate(publishedAt) : null,
       },
     ];
   }, [approvedAt, currentStatus, props, publishedAt, submittedAt]);
-
+  console.log(status);
   return (
     <div className={styles.timeline}>
       <div className={styles["status-tracker"]}>
         {status.map((progress) => (
           <div key={progress.label} className={styles["status-tracker__item"]}>
             <div
-              className={`${styles["status-tracker__circle"]} ${progress.completed ? styles["status-tracker__circle--completed"] : ""} ${progress.active ? styles["status-tracker__circle--active"] : ""}`}
+              className={`${styles["status-tracker__circle"]} ${progress.completed ? styles["status-tracker__circle--completed"] : ""} ${progress.active ? styles["status-tracker__circle--current"] : ""}`}
             >
               {progress.label}
             </div>

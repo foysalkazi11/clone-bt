@@ -18,6 +18,8 @@ export const SPACE_BLOG = gql(`
     type
     commentCounts
 		viewCounts
+    isDraft
+    publishDate
     author {
       _id
       firstName
@@ -27,6 +29,9 @@ export const SPACE_BLOG = gql(`
     spaceId {
       slug
       spaceType
+    }
+    approveStatus {
+      publishedAt
     }
   }
 `);
@@ -141,6 +146,7 @@ export const GET_BLOG_ACCESS_STATUS = gql(`
         currentStatus
         approvedAt
       }
+      accessStatus
     }
   }
 `);

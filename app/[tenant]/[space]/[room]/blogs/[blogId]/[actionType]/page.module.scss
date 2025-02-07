@@ -1,11 +1,14 @@
 .settings {
   padding: 2rem;
   &__access {
-    margin-top: 4rem;
-    p {
+    margin-top: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 2rem;
+    > p {
       font-weight: 500;
     }
-    button {
+    > button {
       display: block;
       margin: 2rem auto 0;
       background-color: var(--secondary, #fe5d1f);
@@ -16,6 +19,7 @@
     }
   }
   &__publish {
+    margin-top: 4rem;
     label {
       display: block;
       margin-bottom: 1rem;

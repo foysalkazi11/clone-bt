@@ -21,6 +21,8 @@ import {
 } from "@graphql/blog.graphql";
 import { extend } from "lodash";
 import { BlogFragment, BlogFragmentDoc } from "@type/graphql";
+import { BLOG_PLACEHOLDER } from "data/placeholder";
+import { format, parseISO } from "date-fns";
 
 const BlogHub = () => {
   const [activeTab, setActiveTab] = useState<"news" | "cards">("news");
@@ -92,19 +94,20 @@ const BlogHub = () => {
 
 type ListProps = BlogFragment & {};
 const List = (props: ListProps) => {
-  const { title, description } = props;
+  const { title, description, coverImage, approveStatus } = props;
+  const date = format(parseISO(approveStatus?.publishedAt), "MM dd, yy");
   return (
     <li className={styles["list"]}>
       <div className={styles["list__image-container"]}>
         <img
-          src="https://via.placeholder.com/50"
-          alt="Placeholder"
+          src={coverImage || BLOG_PLACEHOLDER}
+          alt={title}
           className={styles["list__image"]}
         />
       </div>
       <div className={styles["list__content"]}>
         <div className={styles["list__header"]}>
-          <span className={styles["list__date"]}>Feb 1, 2022</span>
+          <span className={styles["list__date"]}>{date}</span>
           <h2 className={styles["list__title"]}>{title}</h2>
         </div>
         <p className={styles["list__description"]}>{description}</p>
@@ -117,35 +120,39 @@ type CardProps = BlogFragment & {
   height?: string;
 };
 const Card = (props: CardProps) => {
-  const { height = "15rem" } = props;
+  const {
+    height = "15rem",
+    title,
+    description,
+    coverImage,
+    commentCounts,
+    viewCounts,
+    approveStatus,
+  } = props;
+  const date = format(parseISO(approveStatus?.publishedAt), "MM dd, yy");
+
   return (
     <div className={styles["card"]}>
       <div className={styles["card__image-container"]} style={{ height }}>
         <img
-          src="https://via.placeholder.com/150"
-          alt="Placeholder"
+          src={coverImage || BLOG_PLACEHOLDER}
+          alt={title}
           className={styles["card__image"]}
         />
       </div>
       <div className={styles["card__content"]}>
-        <h2 className={styles["card__title"]}>
-          Fruit and vegetables prices rise as farm labor crisis loom of the
-          state of Florida.
-        </h2>
-        <p className={styles["card__description"]}>
-          Fruit and vegetables prices rise as farm labor crisis loom of the
-          state of Florida.
-        </p>
+        <h2 className={styles["card__title"]}>{title}</h2>
+        <p className={styles["card__description"]}>{description}</p>
         <div className={styles["card__footer"]}>
-          <span className={styles["card__date"]}>Feb 1, 2022</span>
+          <span className={styles["card__date"]}>{date}</span>
           <div className={styles.card__summary}>
             <span>
-              <Icon icon={faMessageLines} className="mr-5" size={16} />0
-              {/* {blog?.commentCounts || 0} */}
+              <Icon icon={faMessageLines} className="mr-5" size={16} />
+              {commentCounts}
             </span>
             <span>
-              <Icon icon={faEye} className="mr-5" size={16} />0
-              {/* {blog?.viewCounts || 0} */}
+              <Icon icon={faEye} className="mr-5" size={16} />
+              {viewCounts}
             </span>
           </div>
         </div>

@@ -16,10 +16,11 @@ import StatusTracker from "./partials/StatusTracker";
 import { useMutation, useQuery } from "@apollo/client";
 import { EDIT_SPACE_BLOG, GET_BLOG_ACCESS_STATUS } from "@graphql/blog.graphql";
 import { useParams } from "next/navigation";
+import { faSave } from "@fortawesome/pro-regular-svg-icons";
 
 const BlogPage = () => {
   const { blogId, space, room } = useParams<Params & { blogId: string }>();
-  const [shelfType, setShelfType] = React.useState<SpaceAccessEnum>(
+  const [access, setAccess] = React.useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
   );
   const [users, setUsers] = useState<AddUserSuggestion[]>([]);
@@ -31,6 +32,13 @@ const BlogPage = () => {
         spaceId: space,
         roomSlug: room === "room" ? "" : room,
       },
+    },
+    onCompleted: (data) => {
+      if (!data) return;
+      setAccess(
+        //@ts-ignore
+        data?.getASpaceBlogById?.accessStatus || SpaceAccessEnum.Public,
+      );
     },
   });
   const [editSpace] = useMutation(EDIT_SPACE_BLOG);
@@ -47,10 +55,40 @@ const BlogPage = () => {
       },
     });
   };
+
+  function onInvite() {
+    editSpace({
+      variables: {
+        input: {
+          editId: blogId,
+          spaceId: space,
+          editableObject: {
+            users: users.map((user) => user._id),
+          },
+        },
+      },
+    });
+  }
   return (
     <Fragment>
       <Actionbar title="Blog Settings">
-        <IconButton />
+        <IconButton
+          icon={faSave}
+          variant="outline"
+          onClick={() => {
+            editSpace({
+              variables: {
+                input: {
+                  editId: blogId,
+                  spaceId: space,
+                  editableObject: {
+                    blogAccess: access,
+                  },
+                },
+              },
+            });
+          }}
+        />
       </Actionbar>
       <div className={styles.settings}>
         <Tabs
@@ -65,32 +103,37 @@ const BlogPage = () => {
               label: "Access",
               content: (
                 <Fragment>
+                  <div className="flex ai-center jc-between">
+                    <RadioButton
+                      size={10}
+                      options={CONTENT_ACCESS}
+                      selected={access}
+                      onChange={(e) =>
+                        setAccess(e.target.value as SpaceAccessEnum)
+                      }
+                    />
+                  </div>
+                  {access !== SpaceAccessEnum.Public && (
+                    <fieldset className={styles.settings__access}>
+                      <p>Invite People and Groups</p>
+                      <AddMember
+                        className="mt-30"
+                        usersState={[users, setUsers]}
+                      />
+                      <button
+                        className={styles.settings__invite}
+                        onClick={onInvite}
+                      >
+                        Send Invitation
+                      </button>
+                    </fieldset>
+                  )}
                   <fieldset className={styles.settings__publish}>
                     <label>Publish to Hub</label>
                     <StatusTracker
                       {...data?.getASpaceBlogById.approveStatus}
                       onPublish={onPublish}
                     />
-                  </fieldset>
-                  <fieldset className={styles.settings__access}>
-                    <div className="flex ai-center jc-between">
-                      <RadioButton
-                        size={10}
-                        options={CONTENT_ACCESS}
-                        selected={shelfType}
-                        onChange={(e) =>
-                          setShelfType(e.target.value as SpaceAccessEnum)
-                        }
-                      />
-                    </div>
-                    <p className="mt-30 mb-10">Invite People and Groups</p>
-                    <AddMember
-                      className="mt-30"
-                      usersState={[users, setUsers]}
-                    />
-                    <button className={styles.settings__invite}>
-                      Send Invitation
-                    </button>
                   </fieldset>
                 </Fragment>
               ),
