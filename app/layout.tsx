@@ -14,6 +14,7 @@ import { ToastContainer } from "react-toastify";
 import getUser from "utils/server/getUser";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import BannerProvider from "context/Banner.context";
+import { createMetadata } from "utils/createMetadata";
 
 // // if you want to see apollo dev log messages, uncomment the following block
 // if (process.env.NODE_ENV === "development") {
@@ -37,51 +38,7 @@ const roboto = Roboto({
   display: "swap",
 });
 
-const APP_NAME = "BigTopa";
-const APP_DEFAULT_TITLE = "Your Virtual space and meetup";
-const APP_TITLE_TEMPLATE = "Virtual space and meetup";
-const APP_DESCRIPTION = "Big Topa for your Virtual space and meetup";
-
-export const metadata: Metadata = {
-  applicationName: APP_NAME,
-  title: {
-    default: APP_DEFAULT_TITLE,
-    template: APP_TITLE_TEMPLATE,
-  },
-  description: APP_DESCRIPTION,
-  manifest: "/manifest.json",
-  icons: [
-    { rel: "apple-touch-icon", url: "/icons/apple-icon.png" },
-    { rel: "icon", url: "/icons/favicon.ico" },
-  ],
-  // themeColor: "#fe5d1f",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: APP_DEFAULT_TITLE,
-    // startUpImage: [],
-  },
-  formatDetection: {
-    telephone: false,
-  },
-  openGraph: {
-    type: "website",
-    siteName: APP_NAME,
-    title: {
-      default: APP_DEFAULT_TITLE,
-      template: APP_TITLE_TEMPLATE,
-    },
-    description: APP_DESCRIPTION,
-  },
-  twitter: {
-    card: "summary",
-    title: {
-      default: APP_DEFAULT_TITLE,
-      template: APP_TITLE_TEMPLATE,
-    },
-    description: APP_DESCRIPTION,
-  },
-};
+export const metadata: Metadata = createMetadata();
 export const viewport: Viewport = {
   themeColor: "#fe5d1f",
 };
