@@ -7,22 +7,21 @@ import Popover from "@popperjs/core";
 import { Instance } from "tippy.js";
 import styles from "./Menu.module.scss";
 
-export type TMenu = MenuItem;
-type MenuItem = {
+export type TMenu = {
   title: string;
   value?: string;
   isSelected?: boolean;
   hide?: boolean;
   icon?: string | IconDefinition;
   url?: string;
-  handler?: (value?: MenuItem) => void;
-  submenu?: MenuItem[];
+  handler?: (value?: TMenu) => void;
+  submenu?: TMenu[];
   downloadable?: boolean;
   component?: React.JSX.Element;
 };
 
 interface MenuProps {
-  items?: MenuItem[];
+  items?: TMenu[];
   children: React.ReactElement;
   placement?: Popover.Placement;
   onOpen?: () => void;
@@ -32,7 +31,7 @@ const MenuItemContent = ({
   item,
   hasSubmenu = false,
 }: {
-  item: MenuItem;
+  item: TMenu;
   hasSubmenu?: boolean;
 }) => {
   const { icon, title } = item;
@@ -55,7 +54,7 @@ const MenuItemWrapper = ({
   tippyInstance,
   closeMenu = false,
 }: {
-  item: MenuItem;
+  item: TMenu;
   tippyInstance?: React.MutableRefObject<Instance | null>;
   closeMenu?: boolean;
 }) => {
