@@ -13,13 +13,31 @@ import React, { Fragment, useState } from "react";
 
 import styles from "./page.module.scss";
 import StatusTracker from "./partials/StatusTracker";
+import { useMutation } from "@apollo/client";
+import { EDIT_SPACE_BLOG } from "@graphql/blog.graphql";
+import { useParams } from "next/navigation";
 
 const BlogPage = () => {
+  const { blogId, space } = useParams<Params & { blogId: string }>();
   const [shelfType, setShelfType] = React.useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
   );
   const [users, setUsers] = useState<AddUserSuggestion[]>([]);
 
+  const [editSpace] = useMutation(EDIT_SPACE_BLOG);
+  const onPublish = () => {
+    editSpace({
+      variables: {
+        input: {
+          editId: blogId,
+          spaceId: space,
+          editableObject: {
+            isPublishedToHub: true,
+          },
+        },
+      },
+    });
+  };
   return (
     <Fragment>
       <Actionbar title="Blog Settings">
@@ -38,6 +56,13 @@ const BlogPage = () => {
               label: "Access",
               content: (
                 <Fragment>
+                  <fieldset className={styles.settings__publish}>
+                    <label>Publish to Hub</label>
+                    <div className={styles.settings__timeline}>
+                      <StatusTracker />
+                      <button onClick={onPublish}>Submit</button>
+                    </div>
+                  </fieldset>
                   <fieldset className={styles.settings__access}>
                     <div className="flex ai-center jc-between">
                       <RadioButton
@@ -54,13 +79,9 @@ const BlogPage = () => {
                       className="mt-30"
                       usersState={[users, setUsers]}
                     />
-                  </fieldset>
-                  <fieldset className={styles.settings__publish}>
-                    <label>Publish to Hub</label>
-                    <div className={styles.settings__timeline}>
-                      <StatusTracker />
-                      <button>Status</button>
-                    </div>
+                    <button className={styles.settings__invite}>
+                      Send Invitation
+                    </button>
                   </fieldset>
                 </Fragment>
               ),

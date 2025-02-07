@@ -80,6 +80,71 @@ export const GET_BLOG_META = gql(`
   }
 `);
 
+export const GET_POPULAR_BLOGS = gql(`
+  query GetAllPopularBlogs($input: GetSpaceInput!) {
+    getAllPopularBlogs(input: $input) {
+      blogs {
+        ...Blog
+      }
+    }
+  }
+`);
+
+export const GET_FEATURED_BLOG = gql(`
+  query GetAllFeaturedBlogs($input: GetSpaceInput!) {
+    getAllFeaturedBlogs(input: $input) {
+      blogs {
+        ...Blog
+      }
+    }
+  }
+`);
+
+export const GET_LATEST_BLOG = gql(`
+  query GetAllRecentBlogs($input: GetSpaceInput!) {
+    getAllRecentBlogs(input: $input) {
+      blogs {
+        ...Blog
+      }
+    }
+  }
+`);
+
+export const GET_SPACES_FOR_BLOG_HUB = gql(`
+  query SpaceForBlogHub($input: SpacesWithPublishedBlogsInput!) {
+    getSpacesWithPublishedBlogs(input: $input) {
+      _id
+      name
+      slug
+      blogsCount
+    }
+  }
+`);
+
+export const GET_ALL_BLOGS_FOR_APPROVAL = gql(`
+  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {
+    getAllSubmittedBlogsToHub(input: $input) {
+      blogs {
+        ...Blog
+      }
+      total
+    }
+  }
+`);
+
+export const GET_BLOG_ACCESS_STATUS = gql(`
+  query SpaceBlogAccess($input: GetASpaceBlogById!) {
+    getASpaceBlogById(input: $input) {
+      approveStatus {
+        submittedAt
+        publishedAt
+        currentStatus
+        approvedAt
+      }
+    }
+  }
+`);
+
 // export const GET_BLOG_MUTE_STATUS = gql(`
 //  query GetBlogMuteStatus($blogId: String!){
 //   getBlogMuteStatus(blogId: $blogId)

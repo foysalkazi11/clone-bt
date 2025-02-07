@@ -7,6 +7,7 @@ import Popover from "@popperjs/core";
 import { Instance } from "tippy.js";
 import styles from "./Menu.module.scss";
 
+export type TMenu = MenuItem;
 type MenuItem = {
   title: string;
   value?: string;
