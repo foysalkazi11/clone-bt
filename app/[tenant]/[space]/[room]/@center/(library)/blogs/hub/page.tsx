@@ -23,6 +23,7 @@ import { extend } from "lodash";
 import { BlogFragment, BlogFragmentDoc } from "@type/graphql";
 import { BLOG_PLACEHOLDER } from "data/placeholder";
 import { format, parseISO } from "date-fns";
+import Clamp from "@atomic/atoms/Clamp/Clamp.component";
 
 const BlogHub = () => {
   const [activeTab, setActiveTab] = useState<"news" | "cards">("news");
@@ -95,7 +96,7 @@ const BlogHub = () => {
 type ListProps = BlogFragment & {};
 const List = (props: ListProps) => {
   const { title, description, coverImage, approveStatus } = props;
-  const date = format(parseISO(approveStatus?.publishedAt), "MM dd, yy");
+  // const date = format(parseISO(approveStatus?.publishedAt), "MM dd, yy");
   return (
     <li className={styles["list"]}>
       <div className={styles["list__image-container"]}>
@@ -107,10 +108,18 @@ const List = (props: ListProps) => {
       </div>
       <div className={styles["list__content"]}>
         <div className={styles["list__header"]}>
-          <span className={styles["list__date"]}>{date}</span>
+          <span className={styles["list__date"]}>
+            {approveStatus?.publishedAt
+              ? format(parseISO(approveStatus?.publishedAt), "MMM d, yyyy")
+              : ""}
+          </span>
           <h2 className={styles["list__title"]}>{title}</h2>
         </div>
-        <p className={styles["list__description"]}>{description}</p>
+        <p className={styles["list__description"]}>
+          {description && description.length > 80
+            ? `${description?.slice(0, 80)}...`
+            : description}
+        </p>
       </div>
     </li>
   );
@@ -129,7 +138,7 @@ const Card = (props: CardProps) => {
     viewCounts,
     approveStatus,
   } = props;
-  const date = format(parseISO(approveStatus?.publishedAt), "MM dd, yy");
+  // const date = format(parseISO(approveStatus?.publishedAt), "MM dd, yy");
 
   return (
     <div className={styles["card"]}>
@@ -142,9 +151,17 @@ const Card = (props: CardProps) => {
       </div>
       <div className={styles["card__content"]}>
         <h2 className={styles["card__title"]}>{title}</h2>
-        <p className={styles["card__description"]}>{description}</p>
+        <p className={styles["card__description"]}>
+          {description && description.length > 80
+            ? `${description?.slice(0, 80)}...`
+            : description}
+        </p>
         <div className={styles["card__footer"]}>
-          <span className={styles["card__date"]}>{date}</span>
+          <span className={styles["card__date"]}>
+            {approveStatus?.publishedAt
+              ? format(parseISO(approveStatus?.publishedAt), "MMM d, yyyy")
+              : ""}
+          </span>
           <div className={styles.card__summary}>
             <span>
               <Icon icon={faMessageLines} className="mr-5" size={16} />
