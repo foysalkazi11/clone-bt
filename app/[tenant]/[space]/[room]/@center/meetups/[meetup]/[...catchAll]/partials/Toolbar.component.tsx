@@ -330,7 +330,7 @@ const Toolbar = () => {
                   : "var(--foreground)"
               }
               icon={menu.icon}
-              size={isMd ? 20 : 24}
+              size={24}
               onClick={() => (menu?.handler ? menu.handler() : null)}
               className="pointer"
             />

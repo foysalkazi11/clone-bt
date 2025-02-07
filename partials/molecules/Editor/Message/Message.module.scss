@@ -133,11 +133,16 @@
 
 .images {
   background-color: var(--background-light);
-  display: flex;
+  display: grid;
   gap: 15px;
   // overflow: auto;
   padding-left: 10px;
   padding-bottom: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 14rem));
+
+  grid-auto-flow: dense;
+  //  grid-auto-rows: minmax(30rem, 1fr);
+  // overflow: auto;
   &__figure {
     position: relative;
     height: 5rem;
