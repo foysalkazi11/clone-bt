@@ -1,177 +1,159 @@
 import { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import Link from "next/link";
-import React, {
-  JSXElementConstructor,
-  ReactElement,
-  useEffect,
-  useRef,
-} from "react";
+import React, { Fragment, useEffect, useRef } from "react";
 import Icon from "../Icon/Icon.component";
-import styles from "./Menu.module.scss";
 import { TippyPopover } from "library/tippy";
-//import "tippy.js/themes/light-border.css";
 import Popover from "@popperjs/core";
 import { Instance } from "tippy.js";
+import styles from "./Menu.module.scss";
 
-export type TMenu = {
+type MenuItem = {
   title: string;
   value?: string;
   isSelected?: boolean;
   hide?: boolean;
   icon?: string | IconDefinition;
   url?: string;
-  handler?: (value?: TMenu) => void;
-  submenu?: TMenu[];
+  handler?: (value?: MenuItem) => void;
+  submenu?: MenuItem[];
   downloadable?: boolean;
   component?: React.JSX.Element;
 };
 
 interface MenuProps {
-  items?: TMenu[];
-  children: ReactElement<any, string | JSXElementConstructor<any>> | undefined;
+  items?: MenuItem[];
+  children: React.ReactElement;
   placement?: Popover.Placement;
+  onOpen?: () => void;
 }
 
+const MenuItemContent = ({
+  item,
+  hasSubmenu = false,
+}: {
+  item: MenuItem;
+  hasSubmenu?: boolean;
+}) => {
+  const { icon, title } = item;
+
+  return (
+    <Fragment>
+      <span className={styles["menu__list__item--text"]}>{title}</span>
+      {icon &&
+        (typeof icon === "string" ? (
+          <Icon size={16}>{icon}</Icon>
+        ) : (
+          <Icon icon={icon} size={16} />
+        ))}
+    </Fragment>
+  );
+};
+
+const MenuItemWrapper = ({
+  item,
+  tippyInstance,
+  closeMenu = false,
+}: {
+  item: MenuItem;
+  tippyInstance?: React.MutableRefObject<Instance | null>;
+  closeMenu?: boolean;
+}) => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    item.handler?.(item);
+    if (closeMenu) {
+      tippyInstance?.current?.hide();
+    }
+  };
+
+  if (item.url) {
+    return (
+      <Link
+        className={`${styles.menu__list__item} ${item.isSelected && styles["menu__list__item--active"]}`}
+        href={item.url}
+        download={item.downloadable}
+        onClick={handleClick}
+      >
+        <MenuItemContent item={item} />
+      </Link>
+    );
+  }
+
+  if (item.component) {
+    return (
+      <TippyPopover content={item.component}>
+        <div
+          className={`${styles.menu__list__item} ${item.isSelected && styles["menu__list__item--active"]}`}
+          onClick={handleClick}
+        >
+          <MenuItemContent item={item} />
+        </div>
+      </TippyPopover>
+    );
+  }
+
+  return (
+    <div
+      className={`${styles.menu__list__item} ${item.isSelected && styles["menu__list__item--active"]}`}
+      onClick={handleClick}
+    >
+      <MenuItemContent item={item} hasSubmenu={!closeMenu} />
+    </div>
+  );
+};
+
 const Menu = (props: MenuProps) => {
-  const { children, items = [], placement = "bottom" } = props;
-  const tippyInstanceRef = useRef<Instance | null>(null);
+  const { onOpen, children, items = [], placement = "bottom" } = props;
+  const tippyInstance = useRef<Instance | null>(null);
 
   useEffect(() => {
-    return () => tippyInstanceRef.current?.destroy();
+    return () => tippyInstance.current?.destroy();
   }, []);
+
+  if (!items.length) {
+    return children;
+  }
+
   return (
     <TippyPopover
       placement={placement}
       onCreate={(instance) => {
-        tippyInstanceRef.current = instance;
+        tippyInstance.current = instance;
       }}
+      onShow={() => onOpen && onOpen()}
       content={
         <div>
-          {items?.length ? (
-            <div
-              className={`${styles.menu__list} ${styles["menu__list--show"]}`}
-            >
-              <ul>
-                {items?.map(
-                  (menu) =>
-                    !menu.hide && (
-                      <li key={menu.title}>
-                        {menu?.submenu?.length ? (
-                          <Menu placement="right" items={menu?.submenu}>
-                            <MenuItem
-                              menu={menu}
-                              tippyInstanceRef={tippyInstanceRef}
-                              closeMenu={false}
-                            />
-                          </Menu>
-                        ) : (
-                          <MenuItem
-                            menu={menu}
-                            tippyInstanceRef={tippyInstanceRef}
-                            closeMenu={true}
+          <div className={`${styles.menu__list} ${styles["menu__list--show"]}`}>
+            <ul>
+              {items.map(
+                (item) =>
+                  !item.hide && (
+                    <li key={item.title}>
+                      {item.submenu?.length ? (
+                        <Menu placement="right" items={item.submenu}>
+                          <MenuItemWrapper
+                            item={item}
+                            tippyInstance={tippyInstance}
+                            closeMenu={false}
                           />
-                        )}
-                      </li>
-                    ),
-                )}
-              </ul>
-            </div>
-          ) : null}
+                        </Menu>
+                      ) : (
+                        <MenuItemWrapper
+                          item={item}
+                          tippyInstance={tippyInstance}
+                          closeMenu={true}
+                        />
+                      )}
+                    </li>
+                  ),
+              )}
+            </ul>
+          </div>
         </div>
       }
     >
       {children}
     </TippyPopover>
-  );
-};
-
-type MenuItemProp = {
-  menu: TMenu;
-  tippyInstanceRef?: React.MutableRefObject<Instance | null>;
-  closeMenu?: boolean;
-};
-const MenuItem = ({
-  menu,
-  tippyInstanceRef,
-  closeMenu = false,
-}: MenuItemProp) => {
-  if (menu?.url) {
-    return (
-      <Link
-        className={`${styles.menu__list__item} ${menu?.isSelected && styles["menu__list__item--active"]}`}
-        href={menu.url || ""}
-        download={menu?.downloadable}
-        onClick={(e) => {
-          e.stopPropagation();
-          closeMenu && tippyInstanceRef?.current?.hide();
-        }}
-      >
-        <IconAndText menu={menu} subMenu={!closeMenu} />
-      </Link>
-    );
-  }
-  if (menu?.component) {
-    return (
-      <TippyPopover content={menu?.component}>
-        <div
-          className={`${styles.menu__list__item} ${menu?.isSelected && styles["menu__list__item--active"]}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (menu && menu?.handler) {
-              e.preventDefault();
-              menu.handler(menu);
-            }
-            // console.log(tippyInstanceRef?.current?.);
-
-            // closeMenu && tippyInstanceRef?.current?.hide();
-          }}
-        >
-          <IconAndText menu={menu} subMenu={!closeMenu} />
-        </div>
-      </TippyPopover>
-    );
-  }
-  return (
-    <div
-      className={`${styles.menu__list__item} ${menu?.isSelected && styles["menu__list__item--active"]}`}
-      onClick={(e) => {
-        e.stopPropagation();
-        if (menu && menu?.handler) {
-          e.preventDefault();
-          menu.handler(menu);
-        }
-        // console.log(tippyInstanceRef?.current?.);
-
-        closeMenu && tippyInstanceRef?.current?.hide();
-      }}
-    >
-      <IconAndText menu={menu} subMenu={!closeMenu} />
-    </div>
-  );
-};
-
-const IconAndText = ({
-  menu,
-  subMenu = false,
-}: {
-  menu: TMenu;
-  subMenu?: boolean;
-}) => {
-  const { icon = "", title = "", value = "" } = menu;
-  return (
-    <>
-      <span className={styles["menu__list__item--text"]}>{title}</span>
-
-      {icon ? (
-        typeof icon === "string" ? (
-          <Icon size={16}>{icon}</Icon>
-        ) : (
-          <Icon icon={icon} size={16} />
-        )
-      ) : null}
-
-      {/* {subMenu && <Icon icon={faChevronRight} size={16} className="ml-10" />} */}
-    </>
   );
 };
 

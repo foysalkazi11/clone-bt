@@ -98,7 +98,6 @@ export type AddNewMemberToASpaceRoomInput = {
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
-  spaceBlogIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -170,6 +169,11 @@ export type ApplicationSettingInput = {
   page?: InputMaybe<Scalars["Int"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type ApproveStatus = {
+  currentStatus?: InputMaybe<BlogApproveStatusEnum>;
+  submittedAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
 };
 
 export enum ArchiveTypeEnum {
@@ -275,6 +279,12 @@ export type BetweenObjet = {
   from: Scalars["String"]["input"];
   to: Scalars["String"]["input"];
 };
+
+export enum BlogApproveStatusEnum {
+  Approved = "APPROVED",
+  Published = "PUBLISHED",
+  Submitted = "SUBMITTED",
+}
 
 export type ChatDataInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
@@ -474,6 +484,7 @@ export type CreateEditSpaceArchive = {
 };
 
 export type CreateEditSpaceBlog = {
+  approveStatus?: InputMaybe<ApproveStatus>;
   blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
@@ -482,6 +493,7 @@ export type CreateEditSpaceBlog = {
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPublishedToHub?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
@@ -656,6 +668,7 @@ export type CreateNewSpaceArchive = {
 };
 
 export type CreateNewSpaceBlog = {
+  approveStatus?: InputMaybe<ApproveStatus>;
   /**  note */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
   blogAccess?: InputMaybe<SpaceAccessEnum>;
@@ -666,6 +679,7 @@ export type CreateNewSpaceBlog = {
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPublishedToHub?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
@@ -7904,6 +7918,20 @@ export type GetAllMembersOfAContentQuery = {
     firstName?: string | null;
     lastName?: string | null;
     email?: string | null;
+  }>;
+};
+
+export type CheckExistenceOfAMediaInShelvesQueryVariables = Exact<{
+  checkExistenceOfAMediaInShelvesInput2: CheckExistenceOfAMediaInShelfInput;
+}>;
+
+export type CheckExistenceOfAMediaInShelvesQuery = {
+  __typename?: "Query";
+  checkExistenceOfAMediaInShelves: Array<{
+    __typename?: "ShelfAndMediaExistsInfo";
+    isExists: boolean;
+    name: string;
+    _id?: string | null;
   }>;
 };
 
@@ -27274,6 +27302,75 @@ export const GetAllMembersOfAContentDocument = {
 } as unknown as DocumentNode<
   GetAllMembersOfAContentQuery,
   GetAllMembersOfAContentQueryVariables
+>;
+export const CheckExistenceOfAMediaInShelvesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "CheckExistenceOfAMediaInShelves" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: {
+              kind: "Name",
+              value: "checkExistenceOfAMediaInShelvesInput2",
+            },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: {
+                kind: "Name",
+                value: "CheckExistenceOfAMediaInShelfInput",
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "checkExistenceOfAMediaInShelves" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: {
+                    kind: "Name",
+                    value: "checkExistenceOfAMediaInShelvesInput2",
+                  },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "isExists" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "_id" },
+                  name: { kind: "Name", value: "shelfId" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CheckExistenceOfAMediaInShelvesQuery,
+  CheckExistenceOfAMediaInShelvesQueryVariables
 >;
 export const SpaceDocument = {
   kind: "Document",

@@ -1,6 +1,10 @@
-import { Reference, useMutation, useQuery } from "@apollo/client";
+import { Reference, useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import { notificationLoading, notificationUpdate } from "library/notification";
-import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/shelf.graphql";
+import {
+  GET_ADD_SHELF_SUGGESTION,
+  GET_ARCHIVES,
+  UPDATE_SHELF,
+} from "@graphql/shelf.graphql";
 import {
   AddOrRemoveBlogsToASpaceArchiveInput,
   GetArchivesQuery,
@@ -139,4 +143,21 @@ export const useShelves = () => {
     skip: !!profile || !!chatId,
   });
   return data?.getAllSpaceArchives || [];
+};
+
+export const useShelfSuggestions = () => {
+  const shelves = useShelves();
+  const addToShelf = useShelf(shelves);
+  const [getSuggestion] = useLazyQuery(GET_ADD_SHELF_SUGGESTION);
+  const getShelves = (mediaId: string) => {
+    return getSuggestion({
+      variables: {
+        checkExistenceOfAMediaInShelvesInput2: {
+          mediaId: "",
+          shelves: shelves.map((shelf) => shelf._id),
+        },
+      },
+    });
+  };
+  return [getShelves, addToShelf] as const;
 };
