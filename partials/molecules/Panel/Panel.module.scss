@@ -162,7 +162,7 @@ $sideTrayWidth: 0px;
   position: absolute;
   z-index: 100;
   background-color: var(--background-light);
-  height: calc(100% - 5rem);
+  height: calc(100% - var(--header));
   width: 100%;
   // padding-top: 5rem;
   transform-origin: left;
@@ -170,9 +170,9 @@ $sideTrayWidth: 0px;
   overflow: auto;
   overflow-x: hidden;
   @include autoScrollbar(6px);
-  @include respond(md) {
-    height: 100%;
-  }
+  // @include respond(md) {
+  //   height: 100%;
+  // }
 }
 
 .float {
