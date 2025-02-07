@@ -147,7 +147,7 @@ const BlogView = (props: Blog) => {
                     handler() {
                       if (shelf.isExist) return;
                       addToShelf({
-                        archiveId: shelf.archiveId,
+                        archiveId: shelf._id,
                         files: [getBlogMetaData()],
                       });
                     },
