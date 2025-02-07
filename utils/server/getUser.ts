@@ -29,7 +29,7 @@ function getUser(): ITenantUser {
     role: (headersList.get("role") as RoleType) ?? DEFAULT_USER.role,
     existInTenant: headersList.get("existing") === "yes" ? true : false,
     token: headersList.get("token") ?? DEFAULT_USER.token,
-    tenant: process.env.NEXT_PUBLIC_AUTH_TENANT || tenant || "",
+    tenant: tenant || "",
   };
 }
 

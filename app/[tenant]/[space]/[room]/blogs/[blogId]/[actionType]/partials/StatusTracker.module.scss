@@ -1,4 +1,24 @@
 $gap: 6rem;
+.timeline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border: 1px solid #ccc;
+  border-radius: 0.6rem;
+  button {
+    transform: translateY(-5px);
+    width: 10rem;
+    height: 4rem;
+    border-radius: 5px;
+    font-size: 1.6rem;
+    display: block;
+    transition: all 0.3s ease-in-out;
+    color: white;
+    background: var(--primary);
+    border: 1px solid transparent;
+  }
+}
 
 .status-tracker {
   display: flex;
