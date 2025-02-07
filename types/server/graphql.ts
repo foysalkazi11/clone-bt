@@ -1092,6 +1092,7 @@ export type GetAllMembersOfASpaceInput = {
 
 export type GetAllSpaceBlogInput = {
   filter?: InputMaybe<FileBundleFilter>;
+  forCard?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
