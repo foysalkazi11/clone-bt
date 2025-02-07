@@ -37,7 +37,10 @@ export async function middleware(request: NextRequest) {
 
     const email = session?.tokens?.idToken?.payload?.email as string;
 
-    const token = session?.tokens?.idToken?.toString() || "global";
+    const token =
+      process.env.NEXT_PUBLIC_TOKEN ||
+      session?.tokens?.idToken?.toString() ||
+      "global";
     response.headers.set("token", token);
 
     // For non-tenant specific protected pages like tenant dashboard
