@@ -225,7 +225,7 @@ const FileSummery = ({ singleFile }: { singleFile: TFileInfo }) => {
 
   return (
     <li className={styles.filesSummeryContainer__singleFile}>
-      <Icon size={34}>{fileTypeIcon}</Icon>
+      <Icon size={34}>{`/icons/${fileTypeIcon}.svg`}</Icon>
       <div className={styles.filesSummeryContainer__singleFileContent}>
         <div className={styles.filesSummeryContainer__singleFileHeader}>
           <p className={styles.filesSummeryContainer__singleFileName}>
