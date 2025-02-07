@@ -28,9 +28,7 @@ const DirectMessage = () => {
     },
   });
   useEffect(() => {
-    if (isMd) {
-      closePanel("left");
-    }
+    closePanel("left");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
