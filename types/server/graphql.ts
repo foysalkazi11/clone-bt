@@ -1042,6 +1042,7 @@ export enum FlowEnum {
 export type GetASpaceBlogById = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogId: Scalars["String"]["input"];
+  spaceBlogObjectId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 

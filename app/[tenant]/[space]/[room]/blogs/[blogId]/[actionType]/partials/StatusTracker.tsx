@@ -1,7 +1,8 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import styles from "./StatusTracker.module.scss";
 import { BlogApproveStatusEnum, SpaceBlogAccessQuery } from "@type/graphql";
 import { format, parseISO } from "date-fns";
+import { preconnect } from "react-dom";
 
 type ApproveStatus = SpaceBlogAccessQuery["getASpaceBlogById"]["approveStatus"];
 interface Status {
@@ -20,33 +21,60 @@ const StatusTracker = (props: ApproveStatus & { onPublish: () => void }) => {
   const { approvedAt, currentStatus, publishedAt, submittedAt, onPublish } =
     props;
 
-  const status: Status[] = useMemo(() => {
-    if (!props) return [];
-    console.log(props);
-    return [
+  const [status, setStatus] = React.useState<Status[]>([]);
+
+  useEffect(() => {
+    if (!props) return;
+
+    const isSubmitted = currentStatus === BlogApproveStatusEnum.Submitted;
+    const isApproved = currentStatus === BlogApproveStatusEnum.Approved;
+    const isPublished = currentStatus === BlogApproveStatusEnum.Published;
+
+    setStatus([
       {
         label: "Submitted",
-        active: !Boolean(approvedAt) && !Boolean(publishedAt),
-        completed: currentStatus === BlogApproveStatusEnum.Submitted,
+        active: isSubmitted, // Active when it is in the Submitted state
+        completed: isApproved || isPublished, // Completed when it moves past submission
         date: submittedAt ? getDate(submittedAt) : null,
       },
       {
         label: "Approved",
-        active:
-          !Boolean(publishedAt) &&
-          currentStatus !== BlogApproveStatusEnum.Published,
-        completed: currentStatus === BlogApproveStatusEnum.Approved,
+        active: !isSubmitted && isApproved, // Active only when Submitted is completed
+        completed: isPublished, // Completed when it moves past approval
         date: approvedAt ? getDate(approvedAt) : null,
       },
       {
         label: "Published",
-        active: currentStatus === BlogApproveStatusEnum.Published,
-        completed: currentStatus === BlogApproveStatusEnum.Published,
+        active: isApproved && !isPublished, // Active only when Approved is completed but not published yet
+        completed: isPublished, // Completed when published
         date: publishedAt ? getDate(publishedAt) : null,
       },
-    ];
+    ]);
   }, [approvedAt, currentStatus, props, publishedAt, submittedAt]);
-  console.log(status);
+
+  async function onSubmit() {
+    setStatus((prevStatus) => {
+      return prevStatus.map((status) => {
+        if (status.label === "Submitted") {
+          return {
+            ...status,
+            date: format(new Date(), "MM.dd.yy"),
+            active: false,
+            completed: true,
+          };
+        }
+        if (status.label === "Approved") {
+          return {
+            ...status,
+            active: true,
+            completed: false,
+          };
+        }
+        return status;
+      });
+    });
+    await onPublish();
+  }
   return (
     <div className={styles.timeline}>
       <div className={styles["status-tracker"]}>
@@ -63,7 +91,7 @@ const StatusTracker = (props: ApproveStatus & { onPublish: () => void }) => {
           </div>
         ))}
       </div>
-      <button onClick={onPublish}>{currentStatus ? "Status" : "Submit"}</button>
+      <button onClick={onSubmit}>{currentStatus ? "Status" : "Submit"}</button>
     </div>
   );
 };

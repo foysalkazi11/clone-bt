@@ -99,7 +99,7 @@ const BlogHub = () => {
               {...featuredBlog}
               href={navigate.toSpace({
                 page: routes.library.blogs,
-                extension: [featuredBlog?.slug || ""],
+                extension: [featuredBlog?._id],
               })}
             />
           </section>
@@ -112,7 +112,7 @@ const BlogHub = () => {
                   {...blog}
                   href={navigate.toSpace({
                     page: routes.library.blogs,
-                    extension: [blog.slug],
+                    extension: [blog._id],
                   })}
                 />
               ))}
@@ -127,7 +127,7 @@ const BlogHub = () => {
                   {...blog}
                   href={navigate.toSpace({
                     page: routes.library.blogs,
-                    extension: [blog.slug],
+                    extension: [blog._id],
                   })}
                 />
               ))}
@@ -143,7 +143,7 @@ const BlogHub = () => {
                 {...blog}
                 href={navigate.toSpace({
                   page: routes.library.blogs,
-                  extension: [blog.slug],
+                  extension: [blog._id],
                 })}
               />
             ))}

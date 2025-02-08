@@ -112,6 +112,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
       },
     },
     skip: !blogId || !editor || actionType !== "edit",
+    fetchPolicy: "network-only",
     onCompleted(data) {
       if (!data) return;
       const blog = data.getASpaceBlogById;

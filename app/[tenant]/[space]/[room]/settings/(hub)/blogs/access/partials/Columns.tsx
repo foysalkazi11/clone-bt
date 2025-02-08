@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client";
-import { useMutation, useLazyQuery } from "@apollo/client";
+import { useMutation, useLazyQuery, useApolloClient } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -157,17 +157,20 @@ const getColumns = (
     enableSorting: false,
     size: 50,
     cell: (info) => {
+      const blogId = info.getValue();
       const [approve] = useMutation(APPROVE_BLOG, {
-        // update: (cache) => {
-        //   // cache.modify({
-        //   //   id: `Invite:${info.row.original._id}`,
-        //   //   fields: {
-        //   //     status() {
-        //   //       return "ACCEPTED";
-        //   //     },
-        //   //   },
-        //   // });
-        // },
+        update: (cache) => {
+          cache.modify({
+            id: `SpaceBlog:${blogId}`,
+            fields: {
+              approveStatus() {
+                return {
+                  currentStatus: "APPROVED",
+                };
+              },
+            },
+          });
+        },
       });
       const [decline] = useMutation(CANCEL_JOIN_REQUEST, {
         update: (cache) => {
@@ -191,7 +194,7 @@ const getColumns = (
                 approve({
                   variables: {
                     input: {
-                      blogId: info.getValue(),
+                      blogId: blogId,
                     },
                   },
                 });
