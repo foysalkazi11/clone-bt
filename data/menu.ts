@@ -28,6 +28,7 @@ import {
   faMirror,
   faSpacesOpen,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { faBlog } from "@fortawesome/pro-regular-svg-icons";
 
 export type TSpaceType = keyof typeof SPACE_SETTINGS_MENU;
 export type TLink = {
@@ -122,6 +123,11 @@ export const SPACE_SETTINGS_MENU = {
       icon: faSackDollar,
     },
     { link: routes.settings.space.market, title: "Market", icon: faMegaphone },
+    {
+      link: routes.settings.space.blogs,
+      title: "Blogs",
+      icon: faBlog,
+    },
   ],
   [SpaceType.Community]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
   [SpaceType.Event]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
