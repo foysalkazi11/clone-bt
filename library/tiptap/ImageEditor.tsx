@@ -207,7 +207,7 @@ const ImageComponent = (props: NodeViewProps) => {
           <img
             ref={imgRef}
             src={
-              attributes.file
+              attributes.file && Object.keys(attributes.file).length
                 ? URL.createObjectURL(attributes.file)
                 : attributes.src
             }

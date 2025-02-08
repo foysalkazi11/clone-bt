@@ -44,6 +44,7 @@ import styles from "../index.module.scss";
 import { format } from "date-fns";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { APPROVE_BLOG } from "@graphql/blog.graphql";
 
 const columnHelper = createColumnHelper<TRequestList>();
 const getColumns = (
@@ -53,61 +54,28 @@ const getColumns = (
   setInvites: Dispatch<string[]>,
   onHubStream: () => void,
 ) => [
-  // columnHelper.accessor("id", {
-  //   enableSorting: false,
-  //   header: ({ table }) => (
-  //     <RowSelect
-  //       {...{
-  //         checked: table.getIsAllRowsSelected(),
-  //         indeterminate: table.getIsSomeRowsSelected(),
-  //         onChange: table.getToggleAllRowsSelectedHandler(),
-  //       }}
-  //     />
-  //   ),
-  //   cell: ({ row }) => (
-  //     <div className="px-1">
-  //       <RowSelect
-  //         {...{
-  //           checked: row.getIsSelected(),
-  //           disabled: !row.getCanSelect(),
-  //           indeterminate: row.getIsSomeSelected(),
-  //           onChange: row.getToggleSelectedHandler(),
-  //         }}
-  //       />
-  //     </div>
-  //   ),
-  //   size: 70,
-  // }),
-  columnHelper.accessor("userId", {
-    header: () => "Full Name",
-    size: 220,
+  columnHelper.accessor("author", {
+    header: () => <p style={{ textAlign: "center" }}>Author</p>,
+    size: 90,
+    enableSorting: false,
     cell: (info) => {
       const member = info.getValue();
-      const isGuest = info.row.original.role === "GUEST";
       const { slug } = useTenant();
       return (
         <TippyTooltip>
           <div className={styles.nameContainer}>
             <Avatar
-              src={
-                isGuest
-                  ? ""
-                  : imagePaths.profile(slug, member._id, "avatar", true)
-              }
+              src={imagePaths.profile(slug, member._id, "avatar", true)}
               size={30}
             />
-            {/* <p>
-              <span className={styles.nameContainer__name}>
-                {getUserName(member)}
-              </span>
-              <span className={styles.nameContainer__email}>
-                {info.row.original.role?.toLocaleLowerCase()}
-              </span>
-            </p> */}
           </div>
         </TippyTooltip>
       );
     },
+  }),
+  columnHelper.accessor("title", {
+    header: () => "Title",
+    size: 250,
   }),
   columnHelper.accessor("createdAt", {
     header: () => "Date",
@@ -119,103 +87,44 @@ const getColumns = (
       return formattedDate;
     },
   }),
-  columnHelper.accessor("inviteType", {
+  columnHelper.accessor("approveStatus.currentStatus", {
+    header: () => "Status",
+  }),
+  columnHelper.accessor("author", {
+    header: () => "Submitted By",
+    cell: (info) => {
+      const member = info.getValue();
+      return (
+        <p>
+          <span className={styles.nameContainer__name}>
+            {getUserName(member)}
+          </span>
+        </p>
+      );
+    },
+  }),
+  columnHelper.accessor("spaceId", {
     header: () => "Location",
     cell: (info) => {
-      const params = useParams<Params>();
-      const row = info.row.original;
-      const inheritance = useMemo(() => {
-        return getLocation(row, params);
-      }, [params, row]);
+      const navigate = useNavigation();
+      const space = info.getValue();
 
       return (
-        <TippyTooltip content={inheritance.breadcrumb}>
-          <Link href={inheritance?.link} className={styles.table__link}>
-            {inheritance?.source}
+        <TippyTooltip content={""}>
+          <Link
+            href={navigate.toSpace({
+              space: space.slug,
+              page: routes.library.participants,
+            })}
+            className={styles.table__link}
+          >
+            {space.name}
           </Link>
         </TippyTooltip>
       );
     },
   }),
-  columnHelper.accessor("inviteType", {
-    header: () => "Name",
-    size: 200,
-    cell: (info) => {
-      const row = info.row.original;
-      const navigate = useNavigation();
-      const { name: tenantName, slug: tenantSlug } = useTenant();
-      const { name, icon, url } = useMemo(() => {
-        if (row.inviteType === InviteType.Space) {
-          return {
-            name: row.spaceId?.name,
-            icon: SPACE_ICON[row.spaceId?.spaceType || ""],
-            url: navigate.toSpace({
-              space: row.spaceId?.slug,
-            }),
-          };
-        }
-        if (row.inviteType === InviteType.Room) {
-          return {
-            name: row.roomId?.name,
-            icon: faDoorOpen,
-            url: navigate.toSpace({
-              space: row.spaceId?.slug,
-              page: routes.library.rooms,
-              extension: [row.roomId?.slug!, routes.library.participants],
-            }),
-          };
-        }
-        if (row.inviteType === InviteType.Shelf) {
-          return {
-            name: row.shelfVersion?.archiveInfo?.archiveName,
-            icon: faFolders,
-            url: navigate.toSpace({
-              page: "archive",
-              extension: [row.shelfVersion?._id!],
-            }),
-          };
-        }
-        if (row.inviteType === InviteType.Tenant) {
-          return {
-            name: tenantName,
-            icon: faHome,
-            url: tenantSlug,
-          };
-        }
-        if (row.inviteType === InviteType.Meet) {
-          if (!row.meetId)
-            return {
-              name: "Not Found",
-              icon: faWarning,
-              url: "#",
-            };
-          return {
-            name: row.meetId.name,
-            icon: faCalendarClock,
-            url: navigate.toSpace({
-              page: routes.library.meetups,
-              extension: [row.meetId?._id!, "stream"],
-            }),
-          };
-        }
-        return {
-          name: "Unhandled",
-          icon: faSack,
-          url: "#",
-        };
-      }, [row, navigate, tenantName, tenantSlug]);
-      return (
-        <Link href={url} className={styles.table__link}>
-          <Icon icon={icon} size={16} className="mr-5" />
-          {name}
-        </Link>
-      );
-    },
-  }),
-  columnHelper.accessor("status", {
-    header: () => "Status",
-  }),
-  columnHelper.accessor("id", {
+  columnHelper.accessor("_id", {
     enableSorting: false,
     header: () => {
       return (
@@ -231,7 +140,7 @@ const getColumns = (
     cell: (info) => {
       return (
         <IconButton
-          variant={info.row.original.seen ? "fade" : "primary"}
+          variant={"primary"}
           icon={faCommentLines}
           onClick={async () => {
             if (!info || !info.getValue()) return;
@@ -243,26 +152,27 @@ const getColumns = (
     },
     size: 50,
   }),
-  columnHelper.accessor("id", {
+  columnHelper.accessor("_id", {
     header: () => "",
+    enableSorting: false,
     size: 50,
     cell: (info) => {
-      const [approve] = useMutation(ACCEPT_JOIN_REQUEST, {
-        update: (cache) => {
-          cache.modify({
-            id: `Invite:${info.row.original.id}`,
-            fields: {
-              status() {
-                return "ACCEPTED";
-              },
-            },
-          });
-        },
+      const [approve] = useMutation(APPROVE_BLOG, {
+        // update: (cache) => {
+        //   // cache.modify({
+        //   //   id: `Invite:${info.row.original._id}`,
+        //   //   fields: {
+        //   //     status() {
+        //   //       return "ACCEPTED";
+        //   //     },
+        //   //   },
+        //   // });
+        // },
       });
       const [decline] = useMutation(CANCEL_JOIN_REQUEST, {
         update: (cache) => {
           cache.modify({
-            id: `Invite:${info.row.original.id}`,
+            id: `Invite:${info.row.original._id}`,
             fields: {
               status() {
                 return "REJECTED";
@@ -280,7 +190,9 @@ const getColumns = (
               handler() {
                 approve({
                   variables: {
-                    inviteId: info.row.original.id ?? "",
+                    input: {
+                      blogId: info.getValue(),
+                    },
                   },
                 });
               },
@@ -291,7 +203,7 @@ const getColumns = (
               handler() {
                 decline({
                   variables: {
-                    inviteId: info.row.original.id ?? "",
+                    inviteId: info.row.original._id ?? "",
                   },
                 });
               },
@@ -304,5 +216,170 @@ const getColumns = (
     },
   }),
 ];
+
+//   [
+//   // columnHelper.accessor("id", {
+//   //   enableSorting: false,
+//   //   header: ({ table }) => (
+//   //     <RowSelect
+//   //       {...{
+//   //         checked: table.getIsAllRowsSelected(),
+//   //         indeterminate: table.getIsSomeRowsSelected(),
+//   //         onChange: table.getToggleAllRowsSelectedHandler(),
+//   //       }}
+//   //     />
+//   //   ),
+//   //   cell: ({ row }) => (
+//   //     <div className="px-1">
+//   //       <RowSelect
+//   //         {...{
+//   //           checked: row.getIsSelected(),
+//   //           disabled: !row.getCanSelect(),
+//   //           indeterminate: row.getIsSomeSelected(),
+//   //           onChange: row.getToggleSelectedHandler(),
+//   //         }}
+//   //       />
+//   //     </div>
+//   //   ),
+//   //   size: 70,
+//   // }),
+//   columnHelper.accessor("userId", {
+//     header: () => "Full Name",
+//     size: 220,
+//     cell: (info) => {
+//       const member = info.getValue();
+//       const isGuest = info.row.original.role === "GUEST";
+//       const { slug } = useTenant();
+//       return (
+//         <TippyTooltip>
+//           <div className={styles.nameContainer}>
+//             <Avatar
+//               src={
+//                 isGuest
+//                   ? ""
+//                   : imagePaths.profile(slug, member._id, "avatar", true)
+//               }
+//               size={30}
+//             />
+//             {/* <p>
+//               <span className={styles.nameContainer__name}>
+//                 {getUserName(member)}
+//               </span>
+//               <span className={styles.nameContainer__email}>
+//                 {info.row.original.role?.toLocaleLowerCase()}
+//               </span>
+//             </p> */}
+//           </div>
+//         </TippyTooltip>
+//       );
+//     },
+//   }),
+//   columnHelper.accessor("createdAt", {
+//     header: () => "Date",
+//     cell: (info) => {
+//       const formattedDate = format(
+//         new Date(info.getValue()),
+//         "MM.dd.yy 'at' h:mm a",
+//       );
+//       return formattedDate;
+//     },
+//   }),
+//   columnHelper.accessor("inviteType", {
+//     header: () => "Location",
+//     cell: (info) => {
+//       const params = useParams<Params>();
+//       const row = info.row.original;
+//       const inheritance = useMemo(() => {
+//         return getLocation(row, params);
+//       }, [params, row]);
+
+//       return (
+//         <TippyTooltip content={inheritance.breadcrumb}>
+//           <Link href={inheritance?.link} className={styles.table__link}>
+//             {inheritance?.source}
+//           </Link>
+//         </TippyTooltip>
+//       );
+//     },
+//   }),
+//   columnHelper.accessor("inviteType", {
+//     header: () => "Name",
+//     size: 200,
+//     cell: (info) => {
+//       const row = info.row.original;
+//       const navigate = useNavigation();
+//       const { name: tenantName, slug: tenantSlug } = useTenant();
+//       const { name, icon, url } = useMemo(() => {
+//         if (row.inviteType === InviteType.Space) {
+//           return {
+//             name: row.spaceId?.name,
+//             icon: SPACE_ICON[row.spaceId?.spaceType || ""],
+//             url: navigate.toSpace({
+//               space: row.spaceId?.slug,
+//             }),
+//           };
+//         }
+//         if (row.inviteType === InviteType.Room) {
+//           return {
+//             name: row.roomId?.name,
+//             icon: faDoorOpen,
+//             url: navigate.toSpace({
+//               space: row.spaceId?.slug,
+//               page: routes.library.rooms,
+//               extension: [row.roomId?.slug!, routes.library.participants],
+//             }),
+//           };
+//         }
+//         if (row.inviteType === InviteType.Shelf) {
+//           return {
+//             name: row.shelfVersion?.archiveInfo?.archiveName,
+//             icon: faFolders,
+//             url: navigate.toSpace({
+//               page: "archive",
+//               extension: [row.shelfVersion?._id!],
+//             }),
+//           };
+//         }
+//         if (row.inviteType === InviteType.Tenant) {
+//           return {
+//             name: tenantName,
+//             icon: faHome,
+//             url: tenantSlug,
+//           };
+//         }
+//         if (row.inviteType === InviteType.Meet) {
+//           if (!row.meetId)
+//             return {
+//               name: "Not Found",
+//               icon: faWarning,
+//               url: "#",
+//             };
+//           return {
+//             name: row.meetId.name,
+//             icon: faCalendarClock,
+//             url: navigate.toSpace({
+//               page: routes.library.meetups,
+//               extension: [row.meetId?._id!, "stream"],
+//             }),
+//           };
+//         }
+//         return {
+//           name: "Unhandled",
+//           icon: faSack,
+//           url: "#",
+//         };
+//       }, [row, navigate, tenantName, tenantSlug]);
+//       return (
+//         <Link href={url} className={styles.table__link}>
+//           <Icon icon={icon} size={16} className="mr-5" />
+//           {name}
+//         </Link>
+//       );
+//     },
+//   }),
+//   columnHelper.accessor("status", {
+//     header: () => "Status",
+//   }),
+// ];
 
 export default getColumns;

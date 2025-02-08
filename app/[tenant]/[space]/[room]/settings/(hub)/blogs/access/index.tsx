@@ -14,7 +14,11 @@ import {
   SortingState,
 } from "@tanstack/react-table";
 import { useLazyQuery } from "@apollo/client";
-import { AdminMessageFilter, RequestsQuery } from "@type/graphql";
+import {
+  AdminMessageFilter,
+  BlogForApprovalQuery,
+  RequestsQuery,
+} from "@type/graphql";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { GET_REQUESTING_PARTICIPANTS } from "@graphql/participant.graphql";
@@ -32,7 +36,8 @@ import Conversation from "./partials/Conversation";
 import { useParams } from "next/navigation";
 import { GET_ALL_BLOGS_FOR_APPROVAL } from "@graphql/blog.graphql";
 
-export type TRequestList = RequestsQuery["getInviteInfo"]["invites"][number];
+export type TRequestList =
+  BlogForApprovalQuery["getAllSubmittedBlogsToHub"]["blogs"][number];
 
 const InvitedList = () => {
   const params = useParams<Params>();
@@ -81,8 +86,8 @@ const InvitedList = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounceValue]);
 
-  const requests: TRequestList[] = data?.getInviteInfo.invites || [];
-  const total = data?.getInviteInfo.total || 0;
+  const requests: TRequestList[] = data?.getAllSubmittedBlogsToHub.blogs || [];
+  const total = data?.getAllSubmittedBlogsToHub.total || 0;
 
   const toggleFilterPanel = () => {
     if (!isOpenFilterPanel) {
@@ -109,7 +114,7 @@ const InvitedList = () => {
       setInvites,
       onHubStream,
     ),
-    getRowId: (row) => row.id!,
+    getRowId: (row) => row._id!,
     manualPagination: true,
     pageCount: -1,
     onPaginationChange: setPagination,
@@ -139,7 +144,7 @@ const InvitedList = () => {
           </div>
         </div>
         <FilterResultWithMenu
-          filterResults={data?.getInviteInfo.total!}
+          filterResults={data?.getAllSubmittedBlogsToHub.total!}
           tags={{
             criteria: allTags,
             removeHandler: removeTag,

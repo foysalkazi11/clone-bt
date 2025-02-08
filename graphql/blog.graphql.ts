@@ -27,11 +27,9 @@ export const SPACE_BLOG = gql(`
       displayName
     }
     spaceId {
+      name
       slug
       spaceType
-    }
-    approveStatus {
-      publishedAt
     }
   }
 `);
@@ -90,6 +88,9 @@ export const GET_POPULAR_BLOGS = gql(`
     getAllPopularBlogs(input: $input) {
       blogs {
         ...Blog
+        approveStatus {
+          publishedAt
+        }
       }
     }
   }
@@ -100,6 +101,9 @@ export const GET_FEATURED_BLOG = gql(`
     getAllFeaturedBlogs(input: $input) {
       blogs {
         ...Blog
+        approveStatus {
+          publishedAt
+        }
       }
     }
   }
@@ -110,6 +114,9 @@ export const GET_LATEST_BLOG = gql(`
     getAllRecentBlogs(input: $input) {
       blogs {
         ...Blog
+        approveStatus {
+          publishedAt
+        }
       }
     }
   }
@@ -131,6 +138,9 @@ export const GET_ALL_BLOGS_FOR_APPROVAL = gql(`
     getAllSubmittedBlogsToHub(input: $input) {
       blogs {
         ...Blog
+        approveStatus {
+          currentStatus
+        }
       }
       total
     }
@@ -148,6 +158,12 @@ export const GET_BLOG_ACCESS_STATUS = gql(`
       }
       accessStatus
     }
+  }
+`);
+
+export const APPROVE_BLOG = gql(`
+  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {
+    approveBlogForHub(input: $input)
   }
 `);
 

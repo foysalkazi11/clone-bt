@@ -30,7 +30,7 @@ const documents = {
     types.UpdateAnApplicationSettingForUserDocument,
   "\n  mutation DeleteAnApplicationForUser($appSettingId: String!) {\n    deleteAnApplicationForUser(appSettingId: $appSettingId)\n  }\n":
     types.DeleteAnApplicationForUserDocument,
-  "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n    approveStatus {\n      publishedAt\n    }\n  }\n":
+  "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
   "\n  mutation CreateBlog($input: CreateNewSpaceBlog!) {\n    createNewSpaceBlog(input: $input) {\n      ...Blog\n    }\n  }\n":
     types.CreateBlogDocument,
@@ -44,18 +44,20 @@ const documents = {
     types.GetASpaceBlogByIdDocument,
   "\n  query BlogMeta($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      title\n    }\n  }\n":
     types.BlogMetaDocument,
-  "\n  query GetAllPopularBlogs($input: GetSpaceInput!) {\n    getAllPopularBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n    }\n  }\n":
+  "\n  query GetAllPopularBlogs($input: GetSpaceInput!) {\n    getAllPopularBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n":
     types.GetAllPopularBlogsDocument,
-  "\n  query GetAllFeaturedBlogs($input: GetSpaceInput!) {\n    getAllFeaturedBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n    }\n  }\n":
+  "\n  query GetAllFeaturedBlogs($input: GetSpaceInput!) {\n    getAllFeaturedBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n":
     types.GetAllFeaturedBlogsDocument,
-  "\n  query GetAllRecentBlogs($input: GetSpaceInput!) {\n    getAllRecentBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n    }\n  }\n":
+  "\n  query GetAllRecentBlogs($input: GetSpaceInput!) {\n    getAllRecentBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n":
     types.GetAllRecentBlogsDocument,
   "\n  query SpaceForBlogHub($input: SpacesWithPublishedBlogsInput!) {\n    getSpacesWithPublishedBlogs(input: $input) {\n      _id\n      name\n      slug\n      blogsCount\n    }\n  }\n":
     types.SpaceForBlogHubDocument,
-  "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n      }\n      total\n    }\n  }\n":
+  "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n      }\n      total\n    }\n  }\n":
     types.BlogForApprovalDocument,
   "\n  query SpaceBlogAccess($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      accessStatus\n    }\n  }\n":
     types.SpaceBlogAccessDocument,
+  "\n  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {\n    approveBlogForHub(input: $input)\n  }\n":
+    types.ApproveBlogForHubDocument,
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
     types.GetAllGroupsForATenantDocument,
   "\n  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!) {\n  getAllGroupsForASpace(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
@@ -454,8 +456,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n    approveStatus {\n      publishedAt\n    }\n  }\n",
-): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      slug\n      spaceType\n    }\n    approveStatus {\n      publishedAt\n    }\n  }\n"];
+  source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      slug\n      spaceType\n    }\n  }\n",
+): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      slug\n      spaceType\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -496,20 +498,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllPopularBlogs($input: GetSpaceInput!) {\n    getAllPopularBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllPopularBlogs($input: GetSpaceInput!) {\n    getAllPopularBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n    }\n  }\n"];
+  source: "\n  query GetAllPopularBlogs($input: GetSpaceInput!) {\n    getAllPopularBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllPopularBlogs($input: GetSpaceInput!) {\n    getAllPopularBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllFeaturedBlogs($input: GetSpaceInput!) {\n    getAllFeaturedBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllFeaturedBlogs($input: GetSpaceInput!) {\n    getAllFeaturedBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n    }\n  }\n"];
+  source: "\n  query GetAllFeaturedBlogs($input: GetSpaceInput!) {\n    getAllFeaturedBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllFeaturedBlogs($input: GetSpaceInput!) {\n    getAllFeaturedBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllRecentBlogs($input: GetSpaceInput!) {\n    getAllRecentBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllRecentBlogs($input: GetSpaceInput!) {\n    getAllRecentBlogs(input: $input) {\n      blogs {\n        ...Blog\n      }\n    }\n  }\n"];
+  source: "\n  query GetAllRecentBlogs($input: GetSpaceInput!) {\n    getAllRecentBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllRecentBlogs($input: GetSpaceInput!) {\n    getAllRecentBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -520,14 +522,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n      }\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n      }\n      total\n    }\n  }\n"];
+  source: "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
   source: "\n  query SpaceBlogAccess($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      accessStatus\n    }\n  }\n",
 ): (typeof documents)["\n  query SpaceBlogAccess($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      accessStatus\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {\n    approveBlogForHub(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {\n    approveBlogForHub(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

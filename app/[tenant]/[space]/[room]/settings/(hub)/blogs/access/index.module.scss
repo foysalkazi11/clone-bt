@@ -83,23 +83,7 @@
 
 .nameContainer {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-
-  &__name {
-    text-transform: capitalize;
-    color: var(--foreground);
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    font-size: 1.4rem;
-  }
-  &__email {
-    font-size: 1.1rem;
-    margin-top: 2px;
-    font-weight: normal;
-    text-transform: capitalize;
-  }
+  justify-content: center;
 }
 
 @import "mixins";

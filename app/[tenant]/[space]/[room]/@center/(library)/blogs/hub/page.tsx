@@ -22,14 +22,15 @@ import {
   GET_SPACE_BLOGS,
 } from "@graphql/blog.graphql";
 import { extend } from "lodash";
-import { BlogFragment, BlogFragmentDoc } from "@type/graphql";
 import { BLOG_PLACEHOLDER } from "data/placeholder";
 import { format, parseISO } from "date-fns";
 import Clamp from "@atomic/atoms/Clamp/Clamp.component";
 import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { GetAllFeaturedBlogsQuery } from "@type/graphql";
 
+type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
 const BlogHub = () => {
   const [activeTab, setActiveTab] = useState<"news" | "cards">("news");
   const navigate = useNavigation();
