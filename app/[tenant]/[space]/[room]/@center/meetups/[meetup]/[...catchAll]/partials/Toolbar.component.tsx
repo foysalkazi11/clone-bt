@@ -330,7 +330,7 @@ const Toolbar = () => {
                   : "var(--foreground)"
               }
               icon={menu.icon}
-              size={isMd ? 20 : 24}
+              size={24}
               onClick={() => (menu?.handler ? menu.handler() : null)}
               className="pointer"
             />
@@ -382,7 +382,7 @@ const Toolbar = () => {
       <Icon
         className={styles[`${toolbarClassName}__horizontalLine`]}
         icon={faHorizontalRule}
-        color="gray"
+        color="primary"
       />
     </div>
   );

@@ -29,27 +29,30 @@ const TenantLayout = async ({
   if (!tenant) return <></>;
 
   const client = getClient();
+  const Meetup = process.env.NEXT_PUBLIC_MEETUP_BUGS_FIX
+    ? Fragment
+    : MeetupContextProvider;
   let result = null;
 
   try {
-    const { data } = await client.query({
-      query: GET_TENANT_INFO,
-      variables: {
-        tenantId: tenant,
-      },
-    });
-
-    result = data.getATenantByTenantIdGlobal;
+    if(tenant){
+      const { data } = await client.query({
+        query: GET_TENANT_INFO,
+        variables: {
+          tenantId: tenant,
+        },
+      });
+      result = data.getATenantByTenantIdGlobal;
+    }
   } catch (error) {
     console.error("Error fetching tenant data:", error);
     redirect("/"); // Redirect to an error page
-    return
+    return;
   }
 
   if (!result) {
     return <div>Error: Tenant data not found</div>;
   }
-
 
   return (
     <Fragment>
@@ -58,10 +61,10 @@ const TenantLayout = async ({
           <PushNotification />
           <NotificationsProvider>
             <NotificationProvider>
-              <MeetupContextProvider>
+              <Meetup>
                 {header}
                 {children}
-              </MeetupContextProvider>
+              </Meetup>
             </NotificationProvider>
           </NotificationsProvider>
         </ThemeProvider>
@@ -86,14 +89,15 @@ export async function generateMetadata(
   let metaData = null;
 
   try {
-    const { data } = await client.query({
-      query: GET_TENANT_META_INFO,
-      variables: {
-        tenantId: tenant,
-      },
-    });
-
-    metaData = data.getATenantByTenantIdGlobal;
+    if(tenant){
+      const { data } = await client.query({
+        query: GET_TENANT_META_INFO,
+        variables: {
+          tenantId: tenant,
+        },
+      });
+      metaData = data.getATenantByTenantIdGlobal;
+   }
   } catch (error) {
     console.error("Error fetching tenant data:", error);
   }
@@ -105,25 +109,71 @@ export async function generateMetadata(
   // optionally access and extend (rather than replace) parent metadata
   const previousImages = (await parent).openGraph?.images || [];
   const url = `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${tenant}`;
+
+  const APP_NAME = tenant || "BigTopa";
+  const APP_DEFAULT_TITLE =
+    metaData?.tenantName || "Your Virtual space and meetup";
+  const APP_TITLE_TEMPLATE = metaData?.tenantName || "Virtual space and meetup";
+  const APP_DESCRIPTION =
+    metaData?.description || "Big Topa for your Virtual space and meetup";
+
   return {
-    title: metaData.tenantName,
-    description: metaData.description,
-    icons: metaData.logo,
+    applicationName: APP_NAME,
+    title: {
+      default: APP_DEFAULT_TITLE,
+      template: `%s | ${APP_TITLE_TEMPLATE}`,
+    },
+    description: APP_DESCRIPTION,
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: APP_DEFAULT_TITLE,
+    },
+    formatDetection: {
+      telephone: false,
+    },
     openGraph: {
       type: "website",
-      url,
-      title: metaData.tenantName! || "",
-      description: metaData.description! || "",
-
+      siteName: APP_NAME,
+      title: {
+        default: APP_DEFAULT_TITLE,
+        template: `%s | ${APP_TITLE_TEMPLATE}`,
+      },
+      description: APP_DESCRIPTION,
       images: [metaData.logo!, ...previousImages],
+      url,
     },
     twitter: {
-      card: "summary_large_image",
-      site: url,
-      creator: "@bigtopa",
-      title: metaData.tenantName! || "",
-      description: metaData.description! || "",
+      card: "summary",
+      title: {
+        default: APP_DEFAULT_TITLE,
+        template: `%s | ${APP_TITLE_TEMPLATE}`,
+      },
+      description: APP_DESCRIPTION,
       images: [metaData.logo!, ...previousImages],
+      site: url,
     },
   };
+
+  // return {
+  //   title: metaData.tenantName,
+  //   description: metaData.description,
+  //   icons: metaData.logo,
+  //   openGraph: {
+  //     type: "website",
+  //     url,
+  //     title: metaData.tenantName! || "",
+  //     description: metaData.description! || "",
+
+  //     images: [metaData.logo!, ...previousImages],
+  //   },
+  //   twitter: {
+  //     card: "summary_large_image",
+  //     site: url,
+  //     creator: "@bigtopa",
+  //     title: metaData.tenantName! || "",
+  //     description: metaData.description! || "",
+  //     images: [metaData.logo!, ...previousImages],
+  //   },
+  // };
 }

@@ -75,6 +75,14 @@ const Drawer = () => {
         <Icon icon={faLocationDot} size={21} />
         <h2>Quick Nav</h2>
       </header>
+      <ul className={["mt-10", styles.drawer__menu].join(" ")}>
+        <li style={{ fontWeight: 500 }}>
+          <Link href={`/${tenant}/map`}>
+            <Icon icon={faDoorOpen} size={20} />
+            Spaces Map
+          </Link>
+        </li>
+      </ul>
       <h3 className={styles.drawer__title}>
         Recent <Icon icon={faClock} />
       </h3>

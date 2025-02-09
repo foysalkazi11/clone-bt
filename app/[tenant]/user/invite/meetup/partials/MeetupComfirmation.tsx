@@ -15,7 +15,7 @@ import { useUser } from "context/Auth.context";
 import InviteContainer, {
   useInviteUserUtilityFunction,
 } from "../../../partials/InviteContainer.component";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { MeetingJoinStatusEnum } from "@type/graphql";
 import { faBadgeCheck } from "@fortawesome/pro-solid-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -23,7 +23,13 @@ import notification from "library/notification";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faMinus } from "@fortawesome/pro-light-svg-icons";
 
-const MeetupConfirmation = ({ searchParams, params }: PageProps) => {
+type MeetupConfirmationProps = PageProps & {
+  redirectLink?: string;
+};
+const MeetupConfirmation = ({
+  searchParams,
+  params,
+}: MeetupConfirmationProps) => {
   const [isMeetupJoinStatusUpdated, setIsMeetupStatusUpdated] = useState(false);
   const [meetupJoinStatus, setMeetupJoinStatus] =
     useState<MeetingJoinStatusEnum>(MeetingJoinStatusEnum.Waiting);
@@ -42,6 +48,7 @@ const MeetupConfirmation = ({ searchParams, params }: PageProps) => {
     [email, user?.email],
   );
   const router = useRouter();
+  const pathname = usePathname();
   const meetupRedirectUrl = useMemo(() => `/${tenant}/home/meetups`, [tenant]);
   const { data } = useQuery(GET_A_MEETUP_INFO_GLOBAL, {
     variables: {
@@ -52,6 +59,11 @@ const MeetupConfirmation = ({ searchParams, params }: PageProps) => {
   });
   const [updateScheduleMeetingStatus, { loading: updateStatusLoading }] =
     useMutation(UPDATE_USER_MEETING_JOIN_STATUS);
+
+  const getFullPath = () => {
+    const searchString = new URLSearchParams(searchParams).toString();
+    return `${pathname}${searchString ? `?${searchString}` : ""}`;
+  };
 
   const handleUpdateMeetupJoinStatus = async (
     joinStatus: MeetingJoinStatusEnum,
@@ -80,15 +92,9 @@ const MeetupConfirmation = ({ searchParams, params }: PageProps) => {
   };
 
   // for accept space invite first need to login tenant (if not already)
-  const tenantLoginWithRedirectLink = (showNotification: boolean = false) => {
-    // if (showNotification)
-    // if showNotification is false, this function will not show notification.
-    // notification(
-    //   "warning",
-    //   `You first need to login in ${tenant} tenant to accept the invite.`,
-    // );
-    const redirectUrl = `/${tenant}/user/invite/meetup/space?meetupId=${meetupId}&itk=${token}&space=${space}&email=${email}`;
-    const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+  const redirectLink = (showNotification: boolean = false) => {
+    const currentPath = getFullPath();
+    const encodedRedirectUrl = encodeURIComponent(currentPath);
     router.push(
       `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
     );
@@ -117,7 +123,21 @@ const MeetupConfirmation = ({ searchParams, params }: PageProps) => {
   // }
 
   if (user?.email && !isCurrentUser) {
-    return renderLoggedInDifferentEmail(() => window.location.reload());
+    return renderLoggedInDifferentEmail(
+      redirectLink,
+      <strong>
+        You are signed in as:{" "}
+        <span className={styles.meetupLandingContainer__smallText}>
+          {user?.email}
+        </span>{" "}
+        and your invite is for{" "}
+        <span className={styles.meetupLandingContainer__smallText}>
+          {email}
+        </span>
+      </strong>,
+      "Switch",
+      "Stay",
+    );
   }
 
   if (isMeetupJoinStatusUpdated) {
@@ -125,10 +145,10 @@ const MeetupConfirmation = ({ searchParams, params }: PageProps) => {
       <InviteContainer>
         <div className="d-flex ai-center jc-center direction-col gap-20 mt-20">
           <Icon color="primary" icon={faBadgeCheck} size={48} />
-          <strong>
-            You have successfully updated the invite to join the meeting. You
-            can close the tab.
-          </strong>
+          <span style={{ fontWeight: "600", color: "var(--foreground-dark)" }}>
+            Response Confirmed
+          </span>
+          <strong> You can now close the window.</strong>
         </div>
       </InviteContainer>
     );

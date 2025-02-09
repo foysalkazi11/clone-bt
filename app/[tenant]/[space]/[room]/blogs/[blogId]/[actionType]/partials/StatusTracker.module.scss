@@ -1,0 +1,87 @@
+$gap: 6rem;
+.timeline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  button {
+    transform: translateY(-5px);
+    width: 10rem;
+    height: 4rem;
+    border-radius: 5px;
+    font-size: 1.6rem;
+    display: block;
+    transition: all 0.3s ease-in-out;
+    color: white;
+    background: var(--primary);
+    border: 1px solid transparent;
+  }
+}
+
+.status-tracker {
+  display: flex;
+  align-items: center;
+  gap: $gap;
+  position: relative; // Enable positioning for lines
+
+  &__item {
+    text-align: center;
+    position: relative; // Enable relative positioning for connecting lines
+  }
+
+  &__circle {
+    background-color: #f0f0f0;
+    color: var(--foreground-dark);
+    padding: 1rem 1.5rem;
+    border-radius: 2rem;
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+
+    &--completed {
+      background-color: #e0e0e0;
+    }
+
+    &--current {
+      border: 2px solid var(--primary);
+      background-color: transparent;
+      color: var(--primary);
+    }
+  }
+
+  &__line {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 0;
+    right: 0;
+    height: 0.2rem; // Line thickness
+    background-color: #ccc;
+    z-index: -1;
+  }
+
+  &__date {
+    font-size: 1.2rem; // Increased font size for zoom effect
+  }
+
+  &__status {
+    background-color: var(--primary);
+    color: #fff;
+    padding: 0.6rem 1.2rem; // Increased padding for zoom effect
+    border-radius: 0.6rem; // Adjusted for zoom effect
+    font-size: 1rem; // Increased font size for zoom effect
+    font-weight: bold;
+  }
+}
+
+// To include the lines in the component
+.status-tracker__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 35%;
+  left: 100%;
+  width: $gap;
+  height: 0.2rem; // Line thickness
+  background-color: #ccc;
+}

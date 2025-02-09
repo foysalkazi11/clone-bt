@@ -1,76 +1,46 @@
 @import "mixins";
 
+%button {
+  width: 10rem;
+  height: 4rem;
+  display: block;
+  margin: auto;
+  border-radius: 5px;
+  font-size: 1.6rem;
+  display: block;
+  transition: all 0.3s ease-in-out;
+}
+
 .editor {
   background-color: var(--background-light);
   overflow: auto;
-  // padding: 3rem 0;
-
   @include autoScrollbar(5px);
   @include respond(md) {
     padding: 1rem 0.5rem;
     height: calc(100vh - 65px);
   }
   &__header {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    // margin-bottom: 3rem;
     padding: 3rem;
-    div {
-      flex: 1;
-      padding-right: 1rem;
-    }
   }
-  &__menu {
-    @include flex(between);
-  }
-
-  &__iconContainer {
+  &__action {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    padding-top: 0.2rem;
-  }
-
-  &__blogTextContainer {
-    display: flex;
     align-items: center;
-    gap: 0.6rem;
-    position: relative;
-    &__text {
-      margin-top: -2px;
-      font-family: Inter;
-      font-size: 2.1rem;
-      font-weight: 400;
-      line-height: 25.41px;
+    margin-bottom: 2rem;
+    > span {
+      background-color: var(--background);
+      padding: 1.25rem 3rem;
+      border-radius: 2rem;
     }
-  }
-
-  &__title {
-    width: 100%;
-    height: auto;
-    margin-bottom: 1rem;
-    font-size: 2.4rem;
-    resize: none;
-    // height: 100%;
-    overflow: visible;
-    @include respond(md) {
-      font-size: 2rem;
-      margin-bottom: 1rem;
-    }
-    &,
-    &:focus {
-      border: none;
-      outline: none;
+    > div {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
     }
   }
   &__info {
     display: flex;
     align-items: center;
-    // margin-bottom: 3rem;
-    // @include respond(md) {
-    //   margin-bottom: 1.5rem;
-    // }
     > img {
       height: 3rem;
       width: 3rem;
@@ -86,19 +56,47 @@
       }
     }
   }
-  &__button {
-    color: white;
-    width: 8rem;
-    height: 4rem;
-    display: block;
-    margin: auto;
-    border-radius: 5px;
-    font-size: 1.6rem;
-    display: block;
-    background: var(--primary);
+  &__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  &__btn_draft {
+    @extend %button;
+    color: var(--primary);
+    background: transparent;
+    border: 1px solid var(--primary);
     &:disabled {
-      background: rgb(141, 141, 141);
       cursor: not-allowed;
+    }
+    &:hover {
+      border: 1px solid var(--primary-dark-3);
+      background: var(--primary-dark-3);
+      color: white;
+    }
+  }
+  &__btn_publish {
+    @extend %button;
+    color: white;
+    background: var(--primary);
+    border: 1px solid transparent;
+    &:disabled {
+      cursor: not-allowed;
+    }
+    &:hover {
+      background: var(--primary-dark-3);
+    }
+  }
+  &__type {
+    border: 1px solid var(--color-grey-2);
+    padding: 1rem 2rem;
+    position: relative;
+    > label {
+      font-size: 1.2rem;
+      position: absolute;
+      top: -6px; // Position it above the fieldset
+      left: 16px; // Align it with the padding of the fieldset
+      background: #fff; // Match the background color
     }
   }
 }

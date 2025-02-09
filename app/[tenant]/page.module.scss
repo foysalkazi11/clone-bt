@@ -293,3 +293,9 @@ $offsetX: 30rem;
 .customCheckbox:checked + .customLabel {
   background-color: var(--primary);
 }
+/* Spinner.module.css */
+.spinnerContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

@@ -4,7 +4,6 @@ import styles from "./EndReminder.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faClockRotateLeft, faTimes } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Button from "@atomic/atoms/Button/Button.component";
 import {
   useOnActivityStatusChange,
   useOnMeetupEndReminder,
@@ -59,19 +58,19 @@ const EdnReminder = () => {
       if (value.type === AVMeetupEndStatus.OneMinuteBefore) {
         openModal(1);
       }
-      openModal(value.remainingTime);
+      // openModal(value.remainingTime);
       setTimeout(() => {
         hideModal(); // Call hideModal after 30 seconds
       }, 10000); // 10000 milliseconds = 30 seconds
     }
   });
 
-  React.useEffect(() => {
-    if (count === 0) {
-      handleRedirect();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count]);
+  // React.useEffect(() => {
+  //   if (count === 0) {
+  //     handleRedirect();
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [count]);
   return (
     <>
       <AudioPlay

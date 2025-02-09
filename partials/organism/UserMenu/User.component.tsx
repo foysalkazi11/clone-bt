@@ -27,6 +27,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import QuickNavigation from "./QuickNavigation/QuickNavigation.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import NotificationMenu from "../NotificationMenu/NotificationMenu.component";
+import { usePanel } from "context/Panel.context";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();

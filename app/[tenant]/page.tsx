@@ -3,6 +3,7 @@ import { useLazyQuery, useMutation, useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.component";
 import RecentSpaces from "@atomic/organism/Cards/RecentSpace/Community.component";
+
 // core styles shared by all of react-notion-x (required)
 import 'react-notion-x/src/styles.css'
 
@@ -28,7 +29,7 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { SpaceFragment } from "@type/graphql";
@@ -79,6 +80,11 @@ const Space = ({ params }: PageProps) => {
     },
   );
 
+  useEffect(() => {
+    console.log("recentSpacesLoading: ", recentSpacesLoading);
+  });
+
+
   // useEffect(() => {
   //   document.documentElement.style.setProperty("--primary", primaryColor);
   //   document.documentElement.style.setProperty(
@@ -123,7 +129,11 @@ const Space = ({ params }: PageProps) => {
             </HideOnMobile>
           </div>
           <div className={styles.discovery}>
-            {user && userRecentSpaces?.getAllRecentEntities.spaces?.length ? (
+            {recentSpacesLoading ? (
+              <div className={styles.spinnerContainer}>
+                <Spinner variant="primary" />
+              </div>
+            ) : user && userRecentSpaces?.getAllRecentEntities.spaces?.length ? (
               <div>
                 <div className={styles.headline}>
                   <h3>Recent Spaces</h3>
@@ -136,19 +146,48 @@ const Space = ({ params }: PageProps) => {
                 </div>
                 <div className={styles.headlineBottomBorder}> </div>
                 <CarouselContainer>
-                  {userRecentSpaces?.getAllRecentEntities.spaces?.map(
-                    (entity) => (
-                      <CarouselItem key={entity._id}>
-                        <div className={styles.discovery__card}>
-                          <RecentSpaces entity={entity} />
-                        </div>
-                      </CarouselItem>
-                    ),
-                  )}
+                  {userRecentSpaces?.getAllRecentEntities.spaces?.map((entity) => (
+                    <CarouselItem key={entity._id}>
+                      <div className={styles.discovery__card}>
+                        <RecentSpaces entity={entity} />
+                      </div>
+                    </CarouselItem>
+                  ))}
                 </CarouselContainer>
               </div>
             ) : null}
-            <div>
+            {/* Conditionally render Featured Communities only if data is available */}
+            {recentSpacesLoading || globalSpacesLoading ? (
+              <div className={styles.spinnerContainer} style={{ marginTop: "20rem" }}>
+                <Spinner variant="primary" />
+              </div>
+            ) : ((existInTenant && userSpaces?.getAllSpaces.spaces?.length) ||
+              (!existInTenant && globalSpaces?.getAllSpacesGlobal.spaces?.length)) && (
+              <div>
+                <div className={styles.headline}>
+                  <h3>Featured Communities</h3>
+                  <Link
+                    className={styles.headline__link}
+                    href={`${params.tenant}/viewall/${existInTenant ? "featured" : "global"}?spaceCardType=user`}
+                  >
+                    View All
+                  </Link>
+                </div>
+                <div className={styles.headlineBottomBorder}></div>
+
+                <CarouselContainer>
+                  <Spaces
+                    loading={userSpacesLoading || globalSpacesLoading}
+                    spaces={
+                      existInTenant
+                        ? (userSpaces?.getAllSpaces.spaces ?? [])
+                        : (globalSpaces?.getAllSpacesGlobal.spaces ?? [])
+                    }
+                  />
+                </CarouselContainer>
+              </div>
+            )}
+            {/* <div>
               <div className={styles.headline}>
                 <h3>Featured Communities</h3>
                 <Link
@@ -170,7 +209,7 @@ const Space = ({ params }: PageProps) => {
                   }
                 />
               </CarouselContainer>
-            </div>
+            </div> */}
 
             {/* <div>
               <div className={styles.headline}>

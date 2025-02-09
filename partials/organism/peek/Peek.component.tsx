@@ -54,6 +54,8 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
     return rearrangedParticipants;
   }, [state.remoteParticipant]);
 
+  console.log({ arrangedParticipants });
+
   return (
     <div className={styles.pickedContainer}>
       <div className="d-flex ai-center jc-center gap-10 mb-20">

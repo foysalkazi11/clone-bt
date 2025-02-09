@@ -16,6 +16,10 @@ export const SPACE_BLOG = gql(`
     totalRatings
     myRating
     type
+    commentCounts
+		viewCounts
+    isDraft
+    publishDate
     author {
       _id
       firstName
@@ -23,6 +27,7 @@ export const SPACE_BLOG = gql(`
       displayName
     }
     spaceId {
+      name
       slug
       spaceType
     }
@@ -30,22 +35,8 @@ export const SPACE_BLOG = gql(`
 `);
 
 export const CREATE_SPACE_BLOG = gql(`
-  mutation CreateBlog(
-    $space: String!
-    $archive: ID!
-    $title: String!
-    $body: String
-    $description: String
-  ) {
-    createNewSpaceBlog(
-      input: {
-        spaceSlug: $space
-        title: $title
-        body: $body
-        description: $description
-        archiveId: $archive
-      }
-    ) {
+  mutation CreateBlog($input: CreateNewSpaceBlog!) {
+    createNewSpaceBlog(input: $input) {
       ...Blog
     }
   }
@@ -89,6 +80,90 @@ export const GET_BLOG_META = gql(`
     getASpaceBlogById(input: $input) {
       title
     }
+  }
+`);
+
+export const GET_POPULAR_BLOGS = gql(`
+  query GetAllPopularBlogs($input: GetSpaceInput!) {
+    getAllPopularBlogs(input: $input) {
+      blogs {
+        ...Blog
+        approveStatus {
+          publishedAt
+        }
+      }
+    }
+  }
+`);
+
+export const GET_FEATURED_BLOG = gql(`
+  query GetAllFeaturedBlogs($input: GetSpaceInput!) {
+    getAllFeaturedBlogs(input: $input) {
+      blogs {
+        ...Blog
+        approveStatus {
+          publishedAt
+        }
+      }
+    }
+  }
+`);
+
+export const GET_LATEST_BLOG = gql(`
+  query GetAllRecentBlogs($input: GetSpaceInput!) {
+    getAllRecentBlogs(input: $input) {
+      blogs {
+        ...Blog
+        approveStatus {
+          publishedAt
+        }
+      }
+    }
+  }
+`);
+
+export const GET_SPACES_FOR_BLOG_HUB = gql(`
+  query SpaceForBlogHub($input: SpacesWithPublishedBlogsInput!) {
+    getSpacesWithPublishedBlogs(input: $input) {
+      _id
+      name
+      slug
+      blogsCount
+    }
+  }
+`);
+
+export const GET_ALL_BLOGS_FOR_APPROVAL = gql(`
+  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {
+    getAllSubmittedBlogsToHub(input: $input) {
+      blogs {
+        ...Blog
+        approveStatus {
+          currentStatus
+        }
+      }
+      total
+    }
+  }
+`);
+
+export const GET_BLOG_ACCESS_STATUS = gql(`
+  query SpaceBlogAccess($input: GetASpaceBlogById!) {
+    getASpaceBlogById(input: $input) {
+      approveStatus {
+        submittedAt
+        publishedAt
+        currentStatus
+        approvedAt
+      }
+      accessStatus
+    }
+  }
+`);
+
+export const APPROVE_BLOG = gql(`
+  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {
+    approveBlogForHub(input: $input)
   }
 `);
 

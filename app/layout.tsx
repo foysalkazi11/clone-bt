@@ -9,11 +9,12 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import "intl-tel-input/styles";
 import "styles/main.scss";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ToastContainer } from "react-toastify";
 import getUser from "utils/server/getUser";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import BannerProvider from "context/Banner.context";
+import { createMetadata } from "utils/createMetadata";
 
 // // if you want to see apollo dev log messages, uncomment the following block
 // if (process.env.NODE_ENV === "development") {
@@ -37,9 +38,9 @@ const roboto = Roboto({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Home - Space",
-  description: "Blending101 Spaces",
+export const metadata: Metadata = createMetadata();
+export const viewport: Viewport = {
+  themeColor: "#fe5d1f",
 };
 
 async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -12,21 +12,31 @@ const NotionIntegration = () => {
   const code = searchParams.get("code");
 
   const [error, setError] = useState(false);
+  const [appSettingId, setAppSettingId] = useState<string | null>(null);
+  const [appTenantId, setAppTenantId] = useState<string | null>(null);
+
 
   useEffect(() => {
-    if (!code) return;
+    if (typeof window !== "undefined") {
+      setAppSettingId(sessionStorage.getItem("appSettingId"));
+      setAppTenantId(sessionStorage.getItem("appTenantId"));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!code || !appSettingId || !appTenantId) return;
     const exchangeCodeForToken = async (code: string) => {
       try {
         const response = await addons.post(
           "/notion/auth/session",
           {
             code,
-            appId: sessionStorage.getItem("appSettingId"),
+            appId: appSettingId,
           },
           {
             headers: {
               Authorization: token,
-              Tenant: sessionStorage.getItem("appTenantId"),
+              Tenant: appTenantId
             },
           },
         );
@@ -52,7 +62,7 @@ const NotionIntegration = () => {
     if (code) {
       exchangeCodeForToken(code);
     }
-  }, [code, token]);
+  }, [code, token, appSettingId, appTenantId]);
 
   return error ? <AppIntegrationError placeholder="Notion" url="" /> : <Loader />;
 };

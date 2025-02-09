@@ -82,7 +82,7 @@ export const useContents = (id?: string) => {
           loading: true,
           type: extension.pop(),
           mediaType: getMediaType(file.type),
-          // size: `` + file.size,
+          size: file?.size.toString() || "",
         },
       ]);
     }

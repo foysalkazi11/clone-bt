@@ -6,18 +6,26 @@ import React, { useState } from "react";
 import styles from "../page.module.scss";
 import { useDraggable } from "@dnd-kit/core";
 import { InfoPanelContext } from "./InfoPanel";
+import { RoomNode, Tree } from "../types";
+import useNavigation from "hooks/useNavigation";
+import { useRouter } from "next/navigation";
+import routes from "routes";
 
 interface RoomProps {
-  data: any;
-  room: any;
+  isEdit: boolean;
+  data: Tree;
+  room: RoomNode;
   onSelect: (params: InfoPanelContext) => void;
 }
 const Room = (props: RoomProps) => {
-  const { room, data, onSelect } = props;
+  const { isEdit, room, data, onSelect } = props;
   const [isDragging, setIsDragging] = useState(false);
+  const router = useRouter();
+  const navigate = useNavigation();
 
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
-    id: room.slug,
+    disabled: !isEdit,
+    id: room.slug!,
     data: {
       prevSpace: data.slug,
       room: room,
@@ -34,7 +42,20 @@ const Room = (props: RoomProps) => {
       {...listeners}
       {...attributes}
       className={styles.room}
-      style={style}
+      style={{
+        ...style,
+        cursor: isEdit ? "grab" : "pointer",
+      }}
+      onClick={() => {
+        if (isEdit) return;
+        router.push(
+          navigate.toSpace({
+            space: data.slug,
+            page: routes.library.rooms,
+            extension: [room.slug!, routes.library.participants],
+          }),
+        );
+      }}
     >
       {room.name}
       <button
@@ -42,13 +63,14 @@ const Room = (props: RoomProps) => {
         onPointerMove={() => setIsDragging(true)} // Mark as dragging on move
         onPointerUp={(event) => {
           if (!isDragging) {
-            onSelect({ room: room.slug, space: data.slug });
+            onSelect({ room: room.slug!, space: data.slug });
           }
         }}
-        // onClick={(e) => {
-        //   e.stopPropagation();
-        //   onSelect({ room: room.slug, space: data.slug });
-        // }}
+        onClick={(e) => {
+          if (isEdit) return;
+          e.stopPropagation();
+          onSelect({ room: room.slug!, space: data.slug });
+        }}
       >
         <Icon
           icon={faInfoCircle}

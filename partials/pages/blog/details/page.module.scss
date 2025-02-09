@@ -2,10 +2,11 @@
 @import "mixins";
 
 .blog {
+  font-family: var(--font-roboto);
   &__details {
     height: calc(100vh - (var(--center-panel-header) + var(--header)));
     background-color: var(--background-light);
-    padding: 2rem;
+    padding: 3rem 4rem;
 
     overflow: auto;
     @include autoScrollbar(5px);
@@ -48,23 +49,47 @@
   }
   &__title {
     text-transform: capitalize;
-    font-size: 2rem;
-    line-height: 2.5rem;
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 5.5rem;
     color: var(--primary, #fe5d1f);
+    margin-bottom: 1rem;
+  }
+  &__description {
+    font-size: 1.8rem;
+    font-weight: 400;
+    line-height: 2.4rem;
+    color: var(--foreground);
     margin-bottom: 1rem;
   }
   &__info {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    margin-bottom: 3rem;
+    margin: 2.5rem 0;
+    padding: 1rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
     h4 {
-      flex-grow: 1;
+      display: flex;
+      align-items: center;
       color: var(--foreground);
     }
-    span {
+    > i {
       font-size: 1.2rem;
       font-weight: 500;
+      color: var(--foreground);
+    }
+  }
+  &__summary {
+    display: flex;
+    span {
+      display: flex;
+      align-items: center;
       color: var(--foreground-light);
+      &:not(:last-child) {
+        margin-right: 1rem;
+      }
     }
   }
   &__content {

@@ -27,9 +27,11 @@
     overflow-anchor: none;
     text-wrap: wrap;
     @include autoScrollbar(5px);
+    // height: calc(100% - 144px);
     // @include respond(md) {
-    //   width: 100%;
-    //   overflow-x: hidden;
+    //   height: calc(100% - 53px);
+    //   // width: 100%;
+    //   // overflow-x: hidden;
     // }
   }
 

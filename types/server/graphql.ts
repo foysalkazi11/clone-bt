@@ -98,7 +98,6 @@ export type AddNewMemberToASpaceRoomInput = {
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
-  spaceBlogIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -170,6 +169,15 @@ export type ApplicationSettingInput = {
   page?: InputMaybe<Scalars["Int"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type ApproveBlogForHub = {
+  blogId: Scalars["String"]["input"];
+};
+
+export type ApproveStatus = {
+  currentStatus?: InputMaybe<BlogApproveStatusEnum>;
+  submittedAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
 };
 
 export enum ArchiveTypeEnum {
@@ -276,6 +284,12 @@ export type BetweenObjet = {
   to: Scalars["String"]["input"];
 };
 
+export enum BlogApproveStatusEnum {
+  Approved = "APPROVED",
+  Published = "PUBLISHED",
+  Submitted = "SUBMITTED",
+}
+
 export type ChatDataInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
@@ -343,6 +357,11 @@ export type CheckAuthExamPleInput = {
   acceptedSpaceRole: SpaceRoleType;
   acceptedTenantRole: TenantRoleType;
   spaceId: Scalars["String"]["input"];
+};
+
+export type CheckExistenceOfAMediaInShelfInput = {
+  mediaId: Scalars["String"]["input"];
+  shelves: Array<Scalars["String"]["input"]>;
 };
 
 export type CheckUserExistenceInput = {
@@ -469,18 +488,27 @@ export type CreateEditSpaceArchive = {
 };
 
 export type CreateEditSpaceBlog = {
+  approveStatus?: InputMaybe<ApproveStatus>;
+  blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPublishedToHub?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
+  publishDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceBlogType?: InputMaybe<SpaceBlogTypeEnum>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
+  users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
 export type CreateEditSpaceEvent = {
@@ -646,25 +674,34 @@ export type CreateNewSpaceArchive = {
 };
 
 export type CreateNewSpaceBlog = {
+  approveStatus?: InputMaybe<ApproveStatus>;
   /**  note */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
+  blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isPublishedToHub?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["ID"]["input"]>;
+  publishDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
+  spaceBlogType?: InputMaybe<SpaceBlogTypeEnum>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   title: Scalars["String"]["input"];
   type?: InputMaybe<Scalars["String"]["input"]>;
+  users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
 export type CreateNewSpaceRoom = {
@@ -931,6 +968,7 @@ export type FileBundleFilter = {
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   mediaType?: InputMaybe<MediaTypeEnum>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  spaceObjectIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -1004,6 +1042,7 @@ export enum FlowEnum {
 export type GetASpaceBlogById = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogId: Scalars["String"]["input"];
+  spaceBlogObjectId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -1054,6 +1093,7 @@ export type GetAllMembersOfASpaceInput = {
 
 export type GetAllSpaceBlogInput = {
   filter?: InputMaybe<FileBundleFilter>;
+  forCard?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -1064,6 +1104,16 @@ export type GetAllSpaceBlogInput = {
 
 export type GetAllSpaceRoomInput = {
   filter?: InputMaybe<FileBundleFilter>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
+  spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllSubmittedToHubBlogInput = {
+  filter?: InputMaybe<FileBundleFilter>;
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
 };
@@ -1101,6 +1151,14 @@ export type GetMeetUpsInput = {
   page?: InputMaybe<Scalars["Int"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+};
+
+export type GetShelfAnFileExtendedInfoInput = {
+  isSpaceAsSlug?: InputMaybe<Scalars["Boolean"]["input"]>;
+  mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
+  shelfId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetSpaceInput = {
@@ -1240,6 +1298,7 @@ export enum InviteStatusType {
 }
 
 export enum InviteType {
+  Blog = "BLOG",
   Media = "MEDIA",
   Meet = "MEET",
   Room = "ROOM",
@@ -1280,6 +1339,7 @@ export type LinkMetaDataInput = {
   canonicalUrl?: InputMaybe<Scalars["String"]["input"]>;
   charset?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  isInternal?: InputMaybe<Scalars["Boolean"]["input"]>;
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   openGraphData?: InputMaybe<Scalars["String"]["input"]>;
   platform?: InputMaybe<PlatformInput>;
@@ -1875,12 +1935,21 @@ export type ReplyMessageInput = {
 };
 
 export type RequestAccessInput = {
+  blogId?: InputMaybe<Scalars["String"]["input"]>;
   inviteType: InviteType;
   mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
   note?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type RequestBlogAccessInput = {
+  blogId: Scalars["String"]["input"];
+  inviteType?: InputMaybe<InviteType>;
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  roomDbId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type RequestShelfAccessInput = {
@@ -1994,6 +2063,11 @@ export enum SpaceAccessEnum {
   Secret = "SECRET",
 }
 
+export enum SpaceBlogTypeEnum {
+  Blog = "BLOG",
+  Doc = "DOC",
+}
+
 export type SpaceHubSettingInput = {
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
@@ -2047,6 +2121,16 @@ export enum SpaceType {
   Provider = "PROVIDER",
   Work = "WORK",
 }
+
+export enum SpaceTypeForPublishedBlogEnum {
+  Community = "COMMUNITY",
+  Event = "EVENT",
+  Work = "WORK",
+}
+
+export type SpacesWithPublishedBlogsInput = {
+  spaceTypes?: InputMaybe<Array<SpaceTypeForPublishedBlogEnum>>;
+};
 
 export enum StatusType {
   CurrentTenantExist = "CURRENT_TENANT_EXIST",
@@ -2508,6 +2592,10 @@ export type BlogFragment = {
   totalRatings?: number | null;
   myRating?: number | null;
   type?: string | null;
+  commentCounts?: number | null;
+  viewCounts?: number | null;
+  isDraft?: boolean | null;
+  publishDate?: any | null;
   author: {
     __typename?: "Member";
     _id: string;
@@ -2515,15 +2603,16 @@ export type BlogFragment = {
     lastName?: string | null;
     displayName?: string | null;
   };
-  spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
+  spaceId: {
+    __typename?: "BasicSpace";
+    name: string;
+    slug: string;
+    spaceType: string;
+  };
 };
 
 export type CreateBlogMutationVariables = Exact<{
-  space: Scalars["String"]["input"];
-  archive: Scalars["ID"]["input"];
-  title: Scalars["String"]["input"];
-  body?: InputMaybe<Scalars["String"]["input"]>;
-  description?: InputMaybe<Scalars["String"]["input"]>;
+  input: CreateNewSpaceBlog;
 }>;
 
 export type CreateBlogMutation = {
@@ -2544,6 +2633,10 @@ export type CreateBlogMutation = {
     totalRatings?: number | null;
     myRating?: number | null;
     type?: string | null;
+    commentCounts?: number | null;
+    viewCounts?: number | null;
+    isDraft?: boolean | null;
+    publishDate?: any | null;
     author: {
       __typename?: "Member";
       _id: string;
@@ -2551,7 +2644,12 @@ export type CreateBlogMutation = {
       lastName?: string | null;
       displayName?: string | null;
     };
-    spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
+    spaceId: {
+      __typename?: "BasicSpace";
+      name: string;
+      slug: string;
+      spaceType: string;
+    };
   };
 };
 
@@ -2577,6 +2675,10 @@ export type EditBlogMutation = {
     totalRatings?: number | null;
     myRating?: number | null;
     type?: string | null;
+    commentCounts?: number | null;
+    viewCounts?: number | null;
+    isDraft?: boolean | null;
+    publishDate?: any | null;
     author: {
       __typename?: "Member";
       _id: string;
@@ -2584,7 +2686,12 @@ export type EditBlogMutation = {
       lastName?: string | null;
       displayName?: string | null;
     };
-    spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
+    spaceId: {
+      __typename?: "BasicSpace";
+      name: string;
+      slug: string;
+      spaceType: string;
+    };
   };
 };
 
@@ -2622,6 +2729,10 @@ export type BlogsQuery = {
       totalRatings?: number | null;
       myRating?: number | null;
       type?: string | null;
+      commentCounts?: number | null;
+      viewCounts?: number | null;
+      isDraft?: boolean | null;
+      publishDate?: any | null;
       author: {
         __typename?: "Member";
         _id: string;
@@ -2629,7 +2740,12 @@ export type BlogsQuery = {
         lastName?: string | null;
         displayName?: string | null;
       };
-      spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
+      spaceId: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+      };
     }>;
   };
 };
@@ -2656,6 +2772,10 @@ export type GetASpaceBlogByIdQuery = {
     totalRatings?: number | null;
     myRating?: number | null;
     type?: string | null;
+    commentCounts?: number | null;
+    viewCounts?: number | null;
+    isDraft?: boolean | null;
+    publishDate?: any | null;
     author: {
       __typename?: "Member";
       _id: string;
@@ -2663,7 +2783,12 @@ export type GetASpaceBlogByIdQuery = {
       lastName?: string | null;
       displayName?: string | null;
     };
-    spaceId: { __typename?: "BasicSpace"; slug: string; spaceType: string };
+    spaceId: {
+      __typename?: "BasicSpace";
+      name: string;
+      slug: string;
+      spaceType: string;
+    };
   };
 };
 
@@ -2674,6 +2799,246 @@ export type BlogMetaQueryVariables = Exact<{
 export type BlogMetaQuery = {
   __typename?: "Query";
   getASpaceBlogById: { __typename?: "SpaceBlog"; title: string };
+};
+
+export type GetAllPopularBlogsQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
+
+export type GetAllPopularBlogsQuery = {
+  __typename?: "Query";
+  getAllPopularBlogs: {
+    __typename?: "SpaceBlogsWithTotal";
+    blogs: Array<{
+      __typename?: "SpaceBlog";
+      _id: string;
+      slug: string;
+      title: string;
+      body?: string | null;
+      description?: string | null;
+      createdAt: any;
+      updatedAt: any;
+      coverImage?: string | null;
+      images?: Array<string> | null;
+      averageRatings?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      myRating?: number | null;
+      type?: string | null;
+      commentCounts?: number | null;
+      viewCounts?: number | null;
+      isDraft?: boolean | null;
+      publishDate?: any | null;
+      approveStatus?: {
+        __typename?: "ApproveStatusType";
+        publishedAt?: any | null;
+      } | null;
+      author: {
+        __typename?: "Member";
+        _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        displayName?: string | null;
+      };
+      spaceId: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+      };
+    }>;
+  };
+};
+
+export type GetAllFeaturedBlogsQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
+
+export type GetAllFeaturedBlogsQuery = {
+  __typename?: "Query";
+  getAllFeaturedBlogs: {
+    __typename?: "SpaceBlogsWithTotal";
+    blogs: Array<{
+      __typename?: "SpaceBlog";
+      _id: string;
+      slug: string;
+      title: string;
+      body?: string | null;
+      description?: string | null;
+      createdAt: any;
+      updatedAt: any;
+      coverImage?: string | null;
+      images?: Array<string> | null;
+      averageRatings?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      myRating?: number | null;
+      type?: string | null;
+      commentCounts?: number | null;
+      viewCounts?: number | null;
+      isDraft?: boolean | null;
+      publishDate?: any | null;
+      approveStatus?: {
+        __typename?: "ApproveStatusType";
+        publishedAt?: any | null;
+      } | null;
+      author: {
+        __typename?: "Member";
+        _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        displayName?: string | null;
+      };
+      spaceId: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+      };
+    }>;
+  };
+};
+
+export type GetAllRecentBlogsQueryVariables = Exact<{
+  input: GetSpaceInput;
+}>;
+
+export type GetAllRecentBlogsQuery = {
+  __typename?: "Query";
+  getAllRecentBlogs: {
+    __typename?: "SpaceBlogsWithTotal";
+    blogs: Array<{
+      __typename?: "SpaceBlog";
+      _id: string;
+      slug: string;
+      title: string;
+      body?: string | null;
+      description?: string | null;
+      createdAt: any;
+      updatedAt: any;
+      coverImage?: string | null;
+      images?: Array<string> | null;
+      averageRatings?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      myRating?: number | null;
+      type?: string | null;
+      commentCounts?: number | null;
+      viewCounts?: number | null;
+      isDraft?: boolean | null;
+      publishDate?: any | null;
+      approveStatus?: {
+        __typename?: "ApproveStatusType";
+        publishedAt?: any | null;
+      } | null;
+      author: {
+        __typename?: "Member";
+        _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        displayName?: string | null;
+      };
+      spaceId: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+      };
+    }>;
+  };
+};
+
+export type SpaceForBlogHubQueryVariables = Exact<{
+  input: SpacesWithPublishedBlogsInput;
+}>;
+
+export type SpaceForBlogHubQuery = {
+  __typename?: "Query";
+  getSpacesWithPublishedBlogs: Array<{
+    __typename?: "SpacesWithPublishedBlogs";
+    _id: string;
+    name: string;
+    slug?: string | null;
+    blogsCount: number;
+  }>;
+};
+
+export type BlogForApprovalQueryVariables = Exact<{
+  input: GetAllSubmittedToHubBlogInput;
+}>;
+
+export type BlogForApprovalQuery = {
+  __typename?: "Query";
+  getAllSubmittedBlogsToHub: {
+    __typename?: "SpaceBlogsWithTotal";
+    total: number;
+    blogs: Array<{
+      __typename?: "SpaceBlog";
+      _id: string;
+      slug: string;
+      title: string;
+      body?: string | null;
+      description?: string | null;
+      createdAt: any;
+      updatedAt: any;
+      coverImage?: string | null;
+      images?: Array<string> | null;
+      averageRatings?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      myRating?: number | null;
+      type?: string | null;
+      commentCounts?: number | null;
+      viewCounts?: number | null;
+      isDraft?: boolean | null;
+      publishDate?: any | null;
+      approveStatus?: {
+        __typename?: "ApproveStatusType";
+        currentStatus?: BlogApproveStatusEnum | null;
+      } | null;
+      author: {
+        __typename?: "Member";
+        _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        displayName?: string | null;
+      };
+      spaceId: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+      };
+    }>;
+  };
+};
+
+export type SpaceBlogAccessQueryVariables = Exact<{
+  input: GetASpaceBlogById;
+}>;
+
+export type SpaceBlogAccessQuery = {
+  __typename?: "Query";
+  getASpaceBlogById: {
+    __typename?: "SpaceBlog";
+    accessStatus?: InviteStatusType | null;
+    approveStatus?: {
+      __typename?: "ApproveStatusType";
+      submittedAt?: any | null;
+      publishedAt?: any | null;
+      currentStatus?: BlogApproveStatusEnum | null;
+      approvedAt?: any | null;
+    } | null;
+  };
+};
+
+export type ApproveBlogForHubMutationVariables = Exact<{
+  input: ApproveBlogForHub;
+}>;
+
+export type ApproveBlogForHubMutation = {
+  __typename?: "Mutation";
+  approveBlogForHub: string;
 };
 
 export type GetAllGroupsForATenantQueryVariables = Exact<{
@@ -2977,6 +3342,7 @@ export type ContentFragment = {
   type?: string | null;
   mediaType: MediaTypeEnum;
   previewUrl?: string | null;
+  size?: string | null;
   linkMetaData?: {
     __typename?: "LinkMetaData";
     canEmbed?: boolean | null;
@@ -3094,6 +3460,7 @@ export type GetContentQuery = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3160,6 +3527,7 @@ export type DirectMessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3181,6 +3549,7 @@ export type DirectMessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3322,6 +3691,7 @@ export type DirectMessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -3343,6 +3713,7 @@ export type DirectMessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -3461,6 +3832,7 @@ export type DirectMessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3482,6 +3854,7 @@ export type DirectMessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -3701,6 +4074,7 @@ export type AdminMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -3722,6 +4096,7 @@ export type AdminMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -3840,6 +4215,7 @@ export type AdminMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -3861,6 +4237,7 @@ export type AdminMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4026,6 +4403,7 @@ export type DirectMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -4047,6 +4425,7 @@ export type DirectMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -4165,6 +4544,7 @@ export type DirectMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4186,6 +4566,7 @@ export type DirectMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4335,6 +4716,7 @@ export type PostDirectMessageMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4356,6 +4738,7 @@ export type PostDirectMessageMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4474,6 +4857,7 @@ export type PostDirectMessageMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4495,6 +4879,7 @@ export type PostDirectMessageMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4644,6 +5029,7 @@ export type OnDirectMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4665,6 +5051,7 @@ export type OnDirectMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -4783,6 +5170,7 @@ export type OnDirectMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -4804,6 +5192,7 @@ export type OnDirectMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -6306,6 +6695,7 @@ export type UserMessagesQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -6327,6 +6717,7 @@ export type UserMessagesQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -6464,6 +6855,7 @@ export type UserMessagesQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -6485,6 +6877,7 @@ export type UserMessagesQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -7849,6 +8242,20 @@ export type GetAllMembersOfAContentQuery = {
   }>;
 };
 
+export type CheckExistenceOfAMediaInShelvesQueryVariables = Exact<{
+  checkExistenceOfAMediaInShelvesInput2: CheckExistenceOfAMediaInShelfInput;
+}>;
+
+export type CheckExistenceOfAMediaInShelvesQuery = {
+  __typename?: "Query";
+  checkExistenceOfAMediaInShelves: Array<{
+    __typename?: "ShelfAndMediaExistsInfo";
+    isExists: boolean;
+    name: string;
+    _id?: string | null;
+  }>;
+};
+
 export type SpaceFragment = {
   __typename?: "Space";
   _id: string;
@@ -8646,6 +9053,7 @@ export type SpaceMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -8667,6 +9075,7 @@ export type SpaceMessageQuery = {
           type?: string | null;
           mediaType: MediaTypeEnum;
           previewUrl?: string | null;
+          size?: string | null;
           linkMetaData?: {
             __typename?: "LinkMetaData";
             canEmbed?: boolean | null;
@@ -8804,6 +9213,7 @@ export type SpaceMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -8825,6 +9235,7 @@ export type SpaceMessageQuery = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9004,6 +9415,7 @@ export type OnSpaceMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9025,6 +9437,7 @@ export type OnSpaceMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9162,6 +9575,7 @@ export type OnSpaceMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9183,6 +9597,7 @@ export type OnSpaceMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9357,6 +9772,7 @@ export type OnHubMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9378,6 +9794,7 @@ export type OnHubMessageSubscription = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9515,6 +9932,7 @@ export type OnHubMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9536,6 +9954,7 @@ export type OnHubMessageSubscription = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9709,6 +10128,7 @@ export type CreatePostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9730,6 +10150,7 @@ export type CreatePostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -9867,6 +10288,7 @@ export type CreatePostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -9888,6 +10310,7 @@ export type CreatePostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10061,6 +10484,7 @@ export type EditPostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -10082,6 +10506,7 @@ export type EditPostMutation = {
         type?: string | null;
         mediaType: MediaTypeEnum;
         previewUrl?: string | null;
+        size?: string | null;
         linkMetaData?: {
           __typename?: "LinkMetaData";
           canEmbed?: boolean | null;
@@ -10219,6 +10644,7 @@ export type EditPostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10240,6 +10666,7 @@ export type EditPostMutation = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10445,6 +10872,7 @@ export type MessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -10466,6 +10894,7 @@ export type MessageFragmentFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -10632,6 +11061,7 @@ export type MessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10653,6 +11083,7 @@ export type MessageFragment = {
       type?: string | null;
       mediaType: MediaTypeEnum;
       previewUrl?: string | null;
+      size?: string | null;
       linkMetaData?: {
         __typename?: "LinkMetaData";
         canEmbed?: boolean | null;
@@ -10786,6 +11217,7 @@ export type MessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -10807,6 +11239,7 @@ export type MessageFragment = {
     type?: string | null;
     mediaType: MediaTypeEnum;
     previewUrl?: string | null;
+    size?: string | null;
     linkMetaData?: {
       __typename?: "LinkMetaData";
       canEmbed?: boolean | null;
@@ -11334,6 +11767,10 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -11353,6 +11790,7 @@ export const BlogFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
               ],
@@ -11504,6 +11942,7 @@ export const ContentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -11847,6 +12286,7 @@ export const DirectMessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -12066,6 +12506,7 @@ export const DirectMessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -13705,6 +14146,7 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -13897,6 +14339,7 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -14981,53 +15424,15 @@ export const CreateBlogDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "space" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "CreateNewSpaceBlog" },
             },
           },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "archive" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "title" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: { kind: "Variable", name: { kind: "Name", value: "body" } },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "description" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
       ],
       selectionSet: {
@@ -15041,49 +15446,8 @@ export const CreateBlogDocument = {
                 kind: "Argument",
                 name: { kind: "Name", value: "input" },
                 value: {
-                  kind: "ObjectValue",
-                  fields: [
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "spaceSlug" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "space" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "title" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "title" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "body" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "body" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "description" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "description" },
-                      },
-                    },
-                    {
-                      kind: "ObjectField",
-                      name: { kind: "Name", value: "archiveId" },
-                      value: {
-                        kind: "Variable",
-                        name: { kind: "Name", value: "archive" },
-                      },
-                    },
-                  ],
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],
@@ -15124,6 +15488,10 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -15143,6 +15511,7 @@ export const CreateBlogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
               ],
@@ -15229,6 +15598,10 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -15248,6 +15621,7 @@ export const EditBlogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
               ],
@@ -15389,6 +15763,10 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -15408,6 +15786,7 @@ export const BlogsDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
               ],
@@ -15494,6 +15873,10 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
           { kind: "Field", name: { kind: "Name", value: "myRating" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "author" },
@@ -15513,6 +15896,7 @@ export const GetASpaceBlogByIdDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
               ],
@@ -15577,6 +15961,734 @@ export const BlogMetaDocument = {
     },
   ],
 } as unknown as DocumentNode<BlogMetaQuery, BlogMetaQueryVariables>;
+export const GetAllPopularBlogsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllPopularBlogs" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllPopularBlogs" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "blogs" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Blog" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "approveStatus" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "publishedAt" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Blog" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceBlog" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "body" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "images" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "publishDate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "author" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllPopularBlogsQuery,
+  GetAllPopularBlogsQueryVariables
+>;
+export const GetAllFeaturedBlogsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllFeaturedBlogs" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllFeaturedBlogs" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "blogs" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Blog" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "approveStatus" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "publishedAt" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Blog" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceBlog" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "body" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "images" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "publishDate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "author" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllFeaturedBlogsQuery,
+  GetAllFeaturedBlogsQueryVariables
+>;
+export const GetAllRecentBlogsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllRecentBlogs" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetSpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllRecentBlogs" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "blogs" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Blog" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "approveStatus" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "publishedAt" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Blog" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceBlog" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "body" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "images" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "publishDate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "author" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllRecentBlogsQuery,
+  GetAllRecentBlogsQueryVariables
+>;
+export const SpaceForBlogHubDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "SpaceForBlogHub" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "SpacesWithPublishedBlogsInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpacesWithPublishedBlogs" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "blogsCount" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SpaceForBlogHubQuery,
+  SpaceForBlogHubQueryVariables
+>;
+export const BlogForApprovalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "BlogForApproval" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSubmittedToHubBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllSubmittedBlogsToHub" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "blogs" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Blog" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "approveStatus" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "currentStatus" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Blog" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceBlog" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "body" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "images" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
+          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "publishDate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "author" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  BlogForApprovalQuery,
+  BlogForApprovalQueryVariables
+>;
+export const SpaceBlogAccessDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "SpaceBlogAccess" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetASpaceBlogById" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getASpaceBlogById" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "approveStatus" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "submittedAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "publishedAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "currentStatus" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "approvedAt" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "accessStatus" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SpaceBlogAccessQuery,
+  SpaceBlogAccessQueryVariables
+>;
+export const ApproveBlogForHubDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "ApproveBlogForHub" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "ApproveBlogForHub" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "approveBlogForHub" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ApproveBlogForHubMutation,
+  ApproveBlogForHubMutationVariables
+>;
 export const GetAllGroupsForATenantDocument = {
   kind: "Document",
   definitions: [
@@ -17013,6 +18125,7 @@ export const ContentsDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -17168,6 +18281,7 @@ export const GetContentDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -17681,6 +18795,7 @@ export const AdminMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -18307,6 +19422,7 @@ export const DirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -18743,6 +19859,7 @@ export const PostDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -19207,6 +20324,7 @@ export const OnDirectMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -23337,6 +24455,7 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -27248,6 +28367,75 @@ export const GetAllMembersOfAContentDocument = {
   GetAllMembersOfAContentQuery,
   GetAllMembersOfAContentQueryVariables
 >;
+export const CheckExistenceOfAMediaInShelvesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "CheckExistenceOfAMediaInShelves" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: {
+              kind: "Name",
+              value: "checkExistenceOfAMediaInShelvesInput2",
+            },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: {
+                kind: "Name",
+                value: "CheckExistenceOfAMediaInShelfInput",
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "checkExistenceOfAMediaInShelves" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: {
+                    kind: "Name",
+                    value: "checkExistenceOfAMediaInShelvesInput2",
+                  },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "isExists" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                {
+                  kind: "Field",
+                  alias: { kind: "Name", value: "_id" },
+                  name: { kind: "Name", value: "shelfId" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CheckExistenceOfAMediaInShelvesQuery,
+  CheckExistenceOfAMediaInShelvesQueryVariables
+>;
 export const SpaceDocument = {
   kind: "Document",
   definitions: [
@@ -30251,6 +31439,7 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -30743,6 +31932,7 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -31244,6 +32434,7 @@ export const OnHubMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -31720,6 +32911,7 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },
@@ -32196,6 +33388,7 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "mediaType" } },
           { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "linkMetaData" },

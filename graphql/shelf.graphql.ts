@@ -344,3 +344,17 @@ export const GET_ALL_ADDED_MEMBER_OF_SHELF_CONTENT = gql(`
     }
   }
 `);
+
+export const GET_ADD_SHELF_SUGGESTION = gql(`
+  query CheckExistenceOfAMediaInShelves(
+    $checkExistenceOfAMediaInShelvesInput2: CheckExistenceOfAMediaInShelfInput!
+  ) {
+    checkExistenceOfAMediaInShelves(
+      input: $checkExistenceOfAMediaInShelvesInput2
+    ) {
+      isExists
+      name
+      _id: shelfId
+    }
+  }
+`);

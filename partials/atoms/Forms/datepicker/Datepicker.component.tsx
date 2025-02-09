@@ -38,11 +38,20 @@ interface DatefieldProps extends Partial<ReactDatePickerProps> {
   fluid?: boolean;
   minimum?: string | Date;
   maximum?: string | Date;
-  onChange?: (date: Date | null, event: SyntheticEvent<any, Event> | undefined) => void;
+  onChange?: (
+    date: Date | null,
+    event: SyntheticEvent<any, Event> | undefined,
+  ) => void;
 }
 
 const Datefield = (props: DatefieldProps) => {
-  const { minimum, name = "Datepicker", maximum, fluid, ...datePickerProps } = props;
+  const {
+    minimum,
+    name = "Datepicker",
+    maximum,
+    fluid,
+    ...datePickerProps
+  } = props;
 
   const { control } = useFormContext();
   const { field } = useController({ name, control });

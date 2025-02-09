@@ -45,13 +45,13 @@ import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 import InfoPanel, { InfoPanelContext } from "./partials/InfoPanel";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
-
-type Tree = GetSpaceMapQuery["getSpaceTree"][number];
+import { Tree } from "./types";
 
 function SpaceNavigator() {
   const [tree, setTree] = useState<Tree[]>([]);
   const [params, setParams] = useState<InfoPanelContext | null>(null);
   const [showPanel, setShowPanel] = useState(false);
+  const [isEdit, setIsEdit] = useState(false);
   useQuery(GET_SPACE_MAP, {
     onCompleted(data) {
       if (!data || !data?.getSpaceTree) return;
@@ -60,6 +60,7 @@ function SpaceNavigator() {
   });
 
   function handleDragEnd(event: DragEndEvent) {
+    if (!isEdit) return;
     const { active, over } = event;
 
     if (!over) return;
@@ -102,7 +103,13 @@ function SpaceNavigator() {
         <AdminHeader
           middleText="Spaces Map"
           middleIcon={faChartTreeMap}
-          rightSide={<IconButton icon={faEdit} variant="outline" />}
+          rightSide={
+            <IconButton
+              icon={faEdit}
+              variant={isEdit ? "primary" : "outline"}
+              onClick={() => setIsEdit((prev) => !prev)}
+            />
+          }
         />
         <div className="flex jc-center ai-center mt-50 mb-30 ml-20">
           <div className={styles.space}>
@@ -120,7 +127,12 @@ function SpaceNavigator() {
             style={{ maxWidth: showPanel ? "100rem" : "125rem" }}
           >
             {tree?.map((tree) => (
-              <Space key={tree.slug} data={tree} onSelect={onSelect} />
+              <Space
+                key={tree.slug}
+                isEdit={isEdit}
+                data={tree}
+                onSelect={onSelect}
+              />
             ))}
           </div>
         </DndContext>

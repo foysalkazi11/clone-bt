@@ -1,3 +1,4 @@
+"use client";
 import { MediaContentFragment } from "@type/graphql";
 
 function addContentToStream(content: Partial<MediaContentFragment>) {
