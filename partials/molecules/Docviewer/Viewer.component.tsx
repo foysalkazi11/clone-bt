@@ -44,15 +44,19 @@ import { addons } from "library/axios";
 import { set } from "lodash";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
+import { useSpace } from "context/Space.context";
+import { useRoom } from "context/Room.context";
 
 export type ContentFragment =
   ContentsQuery["listUserFileBundle"]["mediaData"][number] & {
+    shelfId?: string;
     contentFrom?: "archive" | "pageContent";
     versionId?: string;
   };
 
 type ViewerProps = ReturnType<typeof useModal> & {
   contentFrom?: "archive" | "pageContent";
+  folderId?: string;
   onAddToShelf?: (
     folderId: string,
     fileId: string,
@@ -64,7 +68,7 @@ const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
   const { show, onHide } = props;
   return (
     <Modal className={styles.viewer} show={show} hideModal={onHide}>
-      <EmbedViewer {...props} />
+      <EmbedViewer {...props}  />
     </Modal>
   );
 };
@@ -89,6 +93,7 @@ export const EmbedViewer = (props: ViewerProps) => {
   };
 
   if (!content) return;
+
 
   const { name, url, linkMetaData, mediaType } = content;
   const { icon } = getImage(content);
@@ -226,7 +231,7 @@ export const EmbedViewer = (props: ViewerProps) => {
           })`,
         }}
       >
-        <Frame {...content} contentFrom={props?.contentFrom} />
+        <Frame {...content} contentFrom={props?.contentFrom} shelfId={props.folderId} />
       </div>
       {content.mediaType !== MediaTypeEnum.Image && (
         <Footer
@@ -252,6 +257,8 @@ const Frame = (props: ContentFragment) => {
   const [recordMap, setRecordMap] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const { id: spaceId } = useSpace();
+  const { slug: roomId } = useRoom();
 
   useEffect(() => {
     setLoading(true); // Start loading whenever mediaType changes
@@ -260,7 +267,7 @@ const Frame = (props: ContentFragment) => {
 
     if (mediaType === MediaTypeEnum.Link && isNotionLink) {
      
-
+      // console.log("Props", props);
       const fetchNotionPage = async (pageId: string, accessType: 'public' | 'private') => {
         try {
           const resp = await addons.get(`/notion/page/${pageId}/data/${accessType}`, {
@@ -268,6 +275,13 @@ const Frame = (props: ContentFragment) => {
               Authorization: token,
               Tenant: tenant,
             },
+            params:{
+              accessFrom: "archive",
+              space: spaceId || "",
+              room: roomId || "",
+              shelfId: props.shelfId || "",
+              mediaVersionId: props.versionId || "",
+            }
           });
           const recordMap = resp?.data?.data;
           setRecordMap(recordMap);
@@ -292,7 +306,7 @@ const Frame = (props: ContentFragment) => {
       // Stop loading immediately for non-Notion links or other media types
       setLoading(false);
     }
-  }, [mediaType, isNotionLink, isPublic, url, tenant, token, previewUrl]);
+  }, [mediaType, isNotionLink, isPublic, url, tenant, token, previewUrl, spaceId, roomId, props]);
 
   if (loading) {
     return <div className={styles.loadingIndicator}>Loading...</div>;
