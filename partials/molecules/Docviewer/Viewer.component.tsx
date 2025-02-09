@@ -52,10 +52,12 @@ export type ContentFragment =
     shelfId?: string;
     contentFrom?: "archive" | "pageContent";
     versionId?: string;
+    mediaId?: string;
   };
 
 type ViewerProps = ReturnType<typeof useModal> & {
   contentFrom?: "archive" | "pageContent";
+  mediaId?: string;
   folderId?: string;
   onAddToShelf?: (
     folderId: string,
@@ -74,7 +76,7 @@ const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
 };
 
 export const EmbedViewer = (props: ViewerProps) => {
-  const { content, show, onHide, onAddToShelf } = props;
+  const { content, show, onHide, onAddToShelf, mediaId, folderId } = props;
   const params = useParams();
   const { toSpace } = useNavigation();
   const shelves = useShelves();
@@ -93,7 +95,6 @@ export const EmbedViewer = (props: ViewerProps) => {
   };
 
   if (!content) return;
-
 
   const { name, url, linkMetaData, mediaType } = content;
   const { icon } = getImage(content);
@@ -231,7 +232,7 @@ export const EmbedViewer = (props: ViewerProps) => {
           })`,
         }}
       >
-        <Frame {...content} contentFrom={props?.contentFrom} shelfId={props.folderId} />
+        <Frame {...content} contentFrom={props?.contentFrom}  shelfId={props.folderId} />
       </div>
       {content.mediaType !== MediaTypeEnum.Image && (
         <Footer
@@ -281,6 +282,7 @@ const Frame = (props: ContentFragment) => {
               room: roomId || "",
               shelfId: props.shelfId || "",
               mediaVersionId: props.versionId || "",
+              mediaId: props._id || "",
             }
           });
           const recordMap = resp?.data?.data;
@@ -376,3 +378,4 @@ export const useModal = () => {
     onHide: hideModal,
   };
 };
+

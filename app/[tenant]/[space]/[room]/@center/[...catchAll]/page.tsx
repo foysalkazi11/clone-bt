@@ -58,8 +58,10 @@ const ThreadView = ({
                 ...data?.getAMediaVersionData.mediaInfo!,
                 contentFrom: "archive",
                 versionId: data?.getAMediaVersionData._id!,
+                mediaId: mediaId
               }}
               contentFrom="archive"
+              mediaId={mediaId}
               show={false}
               onShow={() => {}}
               onHide={() => router.replace(pathname)}
