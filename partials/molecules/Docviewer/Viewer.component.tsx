@@ -24,10 +24,14 @@ import getFileExtension from "utils/string/getFileExtension";
 import ExternalLink from "./partials/ExternalLink";
 import Audio from "./partials/Audio";
 import Video from "./partials/Video";
-import {Unsupported, UnsupportedFileType} from "./partials/Unsupported";
+import { Unsupported, UnsupportedFileType } from "./partials/Unsupported";
 import Document from "./partials/Document";
 import Image from "./partials/Image";
-import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
+import {
+  ContentsQuery,
+  MediaContentFragment,
+  MediaTypeEnum,
+} from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import { useParams } from "next/navigation";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -37,13 +41,14 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { GeneralViewerFooter as Footer } from "./partials/ViewerFooter";
-import {NotionPreview} from "./partials/NotionPreview";
-import { Client } from '@notionhq/client'
-import { NotionCompatAPI } from 'notion-compat'
+import { NotionPreview } from "./partials/NotionPreview";
+import { Client } from "@notionhq/client";
+import { NotionCompatAPI } from "notion-compat";
 import { addons } from "library/axios";
 import { set } from "lodash";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
+import addContentToStream from "utils/storage/addContentToStream";
 
 export type ContentFragment =
   ContentsQuery["listUserFileBundle"]["mediaData"][number] & {
@@ -51,14 +56,14 @@ export type ContentFragment =
     versionId?: string;
   };
 
-type ViewerProps = ReturnType<typeof useModal> & {
+interface ViewerProps {
+  show: boolean;
+  content: ContentFragment | null;
   contentFrom?: "archive" | "pageContent";
-  onAddToShelf?: (
-    folderId: string,
-    fileId: string,
-    file?: ContentFragment,
-  ) => void;
-};
+  onShow: (content: ContentFragment) => void;
+  onHide: () => void;
+  onAddToShelf?: (folderId: string, file?: ContentFragment) => void;
+}
 
 const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
   const { show, onHide } = props;
@@ -72,7 +77,7 @@ const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
 export const EmbedViewer = (props: ViewerProps) => {
   const { content, show, onHide, onAddToShelf } = props;
   const params = useParams();
-  const { toSpace } = useNavigation();
+  const navigate = useNavigation();
   const shelves = useShelves();
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup !== "meetup";
@@ -80,10 +85,10 @@ export const EmbedViewer = (props: ViewerProps) => {
 
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
-      if (urlRegex.test(str)) {
+    if (urlRegex.test(str)) {
       return false;
     }
-  
+
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
@@ -92,6 +97,22 @@ export const EmbedViewer = (props: ViewerProps) => {
 
   const { name, url, linkMetaData, mediaType } = content;
   const { icon } = getImage(content);
+
+  function addToStream() {
+    if (!content) return;
+    const uid = addContentToStream(content);
+    navigate.push(
+      navigate.toSpace(
+        {
+          queryParams: {
+            [SearchParams.MESSAGE_SHARE_POINTER]: uid,
+          },
+        },
+        isRoom,
+        isMeetup,
+      ),
+    );
+  }
   return (
     <Fragment>
       <header className={styles.viewer__header}>
@@ -134,26 +155,12 @@ export const EmbedViewer = (props: ViewerProps) => {
             }}
           />
           {props?.contentFrom !== "archive" && (
-            <Link
-              href={toSpace(
-                {
-                  page: routes.library.contents,
-                  space: content?.spaceInfo?.slug,
-                  spaceType: content.spaceInfo?.spaceType,
-                  queryParams: {
-                    [SearchParams.MESSAGE_POINTER]: content?._id,
-                  },
-                },
-                isRoom,
-                isMeetup,
-              )}
-            >
-              <IconButton
-                style={{ marginRight: "0.5rem" }}
-                iconSize={20}
-                icon={faBarsStaggered}
-              />
-            </Link>
+            <IconButton
+              style={{ marginRight: "0.5rem" }}
+              iconSize={20}
+              icon={faBarsStaggered}
+              onClick={addToStream}
+            />
           )}
           {content.mediaType === MediaTypeEnum.Link ||
           content.mediaType === MediaTypeEnum.Blog ? null : (
@@ -175,11 +182,7 @@ export const EmbedViewer = (props: ViewerProps) => {
                         isSelected: folder.files?.includes(content?._id || ""),
                         handler: () =>
                           onAddToShelf
-                            ? onAddToShelf(
-                                folder._id,
-                                content?._id || "",
-                                content,
-                              )
+                            ? onAddToShelf(folder._id, content)
                             : toggleShelf(
                                 {
                                   files: [
@@ -248,7 +251,11 @@ const Frame = (props: ContentFragment) => {
   const { slug: tenant } = useTenant();
 
   const { mediaType, url, previewUrl } = props;
-  const [isNotionLink, isPublic] = url?.includes("notion.site") ? [true, true] :  url?.includes("notion.so")? [true, false] : [false, false];
+  const [isNotionLink, isPublic] = url?.includes("notion.site")
+    ? [true, true]
+    : url?.includes("notion.so")
+      ? [true, false]
+      : [false, false];
   const [recordMap, setRecordMap] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -259,16 +266,20 @@ const Frame = (props: ContentFragment) => {
     setRecordMap(null); // Reset recordMap for a fresh fetch
 
     if (mediaType === MediaTypeEnum.Link && isNotionLink) {
-     
-
-      const fetchNotionPage = async (pageId: string, accessType: 'public' | 'private') => {
+      const fetchNotionPage = async (
+        pageId: string,
+        accessType: "public" | "private",
+      ) => {
         try {
-          const resp = await addons.get(`/notion/page/${pageId}/data/${accessType}`, {
-            headers: {
-              Authorization: token,
-              Tenant: tenant,
+          const resp = await addons.get(
+            `/notion/page/${pageId}/data/${accessType}`,
+            {
+              headers: {
+                Authorization: token,
+                Tenant: tenant,
+              },
             },
-          });
+          );
           const recordMap = resp?.data?.data;
           setRecordMap(recordMap);
         } catch (err) {
@@ -279,13 +290,13 @@ const Frame = (props: ContentFragment) => {
         }
       };
 
-      if(isPublic){
+      if (isPublic) {
         const pageId = extractNotionPageId(url, "public");
         pageId ? fetchNotionPage(pageId, "public") : setLoading(false);
-      }else if(!isPublic && previewUrl){
+      } else if (!isPublic && previewUrl) {
         const pageId = extractNotionPageId(previewUrl, "private");
         pageId ? fetchNotionPage(pageId, "private") : setLoading(false);
-      }else{
+      } else {
         setLoading(false);
       }
     } else {
@@ -320,25 +331,27 @@ const Frame = (props: ContentFragment) => {
     case MediaTypeEnum.Audio:
       return <Audio {...props} />;
     default:
-      if(!loading && url)
-        return <ExternalLink {...props} />;
+      if (!loading && url) return <ExternalLink {...props} />;
   }
 };
 
-const extractNotionPageId = (url: string, pageType: 'public' | 'private'): string | null => {
-  if(pageType === 'public'){
+const extractNotionPageId = (
+  url: string,
+  pageType: "public" | "private",
+): string | null => {
+  if (pageType === "public") {
     const regex = /notion\.site\/(?:.*-)?([a-zA-Z0-9\-]+)/;
     const match = url.match(regex);
-    
+
     return match ? match[1] : null; // Return the ID if found, otherwise return null
-  }else{
-    const params = new URLSearchParams(url.split('?')[1]);
-    const pId = params.get('pId');
-    const wId = params.get('wId'); // might need later
+  } else {
+    const params = new URLSearchParams(url.split("?")[1]);
+    const pId = params.get("pId");
+    const wId = params.get("wId"); // might need later
     // console.log(pId, wId);
     return pId || null;
   }
-}
+};
 
 export const useModal = () => {
   const [modal, setModal] = useState(false);

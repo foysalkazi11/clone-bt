@@ -3333,7 +3333,7 @@ export type GetUserAndGroupDataQuery = {
 
 export type ContentFragment = {
   __typename?: "MediaDataType";
-  _id: string;
+  _id?: string;
   name: string;
   url: string;
   image: string;

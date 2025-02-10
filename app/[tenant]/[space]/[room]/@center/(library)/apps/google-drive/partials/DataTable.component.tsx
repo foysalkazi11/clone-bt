@@ -8,7 +8,10 @@ import {
   flexRender,
 } from "@tanstack/react-table";
 import styles from "./Datable.module.scss";
-import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
+import Viewer, {
+  ContentFragment,
+  useModal,
+} from "@atomic/molecules/Docviewer/Viewer.component";
 import { format } from "date-fns";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -18,7 +21,11 @@ import {
   faDownload,
   faFolders,
 } from "@fortawesome/pro-regular-svg-icons";
-import { MediaTypeEnum, MediaFileInput } from "@type/graphql";
+import {
+  MediaTypeEnum,
+  MediaFileInput,
+  ContentFragment as Content,
+} from "@type/graphql";
 import { useShelves } from "hooks/api/useShelf";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "context/Auth.context";
@@ -31,11 +38,11 @@ import shareFile from "../utils/shareFile";
 import generateMessageOfLink from "@atomic/molecules/Editor/Message/utils/generateLink";
 import { CREATE_POST } from "@graphql/thread.graphql";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
-import { modifyGoogleDriveLink } from "../utils/driveFile";
 import addContentToStream from "utils/storage/addContentToStream";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import getPreviewLink from "../utils/getPreviewLink";
 
 type DataTableProps = {
   files: FileData[];
@@ -78,42 +85,21 @@ const DataTable = ({ files }: DataTableProps) => {
   const room = params.room === "room" ? "" : params.room;
 
   const addFileToShelf = useCallback(
-    async (folderId: string, fileId: string, fileIcon: string) => {
+    async (folderId: string, file: ContentFragment) => {
       const account = searchParams.get("email");
       if (!account) return;
       try {
-        const file = await getFile(fileId, { token, account, tenant });
-        const modifiedUrl = await modifyGoogleDriveLink(file.url, "preview");
-        file.url = modifiedUrl;
-
-        const fileInput: MediaFileInput = {
-          image: file.image,
-          downloadUrl: file.url,
-          mediaType: MediaTypeEnum.Link,
-          name: file.name,
-          url: modifiedUrl,
-          size: file.size,
-          linkMetaData: {
-            title: file.name,
-            canEmbed: true,
-            platform: {
-              name: "Google Drive",
-              favicon: fileIcon,
-            },
-          },
-        };
-
         await addToShelf({
           variables: {
             input: {
               archiveId: folderId,
-              files: [fileInput],
+              files: [file],
             },
           },
         });
 
         await shareFile({
-          fileId,
+          fileId: file._id,
           context: {
             space: space,
             room: room,
@@ -135,7 +121,6 @@ const DataTable = ({ files }: DataTableProps) => {
 
   const addFileToStream = useCallback(
     async (row: FileData) => {
-      const fileId = row.id;
       const isRoom = params?.room !== "room";
       const isMeetup = Boolean(params.meetup);
 
@@ -143,29 +128,14 @@ const DataTable = ({ files }: DataTableProps) => {
       if (!account) return;
 
       try {
-        const file = await getFile(fileId, { token, account, tenant });
-        const modifiedUrl = await modifyGoogleDriveLink(file.url, "preview");
-        const uid = addContentToStream({
-          image: file.image,
-          downloadUrl: file.image,
-          mediaType: MediaTypeEnum.Link,
-          name: file.name,
-          url: modifiedUrl,
-          size: file.size,
-          linkMetaData: {
-            platform: {
-              name: "Google Drive",
-              favicon: row.iconLink,
-            },
-            canEmbed: true,
-          },
-        });
+        const metadata = getDriveMetaInfo(row);
+        const shareId = addContentToStream(metadata);
         router.push(
           navigation.toSpace(
             {
               page: routes.library.apps,
               queryParams: {
-                [SearchParams.MESSAGE_SHARE_POINTER]: uid,
+                [SearchParams.MESSAGE_SHARE_POINTER]: shareId,
               },
             },
             isRoom,
@@ -187,19 +157,10 @@ const DataTable = ({ files }: DataTableProps) => {
     getCoreRowModel: getCoreRowModel(),
   });
 
+  function addShelf(file: Content) {}
   return (
     <Fragment>
-      <Viewer
-        {...modal}
-        onAddToShelf={(folderId, fileId, file) =>
-          addFileToShelf(
-            folderId,
-            fileId,
-            file?.linkMetaData?.platform?.favicon ||
-              "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png",
-          )
-        }
-      />
+      <Viewer {...modal} onAddToShelf={addFileToShelf} />
       <table className={styles.table}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -221,28 +182,11 @@ const DataTable = ({ files }: DataTableProps) => {
               {row.getVisibleCells().map((cell, index) => (
                 <td
                   key={cell.id}
-                  onClick={() =>
-                    index === 0
-                      ? modal.onShow({
-                          _id: row.original.id,
-                          name: row.original.name,
-                          url: row.original.webViewLink.replace(
-                            "/view",
-                            "/preview",
-                          ),
-                          type: row.original.mimeType,
-                          mediaType: MediaTypeEnum.Link,
-                          image: row.original.thumbnailLink,
-                          linkMetaData: {
-                            canEmbed: true,
-                            platform: {
-                              name: "Google Drive",
-                              favicon: row.original.iconLink,
-                            },
-                          },
-                        })
-                      : null
-                  }
+                  onClick={() => {
+                    if (index !== 0) return;
+                    const metadata = getDriveMetaInfo(row.original);
+                    modal.onShow(metadata as ContentFragment);
+                  }}
                 >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
@@ -257,10 +201,35 @@ const DataTable = ({ files }: DataTableProps) => {
 
 export default DataTable;
 
+function getDriveMetaInfo(file: FileData): Content {
+  const fileType = getType(file.mimeType);
+  const previewLink = getPreviewLink(file.webViewLink);
+  return {
+    name: file.name,
+    url: previewLink,
+    type: fileType,
+    mediaType: MediaTypeEnum.Link,
+    image: file.thumbnailLink,
+    size: file.size,
+    linkMetaData: {
+      canEmbed: true,
+      platform: {
+        name: "Google Drive",
+        favicon: file.iconLink,
+      },
+    },
+  };
+}
+
 const columnHelper = createColumnHelper<FileData>();
 const getColumns = (
   shelves: any[],
-  addFileToShelf: (folderId: string, fileId: string, fileIcon: string) => void,
+  addFileToShelf: (
+    folderId: string,
+    fileId: string,
+    fileIcon: string,
+    file: FileData,
+  ) => void,
   addFileToStream: (file: FileData) => void,
 ) => [
   columnHelper.accessor("name", {
@@ -306,6 +275,7 @@ const getColumns = (
                     folder._id,
                     info.row.original.id,
                     info.row.original.iconLink,
+                    info.row.original,
                   ),
               })),
             },
