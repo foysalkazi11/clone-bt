@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useNotifications } from "context/Notifications.Context";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
@@ -38,15 +38,23 @@ export interface ICall {
 }
 
 const Call = () => {
-  const [ringtone, setRingtone] = useState<HTMLAudioElement>(
-    new Audio(`/assets/audio/call.mp3`),
-  );
+  const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
+
+  // const [ringtone, setRingtone] = useState<HTMLAudioElement>(
+  //   new Audio(`/assets/audio/call.mp3`),
+  // );
   const [calling, setCalling] = useState<ICall | null>(null);
   const [loading, setLoading] = useState(false);
   const [joining, setJoining] = React.useState(false);
   const { updateUserMeetupStatus, isMeetup, meetupId } = useMeetupContext();
   const { actions } = useMeetup();
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setRingtone(new Audio(`/assets/audio/call.mp3`));
+    }
+  }, []);
+  
   const isInAlreadyMeetup = useMemo(
     () => isMeetup && meetupId,
     [isMeetup, meetupId],
@@ -67,19 +75,23 @@ const Call = () => {
     // Reseting join status before showing the call modal
     clearLoader();
     setCalling(call);
-    playRingtone(ringtone, 5000, () => {
-      console.log(joining);
-      // If joining we dont want the modal to be hidden, It would be on plain loading state but audio will not be playing anymore
-      if (!joining) setCalling(null);
-    });
+    if (ringtone) {
+      playRingtone(ringtone, 5000, () => {
+        console.log(joining);
+        // If joining, we don't want the modal to be hidden
+        if (!joining) setCalling(null);
+      });
+    }
   });
 
   if (!calling) return null;
   const remainingUsers = calling.userList.filter((user) => user._id !== id);
 
   const endRingtone = () => {
-    ringtone.pause();
-    ringtone.currentTime = 0;
+    if (ringtone) {
+      ringtone.pause();
+      ringtone.currentTime = 0;
+    }
   };
 
   const onJoining = () => {

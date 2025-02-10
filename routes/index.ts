@@ -49,6 +49,7 @@ const routes = Object.freeze({
       market: "settings/market",
       users: "settings/users",
       invited: "settings/invited",
+      blogs: "settings/blogs",
     },
     community: {
       profile: "settings/space-profile",

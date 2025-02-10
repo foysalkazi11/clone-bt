@@ -35,14 +35,15 @@ const TenantLayout = async ({
   let result = null;
 
   try {
-    const { data } = await client.query({
-      query: GET_TENANT_INFO,
-      variables: {
-        tenantId: tenant,
-      },
-    });
-
-    result = data.getATenantByTenantIdGlobal;
+    if(tenant){
+      const { data } = await client.query({
+        query: GET_TENANT_INFO,
+        variables: {
+          tenantId: tenant,
+        },
+      });
+      result = data.getATenantByTenantIdGlobal;
+    }
   } catch (error) {
     console.error("Error fetching tenant data:", error);
     redirect("/"); // Redirect to an error page
@@ -88,14 +89,15 @@ export async function generateMetadata(
   let metaData = null;
 
   try {
-    const { data } = await client.query({
-      query: GET_TENANT_META_INFO,
-      variables: {
-        tenantId: tenant,
-      },
-    });
-
-    metaData = data.getATenantByTenantIdGlobal;
+    if(tenant){
+      const { data } = await client.query({
+        query: GET_TENANT_META_INFO,
+        variables: {
+          tenantId: tenant,
+        },
+      });
+      metaData = data.getATenantByTenantIdGlobal;
+   }
   } catch (error) {
     console.error("Error fetching tenant data:", error);
   }

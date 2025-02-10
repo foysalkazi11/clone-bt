@@ -22,12 +22,13 @@ interface BlogDetailsProps {
 
 const BlogDetails = (props: BlogDetailsProps) => {
   const { tenant, space, blogId } = props.params;
-
+  const isHome = space === "home";
   const { data, loading } = useQuery(GET_BLOG, {
     variables: {
       input: {
         spaceId: space,
-        spaceBlogId: blogId,
+        spaceBlogId: isHome ? "" : blogId,
+        spaceBlogObjectId: isHome ? blogId : "",
       },
     },
   });

@@ -45,6 +45,9 @@
       border-top-right-radius: 5px;
       border-bottom-right-radius: 5px;
     }
+    &:hover {
+      border: 1px solid var(--primary-dark-2) !important;
+    }
     svg {
       margin-right: 5px;
       color: var(--primary);
@@ -54,6 +57,7 @@
 
 .active {
   color: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
 }
 
 .hub {
@@ -94,6 +98,18 @@
   }
 }
 
+.all {
+  padding: 2rem;
+  height: calc(100vh - (var(--center-panel-header) + var(--header)));
+  overflow-y: auto;
+  @include autoScrollbar(5px);
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+    gap: 1rem;
+  }
+}
+
 .card {
   display: flex;
   flex-direction: column;
@@ -117,6 +133,8 @@
 
   &__content {
     padding: 16px;
+    display: flex;
+    flex-direction: column;
   }
 
   &__title {
@@ -131,6 +149,8 @@
     font-size: 1.4rem;
     margin: 0 0 16px;
     line-height: 2rem;
+    height: 4rem;
+    flex-grow: 1;
   }
 
   &__footer {

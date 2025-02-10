@@ -33,13 +33,12 @@ const BlogPage = () => {
         roomSlug: room === "room" ? "" : room,
       },
     },
-    onCompleted: (data) => {
-      if (!data) return;
-      setAccess(
-        //@ts-ignore
-        data?.getASpaceBlogById?.accessStatus || SpaceAccessEnum.Public,
-      );
-    },
+    // onCompleted: (data) => {
+    //   if (!data) return;
+    //   setAccess(
+    //     data.getASpaceBlogById.accessStatus
+    //   );
+    // },
   });
   const [editSpace] = useMutation(EDIT_SPACE_BLOG);
   const onPublish = () => {

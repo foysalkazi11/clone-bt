@@ -4,7 +4,7 @@ import { fetchAuthSession } from "aws-amplify/auth";
 
 export const addons = axios.create({
   baseURL: process.env.NEXT_PUBLIC_ADDONS_ENDPOINT,
-  timeout: 10000,
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
   },

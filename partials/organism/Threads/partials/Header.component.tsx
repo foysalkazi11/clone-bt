@@ -90,7 +90,6 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   const pathName = usePathname();
   const { isHome, space, id: spaceId } = useSpace();
   const { name, roomSlug, isRoom, hubSettingInfo, accessStatus } = useRoom();
-  console.log({ hubSettingInfo, accessStatus });
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
   const debounceValue = useDebounce(searchTerm, 300);
