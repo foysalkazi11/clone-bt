@@ -8,17 +8,15 @@ interface MetadataConfig {
 
 export const createMetadata = (config?: MetadataConfig): Metadata => {
   const APP_NAME = "BigTopa";
-  const APP_DEFAULT_TITLE = config?.title || "Your Virtual space and meetup";
-  const APP_TITLE_TEMPLATE =
-    config?.templateTitle || "Virtual space and meetup";
-  const APP_DESCRIPTION =
-    config?.description || "Big Topa for your Virtual space and meetup";
+  const APP_DEFAULT_TITLE = config?.title || "BigTopa";
+  const APP_TITLE_TEMPLATE = config?.templateTitle || "BigTopa";
+  const APP_DESCRIPTION = config?.description || "Virtual space and meetup";
 
   return {
     applicationName: APP_NAME,
     title: {
-      default: APP_DEFAULT_TITLE,
-      template: `%s | ${APP_TITLE_TEMPLATE}`,
+      default: `${APP_DEFAULT_TITLE} | ${APP_DESCRIPTION}`,
+      template: `%s`,
     },
     description: APP_DESCRIPTION,
     manifest: "/manifest.json",

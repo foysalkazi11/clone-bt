@@ -20,6 +20,7 @@ import {
 import { useMeetupLayout } from "../../layout";
 import { usePathname } from "next/navigation";
 import { useUser } from "context/Auth.context";
+import { useGridLayout } from "hooks/interface/meet/useGridLayout";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 
@@ -72,6 +73,11 @@ const Layout = () => {
   // console.log("presenters", state.presenters);
   const [activePresenter, setActivePresenter] = React.useState(0);
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
+  const { layout } = useGridLayout(
+    gridRef,
+    1 + state?.remoteParticipant?.length,
+  );
+  console.log({ layout });
 
   if (state.presenters.length) {
     return (
