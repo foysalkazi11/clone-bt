@@ -13,6 +13,7 @@ const usePages = () => {
   const { token } = useUser();
   const { slug: tenant } = useTenant();
   const [pages, setPages] = useState<IPages[]>([]);
+
   useEffect(() => {
     addons
       .get("notion/pages", {
