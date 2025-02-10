@@ -35,7 +35,7 @@ const TenantLayout = async ({
   let result = null;
 
   try {
-    if(tenant){
+    if (tenant) {
       const { data } = await client.query({
         query: GET_TENANT_INFO,
         variables: {
@@ -89,7 +89,7 @@ export async function generateMetadata(
   let metaData = null;
 
   try {
-    if(tenant){
+    if (tenant) {
       const { data } = await client.query({
         query: GET_TENANT_META_INFO,
         variables: {
@@ -97,7 +97,7 @@ export async function generateMetadata(
         },
       });
       metaData = data.getATenantByTenantIdGlobal;
-   }
+    }
   } catch (error) {
     console.error("Error fetching tenant data:", error);
   }
@@ -111,19 +111,18 @@ export async function generateMetadata(
   const url = `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/${tenant}`;
 
   const APP_NAME = tenant || "BigTopa";
-  const APP_DEFAULT_TITLE =
-    metaData?.tenantName || "Your Virtual space and meetup";
-  const APP_TITLE_TEMPLATE = metaData?.tenantName || "Virtual space and meetup";
-  const APP_DESCRIPTION =
-    metaData?.description || "Big Topa for your Virtual space and meetup";
+  const APP_DEFAULT_TITLE = metaData?.tenantName || "";
+  const APP_TITLE_TEMPLATE = metaData?.description || "";
+  const APP_DESCRIPTION = metaData?.description || "";
 
   return {
     applicationName: APP_NAME,
     title: {
-      default: APP_DEFAULT_TITLE,
+      default: `${APP_DEFAULT_TITLE} | ${APP_DESCRIPTION}`,
       template: `%s | ${APP_TITLE_TEMPLATE}`,
     },
     description: APP_DESCRIPTION,
+    icons: metaData.logo,
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",

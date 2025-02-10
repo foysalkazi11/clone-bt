@@ -24,7 +24,7 @@ import getFileExtension from "utils/string/getFileExtension";
 import ExternalLink from "./partials/ExternalLink";
 import Audio from "./partials/Audio";
 import Video from "./partials/Video";
-import {Unsupported, UnsupportedFileType} from "./partials/Unsupported";
+import { Unsupported, UnsupportedFileType } from "./partials/Unsupported";
 import Document from "./partials/Document";
 import Image from "./partials/Image";
 import { ContentsQuery, MediaTypeEnum } from "@type/graphql";
@@ -37,9 +37,9 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { GeneralViewerFooter as Footer } from "./partials/ViewerFooter";
-import {NotionPreview} from "./partials/NotionPreview";
-import { Client } from '@notionhq/client'
-import { NotionCompatAPI } from 'notion-compat'
+import { NotionPreview } from "./partials/NotionPreview";
+import { Client } from "@notionhq/client";
+import { NotionCompatAPI } from "notion-compat";
 import { addons } from "library/axios";
 import { set } from "lodash";
 import { useUser } from "context/Auth.context";
@@ -70,7 +70,7 @@ const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
   const { show, onHide } = props;
   return (
     <Modal className={styles.viewer} show={show} hideModal={onHide}>
-      <EmbedViewer {...props}  />
+      <EmbedViewer {...props} />
     </Modal>
   );
 };
@@ -86,10 +86,10 @@ export const EmbedViewer = (props: ViewerProps) => {
 
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
-      if (urlRegex.test(str)) {
+    if (urlRegex.test(str)) {
       return false;
     }
-  
+
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
@@ -103,10 +103,12 @@ export const EmbedViewer = (props: ViewerProps) => {
       <header className={styles.viewer__header}>
         <IconButton
           icon={faTimes}
-          variant="outline"
+          variant="gray"
+          iconColor="gray"
           onClick={onHide}
           className="mr-10"
         />
+
         {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
           !isEmoji(linkMetaData?.platform?.favicon) ? (
             <img
@@ -232,7 +234,11 @@ export const EmbedViewer = (props: ViewerProps) => {
           })`,
         }}
       >
-        <Frame {...content} contentFrom={props?.contentFrom}  shelfId={props.folderId} />
+        <Frame
+          {...content}
+          contentFrom={props?.contentFrom}
+          shelfId={props.folderId}
+        />
       </div>
       {content.mediaType !== MediaTypeEnum.Image && (
         <Footer
@@ -254,7 +260,11 @@ const Frame = (props: ContentFragment) => {
   const { slug: tenant } = useTenant();
 
   const { mediaType, url, previewUrl } = props;
-  const [isNotionLink, isPublic] = url?.includes("notion.site") ? [true, true] :  url?.includes("notion.so")? [true, false] : [false, false];
+  const [isNotionLink, isPublic] = url?.includes("notion.site")
+    ? [true, true]
+    : url?.includes("notion.so")
+      ? [true, false]
+      : [false, false];
   const [recordMap, setRecordMap] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -267,24 +277,29 @@ const Frame = (props: ContentFragment) => {
     setRecordMap(null); // Reset recordMap for a fresh fetch
 
     if (mediaType === MediaTypeEnum.Link && isNotionLink) {
-     
       // console.log("Props", props);
-      const fetchNotionPage = async (pageId: string, accessType: 'public' | 'private') => {
+      const fetchNotionPage = async (
+        pageId: string,
+        accessType: "public" | "private",
+      ) => {
         try {
-          const resp = await addons.get(`/notion/page/${pageId}/data/${accessType}`, {
-            headers: {
-              Authorization: token,
-              Tenant: tenant,
+          const resp = await addons.get(
+            `/notion/page/${pageId}/data/${accessType}`,
+            {
+              headers: {
+                Authorization: token,
+                Tenant: tenant,
+              },
+              params: {
+                accessFrom: "archive",
+                space: spaceId || "",
+                room: roomId || "",
+                shelfId: props.shelfId || "",
+                mediaVersionId: props.versionId || "",
+                mediaId: props._id || "",
+              },
             },
-            params:{
-              accessFrom: "archive",
-              space: spaceId || "",
-              room: roomId || "",
-              shelfId: props.shelfId || "",
-              mediaVersionId: props.versionId || "",
-              mediaId: props._id || "",
-            }
-          });
+          );
           const recordMap = resp?.data?.data;
           setRecordMap(recordMap);
         } catch (err) {
@@ -295,20 +310,31 @@ const Frame = (props: ContentFragment) => {
         }
       };
 
-      if(isPublic){
+      if (isPublic) {
         const pageId = extractNotionPageId(url, "public");
         pageId ? fetchNotionPage(pageId, "public") : setLoading(false);
-      }else if(!isPublic && previewUrl){
+      } else if (!isPublic && previewUrl) {
         const pageId = extractNotionPageId(previewUrl, "private");
         pageId ? fetchNotionPage(pageId, "private") : setLoading(false);
-      }else{
+      } else {
         setLoading(false);
       }
     } else {
       // Stop loading immediately for non-Notion links or other media types
       setLoading(false);
     }
-  }, [mediaType, isNotionLink, isPublic, url, tenant, token, previewUrl, spaceId, roomId, props]);
+  }, [
+    mediaType,
+    isNotionLink,
+    isPublic,
+    url,
+    tenant,
+    token,
+    previewUrl,
+    spaceId,
+    roomId,
+    props,
+  ]);
 
   if (loading) {
     return <div className={styles.loadingIndicator}>Loading...</div>;
@@ -336,25 +362,27 @@ const Frame = (props: ContentFragment) => {
     case MediaTypeEnum.Audio:
       return <Audio {...props} />;
     default:
-      if(!loading && url)
-        return <ExternalLink {...props} />;
+      if (!loading && url) return <ExternalLink {...props} />;
   }
 };
 
-const extractNotionPageId = (url: string, pageType: 'public' | 'private'): string | null => {
-  if(pageType === 'public'){
+const extractNotionPageId = (
+  url: string,
+  pageType: "public" | "private",
+): string | null => {
+  if (pageType === "public") {
     const regex = /notion\.site\/(?:.*-)?([a-zA-Z0-9\-]+)/;
     const match = url.match(regex);
-    
+
     return match ? match[1] : null; // Return the ID if found, otherwise return null
-  }else{
-    const params = new URLSearchParams(url.split('?')[1]);
-    const pId = params.get('pId');
-    const wId = params.get('wId'); // might need later
+  } else {
+    const params = new URLSearchParams(url.split("?")[1]);
+    const pId = params.get("pId");
+    const wId = params.get("wId"); // might need later
     // console.log(pId, wId);
     return pId || null;
   }
-}
+};
 
 export const useModal = () => {
   const [modal, setModal] = useState(false);
@@ -378,4 +406,3 @@ export const useModal = () => {
     onHide: hideModal,
   };
 };
-

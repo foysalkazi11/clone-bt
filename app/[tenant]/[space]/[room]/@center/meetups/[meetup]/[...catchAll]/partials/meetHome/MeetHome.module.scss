@@ -266,9 +266,13 @@ $toolbar-height: 72px;
 
   // Default normal layout: grid with multiple participants in rows and columns
   &--normal {
-    grid-template-columns: repeat(auto-fit, minmax(49%, 1fr));
-    grid-auto-rows: minmax(30rem, 1fr);
-    // grid-auto-flow: dense;
+    --lk-col-count: 1;
+    --lk-row-count: 1;
+    grid-template-columns: repeat(var(--lk-col-count), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--lk-row-count), minmax(0, 1fr));
+    // grid-template-columns: repeat(auto-fit, minmax(49%, 1fr));
+    // grid-auto-rows: minmax(30rem, 1fr);
+    // // grid-auto-flow: dense;
     overflow: auto;
 
     // @include respond(xl) {
@@ -286,11 +290,14 @@ $toolbar-height: 72px;
     // }
 
     @include respond(md) {
-      grid-template-columns: repeat(
-        auto-fit,
-        minmax(100%, 1fr)
-      ); // Max 1 per row on small screens
-      grid-auto-rows: minmax(30rem, 25%);
+      // grid-template-columns: repeat(
+      //   auto-fit,
+      //   minmax(100%, 1fr)
+      // );
+      // Max 1 per row on small screens
+      //grid-auto-rows: minmax(30rem, 25%);
+
+      grid-template-rows: repeat(var(--lk-row-count), minmax(20rem, 1fr));
     }
   }
 
