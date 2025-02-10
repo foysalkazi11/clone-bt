@@ -1,6 +1,6 @@
 import { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import { faGrid2 } from "@fortawesome/pro-regular-svg-icons";
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -42,12 +42,27 @@ const Panel: React.FC<PanelProps> = (props) => {
   } = props;
 
   const [hoverRef, hover] = useHover();
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.visualViewport) {
+        const keyboardOpen =
+          window.innerHeight - window.visualViewport.height > 150;
+        setIsKeyboardOpen(keyboardOpen);
+      }
+    };
+
+    window.visualViewport?.addEventListener("resize", handleResize);
+    return () =>
+      window.visualViewport?.removeEventListener("resize", handleResize);
+  }, []);
 
   return (
     <div
       className={`${styles.tray}  ${styles[direction!]} ${
         open ? styles.open : styles.close
-      } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""}`}
+      } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""} ${isKeyboardOpen ? styles["tray--keyboard-open"] : ""}`}
       {...swiperHandlers}
     >
       <div className={styles.image} onClick={onToggle}>

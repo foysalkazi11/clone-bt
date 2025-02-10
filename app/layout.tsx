@@ -53,6 +53,10 @@ async function RootLayout({ children }: { children: React.ReactNode }) {
           rel="stylesheet"
           href={`${process.env.NEXT_PUBLIC_IMAGE_DOMAIN}/${params}/variable.css?v=${Date.now()}`}
         />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
+        ></meta>
       </head>
       <body>
         <div id="modal-portal" />

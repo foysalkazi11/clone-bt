@@ -74,19 +74,16 @@ $sideTrayWidth: 0px;
   z-index: 998;
   background-color: #fff;
   height: 100vh;
-  // @include respond(lg) {
-  //   width: 33% !important;
-  //   transition: transform 0.5s ease-in-out;
-  // }
+  height: 100dvh;
+
   @include respond(md) {
     position: fixed !important;
     width: 100% !important;
     transition: transform 0.5s ease-in-out;
+    height: -webkit-fill-available;
+    min-height: -webkit-fill-available;
+    padding-bottom: env(safe-area-inset-bottom);
   }
-  // @include respond(lg) {
-  //   width: 33% !important;
-  //   transition: transform 0.5s ease-in-out;
-  // }
 
   // When we hover over the left panel then chip pops out
   &__left:hover .image {
@@ -107,6 +104,16 @@ $sideTrayWidth: 0px;
   &__right:hover .button {
     color: var(--color-white);
     background-color: var(--primary, #fe5d1f);
+  }
+}
+
+// Add a modifier class for when keyboard is open
+.tray--keyboard-open {
+  @include respond(md) {
+    height: auto;
+    min-height: 100%;
+    position: absolute !important;
+    bottom: 0;
   }
 }
 
