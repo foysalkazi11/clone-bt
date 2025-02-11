@@ -1136,6 +1136,11 @@ export type GetBreadCrumbInput = {
   space: Scalars["String"]["input"];
 };
 
+export type GetChatIdForAdminMessageInput = {
+  meetId: Scalars["String"]["input"];
+  userId: Scalars["String"]["input"];
+};
+
 export type GetInviteInfoInput = {
   filterInvite?: InputMaybe<FilterInviteInput>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
@@ -1614,6 +1619,7 @@ export type MentionsQueryInput = {
 
 export type MessageInput = {
   adminMessageFilter?: InputMaybe<AdminMessageFilter>;
+  approvalContextId?: InputMaybe<Scalars["String"]["input"]>;
   /**   linkData: LinkData */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
@@ -3045,6 +3051,15 @@ export type ApproveBlogForHubMutationVariables = Exact<{
 export type ApproveBlogForHubMutation = {
   __typename?: "Mutation";
   approveBlogForHub: string;
+};
+
+export type PublishBlogForHubMutationVariables = Exact<{
+  input: ApproveBlogForHub;
+}>;
+
+export type PublishBlogForHubMutation = {
+  __typename?: "Mutation";
+  publishBlogForHub: string;
 };
 
 export type GetAllGroupsForATenantQueryVariables = Exact<{
@@ -6269,7 +6284,7 @@ export type SendMessagesToMeetParticipantsMutation = {
 };
 
 export type GetChatIdForAdminMessageQueryVariables = Exact<{
-  meetId: Scalars["String"]["input"];
+  input: GetChatIdForAdminMessageInput;
 }>;
 
 export type GetChatIdForAdminMessageQuery = {
@@ -16695,6 +16710,54 @@ export const ApproveBlogForHubDocument = {
   ApproveBlogForHubMutation,
   ApproveBlogForHubMutationVariables
 >;
+export const PublishBlogForHubDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "PublishBlogForHub" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "ApproveBlogForHub" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "publishBlogForHub" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  PublishBlogForHubMutation,
+  PublishBlogForHubMutationVariables
+>;
 export const GetAllGroupsForATenantDocument = {
   kind: "Document",
   definitions: [
@@ -22799,13 +22862,13 @@ export const GetChatIdForAdminMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "meetId" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "GetChatIdForAdminMessageInput" },
             },
           },
         },
@@ -22819,10 +22882,10 @@ export const GetChatIdForAdminMessageDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "meetId" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "meetId" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],

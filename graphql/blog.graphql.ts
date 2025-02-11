@@ -167,6 +167,12 @@ export const APPROVE_BLOG = gql(`
   }
 `);
 
+export const PUBLISH_BLOG = gql(`
+  mutation PublishBlogForHub($input: ApproveBlogForHub!) {
+    publishBlogForHub(input: $input)
+  }
+`);
+
 // export const GET_BLOG_MUTE_STATUS = gql(`
 //  query GetBlogMuteStatus($blogId: String!){
 //   getBlogMuteStatus(blogId: $blogId)

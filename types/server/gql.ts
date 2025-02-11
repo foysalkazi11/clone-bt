@@ -58,6 +58,8 @@ const documents = {
     types.SpaceBlogAccessDocument,
   "\n  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {\n    approveBlogForHub(input: $input)\n  }\n":
     types.ApproveBlogForHubDocument,
+  "\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n":
+    types.PublishBlogForHubDocument,
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
     types.GetAllGroupsForATenantDocument,
   "\n  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!) {\n  getAllGroupsForASpace(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
@@ -158,7 +160,7 @@ const documents = {
     types.GetMeetUpListDocument,
   "\nmutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {\n  sendMessagesToMeetParticipants(input: $input)\n}\n":
     types.SendMessagesToMeetParticipantsDocument,
-  "\nquery GetChatIdForAdminMessage($meetId: String!) {\n  getChatIdForAdminMessage(meetId: $meetId) {\n    chatId\n    inviteId\n  }\n}\n":
+  "\n  query GetChatIdForAdminMessage($input: GetChatIdForAdminMessageInput!) {\n    getChatIdForAdminMessage(input: $input) {\n      chatId\n      inviteId\n    }\n  }\n  ":
     types.GetChatIdForAdminMessageDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
@@ -540,6 +542,12 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n",
+): (typeof documents)["\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n",
 ): (typeof documents)["\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n"];
 /**
@@ -840,8 +848,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nquery GetChatIdForAdminMessage($meetId: String!) {\n  getChatIdForAdminMessage(meetId: $meetId) {\n    chatId\n    inviteId\n  }\n}\n",
-): (typeof documents)["\nquery GetChatIdForAdminMessage($meetId: String!) {\n  getChatIdForAdminMessage(meetId: $meetId) {\n    chatId\n    inviteId\n  }\n}\n"];
+  source: "\n  query GetChatIdForAdminMessage($input: GetChatIdForAdminMessageInput!) {\n    getChatIdForAdminMessage(input: $input) {\n      chatId\n      inviteId\n    }\n  }\n  ",
+): (typeof documents)["\n  query GetChatIdForAdminMessage($input: GetChatIdForAdminMessageInput!) {\n    getChatIdForAdminMessage(input: $input) {\n      chatId\n      inviteId\n    }\n  }\n  "];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -246,10 +246,10 @@ mutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {
 }
 `);
 export const GET_CHAT_ID_FOR_ADMIN_MESSAGE = gql(`
-query GetChatIdForAdminMessage($meetId: String!) {
-  getChatIdForAdminMessage(meetId: $meetId) {
-    chatId
-    inviteId
+  query GetChatIdForAdminMessage($input: GetChatIdForAdminMessageInput!) {
+    getChatIdForAdminMessage(input: $input) {
+      chatId
+      inviteId
+    }
   }
-}
-`);
+  `);
