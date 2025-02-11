@@ -22,6 +22,7 @@ import "rc-tree/assets/index.css";
 
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faFileLines } from "@fortawesome/pro-regular-svg-icons";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 interface IPages {
   id: string;
@@ -36,6 +37,8 @@ const NotionDefault = () => {
 
   const [workspace, setWorkspace] = useState("");
   const [pages, setPages] = useState<IPages[]>([]);
+  const [loading, setLoading] = useState(false); // Add loading state
+
   const searchParams = useSearchParams();
 
   const [accounts] = useAccounts({
@@ -48,20 +51,51 @@ const NotionDefault = () => {
   const router = useRouter();
   const navigation = useNavigation();
 
+  const fetchPages = async (workspace: string, nextCursor: string | undefined = undefined) => {
+    setLoading(true); 
+    try {
+      const { data } = await addons.get("/notion/pages", {
+        headers: {
+          Authorization: token,
+          Tenant: tenant,
+          "x-service-account-id": workspace,
+        },
+        params: {
+          cursor: nextCursor,
+        },
+      });
+
+      const newPages: IPages[] = data.data;
+      const hasMore: boolean = data.hasMore;
+      nextCursor = data.nextCursor;
+
+      if (Array.isArray(newPages)) {
+        setPages((prevPages) => {
+          const updatedPages = [...prevPages, ...newPages];
+          // Trigger rerender immediately after updating pages
+          return updatedPages;
+        });
+      } else {
+        console.error("newPages is not an array:", newPages);
+      }
+
+      if (hasMore && nextCursor) {
+        await fetchPages(workspace, nextCursor);
+      }else{
+        setLoading(false);
+      }
+    } catch (error) {
+      console.error("Error fetching pages:", error);
+    } finally {
+      setLoading(false); 
+    }
+  };
+
   const onChangeAccount = async (workspace: string) => {
     setWorkspace(workspace);
+    setPages([]); // Clear previous pages
 
-    const { data } = await addons.get("/notion/pages", {
-      headers: {
-        Authorization: token,
-        Tenant: tenant,
-        "x-service-account-id": workspace,
-      },
-    });
-    const pages: IPages[] = data.data;
-    if (pages.length === 0) return;
-
-    setPages(pages);
+    await fetchPages(workspace);
 
     if (searchParams.get("page")) return;
     router.push(
@@ -98,6 +132,11 @@ const NotionDefault = () => {
           onChange={(e) => onChangeAccount(e.target.value)}
         />
         <hr />
+        {loading ? ( // Conditionally render the loader
+          <div className={styles.spinnerContainer}>
+            <Spinner variant="primary" />
+          </div>
+        ) : (
         <ReactTree
           className={styles.notion__tree}
           autoExpandParent
@@ -113,6 +152,7 @@ const NotionDefault = () => {
         >
           {renderTreeNodes(pages, workspace)}
         </ReactTree>
+      )}
       </section>
     </Fragment>
   );

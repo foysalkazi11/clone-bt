@@ -19,6 +19,7 @@ import Link from "next/link";
 import ExternalLink from "./partials/ExternalLink";
 import Audio from "./partials/Audio";
 import Video from "./partials/Video";
+import { Unsupported, UnsupportedFileType } from "./partials/Unsupported";
 import Document from "./partials/Document";
 import Image from "./partials/Image";
 import { MediaContentFragment, MediaTypeEnum } from "@type/graphql";
@@ -31,14 +32,19 @@ import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { GeneralViewerFooter as Footer } from "./partials/ViewerFooter";
 import { NotionPreview } from "./partials/NotionPreview";
+import { Client } from "@notionhq/client";
+import { NotionCompatAPI } from "notion-compat";
 import { addons } from "library/axios";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import addContentToStream from "utils/storage/addContentToStream";
+import { useRoom } from "context/Room.context";
+import { useSpace } from "context/Space.context";
 
 export type ContentFragment = MediaContentFragment & {
   contentFrom?: "archive" | "pageContent";
   versionId?: string;
+  folderId?: string;
 };
 
 interface ViewerProps {
@@ -60,7 +66,7 @@ const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
 };
 
 export const EmbedViewer = (props: ViewerProps) => {
-  const { content, show, onHide, onAddToShelf } = props;
+  const { content, onHide, onAddToShelf } = props;
   const params = useParams();
   const navigate = useNavigation();
   const shelves = useShelves();
@@ -103,10 +109,12 @@ export const EmbedViewer = (props: ViewerProps) => {
       <header className={styles.viewer__header}>
         <IconButton
           icon={faTimes}
-          variant="outline"
+          variant="gray"
+          iconColor="gray"
           onClick={onHide}
           className="mr-10"
         />
+
         {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
           !isEmoji(linkMetaData?.platform?.favicon) ? (
             <img
@@ -244,6 +252,8 @@ const Frame = (props: ContentFragment) => {
   const [recordMap, setRecordMap] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const { id: spaceId } = useSpace();
+  const { slug: roomId } = useRoom();
 
   useEffect(() => {
     setLoading(true); // Start loading whenever mediaType changes
@@ -262,6 +272,14 @@ const Frame = (props: ContentFragment) => {
               headers: {
                 Authorization: token,
                 Tenant: tenant,
+              },
+              params: {
+                accessFrom: "archive",
+                space: spaceId || "",
+                room: roomId || "",
+                shelfId: props.folderId || "",
+                mediaVersionId: props.versionId || "",
+                mediaId: props._id || "",
               },
             },
           );
@@ -288,7 +306,18 @@ const Frame = (props: ContentFragment) => {
       // Stop loading immediately for non-Notion links or other media types
       setLoading(false);
     }
-  }, [mediaType, isNotionLink, isPublic, url, tenant, token, previewUrl]);
+  }, [
+    mediaType,
+    isNotionLink,
+    isPublic,
+    url,
+    tenant,
+    token,
+    previewUrl,
+    spaceId,
+    roomId,
+    props,
+  ]);
 
   if (loading) {
     return <div className={styles.loadingIndicator}>Loading...</div>;

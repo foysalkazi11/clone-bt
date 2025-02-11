@@ -5,6 +5,8 @@
   // width: 100%;
   padding-top: 6rem;
   margin: 0 5rem;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y; // Add this line to control touch behavior
   @include respond(md) {
     padding-top: 6rem !important;
     margin: 0 !important;

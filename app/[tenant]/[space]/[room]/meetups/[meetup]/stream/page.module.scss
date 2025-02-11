@@ -21,9 +21,9 @@
   position: relative;
 
   // padding-top: var(--header);
-  @include respond(md) {
-    height: calc(100vh - (var(--header)));
-  }
+  // @include respond(md) {
+  //   height: calc(100vh - (var(--header)));
+  // }
 
   // &__messagesContainer {
   //   flex-grow: 1;
