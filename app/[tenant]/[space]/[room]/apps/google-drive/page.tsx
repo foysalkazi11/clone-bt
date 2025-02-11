@@ -32,6 +32,7 @@ const GoogleDrivePanel = () => {
         page: routes.library.apps,
         extension: ["google-drive"],
         queryParams: { email },
+        keepContext: true,
       }),
     );
   };

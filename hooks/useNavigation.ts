@@ -1,8 +1,10 @@
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import routes from "routes";
 
+// Simple type for URL query parameters (e.g., { filter: 'active', sort: 'desc' })
 type QueryParams = Record<string, string>;
 
+// Parameters required for navigation
 interface NavigationParams {
   tenant?: string;
   spaceType?: string;
@@ -11,8 +13,20 @@ interface NavigationParams {
   page?: string;
   extension?: string[];
   queryParams?: QueryParams;
-  /** To store room and meet context */
   keepContext?: boolean;
+}
+
+// Internal state for URL construction
+interface NavigationContext {
+  isRoom: boolean;
+  isMeet: boolean;
+  tenant: string;
+  space: string;
+  room?: string;
+  meetup?: string;
+  page: string;
+  extension: string;
+  searchParamsString: string;
 }
 
 const useNavigation = () => {
@@ -20,49 +34,69 @@ const useNavigation = () => {
   const router = useRouter();
   const meetup = params?.meetup;
 
-  const buildUrl = (
-    { tenant, space, room, page, extension, queryParams }: NavigationParams,
-    basePath: string,
-  ) => {
-    const urlParts = [
-      tenant,
-      space,
-      basePath,
-      page,
-      extension?.join("/"),
-    ].filter(Boolean);
-    const queryString = queryParams
-      ? new URLSearchParams(queryParams).toString()
-      : "";
-    return `/${urlParts.join("/")}${queryString ? `?${queryString}` : ""}`;
+  // Convert query params object to URL string
+  const buildSearchParamsString = (queryParams?: QueryParams): string => {
+    if (!queryParams || Object.keys(queryParams).length === 0) return "";
+
+    const searchParams = Object.entries(queryParams)
+      .map(([key, value]) => `${key}=${value}`)
+      .join("&");
+
+    return `?${searchParams}`;
   };
 
-  const toTenant = (page?: string) => `/${params.tenant}/${page ?? ""}`;
+  // Prepare navigation context from params and current state
+  const getNavigationContext = (
+    url: NavigationParams,
+    inRoom: boolean,
+    inMeet: boolean,
+  ): NavigationContext => {
+    const keepContext = url.keepContext ?? false;
 
-  const toSpace = (url: NavigationParams, inRoom = false, inMeet = false) => {
-    const { keepContext = false } = url;
-    const tenant = url.tenant ?? params.tenant;
-    const space = url.space ?? params.space;
-    const room = keepContext ? params.room : url.room;
-    const isRoom = keepContext ? params.room !== "room" : inRoom;
-    const isMeet = keepContext
-      ? Boolean(meetup && meetup !== "meetup")
-      : inMeet;
-    const page = url.page ?? routes.library.participants;
-    const extension = url.extension;
-    const queryParams = url.queryParams;
-
-    let basePath = "";
-    if (isRoom && room) basePath = `rooms/${room}`;
-    if (isMeet && meetup) basePath += `${basePath ? "/" : ""}meetups/${meetup}`;
-
-    return buildUrl(
-      { tenant, space, room, page, extension, queryParams },
-      basePath,
-    );
+    return {
+      isRoom: keepContext ? params.room !== "room" : inRoom,
+      isMeet: keepContext ? (meetup ? meetup !== "meetup" : false) : inMeet,
+      tenant: url.tenant ?? params.tenant,
+      space: url.space ?? params.space,
+      room: url.room ?? params.room,
+      meetup,
+      page: url.page ?? routes.library.participants,
+      extension: url.extension?.join("/") ?? "",
+      searchParamsString: buildSearchParamsString(url.queryParams),
+    };
   };
 
-  return { ...router, toTenant, toSpace };
+  // Build the final URL path from context
+  const buildPath = (context: NavigationContext): string => {
+    const { tenant, space, page, extension, searchParamsString } = context;
+    const segments = [tenant, space];
+
+    // Add room and meeting segments if needed
+    if (context.isRoom && context.room) {
+      segments.push("rooms", context.room);
+      if (context.isMeet && context.meetup) {
+        segments.push("meetups", context.meetup);
+      }
+    } else if (context.isMeet && context.meetup) {
+      segments.push("meetups", context.meetup);
+    }
+
+    segments.push(page, extension);
+
+    return `/${segments.filter(Boolean).join("/")}${searchParamsString}`;
+  };
+
+  return {
+    ...router,
+    // Navigate to tenant-level pages
+    toTenant: (page?: string) => `/${params.tenant}/${page ?? ""}`,
+
+    // Navigate to space-level pages with optional room and meeting context
+    toSpace: (url: NavigationParams, inRoom = false, inMeet = false) => {
+      const context = getNavigationContext(url, inRoom, inMeet);
+      return buildPath(context);
+    },
+  };
 };
 
 export default useNavigation;

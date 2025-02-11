@@ -51,8 +51,7 @@ const BlogView = (props: Blog) => {
   const navigation = useNavigation();
   const onDeleteBlog = useDelete();
   const [getShelves, addToShelf] = useShelfSuggestions();
-  const { menuItems, blogRoute, blogCommentsRoute } =
-    useBlogFunctionality(props);
+  const { blogRoute, blogCommentsRoute } = useBlogFunctionality(props);
   const params = useParams<Params>();
   const isRoom = params.room !== "room";
   const isMeetup = false;
