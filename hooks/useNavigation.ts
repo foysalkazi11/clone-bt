@@ -1,9 +1,8 @@
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import routes from "routes";
 
-type QueryParams = {
-  [key: string]: string;
-};
+type QueryParams = Record<string, string>;
+
 interface NavigationParams {
   tenant?: string;
   spaceType?: string;
@@ -12,43 +11,58 @@ interface NavigationParams {
   page?: string;
   extension?: string[];
   queryParams?: QueryParams;
+  /** To store room and meet context */
+  keepContext?: boolean;
 }
 
 const useNavigation = () => {
   const params = useParams<Params>();
   const router = useRouter();
   const meetup = params?.meetup;
-  return {
-    ...router,
-    /** To navigate to tenant level pages */
-    toTenant: (page?: string) => `/${params.tenant}/${page ?? ""}`,
-    /** To navigate to space level pages */
-    toSpace: (
-      url: NavigationParams,
-      isRoom: boolean = false,
-      isMeet: boolean = false,
-    ) => {
-      const tenant = url.tenant ?? params.tenant;
-      const space = url.space ?? params.space;
-      const room = url.room ?? params.room;
-      const page = url.page ?? routes.library.participants;
-      const extension = url.extension ? url.extension.join("/") : "";
 
-      const searchParams = url.queryParams
-        ? Object.entries(url.queryParams).map(
-            ([key, value]) => `${key}=${value}`,
-          )
-        : [];
-      if (isRoom && room && isMeet && meetup)
-        return `/${tenant}/${space}${isMeet ? `/rooms/${room}/meetups/${meetup}` : ""}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
-      if (isRoom && room)
-        return `/${tenant}/${space}${isRoom ? `/rooms/${room}` : ""}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
-      if (isMeet && meetup)
-        return `/${tenant}/${space}${isMeet ? `/meetups/${meetup}` : ""}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
-
-      return `/${tenant}/${space}/${page}/${extension}${searchParams.length ? `?${searchParams.join("&")}` : ""}`;
-    },
+  const buildUrl = (
+    { tenant, space, room, page, extension, queryParams }: NavigationParams,
+    basePath: string,
+  ) => {
+    const urlParts = [
+      tenant,
+      space,
+      basePath,
+      page,
+      extension?.join("/"),
+    ].filter(Boolean);
+    const queryString = queryParams
+      ? new URLSearchParams(queryParams).toString()
+      : "";
+    return `/${urlParts.join("/")}${queryString ? `?${queryString}` : ""}`;
   };
+
+  const toTenant = (page?: string) => `/${params.tenant}/${page ?? ""}`;
+
+  const toSpace = (url: NavigationParams, inRoom = false, inMeet = false) => {
+    const { keepContext = false } = url;
+    const tenant = url.tenant ?? params.tenant;
+    const space = url.space ?? params.space;
+    const room = keepContext ? params.room : url.room;
+    const isRoom = keepContext ? params.room !== "room" : inRoom;
+    const isMeet = keepContext
+      ? Boolean(meetup && meetup !== "meetup")
+      : inMeet;
+    const page = url.page ?? routes.library.participants;
+    const extension = url.extension;
+    const queryParams = url.queryParams;
+
+    let basePath = "";
+    if (isRoom && room) basePath = `rooms/${room}`;
+    if (isMeet && meetup) basePath += `${basePath ? "/" : ""}meetups/${meetup}`;
+
+    return buildUrl(
+      { tenant, space, room, page, extension, queryParams },
+      basePath,
+    );
+  };
+
+  return { ...router, toTenant, toSpace };
 };
 
 export default useNavigation;

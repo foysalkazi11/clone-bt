@@ -17,7 +17,6 @@ import { faAdd } from "@fortawesome/pro-solid-svg-icons";
 
 const AppsPage = ({ params }: { params: Params }) => {
   const navigation = useNavigation();
-  const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
@@ -68,10 +67,14 @@ const AppsPage = ({ params }: { params: Params }) => {
             <Link
               key={app._id}
               className={styles.apps__item}
-              href={navigation.toSpace({
-                page: routes.library.apps,
-                extension: [app.slug],
-              })}
+              href={navigation.toSpace(
+                {
+                  page: routes.library.apps,
+                  extension: [app.slug],
+                },
+                true,
+                true,
+              )}
             >
               <div className={styles.apps__image}>
                 <img src={app.logo!} alt={app.name} />

@@ -95,6 +95,11 @@ export type AddNewMemberToASpaceRoomInput = {
   spaceRoomId: Scalars["String"]["input"];
 };
 
+export type AddNewParticipantsToDirectMeet = {
+  meetId: Scalars["String"]["input"];
+  users: Array<Scalars["ID"]["input"]>;
+};
+
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
@@ -1155,6 +1160,7 @@ export type GetMeetUpsInput = {
 
 export type GetShelfAnFileExtendedInfoInput = {
   isSpaceAsSlug?: InputMaybe<Scalars["Boolean"]["input"]>;
+  mediaId?: InputMaybe<Scalars["String"]["input"]>;
   mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
   shelfId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -3333,7 +3339,7 @@ export type GetUserAndGroupDataQuery = {
 
 export type ContentFragment = {
   __typename?: "MediaDataType";
-  _id?: string;
+  _id: string;
   name: string;
   url: string;
   image: string;

@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/alt-text */
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client";
-import React, { Fragment, useEffect, useMemo, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faArrowDownToLine,
@@ -11,50 +11,35 @@ import {
   faTimes,
 } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { TModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import Modal from "../Modal/Modal.component";
 
-import { FILE_TYPE_ICONS } from "data/icons";
-
 import styles from "./Viewer.module.scss";
-import { TFile } from "../Post/partials/File";
 import Link from "next/link";
-import getFileExtension from "utils/string/getFileExtension";
 
 import ExternalLink from "./partials/ExternalLink";
 import Audio from "./partials/Audio";
 import Video from "./partials/Video";
-import { Unsupported, UnsupportedFileType } from "./partials/Unsupported";
 import Document from "./partials/Document";
 import Image from "./partials/Image";
-import {
-  ContentsQuery,
-  MediaContentFragment,
-  MediaTypeEnum,
-} from "@type/graphql";
+import { MediaContentFragment, MediaTypeEnum } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import { useParams } from "next/navigation";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
-import routes from "routes";
 import useShelf, { useShelves } from "hooks/api/useShelf";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { GeneralViewerFooter as Footer } from "./partials/ViewerFooter";
 import { NotionPreview } from "./partials/NotionPreview";
-import { Client } from "@notionhq/client";
-import { NotionCompatAPI } from "notion-compat";
 import { addons } from "library/axios";
-import { set } from "lodash";
 import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import addContentToStream from "utils/storage/addContentToStream";
 
-export type ContentFragment =
-  ContentsQuery["listUserFileBundle"]["mediaData"][number] & {
-    contentFrom?: "archive" | "pageContent";
-    versionId?: string;
-  };
+export type ContentFragment = MediaContentFragment & {
+  contentFrom?: "archive" | "pageContent";
+  versionId?: string;
+};
 
 interface ViewerProps {
   show: boolean;
@@ -62,7 +47,7 @@ interface ViewerProps {
   contentFrom?: "archive" | "pageContent";
   onShow: (content: ContentFragment) => void;
   onHide: () => void;
-  onAddToShelf?: (folderId: string, file?: ContentFragment) => void;
+  onAddToShelf?: (folderId: string, file: ContentFragment) => void;
 }
 
 const Viewer = (props: React.PropsWithChildren<ViewerProps>) => {
@@ -176,13 +161,13 @@ export const EmbedViewer = (props: ViewerProps) => {
                     {
                       title: "Add to Shelf",
                       icon: faFolders,
-                      submenu: shelves.map(({ archiveInfo: folder }) => ({
+                      submenu: shelves.map(({ _id, archiveInfo: folder }) => ({
                         title: folder.archiveName,
                         icon: faFolders,
                         isSelected: folder.files?.includes(content?._id || ""),
                         handler: () =>
                           onAddToShelf
-                            ? onAddToShelf(folder._id, content)
+                            ? onAddToShelf(_id, content)
                             : toggleShelf(
                                 {
                                   files: [

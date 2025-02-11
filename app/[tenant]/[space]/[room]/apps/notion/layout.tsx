@@ -69,6 +69,7 @@ const NotionDefault = () => {
         page: routes.library.apps,
         extension: ["notion"],
         queryParams: { workspace, page: pages[0].id },
+        keepContext: true,
       }),
     );
   };
@@ -90,11 +91,11 @@ const NotionDefault = () => {
           className="mb-30 mt-10"
           label="Select Workspace"
           value={workspace}
-          onChange={(e) => onChangeAccount(e.target.value)}
           options={accounts.map((user) => ({
             id: user.appName,
             value: user.accountId,
           }))}
+          onChange={(e) => onChangeAccount(e.target.value)}
         />
         <hr />
         <ReactTree

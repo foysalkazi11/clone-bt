@@ -30,6 +30,7 @@ declare global {
   type MuteStatus = any;
   type Member = any;
   type UserProfile = any;
+  type MediaDataType = any;
 }
 
 export {};

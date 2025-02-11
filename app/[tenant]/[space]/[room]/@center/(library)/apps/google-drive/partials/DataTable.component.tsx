@@ -72,20 +72,13 @@ const DataTable = ({ files }: DataTableProps) => {
   const navigation = useNavigation();
 
   const shelves = useShelves();
-  const handleToUpdateCacheMessage = useUpdateCacheMessage();
-  const [addToStream] = useMutation(CREATE_POST, {
-    update(cache, { data }) {
-      if (!data || !data?.createMessage) return;
-      handleToUpdateCacheMessage(cache, data?.createMessage);
-    },
-  });
   const [addToShelf] = useMutation(CREATE_NEW_MEDIA_DATA);
 
   const space = params.space;
   const room = params.room === "room" ? "" : params.room;
 
   const addFileToShelf = useCallback(
-    async (folderId: string, file: ContentFragment) => {
+    async (folderId: string, file: Content) => {
       const account = searchParams.get("email");
       if (!account) return;
       try {
@@ -157,7 +150,6 @@ const DataTable = ({ files }: DataTableProps) => {
     getCoreRowModel: getCoreRowModel(),
   });
 
-  function addShelf(file: Content) {}
   return (
     <Fragment>
       <Viewer {...modal} onAddToShelf={addFileToShelf} />
@@ -201,7 +193,7 @@ const DataTable = ({ files }: DataTableProps) => {
 
 export default DataTable;
 
-function getDriveMetaInfo(file: FileData): Content {
+function getDriveMetaInfo(file: FileData): Partial<ContentFragment> {
   const fileType = getType(file.mimeType);
   const previewLink = getPreviewLink(file.webViewLink);
   return {
@@ -224,12 +216,7 @@ function getDriveMetaInfo(file: FileData): Content {
 const columnHelper = createColumnHelper<FileData>();
 const getColumns = (
   shelves: any[],
-  addFileToShelf: (
-    folderId: string,
-    fileId: string,
-    fileIcon: string,
-    file: FileData,
-  ) => void,
+  addFileToShelf: (folderId: string, file: Content) => void,
   addFileToStream: (file: FileData) => void,
 ) => [
   columnHelper.accessor("name", {
@@ -270,13 +257,11 @@ const getColumns = (
                 title: folder.archiveInfo.archiveName,
                 icon: faFolders,
                 isSelected: false,
-                handler: () =>
-                  addFileToShelf(
-                    folder._id,
-                    info.row.original.id,
-                    info.row.original.iconLink,
-                    info.row.original,
-                  ),
+                handler: () => {
+                  if (!folder._id) return;
+                  const metadata = getDriveMetaInfo(info.row.original);
+                  addFileToShelf(folder._id, metadata as ContentFragment);
+                },
               })),
             },
             {
@@ -299,7 +284,7 @@ const getColumns = (
 ];
 
 function formatBytes(bytes: number) {
-  if (bytes === 0) return "0 Bytes"; // Handle zero case
+  if (!bytes || bytes === 0) return "0 Bytes"; // Handle zero case
 
   const sizes = ["Bytes", "KB", "MB", "GB", "TB", "PB"];
   const i = Math.floor(Math.log(bytes) / Math.log(1024));
@@ -309,6 +294,7 @@ function formatBytes(bytes: number) {
 
   return `${formattedBytes} ${sizes[i]}`;
 }
+
 const types = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
