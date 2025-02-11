@@ -113,6 +113,7 @@ const GLOBAL_PROTECTED_PAGES = [
   "/account/complete-profile",
   `/integration/notion`,
   `/integration/google-drive`,
+  `/embed/blog`,
 ];
 
 // To handle only tenant specific auth pages
