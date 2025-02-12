@@ -81,7 +81,7 @@ export const EmbedViewer = (props: ViewerProps) => {
     }
 
     const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
-    if(base64Regex.test(str)){
+    if (base64Regex.test(str)) {
       return false;
     }
 

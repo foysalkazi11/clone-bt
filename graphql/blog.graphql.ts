@@ -20,6 +20,10 @@ export const SPACE_BLOG = gql(`
 		viewCounts
     isDraft
     publishDate
+    commentCounts
+		viewCounts
+    isDraft
+    publishDate
     author {
       _id
       firstName
@@ -27,6 +31,7 @@ export const SPACE_BLOG = gql(`
       displayName
     }
     spaceId {
+      name
       name
       slug
       spaceType

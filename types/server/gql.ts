@@ -30,7 +30,7 @@ const documents = {
     types.UpdateAnApplicationSettingForUserDocument,
   "\n  mutation DeleteAnApplicationForUser($appSettingId: String!) {\n    deleteAnApplicationForUser(appSettingId: $appSettingId)\n  }\n":
     types.DeleteAnApplicationForUserDocument,
-  "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      slug\n      spaceType\n    }\n  }\n":
+  "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
   "\n  mutation CreateBlog($input: CreateNewSpaceBlog!) {\n    createNewSpaceBlog(input: $input) {\n      ...Blog\n    }\n  }\n":
     types.CreateBlogDocument,
@@ -460,8 +460,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      slug\n      spaceType\n    }\n  }\n",
-): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      slug\n      spaceType\n    }\n  }\n"];
+  source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n",
+): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
