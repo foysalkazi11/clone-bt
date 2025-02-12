@@ -45,6 +45,7 @@ import { format } from "date-fns";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { APPROVE_BLOG } from "@graphql/blog.graphql";
+import { faBullseye, faCalendarDays } from "@fortawesome/pro-regular-svg-icons";
 
 const columnHelper = createColumnHelper<TRequestList>();
 const getColumns = (
@@ -172,6 +173,20 @@ const getColumns = (
           });
         },
       });
+      const [publish] = useMutation(APPROVE_BLOG, {
+        update: (cache) => {
+          cache.modify({
+            id: `SpaceBlog:${blogId}`,
+            fields: {
+              approveStatus() {
+                return {
+                  currentStatus: "PUBLISHED",
+                };
+              },
+            },
+          });
+        },
+      });
       const [decline] = useMutation(CANCEL_JOIN_REQUEST, {
         update: (cache) => {
           cache.modify({
@@ -207,6 +222,24 @@ const getColumns = (
                 decline({
                   variables: {
                     inviteId: info.row.original._id ?? "",
+                  },
+                });
+              },
+            },
+            {
+              title: "Schedule",
+              icon: faCalendarDays,
+              handler() {},
+            },
+            {
+              title: "Publish",
+              icon: faBullseye,
+              handler() {
+                publish({
+                  variables: {
+                    input: {
+                      blogId: blogId,
+                    },
                   },
                 });
               },

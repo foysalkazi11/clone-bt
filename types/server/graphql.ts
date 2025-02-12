@@ -178,6 +178,7 @@ export type ApplicationSettingInput = {
 
 export type ApproveBlogForHub = {
   blogId: Scalars["String"]["input"];
+  scheduleDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
 };
 
 export type ApproveStatus = {
@@ -291,7 +292,9 @@ export type BetweenObjet = {
 
 export enum BlogApproveStatusEnum {
   Approved = "APPROVED",
+  Denied = "DENIED",
   Published = "PUBLISHED",
+  Scheduled = "SCHEDULED",
   Submitted = "SUBMITTED",
 }
 
@@ -3051,6 +3054,15 @@ export type ApproveBlogForHubMutationVariables = Exact<{
 export type ApproveBlogForHubMutation = {
   __typename?: "Mutation";
   approveBlogForHub: string;
+};
+
+export type PublishBlogForHubMutationVariables = Exact<{
+  input: ApproveBlogForHub;
+}>;
+
+export type PublishBlogForHubMutation = {
+  __typename?: "Mutation";
+  publishBlogForHub: string;
 };
 
 export type GetAllGroupsForATenantQueryVariables = Exact<{
@@ -16754,6 +16766,54 @@ export const ApproveBlogForHubDocument = {
 } as unknown as DocumentNode<
   ApproveBlogForHubMutation,
   ApproveBlogForHubMutationVariables
+>;
+export const PublishBlogForHubDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "PublishBlogForHub" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "ApproveBlogForHub" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "publishBlogForHub" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  PublishBlogForHubMutation,
+  PublishBlogForHubMutationVariables
 >;
 export const GetAllGroupsForATenantDocument = {
   kind: "Document",

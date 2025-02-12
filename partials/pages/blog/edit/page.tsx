@@ -79,7 +79,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
   });
 
   const [isEditMode, setIsEditMode] = useState(false);
+  const [isDraft, setIsDraft] = useState(false);
   const [type, setType] = useState<"Blog" | "Doc">("Blog");
+  const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
 
   const editor = useEditor({
     extensions: [
@@ -101,6 +104,12 @@ const BlogEditor = (props: BlogDetailsProps) => {
           type: "paragraph",
         },
       ],
+    },
+    onUpdate() {
+      // Switching to draft mode if user modifies any content
+      if (!isDraft) {
+        setIsDraft(true);
+      }
     },
   });
 
@@ -223,9 +232,11 @@ const BlogEditor = (props: BlogDetailsProps) => {
   };
 
   async function onDraftPublish(data: TBlog) {
+    setSaving(true);
     await onSubmit("Draft", data);
   }
   async function onPublish(data: TBlog) {
+    setPublishing(true);
     await onSubmit("Publish", data);
   }
 
@@ -234,7 +245,13 @@ const BlogEditor = (props: BlogDetailsProps) => {
       <div className={styles.editor}>
         <header className={styles.editor__header}>
           <section className={styles.editor__action}>
-            <span>{blog?.isDraft ? "Draft" : "Published"}</span>
+            <span>
+              {isDraft
+                ? "Draft"
+                : data?.getASpaceBlogById.isDraft
+                  ? "Saved"
+                  : "Published"}
+            </span>
             <div>
               <button
                 className={styles.editor__btn_draft}

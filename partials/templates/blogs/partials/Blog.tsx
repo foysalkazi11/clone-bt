@@ -51,8 +51,7 @@ const BlogView = (props: Blog) => {
   const navigation = useNavigation();
   const onDeleteBlog = useDelete();
   const [getShelves, addToShelf] = useShelfSuggestions();
-  const { menuItems, blogRoute, blogCommentsRoute } =
-    useBlogFunctionality(props);
+  const { blogRoute, blogCommentsRoute } = useBlogFunctionality(props);
   const params = useParams<Params>();
   const isRoom = params.room !== "room";
   const isMeetup = false;
@@ -72,7 +71,7 @@ const BlogView = (props: Blog) => {
   function getBlogMetaData() {
     return {
       blogId: _id,
-      url: process.env.NEXT_PUBLIC_HOSTING_DOMAIN + blogRoute,
+      url: `${process.env.NEXT_PUBLIC_HOSTING_DOMAIN}/embed/blog?id=${_id}&tenant=${tenantSlug}`,
       name: props.title,
       description: props.description,
       type: "html",

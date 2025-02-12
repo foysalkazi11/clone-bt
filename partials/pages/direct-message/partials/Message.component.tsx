@@ -30,11 +30,9 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
   const { profile } = useParams<{ profile: string }>();
   const status = useReactiveVar(userStatus);
 
-  if (!userList) return <Message.Skeleton />;
+  if (!userList || !userList?.length) return <Message.Skeleton />;
   const date = getDateDistance(createdAt);
   const count = (userList && userList?.length) || 2;
-  // const conversationStatus = status[userInfo?._id!];
-  const conversationStatus = true;
   return (
     <Link
       href={
@@ -55,7 +53,7 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
             {count > 2 ? (
               <i className={styles.message__count}>{count}</i>
             ) : (
-              <Status online={status[userList[0]._id]} />
+              <Status online={status[getOtherUser(userList, id)]} />
             )}
             <h3>{chatUserName}</h3>
             <span>{date}</span>
@@ -69,6 +67,17 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
     </Link>
   );
 };
+
+function getOtherUser(user: any, myself: string) {
+  if (!user) return "";
+  if (!user.length) return "";
+  if (user.length !== 2) return "";
+
+  const otherUser = user.find((user: any) => user._id !== myself);
+  if (!otherUser) return "";
+
+  return otherUser._id;
+}
 
 const MessageSkeleton = () => {
   return (
