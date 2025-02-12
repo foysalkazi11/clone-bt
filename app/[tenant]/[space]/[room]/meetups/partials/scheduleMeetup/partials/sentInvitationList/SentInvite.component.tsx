@@ -50,7 +50,6 @@ import {
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Conversation from "app/[tenant]/[space]/[room]/settings/participants/access/partials/Conversation";
-import { filter } from "rxjs";
 const numArray = createNumArray(7);
 
 export type TInviteUser = {
@@ -108,11 +107,11 @@ const SentInvite = ({
   const [showMessages, setShowMessages] = useState(false);
   const [getChatIdForAdmin] = useLazyQuery(GET_CHAT_ID_FOR_ADMIN_MESSAGE);
 
-  const openAdminMessagePanel = async (value: string) => {
+  const openAdminMessagePanel = async (meetId: string, userId: string) => {
     try {
-      if (value) {
+      if (meetId && userId) {
         const { data } = await getChatIdForAdmin({
-          variables: { meetId: value },
+          variables: { input: { meetId, userId } },
         });
         setInvites([data?.getChatIdForAdminMessage?.inviteId || ""]);
         toggleAdminMessagePanel();

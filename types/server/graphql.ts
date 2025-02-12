@@ -95,6 +95,11 @@ export type AddNewMemberToASpaceRoomInput = {
   spaceRoomId: Scalars["String"]["input"];
 };
 
+export type AddNewParticipantsToDirectMeet = {
+  meetId: Scalars["String"]["input"];
+  users: Array<Scalars["ID"]["input"]>;
+};
+
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
@@ -1131,6 +1136,11 @@ export type GetBreadCrumbInput = {
   space: Scalars["String"]["input"];
 };
 
+export type GetChatIdForAdminMessageInput = {
+  meetId: Scalars["String"]["input"];
+  userId: Scalars["String"]["input"];
+};
+
 export type GetInviteInfoInput = {
   filterInvite?: InputMaybe<FilterInviteInput>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
@@ -1155,6 +1165,7 @@ export type GetMeetUpsInput = {
 
 export type GetShelfAnFileExtendedInfoInput = {
   isSpaceAsSlug?: InputMaybe<Scalars["Boolean"]["input"]>;
+  mediaId?: InputMaybe<Scalars["String"]["input"]>;
   mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
   shelfId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1608,6 +1619,7 @@ export type MentionsQueryInput = {
 
 export type MessageInput = {
   adminMessageFilter?: InputMaybe<AdminMessageFilter>;
+  approvalContextId?: InputMaybe<Scalars["String"]["input"]>;
   /**   linkData: LinkData */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
@@ -6113,6 +6125,60 @@ export type GetAScheduleMeetupInviteListQuery = {
   };
 };
 
+export type GetAScheduleMeetupDetailsViewQueryVariables = Exact<{
+  meetId: Scalars["String"]["input"];
+}>;
+
+export type GetAScheduleMeetupDetailsViewQuery = {
+  __typename?: "Query";
+  getAMeetInfo: {
+    __typename?: "BasicMeetup";
+    _id?: string | null;
+    meetId?: string | null;
+    meetupType?: MeetupTypeEnum | null;
+    name?: string | null;
+    description?: string | null;
+    createdBy?: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      image?: string | null;
+      firstName?: string | null;
+      lastName?: string | null;
+    } | null;
+    scheduleMessageSetting?: {
+      __typename?: "ScheduleMessageSetting";
+      date?: string | null;
+      time?: string | null;
+      duration?: string | null;
+      recurring?: string | null;
+      weekdays?: Array<string | null> | null;
+    } | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      email?: string | null;
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      messageSeen?: boolean | null;
+      createdAt?: any | null;
+      userId?: {
+        __typename?: "UserProfile";
+        _id: string;
+        email?: string | null;
+        description?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
+        image?: string | null;
+        displayName: string;
+        role?: RoleType | null;
+      } | null;
+    }> | null;
+    scheduleMemberAcceptanceChart?: {
+      __typename?: "ScheduleMemberAcceptanceChart";
+      invited: number;
+    } | null;
+  };
+};
+
 export type CreateMeetInviteMutationVariables = Exact<{
   input: CreateMeetInviteInput;
 }>;
@@ -6263,7 +6329,7 @@ export type SendMessagesToMeetParticipantsMutation = {
 };
 
 export type GetChatIdForAdminMessageQueryVariables = Exact<{
-  meetId: Scalars["String"]["input"];
+  input: GetChatIdForAdminMessageInput;
 }>;
 
 export type GetChatIdForAdminMessageQuery = {
@@ -22230,6 +22296,189 @@ export const GetAScheduleMeetupInviteListDocument = {
   GetAScheduleMeetupInviteListQuery,
   GetAScheduleMeetupInviteListQueryVariables
 >;
+export const GetAScheduleMeetupDetailsViewDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAScheduleMeetupDetailsView" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAMeetInfo" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "meetId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "meetId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+                { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "createdBy" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleMessageSetting" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "date" } },
+                      { kind: "Field", name: { kind: "Name", value: "time" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "duration" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "recurring" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "weekdays" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleMeetMembers" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "userId" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "email" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "description" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "firstName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "lastName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "displayName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "role" },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetingJoinStatus" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "messageSeen" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: {
+                    kind: "Name",
+                    value: "scheduleMemberAcceptanceChart",
+                  },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "invited" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAScheduleMeetupDetailsViewQuery,
+  GetAScheduleMeetupDetailsViewQueryVariables
+>;
 export const CreateMeetInviteDocument = {
   kind: "Document",
   definitions: [
@@ -22793,13 +23042,13 @@ export const GetChatIdForAdminMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "meetId" },
+            name: { kind: "Name", value: "input" },
           },
           type: {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "String" },
+              name: { kind: "Name", value: "GetChatIdForAdminMessageInput" },
             },
           },
         },
@@ -22813,10 +23062,10 @@ export const GetChatIdForAdminMessageDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "meetId" },
+                name: { kind: "Name", value: "input" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "meetId" },
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],

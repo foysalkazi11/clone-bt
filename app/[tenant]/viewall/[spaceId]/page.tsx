@@ -18,7 +18,7 @@ import { useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import { faCameraWeb } from "@fortawesome/pro-light-svg-icons";
+import { faCameraWeb, faTimes } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
 import {
   GET_ALL_RECENT_SPACES,
@@ -36,12 +36,16 @@ import {
 import useInViewPort from "hooks/interface/useInViewPort";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { useRouter } from "next/navigation";
 
 const limit = 12;
 
 const ViewAll = ({ params, searchParams }: PageProps) => {
   const spaceId = params?.spaceId;
   const [page, setPage] = useState(1);
+  const navigation = useNavigation();
+  const router = useRouter();
   const {
     data: userRecentSpaces,
     fetchMore: fetchMoreRecent,
@@ -172,6 +176,13 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
             <div>
               <div className={styles.headline}>
                 <h3>{`${viewAllData?.categoryName}`}</h3>
+                <IconButton
+                  icon={faTimes}
+                  variant="gray"
+                  iconColor="gray"
+                  className="mr-20"
+                  onClick={() => router.push(navigation.toTenant())}
+                />
               </div>
               <div className={styles.headlineBottomBorder}> </div>
               <div className={styles.discovery__viewAllCardContainer}>

@@ -15,7 +15,7 @@ const Pagination = (props: PaginationProps) => {
   const currentPage = table.getState().pagination.pageIndex;
   const pageSize = table.getState().pagination.pageSize;
   const paginationRange = usePagination({ currentPage, pageSize, totalCount });
-  console.log({ paginationRange, currentPage });
+  // console.log({ paginationRange, currentPage });
 
   if (!paginationRange) {
     return null;
@@ -52,8 +52,13 @@ const Pagination = (props: PaginationProps) => {
           return <li key={page}>{DOTS}</li>;
         }
         return (
-          <li key={page} className={`${page === currentPage ? styles.pagination__active : ""}`}>
-            <button onClick={() => table.setPageIndex(page as number)}>{page}</button>
+          <li
+            key={page}
+            className={`${page === currentPage ? styles.pagination__active : ""}`}
+          >
+            <button onClick={() => table.setPageIndex(page as number)}>
+              {page}
+            </button>
           </li>
         );
       })}

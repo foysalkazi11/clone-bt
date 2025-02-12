@@ -5,8 +5,13 @@ import React, { useEffect, useMemo } from "react";
 import MeetupMirror from "./partials/meetupMirror/MeetupMirror.component";
 import ScheduleMeetup from "./partials/scheduleMeetup/ScheduleMeetup.component";
 import CreateMeetupNow from "./partials/createMeetupNow/CreateMeetupNow.component";
+import ScheduleSummeryMeetupView from "./partials/scheduleSummeryMeetupView/ScheduleSummeryMeetupView.component";
 
-export type MeetupPanel = "meetup" | "scheduleMeetup" | "createMeetupNow";
+export type MeetupPanel =
+  | "meetup"
+  | "scheduleMeetup"
+  | "createMeetupNow"
+  | "scheduleMeetupDetailsView";
 
 const MeetupsPage = () => {
   const [activeMeetupPanel, setActiveSchedulePanel] =
@@ -50,6 +55,14 @@ const MeetupsPage = () => {
       case "createMeetupNow":
         return (
           <CreateMeetupNow
+            editMeetupId={editMeetupId}
+            changePanel={changePanel}
+            updateEditMeetupId={updateEditMeetupId}
+          />
+        );
+      case "scheduleMeetupDetailsView":
+        return (
+          <ScheduleSummeryMeetupView
             editMeetupId={editMeetupId}
             changePanel={changePanel}
             updateEditMeetupId={updateEditMeetupId}

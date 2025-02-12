@@ -1,9 +1,7 @@
 "use client";
 import React, { useMemo, useRef, useState } from "react";
 import { Drawer } from "vaul";
-
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
-
 import { useSpace } from "context/Space.context";
 import {
   DEFAULT_SELECTED,
@@ -21,16 +19,13 @@ import {
 } from "@type/graphql";
 
 import styles from "../index.module.scss";
-
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
-
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
 import { Streams } from "@atomic/organism/Streams/Streams.component";
-
 import OptionDrawer from "@atomic/organism/Threads/partials/Options.component";
 import {
   GET_ADMIN_STREAM,

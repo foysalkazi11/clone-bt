@@ -1,0 +1,7 @@
+@import "mixins";
+.summaryViewContainer {
+  padding: 2rem;
+  @include respond(xsm) {
+    padding: 1rem;
+  }
+}

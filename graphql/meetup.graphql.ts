@@ -133,6 +133,52 @@ export const GET_A_SCHEDULE_MEETUP_INVITE_LIST = gql(`
   }
 }
 `);
+
+export const GET_A_SCHEDULE_MEETUP_DETAILS_VIEW = gql(`
+ query GetAScheduleMeetupDetailsView($meetId: String!) {
+  getAMeetInfo(meetId: $meetId) {
+    _id
+		meetId
+		meetupType
+    name
+    description
+     createdBy {
+      _id
+      displayName
+      image
+      firstName
+      lastName
+    }
+      scheduleMessageSetting {
+      date
+      time
+      duration
+      recurring
+      weekdays
+    }
+		scheduleMeetMembers{
+			userId{
+				_id
+				email
+				description
+				firstName
+				lastName
+				image
+				displayName
+				role
+			}
+			email
+			meetingJoinStatus
+			messageSeen
+			createdAt
+		}
+    scheduleMemberAcceptanceChart {
+      invited
+    }
+  }
+}
+`);
+
 export const CREATE_MEET_INVITE = gql(`
  mutation CreateMeetInvite($input: CreateMeetInviteInput!) {
   createMeetInvite(input: $input) {
@@ -246,8 +292,8 @@ mutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {
 }
 `);
 export const GET_CHAT_ID_FOR_ADMIN_MESSAGE = gql(`
-query GetChatIdForAdminMessage($meetId: String!) {
-  getChatIdForAdminMessage(meetId: $meetId) {
+query GetChatIdForAdminMessage($input: GetChatIdForAdminMessageInput!) {
+  getChatIdForAdminMessage(input: $input) {
     chatId
     inviteId
   }

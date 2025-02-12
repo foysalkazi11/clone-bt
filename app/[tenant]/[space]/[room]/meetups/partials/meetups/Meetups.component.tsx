@@ -17,6 +17,7 @@ import {
   faCalendarLinesPen,
   faPenRuler,
   faCalendarCircleMinus,
+  faEye,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
@@ -212,6 +213,14 @@ const SingleMeetup = ({
     router.push(meetupLink);
   }, [meetup.id, router, updateUserMeetupStatus]);
 
+  const showMeetingDetailsView = React.useCallback(
+    (meetupId: string) => {
+      updateEditMeetupId(meetupId);
+      changePanel("scheduleMeetupDetailsView");
+    },
+    [changePanel, updateEditMeetupId],
+  );
+
   const menu: TMenu[] = useMemo(() => {
     let menuArray: TMenu[] = [];
     menuArray = [
@@ -254,6 +263,11 @@ const SingleMeetup = ({
     //http://localhost:3000/blending/kazi's-space/meetups/67604c64e81dd966d2b397d5/stream
     if (meetup.type === AVMeetupType.ScheduledMeeting) {
       menuArray.push({
+        title: "View",
+        icon: faEye,
+        handler: () => showMeetingDetailsView((meetup?.id as string) || ""),
+      });
+      menuArray.push({
         title: "Setup",
         icon: faPenRuler,
         handler: handleScheduleMeetingSetup,
@@ -267,6 +281,7 @@ const SingleMeetup = ({
     handleScheduleMeetingSetup,
     meetup.id,
     meetup.type,
+    showMeetingDetailsView,
     updateEditMeetupId,
   ]);
 
@@ -295,10 +310,27 @@ const SingleMeetup = ({
     [meetup.duration, meetup.endTime, meetup.startTime],
   );
 
+  const showMeetingDetailsViewPanel = (
+    meetingType: AVMeetupType,
+    meetupId: string,
+  ) => {
+    if (meetingType === AVMeetupType.ScheduledMeeting) {
+      updateEditMeetupId(meetupId);
+      changePanel("scheduleMeetupDetailsView");
+    }
+  };
+
   return (
     <div className={styles.meetup}>
       <div className="flex ai-center jc-between">
-        <h3 className={styles.meetup__title}>{meetup?.title}</h3>
+        <h3
+          className={`${styles.meetup__title} ${meetup?.type === AVMeetupType.ScheduledMeeting ? "pointer" : ""}`}
+          onClick={() =>
+            showMeetingDetailsViewPanel(meetup?.type, meetup?.id || "")
+          }
+        >
+          {meetup?.title}
+        </h3>
         <Menu items={menu} placement="bottom-start">
           <IconButton size={32} icon={faEllipsisV} />
         </Menu>
