@@ -24,11 +24,11 @@ import isEmpty from "@atomic/templates/messages/thread/utils/isEmpty";
 
 interface IUsePost {
   selected: TSelectedMessage;
-  invites: string[];
+  context: string[];
   filter: AdminMessageFilter;
 }
 const usePostMessage = (onReset: () => void, data: IUsePost) => {
-  const { selected, invites, filter } = data;
+  const { selected, context, filter } = data;
 
   const { id, name } = useUser();
   const { roomSlug } = useRoom();
@@ -111,11 +111,11 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
               room: roomSlug,
               parentId: selected.parent?._id,
               replySiblingParentId: selected.sibling?._id,
-              inviteId: invites[0],
+              // approvalContextId: context[0],
               ...content,
               adminMessageFilter: {
                 ...filter,
-                inviteIds: invites,
+                approvalContextIds: context,
               },
             },
           },
@@ -127,17 +127,15 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
       onReset();
     },
     [
+      context,
       editMessage,
       filter,
       id,
-      invites,
       name,
       onReset,
       postMessage,
       roomSlug,
-      selected.parent?._id,
-      selected.parent?.chatId,
-      selected.sibling,
+      selected,
       spaceId,
     ],
   );

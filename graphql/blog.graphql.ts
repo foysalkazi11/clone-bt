@@ -141,6 +141,7 @@ export const GET_ALL_BLOGS_FOR_APPROVAL = gql(`
         approveStatus {
           currentStatus
         }
+        contextId
       }
       total
     }

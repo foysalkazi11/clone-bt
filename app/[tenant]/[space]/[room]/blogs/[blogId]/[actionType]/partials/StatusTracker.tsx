@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo } from "react";
+import React, { Fragment, useEffect, useMemo } from "react";
 import styles from "./StatusTracker.module.scss";
 import { BlogApproveStatusEnum, SpaceBlogAccessQuery } from "@type/graphql";
 import { format, parseISO } from "date-fns";
 import { preconnect } from "react-dom";
+import BlogPublish from "@atomic/organism/Alert/BlogPublish.component";
 
 type ApproveStatus = SpaceBlogAccessQuery["getASpaceBlogById"]["approveStatus"];
 interface Status {
@@ -17,11 +18,14 @@ function getDate(date: string) {
   return formattedDate;
 }
 
-const StatusTracker = (props: ApproveStatus & { onPublish: () => void }) => {
+const StatusTracker = (
+  props: ApproveStatus & { onPublish: (notes: string) => void },
+) => {
   const { approvedAt, currentStatus, publishedAt, submittedAt, onPublish } =
     props;
 
   const [status, setStatus] = React.useState<Status[]>([]);
+  const [show, setShow] = React.useState(false);
 
   useEffect(() => {
     if (!props) return;
@@ -52,7 +56,7 @@ const StatusTracker = (props: ApproveStatus & { onPublish: () => void }) => {
     ]);
   }, [approvedAt, currentStatus, props, publishedAt, submittedAt]);
 
-  async function onSubmit() {
+  async function onSubmit(notes: string) {
     setStatus((prevStatus) => {
       return prevStatus.map((status) => {
         if (status.label === "Submitted") {
@@ -73,26 +77,38 @@ const StatusTracker = (props: ApproveStatus & { onPublish: () => void }) => {
         return status;
       });
     });
-    await onPublish();
+    await onPublish(notes);
   }
   return (
-    <div className={styles.timeline}>
-      <div className={styles["status-tracker"]}>
-        {status.map((progress) => (
-          <div key={progress.label} className={styles["status-tracker__item"]}>
+    <Fragment>
+      <BlogPublish
+        show={show}
+        onSubmit={onSubmit}
+        hideModal={() => setShow(false)}
+      />
+      <div className={styles.timeline}>
+        <div className={styles["status-tracker"]}>
+          {status.map((progress) => (
             <div
-              className={`${styles["status-tracker__circle"]} ${progress.completed ? styles["status-tracker__circle--completed"] : ""} ${progress.active ? styles["status-tracker__circle--current"] : ""}`}
+              key={progress.label}
+              className={styles["status-tracker__item"]}
             >
-              {progress.label}
+              <div
+                className={`${styles["status-tracker__circle"]} ${progress.completed ? styles["status-tracker__circle--completed"] : ""} ${progress.active ? styles["status-tracker__circle--current"] : ""}`}
+              >
+                {progress.label}
+              </div>
+              <div className={styles["status-tracker__date"]}>
+                {progress.date}&nbsp;
+              </div>
             </div>
-            <div className={styles["status-tracker__date"]}>
-              {progress.date}&nbsp;
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
+        <button onClick={() => setShow(true)}>
+          {currentStatus ? "Status" : "Submit"}
+        </button>
       </div>
-      <button onClick={onSubmit}>{currentStatus ? "Status" : "Submit"}</button>
-    </div>
+    </Fragment>
   );
 };
 

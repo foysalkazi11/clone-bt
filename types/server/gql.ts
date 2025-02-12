@@ -52,7 +52,7 @@ const documents = {
     types.GetAllRecentBlogsDocument,
   "\n  query SpaceForBlogHub($input: SpacesWithPublishedBlogsInput!) {\n    getSpacesWithPublishedBlogs(input: $input) {\n      _id\n      name\n      slug\n      blogsCount\n    }\n  }\n":
     types.SpaceForBlogHubDocument,
-  "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n      }\n      total\n    }\n  }\n":
+  "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n        contextId\n      }\n      total\n    }\n  }\n":
     types.BlogForApprovalDocument,
   "\n  query SpaceBlogAccess($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      accessStatus\n    }\n  }\n":
     types.SpaceBlogAccessDocument,
@@ -526,8 +526,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n      }\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n      }\n      total\n    }\n  }\n"];
+  source: "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n        contextId\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n        contextId\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

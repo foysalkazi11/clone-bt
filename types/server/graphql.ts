@@ -127,6 +127,7 @@ export type AdminChatReferenceContext = {
 };
 
 export type AdminMessageFilter = {
+  approvalContextIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   context?: InputMaybe<AdminChatReferenceContext>;
   inviteCategory?: InputMaybe<InviteCategoryEnum>;
   inviteIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -510,6 +511,7 @@ export type CreateEditSpaceBlog = {
   keywords?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
+  note?: InputMaybe<Scalars["String"]["input"]>;
   publishDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
@@ -2091,6 +2093,7 @@ export type SpaceHubSettingInput = {
 
 export type SpaceMessageInput = {
   adminChatIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  approvalContextIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   directMessageId?: InputMaybe<Scalars["String"]["input"]>;
@@ -2989,6 +2992,7 @@ export type BlogForApprovalQuery = {
     total: number;
     blogs: Array<{
       __typename?: "SpaceBlog";
+      contextId?: string | null;
       _id: string;
       slug: string;
       title: string;
@@ -16565,6 +16569,10 @@ export const BlogForApprovalDocument = {
                             },
                           ],
                         },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "contextId" },
                       },
                     ],
                   },
