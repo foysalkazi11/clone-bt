@@ -20,15 +20,22 @@ const Content = (props: ContentProps) => {
   const { icon } = getImage(content);
 
   const isLink = mediaType === MediaTypeEnum.Link;
+  
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
     if (urlRegex.test(str)) {
       return false;
     }
 
+    const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
+    if(base64Regex.test(str)){
+      return false;
+    }
+
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
+
 
   return (
     <li className={styles.content}>
