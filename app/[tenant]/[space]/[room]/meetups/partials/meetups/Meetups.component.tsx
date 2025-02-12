@@ -22,16 +22,20 @@ import {
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
 import { useParams, useRouter } from "next/navigation";
-import { AVMeetup, AVMeetup as MeetupType } from "@av-meetup-core/types";
+import {
+  AVMeetup,
+  AVMeetupSession,
+  AVMeetup as MeetupType,
+} from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import PastMeetups from "./partials/past/PastMeetups.component";
 import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
-import { addMinutes, format } from "date-fns";
 import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
+import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -43,6 +47,9 @@ const Meetups = ({
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
+  const { room, meetup, space } = useParams();
+  console.log(currentMeetups?.meetups);
+
   const menu: TMenu[] = useMemo(
     () => [
       {
@@ -94,7 +101,8 @@ const Meetups = ({
                 currentMeetups?.meetups?.map((meetup) => {
                   return (
                     meetup?.status !== AVMeetupModeStatus.Closed &&
-                    meetup.type !== AVMeetupType.DMMeet && (
+                    meetup.type !== AVMeetupType.DMMeet &&
+                    meetup.spaceId === space && (
                       <SingleMeetup
                         key={meetup.id}
                         meetup={meetup}
@@ -203,6 +211,11 @@ const SingleMeetup = ({
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
   const { updateUserMeetupStatus } = useMeetupContext();
+  // const duration = "";
+  const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
+    useTimeTracker(
+      new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
+    );
 
   const handleScheduleMeetingSetup = React.useCallback(() => {
     updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
@@ -320,6 +333,29 @@ const SingleMeetup = ({
     }
   };
 
+  const meetupStatus = React.useCallback(
+    (meetingType: AVMeetupType, session: AVMeetupSession) => {
+      let sessionStatus = "";
+      if (meetingType === AVMeetupType.ScheduledMeeting) {
+        if (session && session?.startedAt) {
+          sessionStatus = duration;
+        } else if (session && !session?.startedAt) {
+          sessionStatus = meetEvent ? `${meetEvent?.duration} ` : "";
+        } else {
+          sessionStatus = meetEvent
+            ? `${meetEvent?.duration} , ${meetEvent?.time}`
+            : "";
+        }
+      }
+      if (meetingType === AVMeetupType.Meeting) {
+        sessionStatus = session?.startedAt ? duration : "Now Today";
+      }
+
+      return sessionStatus;
+    },
+    [duration, meetEvent],
+  );
+
   return (
     <div className={styles.meetup}>
       <div className="flex ai-center jc-between">
@@ -340,13 +376,7 @@ const SingleMeetup = ({
       <span>
         {" "}
         <Icon size={16} icon={meetIcon(meetup.type)} color="primary" />{" "}
-        {meetup?.type === AVMeetupType.ScheduledMeeting
-          ? meetup?.session
-            ? "Now Today"
-            : meetEvent
-              ? `${meetEvent?.duration} , ${meetEvent?.time}`
-              : ""
-          : "Now, Today"}{" "}
+        {meetupStatus(meetup?.type, meetup?.session as AVMeetupSession)}{" "}
       </span>
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
         meetup?.session ? (
