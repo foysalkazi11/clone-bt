@@ -100,9 +100,15 @@ const ContentList = (props: ContentListProps) => {
       return false;
     }
 
+    const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
+    if(base64Regex.test(str)){
+      return false;
+    }
+
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
+
 
   const addMediaToShelf = React.useCallback(
     (media: Content, shelveId: string, isExist: boolean) => {

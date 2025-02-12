@@ -89,6 +89,7 @@ export const EmbedViewer = (props: ViewerProps) => {
     return emojiRegex.test(str);
   };
 
+
   if (!content) return;
 
   const { name, url, linkMetaData, mediaType } = content;
