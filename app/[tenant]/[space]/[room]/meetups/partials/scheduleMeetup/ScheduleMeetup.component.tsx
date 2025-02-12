@@ -1,12 +1,10 @@
 "use client";
 import React, { useEffect } from "react";
 import styles from "./ScheduleMeetup.module.scss";
-import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import { MeetupPanel } from "../../page";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import Schedule from "./partials/schedule/Schedule.component";
 import Invite from "./partials/invitation/Invite.component";
-import { SPACE_USER_TYPE } from "data/users";
 import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
@@ -41,14 +39,13 @@ import {
   MeetStatusEnum,
   CreateEditMeetStreamInput,
 } from "@type/graphql";
-import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
-import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import ScheduleMeetingSettings from "./partials/settings/ScheduleMeetingSettings.component";
+import useLocalStorage from "hooks/utils/useLocalStorage";
 
 export enum MonthlyWeekEnum {
   First = "First",
@@ -209,16 +206,21 @@ type ScheduleMeetupProps = {
   updateEditMeetupId?: (meetupId: string) => void;
 };
 
+// Add type for menu tabs
+type ScheduleMeetupTab = "Details" | "Settings" | "Invites";
+
 const ScheduleMeetup = ({
   changePanel = () => {},
   editMeetupId = "",
   updateEditMeetupId = () => {},
 }: ScheduleMeetupProps) => {
   // const [toggler, setToggler] = React.useState(true);
-  const [tabValue, setTabValue] = React.useState("Details");
+  const [tabValue, setTabValue] = useLocalStorage<ScheduleMeetupTab>(
+    "createScheduleMeetingTab",
+    "Details",
+  );
   const { space, room } = useParams();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
-  const { email, id } = useUser();
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),

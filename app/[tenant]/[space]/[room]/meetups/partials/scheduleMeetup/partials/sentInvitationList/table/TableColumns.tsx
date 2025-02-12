@@ -21,7 +21,9 @@ import {
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 const columnHelper = createColumnHelper<TRequestList>();
-export const columns = (toggleAdminMessagePanel: (value: string) => void) => [
+export const columns = (
+  toggleAdminMessagePanel: (value: string, userId: string) => void,
+) => [
   columnHelper.accessor("userId", {
     enableSorting: false,
     header: ({ table }) => (
@@ -127,6 +129,7 @@ export const columns = (toggleAdminMessagePanel: (value: string) => void) => [
   columnHelper.accessor("messageSeen", {
     enableSorting: false,
     cell: (info) => {
+      const member = info.row.original.userId;
       const isMessageSeen = info.getValue() || false;
       // const [show, setShow] = useState(false);
       return (
@@ -134,8 +137,11 @@ export const columns = (toggleAdminMessagePanel: (value: string) => void) => [
           <IconButton
             // className={styles.menu}
             onClick={() => {
-              //@ts-ignore
-              toggleAdminMessagePanel(info.row.original?.meetId || "");
+              toggleAdminMessagePanel(
+                //@ts-ignore
+                info.row.original?.meetId || "",
+                member?._id || "",
+              );
             }}
             icon={faCommentLines}
             // size={18}
@@ -155,7 +161,7 @@ export const columns = (toggleAdminMessagePanel: (value: string) => void) => [
       <IconButton
         // className={styles.menu}
         onClick={() => {
-          toggleAdminMessagePanel("");
+          toggleAdminMessagePanel("", "");
         }}
         icon={faCommentLines}
         // size={18}
