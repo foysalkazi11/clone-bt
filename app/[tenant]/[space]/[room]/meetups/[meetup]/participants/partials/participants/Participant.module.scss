@@ -1,0 +1,6 @@
+@import "mixins";
+
+.participantContainer {
+  // overflow: auto;
+  @include sidePanelPaddingWrapper;
+}

@@ -15,6 +15,8 @@ import notification from "library/notification";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
+import { useMutation } from "@apollo/client";
+import { ADD_NEW_PARTICIPANT_TO_DIRECT_MEET } from "@graphql/meetup.graphql";
 
 type AddParticipantProps = {
   chatId: string;
@@ -31,6 +33,9 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   const debounceValue = useDebounce(inputValue, 300);
   const { data } = useToGetMentionList(debounceValue, true);
+  const [addNewParticipantToDirectMeet] = useMutation(
+    ADD_NEW_PARTICIPANT_TO_DIRECT_MEET,
+  );
 
   const addNewParticipant = async () => {
     try {
@@ -44,16 +49,29 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           image: user?.image || "",
         })),
       });
-      const input: CreateEditMeetStreamInput = {
-        scheduleMeetMembers: selectedUsers?.map((user) => user?._id),
-      };
-      await handleUpdateMeetupStream(
-        {
-          createEditMeetStream: input,
-          editId: meetupId,
-        },
-        handleToUpdateCacheMessage,
-      );
+      const input = selectedUsers?.map((user) => user?._id);
+
+      if (chatId) {
+        await addNewParticipantToDirectMeet({
+          variables: {
+            input: {
+              meetId: meetupId,
+              users: input,
+            },
+          },
+        });
+      } else {
+        await handleUpdateMeetupStream(
+          {
+            createEditMeetStream: {
+              scheduleMeetMembers: input,
+            },
+            editId: meetupId,
+          },
+          handleToUpdateCacheMessage,
+        );
+      }
+
       setLoading(false);
       notification("success", "Invitation sent");
       changePanel("participants");
