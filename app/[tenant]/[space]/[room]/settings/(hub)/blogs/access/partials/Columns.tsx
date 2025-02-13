@@ -125,7 +125,7 @@ const getColumns = (
       );
     },
   }),
-  columnHelper.accessor("_id", {
+  columnHelper.accessor("contextId", {
     enableSorting: false,
     header: () => {
       return (

@@ -41,7 +41,7 @@ const BlogPage = () => {
     // },
   });
   const [editSpace] = useMutation(EDIT_SPACE_BLOG);
-  const onPublish = () => {
+  const onPublish = (note: string) => {
     editSpace({
       variables: {
         input: {
@@ -49,6 +49,7 @@ const BlogPage = () => {
           spaceId: space,
           editableObject: {
             isPublishedToHub: true,
+            note: note,
           },
         },
       },

@@ -48,11 +48,11 @@ interface MessageThreadProps {
   /** Default selected message for handling message as parent */
   defaultSelected?: TSelectedMessage;
   /** Filter by Invite Ids */
-  invites: string[];
+  context: string[];
   filter: AdminMessageFilter;
 }
 const MessageThread = (props: MessageThreadProps) => {
-  const { invites, conversation, defaultSelected, filter } = props;
+  const { context, conversation, defaultSelected, filter } = props;
   const searchParams = useSearchParams();
   const { meetup = "", profile = "" } = useParams();
 
@@ -88,11 +88,11 @@ const MessageThread = (props: MessageThreadProps) => {
       chatId: conversationId,
       parentId: defaultSelected?.parent?._id || "",
       filter: {
-        inviteIds: invites,
+        approvalContextIds: context,
       },
     };
     return variables;
-  }, [conversationId, defaultSelected?.parent?._id, invites, roomSlug]);
+  }, [context, conversationId, defaultSelected?.parent?._id, roomSlug]);
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
     GET_ADMIN_STREAM,
@@ -191,7 +191,7 @@ const MessageThread = (props: MessageThreadProps) => {
   // const onDeleteMessage = useDelete();
   const onPostMessage = usePost(handleReset, {
     selected,
-    invites,
+    context,
     filter,
   });
 
@@ -236,12 +236,9 @@ const MessageThread = (props: MessageThreadProps) => {
             <div id="top" ref={topRef} />
             {loading && data?.listAdminMessages.nextToken && <PostSkeleton />}
           </div>
-          {invites.length > 0 && (
-            <div className={`${styles.feed__editor}`}>
-              <MessageForm ref={editorRef} onClick={onPostMessage} />
-            </div>
-          )}
-
+          <div className={`${styles.feed__editor}`}>
+            <MessageForm ref={editorRef} onClick={onPostMessage} />
+          </div>
           <OptionDrawer
             selected={selected}
             onHide={onHideDrawer}

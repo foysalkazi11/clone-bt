@@ -168,7 +168,7 @@ const InvitedList = () => {
         }}
       >
         <Actionbar title="Admin Stream" />
-        <Conversation invites={invites} filter={filter} />
+        <Conversation context={invites} filter={filter} />
       </Panel>
       <Panel
         float
