@@ -498,11 +498,13 @@ export type CreateEditSpaceArchive = {
 
 export type CreateEditSpaceBlog = {
   approveStatus?: InputMaybe<ApproveStatus>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
   blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -687,11 +689,13 @@ export type CreateNewSpaceBlog = {
   approveStatus?: InputMaybe<ApproveStatus>;
   /**  note */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
   blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -2615,11 +2619,11 @@ export type BlogFragment = {
   isDraft?: boolean | null;
   publishDate?: any | null;
   author: {
-    __typename?: "Member";
+    __typename?: "UserProfile";
     _id: string;
     firstName?: string | null;
     lastName?: string | null;
-    displayName?: string | null;
+    displayName: string;
   };
   spaceId: {
     __typename?: "BasicSpace";
@@ -2656,11 +2660,11 @@ export type CreateBlogMutation = {
     isDraft?: boolean | null;
     publishDate?: any | null;
     author: {
-      __typename?: "Member";
+      __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
-      displayName?: string | null;
+      displayName: string;
     };
     spaceId: {
       __typename?: "BasicSpace";
@@ -2698,11 +2702,11 @@ export type EditBlogMutation = {
     isDraft?: boolean | null;
     publishDate?: any | null;
     author: {
-      __typename?: "Member";
+      __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
-      displayName?: string | null;
+      displayName: string;
     };
     spaceId: {
       __typename?: "BasicSpace";
@@ -2752,11 +2756,11 @@ export type BlogsQuery = {
       isDraft?: boolean | null;
       publishDate?: any | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -2795,11 +2799,11 @@ export type GetASpaceBlogByIdQuery = {
     isDraft?: boolean | null;
     publishDate?: any | null;
     author: {
-      __typename?: "Member";
+      __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
-      displayName?: string | null;
+      displayName: string;
     };
     spaceId: {
       __typename?: "BasicSpace";
@@ -2852,11 +2856,11 @@ export type GetAllPopularBlogsQuery = {
         publishedAt?: any | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -2901,11 +2905,11 @@ export type GetAllFeaturedBlogsQuery = {
         publishedAt?: any | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -2950,11 +2954,11 @@ export type GetAllRecentBlogsQuery = {
         publishedAt?: any | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -3016,11 +3020,11 @@ export type BlogForApprovalQuery = {
         currentStatus?: BlogApproveStatusEnum | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";

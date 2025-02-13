@@ -19,14 +19,9 @@ import {
   GET_SPACE_BLOGS,
 } from "@graphql/blog.graphql";
 import { useSpace } from "context/Space.context";
-import DocumentEditor from "@atomic/molecules/Editor/Document";
-
-import TextAlign from "@tiptap/extension-text-align";
-import StarterKit from "@tiptap/starter-kit";
-import TiptapLink from "@tiptap/extension-link";
 
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -36,8 +31,6 @@ import parseImage from "@atomic/molecules/Editor/utils/parseImage";
 import getUserName from "utils/string/userName";
 import { getAvatarPath } from "configs/images";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
-import { LinkEmbed } from "library/tiptap/LinkEmbed";
-import { ImageEditor } from "library/tiptap/ImageEditor";
 import Datefield from "@atomic/atoms/Forms/datepicker/Datepicker.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -48,6 +41,8 @@ import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { format, formatISO, parseISO } from "date-fns";
 import { blogSchema, TBlog } from "./types";
 import useStatus from "./hooks/useStatus";
+import TiptapEditor from "./partials/Editor";
+import { CreateEditSpaceBlog } from "@type/graphql";
 
 interface BlogDetailsProps {
   params: {
@@ -58,16 +53,19 @@ interface BlogDetailsProps {
 }
 
 const BlogEditor = (props: BlogDetailsProps) => {
-  const router = useRouter();
   const { params } = props;
-  const { blogId, actionType } = params;
+  const { blogId: blog_id, actionType } = params;
+
+  const searchParams = useSearchParams();
 
   const isEdit = actionType === "edit";
+  const blogId = blog_id || searchParams.get("blogId");
 
   const { id: space } = useSpace();
   const { slug: roomId } = useRoom();
   const { name, id } = useUser();
-  const navigator = useNavigation();
+  const pathname = usePathname();
+  const router = useRouter();
 
   const hookForm = useForm<TBlog>({
     resolver: zodResolver(blogSchema),
@@ -79,59 +77,39 @@ const BlogEditor = (props: BlogDetailsProps) => {
     mode: "onChange",
   });
 
+  console.log(hookForm.formState.dirtyFields, hookForm.formState.errors);
+
+  const [editId, setEditId] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
   const [isDraft, setIsDraft] = useState(false);
   const [type, setType] = useState<"Blog" | "Doc">("Blog");
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({}),
-      TextAlign.configure({
-        types: ["heading", "paragraph"],
-      }),
-      TiptapLink.configure({
-        openOnClick: false,
-      }),
-      LinkEmbed,
-      ImageEditor,
-    ],
-    autofocus: true,
-    content: {
-      type: "doc",
-      content: [
-        {
-          type: "paragraph",
-        },
-      ],
-    },
-  });
-
-  const state = useStatus(hookForm, editor);
   const { data } = useQuery(GET_BLOG, {
     variables: {
       input: {
         spaceId: space,
-        spaceBlogId: blogId,
+        spaceBlogId: blogId || "",
       },
     },
-    skip: !blogId || !editor || actionType !== "edit",
+    skip: !blog_id || actionType !== "edit",
     fetchPolicy: "network-only",
     onCompleted(data) {
       if (!data) return;
       const blog = data.getASpaceBlogById;
+      const content = JSON.parse(blog?.body!);
 
       hookForm.reset({
         title: blog.title,
         description: blog.description || "",
         publishDate: parseISO(blog.publishDate),
+        body: content,
       });
 
       setType(blog.type as any);
 
-      const content = JSON.parse(blog?.body!);
-      editor?.commands.setContent(content);
+      // editor?.commands.setContent(content);
       setIsEditMode(true);
     },
   });
@@ -174,23 +152,22 @@ const BlogEditor = (props: BlogDetailsProps) => {
     refetchQueries: [GET_ARCHIVES],
   });
 
-  const onSubmit = async (publishType: "Draft" | "Publish", data: TBlog) => {
-    if (!editor) return;
+  const onSubmit = async (data: TBlog, props: { [key: string]: string }) => {
+    console.log(data, props);
+    // const body = JSON.stringify(data.body);
+    // if (!body) return;
 
-    const body = JSON.stringify(editor.getJSON());
-    if (!body) return;
-
-    const coverImage = parseImage(editor);
-    const blogData = {
+    // const coverImage = parseImage(editor);
+    const blogData: CreateEditSpaceBlog = {
       title: data.title,
       description: data.description,
       type: type,
       publishDate: formatISO(data.publishDate!),
-      body,
-      coverImage,
-      isDraft: publishType === "Draft",
+      author: id,
+      // // coverImage,
+      ...props,
     };
-    if (isEditMode) {
+    if (isEditMode && blogId) {
       await editBlog({
         variables: {
           input: {
@@ -200,40 +177,49 @@ const BlogEditor = (props: BlogDetailsProps) => {
           },
         },
       });
-      toastSuccess("Blog edited successfully");
-      router.push(
-        navigator.toSpace({
-          page: routes.library.blogs,
-          extension: [blogId],
-        }),
-      );
+      // toastSuccess("Blog edited successfully");
+      // router.push(
+      //   navigator.toSpace({
+      //     page: routes.library.blogs,
+      //     extension: [blogId],
+      //   }),
+      // );
     } else {
       const blog = await createBlog({
         variables: {
           input: {
-            spaceSlug: space,
             ...blogData,
+            spaceSlug: space,
+            title: blogData.title!,
           },
         },
       });
-      toastSuccess("Blog created successfully");
-      if (blog.data)
-        window.location.replace(
-          navigator.toSpace({
-            page: routes.library.blogs,
-            extension: [blog?.data?.createNewSpaceBlog.slug],
-          }),
-        );
+      setIsEditMode(true);
+      router.push(`${pathname}?blogId=${blog.data?.createNewSpaceBlog.slug}`);
+
+      // if (publishType === "Publish") {
+      //   toastSuccess("Blog published successfully");
+      // } else {
+      // }
+      // if (blog.data)
+      //   window.location.replace(
+      //     navigator.toSpace({
+      //       page: routes.library.blogs,
+      //       extension: [blog?.data?.createNewSpaceBlog.slug],
+      //     }),
+      //   );
     }
   };
 
+  const state = useStatus(hookForm, onSubmit);
+
   async function onDraftPublish(data: TBlog) {
     setSaving(true);
-    await onSubmit("Draft", data);
+    // await onSubmit("Draft", data);
   }
   async function onPublish(data: TBlog) {
     setPublishing(true);
-    await onSubmit("Publish", data);
+    // await onSubmit("Publish", data);
   }
 
   return (
@@ -295,16 +281,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
             />
           </section>
         </header>
-        <DocumentEditor
-          height={`calc(100vh - (var(--header) + var(--center-panel-header) + ${headerHeight} + ${toolbarHeight})`}
-          editor={editor}
-        />
+        <TiptapEditor control={hookForm.control} />
       </div>
     </FormProvider>
   );
 };
-
-const headerHeight = "33rem";
-const toolbarHeight = "5rem";
 
 export default BlogEditor;

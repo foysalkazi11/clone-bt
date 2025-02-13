@@ -1,15 +1,32 @@
 import { Editor } from "@tiptap/react";
 import { IState, TBlog } from "../types";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useFormContext, UseFormReturn } from "react-hook-form";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-const useStatus = (hookForm: UseFormReturn<TBlog>, editor: Editor | null) => {
+const DRAFT_SAVE_INTERVAL = 30 * 1000;
+
+const useStatus = (
+  hookForm: UseFormReturn<TBlog>,
+  onSubmit: (data: TBlog, props: { [key: string]: any }) => Promise<void>,
+) => {
+  const searchParams = useSearchParams();
   const isFilled = useMemo(() => {
-    const requiredFields = ["title", "description"] as const;
+    const requiredFields = ["title", "description", "body"] as const;
     return requiredFields.every(
       (field) => hookForm.formState.dirtyFields[field],
     );
   }, [hookForm.formState]);
+
+  useEffect(() => {
+    if (!isFilled) return;
+    setInterval(() => {
+      onSubmit(hookForm.getValues(), {
+        isDraft: true,
+        draftBody: JSON.stringify(hookForm.getValues().body),
+      });
+    }, DRAFT_SAVE_INTERVAL);
+  }, [hookForm, isFilled, onSubmit]);
 
   const state = useMemo<IState>(() => {
     // None of the contents were modified
