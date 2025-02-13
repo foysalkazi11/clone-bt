@@ -503,6 +503,7 @@ export type CreateEditSpaceBlog = {
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -692,6 +693,7 @@ export type CreateNewSpaceBlog = {
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -6355,6 +6357,15 @@ export type GetChatIdForAdminMessageQuery = {
     chatId?: string | null;
     inviteId?: string | null;
   };
+};
+
+export type AddNewParticipantsToDirectMeetMutationVariables = Exact<{
+  input: AddNewParticipantsToDirectMeet;
+}>;
+
+export type AddNewParticipantsToDirectMeetMutation = {
+  __typename?: "Mutation";
+  addNewParticipantsToDirectMeet: string;
 };
 
 export type MentionFragment = {
@@ -23197,6 +23208,54 @@ export const GetChatIdForAdminMessageDocument = {
 } as unknown as DocumentNode<
   GetChatIdForAdminMessageQuery,
   GetChatIdForAdminMessageQueryVariables
+>;
+export const AddNewParticipantsToDirectMeetDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddNewParticipantsToDirectMeet" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "AddNewParticipantsToDirectMeet" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addNewParticipantsToDirectMeet" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddNewParticipantsToDirectMeetMutation,
+  AddNewParticipantsToDirectMeetMutationVariables
 >;
 export const MentionsDocument = {
   kind: "Document",

@@ -137,7 +137,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           />
         </Menu>
       </Actionbar>
-      <div>
+      <div className={styles.wrapper}>
         {chatId ? (
           <ParticipantList searchTerm={""} />
         ) : (

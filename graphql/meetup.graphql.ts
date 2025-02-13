@@ -299,3 +299,8 @@ export const GET_CHAT_ID_FOR_ADMIN_MESSAGE = gql(`
     }
   }
   `);
+export const ADD_NEW_PARTICIPANT_TO_DIRECT_MEET = gql(`
+  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {
+  addNewParticipantsToDirectMeet(input: $input)
+}
+  `);
