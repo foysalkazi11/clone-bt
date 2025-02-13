@@ -1,4 +1,7 @@
-import { faChevronLeft, faChevronRight } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faChevronLeft,
+  faChevronRight,
+} from "@fortawesome/pro-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useRef, useState } from "react";
 import React from "react";
@@ -10,7 +13,9 @@ type CarouselContainerProps = {
   showDots?: boolean;
   dotsStyle?: React.CSSProperties;
   carouselStyle?: React.CSSProperties;
-  carouseContainerStyle?: React.CSSProperties;
+  carouselContainerStyle?: React.CSSProperties;
+  carouselClass?: string;
+  carouselContainerClass?: string;
   showArrows?: boolean;
   scrollToItemNumber?: number;
 };
@@ -18,10 +23,12 @@ export function CarouselContainer({
   children,
   dotsStyle = {},
   carouselStyle = {},
-  carouseContainerStyle = {},
+  carouselContainerStyle = {},
   showDots = false,
   showArrows = true,
   scrollToItemNumber = 0,
+  carouselClass = "",
+  carouselContainerClass = "",
 }: CarouselContainerProps) {
   const scrollContainer = useRef<HTMLUListElement>(null);
   const [showLeftNav, setShowLeftNav] = useState(false);
@@ -34,7 +41,10 @@ export function CarouselContainer({
     const container = scrollContainer?.current;
     if (container) {
       const itemElements = container.querySelectorAll("li");
-      const itemWidth = itemElements.length > 0 ? itemElements[0].getBoundingClientRect().width : 0;
+      const itemWidth =
+        itemElements.length > 0
+          ? itemElements[0].getBoundingClientRect().width
+          : 0;
       const scrollTo = index * itemWidth;
       container.scrollTo({
         left: scrollTo,
@@ -44,21 +54,21 @@ export function CarouselContainer({
   };
 
   function scrollLeft() {
-    // const newActiveSlide = Math.max(activeSlide - 1, 0);
-    // setActiveSlide(newActiveSlide);
     scrollContainer?.current?.scrollBy({
       left: -window.innerWidth,
       behavior: "smooth",
     });
+    setActiveSlide((prev) => Math.max(prev - 1, 0));
   }
 
   function scrollRight() {
-    // const newActiveSlide = Math.min(activeSlide + 1, React.Children.count(children) - 1);
-    // setActiveSlide(newActiveSlide);
     scrollContainer?.current?.scrollBy({
       left: window.innerWidth,
       behavior: "smooth",
     });
+    setActiveSlide((prev) =>
+      Math.min(prev + 1, React.Children.count(children) - 1),
+    );
   }
 
   useEffect(() => {
@@ -66,7 +76,8 @@ export function CarouselContainer({
       const container = scrollContainer.current;
       if (container) {
         const itemElements = container.querySelectorAll("li");
-        const itemWidth = itemElements.length > 0 ? itemElements[0].clientWidth : 0;
+        const itemWidth =
+          itemElements.length > 0 ? itemElements[0].clientWidth : 0;
         const start = Math.floor(container.scrollLeft / itemWidth);
         const end = start + Math.floor(container.clientWidth / itemWidth);
         setVisibleItems({ start, end });
@@ -84,26 +95,27 @@ export function CarouselContainer({
     const handleScroll = () => {
       const container = scrollContainer.current;
       if (container) {
-        // Check if there are items to scroll to the left
+        const itemElements = container.querySelectorAll("li");
+        const itemWidth = itemElements[0]?.clientWidth || 0;
+        const newActiveSlide = Math.round(container.scrollLeft / itemWidth);
+        setActiveSlide(newActiveSlide);
         setShowLeftNav(container.scrollLeft > 0);
-
-        // Check if there are items to scroll to the right
-        setShowRightNav(container.scrollLeft < container.scrollWidth - container.clientWidth);
+        setShowRightNav(
+          container.scrollLeft < container.scrollWidth - container.clientWidth,
+        );
       }
     };
 
     const container = scrollContainer.current;
     if (container) {
-      // Initial check for navigation buttons visibility
       setShowLeftNav(container.scrollLeft > 0);
-      setShowRightNav(container.scrollLeft < container.scrollWidth - container.clientWidth);
-
-      // Add scroll event listener
+      setShowRightNav(
+        container.scrollLeft < container.scrollWidth - container.clientWidth,
+      );
       container.addEventListener("scroll", handleScroll);
     }
 
     return () => {
-      // Cleanup: Remove scroll event listener
       if (container) {
         container.removeEventListener("scroll", handleScroll);
       }
@@ -115,19 +127,32 @@ export function CarouselContainer({
   }, [scrollToItemNumber]);
 
   return (
-    <div className={styles.carouselContainer} style={carouseContainerStyle}>
-      <ul className={styles.carousel} style={carouselStyle} ref={scrollContainer}>
+    <div
+      className={`${styles.carouselContainer} ${carouselContainerClass}`}
+      style={carouselContainerStyle}
+    >
+      <ul
+        className={`${styles.carousel} ${carouselClass}`}
+        style={carouselStyle}
+        ref={scrollContainer}
+      >
         {children}
       </ul>
       <div className={styles.navBtnContainer}>
         {showArrows && showLeftNav && (
-          <button className={`${styles.nav_btn} ${styles["nav_btn--left"]}`} onClick={scrollLeft}>
+          <button
+            className={`${styles.nav_btn} ${styles["nav_btn--left"]}`}
+            onClick={scrollLeft}
+          >
             <FontAwesomeIcon icon={faChevronLeft} />
             <span className="sr_only">Scroll left</span>
           </button>
         )}
         {showArrows && showRightNav && (
-          <button className={`${styles.nav_btn} ${styles["nav_btn--right"]}`} onClick={scrollRight}>
+          <button
+            className={`${styles.nav_btn} ${styles["nav_btn--right"]}`}
+            onClick={scrollRight}
+          >
             <FontAwesomeIcon icon={faChevronRight} />
             <span className="sr_only">Scroll right</span>
           </button>
@@ -137,16 +162,13 @@ export function CarouselContainer({
       {showDots && (
         <div className={styles.dotsContainer} style={dotsStyle}>
           {React.Children.map(children, (_, index) => {
-            if (index < visibleItems.start || index > visibleItems.end) {
-              return (
-                <button
-                  key={index}
-                  className={`${styles.dot} ${index === activeSlide ? styles.activeDot : ""}`}
-                  onClick={() => scrollToItem(index)}
-                />
-              );
-            }
-            return null;
+            return (
+              <button
+                key={index}
+                className={`${styles.dot} ${index === activeSlide ? styles.activeDot : ""}`}
+                onClick={() => scrollToItem(index)}
+              />
+            );
           })}
         </div>
       )}
@@ -158,7 +180,10 @@ type CarouselItem = React.ComponentPropsWithoutRef<"li"> & {
   children: React.ReactNode;
 };
 
-export function CarouselItemWithFixedWidth({ children, ...props }: CarouselItem) {
+export function CarouselItemWithFixedWidth({
+  children,
+  ...props
+}: CarouselItem) {
   return (
     <li className={styles.item} {...props}>
       {children}

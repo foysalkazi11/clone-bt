@@ -43,7 +43,8 @@ interface HeaderProps {
 }
 
 type TMeetupTimer = "TIMER" | "CLOCK" | "DURATION" | "NONE";
-const MeetupHeader = ({ params }: HeaderProps) => {
+const MeetupHeader = ({ params, searchParams }: PageProps) => {
+  const viewStatus = searchParams?.viewStatus || "";
   const { tenant } = params;
   const { id: userId } = useUser();
   const [meetupTimer, setMeetupTimer] = useLocalStorage<TMeetupTimer>(
@@ -185,7 +186,7 @@ const MeetupHeader = ({ params }: HeaderProps) => {
       )}
 
       {/* <UserMenu /> */}
-      {userMeetupStatus.isPreviewed && (
+      {viewStatus !== "past" && userMeetupStatus.isPreviewed && (
         <div className={`${styles.header__middle}`}>
           <div className={`${styles.headerMiddleInfo}`}>
             <div className="d-flex ai-center jc-center">
