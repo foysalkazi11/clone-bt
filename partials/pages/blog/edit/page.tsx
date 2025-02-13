@@ -2,7 +2,13 @@
 import { useMutation, useQuery } from "@apollo/client";
 import { useEditor } from "@tiptap/react";
 import { useUser } from "context/Auth.context";
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import styles from "./page.module.scss";
 import { GET_ARCHIVES } from "@graphql/shelf.graphql";
@@ -40,18 +46,8 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { format, formatISO, parseISO } from "date-fns";
-
-const blogSchema = z.object({
-  title: z.string(),
-  description: z.string(),
-  publishDate: z.date().nullable(),
-});
-type TBlog = z.infer<typeof blogSchema>;
-const blogDefault: TBlog = {
-  title: "",
-  description: "",
-  publishDate: new Date(),
-};
+import { blogSchema, TBlog } from "./types";
+import useStatus from "./hooks/useStatus";
 
 interface BlogDetailsProps {
   params: {
@@ -75,7 +71,12 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   const hookForm = useForm<TBlog>({
     resolver: zodResolver(blogSchema),
-    defaultValues: blogDefault,
+    defaultValues: {
+      title: "",
+      description: "",
+      publishDate: new Date(),
+    },
+    mode: "onChange",
   });
 
   const [isEditMode, setIsEditMode] = useState(false);
@@ -105,14 +106,9 @@ const BlogEditor = (props: BlogDetailsProps) => {
         },
       ],
     },
-    onUpdate() {
-      // Switching to draft mode if user modifies any content
-      if (!isDraft) {
-        setIsDraft(true);
-      }
-    },
   });
 
+  const state = useStatus(hookForm, editor);
   const { data } = useQuery(GET_BLOG, {
     variables: {
       input: {
@@ -245,27 +241,18 @@ const BlogEditor = (props: BlogDetailsProps) => {
       <div className={styles.editor}>
         <header className={styles.editor__header}>
           <section className={styles.editor__action}>
-            <span>
-              {isDraft
-                ? "Draft"
-                : data?.getASpaceBlogById.isDraft
-                  ? "Saved"
-                  : "Published"}
-            </span>
+            {state?.status ? <span>{state.status}</span> : <i>&nbsp;</i>}
             <div>
-              <button
-                className={styles.editor__btn_draft}
-                onClick={hookForm.handleSubmit(onDraftPublish)}
-                disabled={!Boolean(editor?.state.doc.textContent.trim().length)}
-              >
-                {false ? <Spinner /> : "Save Draft"}
-              </button>
               <button
                 className={styles.editor__btn_publish}
                 onClick={hookForm.handleSubmit(onPublish)}
-                disabled={!Boolean(editor?.state.doc.textContent.trim().length)}
+                disabled={state?.action.disabled}
               >
-                {createLoading || editLoading ? <Spinner /> : "Publish"}
+                {createLoading || editLoading ? (
+                  <Spinner />
+                ) : (
+                  state?.action.label
+                )}
               </button>
             </div>
           </section>

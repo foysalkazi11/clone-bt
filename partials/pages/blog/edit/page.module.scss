@@ -82,6 +82,8 @@
     border: 1px solid transparent;
     &:disabled {
       cursor: not-allowed;
+      background-color: var(--foreground-light);
+      // color: var(--foreground);
     }
     &:hover {
       background: var(--primary-dark-3);
