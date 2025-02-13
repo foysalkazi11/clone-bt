@@ -43,10 +43,12 @@ const Call = () => {
   // const [ringtone, setRingtone] = useState<HTMLAudioElement>(
   //   new Audio(`/assets/audio/call.mp3`),
   // );
-  const [calling, setCalling] = useState<ICall | null>(null);
+  // const [calling, setCalling] = useState<ICall | null>(null);
   const [loading, setLoading] = useState(false);
   const [joining, setJoining] = React.useState(false);
-  const { updateUserMeetupStatus, isMeetup, meetupId } = useMeetupContext();
+  const { updateUserMeetupStatus, isMeetup, meetupId, meetupCalling } =
+    useMeetupContext();
+  const { calling, setCalling } = meetupCalling;
   const { actions } = useMeetup();
 
   useEffect(() => {
@@ -54,7 +56,7 @@ const Call = () => {
       setRingtone(new Audio(`/assets/audio/call.mp3`));
     }
   }, []);
-  
+
   const isInAlreadyMeetup = useMemo(
     () => isMeetup && meetupId,
     [isMeetup, meetupId],
@@ -70,8 +72,6 @@ const Call = () => {
   const navigate = useNavigation();
 
   useCallNotification((call: ICall) => {
-    console.log({ call });
-
     // Reseting join status before showing the call modal
     clearLoader();
     setCalling(call);

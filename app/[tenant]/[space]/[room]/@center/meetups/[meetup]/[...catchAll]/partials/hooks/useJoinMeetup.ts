@@ -20,7 +20,8 @@ const useJoinMeetup = () => {
   const { actions, service } = useMeetup();
   const { actions: previewActions } = usePreview();
   const { space, room, meetup: meetupId } = useParams();
-  const { updateUserMeetupStatus, currentMeetups } = useMeetupContext();
+  const { updateUserMeetupStatus, currentMeetups, meetupCalling } =
+    useMeetupContext();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
   const router = useRouter();
   const { id } = useUser();
@@ -68,13 +69,32 @@ const useJoinMeetup = () => {
 
   const handleRedirect = React.useCallback(() => {
     if (chatId) {
-      router.push(
-        navigate.toSpace({
-          space: "home",
-          page: routes.library.messages,
-          extension: [chatId, "conversation", routes.library.participants],
-        }),
-      );
+      if (meetupCalling?.calling) {
+        const calling = meetupCalling?.calling;
+        router.push(
+          navigate.toSpace({
+            space: "home",
+            page: routes.library.messages,
+            extension: [
+              calling?.context?.chatId || chatId,
+              "conversation",
+              "mirror",
+            ],
+            queryParams: {
+              meetup: calling?.meetId || "",
+            },
+          }),
+        );
+      } else {
+        router.push(
+          navigate.toSpace({
+            space: "home",
+            page: routes.library.messages,
+            extension: [chatId, "conversation", routes.library.participants],
+          }),
+        );
+      }
+
       //  router.push(
       //    navigate.toSpace({
       //      page: routes.library.participants,
@@ -82,9 +102,27 @@ const useJoinMeetup = () => {
       //    }),
       //  );
     } else {
-      router.push(navigate.toSpace({ page: routes.library.meetups }, isRoom));
+      if (meetupCalling?.calling) {
+        const calling = meetupCalling?.calling;
+        router.push(
+          navigate.toSpace(
+            {
+              space: calling.context?.space,
+              room: calling.context?.room,
+              page: routes.library.meetups,
+              extension: ["mirror", calling.meetId],
+              queryParams: {
+                chatId: calling.context?.chatId || "",
+              },
+            },
+            !!calling.context?.room,
+          ),
+        );
+      } else {
+        router.push(navigate.toSpace({ page: routes.library.meetups }, isRoom));
+      }
     }
-  }, [chatId, router, navigate, isRoom]);
+  }, [chatId, meetupCalling?.calling, router, navigate, isRoom]);
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
     if (!meetup) return notification("error", "Meetup not found");
