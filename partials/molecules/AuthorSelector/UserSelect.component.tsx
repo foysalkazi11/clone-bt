@@ -6,6 +6,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { GetAllUsersQuery } from "@type/graphql";
 import getUserName from "utils/string/userName";
 import { getAvatarPath } from "configs/images";
+import { useTenant } from "context/Tenant.context";
 
 type Author = GetAllUsersQuery["getAllMembersOfASpace"]["users"][number];
 type User = { id: string; name: string };
@@ -22,6 +23,7 @@ export const AuthorSelector: React.FC<AuthorSelectorProps> = ({
   authors,
   placeholder = "Select author",
 }) => {
+  const { slug } = useTenant();
   const [isOpen, setIsOpen] = useState(false);
 
   const toggleDropdown = () => setIsOpen(!isOpen);
@@ -43,7 +45,13 @@ export const AuthorSelector: React.FC<AuthorSelectorProps> = ({
       >
         {selectedAuthor ? (
           <div className={styles.selectedAuthor}>
-            <Avatar src={getAvatarPath("", selectedAuthor.id)} size={25} />
+            <Avatar
+              src={getAvatarPath(slug, selectedAuthor.id, {
+                version: false,
+                domain: true,
+              })}
+              size={25}
+            />
             <span className={styles.name}>{selectedAuthor.name}</span>
           </div>
         ) : (
@@ -69,7 +77,13 @@ export const AuthorSelector: React.FC<AuthorSelectorProps> = ({
               className={styles.option}
               onClick={() => handleSelect(author)}
             >
-              <Avatar src="" size={25} />
+              <Avatar
+                src={getAvatarPath(slug, author.member._id, {
+                  version: false,
+                  domain: true,
+                })}
+                size={25}
+              />
               <span className={styles.name}>{getUserName(author.member)}</span>
             </li>
           ))}

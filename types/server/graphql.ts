@@ -2618,6 +2618,7 @@ export type BlogFragment = {
   viewCounts?: number | null;
   isDraft?: boolean | null;
   publishDate?: any | null;
+  isPublished?: boolean | null;
   author: {
     __typename?: "UserProfile";
     _id: string;
@@ -2659,6 +2660,7 @@ export type CreateBlogMutation = {
     viewCounts?: number | null;
     isDraft?: boolean | null;
     publishDate?: any | null;
+    isPublished?: boolean | null;
     author: {
       __typename?: "UserProfile";
       _id: string;
@@ -2701,6 +2703,7 @@ export type EditBlogMutation = {
     viewCounts?: number | null;
     isDraft?: boolean | null;
     publishDate?: any | null;
+    isPublished?: boolean | null;
     author: {
       __typename?: "UserProfile";
       _id: string;
@@ -2755,6 +2758,7 @@ export type BlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       author: {
         __typename?: "UserProfile";
         _id: string;
@@ -2798,6 +2802,7 @@ export type GetASpaceBlogByIdQuery = {
     viewCounts?: number | null;
     isDraft?: boolean | null;
     publishDate?: any | null;
+    isPublished?: boolean | null;
     author: {
       __typename?: "UserProfile";
       _id: string;
@@ -2851,6 +2856,7 @@ export type GetAllPopularBlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
@@ -2900,6 +2906,7 @@ export type GetAllFeaturedBlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
@@ -2949,6 +2956,7 @@ export type GetAllRecentBlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
@@ -3015,6 +3023,7 @@ export type BlogForApprovalQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         currentStatus?: BlogApproveStatusEnum | null;
@@ -11881,6 +11890,7 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15607,6 +15617,7 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15722,6 +15733,7 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15892,6 +15904,7 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16007,6 +16020,7 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16198,6 +16212,7 @@ export const GetAllPopularBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16338,6 +16353,7 @@ export const GetAllFeaturedBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16478,6 +16494,7 @@ export const GetAllRecentBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16680,6 +16697,7 @@ export const BlogForApprovalDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",

@@ -38,7 +38,7 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import { format, formatISO, parseISO } from "date-fns";
+import { format, formatISO, isFuture, parseISO } from "date-fns";
 import { blogSchema, TBlog } from "./types";
 import useStatus from "./hooks/useStatus";
 import TiptapEditor from "./partials/Editor";
@@ -115,6 +115,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
       });
       setType(blog.type as any);
       setBlogId(params.blogId);
+      setAuthor({
+        id: blog.author._id,
+        name: getUserName(blog.author),
+      });
     },
   });
   const [createBlog, { loading: createLoading }] = useMutation(
@@ -162,11 +166,11 @@ const BlogEditor = (props: BlogDetailsProps) => {
         description: data.description,
         type: type,
         publishDate: formatISO(data.publishDate!),
-        author: id,
-        isPublished: !isDraft,
+        isPublished: blog?.isPublished || !isDraft,
         body: isDraft ? blog?.body : content,
         isDraft: isDraft,
         draftBody: content,
+        author: author.id,
       };
       try {
         if (isEdit) {
@@ -195,10 +199,22 @@ const BlogEditor = (props: BlogDetailsProps) => {
         console.log(error);
       } finally {
         if (isDraft) setSaved(true);
+        if (!isDraft)
+          toastSuccess("Your blog has been published successfully!");
         setIsPublishing(false);
       }
     },
-    [blog?.body, blogId, createBlog, editBlog, id, isEdit, space, type],
+    [
+      author.id,
+      blog?.body,
+      blog?.isPublished,
+      blogId,
+      createBlog,
+      editBlog,
+      isEdit,
+      space,
+      type,
+    ],
   );
 
   // useEffect(() => {
@@ -255,7 +271,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
               >
                 {isPublishing ? (
                   <Spinner />
-                ) : params.actionType === "edit" && !blog?.isDraft ? (
+                ) : blog?.isPublished ? (
                   "Published"
                 ) : (
                   "Publish"
@@ -266,8 +282,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
           <section className={styles.editor__meta}>
             <AuthorSelector
               authors={authors?.getAllMembersOfASpace.users! || []}
-              selectedAuthor={{ id: id, name: "Wahid" }}
-              onAuthorSelect={(author) => {}}
+              selectedAuthor={author}
+              onAuthorSelect={(author) => {
+                setAuthor(author);
+              }}
             />
             <fieldset className={styles.editor__type}>
               <label>Type</label>
@@ -279,7 +297,12 @@ const BlogEditor = (props: BlogDetailsProps) => {
                 }}
               />
             </fieldset>
-            <Datefield name="publishDate" />
+            <Datefield
+              name="publishDate"
+              active={
+                blog?.publishDate ? isFuture(parseISO(blog.publishDate)) : false
+              }
+            />
           </section>
           <section className="mt-20">
             <Textfield name="title" label="Title" className="mb-20" />

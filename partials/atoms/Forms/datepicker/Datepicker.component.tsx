@@ -11,11 +11,12 @@ import getIntDate from "utils/date/getIntDate";
 import { useController, useFormContext } from "react-hook-form";
 
 interface DateControlProps {
+  active?: boolean;
   value?: string | Date;
   onClick?: () => void;
 }
 const DateControl = (props: DateControlProps) => {
-  const { value, onClick } = props;
+  const { active, value, onClick } = props;
   const label = useMemo(() => {
     const date = typeof value === "string" ? getIntDate(value, "/") : value;
     if (!date) return "";
@@ -28,7 +29,12 @@ const DateControl = (props: DateControlProps) => {
   return (
     <div className={styles.date} onClick={onClick}>
       <Textfield required value={label} disabled />
-      <Icon icon={faCalendar} size={"2rem"} className={styles.date__icon} />
+      <Icon
+        icon={faCalendar}
+        size={"2rem"}
+        className={styles.date__icon}
+        color={active ? "primary" : "var(--foreground)"}
+      />
     </div>
   );
 };
@@ -38,6 +44,7 @@ interface DatefieldProps extends Partial<ReactDatePickerProps> {
   fluid?: boolean;
   minimum?: string | Date;
   maximum?: string | Date;
+  active?: boolean;
   onChange?: (
     date: Date | null,
     event: SyntheticEvent<any, Event> | undefined,
@@ -50,6 +57,7 @@ const Datefield = (props: DatefieldProps) => {
     name = "Datepicker",
     maximum,
     fluid,
+    active,
     ...datePickerProps
   } = props;
 
@@ -62,7 +70,7 @@ const Datefield = (props: DatefieldProps) => {
       fixedHeight
       onChange={field.onChange}
       selected={field.value}
-      customInput={<DateControl />}
+      customInput={<DateControl active={active} />}
     />
   );
 };
