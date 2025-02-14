@@ -93,6 +93,7 @@ const RoomForm = ({
         },
       },
     });
+    onClose();
   };
 
   return (

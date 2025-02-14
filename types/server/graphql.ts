@@ -498,6 +498,7 @@ export type CreateEditSpaceArchive = {
 
 export type CreateEditSpaceBlog = {
   approveStatus?: InputMaybe<ApproveStatus>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
   blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
@@ -688,6 +689,7 @@ export type CreateNewSpaceBlog = {
   approveStatus?: InputMaybe<ApproveStatus>;
   /**  note */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
   blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
@@ -2616,12 +2618,13 @@ export type BlogFragment = {
   viewCounts?: number | null;
   isDraft?: boolean | null;
   publishDate?: any | null;
+  isPublished?: boolean | null;
   author: {
-    __typename?: "Member";
+    __typename?: "UserProfile";
     _id: string;
     firstName?: string | null;
     lastName?: string | null;
-    displayName?: string | null;
+    displayName: string;
   };
   spaceId: {
     __typename?: "BasicSpace";
@@ -2657,12 +2660,13 @@ export type CreateBlogMutation = {
     viewCounts?: number | null;
     isDraft?: boolean | null;
     publishDate?: any | null;
+    isPublished?: boolean | null;
     author: {
-      __typename?: "Member";
+      __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
-      displayName?: string | null;
+      displayName: string;
     };
     spaceId: {
       __typename?: "BasicSpace";
@@ -2699,12 +2703,13 @@ export type EditBlogMutation = {
     viewCounts?: number | null;
     isDraft?: boolean | null;
     publishDate?: any | null;
+    isPublished?: boolean | null;
     author: {
-      __typename?: "Member";
+      __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
-      displayName?: string | null;
+      displayName: string;
     };
     spaceId: {
       __typename?: "BasicSpace";
@@ -2753,12 +2758,13 @@ export type BlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -2796,12 +2802,13 @@ export type GetASpaceBlogByIdQuery = {
     viewCounts?: number | null;
     isDraft?: boolean | null;
     publishDate?: any | null;
+    isPublished?: boolean | null;
     author: {
-      __typename?: "Member";
+      __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
-      displayName?: string | null;
+      displayName: string;
     };
     spaceId: {
       __typename?: "BasicSpace";
@@ -2849,16 +2856,17 @@ export type GetAllPopularBlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -2898,16 +2906,17 @@ export type GetAllFeaturedBlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -2947,16 +2956,17 @@ export type GetAllRecentBlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -3013,16 +3023,17 @@ export type BlogForApprovalQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         currentStatus?: BlogApproveStatusEnum | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -11758,6 +11769,27 @@ export type SetSoundSettingsMutation = {
   editASoundControlSetting: { __typename: "ControlSetting" };
 };
 
+export type GetAllUsersQueryVariables = Exact<{
+  input: GetAllMembersOfASpaceInput;
+}>;
+
+export type GetAllUsersQuery = {
+  __typename?: "Query";
+  getAllMembersOfASpace: {
+    __typename?: "UsersWithPagination";
+    users: Array<{
+      __typename?: "MemberFacilitator";
+      member: {
+        __typename?: "Member";
+        _id: string;
+        displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
+      };
+    }>;
+  };
+};
+
 export const ApplicationFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -11867,6 +11899,7 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15593,6 +15626,7 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15708,6 +15742,7 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15878,6 +15913,7 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15993,6 +16029,7 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16184,6 +16221,7 @@ export const GetAllPopularBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16324,6 +16362,7 @@ export const GetAllFeaturedBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16464,6 +16503,7 @@ export const GetAllRecentBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16666,6 +16706,7 @@ export const BlogForApprovalDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -35520,3 +35561,88 @@ export const SetSoundSettingsDocument = {
   SetSoundSettingsMutation,
   SetSoundSettingsMutationVariables
 >;
+export const GetAllUsersDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllUsers" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllMembersOfASpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMembersOfASpace" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "users" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        alias: { kind: "Name", value: "member" },
+                        name: { kind: "Name", value: "userId" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "displayName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "firstName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "lastName" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllUsersQuery, GetAllUsersQueryVariables>;

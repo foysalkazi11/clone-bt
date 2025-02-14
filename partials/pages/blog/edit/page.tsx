@@ -2,7 +2,13 @@
 import { useMutation, useQuery } from "@apollo/client";
 import { useEditor } from "@tiptap/react";
 import { useUser } from "context/Auth.context";
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import styles from "./page.module.scss";
 import { GET_ARCHIVES } from "@graphql/shelf.graphql";
@@ -13,14 +19,9 @@ import {
   GET_SPACE_BLOGS,
 } from "@graphql/blog.graphql";
 import { useSpace } from "context/Space.context";
-import DocumentEditor from "@atomic/molecules/Editor/Document";
-
-import TextAlign from "@tiptap/extension-text-align";
-import StarterKit from "@tiptap/starter-kit";
-import TiptapLink from "@tiptap/extension-link";
 
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -30,28 +31,23 @@ import parseImage from "@atomic/molecules/Editor/utils/parseImage";
 import getUserName from "utils/string/userName";
 import { getAvatarPath } from "configs/images";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
-import { LinkEmbed } from "library/tiptap/LinkEmbed";
-import { ImageEditor } from "library/tiptap/ImageEditor";
 import Datefield from "@atomic/atoms/Forms/datepicker/Datepicker.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import { format, formatISO, parseISO } from "date-fns";
-
-const blogSchema = z.object({
-  title: z.string(),
-  description: z.string(),
-  publishDate: z.date().nullable(),
-});
-type TBlog = z.infer<typeof blogSchema>;
-const blogDefault: TBlog = {
-  title: "",
-  description: "",
-  publishDate: new Date(),
-};
+import { format, formatISO, isFuture, parseISO } from "date-fns";
+import { blogSchema, TBlog } from "./types";
+import useStatus from "./hooks/useStatus";
+import TiptapEditor from "./partials/Editor";
+import { CreateEditSpaceBlog } from "@type/graphql";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faCheckCircle } from "@fortawesome/pro-solid-svg-icons";
+import { AuthorSelector } from "@atomic/molecules/AuthorSelector/UserSelect.component";
+import { GET_USER_LIST } from "@graphql/user.graphql";
+import { input } from "@testing-library/user-event/dist/cjs/event/input.js";
 
 interface BlogDetailsProps {
   params: {
@@ -62,86 +58,69 @@ interface BlogDetailsProps {
 }
 
 const BlogEditor = (props: BlogDetailsProps) => {
-  const router = useRouter();
   const { params } = props;
-  const { blogId, actionType } = params;
 
-  const isEdit = actionType === "edit";
-
+  const { id, name } = useUser();
   const { id: space } = useSpace();
   const { slug: roomId } = useRoom();
-  const { name, id } = useUser();
-  const navigator = useNavigation();
 
   const hookForm = useForm<TBlog>({
     resolver: zodResolver(blogSchema),
-    defaultValues: blogDefault,
+    defaultValues: {
+      title: "",
+      description: "",
+      publishDate: new Date(),
+    },
+    mode: "onChange",
   });
 
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [isDraft, setIsDraft] = useState(false);
+  const timeout = useRef<NodeJS.Timeout>();
+  const isValueAlreadySet = useRef(false);
   const [type, setType] = useState<"Blog" | "Doc">("Blog");
-  const [saving, setSaving] = useState(false);
-  const [publishing, setPublishing] = useState(false);
+  const [blogId, setBlogId] = useState("");
+  const [author, setAuthor] = useState({ id: id, name: name });
+  const [draft, setDraft] = useState("");
 
-  const editor = useEditor({
-    extensions: [
-      StarterKit.configure({}),
-      TextAlign.configure({
-        types: ["heading", "paragraph"],
-      }),
-      TiptapLink.configure({
-        openOnClick: false,
-      }),
-      LinkEmbed,
-      ImageEditor,
-    ],
-    autofocus: true,
-    content: {
-      type: "doc",
-      content: [
-        {
-          type: "paragraph",
-        },
-      ],
-    },
-    onUpdate() {
-      // Switching to draft mode if user modifies any content
-      if (!isDraft) {
-        setIsDraft(true);
-      }
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [modified, setModified] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const { data: authors } = useQuery(GET_USER_LIST, {
+    variables: {
+      input: {
+        spaceId: space,
+        getAll: true,
+      },
     },
   });
-
   const { data } = useQuery(GET_BLOG, {
     variables: {
       input: {
         spaceId: space,
-        spaceBlogId: blogId,
+        spaceBlogId: params.blogId,
       },
     },
-    skip: !blogId || !editor || actionType !== "edit",
+    skip: params.actionType !== "edit",
     fetchPolicy: "network-only",
     onCompleted(data) {
       if (!data) return;
       const blog = data.getASpaceBlogById;
-
+      const content = JSON.parse(blog?.body!);
+      console.log(content);
       hookForm.reset({
         title: blog.title,
         description: blog.description || "",
         publishDate: parseISO(blog.publishDate),
+        body: content,
       });
-
       setType(blog.type as any);
-
-      const content = JSON.parse(blog?.body!);
-      editor?.commands.setContent(content);
-      setIsEditMode(true);
+      setBlogId(params.blogId);
+      setAuthor({
+        id: blog.author._id,
+        name: getUserName(blog.author),
+      });
     },
   });
-
-  const blog = data?.getASpaceBlogById ?? null;
-
   const [createBlog, { loading: createLoading }] = useMutation(
     CREATE_SPACE_BLOG,
     {
@@ -173,120 +152,141 @@ const BlogEditor = (props: BlogDetailsProps) => {
       },
     },
   );
+  const [editBlog] = useMutation(EDIT_SPACE_BLOG);
 
-  const [editBlog, { loading: editLoading }] = useMutation(EDIT_SPACE_BLOG, {
-    refetchQueries: [GET_ARCHIVES],
-  });
+  const isEdit = blogId !== "";
+  const blog = data?.getASpaceBlogById ?? null;
+  const onSubmit = useCallback(
+    async (data: TBlog, isDraft: boolean) => {
+      // if (isEdit && saved) return;
+      if (!isDraft) setIsPublishing(true);
+      const content = JSON.stringify(data.body);
+      const blogData: CreateEditSpaceBlog = {
+        title: data.title,
+        description: data.description,
+        type: type,
+        publishDate: formatISO(data.publishDate!),
+        isPublished: blog?.isPublished || !isDraft,
+        body: isDraft ? blog?.body : content,
+        isDraft: isDraft,
+        draftBody: content,
+        author: author.id,
+      };
+      try {
+        if (isEdit) {
+          await editBlog({
+            variables: {
+              input: {
+                spaceId: space,
+                editId: blogId,
+                editableObject: blogData,
+              },
+            },
+          });
+        } else {
+          const blog = await createBlog({
+            variables: {
+              input: {
+                ...blogData,
+                spaceSlug: space,
+                title: blogData.title!,
+              },
+            },
+          });
+          setBlogId(blog.data?.createNewSpaceBlog.slug!);
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        if (isDraft) setSaved(true);
+        if (!isDraft)
+          toastSuccess("Your blog has been published successfully!");
+        setIsPublishing(false);
+      }
+    },
+    [
+      author.id,
+      blog?.body,
+      blog?.isPublished,
+      blogId,
+      createBlog,
+      editBlog,
+      isEdit,
+      space,
+      type,
+    ],
+  );
 
-  const onSubmit = async (publishType: "Draft" | "Publish", data: TBlog) => {
-    if (!editor) return;
+  // useEffect(() => {
+  //   const requiredFields = ["title", "description", "body"] as const;
+  //   const isFilled = requiredFields.every(
+  //     (field) => hookForm.getValues()[field] !== "",
+  //   );
+  //   if (!isFilled) return;
+  //   setModified(true);
+  // }, [hookForm]);
 
-    const body = JSON.stringify(editor.getJSON());
-    if (!body) return;
+  const values = useWatch({ control: hookForm.control });
 
-    const coverImage = parseImage(editor);
-    const blogData = {
-      title: data.title,
-      description: data.description,
-      type: type,
-      publishDate: formatISO(data.publishDate!),
-      body,
-      coverImage,
-      isDraft: publishType === "Draft",
-    };
-    if (isEditMode) {
-      await editBlog({
-        variables: {
-          input: {
-            spaceId: space,
-            editId: blogId,
-            editableObject: blogData,
-          },
-        },
-      });
-      toastSuccess("Blog edited successfully");
-      router.push(
-        navigator.toSpace({
-          page: routes.library.blogs,
-          extension: [blogId],
-        }),
-      );
-    } else {
-      const blog = await createBlog({
-        variables: {
-          input: {
-            spaceSlug: space,
-            ...blogData,
-          },
-        },
-      });
-      toastSuccess("Blog created successfully");
-      if (blog.data)
-        window.location.replace(
-          navigator.toSpace({
-            page: routes.library.blogs,
-            extension: [blog?.data?.createNewSpaceBlog.slug],
-          }),
-        );
+  // Checking if value was already placed
+  // useEffect(() => {
+  //   if (isValueAlreadySet.current) return;
+  //   isValueAlreadySet.current = true;
+  // }, [values]);
+
+  useEffect(() => {
+    // // If the page is in edit mode and it hasn't been modified yet we will skip this effect call
+    // if (isEdit && !isValueAlreadySet.current) return;
+
+    if (timeout.current) {
+      clearTimeout(timeout.current);
     }
-  };
 
-  async function onDraftPublish(data: TBlog) {
-    setSaving(true);
-    await onSubmit("Draft", data);
-  }
-  async function onPublish(data: TBlog) {
-    setPublishing(true);
-    await onSubmit("Publish", data);
-  }
+    timeout.current = setTimeout(() => {
+      hookForm.handleSubmit((data) => onSubmit(data, true))();
+    }, 5000);
+
+    return () => {
+      if (timeout.current) {
+        clearTimeout(timeout.current);
+      }
+    };
+  }, [values, hookForm, onSubmit, isEdit]);
 
   return (
     <FormProvider {...hookForm}>
       <div className={styles.editor}>
         <header className={styles.editor__header}>
           <section className={styles.editor__action}>
-            <span>
-              {isDraft
-                ? "Draft"
-                : data?.getASpaceBlogById.isDraft
-                  ? "Saved"
-                  : "Published"}
-            </span>
+            {hookForm.formState.isValid ? (
+              <span>Draft {saved && <Icon icon={faCheckCircle} />}</span>
+            ) : (
+              <i>&nbsp;</i>
+            )}
             <div>
               <button
-                className={styles.editor__btn_draft}
-                onClick={hookForm.handleSubmit(onDraftPublish)}
-                disabled={!Boolean(editor?.state.doc.textContent.trim().length)}
-              >
-                {false ? <Spinner /> : "Save Draft"}
-              </button>
-              <button
                 className={styles.editor__btn_publish}
-                onClick={hookForm.handleSubmit(onPublish)}
-                disabled={!Boolean(editor?.state.doc.textContent.trim().length)}
+                disabled={!hookForm.formState.isValid}
+                onClick={hookForm.handleSubmit((data) => onSubmit(data, false))}
               >
-                {createLoading || editLoading ? <Spinner /> : "Publish"}
+                {isPublishing ? (
+                  <Spinner />
+                ) : blog?.isPublished ? (
+                  "Published"
+                ) : (
+                  "Publish"
+                )}
               </button>
             </div>
           </section>
           <section className={styles.editor__meta}>
-            <div className={styles.editor__info}>
-              <Avatar
-                src={getAvatarPath(
-                  params.tenant,
-                  isEdit ? blog?.author._id! : id,
-                  {
-                    domain: true,
-                  },
-                )}
-                size="3.5rem"
-                className="mr-10"
-              />
-              <div>
-                <h4>{isEdit ? getUserName(blog?.author) : name}</h4>
-                {isEdit && <p>{convertToRelativeTime(blog?.createdAt)}</p>}
-              </div>
-            </div>
+            <AuthorSelector
+              authors={authors?.getAllMembersOfASpace.users! || []}
+              selectedAuthor={author}
+              onAuthorSelect={(author) => {
+                setAuthor(author);
+              }}
+            />
             <fieldset className={styles.editor__type}>
               <label>Type</label>
               <RadioButton
@@ -297,7 +297,12 @@ const BlogEditor = (props: BlogDetailsProps) => {
                 }}
               />
             </fieldset>
-            <Datefield name="publishDate" />
+            <Datefield
+              name="publishDate"
+              active={
+                blog?.publishDate ? isFuture(parseISO(blog.publishDate)) : false
+              }
+            />
           </section>
           <section className="mt-20">
             <Textfield name="title" label="Title" className="mb-20" />
@@ -308,16 +313,15 @@ const BlogEditor = (props: BlogDetailsProps) => {
             />
           </section>
         </header>
-        <DocumentEditor
-          height={`calc(100vh - (var(--header) + var(--center-panel-header) + ${headerHeight} + ${toolbarHeight})`}
-          editor={editor}
+        <TiptapEditor
+          control={hookForm.control}
+          onModify={() => {
+            // if (!modified) setModified(true);
+          }}
         />
       </div>
     </FormProvider>
   );
 };
-
-const headerHeight = "33rem";
-const toolbarHeight = "5rem";
 
 export default BlogEditor;

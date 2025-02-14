@@ -8,13 +8,13 @@ import {
   faEllipsisV,
   faPen,
   faTrash,
+  faCheckCircle,
 } from "@fortawesome/pro-solid-svg-icons";
 import { getAvatarPath } from "configs/images";
 import { usePanel } from "context/Panel.context";
 import { useTenant } from "context/Tenant.context";
 import { DEFAULT_BLOG_PLACEHOLDER } from "data/icons";
 import { useRouter } from "next-nprogress-bar";
-import { convertToRelativeTime } from "utils/date/converToRelativeTime";
 import { TSingleBlog } from "../types";
 
 import styles from "../BlogList.module.scss";
@@ -26,9 +26,12 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useParams } from "next/navigation";
-import { faFolders } from "@fortawesome/pro-regular-svg-icons";
+import { faCalendarDays, faFolders } from "@fortawesome/pro-regular-svg-icons";
 import { useShelfSuggestions } from "hooks/api/useShelf";
 import { useState } from "react";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO, format } from "date-fns";
+
 type Blog = TSingleBlog & {
   blogView: "blogGridViewContainer" | "blogListViewContainer";
   handleShowModal?: (content: TSingleBlog) => void;
@@ -42,6 +45,8 @@ const BlogView = (props: Blog) => {
     author,
     createdAt,
     coverImage,
+    isDraft,
+    publishDate,
     blogView = "blogGridViewContainer",
     handleShowModal,
   } = props;
@@ -117,7 +122,18 @@ const BlogView = (props: Blog) => {
               src={getAvatarPath(tenantSlug, author._id, { domain: true })}
               size="2.4rem"
             />
-            <span>{convertToRelativeTime(createdAt)}</span>
+            {isDraft ? (
+              <span>
+                <Icon icon={faCheckCircle} size={14} color="primary" /> Draft
+              </span>
+            ) : publishDate ? (
+              <span>
+                <Icon icon={faCalendarDays} size={14} color="primary" />
+                {publishDate && format(parseISO(publishDate), "MM.dd.yy")}
+              </span>
+            ) : (
+              <span>{createdAt && getDateAgo(parseISO(createdAt))}</span>
+            )}
           </div>
           <div className="flex ai-center gap-10">
             <Icon

@@ -173,7 +173,7 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
           toggler={toggleTab}
           setTogglerFunc={setToggleTab}
           leftToggleHeading="Details"
-          rightToggleHeading="Options"
+          rightToggleHeading="Access"
           headingStyle={{
             padding: "15px 5px",
           }}
