@@ -38,6 +38,11 @@
       align-items: center;
     }
   }
+  &__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
   &__info {
     display: flex;
     align-items: center;
@@ -93,12 +98,16 @@
     border: 1px solid var(--color-grey-2);
     padding: 1rem 2rem;
     position: relative;
+    border-radius: 6px;
     > label {
       font-size: 1.2rem;
       position: absolute;
       top: -6px; // Position it above the fieldset
       left: 16px; // Align it with the padding of the fieldset
-      background: #fff; // Match the background color
+      width: 4rem;
+      color: var(--foreground-light);
+      background: var(--background-light);
+      text-align: center;
     }
   }
 }

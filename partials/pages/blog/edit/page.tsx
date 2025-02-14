@@ -45,6 +45,7 @@ import TiptapEditor from "./partials/Editor";
 import { CreateEditSpaceBlog } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCheckCircle } from "@fortawesome/pro-solid-svg-icons";
+import { AuthorSelector } from "@atomic/molecules/AuthorSelector/UserSelect.component";
 
 interface BlogDetailsProps {
   params: {
@@ -72,6 +73,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
   });
 
   const timeout = useRef<NodeJS.Timeout>();
+  const isValueAlreadySet = useRef(false);
   const [type, setType] = useState<"Blog" | "Doc">("Blog");
   const [blogId, setBlogId] = useState("");
   const [draft, setDraft] = useState("");
@@ -135,7 +137,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
       },
     },
   );
-  const [editBlog, { loading: editLoading }] = useMutation(EDIT_SPACE_BLOG);
+  const [editBlog] = useMutation(EDIT_SPACE_BLOG);
 
   const isEdit = blogId !== "";
   const blog = data?.getASpaceBlogById ?? null;
@@ -198,8 +200,17 @@ const BlogEditor = (props: BlogDetailsProps) => {
   // }, [hookForm]);
 
   const values = useWatch({ control: hookForm.control });
+
+  // Checking if value was already placed
+  // useEffect(() => {
+  //   if (isValueAlreadySet.current) return;
+  //   isValueAlreadySet.current = true;
+  // }, [values]);
+
   useEffect(() => {
-    // setSaved(false);
+    // // If the page is in edit mode and it hasn't been modified yet we will skip this effect call
+    // if (isEdit && !isValueAlreadySet.current) return;
+
     if (timeout.current) {
       clearTimeout(timeout.current);
     }
@@ -213,13 +224,13 @@ const BlogEditor = (props: BlogDetailsProps) => {
         clearTimeout(timeout.current);
       }
     };
-  }, [values, hookForm, onSubmit]);
+  }, [values, hookForm, onSubmit, isEdit]);
 
   return (
     <FormProvider {...hookForm}>
       <div className={styles.editor}>
         <header className={styles.editor__header}>
-          <section className={styles.editor__action}>
+          <div className={styles.editor__action}>
             {hookForm.formState.isValid ? (
               <span>Draft {saved && <Icon icon={faCheckCircle} />}</span>
             ) : (
@@ -240,21 +251,13 @@ const BlogEditor = (props: BlogDetailsProps) => {
                 )}
               </button>
             </div>
-          </section>
-          <section className={styles.editor__meta}>
-            <div className={styles.editor__info}>
-              <Avatar
-                src={getAvatarPath(params.tenant, id, {
-                  domain: true,
-                })}
-                size="3.5rem"
-                className="mr-10"
-              />
-              <div>
-                <h4>{name}</h4>
-                {/* {isEdit && <p>{convertToRelativeTime(blog?.createdAt)}</p>} */}
-              </div>
-            </div>
+          </div>
+          <div className={styles.editor__form}>
+            <AuthorSelector
+              authors={[{ id: "wahid", name: "Wahid" }]}
+              selectedAuthor={{ id: "wahid", name: "Wahid" }}
+              onAuthorSelect={(author) => {}}
+            />
             <fieldset className={styles.editor__type}>
               <label>Type</label>
               <RadioButton
@@ -266,17 +269,20 @@ const BlogEditor = (props: BlogDetailsProps) => {
               />
             </fieldset>
             <Datefield name="publishDate" />
-          </section>
-          <section className="mt-20">
             <Textfield name="title" label="Title" className="mb-20" />
             <Textarea
               name="description"
               label="Description"
               style={{ minHeight: 80 }}
             />
-          </section>
+          </div>
         </header>
-        <TiptapEditor control={hookForm.control} />
+        <TiptapEditor
+          control={hookForm.control}
+          onModify={() => {
+            // if (!modified) setModified(true);
+          }}
+        />
       </div>
     </FormProvider>
   );

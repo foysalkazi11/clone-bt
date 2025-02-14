@@ -1,5 +1,5 @@
 import { Editor, useEditor } from "@tiptap/react";
-import React from "react";
+import React, { useEffect } from "react";
 import { Control, useController } from "react-hook-form";
 
 import DocumentEditor from "@atomic/molecules/Editor/Document";
@@ -11,7 +11,13 @@ import { LinkEmbed } from "library/tiptap/LinkEmbed";
 import { ImageEditor } from "library/tiptap/ImageEditor";
 import { TBlog } from "../types";
 
-const TiptapEditor = ({ control }: { control: Control<TBlog> }) => {
+const TiptapEditor = ({
+  control,
+  onModify,
+}: {
+  control: Control<TBlog>;
+  onModify?: any;
+}) => {
   const {
     field: { onChange, value },
   } = useController<TBlog>({
@@ -33,12 +39,17 @@ const TiptapEditor = ({ control }: { control: Control<TBlog> }) => {
       ImageEditor,
     ],
     autofocus: true,
-    content: value,
+    // content: JSON.stringify(value),
     onUpdate: ({ editor }) => {
       const content = editor.getJSON();
       onChange(content);
+      // onModify(true);
     },
   });
+
+  useEffect(() => {
+    editor?.commands.setContent(value);
+  }, [value]);
 
   return (
     <DocumentEditor
@@ -50,5 +61,5 @@ const TiptapEditor = ({ control }: { control: Control<TBlog> }) => {
 
 export default TiptapEditor;
 
-const headerHeight = "33rem";
+const headerHeight = "34rem";
 const toolbarHeight = "5rem";
