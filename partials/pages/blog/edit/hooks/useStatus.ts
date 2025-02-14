@@ -8,7 +8,7 @@ const DRAFT_SAVE_INTERVAL = 30 * 1000;
 
 const useStatus = (
   hookForm: UseFormReturn<TBlog>,
-  onSubmit: (data: TBlog, props: { [key: string]: any }) => Promise<void>,
+  onSubmit: (data: TBlog, isDraft: boolean) => Promise<void>,
 ) => {
   const searchParams = useSearchParams();
   const isFilled = useMemo(() => {
@@ -20,12 +20,12 @@ const useStatus = (
 
   useEffect(() => {
     if (!isFilled) return;
-    setInterval(() => {
-      onSubmit(hookForm.getValues(), {
-        isDraft: true,
-        draftBody: JSON.stringify(hookForm.getValues().body),
-      });
-    }, DRAFT_SAVE_INTERVAL);
+    // setInterval(() => {
+    //   onSubmit(hookForm.getValues(), {
+    //     isDraft: true,
+    //     draftBody: JSON.stringify(hookForm.getValues().body),
+    //   });
+    // }, DRAFT_SAVE_INTERVAL);
   }, [hookForm, isFilled, onSubmit]);
 
   const state = useMemo<IState>(() => {

@@ -16,6 +16,9 @@ import { watch } from "fs";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_GROUPS_FOR_A_TENANT } from "@graphql/collection.graphql";
 import { GET_ALL_ADDED_MEMBER_OF_SHELF_CONTENT } from "@graphql/shelf.graphql";
+import AddMember from "@atomic/organism/AddMember/AddMember.organism";
+import { CONTENT_ACCESS } from "data/access";
+import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 
 interface IMediaOptionsForEditProps {
   mediaId: string;
@@ -45,7 +48,7 @@ const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
 
   return (
     <div className={styles.mediaOptionsEditContainer}>
-      <div>
+      {/* <div>
         <h4 className={styles.mediaOptionsEditContainer__title}>
           Content Access
         </h4>
@@ -73,7 +76,26 @@ const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
             </Fragment>
           )}
         </fieldset>
-      </div>
+      </div> */}
+      <fieldset className={styles.shelf__access}>
+        <div className="flex ai-center jc-between">
+          <RadioButton
+            size={10}
+            options={CONTENT_ACCESS}
+            selected={accessType}
+            onChange={(e) => setAccessType(e.target.value as SpaceAccessEnum)}
+          />
+        </div>
+        {accessType !== SpaceAccessEnum.Public && (
+          <Fragment>
+            <p className="mt-30 mb-10">Invite People and Groups</p>
+            <AddMember
+              className="mt-30"
+              usersState={[participants, setParticipants]}
+            />
+          </Fragment>
+        )}
+      </fieldset>
       {accessType === SpaceAccessEnum.Private && (
         <div>
           <h4 className={styles.mediaOptionsEditContainer__title}>Pricing</h4>

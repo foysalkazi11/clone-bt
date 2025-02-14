@@ -11,7 +11,12 @@ import { useLazyQuery, useMutation } from "@apollo/client";
 import { CHECK_USER_EXISTENCE, CREATE_USER } from "@graphql/user.graphql";
 import { StatusType } from "@type/graphql";
 import { toastError } from "library/toast";
-import { signUp, resendSignUpCode } from "aws-amplify/auth";
+import {
+  signUp,
+  resendSignUpCode,
+  SignInWithRedirectInput,
+  signInWithRedirect,
+} from "aws-amplify/auth";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { getTenantImage } from "configs/images";
 import { useTenant } from "context/Tenant.context";
@@ -115,6 +120,13 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
     }
   };
 
+  const oAuthLogin = (provider: SignInWithRedirectInput["provider"]) => {
+    sessionStorage.setItem("oauth_tenant", params.tenant);
+    signInWithRedirect({
+      provider,
+    });
+  };
+
   useEffect(() => {
     if (signupEmail) {
       setValue("email", signupEmail);
@@ -150,14 +162,14 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
         </form>
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>
-          <IconButton variant="white">
+          <IconButton variant="white" onClick={() => oAuthLogin("Google")}>
             <img
               src="/assets/images/social/google.svg"
               alt="Icons"
               height="25px"
             />
           </IconButton>
-          <IconButton variant="white">
+          <IconButton variant="white" onClick={() => oAuthLogin("Facebook")}>
             <img
               src="/assets/images/social/facebook.svg"
               alt="Icons"
@@ -171,7 +183,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
               height="25px"
             />
           </IconButton>
-          <IconButton variant="white">
+          <IconButton variant="white" onClick={() => oAuthLogin("Apple")}>
             <img
               src="/assets/images/social/apple.svg"
               alt="Icons"
