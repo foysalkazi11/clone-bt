@@ -1,5 +1,6 @@
 .container {
   position: relative;
+  z-index: 100;
   width: 100%;
   max-width: 300px;
   border: 1px solid var(--border);

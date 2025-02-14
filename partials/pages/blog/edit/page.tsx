@@ -46,6 +46,8 @@ import { CreateEditSpaceBlog } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCheckCircle } from "@fortawesome/pro-solid-svg-icons";
 import { AuthorSelector } from "@atomic/molecules/AuthorSelector/UserSelect.component";
+import { GET_USER_LIST } from "@graphql/user.graphql";
+import { input } from "@testing-library/user-event/dist/cjs/event/input.js";
 
 interface BlogDetailsProps {
   params: {
@@ -76,12 +78,21 @@ const BlogEditor = (props: BlogDetailsProps) => {
   const isValueAlreadySet = useRef(false);
   const [type, setType] = useState<"Blog" | "Doc">("Blog");
   const [blogId, setBlogId] = useState("");
+  const [author, setAuthor] = useState({ id: id, name: name });
   const [draft, setDraft] = useState("");
 
   const [isPublishing, setIsPublishing] = useState(false);
   const [modified, setModified] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const { data: authors } = useQuery(GET_USER_LIST, {
+    variables: {
+      input: {
+        spaceId: space,
+        getAll: true,
+      },
+    },
+  });
   const { data } = useQuery(GET_BLOG, {
     variables: {
       input: {
@@ -230,7 +241,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
     <FormProvider {...hookForm}>
       <div className={styles.editor}>
         <header className={styles.editor__header}>
-          <div className={styles.editor__action}>
+          <section className={styles.editor__action}>
             {hookForm.formState.isValid ? (
               <span>Draft {saved && <Icon icon={faCheckCircle} />}</span>
             ) : (
@@ -251,11 +262,11 @@ const BlogEditor = (props: BlogDetailsProps) => {
                 )}
               </button>
             </div>
-          </div>
-          <div className={styles.editor__form}>
+          </section>
+          <section className={styles.editor__meta}>
             <AuthorSelector
-              authors={[{ id: "wahid", name: "Wahid" }]}
-              selectedAuthor={{ id: "wahid", name: "Wahid" }}
+              authors={authors?.getAllMembersOfASpace.users! || []}
+              selectedAuthor={{ id: id, name: "Wahid" }}
               onAuthorSelect={(author) => {}}
             />
             <fieldset className={styles.editor__type}>
@@ -269,13 +280,15 @@ const BlogEditor = (props: BlogDetailsProps) => {
               />
             </fieldset>
             <Datefield name="publishDate" />
+          </section>
+          <section className="mt-20">
             <Textfield name="title" label="Title" className="mb-20" />
             <Textarea
               name="description"
               label="Description"
               style={{ minHeight: 80 }}
             />
-          </div>
+          </section>
         </header>
         <TiptapEditor
           control={hookForm.control}

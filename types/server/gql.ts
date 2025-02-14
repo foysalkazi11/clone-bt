@@ -392,6 +392,8 @@ const documents = {
     types.SetStreamFlowDocument,
   "\n  mutation SetSoundSettings($input: EditASoundControlSetting) {\n    editASoundControlSetting(input: $input) {\n      __typename\n    }\n  }\n":
     types.SetSoundSettingsDocument,
+  "\n  query GetAllUsers($input: GetAllMembersOfASpaceInput!) {\n    getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n":
+    types.GetAllUsersDocument,
 };
 
 /**
@@ -1542,6 +1544,12 @@ export function gql(
 export function gql(
   source: "\n  mutation SetSoundSettings($input: EditASoundControlSetting) {\n    editASoundControlSetting(input: $input) {\n      __typename\n    }\n  }\n",
 ): (typeof documents)["\n  mutation SetSoundSettings($input: EditASoundControlSetting) {\n    editASoundControlSetting(input: $input) {\n      __typename\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllUsers($input: GetAllMembersOfASpaceInput!) {\n    getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllUsers($input: GetAllMembersOfASpaceInput!) {\n    getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};
