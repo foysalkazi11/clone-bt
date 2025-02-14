@@ -88,7 +88,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
         },
       },
       update: (cache) => {
-        cache.evict({ id: `Room:${roomSlug}` });
+        cache.evict({ id: `SpaceRoomPopulated:${roomSlug}` });
       },
     });
   };
@@ -290,7 +290,7 @@ const Room = (props: RoomProps & TRoom) => {
                   title: "Delete",
                   icon: faTrash,
                   handler(value) {
-                    onDeleteRoom(slug);
+                    onDeleteRoom(_id);
                   },
                 },
                 ...(accessStatus === InviteStatusType.Pending
