@@ -24,6 +24,10 @@ import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 import notification from "library/notification";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
+import { AVMeetupType } from "@av-meetup-core/enums";
+import { AVMeetupSession } from "@av-meetup-core/types";
+import { formatEventTime } from "utils/date/calculateTimeDuration";
+import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 
 const MeetupLanding = () => {
   const today = new Date();
@@ -38,7 +42,7 @@ const MeetupLanding = () => {
   //   () => currentMeetups?.findMeetup(meetupId),
   //   [meetupId, currentMeetups],
   // );
-  const { currentMeetup } = currentMeetups;
+  const { currentMeetup: meetup } = currentMeetups;
 
   const { handleJoinMeet, loading } = useJoinMeetup();
   const { slug: tenantId } = useTenant();
@@ -47,16 +51,35 @@ const MeetupLanding = () => {
     checkAndRequestPermissions();
   }, [checkAndRequestPermissions]);
 
-  // for accept space invite first need to login tenant (if not already)
-  // const signupRedirectLink = () => {
-  //   // const redirectUrl = `/${tenant}/user/invite/meetup/guest?meetupId=${meetupId}&itk=${token}&space=${space || params.space}&email=${email}&passcode=${passcode}`;
-  //   const redirectUrl = `/${tenant}/${space || params.space}/meetups/${meetupId}/stream/guest?meetupId=${meetupId}&itk=${token}&space=${space || params.space}&email=${email}&passcode=${passcode}`;
-  //   //https://dev.bigtopa.com/blending101/av-testing/meetups/6790d4c420f101dad271004d/stream
-  //   const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
-  //   router.push(
-  //     `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
-  //   );
-  // };
+  const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
+    useTimeTracker(
+      new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
+    );
+
+  const meetEvent = React.useMemo(
+    () =>
+      formatEventTime(
+        meetup?.startTime?.toString() as string,
+        meetup?.endTime?.toString() as string,
+        meetup?.duration as number,
+      ),
+    [meetup?.duration, meetup?.endTime, meetup?.startTime],
+  );
+
+  const meetupStatus = React.useCallback(
+    (meetingType: AVMeetupType, session: AVMeetupSession) => {
+      let sessionStatus = "";
+      if (meetingType === AVMeetupType.ScheduledMeeting) {
+        sessionStatus = meetEvent
+          ? `${formattedDate} , ${meetEvent?.duration}`
+          : formattedDate;
+      } else {
+        sessionStatus = `${formattedDate} ,  ${"Now Today"}`;
+      }
+      return sessionStatus;
+    },
+    [formattedDate, meetEvent],
+  );
 
   const handleJoinMeetup = () => {
     if (id) {
@@ -69,19 +92,28 @@ const MeetupLanding = () => {
       );
     }
   };
+  console.log({ meetup });
 
   return (
     <div className={styles.meetupLandingContainer}>
       <span className={styles.meetupLandingContainer__todayDate}>
         <Icon color="primary" icon={faCalendarDays} className="mr-10" />
-        {formattedDate}
+        {meetupStatus(
+          meetup?.type as AVMeetupType,
+          meetup?.session as AVMeetupSession,
+        )}{" "}
       </span>
-      <h1 className={styles.meetupLandingContainer__title}>
-        {currentMeetup?.title}
-      </h1>
+      <h1 className={styles.meetupLandingContainer__title}>{meetup?.title}</h1>
       <p className={styles.meetupLandingContainer__description}>
-        {currentMeetup?.description}
+        {meetup?.description}
       </p>
+      {meetup?.session?.startedAt && (
+        <div
+          className={styles.meetupLandingContainer__meetingCountDownContainer}
+        >
+          <span> {duration}</span>
+        </div>
+      )}
       <div className={styles.meetupLandingContainer__joinBtn}>
         <Button disabled={loading} onClick={handleJoinMeetup} butSize="lg">
           {loading ? (

@@ -22,7 +22,6 @@ $toolbar-height: 72px;
   padding-top: 2rem;
   width: 100%;
   height: calc(100vh - var(--header));
-  height: calc(100vh - var(--header));
   padding-right: 0.5rem;
   // overflow: auto;
   display: grid;
@@ -36,14 +35,11 @@ $toolbar-height: 72px;
 
   &--hightAdjustWithToolbar {
     height: calc(100vh - var(--header) - $toolbar-height);
-    height: calc(100vh - var(--header) - $toolbar-height);
   }
 
   &__presentersBottomView {
     z-index: 2;
-    z-index: 2;
     background-color: var(--background-dark);
-
     position: absolute;
     width: auto;
     max-width: 90.5rem;
@@ -77,13 +73,6 @@ $toolbar-height: 72px;
       &:hover {
         background-color: var(--background-light);
         transform: translate(-50%, 52%);
-      }
-      @include respond(md) {
-        transform: translate(-50%, 90%);
-        &:hover {
-          background-color: var(--background-light);
-          transform: translate(-50%, 0%);
-        }
       }
       @include respond(md) {
         transform: translate(-50%, 90%);
@@ -145,7 +134,6 @@ $toolbar-height: 72px;
   &--screenShare {
     grid-template-columns: auto minmax(15rem, 20rem);
     grid-auto-rows: calc(100vh - var(--header) - 32px);
-    grid-auto-rows: calc(100vh - var(--header) - 32px);
 
     &__toolbarAttach {
       grid-auto-rows: calc(100vh - var(--header) - 32px - $toolbar-height);
@@ -154,8 +142,6 @@ $toolbar-height: 72px;
     @include respond(md) {
       grid-template-columns: 1fr;
       overflow: auto;
-      display: flex;
-      flex-direction: column;
       display: flex;
       flex-direction: column;
     }
@@ -218,7 +204,6 @@ $toolbar-height: 72px;
       @include respond(md) {
         grid-column: 1;
         grid-row: 2;
-        display: flex;
         display: flex;
       }
     }
