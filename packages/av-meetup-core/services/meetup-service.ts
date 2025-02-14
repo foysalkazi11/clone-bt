@@ -135,6 +135,9 @@ const wsServiceURL = new URL(
   ),
 );
 
+console.log("serviceURL => ", serviceURL)
+console.log("wsServiceURL => ", wsServiceURL)
+
 export class MeetupService {
   private token?: string;
   private tenantId?: string;
