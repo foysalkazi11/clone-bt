@@ -21,15 +21,28 @@
   &__title {
     font-size: 3.6rem;
     color: var(--primary);
-    padding: 1rem;
+    padding: 2rem;
     font-weight: 600;
   }
   &__description {
     font-size: 1.8rem;
     color: var(--foreground);
+    width: 100%;
+    max-width: 100rem;
+    height: auto;
+    text-align: center;
+  }
+  &__meetingCountDownContainer {
+    padding: 1rem 2rem;
+    background-color: var(--background-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2rem;
+    border-radius: 20rem;
   }
   &__joinBtn {
-    margin-top: 3rem;
+    margin-top: 2rem;
   }
   &__contentContainer {
     width: 100%;
