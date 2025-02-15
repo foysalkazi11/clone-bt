@@ -27,7 +27,9 @@ import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { toastSuccess } from "library/toast";
 import { useRoom } from "context/Room.context";
-import parseImage from "@atomic/molecules/Editor/utils/parseImage";
+import parseImage, {
+  parseImageFromJson,
+} from "@atomic/molecules/Editor/utils/parseImage";
 import getUserName from "utils/string/userName";
 import { getAvatarPath } from "configs/images";
 import { convertToRelativeTime } from "utils/date/converToRelativeTime";
@@ -156,11 +158,13 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   const isEdit = blogId !== "";
   const blog = data?.getASpaceBlogById ?? null;
+  const navigator = useNavigation();
   const onSubmit = useCallback(
     async (data: TBlog, isDraft: boolean) => {
-      // if (isEdit && saved) return;
       if (!isDraft) setIsPublishing(true);
+      let slug: string;
       const content = JSON.stringify(data.body);
+      const coverImage = parseImageFromJson(data.body);
       const blogData: CreateEditSpaceBlog = {
         title: data.title,
         description: data.description,
@@ -171,10 +175,11 @@ const BlogEditor = (props: BlogDetailsProps) => {
         isDraft: isDraft,
         draftBody: content,
         author: author.id,
+        coverImage: coverImage,
       };
       try {
         if (isEdit) {
-          await editBlog({
+          const blog = await editBlog({
             variables: {
               input: {
                 spaceId: space,
@@ -183,6 +188,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
               },
             },
           });
+          slug = blog.data?.editASpaceBlog.slug!;
         } else {
           const blog = await createBlog({
             variables: {
@@ -193,14 +199,22 @@ const BlogEditor = (props: BlogDetailsProps) => {
               },
             },
           });
+          slug = blog.data?.createNewSpaceBlog.slug!;
           setBlogId(blog.data?.createNewSpaceBlog.slug!);
+        }
+        if (!isDraft) {
+          toastSuccess("Your blog has been published successfully!");
+          window.location.replace(
+            navigator.toSpace({
+              page: routes.library.blogs,
+              extension: [slug],
+            }),
+          );
         }
       } catch (error) {
         console.log(error);
       } finally {
         if (isDraft) setSaved(true);
-        if (!isDraft)
-          toastSuccess("Your blog has been published successfully!");
         setIsPublishing(false);
       }
     },
@@ -212,6 +226,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
       createBlog,
       editBlog,
       isEdit,
+      navigator,
       space,
       type,
     ],
@@ -236,7 +251,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
 
   useEffect(() => {
     // // If the page is in edit mode and it hasn't been modified yet we will skip this effect call
-    // if (isEdit && !isValueAlreadySet.current) return;
+    if (isEdit && !isValueAlreadySet.current) return;
 
     if (timeout.current) {
       clearTimeout(timeout.current);
@@ -259,7 +274,16 @@ const BlogEditor = (props: BlogDetailsProps) => {
         <header className={styles.editor__header}>
           <section className={styles.editor__action}>
             {hookForm.formState.isValid ? (
-              <span>Draft {saved && <Icon icon={faCheckCircle} />}</span>
+              <span>
+                Draft
+                {saved && (
+                  <Icon
+                    icon={faCheckCircle}
+                    color="var(--color-accepted)"
+                    className="ml-5"
+                  />
+                )}
+              </span>
             ) : (
               <i>&nbsp;</i>
             )}
@@ -297,12 +321,16 @@ const BlogEditor = (props: BlogDetailsProps) => {
                 }}
               />
             </fieldset>
-            <Datefield
-              name="publishDate"
-              active={
-                blog?.publishDate ? isFuture(parseISO(blog.publishDate)) : false
-              }
-            />
+            <fieldset style={{ textAlign: "right" }}>
+              <Datefield
+                name="publishDate"
+                active={
+                  blog?.publishDate
+                    ? isFuture(parseISO(blog.publishDate))
+                    : false
+                }
+              />
+            </fieldset>
           </section>
           <section className="mt-20">
             <Textfield name="title" label="Title" className="mb-20" />

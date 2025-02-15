@@ -253,3 +253,10 @@
     // height: calc(100%);
   }
 }
+
+.icon {
+  cursor: pointer;
+  &:hover {
+    color: var(--primary, #fe5d1f);
+  }
+}

@@ -9,6 +9,7 @@ import {
   faPen,
   faTrash,
   faCheckCircle,
+  faCalendarDays,
 } from "@fortawesome/pro-solid-svg-icons";
 import { getAvatarPath } from "configs/images";
 import { usePanel } from "context/Panel.context";
@@ -26,7 +27,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useParams } from "next/navigation";
-import { faCalendarDays, faFolders } from "@fortawesome/pro-regular-svg-icons";
+import { faFolders } from "@fortawesome/pro-regular-svg-icons";
 import { useShelfSuggestions } from "hooks/api/useShelf";
 import { useState } from "react";
 import getDateAgo from "utils/date/getDateAgo";
@@ -124,11 +125,22 @@ const BlogView = (props: Blog) => {
             />
             {isDraft ? (
               <span>
-                <Icon icon={faCheckCircle} size={14} color="primary" /> Draft
+                <Icon
+                  icon={faCheckCircle}
+                  size={14}
+                  className="mr-5"
+                  color="var(--color-pending)"
+                />
+                Draft
               </span>
             ) : publishDate ? (
               <span>
-                <Icon icon={faCalendarDays} size={14} color="primary" />
+                <Icon
+                  icon={faCalendarDays}
+                  size={14}
+                  className="mr-5"
+                  color="var(--color-pending)"
+                />
                 {publishDate && format(parseISO(publishDate), "MM.dd.yy")}
               </span>
             ) : (
@@ -137,7 +149,7 @@ const BlogView = (props: Blog) => {
           </div>
           <div className="flex ai-center gap-10">
             <Icon
-              className="pointer"
+              className={styles.icon}
               icon={faCommentLines}
               onClick={(e) => {
                 router.push(blogCommentsRoute);
@@ -202,7 +214,11 @@ const BlogView = (props: Blog) => {
                 },
               ]}
             >
-              <Icon icon={faEllipsisV} onClick={(e) => e.stopPropagation()} />
+              <Icon
+                icon={faEllipsisV}
+                onClick={(e) => e.stopPropagation()}
+                className={styles.icon}
+              />
             </Menu>
           </div>
         </footer>

@@ -144,7 +144,7 @@ export const SpaceMenu = () => {
     );
   }
   return (
-    <div className={styles.menuScroll}>
+    <Fragment>
       <RequestAccess
         name={requestingSpace?.name}
         type={requestingSpace?.spaceType}
@@ -250,7 +250,7 @@ export const SpaceMenu = () => {
           </button>
         );
       })}
-    </div>
+    </Fragment>
   );
 };
 
@@ -324,84 +324,84 @@ const LibraryMenu = (props: LibraryMenuProps) => {
         hideModal={() => setRequestingShelf(null)}
       />
 
-      <div className={styles.menuScroll}>
-        {archives?.map((archive) => (
-          <button
-            key={archive._id}
-            className={`${styles.link} ${activeMenu.includes(archive._id) ? styles["link--active"] : ""} `}
-            onClick={() => {
-              if (
-                archive.settings.archiveAccess === SpaceAccessEnum.Private &&
-                archive.accessStatus === null
-              ) {
-                return setRequestingShelf(archive);
-              }
-              router.push(
-                navigate.toSpace(
-                  {
-                    page: basePath + "archive",
-                    extension: [archive._id],
-                    queryParams: {
-                      ...queryParamsObject,
-                    },
+      {/* <div className={styles.menuScroll}> */}
+      {archives?.map((archive) => (
+        <button
+          key={archive._id}
+          className={`${styles.link} ${activeMenu.includes(archive._id) ? styles["link--active"] : ""} `}
+          onClick={() => {
+            if (
+              archive.settings.archiveAccess === SpaceAccessEnum.Private &&
+              archive.accessStatus === null
+            ) {
+              return setRequestingShelf(archive);
+            }
+            router.push(
+              navigate.toSpace(
+                {
+                  page: basePath + "archive",
+                  extension: [archive._id],
+                  queryParams: {
+                    ...queryParamsObject,
                   },
-                  isRoom,
-                  isMeetup,
-                ),
-              );
-            }}
-          >
-            <a>
-              <Icon
-                className={styles.link__icon}
-                icon={
-                  archive.archiveInfo.archiveType === ArchiveTypeEnum.NoFlow
-                    ? faFolders
-                    : archive.isSourceVersion
-                      ? faSourceShelf
-                      : faSharedShelf
-                }
-                size={20}
-              />
-              <h4>
-                {archive.archiveInfo.archiveName}
-                {archive.settings.archiveAccess === SpaceAccessEnum.Private &&
-                  archive.accessStatus !== InviteStatusType.Accepted && (
-                    <Icon
-                      icon={faLock}
-                      size={12}
-                      className="ml-5"
-                      color={theme.status[archive.accessStatus || "default"]}
-                    />
-                  )}
-              </h4>
-            </a>
-          </button>
-        ))}
-        {libraries.map((menu) => (
-          <Link
-            key={menu.link}
-            title={menu.title}
-            link={navigate.toSpace(
-              {
-                page: menu.link,
-                extension:
-                  space === "home" && menu.link === "blogs" ? ["hub"] : [],
-                queryParams: {
-                  ...queryParamsObject,
                 },
+                isRoom,
+                isMeetup,
+              ),
+            );
+          }}
+        >
+          <a>
+            <Icon
+              className={styles.link__icon}
+              icon={
+                archive.archiveInfo.archiveType === ArchiveTypeEnum.NoFlow
+                  ? faFolders
+                  : archive.isSourceVersion
+                    ? faSourceShelf
+                    : faSharedShelf
+              }
+              size={20}
+            />
+            <h4>
+              {archive.archiveInfo.archiveName}
+              {archive.settings.archiveAccess === SpaceAccessEnum.Private &&
+                archive.accessStatus !== InviteStatusType.Accepted && (
+                  <Icon
+                    icon={faLock}
+                    size={12}
+                    className="ml-5"
+                    color={theme.status[archive.accessStatus || "default"]}
+                  />
+                )}
+            </h4>
+          </a>
+        </button>
+      ))}
+      {libraries.map((menu) => (
+        <Link
+          key={menu.link}
+          title={menu.title}
+          link={navigate.toSpace(
+            {
+              page: menu.link,
+              extension:
+                space === "home" && menu.link === "blogs" ? ["hub"] : [],
+              queryParams: {
+                ...queryParamsObject,
               },
-              isRoom,
-              isMeetup,
-            )}
-            icon={menu.icon}
-            rightPanel
-            active={activeMenu.includes(menu.link)}
-            notification={notification[menu.link as TMenuKey]!}
-            onClick={() => onResetNotification(menu.link as TMenuKey)}
-          />
-        ))}
-      </div>
+            },
+            isRoom,
+            isMeetup,
+          )}
+          icon={menu.icon}
+          rightPanel
+          active={activeMenu.includes(menu.link)}
+          notification={notification[menu.link as TMenuKey]!}
+          onClick={() => onResetNotification(menu.link as TMenuKey)}
+        />
+      ))}
+      {/* </div> */}
     </Fragment>
   );
 };
