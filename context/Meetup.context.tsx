@@ -15,13 +15,13 @@ import {
   useSearchParams,
   useRouter,
 } from "next/navigation";
-import React, { use, useCallback, useMemo } from "react";
+import React, { use, useCallback, useMemo, useState } from "react";
 import { createContext, useContext } from "react";
 import { useTenant } from "./Tenant.context";
 import { useUser } from "./Auth.context";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import Call from "@atomic/organism/Alert/Call.component";
+import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 
 interface IMeetupContext {
   userMeetupStatus: {
@@ -53,6 +53,10 @@ interface IMeetupContext {
     // getMeetupById: (id: string) => void;
     // currentMeetup: AVMeetup | undefined;
   };
+  meetupCalling: {
+    calling: ICall | null;
+    setCalling: React.Dispatch<React.SetStateAction<ICall | null>>;
+  };
 }
 const MeetupContext = createContext<IMeetupContext>({
   userMeetupStatus: { isPreviewed: false, isJoined: false },
@@ -81,6 +85,10 @@ const MeetupContext = createContext<IMeetupContext>({
     // getMeetupById: () => {},
     // currentMeetup: undefined,
   },
+  meetupCalling: {
+    calling: null,
+    setCalling: () => {},
+  },
 });
 
 const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
@@ -108,6 +116,7 @@ const MeetupContextProvider: React.FC<{
   });
   const [currentMeetups, setCurrentMeetups] = React.useState<AVMeetup[]>([]);
   const [pastMeetups, setPastMeetups] = React.useState<AVMeetup[]>([]);
+  const [calling, setCalling] = useState<ICall | null>(null);
   const [currentMeetupsLoading, setCurrentMeetupsLoading] =
     React.useState(false);
   const { id: userId } = useUser();
@@ -420,6 +429,10 @@ const MeetupContextProvider: React.FC<{
         pastMeetups: {
           meetups: pastMeetups,
           setMeetups: setPastMeetups,
+        },
+        meetupCalling: {
+          calling,
+          setCalling,
         },
       }}
     >

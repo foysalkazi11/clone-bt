@@ -21,6 +21,12 @@ import { useMeetupLayout } from "../../layout";
 import { usePathname } from "next/navigation";
 import { useUser } from "context/Auth.context";
 import { useGridLayout } from "hooks/interface/meet/useGridLayout";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { Participant } from "livekit-client";
+import {
+  CarouselContainer,
+  CarouselItem,
+} from "@atomic/molecules/carousel/Carousel.component";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 
@@ -78,6 +84,7 @@ const Layout = () => {
     1 + state?.remoteParticipant?.length,
   );
   console.log({ layout });
+  const isMobile = useMediaQuery("sm");
 
   if (state.presenters.length) {
     return (
@@ -164,17 +171,13 @@ const Layout = () => {
       className={`${styles.meetupGridContainer} ${(toolbarPosition === "Dock Top" || toolbarPosition === "Dock Bottom") && styles[`meetupGridContainer--hightAdjustWithToolbar`]} ${styles[`meetupGridContainer--${"normal"}`]}`}
       ref={gridRef}
     >
-      {/* Show normal layout when no screen sharing */}
-      {state.localParticipant && (
-        <MeetupParticipantProvider participant={state.localParticipant}>
-          <ParticipantViewContainer layoutMode={layoutMode} />
-        </MeetupParticipantProvider>
-      )}
-      {state.remoteParticipant &&
-        state.remoteParticipant.map((participant, index) => (
+      {/* Combined participant loop */}
+      {[state.localParticipant, ...(state.remoteParticipant || [])]
+        .filter(Boolean)
+        .map((participant) => (
           <MeetupParticipantProvider
             key={participant?.identity}
-            participant={participant}
+            participant={participant as Participant}
           >
             <ParticipantViewContainer layoutMode={layoutMode} />
           </MeetupParticipantProvider>
@@ -312,186 +315,3 @@ const ScreenShareUserInfo = ({
 };
 
 export default MeetHome;
-
-// const ParticipantGrid = ({ participants }: any) => {
-//   // Layout state (normal, screenShare, presenter, focus)
-//   const [layoutMode, setLayoutMode] = useState("normal");
-
-//   const screenSharingParticipant = participants.find((p) => p.isScreenSharing);
-//   const focusedParticipant = participants.find((p) => p.isFocused);
-//   const otherParticipants = participants.filter(
-//     (p) => !p.isScreenSharing && !p.isFocused,
-//   );
-
-//   const renderParticipants = () => {
-//     switch (layoutMode) {
-//       case "screenShare":
-//         return (
-//           <>
-//             <div
-//               key={screenSharingParticipant.id}
-//               className={classNames(
-//                 "meetupGridContainer__participantContainer",
-//                 "meetupGridContainer__participantContainer--screenSharing",
-//               )}
-//             >
-//               <div className="meetupGridContainer__participant">
-//                 {/* Screen sharing participant video */}
-//               </div>
-//               <div className="meetupGridContainer__infoBar">
-//                 <span className="meetupGridContainer__infoBar__userName">
-//                   {screenSharingParticipant.name} (Screen Sharing)
-//                 </span>
-//               </div>
-//             </div>
-//             <div className="meetupGridContainer__participantContainer--inColumn">
-//               {otherParticipants.map((participant) => (
-//                 <div
-//                   key={participant.id}
-//                   className="meetupGridContainer__participantContainer"
-//                 >
-//                   <div className="meetupGridContainer__participant">
-//                     {/* Other participants */}
-//                   </div>
-//                   <div className="meetupGridContainer__infoBar">
-//                     <span className="meetupGridContainer__infoBar__userName">
-//                       {participant.name}
-//                     </span>
-//                   </div>
-//                 </div>
-//               ))}
-//             </div>
-//           </>
-//         );
-
-//       case "focus":
-//         return (
-//           <>
-//             <div
-//               key={focusedParticipant.id}
-//               className={classNames(
-//                 "meetupGridContainer__participantContainer",
-//                 "meetupGridContainer__participantContainer--focus",
-//               )}
-//             >
-//               <div className="meetupGridContainer__participant">
-//                 {/* Focused participant video */}
-//               </div>
-//               <div className="meetupGridContainer__infoBar">
-//                 <span className="meetupGridContainer__infoBar__userName">
-//                   {focusedParticipant.name}
-//                 </span>
-//               </div>
-//             </div>
-//             {otherParticipants.map((participant) => (
-//               <div
-//                 key={participant.id}
-//                 className="meetupGridContainer__participantContainer"
-//               >
-//                 <div className="meetupGridContainer__participant">
-//                   {/* Other participants */}
-//                 </div>
-//                 <div className="meetupGridContainer__infoBar">
-//                   <span className="meetupGridContainer__infoBar__userName">
-//                     {participant.name}
-//                   </span>
-//                 </div>
-//               </div>
-//             ))}
-//           </>
-//         );
-
-//       case "presenter":
-//         return (
-//           <div
-//             key={screenSharingParticipant.id}
-//             className="meetupGridContainer__participantContainer meetupGridContainer__participantContainer--screenSharing"
-//           >
-//             <div className="meetupGridContainer__participant">
-//               {/* Presenter full-screen */}
-//             </div>
-//             <div className="meetupGridContainer__infoBar">
-//               <span className="meetupGridContainer__infoBar__userName">
-//                 {screenSharingParticipant.name} (Presenter)
-//               </span>
-//             </div>
-//           </div>
-//         );
-
-//       default: // normal layout
-//         return (
-//           <>
-//             {participants.map((participant) => (
-//               <div
-//                 key={participant.id}
-//                 className="meetupGridContainer__participantContainer"
-//               >
-//                 <div className="meetupGridContainer__participant">
-//                   {/* Participant video */}
-//                 </div>
-//                 <div className="meetupGridContainer__infoBar">
-//                   <span className="meetupGridContainer__infoBar__userName">
-//                     {participant.name}
-//                   </span>
-//                 </div>
-//               </div>
-//             ))}
-//           </>
-//         );
-//     }
-//   };
-
-//   return (
-//     <div
-//       className={classNames(
-//         "meetupGridContainer",
-//         `meetupGridContainer--${layoutMode}`,
-//       )}
-//     >
-//       {renderParticipants()}
-//       <button onClick={() => setLayoutMode("normal")}>Normal View</button>
-//       <button onClick={() => setLayoutMode("screenShare")}>
-//         Screen Share View
-//       </button>
-//       <button onClick={() => setLayoutMode("focus")}>Focus View</button>
-//       <button onClick={() => setLayoutMode("presenter")}>Presenter View</button>
-//     </div>
-//   );
-// };
-
-// const itemDimension = React.useMemo(() => {
-//   let dimension = {
-//     maxWidth: "calc(100% - 1rem)",
-//     maxHeight: "calc(100% - 2rem)",
-//   };
-//   console.log(itemDimension);
-
-//   switch (totalParticipants) {
-//     case 1:
-//       dimension = { ...dimension };
-//       break;
-//     case 2:
-//       dimension = { ...dimension, maxWidth: "calc(50% - 1rem)" };
-//       break;
-//     case 3:
-//       dimension = {
-//         maxHeight: "calc(50% - 2rem)",
-//         maxWidth: "calc(50% - 1rem)",
-//       };
-//       break;
-//     case 4:
-//       dimension = {
-//         maxHeight: "calc(50% - 2rem)",
-//         maxWidth: "calc(50% - 1rem)",
-//       };
-//       break;
-
-//     default:
-//       dimension = {
-//         maxHeight: "calc(50% - 2rem)",
-//         maxWidth: "calc(50% - 1rem)",
-//       };
-//       break;
-//   }
-//   return dimension;
-// }, [totalParticipants]);

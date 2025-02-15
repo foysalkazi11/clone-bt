@@ -16,164 +16,11 @@ $toolbar-height: 72px;
   margin-top: 2rem;
 }
 
-//flex layout
-
-.meetupParticipantContainer {
-  //flex layout
-  padding-top: 2rem;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-wrap: wrap; // Allow wrapping of participants to the next line
-  justify-content: center; // Center participants in the container
-  gap: 1rem; // Spacing between participant items
-  padding-right: 0.5rem;
-  overflow: auto;
-  //flex-flow: row wrap;
-
-  // display: grid;
-  // // grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr));
-  // // grid-auto-rows: minmax(30rem, 1fr);
-  // // Dynamically adjust grid layout based on the number of children
-  // grid-template-columns: repeat(
-  //   auto-fill,
-  //   minmax(25%, 1fr)
-  // ); // For big screens, max 4 participants per row
-  // @include respond(lg){
-  //   grid-template-columns: repeat(
-  //     auto-fit,
-  //     minmax(33.33%, 1fr)
-  //   ); // For larger screens, max 3 participants per row
-  // }
-  // @include respond(md){
-  //   grid-template-columns: repeat(
-  //     auto-fit,
-  //     minmax(50%, 1fr)
-  //   ); // For medium screens, max 2 participants per row
-  // }
-  // @include respond(sm){
-  //   grid-template-columns: repeat(
-  //     auto-fit,
-  //     minmax(100%, 1fr)
-  //   ); // For small screens, max 1 participants per row
-  // }
-
-  // grid-gap: 1rem;
-  // width: 100%;
-  // height: 100%;
-  // max-width: 100%;
-  // max-height: 100%;
-  // padding: 1rem;
-  // overflow: auto;
-
-  // @include respond(lg) {
-  //   flex-direction: column; // Stack participants vertically on smaller screens
-  //   justify-content: flex-start;
-  // }
-
-  &__participantContainer {
-    position: relative;
-
-    // width: 100%;
-    // max-width: 100%;
-    // height: 100%;
-    // max-height: 100%;
-
-    width: 100%;
-    max-width: calc(
-      50% - 1rem
-    ); // Take half the container width minus the gap for large screens
-    height: 100%;
-    // height: auto;
-    max-height: calc(50% - 1rem);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    object-fit: contain;
-
-    border: 2px solid transparent;
-    border-radius: 0.5rem;
-    transition: all 0.3s ease; // Smooth transition for border changes
-
-    &--isSpeaking {
-      border-color: var(--primary);
-      box-shadow: 0 0 10px var(--primary); // Optional glowing effect
-    }
-    // @include respond(lg) {
-    //   width: 100%; // Full width on smaller screens
-    //   justify-content: flex-start;
-    //   align-items: flex-start;
-    // }
-  }
-
-  &__participant {
-    width: 100%;
-    // max-width: 100%;
-    // min-width: 20rem;
-    height: 100%;
-    object-fit: contain;
-    border-radius: 0.5rem;
-    // background-color: var(--background-dark);
-  }
-
-  &__userPlaceholder {
-    width: 100%;
-    // max-width: 100%;
-    // min-width: 20rem;
-    height: 100%;
-    object-fit: contain;
-    border-radius: 0.5rem;
-    background-color: var(--background-dark);
-    padding: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__infoBar {
-    position: absolute;
-    // background-color: rgba(0, 0, 0, 0.5);
-    bottom: 0.5rem;
-    left: 0.5rem;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    // justify-content: space-between;
-    gap: 0.5rem;
-    font-size: 1.4rem;
-    line-height: 1;
-    z-index: 1;
-
-    &__userName {
-      display: flex;
-      align-items: center;
-      padding: 0.5rem;
-      background-color: rgba(0, 0, 0, 0.5);
-      border-radius: 0.5rem;
-      gap: 0.5rem;
-      color: var(--color-grey-2);
-    }
-  }
-
-  // Adjust styles when there is only one participant
-  &.single-participant &__participantContainer {
-    width: 100%; // Take full width if there's only one participant
-  }
-
-  // Highlight and size adjustments for the local participant
-  &__participantContainer.local {
-    flex: 2; // Grow twice the size of others
-  }
-}
-
 // grid layout
 
 .meetupGridContainer {
   padding-top: 2rem;
   width: 100%;
-  height: calc(100vh - var(--header));
   height: calc(100vh - var(--header));
   padding-right: 0.5rem;
   // overflow: auto;
@@ -188,14 +35,11 @@ $toolbar-height: 72px;
 
   &--hightAdjustWithToolbar {
     height: calc(100vh - var(--header) - $toolbar-height);
-    height: calc(100vh - var(--header) - $toolbar-height);
   }
 
   &__presentersBottomView {
     z-index: 2;
-    z-index: 2;
     background-color: var(--background-dark);
-
     position: absolute;
     width: auto;
     max-width: 90.5rem;
@@ -221,10 +65,6 @@ $toolbar-height: 72px;
     &:hover {
       background-color: var(--background-light);
       transform: translate(-50%, 0%);
-      // top: 1rem;
-      // padding-bottom: 2rem;
-      // padding-top: 4rem;
-      // opacity: 1;
     }
 
     &--whenToolbarBottom {
@@ -233,17 +73,6 @@ $toolbar-height: 72px;
       &:hover {
         background-color: var(--background-light);
         transform: translate(-50%, 52%);
-        // top: 1rem;
-        // padding-bottom: 2rem;
-        // padding-top: 4rem;
-        // opacity: 1;
-      }
-      @include respond(md) {
-        transform: translate(-50%, 90%);
-        &:hover {
-          background-color: var(--background-light);
-          transform: translate(-50%, 0%);
-        }
       }
       @include respond(md) {
         transform: translate(-50%, 90%);
@@ -282,25 +111,12 @@ $toolbar-height: 72px;
     --lk-col-count: 1;
     --lk-row-count: 1;
     grid-template-columns: repeat(var(--lk-col-count), minmax(0, 1fr));
-    grid-template-rows: repeat(var(--lk-row-count), minmax(0, 1fr));
+    // grid-template-rows: repeat(var(--lk-row-count), minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
     // grid-template-columns: repeat(auto-fit, minmax(49%, 1fr));
     // grid-auto-rows: minmax(30rem, 1fr);
     // // grid-auto-flow: dense;
     overflow: auto;
-
-    // @include respond(xl) {
-    //   grid-template-columns: repeat(
-    //     auto-fit,
-    //     minmax(33.33%, 1fr)
-    //   ); // Max 3 per row on large screens
-    // }
-
-    // @include respond(lg) {
-    //   grid-template-columns: repeat(
-    //     auto-fit,
-    //     minmax(50%, 1fr)
-    //   ); // Max 2 per row on medium screens
-    // }
 
     @include respond(md) {
       // grid-template-columns: repeat(
@@ -308,9 +124,9 @@ $toolbar-height: 72px;
       //   minmax(100%, 1fr)
       // );
       // Max 1 per row on small screens
-      //grid-auto-rows: minmax(30rem, 25%);
+      grid-auto-rows: minmax(20rem, 1fr);
 
-      grid-template-rows: repeat(var(--lk-row-count), minmax(20rem, 1fr));
+      // grid-template-rows: repeat(var(--lk-row-count), minmax(20rem, 1fr));
     }
   }
 
@@ -318,28 +134,14 @@ $toolbar-height: 72px;
   &--screenShare {
     grid-template-columns: auto minmax(15rem, 20rem);
     grid-auto-rows: calc(100vh - var(--header) - 32px);
-    grid-auto-rows: calc(100vh - var(--header) - 32px);
 
     &__toolbarAttach {
       grid-auto-rows: calc(100vh - var(--header) - 32px - $toolbar-height);
     }
-    &__toolbarAttach {
-      grid-auto-rows: calc(100vh - var(--header) - 32px - $toolbar-height);
-    }
-    // @include respond(xl) {
-    //   grid-template-columns: auto minmax(15rem, 20rem);
-    //   overflow: auto;
-    // }
-    // @include respond(lg) {
-    //   grid-template-columns: auto minmax(15rem, 20rem);
-    //   overflow: auto;
-    // }
 
     @include respond(md) {
       grid-template-columns: 1fr;
       overflow: auto;
-      display: flex;
-      flex-direction: column;
       display: flex;
       flex-direction: column;
     }
@@ -402,7 +204,6 @@ $toolbar-height: 72px;
       @include respond(md) {
         grid-column: 1;
         grid-row: 2;
-        display: flex;
         display: flex;
       }
     }

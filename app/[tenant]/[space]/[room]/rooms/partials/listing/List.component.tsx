@@ -48,6 +48,7 @@ import {
 import TippyTooltip from "library/tippy";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 import { theme } from "configs/themes";
+import ConfirmAction from "@atomic/organism/Alert/Confirm.component";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -62,6 +63,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
     FileBundleSortEnum.Ascending,
   );
   const [requestingRoom, setRequestingRoom] = useState<TRoom | null>(null);
+  const [confirmId, setConfirmId] = useState("");
 
   const query = useDebounce(searchTerm, 500);
   const { id: spaceId } = useSpace();
@@ -77,16 +79,16 @@ const RoomList = ({ showForm }: RoomListProps) => {
 
   const showJoinRoomModal = (room: TRoom) => setRequestingRoom(room);
 
-  const onDeleteRoom = (room: string) => {
+  const onDeleteRoom = (roomSlug: string) => {
     deleteRoom({
       variables: {
         input: {
           spaceId,
-          spaceRoomId: room,
+          spaceRoomId: roomSlug,
         },
       },
       update: (cache) => {
-        cache.evict({ id: `Room:${room}` });
+        cache.evict({ id: `SpaceRoomPopulated:${roomSlug}` });
       },
     });
   };
@@ -174,6 +176,12 @@ const RoomList = ({ showForm }: RoomListProps) => {
         onSubmit={onJoinPrivateRoom}
         hideModal={() => setRequestingRoom(null)}
       />
+      <ConfirmAction
+        show={confirmId !== ""}
+        label="Delete"
+        onConfirm={() => onDeleteRoom(confirmId)}
+        hideModal={() => setConfirmId("")}
+      />
       <div className={styles.wrapper}>
         <div className={styles.actions}>
           <span>{data?.getAllSpaceRooms?.length || 0} Results</span>
@@ -192,7 +200,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
             <Room
               key={room?._id}
               {...room}
-              onDeleteRoom={onDeleteRoom}
+              onDeleteRoom={(room) => setConfirmId(room)}
               onShowJoinRequest={showJoinRoomModal}
               onCancelRequest={onCancelPrivateRequest}
             />

@@ -1,0 +1,52 @@
+.alert {
+  padding: 4rem;
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    h3 {
+      font-weight: 600;
+      color: var(--foreground-dark);
+    }
+  }
+  &__wrapper {
+    display: flex;
+    gap: 2rem;
+  }
+  &__message {
+    line-height: 2rem;
+    font-size: 1.4rem;
+    strong {
+      font-weight: 600;
+      color: var(--secondary);
+    }
+  }
+  &__note {
+    margin-top: 2rem;
+    width: 100%;
+    height: 8rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    font-family: inherit;
+  }
+  &__actions {
+    margin-top: 2rem;
+    button {
+      padding: 1rem;
+      width: 11rem;
+      border-radius: 5px;
+      cursor: pointer;
+      &:not(:last-child) {
+        margin-right: 2rem;
+      }
+      &:last-child {
+        background-color: var(--background-dark);
+      }
+      &:first-child {
+        background-color: var(--color-rejected);
+        color: white;
+      }
+    }
+  }
+}
