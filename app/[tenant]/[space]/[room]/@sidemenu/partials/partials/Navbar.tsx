@@ -385,8 +385,6 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           link={navigate.toSpace(
             {
               page: menu.link,
-              extension:
-                space === "home" && menu.link === "blogs" ? ["hub"] : [],
               queryParams: {
                 ...queryParamsObject,
               },
