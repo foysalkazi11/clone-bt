@@ -24,6 +24,7 @@ import TippyTooltip from "library/tippy";
 import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
 import { faWifi } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 interface IParticipants extends Member {
   onlineStatus: {
@@ -37,14 +38,18 @@ export const Grid = (props: IParticipants) => {
   const { ref, postCount, onlineStatus, ...member } = props;
   const navigation = useNavigation();
   const { space } = useSpace();
+  const { id: userId } = useUser();
   const { latestPostAndContent, directMessage, directMeet } =
     space.hubSettingInfo!?.settings.profileVisibility;
+  const isMobile = useMediaQuery("md");
 
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
         <TippyTooltip
-          content={<UserPopupMenu userInfo={member} />}
+          content={
+            member?._id === userId ? null : <UserPopupMenu userInfo={member} />
+          }
           interactive={true}
         >
           <Link
