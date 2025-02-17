@@ -17,6 +17,9 @@ $indicator-text: #ffffff;
     background-color: $background-default;
     border-radius: $border-radius;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 // components/AvatarGrid/AvatarGrid.module.scss

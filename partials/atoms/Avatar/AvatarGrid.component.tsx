@@ -6,7 +6,8 @@ import { useParams } from "next/navigation";
 import Tippy, { tippy, TippyProps } from "@tippyjs/react";
 import Avatar from "./Avatar.component";
 import { useUser } from "context/Auth.context";
-import { forEach } from "lodash";
+import { faAdmin } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import Icon from "../Icon/Icon.component";
 
 type TUser = ChatFragment["userList"];
 interface AvatarGridProps extends TippyProps {
@@ -57,16 +58,20 @@ const AvatarGrid = (props: AvatarGridProps) => {
             style={{ width: calculatedSize, height: calculatedSize }}
           >
             {participant._id ? (
-              <img
-                src={imagePaths.profile(
-                  tenant,
-                  participant._id,
-                  "avatar",
-                  true,
-                )}
-                alt={participant.displayName}
-                className={styles.image}
-              />
+              participant?.displayName === "Admin" ? (
+                <Icon icon={faAdmin} color="primary" size={40} />
+              ) : (
+                <img
+                  src={imagePaths.profile(
+                    tenant,
+                    participant._id,
+                    "avatar",
+                    true,
+                  )}
+                  alt={participant.displayName}
+                  className={styles.image}
+                />
+              )
             ) : (
               <div className={`${styles.avatar} ${styles["avatar__empty"]}`} />
             )}
