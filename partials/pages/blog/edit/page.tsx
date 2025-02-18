@@ -32,7 +32,6 @@ import parseImage, {
 } from "@atomic/molecules/Editor/utils/parseImage";
 import getUserName from "utils/string/userName";
 import { getAvatarPath } from "configs/images";
-import { convertToRelativeTime } from "utils/date/converToRelativeTime";
 import Datefield from "@atomic/atoms/Forms/datepicker/Datepicker.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";

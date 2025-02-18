@@ -1,7 +1,6 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { LinkTypeEnum, MediaTypeEnum } from "@type/graphql";
 import React from "react";
-import getDateDistance from "utils/date/getDateDistance";
 import { formatFileSize } from "utils/string/convertFileData";
 import getUserName from "utils/string/userName";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -15,6 +14,8 @@ import useNavigation from "hooks/useNavigation";
 
 import styles from "../Viewer.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO } from "date-fns";
 
 export const GeneralViewerFooter = ({
   content,
@@ -38,7 +39,7 @@ export const GeneralViewerFooter = ({
 
 export const AvatarWithTimestamp = (content: ContentFragment) => {
   const { createdAt, senderInfo, size } = content;
-  const timestamp = (createdAt && getDateDistance(createdAt)) || "";
+  const timestamp = (createdAt && getDateAgo(parseISO(createdAt))) || "";
   const userName = getUserName(senderInfo) || "";
   const fileSize = formatFileSize(parseFloat(size || "0"));
 

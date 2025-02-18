@@ -25,7 +25,6 @@ import {
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";
-import getDateDistance, { dateInfo } from "utils/date/getDateDistance";
 import styles from "./ContentList.module.scss";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
@@ -50,6 +49,8 @@ import getLocaleDateString from "utils/date/getLocaleDateString";
 import { useMutation } from "@apollo/client";
 import { DELETE_MEDIA } from "@graphql/shelf.graphql";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO } from "date-fns";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
@@ -141,10 +142,10 @@ const ContentList = (props: ContentListProps) => {
     }
 
     const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
-    if(base64Regex.test(str)){
+    if (base64Regex.test(str)) {
       return false;
     }
-    
+
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
@@ -171,7 +172,7 @@ const ContentList = (props: ContentListProps) => {
             linkMetaData,
           } = media;
           const { thumbnail, icon } = getImage(media);
-          const timestamp = createdAt && getDateDistance(createdAt);
+          const timestamp = createdAt && getDateAgo(parseISO(createdAt));
           const dateDetails =
             createdAt && getLocaleDateString(new Date(createdAt || ""));
           const isLastItem = index + 1 === contents.length;
