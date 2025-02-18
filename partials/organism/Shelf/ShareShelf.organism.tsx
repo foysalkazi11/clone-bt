@@ -41,6 +41,7 @@ const AddSharedShelf = (props: AddSharedShelfProps) => {
   const [shelf, setShelf] = useState<string>("");
   const { space: spaceId } = useParams<Params>();
   const { slug: roomSlug } = useRoom();
+  const { scheduleMeetId } = useMeetupContext();
 
   const [getArchive, { data }] = useLazyQuery(GET_ARCHIVE);
 
@@ -65,6 +66,7 @@ const AddSharedShelf = (props: AddSharedShelfProps) => {
           spaceSlug: spaceId,
           roomSlug,
           archiveId: shelf,
+          meetId: scheduleMeetId || "",
         },
       },
     });
@@ -172,7 +174,6 @@ const ShareShelf = (props: ArchiveFormProps) => {
       sorting,
     },
   });
-  console.log("RENDERING SHARE SHELF");
   return (
     <div className={styles.shelf}>
       <div className="d-flex ai-center jc-between mb-30">
@@ -189,7 +190,8 @@ const ShareShelf = (props: ArchiveFormProps) => {
           <IconButton
             size={24}
             iconSize={16}
-            variant="fade"
+            variant="gray"
+            iconColor="gray"
             icon={faTimes}
             onClick={hideModal}
           />

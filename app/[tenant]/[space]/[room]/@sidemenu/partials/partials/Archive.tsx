@@ -13,11 +13,13 @@ import { useSpace } from "context/Space.context";
 import ArchiveForm from "@atomic/organism/Shelf/ShelfForm.organism";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import ShareShelf from "@atomic/organism/Shelf/ShareShelf.organism";
+import { useMeetupContext } from "context/Meetup.context";
 
 const AddToArchive = () => {
   const { id } = useSpace();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showSharedForm, setShowSharedForm] = useState(false);
+  const { scheduleMeetId } = useMeetupContext();
 
   return (
     <Fragment>
@@ -38,18 +40,28 @@ const AddToArchive = () => {
         <ShareShelf hideModal={() => setShowSharedForm(false)} />
       </Modal>
       <Menu
-        items={[
-          {
-            title: "New Shelf",
-            icon: faFolders,
-            handler: () => setShowCreateForm(true),
-          },
-          {
-            title: "Shared Shelf",
-            icon: faFolders as IconDefinition,
-            handler: () => setShowSharedForm(true),
-          },
-        ]}
+        items={
+          scheduleMeetId
+            ? [
+                {
+                  title: "Shared Shelf",
+                  icon: faFolders as IconDefinition,
+                  handler: () => setShowSharedForm(true),
+                },
+              ]
+            : [
+                {
+                  title: "New Shelf",
+                  icon: faFolders,
+                  handler: () => setShowCreateForm(true),
+                },
+                {
+                  title: "Shared Shelf",
+                  icon: faFolders as IconDefinition,
+                  handler: () => setShowSharedForm(true),
+                },
+              ]
+        }
       >
         <IconButton icon={faPlus} variant="outline" />
       </Menu>
