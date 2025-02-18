@@ -47,7 +47,8 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
   const router = useRouter();
   const navigation = useNavigation();
   const params = useParams<Params>();
-
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const { token } = useUser();
   const { slug: tenant } = useTenant();
 
@@ -77,7 +78,9 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
     <Actionbar
       title={NOTION.name}
       image={NOTION.image}
-      onBack={() => navigation.toSpace({ page: routes.library.apps })}
+      onBack={() =>
+        navigation.toSpace({ page: routes.library.apps }, isRoom, isMeetup)
+      }
     >
       <Menu
         items={[

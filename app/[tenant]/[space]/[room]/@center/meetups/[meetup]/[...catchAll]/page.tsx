@@ -15,6 +15,9 @@ import getCenterWidth, {
   getCenterWidthForMeetup,
 } from "utils/ui/getCenterWidth";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
+import NotionEmbed from "@atomic/templates/notionCenter/page";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
@@ -23,11 +26,23 @@ const MeetupLayout = (props: PageProps) => {
   const isMd = useMediaQuery("md");
   const isLg = useMediaQuery("lg");
   const { left, right, toggle, closePanel, openPanel } = usePanel();
+  const modal = useModal();
+  console.log({ props });
 
+  const catchAll = props?.params?.catchAll;
+  const isGoogleDrive = catchAll === "apps/google-drive";
+  const isNotion = catchAll === "apps/notion";
+  // "apps/google-drive"
+  // "apps/google-drive"
   useEffect(() => {
     closePanel("left");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (isGoogleDrive || isNotion) {
+      modal.onShow(null);
+    }
+  }, [isGoogleDrive, isNotion, modal]);
 
   if (viewStatus === "past") {
     return (
@@ -54,6 +69,9 @@ const MeetupLayout = (props: PageProps) => {
       <IdleReminder />
       <EdnReminder />
       <AcceptOrRejectGuestRequestReminder />
+      {/* <Modal show={modal?.show} hideModal={modal?.onHide}>
+        {isNotion && <NotionEmbed {...props} />}
+      </Modal> */}
     </main>
   );
 };
