@@ -89,7 +89,6 @@ export const EmbedViewer = (props: ViewerProps) => {
     return emojiRegex.test(str);
   };
 
-
   if (!content) return;
 
   const { name, url, linkMetaData, mediaType } = content;
@@ -377,7 +376,7 @@ export const useModal = () => {
   const [modal, setModal] = useState(false);
   const [content, setContent] = useState<ContentFragment | null>(null);
 
-  const showModal = (content: ContentFragment) => {
+  const showModal = (content: ContentFragment | null) => {
     setModal(true);
     setContent(content);
   };
