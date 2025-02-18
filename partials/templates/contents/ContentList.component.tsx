@@ -40,7 +40,7 @@ import {
 } from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
-import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
+import MediaRollOverInfo from "../../organism/MediaInfo/MediaInfo.organism";
 import getUserName from "utils/string/userName";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";

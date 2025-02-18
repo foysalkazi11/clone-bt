@@ -40,7 +40,6 @@ import {
 } from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
-import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
 import getUserName from "utils/string/userName";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
@@ -51,6 +50,7 @@ import { DELETE_MEDIA } from "@graphql/shelf.graphql";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
+import MediaRollOverInfo from "@atomic/organism/MediaInfo/MediaInfo.organism";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
