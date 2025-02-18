@@ -14,7 +14,7 @@ import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTel
 import React, { useState } from "react";
 
 import styles from "../page.module.scss";
-import loading from "app/[tenant]/[space]/[room]/@center/(library)/apps/notion/loading";
+
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useFormContext } from "react-hook-form";
 import getGeoTimeZone from "utils/date/geotimezone";
