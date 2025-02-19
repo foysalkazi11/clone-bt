@@ -20,6 +20,8 @@ const AppsPage = ({ params }: { params: Params }) => {
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
 
   const { data } = useQuery(GET_ALL_INSTALLED_APPS, {
     variables: {
@@ -35,10 +37,14 @@ const AppsPage = ({ params }: { params: Params }) => {
     <Fragment>
       <Actionbar title="Apps">
         <Link
-          href={navigation.toSpace({
-            page: routes.library.apps,
-            extension: ["manage-apps"],
-          })}
+          href={navigation.toSpace(
+            {
+              page: routes.library.apps,
+              extension: ["manage-apps"],
+            },
+            isRoom,
+            isMeetup,
+          )}
         >
           <IconButton icon={faAdd} variant="outline" className="mr-5" />
         </Link>
@@ -72,8 +78,8 @@ const AppsPage = ({ params }: { params: Params }) => {
                   page: routes.library.apps,
                   extension: [app.slug],
                 },
-                true,
-                true,
+                isRoom,
+                isMeetup,
               )}
             >
               <div className={styles.apps__image}>
