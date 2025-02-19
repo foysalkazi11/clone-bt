@@ -83,8 +83,8 @@ export const SUBSCRIBE_SPACE_MESSAGE = gql(`
 `);
 
 export const SUBSCRIBE_HUB_MESSAGE = gql(`
-  subscription OnHubMessage($receiverId: String!, $tenantId: String!) {
-    onCreateHomeMessage(receiverId: $receiverId, tenantId: $tenantId) {
+  subscription OnHubMessage($chatId: String!, $tenantId: String!) {
+    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {
       ...Message
     }
   }

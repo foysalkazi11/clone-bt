@@ -18,6 +18,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import NotionEmbed from "@atomic/templates/notionCenter/page";
+import { useParams, usePathname } from "next/navigation";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
@@ -27,7 +28,9 @@ const MeetupLayout = (props: PageProps) => {
   const isLg = useMediaQuery("lg");
   const { left, right, toggle, closePanel, openPanel } = usePanel();
   const modal = useModal();
-  console.log({ props });
+  const params = useParams();
+  const pathName = usePathname();
+  console.log(pathName);
 
   const catchAll = props?.params?.catchAll;
   const isGoogleDrive = catchAll === "apps/google-drive";

@@ -15,6 +15,8 @@ interface TabmenuProps {
   children: React.ReactNode;
   /** For availing the width of the container */
   fluid?: boolean;
+  containerStyle?: React.CSSProperties;
+  childrenContainerStyle?: React.CSSProperties;
 }
 
 export const TabMenu: React.FC<TabmenuProps> = (props) => {
@@ -31,6 +33,8 @@ export const TabMenu: React.FC<TabmenuProps> = (props) => {
     endAdornment,
     maxWidth,
     fluid,
+    containerStyle = { margin: "auto" },
+    childrenContainerStyle = { marginTop: "3rem" },
   } = props;
   let sizeClass = "";
   switch (size) {
@@ -44,18 +48,19 @@ export const TabMenu: React.FC<TabmenuProps> = (props) => {
       break;
   }
   return (
-    <div className={`${className ? className : ""}`}>
+    <div>
       <div
         className={`${styles.tabsContainer} ${endAdornment ? styles.adornment : ""}`}
       >
         <div
-          className={`${styles["custom-tabs__links"]} ${
+          className={`${className ? className : ""} ${styles["custom-tabs__links"]} ${
             variant === "outlined" ? styles["custom-tabs__links--border"] : ""
           } ${sizeClass} ${rounded ? styles["custom-tabs__links--rounded"] : ""}`}
           style={{
             maxWidth:
               typeof maxWidth === "string" ? maxWidth : `${maxWidth}px` || "",
-            margin: "auto",
+            // margin: "auto",
+            ...containerStyle,
           }}
         >
           {menus.map((menu) => {
@@ -79,7 +84,10 @@ export const TabMenu: React.FC<TabmenuProps> = (props) => {
         </div>
         {endAdornment}
       </div>
-      <div className={`${styles["custom-tabs__content"]} mt-30`}>
+      <div
+        style={childrenContainerStyle}
+        className={`${styles["custom-tabs__content"]}`}
+      >
         {children}
       </div>
     </div>
