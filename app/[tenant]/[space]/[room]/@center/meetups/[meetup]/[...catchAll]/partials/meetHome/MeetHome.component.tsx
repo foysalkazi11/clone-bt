@@ -83,7 +83,7 @@ const Layout = () => {
     gridRef,
     1 + state?.remoteParticipant?.length,
   );
-  console.log({ layout });
+  //console.log({ layout });
   const isMobile = useMediaQuery("sm");
 
   if (state.presenters.length) {

@@ -45,17 +45,20 @@ $offsetX: 30rem;
   width: 60%;
   border-bottom: 1px solid #ddd;
   position: relative;
-  margin-bottom: 2rem;
-  &::before {
-    content: "";
-    position: absolute;
-    bottom: -2.5px;
-    left: 0;
-    height: 4px;
-    width: 20rem;
-    border-radius: 5px;
-    background-color: var(--secondary);
-  }
+  // margin-bottom: 2rem;
+  // display: flex;
+  // justify-content: space-between;
+  // align-items: center;
+  // &::before {
+  //   content: "";
+  //   position: absolute;
+  //   bottom: -2.5px;
+  //   left: 0;
+  //   height: 4px;
+  //   width: 20rem;
+  //   border-radius: 5px;
+  //   background-color: var(--secondary);
+  // }
 }
 
 .headline {

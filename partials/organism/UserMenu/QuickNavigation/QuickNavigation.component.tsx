@@ -53,7 +53,7 @@ const Drawer = () => {
           page: 1,
         },
       },
-      fetchPolicy: "network-only",
+      fetchPolicy: "cache-and-network",
     },
   );
   const { data: favourites, loading: favouritesLoading } = useQuery(
@@ -65,7 +65,7 @@ const Drawer = () => {
           page: 1,
         },
       },
-      fetchPolicy: "network-only",
+      fetchPolicy: "cache-and-network",
     },
   );
   const loading = recentsLoading || favouritesLoading;

@@ -220,6 +220,7 @@ export const GET_ALL_SPACES_FOR_ADMIN = gql(`
         createdAt
         participantCount
         visitationCount
+        isFeatured
       }
       total
     }
