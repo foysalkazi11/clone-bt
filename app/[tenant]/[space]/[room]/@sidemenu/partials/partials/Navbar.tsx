@@ -279,7 +279,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
   const router = useRouter();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
-  const archives = useShelves();
+  // const archives = useShelves();
   const { notification, onResetNotification } = useNotification();
 
   const onJoinPrivateSpace = (notes: string) => {
@@ -325,7 +325,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
       />
 
       {/* <div className={styles.menuScroll}> */}
-      {archives?.map((archive) => (
+      {/* {archives?.map((archive) => (
         <button
           key={archive._id}
           className={`${styles.link} ${activeMenu.includes(archive._id) ? styles["link--active"] : ""} `}
@@ -377,7 +377,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             </h4>
           </a>
         </button>
-      ))}
+      ))} */}
       {libraries.map((menu) => (
         <Link
           key={menu.link}

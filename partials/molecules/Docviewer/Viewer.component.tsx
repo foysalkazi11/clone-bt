@@ -89,7 +89,6 @@ export const EmbedViewer = (props: ViewerProps) => {
     return emojiRegex.test(str);
   };
 
-
   if (!content) return;
 
   const { name, url, linkMetaData, mediaType } = content;
@@ -334,6 +333,7 @@ const Frame = (props: ContentFragment) => {
     return <ExternalLink {...props} />;
   }
 
+  console.log(mediaType);
   // Render appropriate component based on mediaType
   switch (mediaType) {
     case MediaTypeEnum.Video:

@@ -1,7 +1,9 @@
 @import "mixins";
 
 .contentContainer {
-  @include contentGridLayout;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
   &__preview {
     img {
       max-height: 80vh;

@@ -9,13 +9,7 @@ import {
   faRocket,
   faLayerGroup,
   faMessagePen,
-  faBarsStaggered,
-  faChartColumn,
-  faGrid2,
-  faMegaphone,
-  faSackDollar,
-  faUser,
-  faLockKeyhole,
+  faFolders,
 } from "@fortawesome/pro-light-svg-icons";
 import routes from "routes";
 import { MySpacesQuery, SpaceType } from "@type/graphql";
@@ -38,6 +32,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       params={params}
       libraries={[
         { link: routes.library.meetups, title: "Meetups", icon: faCameraWeb },
+        { link: routes.library.shelves, title: "Shelves", icon: faFolders },
         {
           link: routes.library.participants,
           title: "Participants",

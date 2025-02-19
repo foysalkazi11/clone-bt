@@ -3,11 +3,17 @@ import styles from "../Viewer.module.scss";
 import { ContentFragment } from "@type/graphql";
 
 const Document = (props: ContentFragment) => {
-  const { url } = props;
+  const { url, type } = props;
+  const isPDF = type === "application/pdf";
+
   return (
     <iframe
       className={styles.document}
-      src={`https://docs.google.com/gview?url=${encodeURI(url || "")}&embedded=true`}
+      src={
+        isPDF
+          ? `${encodeURI(url || "")}#toolbar=0&navpanes=0`
+          : `https://docs.google.com/gview?url=${encodeURI(url || "")}&embedded=true`
+      }
     />
   );
 };
