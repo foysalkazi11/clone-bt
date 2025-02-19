@@ -9,7 +9,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import "intl-tel-input/styles";
 
 import "styles/main.scss";
-// import "./globals.css";
+import "./global.css";
 
 import type { Metadata, Viewport } from "next";
 import { ToastContainer } from "react-toastify";
