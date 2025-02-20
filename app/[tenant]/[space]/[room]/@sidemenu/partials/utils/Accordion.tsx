@@ -14,13 +14,28 @@ import {
   faThumbTack,
 } from "@fortawesome/pro-light-svg-icons";
 import { useRouter } from "next-nprogress-bar";
+import Link from "./Link";
 
 interface AccordionProps extends TLink {
+  /** To distinguish if it is a submenu */
   isSubmenu?: boolean;
+  /** To control if there is a submenu */
+  hasSubmenu?: boolean;
+  /** Loader during dynamic fetching of submenu */
+  loadingSubmenu?: boolean;
   onExpand?: () => void;
 }
 const Accordion = (props: AccordionProps) => {
-  const { title, submenu, icon, isSubmenu = false, link, onExpand } = props;
+  const {
+    title,
+    submenu,
+    icon,
+    isSubmenu = false,
+    hasSubmenu = true,
+    loadingSubmenu,
+    link,
+    onExpand,
+  } = props;
   const [isExpanded, setIsExpanded] = useState(false);
   const router = useRouter();
   const onToggle = (
@@ -37,7 +52,7 @@ const Accordion = (props: AccordionProps) => {
     <Fragment>
       <Anchor
         panel="right"
-        href={isSubmenu ? link : ""}
+        href={link}
         className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-8" : ""}`}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("button")) {
@@ -51,7 +66,7 @@ const Accordion = (props: AccordionProps) => {
       >
         <Icon className={styles.link__icon} icon={icon} size={20} />
         <h4>{title}</h4>
-        {!isSubmenu && (
+        {!isSubmenu && (hasSubmenu || (submenu && submenu.length > 0)) && (
           <button
             className={`rounded-full p-2 ${styles.link__submenu}`}
             onClick={onToggle}
@@ -74,13 +89,15 @@ const Accordion = (props: AccordionProps) => {
         )}
         {/* {children && isExpanded && <div className="bg-white">{children}</div>} */}
       </Anchor>
-      {isExpanded && submenu && submenu.length > 0 && (
+      {isExpanded && hasSubmenu && (
         <ul>
-          {submenu?.map((menu) => (
-            <li key={menu.link}>
-              <Accordion isSubmenu {...menu} />
-            </li>
-          ))}
+          {loadingSubmenu
+            ? [...Array(4)].map((_, index) => <Link.Skeleton key={index} />)
+            : submenu?.map((menu) => (
+                <li key={menu.link}>
+                  <Accordion isSubmenu {...menu} />
+                </li>
+              ))}
         </ul>
       )}
     </Fragment>

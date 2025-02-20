@@ -163,6 +163,7 @@ export const GET_MY_SPACES = gql(`
   query MySpaces {
     getMySpaces {
       ...Space
+      roomCount
     }
   }
 `);
@@ -325,6 +326,7 @@ export const GET_MY_SPACE_LIST = gql(`
   query MySpaceList {
     getMySpaces {
       ...SpaceList
+      roomCount
     }
   }
 `);

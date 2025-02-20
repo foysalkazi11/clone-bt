@@ -254,6 +254,7 @@ const RoomAccordion = (space: MySpace) => {
   const [getAllRooms, { data, loading }] = useLazyQuery(GET_ALL_ROOMS);
 
   const onExpand = () => {
+    if (!space.roomCount) return;
     getAllRooms({
       variables: {
         input: {
@@ -262,7 +263,7 @@ const RoomAccordion = (space: MySpace) => {
       },
     });
   };
-  if (loading) return <Link.Skeleton />;
+  const hasSubmenu = Boolean(space.roomCount && space.roomCount > 0);
   return (
     <Accordion
       key={space.slug}
@@ -272,15 +273,21 @@ const RoomAccordion = (space: MySpace) => {
         page: routes.library.participants,
       })}
       icon={SPACE_ICON[space.spaceType]}
-      submenu={data?.getAllSpaceRooms.map((room) => ({
-        title: room.name,
-        icon: faDoorOpen,
-        link: navigate.toSpace({
-          space: space.slug,
-          page: routes.library.rooms,
-          extension: [room.slug, routes.library.participants],
-        }),
-      }))}
+      hasSubmenu={hasSubmenu}
+      loadingSubmenu={loading}
+      submenu={
+        hasSubmenu
+          ? data?.getAllSpaceRooms.map((room) => ({
+              title: room.name,
+              icon: faDoorOpen,
+              link: navigate.toSpace({
+                space: space.slug,
+                page: routes.library.rooms,
+                extension: [room.slug, routes.library.participants],
+              }),
+            }))
+          : []
+      }
       onExpand={onExpand}
     />
   );

@@ -34,7 +34,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       params={params}
       libraries={[
         {
-          link: routes.library.meetups,
+          link: routes.library.stream,
           title: "Stream",
           icon: faMessages,
           submenu: [

@@ -10,7 +10,7 @@ import {
 } from "@atomic/molecules/Post/Post.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { MessageOrderType } from "@type/graphql";
+import { HubMessageFilterTypeEnum, MessageOrderType } from "@type/graphql";
 import usePost from "../hooks/usePost";
 import useDelete from "../hooks/useDelete";
 import useReaction from "../hooks/useReaction";
@@ -51,6 +51,10 @@ const SpaceThread = ({
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
+  const hubMessageFilterType =
+    (searchParams.get(SearchParams.MESSAGE_TYPE) as HubMessageFilterTypeEnum) ??
+    "";
+
   const { id, space, isHome } = useSpace();
   const {
     roomSlug,
@@ -79,6 +83,7 @@ const SpaceThread = ({
     user: memberId,
     messageId: messagePointer,
     receiver: memberName !== "" ? profile : "",
+    hubMessageFilterType: HubMessageFilterTypeEnum.Contents,
   };
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
