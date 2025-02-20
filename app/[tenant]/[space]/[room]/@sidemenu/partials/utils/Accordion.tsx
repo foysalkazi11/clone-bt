@@ -17,16 +17,19 @@ import { useRouter } from "next-nprogress-bar";
 
 interface AccordionProps extends TLink {
   isSubmenu?: boolean;
+  onExpand?: () => void;
 }
 const Accordion = (props: AccordionProps) => {
-  const { title, submenu, icon, isSubmenu = false, link } = props;
+  const { title, submenu, icon, isSubmenu = false, link, onExpand } = props;
   const [isExpanded, setIsExpanded] = useState(false);
   const router = useRouter();
   const onToggle = (
     e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>,
   ) => {
     e.preventDefault();
+    e.stopPropagation();
     if (isSubmenu) return;
+    if (!isExpanded && onExpand) onExpand();
 
     setIsExpanded((prev) => !prev);
   };
@@ -36,7 +39,12 @@ const Accordion = (props: AccordionProps) => {
         panel="right"
         href={isSubmenu ? link : ""}
         className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-8" : ""}`}
-        onClick={() => {
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("button")) {
+            e.preventDefault(); // Prevent navigation if clicking inside a button
+            e.stopPropagation();
+            return;
+          }
           if (isSubmenu) return;
           router.push(link);
         }}
@@ -66,7 +74,7 @@ const Accordion = (props: AccordionProps) => {
         )}
         {/* {children && isExpanded && <div className="bg-white">{children}</div>} */}
       </Anchor>
-      {isExpanded && submenu && submenu.length && (
+      {isExpanded && submenu && submenu.length > 0 && (
         <ul>
           {submenu?.map((menu) => (
             <li key={menu.link}>
@@ -76,25 +84,6 @@ const Accordion = (props: AccordionProps) => {
         </ul>
       )}
     </Fragment>
-  );
-};
-
-interface ChildAccordionProps {
-  title: string;
-  icon: TFontawesomeIcon;
-}
-const ChildAccordion = (props: ChildAccordionProps) => {
-  const { title, icon } = props;
-  const [active, setActive] = useState(false);
-  return (
-    <Anchor
-      panel="right"
-      href={"#"}
-      className={`${styles.link} ${active ? styles["link--active"] : ""} pl-8`}
-    >
-      <Icon className={styles.link__icon} icon={icon} size={20} />
-      <h4>{title}</h4>
-    </Anchor>
   );
 };
 
