@@ -219,13 +219,13 @@ const MeetupContextProvider: React.FC<{
     setCurrentMeetups((preMeetups) =>
       preMeetups.find((meet) => meet?.id === meetup?.id)
         ? preMeetups
-        : [meetup, ...preMeetups],
+        : [...preMeetups, meetup],
     );
     if (meetup.status === AVMeetupModeStatus.Closed) {
       setPastMeetups((preMeetups) =>
         preMeetups.find((meet) => meet?.id === meetup?.id)
           ? preMeetups
-          : [meetup, ...preMeetups],
+          : [...preMeetups, meetup],
       );
     }
     console.log({ createMeetup: meetup });

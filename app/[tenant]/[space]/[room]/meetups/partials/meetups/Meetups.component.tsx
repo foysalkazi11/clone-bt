@@ -48,7 +48,6 @@ const Meetups = ({
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
-  console.log(currentMeetups?.meetups);
 
   const menu: TMenu[] = useMemo(
     () => [

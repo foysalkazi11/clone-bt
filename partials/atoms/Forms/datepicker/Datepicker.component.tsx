@@ -49,6 +49,7 @@ interface DatefieldProps extends Partial<ReactDatePickerProps> {
     date: Date | null,
     event: SyntheticEvent<any, Event> | undefined,
   ) => void;
+  name?: string;
 }
 
 const Datefield = (props: DatefieldProps) => {
