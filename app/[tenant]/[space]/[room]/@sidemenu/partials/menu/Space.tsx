@@ -274,6 +274,7 @@ const RoomAccordion = (space: MySpace) => {
       })}
       icon={SPACE_ICON[space.spaceType]}
       hasSubmenu={hasSubmenu}
+      count={space.roomCount || 0}
       loadingSubmenu={loading}
       submenu={
         hasSubmenu

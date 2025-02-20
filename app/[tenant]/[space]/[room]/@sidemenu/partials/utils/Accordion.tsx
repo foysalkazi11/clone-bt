@@ -23,6 +23,8 @@ interface AccordionProps extends TLink {
   hasSubmenu?: boolean;
   /** Loader during dynamic fetching of submenu */
   loadingSubmenu?: boolean;
+  /** Submenu count */
+  count?: number;
   onExpand?: () => void;
 }
 const Accordion = (props: AccordionProps) => {
@@ -33,6 +35,7 @@ const Accordion = (props: AccordionProps) => {
     isSubmenu = false,
     hasSubmenu = true,
     loadingSubmenu,
+    count,
     link,
     onExpand,
   } = props;
@@ -92,7 +95,7 @@ const Accordion = (props: AccordionProps) => {
       {isExpanded && hasSubmenu && (
         <ul>
           {loadingSubmenu
-            ? [...Array(4)].map((_, index) => <Link.Skeleton key={index} />)
+            ? [...Array(count)].map((_, index) => <Link.Skeleton key={index} />)
             : submenu?.map((menu) => (
                 <li key={menu.link}>
                   <Accordion isSubmenu {...menu} />
