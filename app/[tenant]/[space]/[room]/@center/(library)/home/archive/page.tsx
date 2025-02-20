@@ -49,7 +49,7 @@ const ArchiveHub = () => {
       fileType: mediaFilterCriteria.fileType,
       tags: mediaFilterCriteria.tags.length ? mediaFilterCriteria.tags : null,
     }),
-    [mediaFilterCriteria, query, archiveId],
+    [mediaFilterCriteria, query],
   );
 
   const { data, loading, fetchMore } = useQuery(GET_SHELF_HUB_CONTENT, {

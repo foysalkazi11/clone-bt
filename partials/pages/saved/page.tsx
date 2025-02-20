@@ -37,6 +37,7 @@ const SavedPage = (props: SavedPageProps) => {
       },
     },
   });
+
   return (
     <SpaceWrapper>
       <div>
