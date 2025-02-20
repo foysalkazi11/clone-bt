@@ -2,6 +2,7 @@ import React, { Fragment } from "react";
 import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
 import NodeCache from "node-cache";
+
 import Preview from "./partials/Preview";
 
 // core styles shared by all of react-notion-x (required)
@@ -33,6 +34,7 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   console.log(searchParams);
   const { workspace, page } = searchParams;
   const { tenant, token } = getUser();
+
 
   let recordMap = null;
   let error: string | null = null;
@@ -75,6 +77,7 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   } else {
     loading = false;
   }
+
 
   return (
     <Fragment>

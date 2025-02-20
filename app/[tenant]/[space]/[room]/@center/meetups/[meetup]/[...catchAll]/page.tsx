@@ -32,6 +32,7 @@ const MeetupLayout = (props: PageProps) => {
   const pathName = usePathname();
   console.log(pathName);
 
+
   const catchAll = props?.params?.catchAll;
   const isGoogleDrive = catchAll === "apps/google-drive";
   const isNotion = catchAll === "apps/notion";
