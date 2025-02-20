@@ -71,6 +71,8 @@ const NotionDefault = () => {
     const newPages: IPages[] = data.data;
     if (newPages.length === 0) return;
 
+    console.log("Initial pages", newPages[0]);
+    
     setPages(newPages);
 
     if (searchParams.get("page")) return;
@@ -78,7 +80,7 @@ const NotionDefault = () => {
       navigation.toSpace({
         page: routes.library.apps,
         extension: ["notion"],
-        queryParams: { workspace, page: newPages[0].pageId },
+        queryParams: { workspace, page: newPages[0]?.pageId },
         keepContext: true,
       }),
     );
