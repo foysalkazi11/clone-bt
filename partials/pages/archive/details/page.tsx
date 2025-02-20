@@ -7,15 +7,15 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import styles from "./page.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import {
-  MediaInfo,
-  arrangeMetadataInfo,
-} from "@atomic/templates/contents/partials/MediaRollOverInfo.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import MediaDetailsHeader from "../partials/header/MediaDetailsHeader.component";
 import Tag from "../partials/tag/Tag.component";
 import { SpaceAccessEnum } from "@type/graphql";
+import {
+  MediaInfo,
+  getMediaMetadata,
+} from "@atomic/organism/MediaInfo/MediaInfo.organism";
 
 const ContentDetails = ({ params, searchParams }: PageProps) => {
   const { archiveId, mediaId } = params;
@@ -118,7 +118,7 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
           <div>
             <h4 className={styles.mediaDetailsContainer__title}>Properties</h4>
             <div>
-              <MediaInfo info={arrangeMetadataInfo(media)} />
+              <MediaInfo info={getMediaMetadata(media)} />
             </div>
           </div>
         </div>

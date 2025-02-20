@@ -17,15 +17,7 @@ import {
   MeetUpStatus,
   ParticipantsView,
 } from "@atomic/molecules/Post/postForMeet/PostForMeet.component";
-import useSpaceMessage from "hooks/api/useSpaceMessage";
-import usePagination from "@atomic/organism/Threads/hooks/usePagination";
-import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
-import { dateInfo } from "utils/date/getDateDistance";
 import { MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
-import {
-  MeetupButton,
-  StreamButton,
-} from "@atomic/organism/mirror/MirrorSettings.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";

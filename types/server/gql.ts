@@ -246,6 +246,8 @@ const documents = {
     types.GetArchivesDocument,
   "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      ...Shelf\n    }\n  }\n":
     types.GetArchiveDocument,
+  "\n  query HubShelfContent(\n    $limit: Float!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveIdsForHub(\n      input: {\n        limit: $limit\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          tags: $tags\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaWithVersion\n      }\n      nextToken\n      total\n    }\n  }\n":
+    types.HubShelfContentDocument,
   "\n  query ShelfContent(\n    $limit: Float!\n    $archiveId: String!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveId(\n      input: {\n        archiveId: $archiveId\n        limit: $limit\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          tags: $tags\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaWithVersion\n      }\n      nextToken\n      total\n    }\n  }\n":
     types.ShelfContentDocument,
   "\n  mutation AddOrRemoveContentsToASpaceArchive(\n    $input: AddOrRemoveBlogsToASpaceArchiveInput!\n  ) {\n    addOrRemoveContentsToASpaceArchive(input: $input)\n  }\n":
@@ -1108,6 +1110,12 @@ export function gql(
 export function gql(
   source: "\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      ...Shelf\n    }\n  }\n",
 ): (typeof documents)["\n  query GetArchive($archiveId: ID!) {\n    getASpaceArchiveById(spaceArchiveId: $archiveId) {\n      ...Shelf\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query HubShelfContent(\n    $limit: Float!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveIdsForHub(\n      input: {\n        limit: $limit\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          tags: $tags\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaWithVersion\n      }\n      nextToken\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query HubShelfContent(\n    $limit: Float!\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $tags: [String!]\n  ) {\n    getAllMediaDataByArchiveIdsForHub(\n      input: {\n        limit: $limit\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n          tags: $tags\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...MediaWithVersion\n      }\n      nextToken\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -3,7 +3,6 @@ import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
 // import NodeCache from "node-cache";
 
-
 import Preview from "./partials/Preview";
 
 // core styles shared by all of react-notion-x (required)
@@ -21,7 +20,7 @@ import ErrorDoc from "./partials/Error";
 import getUser from "utils/server/getUser";
 import PreviewSkeleton from "./partials/Skeleton";
 
-interface NotionEmbedProps {
+export interface NotionEmbedProps {
   searchParams: {
     workspace: string;
     page: string;
@@ -36,7 +35,6 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   const { workspace, page } = searchParams;
   const { tenant, token } = getUser();
 
-
   let recordMap = null;
   let error: string | null = null;
   let loading: boolean = true;
@@ -47,7 +45,6 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   // Create a unique cache key using tenant, workspace, and page
   const cacheKey = `${tenant}-${workspace}-${page}`;
   recordMap = null;
-
 
   if (!recordMap) {
     try {
@@ -68,7 +65,7 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
       const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
       recordMap = await notion.getPage(page);
 
-      if(recordMap) {
+      if (recordMap) {
         // Note: we need to cache the recordMap for each page
         // cache.set(cacheKey, recordMap);
       }
@@ -80,7 +77,6 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   } else {
     loading = false;
   }
-
 
   return (
     <Fragment>

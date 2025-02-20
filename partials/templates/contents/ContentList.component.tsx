@@ -25,7 +25,6 @@ import {
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";
-import getDateDistance, { dateInfo } from "utils/date/getDateDistance";
 import styles from "./ContentList.module.scss";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
@@ -41,7 +40,7 @@ import {
 } from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
-import MediaRollOverInfo from "./partials/MediaRollOverInfo.component";
+import MediaRollOverInfo from "../../organism/MediaInfo/MediaInfo.organism";
 import getUserName from "utils/string/userName";
 import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
@@ -51,6 +50,8 @@ import { AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
 import { uniqueId } from "lodash";
 import addContentToStream from "utils/storage/addContentToStream";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO } from "date-fns";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
@@ -101,14 +102,13 @@ const ContentList = (props: ContentListProps) => {
     }
 
     const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
-    if(base64Regex.test(str)){
+    if (base64Regex.test(str)) {
       return false;
     }
 
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
-
 
   const addMediaToShelf = React.useCallback(
     (media: Content, shelveId: string, isExist: boolean) => {
@@ -165,7 +165,7 @@ const ContentList = (props: ContentListProps) => {
           } = media;
 
           const { thumbnail, icon } = getImage(media);
-          const timestamp = createdAt && getDateDistance(createdAt);
+          const timestamp = createdAt && getDateAgo(parseISO(createdAt));
           const dateDetails =
             createdAt && getLocaleDateString(new Date(createdAt || ""));
           const isLastItem = index + 1 === contents.length;

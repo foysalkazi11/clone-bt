@@ -189,7 +189,6 @@ const ShelfForm = (props: ArchiveFormProps) => {
             />
           </div>
         </fieldset>
-
         <Textfield
           label="Name"
           name="name"

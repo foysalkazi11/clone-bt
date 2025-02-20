@@ -7,7 +7,6 @@ import { MentionsQuery } from "@type/graphql";
 import useEditorContent from "hooks/utils/useEditorContent";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import getDateDistance from "utils/date/getDateDistance";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
@@ -15,6 +14,8 @@ import routes from "routes";
 import { useSearchParams } from "next/navigation";
 import { useRoom } from "context/Room.context";
 import { useMeetupContext } from "context/Meetup.context";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO } from "date-fns";
 
 type Mention = MentionsQuery["listMentions"]["items"][number];
 const Mention = (props: Mention) => {
@@ -51,7 +52,7 @@ const Mention = (props: Mention) => {
               <Status online={status[senderInfo?._id!]} />{" "}
               {senderInfo?.displayName}
             </h3>
-            <span>{getDateDistance(createdAt)}</span>
+            <span>{createdAt && getDateAgo(parseISO(createdAt))}</span>
           </header>
           <p
             className={styles.mention__text}

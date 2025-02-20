@@ -5,8 +5,6 @@ import { generateHTML } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
-import Image from "@tiptap/extension-image";
-import ImageResize from "tiptap-extension-resize-image";
 
 import styles from "../page.module.scss";
 import { GetASpaceBlogByIdQuery } from "@type/graphql";

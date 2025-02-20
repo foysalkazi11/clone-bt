@@ -19,6 +19,7 @@ export function addNotification(
       return {
         listNotification: {
           ...prevCache.listNotification,
+          // @ts-ignore
           [key]: (prevCache.listNotification[key] || 0) + 1,
         },
       };
