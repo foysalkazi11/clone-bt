@@ -1,7 +1,7 @@
 import React, { Fragment } from "react";
 import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
-import NodeCache from "node-cache";
+// import NodeCache from "node-cache";
 
 import Preview from "./partials/Preview";
 
@@ -28,7 +28,7 @@ interface NotionEmbedProps {
 }
 
 // Initialize cache with a 5-minute TTL (time-to-live)
-const cache = new NodeCache({ stdTTL: 300 });
+// const cache = new NodeCache({ stdTTL: 300 });
 
 const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
   console.log(searchParams);
@@ -45,7 +45,7 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
 
   // Create a unique cache key using tenant, workspace, and page
   const cacheKey = `${tenant}-${workspace}-${page}`;
-  recordMap = cache.get(cacheKey);
+  recordMap = null;
 
   if (!recordMap) {
     try {
@@ -67,7 +67,8 @@ const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
       recordMap = await notion.getPage(page);
 
       if(recordMap) {
-        cache.set(cacheKey, recordMap);
+        // Note: we need to cache the recordMap for each page
+        // cache.set(cacheKey, recordMap);
       }
     } catch (err: any) {
       error = err.message;

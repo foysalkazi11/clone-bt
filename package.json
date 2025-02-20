@@ -64,7 +64,6 @@
     "lodash": "^4.17.21",
     "next": "^14.2.5",
     "next-nprogress-bar": "^2.3.5",
-    "node-cache": "^5.1.2",
     "notion-client": "^6.16.0",
     "notion-compat": "^6.16.0",
     "rc-tree": "^5.8.2",
