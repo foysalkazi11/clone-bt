@@ -6,7 +6,7 @@ import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass } from "@fortawesome/pro-light-svg-icons";
-import { FixedSizeList as List } from "react-window";
+import { FixedSizeList as List, FixedSizeListProps } from "react-window";
 import { useIsMounted } from "hooks/interface/useIsMounted";
 
 type Option = {
@@ -164,12 +164,17 @@ const Row = ({
   );
 };
 
+// Type assertion for List using unknown
+const CustomList = List as unknown as React.ComponentType<
+  FixedSizeListProps<any>
+>;
+
 export const VirtualizedList = ({
   optionsList = [],
   handleClickList = () => {},
 }: ListPops) => {
   return (
-    <List
+    <CustomList
       className={styles.suggestionBox__listContainer}
       height={150}
       width={"100%"}
@@ -184,7 +189,7 @@ export const VirtualizedList = ({
           handleClickList={handleClickList}
         />
       )}
-    </List>
+    </CustomList>
   );
 };
 
