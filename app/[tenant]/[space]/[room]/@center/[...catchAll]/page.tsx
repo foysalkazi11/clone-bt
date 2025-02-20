@@ -13,17 +13,12 @@ import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { usePathname, useRouter } from "next/navigation";
 
-const ThreadView = ({
-  searchParams,
-}: {
-  searchParams: { [key in SearchParams]: string };
-}) => {
+const ThreadView = ({ params, searchParams }: PageProps) => {
   const isMd = useMediaQuery("md");
   const isLg = useMediaQuery("lg");
   const { left, right, toggle, closePanel, openPanel } = usePanel();
   const pathname = usePathname();
   const router = useRouter();
-
   const centerPanel = useSwipe({
     onSwipedLeft: () => toggle("right"),
     onSwipedRight: () => toggle("left"),

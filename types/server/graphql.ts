@@ -468,6 +468,7 @@ export type CreateEditSpace = {
    */
   duration?: InputMaybe<Scalars["Float"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  isFeatured?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
@@ -1079,6 +1080,15 @@ export type GetAllMediaDataByArchiveId = {
   sortBy?: InputMaybe<FileBundleSortEnum>;
 };
 
+export type GetAllMediaDataByArchiveIdForHub = {
+  archiveIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  filter?: InputMaybe<FileBundleFilter>;
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
+};
+
 export type GetAllMeetupsForASpaceInput = {
   currentDate: Scalars["String"]["input"];
   currentTime?: InputMaybe<Scalars["String"]["input"]>;
@@ -1182,6 +1192,8 @@ export type GetShelfAnFileExtendedInfoInput = {
 };
 
 export type GetSpaceInput = {
+  /**  done */
+  isFeatured?: InputMaybe<Scalars["Boolean"]["input"]>;
   /**  done */
   joinDate?: InputMaybe<JoinDateFilterObject>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
@@ -8714,9 +8726,10 @@ export type GetAllSpacesForAdminQuery = {
       name: string;
       slug: string;
       spaceType: SpaceType;
-      createdAt: any;
+      createdAt?: any | null;
       participantCount?: number | null;
       visitationCount?: number | null;
+      isFeatured?: boolean | null;
     }>;
   };
 };
@@ -9808,7 +9821,7 @@ export type OnSpaceMessageSubscription = {
 };
 
 export type OnHubMessageSubscriptionVariables = Exact<{
-  receiverId: Scalars["String"]["input"];
+  chatId: Scalars["String"]["input"];
   tenantId: Scalars["String"]["input"];
 }>;
 
@@ -30227,6 +30240,10 @@ export const GetAllSpacesForAdminDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "visitationCount" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isFeatured" },
+                      },
                     ],
                   },
                 },
@@ -32815,7 +32832,7 @@ export const OnHubMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "receiverId" },
+            name: { kind: "Name", value: "chatId" },
           },
           type: {
             kind: "NonNullType",
@@ -32849,10 +32866,10 @@ export const OnHubMessageDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "receiverId" },
+                name: { kind: "Name", value: "chatId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "receiverId" },
+                  name: { kind: "Name", value: "chatId" },
                 },
               },
               {

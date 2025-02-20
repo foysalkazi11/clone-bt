@@ -1,7 +1,8 @@
-import React, { Fragment, Suspense } from "react";
+import React, { Fragment } from "react";
 import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
-import { headers } from "next/headers";
+import NodeCache from "node-cache";
+
 import Preview from "./partials/Preview";
 
 // core styles shared by all of react-notion-x (required)
@@ -26,12 +27,14 @@ interface NotionEmbedProps {
   };
 }
 
-const NotionEmbed = async ({ searchParams }: PageProps) => {
+// Initialize cache with a 5-minute TTL (time-to-live)
+const cache = new NodeCache({ stdTTL: 300 });
+
+const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
+  console.log(searchParams);
   const { workspace, page } = searchParams;
   const { tenant, token } = getUser();
-  // const headersList = headers();
-  // const token = headersList.get("token");
-  // const tenant = headersList.get("x-tenant-id");
+
 
   let recordMap = null;
   let error: string | null = null;
@@ -39,33 +42,43 @@ const NotionEmbed = async ({ searchParams }: PageProps) => {
 
   if (!workspace || !page) return <PreviewSkeleton />;
   const accessType = "private"; // "public" or "private"
-  try {
-    // const resp = await addons.get(`/notion/page/${page}/data/${accessType}`, {
-    //   headers: {
-    //     Authorization: token,
-    //     Tenant: tenant,
-    //     "x-service-account-id": workspace,
-    //   },
-    // });
-    // recordMap = resp.data.data;
 
-    const data = await addons.get("/notion/token", {
-      headers: {
-        Authorization: token,
-        Tenant: tenant,
-        "x-service-account-id": workspace,
-      },
-    });
+  // Create a unique cache key using tenant, workspace, and page
+  const cacheKey = `${tenant}-${workspace}-${page}`;
+  recordMap = cache.get(cacheKey);
 
-    const notionToken = data.data.data.token;
-    const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
-    recordMap = await notion.getPage(page);
-  } catch (err: any) {
-    error = err.message;
-  } finally {
-    // if (!workspace || !page) loading = true;
-    // else loading = false;
+  if (!recordMap) {
+    try {
+      const data = await addons.get("/notion/token", {
+        headers: {
+          Authorization: token,
+          Tenant: tenant,
+          "x-service-account-id": workspace,
+        },
+      });
+
+      const notionToken = data.data.data.token;
+      if (!notionToken) {
+        error = "Notion token not found";
+        return <ErrorDoc message={error} url={page} />;
+      }
+      console.log("notionToken", notionToken);
+      const notion = new NotionCompatAPI(new Client({ auth: notionToken }));
+      recordMap = await notion.getPage(page);
+
+      if(recordMap) {
+        cache.set(cacheKey, recordMap);
+      }
+    } catch (err: any) {
+      error = err.message;
+    } finally {
+      loading = false;
+    }
+  } else {
+    loading = false;
   }
+
+
   return (
     <Fragment>
       <Header pageId={page} workspace={workspace} />

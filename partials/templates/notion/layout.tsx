@@ -25,7 +25,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import useAccounts from "hooks/api/app/useAccounts";
 
 interface IPages {
-  id: string;
+  pageId: string;
   icon: string;
   title: string;
   children: IPages[];
@@ -53,61 +53,34 @@ const NotionDefault = () => {
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
 
-  const fetchPages = async (
-    workspace: string,
-    nextCursor: string | undefined = undefined,
-  ) => {
-    setLoading(true);
-    try {
-      const { data } = await addons.get("/notion/pages", {
-        headers: {
-          Authorization: token,
-          Tenant: tenant,
-          "x-service-account-id": workspace,
-        },
-        params: {
-          cursor: nextCursor,
-        },
-      });
-
-      const newPages: IPages[] = data.data;
-      const hasMore: boolean = data.hasMore;
-      nextCursor = data.nextCursor;
-
-      if (Array.isArray(newPages)) {
-        setPages((prevPages) => {
-          const updatedPages = [...prevPages, ...newPages];
-          // Trigger rerender immediately after updating pages
-          return updatedPages;
-        });
-      } else {
-        console.error("newPages is not an array:", newPages);
-      }
-
-      if (hasMore && nextCursor) {
-        await fetchPages(workspace, nextCursor);
-      } else {
-        setLoading(false);
-      }
-    } catch (error) {
-      console.error("Error fetching pages:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const onChangeAccount = async (workspace: string) => {
     setWorkspace(workspace);
-    setPages([]); // Clear previous pages
 
-    await fetchPages(workspace);
+    const { data } = await addons.get("/notion/pages", {
+      headers: {
+        Authorization: token,
+        Tenant: tenant,
+        "x-service-account-id": workspace,
+      },
+      params: {
+        cursor: undefined,
+      },
+    });
+
+    const newPages: IPages[] = data.data;
+    if (newPages.length === 0) return;
+
+    console.log("Initial pages", newPages[0]);
+    
+    setPages(newPages);
 
     if (searchParams.get("page")) return;
     router.push(
       navigation.toSpace({
         page: routes.library.apps,
         extension: ["notion"],
-        queryParams: { workspace, page: pages[0].id },
+        queryParams: { workspace, page: newPages[0]?.pageId },
         keepContext: true,
       }),
     );
@@ -180,11 +153,11 @@ const renderTreeNodes = (data: any, workspace: string) =>
   data &&
   data?.map((item: any) => (
     <TreeNode
-      key={item.id}
+      key={item.pageId}
       className={styles.node}
       title={
         <Title
-          id={item.id}
+          id={item.pageId}
           icon={item.icon}
           name={item.title}
           workspace={workspace}
