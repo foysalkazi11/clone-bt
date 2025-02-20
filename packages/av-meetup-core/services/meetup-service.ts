@@ -125,6 +125,7 @@ import {
   GetNextMeetupScheduleResponse,
   GetNextMeetupScheduleVariables,
 } from "@av-meetup-core/schemas/quries/get-next-upcoming-meetup-schedule.graphql";
+import { th } from "date-fns/locale";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -582,6 +583,10 @@ export class MeetupService {
         query: GET_NEXT_UPCOMING_MEETUP_SCHEDULE,
         variables: { filter },
       });
+      if (!response.data) {
+        console.error("No data returned from the server");
+        throw new Error("No data returned from the server");
+      }
       return response.data!.getNextUpcomingMeetingSchedule;
     } catch (error) {
       throw new ApolloError(error as ApolloError);

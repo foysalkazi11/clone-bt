@@ -78,7 +78,7 @@ const NotionDefault = () => {
       navigation.toSpace({
         page: routes.library.apps,
         extension: ["notion"],
-        queryParams: { workspace, page: pages[0].pageId },
+        queryParams: { workspace, page: newPages[0].pageId },
         keepContext: true,
       }),
     );
