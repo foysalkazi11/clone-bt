@@ -18,8 +18,8 @@ import {
   faSackDollar,
   faMegaphone,
   faBarsStaggered,
-  faSquareUser,
-  faUser,
+  faBlog,
+  faMessages,
   faLockKeyhole,
 } from "@fortawesome/pro-light-svg-icons";
 import { SpaceType } from "@type/graphql";
@@ -28,7 +28,7 @@ import {
   faMirror,
   faSpacesOpen,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
-import { faBlog } from "@fortawesome/pro-regular-svg-icons";
+import { faCommentLines } from "@fortawesome/pro-solid-svg-icons";
 
 export type TSpaceType = keyof typeof SPACE_SETTINGS_MENU;
 export type TLink = {
@@ -36,6 +36,7 @@ export type TLink = {
   title: string;
   icon: TFontawesomeIcon;
   size?: number;
+  submenu?: TLink[];
 };
 
 export const LIBRARY_MENU: TLink[] = [
@@ -46,15 +47,12 @@ export const LIBRARY_MENU: TLink[] = [
     icon: faCircleUser,
   },
   { link: routes.library.rooms, title: "Rooms", icon: faDoorClosed },
-  { link: routes.library.saved, title: "Saved Items", icon: faThumbTack },
-  { link: routes.library.mentions, title: "Mentions", icon: faAt },
   {
     link: routes.library.messages,
     title: "Direct Messages",
     icon: faMessageDots,
   },
   { link: routes.library.apps, title: "Apps", icon: faRocket },
-  { link: routes.library.contents, title: "Content", icon: faLayerGroup },
   { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
 ];
 

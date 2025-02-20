@@ -256,9 +256,9 @@ const SpaceThread = ({
       onRelease={onHideDrawer}
     >
       <Viewer {...modal} />
-      {showThreadHeader && <ThreadHeader memberName={memberName} />}
+      {/* {showThreadHeader && <ThreadHeader memberName={memberName} />} */}
 
-      {showBanner && !profile && hero && banner && (
+      {/* {showBanner && !profile && hero && banner && (
         <div className={styles.feed__imageBox}>
           <div
             className={styles.feed__imageBlurBox}
@@ -284,7 +284,7 @@ const SpaceThread = ({
             }}
           />
         </div>
-      )}
+      )} */}
       {/* <span className={styles.feed__date}>Mon, Aug 28</span> */}
       <div
         ref={wrapperRef}

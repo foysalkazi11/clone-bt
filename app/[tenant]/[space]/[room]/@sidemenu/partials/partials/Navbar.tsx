@@ -43,6 +43,7 @@ import {
   faSharedShelf,
   faSourceShelf,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import Accordion from "./Accordion";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 const globalVariables: RecommendedSpaceListQueryVariables = {
@@ -378,27 +379,32 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           </a>
         </button>
       ))} */}
-      {libraries.map((menu) => (
-        <Link
-          key={menu.link}
-          title={menu.title}
-          link={navigate.toSpace(
-            {
-              page: menu.link,
-              queryParams: {
-                ...queryParamsObject,
+
+      {libraries.map((menu) =>
+        menu.submenu && menu.submenu.length > 0 ? (
+          <Accordion key={menu.link} {...menu} />
+        ) : (
+          <Link
+            key={menu.link}
+            title={menu.title}
+            link={navigate.toSpace(
+              {
+                page: menu.link,
+                queryParams: {
+                  ...queryParamsObject,
+                },
               },
-            },
-            isRoom,
-            isMeetup,
-          )}
-          icon={menu.icon}
-          rightPanel
-          active={activeMenu.includes(menu.link)}
-          notification={notification[menu.link as TMenuKey]!}
-          onClick={() => onResetNotification(menu.link as TMenuKey)}
-        />
-      ))}
+              isRoom,
+              isMeetup,
+            )}
+            icon={menu.icon}
+            rightPanel
+            active={activeMenu.includes(menu.link)}
+            notification={notification[menu.link as TMenuKey]!}
+            onClick={() => onResetNotification(menu.link as TMenuKey)}
+          />
+        ),
+      )}
       {/* </div> */}
     </Fragment>
   );
@@ -442,3 +448,17 @@ export const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
 };
 
 export default LibraryMenu;
+
+const menuItems = [
+  {
+    id: "biptopa",
+    label: "BipTopa",
+    children: [
+      { id: "marketing", icon: <span>📄</span>, label: "Marketing" },
+      { id: "meetup", icon: <span>📄</span>, label: "Meetup" },
+      { id: "monetize", icon: <span>📄</span>, label: "Monetize" },
+      { id: "stream", icon: <span>📄</span>, label: "Stream" },
+    ],
+  },
+  // Add more menu items as needed
+];

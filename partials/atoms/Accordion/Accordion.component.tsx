@@ -1,82 +1,104 @@
-import React, { useEffect, useRef, useState } from "react";
-import styles from "./Accordion.module.scss";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronRight } from "@fortawesome/pro-light-svg-icons";
+import React, { useState } from "react";
 
-type AccordionProps = React.ComponentPropsWithoutRef<"div"> & {
-  /** Title of the accordion */
-  title?: string;
-  /** Custom header if don't use default header  */
-  customHeader?: (
-    arg: boolean,
-    setExpanded: (arg: boolean) => void,
-  ) => React.ReactNode | string;
-  /** Is accordion open by default  */
-  expandByDefault?: boolean;
-  /** Accordion content */
-  children: React.ReactNode;
-};
+interface MenuItemProps {
+  icon?: React.ReactNode;
+  label: string;
+  isExpanded?: boolean;
+  onClick?: () => void;
+  children?: React.ReactNode;
+}
 
-const Accordion: React.FC<AccordionProps> = ({
-  title,
+const MenuItem: React.FC<MenuItemProps> = ({
+  icon,
+  label,
+  isExpanded = false,
+  onClick,
   children,
-  style = {},
-  customHeader,
-  expandByDefault = false,
-  ...rest
 }) => {
-  const [expanded, setExpanded] = useState<boolean>(false);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number | undefined>(
-    expanded ? undefined : 0,
-  );
-
-  useEffect(() => {
-    if (expandByDefault) {
-      setExpanded(expandByDefault);
-    }
-  }, [expandByDefault]);
-
-  useEffect(() => {
-    if (!height || !expanded || !contentRef.current) return undefined;
-    const resizeObserver = new ResizeObserver((el) => {
-      setHeight(el[0].contentRect.height);
-    });
-    resizeObserver.observe(contentRef.current);
-    return () => {
-      resizeObserver.disconnect();
-    };
-  }, [height, expanded]);
-
-  useEffect(() => {
-    if (expanded) setHeight(contentRef.current?.getBoundingClientRect().height);
-    else setHeight(0);
-  }, [expanded]);
-
   return (
-    <div className={styles.accordion} {...rest}>
-      {customHeader ? (
-        customHeader(expanded, setExpanded)
-      ) : (
-        <div
-          className={`${styles.iconRight} ${expanded ? styles.active : ""}`}
-          onClick={() => {
-            setExpanded(!expanded);
-          }}
-        >
-          <p className={styles.title}>{title}</p>
-
-          <FontAwesomeIcon icon={faChevronRight} className={styles.arrowIcon} />
-        </div>
-      )}
-
-      <div className={styles.contentParent} style={{ height }}>
-        <div ref={contentRef as React.RefObject<HTMLDivElement>}>
-          <div className={styles.accordianDetails}>{children}</div>
-        </div>
-      </div>
+    <div className="w-full">
+      <button
+        onClick={onClick}
+        className={`flex items-center w-full p-4 text-left transition-colors ${
+          isExpanded
+            ? "bg-purple-300 text-gray-800"
+            : "bg-white hover:bg-gray-100 text-gray-700"
+        }`}
+      >
+        {icon ? (
+          <span className="mr-3">{icon}</span>
+        ) : (
+          <span className="mr-3">
+            {/* Placeholder for icon */}
+            <div className="w-5 h-5"></div>
+          </span>
+        )}
+        <span className="flex-1">{label}</span>
+        {children && (
+          <svg
+            className={`w-7 h-7 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        )}
+      </button>
+      {children && isExpanded && <div className="bg-white">{children}</div>}
     </div>
   );
 };
 
-export default Accordion;
+interface AccordionMenuProps {
+  items: {
+    id: string;
+    icon?: React.ReactNode;
+    label: string;
+    children?: { id: string; icon?: React.ReactNode; label: string }[];
+  }[];
+}
+
+const AccordionMenu: React.FC<AccordionMenuProps> = ({ items }) => {
+  const [expandedId, setExpandedId] = useState<string | null>(
+    items[0]?.id || null,
+  );
+
+  const handleToggle = (id: string) => {
+    setExpandedId(expandedId === id ? null : id);
+  };
+
+  return (
+    <div className="w-full max-w-md rounded-md overflow-hidden shadow-sm border border-gray-200">
+      {items.map((item) => (
+        <MenuItem
+          key={item.id}
+          icon={item.icon}
+          label={item.label}
+          isExpanded={expandedId === item.id}
+          onClick={() => handleToggle(item.id)}
+        >
+          {item.children && (
+            <div className="border-t border-gray-100">
+              {item.children.map((child) => (
+                <MenuItem
+                  key={child.id}
+                  icon={child.icon}
+                  label={child.label}
+                />
+              ))}
+            </div>
+          )}
+        </MenuItem>
+      ))}
+    </div>
+  );
+};
+
+export default AccordionMenu;
