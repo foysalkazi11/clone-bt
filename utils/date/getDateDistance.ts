@@ -17,12 +17,12 @@ function getDateDistance(date: string | number) {
     formatDistanceToNow(eventDate, { addSuffix: true })
       ?.replace("about ", "")
       // ?.replace(" ago", "")
-      ?.replace(" seconds", " s")
-      ?.replace(" minutes", " min")
-      ?.replace(" hours", " h")
-      ?.replace(" days", " d")
-      ?.replace(" months", " mo")
-      ?.replace(" years", " y")
+      ?.replace(" seconds", "s")
+      ?.replace(" minutes", "min")
+      ?.replace(" hours", "h")
+      ?.replace(" days", "d")
+      ?.replace(" months", "mo")
+      ?.replace(" years", "y")
       ?.replace("less than a minute", "Seconds ago")
   );
 }

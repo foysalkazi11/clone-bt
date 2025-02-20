@@ -54,6 +54,8 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
   const { updateUserMeetupStatus } = useMeetupContext();
+  //const { pastMeetups } = useMeetupContext();
+  ///console.log(pastMeetups.meetups);
 
   const { data, loading } = useQuery(GET_MEETUP_LIST, {
     variables: {
