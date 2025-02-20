@@ -306,7 +306,7 @@ const documents = {
     types.JoinSpaceDocument,
   "\n  query GetSpaceEmbed($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      _id\n      name\n    }\n  }\n":
     types.GetSpaceEmbedDocument,
-  "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n      }\n      total\n    }\n  }\n":
+  "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n        isFeatured\n      }\n      total\n    }\n  }\n":
     types.GetAllSpacesForAdminDocument,
   "\nquery GetASpaceHubSetting($input: SpaceHubSettingInput!) {\n  getASpaceHubSetting(input: $input) {\n    _id\n    settings {\n      embeddedCode\n      link\n      participantAccess {\n        creatingMeetups\n        creatingRoom\n        invitingParticipants\n        libraryCollection\n        publishingPosts\n        app\n      }\n      profileVisibility {\n        directMeet\n        directMessage\n        isTurnedOn\n        latestPostAndContent\n        location\n      }\n      spaceAccess\n      enablingAddingMembers\n    }\n  }\n}\n":
     types.GetASpaceHubSettingDocument,
@@ -350,7 +350,7 @@ const documents = {
     types.SpaceMessageDocument,
   "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n":
     types.OnSpaceMessageDocument,
-  "\n  subscription OnHubMessage($receiverId: String!, $tenantId: String!) {\n    onCreateHomeMessage(receiverId: $receiverId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n":
+  "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n":
     types.OnHubMessageDocument,
   "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n":
     types.CreatePostDocument,
@@ -1294,8 +1294,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n      }\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n      }\n      total\n    }\n  }\n"];
+  source: "\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n        isFeatured\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllSpacesForAdmin($input: GetSpaceInput!) {\n    getAllSpacesForAdmin(input: $input) {\n      spaces {\n        _id\n        name\n        slug\n        spaceType\n        createdAt\n        participantCount\n        visitationCount\n        isFeatured\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1426,8 +1426,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  subscription OnHubMessage($receiverId: String!, $tenantId: String!) {\n    onCreateHomeMessage(receiverId: $receiverId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnHubMessage($receiverId: String!, $tenantId: String!) {\n    onCreateHomeMessage(receiverId: $receiverId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n"];
+  source: "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

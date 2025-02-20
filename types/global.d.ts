@@ -43,8 +43,8 @@ declare global {
   };
 
   interface PageProps {
-    params?: any;
     searchParams?: any;
+    params?: any;
     // children?: React.ReactNode; // build error day -> Property 'children' is incompatible with index signature.
   }
 

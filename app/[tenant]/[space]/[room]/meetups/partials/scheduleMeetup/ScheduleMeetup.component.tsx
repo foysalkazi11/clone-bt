@@ -590,7 +590,7 @@ const ScheduleMeetup = ({
         // }
         onCustomBack={handleChangePanel}
       >
-        {tabValue === "Details" && (
+        {tabValue !== "Invites" && (
           <Button
             type="button"
             align="center"

@@ -468,6 +468,7 @@ export type CreateEditSpace = {
    */
   duration?: InputMaybe<Scalars["Float"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  isFeatured?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
@@ -506,6 +507,7 @@ export type CreateEditSpaceBlog = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  hubSchedulePublishedDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -697,6 +699,7 @@ export type CreateNewSpaceBlog = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  hubSchedulePublishedDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1191,6 +1194,8 @@ export type GetShelfAnFileExtendedInfoInput = {
 };
 
 export type GetSpaceInput = {
+  /**  done */
+  isFeatured?: InputMaybe<Scalars["Boolean"]["input"]>;
   /**  done */
   joinDate?: InputMaybe<JoinDateFilterObject>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
@@ -8834,6 +8839,7 @@ export type GetAllSpacesForAdminQuery = {
       createdAt?: any | null;
       participantCount?: number | null;
       visitationCount?: number | null;
+      isFeatured?: boolean | null;
     }>;
   };
 };
@@ -9925,7 +9931,7 @@ export type OnSpaceMessageSubscription = {
 };
 
 export type OnHubMessageSubscriptionVariables = Exact<{
-  receiverId: Scalars["String"]["input"];
+  chatId: Scalars["String"]["input"];
   tenantId: Scalars["String"]["input"];
 }>;
 
@@ -30733,6 +30739,10 @@ export const GetAllSpacesForAdminDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "visitationCount" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isFeatured" },
+                      },
                     ],
                   },
                 },
@@ -33321,7 +33331,7 @@ export const OnHubMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "receiverId" },
+            name: { kind: "Name", value: "chatId" },
           },
           type: {
             kind: "NonNullType",
@@ -33355,10 +33365,10 @@ export const OnHubMessageDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "receiverId" },
+                name: { kind: "Name", value: "chatId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "receiverId" },
+                  name: { kind: "Name", value: "chatId" },
                 },
               },
               {

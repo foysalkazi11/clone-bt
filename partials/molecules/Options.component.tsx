@@ -1,7 +1,7 @@
 import IconButton, {
   IconButtonProps,
 } from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import {
   faEdit,
   faEllipsisV,
@@ -12,6 +12,7 @@ import React from "react";
 interface OptionsProps extends IconButtonProps {
   onEdit?: () => void;
   onDelete?: () => void;
+  moreMenu?: TMenu[];
 }
 
 const Options = (props: OptionsProps) => {
@@ -21,6 +22,7 @@ const Options = (props: OptionsProps) => {
       items={[
         { title: "Edit", icon: faEdit, handler: onEdit },
         { title: "Delete", icon: faTrash, handler: onDelete },
+        ...(props?.moreMenu || []),
       ]}
     >
       <IconButton

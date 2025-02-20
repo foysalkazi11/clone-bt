@@ -34,7 +34,7 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
     if (isHome) {
       subscribeToMore({
         document: SUBSCRIBE_HUB_MESSAGE,
-        variables: { tenantId: tenant, receiverId: id },
+        variables: { tenantId: tenant, chatId: id },
         updateQuery: (
           prev: SpaceMessageQuery,
           {

@@ -5,14 +5,13 @@ import CommunityCard from "@atomic/organism/Cards/CommunityCard/Community.compon
 import RecentSpaces from "@atomic/organism/Cards/RecentSpace/Community.component";
 
 // core styles shared by all of react-notion-x (required)
-import 'react-notion-x/src/styles.css'
+import "react-notion-x/src/styles.css";
 
 // used for code syntax highlighting (optional)
-import 'prismjs/themes/prism-tomorrow.css'
+import "prismjs/themes/prism-tomorrow.css";
 
 // used for rendering equations (optional)
-import 'katex/dist/katex.min.css'
-
+import "katex/dist/katex.min.css";
 
 import {
   faMoonStars,
@@ -29,7 +28,7 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment, useEffect } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { SpaceFragment } from "@type/graphql";
@@ -53,10 +52,25 @@ import { useRouter } from "next/navigation";
 import notification from "library/notification";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import pushNotification from "utils/ui/pushNotification";
+import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
+
+const menu = [
+  { menu: "Recent Spaces", disable: false },
+  { menu: "Favorite Spaces", disable: false },
+];
+// Add type for menu tabs
+type RecentTab = "Recent Spaces" | "Favorite Spaces";
+const menuFeatured = [{ menu: "Featured Spaces", disable: false }];
+// Add type for menu tabs
+type FeaturedTab = "Featured Spaces";
 
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();
   const { theme, toggleTheme } = useTheme();
+  const [tabValue, setTabValue] = useState<RecentTab>("Recent Spaces");
+  const [tabValueFeatured, setTabValueFeatured] =
+    useState<FeaturedTab>("Featured Spaces");
 
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
     GET_GLOBAL_SPACES,
@@ -69,7 +83,7 @@ const Space = ({ params }: PageProps) => {
     GET_ALL_SPACES,
     {
       skip: !existInTenant,
-      variables: { input: { page: 1, limit: 8 } },
+      variables: { input: { page: 1, limit: 8, isFeatured: true } },
     },
   );
   const { data: userRecentSpaces, loading: recentSpacesLoading } = useQuery(
@@ -79,11 +93,18 @@ const Space = ({ params }: PageProps) => {
       variables: { input: { page: 1, limit: 8 } },
     },
   );
-
-  useEffect(() => {
-    console.log("recentSpacesLoading: ", recentSpacesLoading);
-  });
-
+  const { data: favoriteSpaces, loading: favoriteSpacesLoading } = useQuery(
+    GET_ALL_FAVOURITES,
+    {
+      variables: {
+        input: {
+          limit: 8,
+          page: 1,
+        },
+      },
+      fetchPolicy: "cache-and-network",
+    },
+  );
 
   // useEffect(() => {
   //   document.documentElement.style.setProperty("--primary", primaryColor);
@@ -133,59 +154,117 @@ const Space = ({ params }: PageProps) => {
               <div className={styles.spinnerContainer}>
                 <Spinner variant="primary" />
               </div>
-            ) : user && userRecentSpaces?.getAllRecentEntities.spaces?.length ? (
-              <div>
-                <div className={styles.headline}>
-                  <h3>Recent Spaces</h3>
-                  <Link
-                    className={styles.headline__link}
-                    href={`${params.tenant}/viewall/recent?spaceCardType=recent`}
-                  >
-                    View All
-                  </Link>
-                </div>
-                <div className={styles.headlineBottomBorder}> </div>
-                <CarouselContainer>
-                  {userRecentSpaces?.getAllRecentEntities.spaces?.map((entity) => (
-                    <CarouselItem key={entity._id}>
-                      <div className={styles.discovery__card}>
-                        <RecentSpaces entity={entity} />
-                      </div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContainer>
-              </div>
+            ) : user &&
+              userRecentSpaces?.getAllRecentEntities.spaces?.length ? (
+              <TabMenu
+                menus={menu}
+                value={tabValue}
+                setTabValue={setTabValue}
+                variant="outlined"
+                size="large"
+                containerStyle={{ margin: "none" }}
+                childrenContainerStyle={{ marginTop: "0" }}
+                //fluid={true}
+              >
+                <TabContent id="Recent Spaces" value={tabValue}>
+                  <div className={styles.headline}>
+                    {/* <h3>Recent Spaces</h3> */}
+                    <div className={styles.headlineBottomBorder}> </div>
+                    <Link
+                      className={styles.headline__link}
+                      href={`${params.tenant}/viewall/recent?spaceCardType=recent`}
+                    >
+                      View All
+                    </Link>
+                  </div>
+
+                  <CarouselContainer>
+                    {userRecentSpaces?.getAllRecentEntities.spaces?.map(
+                      (entity) => (
+                        <CarouselItem key={entity._id}>
+                          <div className={styles.discovery__card}>
+                            <RecentSpaces entity={entity} />
+                          </div>
+                        </CarouselItem>
+                      ),
+                    )}
+                  </CarouselContainer>
+                </TabContent>
+                <TabContent id="Favorite Spaces" value={tabValue}>
+                  <div className={styles.headline}>
+                    {/* <h3>Recent Spaces</h3> */}
+                    <div className={styles.headlineBottomBorder}> </div>
+                    <Link
+                      className={styles.headline__link}
+                      href={`${params.tenant}/viewall/favorite?spaceCardType=recent`}
+                    >
+                      View All
+                    </Link>
+                  </div>
+
+                  <CarouselContainer>
+                    {favoriteSpaces?.getAllFavoriteEntities?.entities?.map(
+                      (entity) => (
+                        <CarouselItem key={entity._id}>
+                          <div className={styles.discovery__card}>
+                            <RecentSpaces entity={entity} />
+                          </div>
+                        </CarouselItem>
+                      ),
+                    )}
+                  </CarouselContainer>
+                </TabContent>
+              </TabMenu>
             ) : null}
             {/* Conditionally render Featured Communities only if data is available */}
             {recentSpacesLoading || globalSpacesLoading ? (
-              <div className={styles.spinnerContainer} style={{ marginTop: "20rem" }}>
+              <div
+                className={styles.spinnerContainer}
+                style={{ marginTop: "20rem" }}
+              >
                 <Spinner variant="primary" />
               </div>
-            ) : ((existInTenant && userSpaces?.getAllSpaces.spaces?.length) ||
-              (!existInTenant && globalSpaces?.getAllSpacesGlobal.spaces?.length)) && (
-              <div>
-                <div className={styles.headline}>
-                  <h3>Featured Communities</h3>
-                  <Link
-                    className={styles.headline__link}
-                    href={`${params.tenant}/viewall/${existInTenant ? "featured" : "global"}?spaceCardType=user`}
+            ) : (
+              ((existInTenant && userSpaces?.getAllSpaces.spaces?.length) ||
+                (!existInTenant &&
+                  globalSpaces?.getAllSpacesGlobal.spaces?.length)) && (
+                <div>
+                  <TabMenu
+                    menus={menuFeatured}
+                    value={tabValueFeatured}
+                    setTabValue={setTabValueFeatured}
+                    variant="outlined"
+                    size="large"
+                    containerStyle={{ margin: "none" }}
+                    childrenContainerStyle={{ marginTop: "0" }}
+                    //fluid={true}
                   >
-                    View All
-                  </Link>
-                </div>
-                <div className={styles.headlineBottomBorder}></div>
+                    <TabContent id="Featured Spaces" value={tabValueFeatured}>
+                      <div className={styles.headline}>
+                        {/* <h3>Recent Spaces</h3> */}
+                        <div className={styles.headlineBottomBorder}> </div>
+                        <Link
+                          className={styles.headline__link}
+                          href={`${params.tenant}/viewall/${existInTenant ? "featured" : "global"}?spaceCardType=user`}
+                        >
+                          View All
+                        </Link>
+                      </div>
 
-                <CarouselContainer>
-                  <Spaces
-                    loading={userSpacesLoading || globalSpacesLoading}
-                    spaces={
-                      existInTenant
-                        ? (userSpaces?.getAllSpaces.spaces ?? [])
-                        : (globalSpaces?.getAllSpacesGlobal.spaces ?? [])
-                    }
-                  />
-                </CarouselContainer>
-              </div>
+                      <CarouselContainer>
+                        <Spaces
+                          loading={userSpacesLoading || globalSpacesLoading}
+                          spaces={
+                            existInTenant
+                              ? (userSpaces?.getAllSpaces.spaces ?? [])
+                              : (globalSpaces?.getAllSpacesGlobal.spaces ?? [])
+                          }
+                        />
+                      </CarouselContainer>
+                    </TabContent>
+                  </TabMenu>
+                </div>
+              )
             )}
             {/* <div>
               <div className={styles.headline}>
