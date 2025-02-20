@@ -258,7 +258,7 @@ const Frame = (props: ContentFragment) => {
   const { token } = useUser();
   const { slug: tenant } = useTenant();
 
-  const { mediaType, url, previewUrl } = props;
+  const { mediaType, url, previewUrl, folderId, versionId, _id: mediaId } = props;
   const [isNotionLink, isPublic] = url?.includes("notion.site")
     ? [true, true]
     : url?.includes("notion.so")
@@ -292,9 +292,9 @@ const Frame = (props: ContentFragment) => {
                 accessFrom: "archive",
                 space: spaceId || "",
                 room: roomId || "",
-                shelfId: props.folderId || "",
-                mediaVersionId: props.versionId || "",
-                mediaId: props._id || "",
+                shelfId: folderId || "",
+                mediaVersionId: versionId || "",
+                mediaId: mediaId || "",
               },
             },
           );
@@ -331,7 +331,9 @@ const Frame = (props: ContentFragment) => {
     previewUrl,
     spaceId,
     roomId,
-    props,
+    folderId,
+    versionId,
+    mediaId,
   ]);
 
   if (loading) {
