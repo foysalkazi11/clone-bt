@@ -237,7 +237,7 @@ const ParticipantViewContainer = ({
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
   const pathname = usePathname();
-  console.log({ participant: state });
+  // console.log({ participant: state });
 
   return (
     <>

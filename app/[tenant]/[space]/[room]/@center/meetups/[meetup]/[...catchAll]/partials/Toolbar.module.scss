@@ -18,15 +18,16 @@
   gap: 5rem;
   border-radius: 0px 0px 12px 12px;
   transition: all 0.3s;
+  overflow: auto;
   @include respond(md) {
     gap: 3rem;
   }
   @include respond(sm) {
-    gap: 2rem;
+    gap: 2.5rem;
   }
 
   @include respond(xsm) {
-    gap: 1rem;
+    gap: 2rem;
   }
   &:hover {
     transform: translate(-50%, 84%);
@@ -65,11 +66,11 @@
     gap: 3rem;
   }
   @include respond(sm) {
-    gap: 2rem;
+    gap: 2.5rem;
   }
 
   @include respond(xsm) {
-    gap: 1rem;
+    gap: 2rem;
   }
   &:hover {
     //     transform: translate(-50%, 84%);
@@ -104,15 +105,16 @@
   gap: 5rem;
   border-radius: 12px 12px 0 0;
   transition: all 0.3s;
+  overflow: auto;
   @include respond(md) {
     gap: 3rem;
   }
   @include respond(sm) {
-    gap: 2rem;
+    gap: 2.5rem;
   }
 
   @include respond(xsm) {
-    gap: 1rem;
+    gap: 2rem;
   }
   &:hover {
     //     transform: translate(-50%, 84%);
