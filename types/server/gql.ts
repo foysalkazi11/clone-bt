@@ -153,7 +153,7 @@ type Documents = {
   "\n  query GlobalUserSpaces($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceDiscovery\n      }\n      total\n    }\n  }\n": typeof types.GlobalUserSpacesDocument;
   "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n": typeof types.GetAllRecentSpacesDocument;
   "\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n": typeof types.UpdateLastSpaceAccessDocument;
-  "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n      roomCount\n    }\n  }\n": typeof types.MySpacesDocument;
+  "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n      roomCount\n      participantCount\n    }\n  }\n": typeof types.MySpacesDocument;
   "\n  query MySpaceCount {\n    getMySpacesCount\n  }\n": typeof types.MySpaceCountDocument;
   "\n  mutation CreateSpace($data: CreateNewSpace!) {\n    createNewSpace(input: $data){\n      ...Space\n    }\n  }\n": typeof types.CreateSpaceDocument;
   "\n  mutation EditSpace($data: EditSpace!) {\n    editASpace(input: $data) {\n      ...Space\n    }\n  }\n": typeof types.EditSpaceDocument;
@@ -486,7 +486,7 @@ const documents: Documents = {
     types.GetAllRecentSpacesDocument,
   "\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n":
     types.UpdateLastSpaceAccessDocument,
-  "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n      roomCount\n    }\n  }\n":
+  "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n      roomCount\n      participantCount\n    }\n  }\n":
     types.MySpacesDocument,
   "\n  query MySpaceCount {\n    getMySpacesCount\n  }\n":
     types.MySpaceCountDocument,
@@ -1446,8 +1446,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n      roomCount\n    }\n  }\n",
-): (typeof documents)["\n  query MySpaces {\n    getMySpaces {\n      ...Space\n      roomCount\n    }\n  }\n"];
+  source: "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n      roomCount\n      participantCount\n    }\n  }\n",
+): (typeof documents)["\n  query MySpaces {\n    getMySpaces {\n      ...Space\n      roomCount\n      participantCount\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

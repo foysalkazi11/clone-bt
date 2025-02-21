@@ -13,4 +13,6 @@ export enum SearchParams {
   MEDIA_ID = "mediaId",
   /** Message type */
   MESSAGE_TYPE = "type",
+  /** Space specific stream filter */
+  SPACE_FILTER = "space",
 }

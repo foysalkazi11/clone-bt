@@ -11707,6 +11707,7 @@ export type MySpacesQuery = {
   getMySpaces: Array<{
     __typename?: "Space";
     roomCount?: number | null;
+    participantCount?: number | null;
     _id: string;
     name: string;
     slug: string;
@@ -33308,6 +33309,10 @@ export const MySpacesDocument = {
                   name: { kind: "Name", value: "Space" },
                 },
                 { kind: "Field", name: { kind: "Name", value: "roomCount" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "participantCount" },
+                },
               ],
             },
           },
