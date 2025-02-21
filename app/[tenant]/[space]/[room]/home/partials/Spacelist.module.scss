@@ -17,37 +17,6 @@
   }
 }
 
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem; /* 8px */
-  padding: 1.6rem; /* 16px */
-  border: 0.1rem solid #e0e0e0; /* 1px */
-  border-radius: 0.8rem; /* 8px */
-  background-color: #fff;
-
-  &__item {
-    display: flex;
-    justify-content: space-between;
-    padding: 0.8rem 0; /* 8px */
-    border-bottom: 0.1rem solid #e0e0e0; /* 1px */
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
-
-  &__name {
-    font-size: 1.4rem; /* 14px */
-    color: #333;
-  }
-
-  &__count {
-    font-size: 1.4rem; /* 14px */
-    color: #666;
-  }
-}
-
 .table {
   margin-top: 5rem;
   width: 100%;

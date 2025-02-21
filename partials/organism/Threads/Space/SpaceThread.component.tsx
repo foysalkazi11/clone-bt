@@ -65,6 +65,8 @@ const SpaceThread = ({
     discoveryImage: discoveryImageRoom,
   } = useRoom();
 
+  const spaceSlug = searchParams.get("spaceId") || id;
+
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
   // Container for the message list
@@ -80,7 +82,7 @@ const SpaceThread = ({
     order: MessageOrderType.Ascending,
     nextToken: "",
     prevToken: "",
-    space: id,
+    space: spaceSlug,
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
@@ -131,7 +133,7 @@ const SpaceThread = ({
   const [showEditor, setShowEditor] = useState(false);
   const [topElement, setTopElement] = useState<number | null>(null);
 
-  const onSubscribe = useSubscribe(id, subscribeToMore);
+  const onSubscribe = useSubscribe(spaceSlug, subscribeToMore);
   const { topRef, bottomRef } = usePagination(
     data,
     loading,
@@ -215,7 +217,7 @@ const SpaceThread = ({
   useEffect(() => {
     // if (id !== "home") onSubscribe();
     onSubscribe();
-  }, [id, onSubscribe]);
+  }, [onSubscribe]);
 
   const onFeedScroll = () => {
     setHero(false);
@@ -244,19 +246,6 @@ const SpaceThread = ({
     //   setTopElement(closestElementIndex); // Update the topmost element
     // }
   };
-
-  const banner = React.useMemo(() => {
-    let url = "";
-    if (isHome) {
-      url = getTenantImage("hub", tenant, { domain: true });
-    } else if (!isHome && id && !isRoom) {
-      url = space.banner || "";
-    } else if (isRoom) {
-      url = discoveryImageRoom || "";
-    }
-
-    return url;
-  }, [isHome, isRoom, id, space.banner, discoveryImageRoom, tenant]);
 
   return (
     <Drawer.Root

@@ -1,7 +1,7 @@
 "use client";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faGear } from "@fortawesome/pro-regular-svg-icons";
@@ -11,10 +11,14 @@ import { GET_SPACES_FOR_BLOG_HUB } from "@graphql/blog.graphql";
 import { SpaceTypeForPublishedBlogEnum } from "@type/graphql";
 
 const BlogHubRight = () => {
+  const [spaceTypes, setSpaceTypes] = useState<SpaceTypeForPublishedBlogEnum[]>(
+    [],
+  );
+
   const { data } = useQuery(GET_SPACES_FOR_BLOG_HUB, {
     variables: {
       input: {
-        spaceTypes: [],
+        spaceTypes,
       },
     },
   });
@@ -24,14 +28,24 @@ const BlogHubRight = () => {
         <IconButton icon={faGear} variant="outline" />
       </Actionbar>
       <fieldset className={styles.filter}>
-        <Textfield label="Search" />
         <div className={styles.filter__space}>
           <h5>Space</h5>
           <div className={styles.filter__type}>
             <h6>Type</h6>
-            <Checkbox label="Work" />
-            <Checkbox label="Community" />
-            <Checkbox label="Event" />
+            {TYPES.map((type) => (
+              <Checkbox
+                key={type}
+                className="capitalize"
+                label={type.toLowerCase()}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setSpaceTypes([...spaceTypes, type]);
+                  } else {
+                    setSpaceTypes(spaceTypes.filter((t) => t !== type));
+                  }
+                }}
+              />
+            ))}
           </div>
           <ul className={styles["list"]}>
             {data?.getSpacesWithPublishedBlogs?.map((item, index) => (
@@ -49,11 +63,8 @@ const BlogHubRight = () => {
 
 export default BlogHubRight;
 
-const items = [
-  { name: "Blending Academy", count: 8 },
-  { name: "The Kitchen", count: 3 },
-  { name: "Health and Healing", count: 12 },
-  { name: "Kids that Blend", count: 21 },
-  { name: "Blending Athlete", count: 6 },
-  { name: "New Members", count: 12 },
+const TYPES = [
+  SpaceTypeForPublishedBlogEnum.Work,
+  SpaceTypeForPublishedBlogEnum.Community,
+  SpaceTypeForPublishedBlogEnum.Event,
 ];

@@ -1,33 +1,17 @@
 "use client";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import React, { Fragment, useState } from "react";
+import React, { Fragment } from "react";
 import styles from "./page.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faGear } from "@fortawesome/pro-regular-svg-icons";
-import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
-import { useQuery } from "@apollo/client";
-import { GET_MY_SPACES } from "@graphql/space.graphql";
-import { MySpacesQuery } from "@type/graphql";
+import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
+import Spacelist from "../partials/Spacelist";
 import { useRouter, useSearchParams } from "next/navigation";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import { SPACE_ICON } from "data/spaces";
 
-const PARAMS = "spaceId";
-type Space = MySpacesQuery["getMySpaces"][number];
 const ParticipantFilter = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  const [spaces, setSpaces] = useState<Space[]>([]);
-  const activeSpace = searchParams.get(PARAMS);
-
-  useQuery(GET_MY_SPACES, {
-    onCompleted(data) {
-      setSpaces(data.getMySpaces);
-    },
-  });
-
+  const onlineStatus = searchParams.get("status");
   return (
     <Fragment>
       <Actionbar title="Filter">
@@ -37,53 +21,16 @@ const ParticipantFilter = () => {
         <div className={styles.filter__space}>
           <h5>Status</h5>
           <div className={styles.filter__type}>
-            <Checkbox label="Online" />
-            <Checkbox label="Offline" />
+            <RadioButton
+              options={["Online", "Offline"]}
+              selected={onlineStatus || ""}
+              onChange={(e) => {
+                router.push(`?status=${e.target.value}`);
+              }}
+            />
           </div>
-
-          <h5>Space</h5>
-          <div className={styles.filter__type}>
-            <h6 style={{ fontWeight: 500 }}>Type</h6>
-            <Checkbox label="Work" />
-            <Checkbox label="Community" />
-            <Checkbox label="Event" />
-          </div>
-          <table className={styles.table}>
-            <thead>
-              <th>
-                <span>Space Name</span>
-              </th>
-              <th>
-                <span>Participants</span>
-              </th>
-            </thead>
-            <tbody>
-              {spaces.map((space) => (
-                <tr
-                  key={space._id}
-                  className={
-                    space.slug === activeSpace ? styles.row_active : ""
-                  }
-                  onClick={() => {
-                    router.push(`?${PARAMS}=${encodeURIComponent(space.slug)}`);
-                  }}
-                >
-                  <td>
-                    <span className={styles["folder-icon"]}>
-                      <Icon
-                        className={styles.link__icon}
-                        icon={SPACE_ICON[space.spaceType]}
-                        size={20}
-                      />
-                    </span>
-                    {space.name}
-                  </td>
-                  <td>{space.participantCount || 0}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
+        <Spacelist />
       </fieldset>
     </Fragment>
   );

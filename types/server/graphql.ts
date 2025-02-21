@@ -9642,6 +9642,7 @@ export type GetAllMembersQueryVariables = Exact<{
   sortBy?: InputMaybe<FileBundleSortEnum>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
+  status?: InputMaybe<OnlineStatusEnum>;
 }>;
 
 export type GetAllMembersQuery = {
@@ -27592,6 +27593,17 @@ export const GetAllMembersDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "status" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "OnlineStatusEnum" },
+          },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -27647,6 +27659,14 @@ export const GetAllMembersDocument = {
                             value: {
                               kind: "Variable",
                               name: { kind: "Name", value: "searchTerm" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "onlineStatus" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "status" },
                             },
                           },
                         ],
