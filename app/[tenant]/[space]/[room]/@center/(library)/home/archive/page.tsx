@@ -26,14 +26,19 @@ import { useQuery } from "@apollo/client";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import useShelf from "@atomic/pages/archive/hooks/useShelf";
 import ContentList from "@atomic/pages/archive/partials/contents/ContentList.component";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
+import useGetAMediaData from "hooks/interface/useGetAMediaData";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
-const ArchiveHub = () => {
-  const [isEdit, setIsEdit] = useState(false);
+const ArchiveHub = (props: PageProps) => {
+  const { searchParams } = props;
+  const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
+  const archiveId = searchParams["archiveId"] || "";
+
+  const router = useRouter();
+  const pathname = usePathname();
   const [searchTerm, setSearchTerm] = useState("");
-
-  const searchParams = useSearchParams();
-  const archiveId = searchParams.get("archiveId") || "";
 
   const { menuItems, mediaFilterCriteria, updateFilterCriteria } =
     useFilterContent();
@@ -68,6 +73,24 @@ const ArchiveHub = () => {
   };
 
   const observer = useIntersectionObserver(onFetchMore);
+  const { data: media } = useGetAMediaData(mediaId);
+
+  if (mediaId)
+    return (
+      <EmbedViewer
+        content={{
+          ...media?.getAMediaVersionData.mediaInfo!,
+          contentFrom: "archive",
+          versionId: media?.getAMediaVersionData._id!,
+          // mediaId: mediaId // Commented out to avoid error
+        }}
+        contentFrom="archive"
+        // mediaId={mediaId} // Commented out to avoid error
+        show={false}
+        onShow={() => {}}
+        onHide={() => router.replace(pathname)}
+      />
+    );
 
   return (
     <Fragment>

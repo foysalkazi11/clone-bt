@@ -1,7 +1,5 @@
-"use client";
-import MediaComments from "@atomic/pages/archive/comments/page";
-const MediaCommentsPage = (props: PageProps) => {
-  return <MediaComments {...props} />;
+const ShelvesDefault = () => {
+  return null;
 };
 
-export default MediaCommentsPage;
+export default ShelvesDefault;

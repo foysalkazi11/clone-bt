@@ -22,6 +22,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useSpace } from "context/Space.context";
+import AddToArchive from "../@sidemenu/partials/utils/Archive";
 
 const ArchiveFilters = () => {
   const { slug } = useTenant();
@@ -41,7 +42,7 @@ const ArchiveFilters = () => {
   return (
     <Fragment>
       <Actionbar title="Shelves">
-        <IconButton icon={faPlus} variant="outline" />
+        <AddToArchive />
       </Actionbar>
       <section className="p-20">
         <table className={styles.table}>

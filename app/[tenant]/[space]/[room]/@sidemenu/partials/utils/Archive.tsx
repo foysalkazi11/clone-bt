@@ -16,7 +16,6 @@ import ShareShelf from "@atomic/organism/Shelf/ShareShelf.organism";
 import { useMeetupContext } from "context/Meetup.context";
 
 const AddToArchive = () => {
-  const { id } = useSpace();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showSharedForm, setShowSharedForm] = useState(false);
   const { scheduleMeetId } = useMeetupContext();
