@@ -8,7 +8,7 @@
     0 1px 2px 0 rgba(0, 0, 0, 0.06);
   border-radius: 9px;
   overflow: hidden;
-
+  // position: relative;
   &__main {
     img {
       width: 100%;
@@ -46,7 +46,8 @@
   &__badge {
     @include flex(center);
     padding: 5px 5px;
-    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+    border: 1px solid
+      light-dark(var(--light-border-theme), var(--dark-border-theme));
     font-size: 1.2rem;
     border-radius: 50%;
   }
@@ -110,7 +111,8 @@
   &__badge {
     @include flex(center);
     padding: 3px 10px;
-    border: 1px solid light-dark(var(--light-border-theme), var(--dark-border-theme));
+    border: 1px solid
+      light-dark(var(--light-border-theme), var(--dark-border-theme));
     font-size: 1.2rem;
     border-radius: 1rem;
   }

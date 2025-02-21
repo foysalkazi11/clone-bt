@@ -2,7 +2,6 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import React from "react";
 
 import styles from "./Message.module.scss";
-import getDateDistance from "utils/date/getDateDistance";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 import Status from "@atomic/atoms/Status/Status.component";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
@@ -16,6 +15,8 @@ import { useTenant } from "context/Tenant.context";
 import { useParams, usePathname } from "next/navigation";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 import { useReactiveVar } from "@apollo/client";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO } from "date-fns";
 
 export type Conversation =
   DirectConversationsQuery["listChatData"]["participants"][number];
@@ -31,7 +32,7 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
   const status = useReactiveVar(userStatus);
 
   if (!userList || !userList?.length) return <Message.Skeleton />;
-  const date = getDateDistance(createdAt);
+  const date = getDateAgo(parseISO(createdAt));
   const count = (userList && userList?.length) || 2;
   return (
     <Link

@@ -148,6 +148,40 @@ export const GET_ARCHIVE = gql(`
   }
 `);
 
+export const GET_SHELF_HUB_CONTENT = gql(`
+  query HubShelfContent(
+    $limit: Float!
+    $nextToken: String
+    $sortBy: FileBundleSortEnum
+    $mediaType: MediaTypeEnum
+    $searchTerm: String
+    $fileType: String
+    $userId: String
+    $tags: [String!]
+  ) {
+    getAllMediaDataByArchiveIdsForHub(
+      input: {
+        limit: $limit
+        filter: {
+          mediaType: $mediaType
+          searchTerm: $searchTerm
+          fileType: $fileType
+          userId: $userId
+          tags: $tags
+        }
+        sortBy: $sortBy
+        nextToken: $nextToken
+      }
+    ) {
+      mediaData {
+        ...MediaWithVersion
+      }
+      nextToken
+      total
+    }
+  }
+`);
+
 export const GET_SHELF_CONTENT = gql(`
   query ShelfContent(
     $limit: Float!

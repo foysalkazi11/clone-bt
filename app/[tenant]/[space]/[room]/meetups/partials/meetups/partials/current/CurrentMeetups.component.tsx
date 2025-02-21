@@ -15,7 +15,6 @@ import {
 import useSpaceMessage from "hooks/api/useSpaceMessage";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
-import { dateInfo } from "utils/date/getDateDistance";
 import { MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
 import {
   MeetupButton,

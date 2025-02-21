@@ -14,13 +14,13 @@ interface AnchorProps {
   /** Panel to be activated after navigation */
   panel: keyof TPanel;
   /** Event handler on navigation */
-  onClick?: () => void;
+  onClick?: (e: any) => void;
 }
 const Anchor: React.FC<AnchorProps> = (props) => {
   const { href, className, children, onClick } = props;
   const { navigate } = usePanel();
-  const onClickHandler = () => {
-    if (onClick) onClick();
+  const onClickHandler = (e: any) => {
+    if (onClick) onClick(e);
     navigate("right", href);
   };
   return (

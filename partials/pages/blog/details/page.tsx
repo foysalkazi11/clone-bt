@@ -2,9 +2,6 @@
 import React, { Fragment } from "react";
 import styles from "./page.module.scss";
 import { GET_BLOG, GET_BLOG_META } from "@graphql/blog.graphql";
-import { convertToRelativeTime } from "utils/date/converToRelativeTime";
-import { getClient } from "library/apollo/server";
-import { Metadata, ResolvingMetadata } from "next";
 import { useQuery } from "@apollo/client";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Markup from "./partials/Markup.partial";
@@ -13,6 +10,8 @@ import { getAvatarPath } from "configs/images";
 import getUserName from "utils/string/userName";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageLines, faEye } from "@fortawesome/pro-regular-svg-icons";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO } from "date-fns";
 
 interface BlogDetailsProps {
   params: Params & {
@@ -65,7 +64,7 @@ const BlogDetails = (props: BlogDetailsProps) => {
                   {blog?.viewCounts || 0}
                 </span>
               </div>
-              <i>{convertToRelativeTime(blog?.createdAt)}</i>
+              <i>{getDateAgo(parseISO(blog?.createdAt))}</i>
             </div>
           </header>
           <Markup blog={blog!} />

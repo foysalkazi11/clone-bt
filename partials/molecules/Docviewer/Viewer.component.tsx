@@ -345,6 +345,7 @@ const Frame = (props: ContentFragment) => {
     return <ExternalLink {...props} />;
   }
 
+  console.log(mediaType);
   // Render appropriate component based on mediaType
   switch (mediaType) {
     case MediaTypeEnum.Video:

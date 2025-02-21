@@ -25,12 +25,11 @@ import useSwipe from "library/swipeable";
 import { MySpacesQuery } from "@type/graphql";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import AddToArchive from "app/[tenant]/[space]/[room]/@sidemenu/partials/partials/Archive";
-import LibraryMenu, {
-  SpaceMenu,
-  SettingsMenu,
-} from "app/[tenant]/[space]/[room]/@sidemenu/partials/partials/Navbar";
+import AddToArchive from "app/[tenant]/[space]/[room]/@sidemenu/partials/utils/Archive";
 import { TLink } from "data/menu";
+import LibraryMenu from "./menu/Library";
+import SpaceMenu from "./menu/Space";
+import SettingsMenu from "./menu/Settings";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];

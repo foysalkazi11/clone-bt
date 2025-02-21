@@ -15,14 +15,15 @@ import { usePathname, useRouter } from "next/navigation";
 import routes from "routes";
 import useDebounce from "hooks/useDebounce";
 import AddGroup from "@atomic/organism/AddGroup/AddGroup.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
 const ParticipantsPage = ({
   params,
   searchParams,
-  children,
-}: PageProps & { children?: React.ReactNode }) => {
+  icon,
+}: PageProps & { children?: React.ReactNode; icon?: TFontawesomeIcon }) => {
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddParticipant, setShowAddParticipant] = useState(false);
@@ -71,6 +72,11 @@ const ParticipantsPage = ({
       <Actionbar
         title={
           panel === "InviteParticipant" ? "Invite Participants" : "Participants"
+        }
+        titlePrefix={
+          icon && (
+            <Icon icon={icon} size={32} color="primary" className="mr-10" />
+          )
         }
       >
         {/* {panel === "ParticipantList" && inviteUserBtn} */}

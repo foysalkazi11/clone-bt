@@ -139,6 +139,12 @@ $footerMenuHeight: 5rem;
     .link__info {
       display: block;
     }
+    .link__submenu {
+      background-color: var(--border);
+      svg {
+        color: var(--primary, #fe5d1f);
+      }
+    }
   }
   &--active,
   &--active:hover {

@@ -1,0 +1,6 @@
+.button {
+  &:hover {
+    border-color: var(--primary, #fe5d1f);
+    color: var(--primary, #fe5d1f);
+  }
+}
