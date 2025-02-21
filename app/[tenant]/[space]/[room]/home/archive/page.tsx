@@ -108,11 +108,11 @@ const ArchiveFilters = () => {
                   <div className={styles.avatar}>
                     <Avatar
                       src={
-                        getAvatarPath(slug, shelf.archiveInfo._id, {
+                        getAvatarPath(slug, shelf.archiveInfo.createdBy!, {
                           domain: true,
                         }) || ""
                       }
-                      size={18}
+                      size={24}
                     />
                   </div>
                 </td>
