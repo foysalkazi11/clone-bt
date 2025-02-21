@@ -390,6 +390,7 @@ export type BasicSpace = {
   __typename?: "BasicSpace";
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<Scalars["ID"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
   discoveryImage?: Maybe<Scalars["String"]["output"]>;
   name: Scalars["String"]["output"];
@@ -912,6 +913,7 @@ export type CreateNewSpaceArchive = {
   archiveName: Scalars["String"]["input"];
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   archiveType?: InputMaybe<ArchiveTypeEnum>;
+  createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -1299,6 +1301,7 @@ export type FileBundleFilter = {
   /**   sortBy: FileBundleSortEnum */
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   mediaType?: InputMaybe<MediaTypeEnum>;
+  onlineStatus?: InputMaybe<OnlineStatusEnum>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceObjectIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -3379,6 +3382,12 @@ export enum NotificationTypeEnum {
   Saved = "SAVED",
 }
 
+export enum OnlineStatusEnum {
+  All = "ALL",
+  Offline = "OFFLINE",
+  Online = "ONLINE",
+}
+
 export type ParticipantAccess = {
   __typename?: "ParticipantAccess";
   app: TenantRoleType;
@@ -4467,7 +4476,7 @@ export type Space = {
    */
   mySpaceRole?: Maybe<SpaceRoleType>;
   name: Scalars["String"]["output"];
-  participantCount?: Maybe<Scalars["Float"]["output"]>;
+  participantCount?: Maybe<Scalars["Int"]["output"]>;
   roomCount?: Maybe<Scalars["Int"]["output"]>;
   slug: Scalars["String"]["output"];
   spaceImage?: Maybe<ImageWithHash>;
@@ -10363,6 +10372,7 @@ export type ShelfFragment = {
   accessStatus?: InviteStatusType | null;
   hasAccess?: boolean | null;
   isSourceVersion?: boolean | null;
+  mediaCount?: number | null;
   settings: {
     __typename?: "ArchiveSettingData";
     archiveAccess?: SpaceAccessEnum | null;
@@ -10559,6 +10569,7 @@ export type CreateArchiveMutation = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -10594,6 +10605,7 @@ export type EditShelfMutation = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -10638,6 +10650,7 @@ export type GetArchivesQuery = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -10673,6 +10686,7 @@ export type GetArchiveQuery = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -10705,6 +10719,9 @@ export type HubShelfContentQueryVariables = Exact<{
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
   tags?: InputMaybe<
+    Array<Scalars["String"]["input"]> | Scalars["String"]["input"]
+  >;
+  archiveIds?: InputMaybe<
     Array<Scalars["String"]["input"]> | Scalars["String"]["input"]
   >;
 }>;
@@ -11373,6 +11390,7 @@ export type CreateNewShelfVersionMutation = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -16614,6 +16632,7 @@ export const ShelfFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -29526,6 +29545,7 @@ export const CreateArchiveDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -29658,6 +29678,7 @@ export const EditShelfDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -29832,6 +29853,7 @@ export const GetArchivesDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -29958,6 +29980,7 @@ export const GetArchiveDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -30050,6 +30073,23 @@ export const HubShelfContentDocument = {
             },
           },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "archiveIds" },
+          },
+          type: {
+            kind: "ListType",
+            type: {
+              kind: "NonNullType",
+              type: {
+                kind: "NamedType",
+                name: { kind: "Name", value: "String" },
+              },
+            },
+          },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -30119,6 +30159,14 @@ export const HubShelfContentDocument = {
                             },
                           },
                         ],
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "archiveIds" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "archiveIds" },
                       },
                     },
                     {
@@ -32186,6 +32234,7 @@ export const CreateNewShelfVersionDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },

@@ -5,13 +5,27 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faFolder } from "@fortawesome/pro-light-svg-icons";
-import { faArrowToTop } from "@fortawesome/pro-solid-svg-icons";
+import { faFolders, faPlus } from "@fortawesome/pro-solid-svg-icons";
 import { GET_ARCHIVES } from "@graphql/shelf.graphql";
 import React, { Fragment } from "react";
 import styles from "./page.module.scss";
+import { ArchiveTypeEnum } from "@type/graphql";
+import {
+  faSharedShelf,
+  faSourceShelf,
+} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { FlowDict } from "data/shelf";
+import { getAvatarPath } from "configs/images";
+import { useTenant } from "context/Tenant.context";
+import { useSearchParams, useRouter } from "next/navigation";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 const ArchiveFilters = () => {
+  const { slug } = useTenant();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const activeArchiveId = searchParams.get("archiveId");
+  const shelveType = searchParams.get("shelveType") || "Hub";
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       input: {
@@ -21,36 +35,85 @@ const ArchiveFilters = () => {
   });
   return (
     <Fragment>
-      <Actionbar title="Filters" />
-      <section>
-        <RadioButton options={["Hub Shelf", "All Shelves"]} />
+      <Actionbar title="Shelves">
+        <IconButton icon={faPlus} variant="outline" />
+      </Actionbar>
+      <section className="px-20 py-10">
+        <RadioButton
+          options={SHELVE_TYPE}
+          selected={shelveType}
+          onChange={(e) => {
+            router.push(
+              `?shelveType=${e.target.value}&archiveId=${activeArchiveId || null}`,
+            );
+          }}
+          className="mb-20"
+        />
         <table className={styles.table}>
           <thead>
-            <tr>
-              <th>Shelf Name</th>
-              <th>Flow</th>
-              <th>Contents</th>
-              <th>Owner</th>
-            </tr>
+            <th>
+              <span>Shelf Name</span>
+            </th>
+            <th>
+              <span>Flow</span>
+            </th>
+            <th>
+              <span>Content</span>
+            </th>
+            <th>
+              <span>Owner</span>
+            </th>
           </thead>
           <tbody>
             {data?.getAllSpaceArchives.map((shelf) => (
-              <tr key={shelf._id}>
+              <tr
+                key={shelf._id}
+                className={
+                  shelf._id === activeArchiveId ? styles.row_active : ""
+                }
+                onClick={() => {
+                  router.push(
+                    `?shelveType=${shelveType}&archiveId=${shelf._id}`,
+                  );
+                }}
+              >
                 <td>
                   <span className={styles["folder-icon"]}>
-                    <Icon icon={faFolder} />
+                    <Icon
+                      className={styles.link__icon}
+                      icon={
+                        shelf.archiveInfo.archiveType === ArchiveTypeEnum.NoFlow
+                          ? faFolders
+                          : shelf.isSourceVersion
+                            ? faSourceShelf
+                            : faSharedShelf
+                      }
+                      size={20}
+                    />
                   </span>
                   {shelf.archiveInfo.archiveName}
                 </td>
                 <td>
                   <span className={styles["flow-icon"]}>
-                    <Icon icon={faArrowToTop} />
+                    <Icon
+                      icon={FlowDict[shelf?.archiveInfo.archiveType!]}
+                      size={20}
+                    />
                   </span>
                 </td>
-                <td className={styles["contents-cell"]}>10</td>
+                <td className={styles["contents-cell"]}>
+                  {shelf.mediaCount || 0}
+                </td>
                 <td>
                   <div className={styles.avatar}>
-                    <Avatar src={""} size={18} />
+                    <Avatar
+                      src={
+                        getAvatarPath(slug, shelf.archiveInfo._id, {
+                          domain: true,
+                        }) || ""
+                      }
+                      size={18}
+                    />
                   </div>
                 </td>
               </tr>
@@ -63,3 +126,14 @@ const ArchiveFilters = () => {
 };
 
 export default ArchiveFilters;
+
+const SHELVE_TYPE = [
+  {
+    id: "Hub Shelf",
+    value: "Hub",
+  },
+  {
+    id: "All Shelves",
+    value: "All",
+  },
+];

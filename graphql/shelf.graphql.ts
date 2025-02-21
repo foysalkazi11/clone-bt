@@ -27,6 +27,7 @@ gql(`
       ...ShelfDetail
     }
     isSourceVersion
+    mediaCount
   }
 `);
 
@@ -149,7 +150,7 @@ export const GET_ARCHIVE = gql(`
 `);
 
 export const GET_SHELF_HUB_CONTENT = gql(`
-  query HubShelfContent(
+   query HubShelfContent(
     $limit: Float!
     $nextToken: String
     $sortBy: FileBundleSortEnum
@@ -158,6 +159,7 @@ export const GET_SHELF_HUB_CONTENT = gql(`
     $fileType: String
     $userId: String
     $tags: [String!]
+    $archiveIds: [String!]
   ) {
     getAllMediaDataByArchiveIdsForHub(
       input: {
@@ -169,6 +171,7 @@ export const GET_SHELF_HUB_CONTENT = gql(`
           userId: $userId
           tags: $tags
         }
+        archiveIds: $archiveIds
         sortBy: $sortBy
         nextToken: $nextToken
       }
