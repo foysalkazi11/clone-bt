@@ -70,9 +70,11 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${space}/`)[1] || "";
 
-  const [active, setActive] = useState<TMenuType>(
-    isHome ? "Spaces" : "Library",
-  );
+  // const [active, setActive] = useState<TMenuType>(
+  //   isHome ? "Spaces" : "Library",
+  // );
+  const [active, setActive] = useState<TMenuType>("Library");
+
   const isLibrary = active === "Library";
 
   const handlers = useSwipe({

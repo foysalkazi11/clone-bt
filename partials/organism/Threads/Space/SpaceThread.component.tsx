@@ -52,8 +52,10 @@ const SpaceThread = ({
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
   const hubMessageFilterType =
-    (searchParams.get(SearchParams.MESSAGE_TYPE) as HubMessageFilterTypeEnum) ??
-    "";
+    (searchParams
+      .get(SearchParams.MESSAGE_TYPE)
+      ?.toUpperCase() as HubMessageFilterTypeEnum) ??
+    HubMessageFilterTypeEnum.All;
 
   const { id, space, isHome } = useSpace();
   const {
@@ -83,8 +85,10 @@ const SpaceThread = ({
     user: memberId,
     messageId: messagePointer,
     receiver: memberName !== "" ? profile : "",
-    hubMessageFilterType: HubMessageFilterTypeEnum.Contents,
+    hubMessageFilterType,
   };
+
+  console.log(hubMessageFilterType);
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
     GET_SPACE_MESSAGES,
