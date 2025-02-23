@@ -31,7 +31,7 @@ export interface NotionEmbedProps {
 // Initialize cache with a 5-minute TTL (time-to-live)
 // const cache = new NodeCache({ stdTTL: 300 });
 
-const NotionEmbed = async ({ searchParams }: NotionEmbedProps) => {
+const NotionEmbed = async ({ searchParams }: PageProps) => {
   console.log(searchParams);
   const { workspace, page } = searchParams;
   const { tenant, token } = getUser();

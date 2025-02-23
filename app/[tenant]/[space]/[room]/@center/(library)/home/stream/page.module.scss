@@ -1,6 +1,13 @@
+%highlight {
+  border-color: var(--primary, #fe5d1f);
+  color: var(--primary, #fe5d1f);
+}
+
 .button {
+  &__active {
+    @extend %highlight;
+  }
   &:hover {
-    border-color: var(--primary, #fe5d1f);
-    color: var(--primary, #fe5d1f);
+    @extend %highlight;
   }
 }

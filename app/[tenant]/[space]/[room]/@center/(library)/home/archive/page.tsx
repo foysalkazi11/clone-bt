@@ -26,10 +26,18 @@ import { useQuery } from "@apollo/client";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import useShelf from "@atomic/pages/archive/hooks/useShelf";
 import ContentList from "@atomic/pages/archive/partials/contents/ContentList.component";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
+import useGetAMediaData from "hooks/interface/useGetAMediaData";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 
-const archiveId = "678e89dae176f99e44416bd7";
-const ArchiveHub = () => {
-  const [isEdit, setIsEdit] = useState(false);
+const ArchiveHub = (props: PageProps) => {
+  const { searchParams } = props;
+  const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
+  const archiveId = searchParams["archiveId"] || "";
+
+  const router = useRouter();
+  const pathname = usePathname();
   const [searchTerm, setSearchTerm] = useState("");
 
   const { menuItems, mediaFilterCriteria, updateFilterCriteria } =
@@ -37,9 +45,8 @@ const ArchiveHub = () => {
   const toggleShelf = useShelf({});
 
   const query = useDebounce(searchTerm, 500);
-
-  const variables = React.useMemo(
-    () => ({
+  const { data, loading, fetchMore } = useQuery(GET_SHELF_HUB_CONTENT, {
+    variables: {
       limit: 10,
       mediaType: mediaFilterCriteria.mediaType,
       searchTerm: query,
@@ -48,12 +55,8 @@ const ArchiveHub = () => {
       userId: mediaFilterCriteria.userId,
       fileType: mediaFilterCriteria.fileType,
       tags: mediaFilterCriteria.tags.length ? mediaFilterCriteria.tags : null,
-    }),
-    [mediaFilterCriteria, query],
-  );
-
-  const { data, loading, fetchMore } = useQuery(GET_SHELF_HUB_CONTENT, {
-    variables,
+      archiveIds: archiveId ? [archiveId] : [],
+    },
     // fetchPolicy: "no-cache",  // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
   });
 
@@ -70,6 +73,24 @@ const ArchiveHub = () => {
   };
 
   const observer = useIntersectionObserver(onFetchMore);
+  const { data: media } = useGetAMediaData(mediaId);
+
+  if (mediaId)
+    return (
+      <EmbedViewer
+        content={{
+          ...media?.getAMediaVersionData.mediaInfo!,
+          contentFrom: "archive",
+          versionId: media?.getAMediaVersionData._id!,
+          // mediaId: mediaId // Commented out to avoid error
+        }}
+        contentFrom="archive"
+        // mediaId={mediaId} // Commented out to avoid error
+        show={false}
+        onShow={() => {}}
+        onHide={() => router.replace(pathname)}
+      />
+    );
 
   return (
     <Fragment>

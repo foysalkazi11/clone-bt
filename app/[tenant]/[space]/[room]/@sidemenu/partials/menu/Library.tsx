@@ -39,16 +39,10 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           <Link
             key={menu.link}
             title={menu.title}
-            link={navigate.toSpace(
-              {
-                page: menu.link,
-                queryParams: {
-                  ...queryParamsObject,
-                },
-              },
-              isRoom,
-              isMeetup,
-            )}
+            link={navigate.toSpace({
+              page: menu.link,
+              keepContext: true,
+            })}
             icon={menu.icon}
             rightPanel
             active={activeMenu.includes(menu.link)}

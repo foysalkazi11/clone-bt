@@ -1,0 +1,18 @@
+.filter {
+  padding: 4rem;
+  &__space {
+    h5 {
+      font-weight: 500;
+      color: var(--foreground-dark);
+    }
+  }
+  &__type {
+    display: flex;
+    align-items: center;
+    margin: 1rem 0 2rem;
+    gap: 2rem;
+    h6 {
+      font-size: 1.4rem;
+    }
+  }
+}

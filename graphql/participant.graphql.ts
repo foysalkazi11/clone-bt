@@ -13,6 +13,7 @@ export const GET_SPACE_MEMBERS = gql(`
     $sortBy: FileBundleSortEnum
     $chatId: String
     $meetId: String
+    $status: OnlineStatusEnum
   ) {
     getAllMembersOfASpace(
       input: {
@@ -20,7 +21,7 @@ export const GET_SPACE_MEMBERS = gql(`
         page: $page
         roomId: $roomId
         limit: 10
-        filter: { searchTerm: $searchTerm }
+        filter: { searchTerm: $searchTerm, onlineStatus: $status }
         sortBy: $sortBy
         chatId: $chatId
         meetId: $meetId

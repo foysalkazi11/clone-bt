@@ -1,7 +1,7 @@
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
 import { PaginationState } from "@tanstack/react-table";
-import { FileBundleSortEnum } from "@type/graphql";
+import { FileBundleSortEnum, OnlineStatusEnum } from "@type/graphql";
 import { useMeetupContext } from "context/Meetup.context";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
@@ -33,6 +33,9 @@ const useGetAllSpaceMembers = (
       sortBy,
       chatId: (profile as string) || chatId,
       meetId: scheduleMeetId,
+      status:
+        (queryParams.get("status")?.toUpperCase() as OnlineStatusEnum) ||
+        OnlineStatusEnum.All,
     },
   });
   const onFetchMore = (pageNo: number | undefined | null = 0) => {

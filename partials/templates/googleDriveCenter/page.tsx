@@ -21,12 +21,13 @@ interface GoogleDriveProps {
     email: string;
   };
 }
-const GoogleDrive = ({ searchParams }: PageProps) => {
+const GoogleDrive = ({ searchParams, params }: PageProps) => {
   const { folder = "home", email } = searchParams;
   const { token } = useUser();
   const { slug: tenant } = useTenant();
   const navigation = useNavigation();
-
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const [files, setFiles] = useState([]);
   const [breadcrumbs, setBreadcrumbs] = useState([]);
 
@@ -56,7 +57,9 @@ const GoogleDrive = ({ searchParams }: PageProps) => {
       <Actionbar
         title={GOOGLE_DRIVE.name}
         image={GOOGLE_DRIVE.image}
-        onBack={() => navigation.toSpace({ page: routes.library.apps })}
+        onBack={() =>
+          navigation.toSpace({ page: routes.library.apps }, isRoom, isMeetup)
+        }
       >
         <IconButton icon={faSearch} variant="outline" />
       </Actionbar>

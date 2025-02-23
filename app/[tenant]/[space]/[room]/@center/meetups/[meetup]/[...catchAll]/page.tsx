@@ -19,6 +19,7 @@ import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import NotionEmbed from "@atomic/templates/notionCenter/page";
 import { useParams, usePathname } from "next/navigation";
+import AppsView from "./partials/appsView/AppsView.component";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
@@ -27,27 +28,7 @@ const MeetupLayout = (props: PageProps) => {
   const isMd = useMediaQuery("md");
   const isLg = useMediaQuery("lg");
   const { left, right, toggle, closePanel, openPanel } = usePanel();
-  const modal = useModal();
-  const params = useParams();
   const pathName = usePathname();
-  console.log(pathName);
-
-
-  const catchAll = props?.params?.catchAll;
-  const isGoogleDrive = catchAll === "apps/google-drive";
-  const isNotion = catchAll === "apps/notion";
-  // "apps/google-drive"
-  // "apps/google-drive"
-  useEffect(() => {
-    closePanel("left");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => {
-    if (isGoogleDrive || isNotion) {
-      modal.onShow(null);
-    }
-  }, [isGoogleDrive, isNotion, modal]);
-
   if (viewStatus === "past") {
     return (
       <main className={styles.thread}>
@@ -73,9 +54,7 @@ const MeetupLayout = (props: PageProps) => {
       <IdleReminder />
       <EdnReminder />
       <AcceptOrRejectGuestRequestReminder />
-      {/* <Modal show={modal?.show} hideModal={modal?.onHide}>
-        {isNotion && <NotionEmbed {...props} />}
-      </Modal> */}
+      <AppsView pageProps={props} pathName={pathName} />
     </main>
   );
 };

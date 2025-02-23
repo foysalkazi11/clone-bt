@@ -1,8 +1,5 @@
-"use client";
-import ArchiveUpload from "@atomic/pages/archive/upload/page";
-
-const ArchiveUploadPage = (props: PageProps) => {
-  return <ArchiveUpload {...props} />;
+const ShelvesDefault = () => {
+  return null;
 };
 
-export default ArchiveUploadPage;
+export default ShelvesDefault;

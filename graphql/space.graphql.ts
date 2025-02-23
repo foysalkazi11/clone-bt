@@ -164,6 +164,7 @@ export const GET_MY_SPACES = gql(`
     getMySpaces {
       ...Space
       roomCount
+      participantCount
     }
   }
 `);
