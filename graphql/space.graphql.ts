@@ -4,6 +4,7 @@ export const SPACE_FRAGMENT = gql(`
   fragment Space on Space {
     _id
     name
+    description
     slug
     banner: discoveryImage
     image: spaceImage {
@@ -18,6 +19,7 @@ export const SPACE_DISCOVERY_FRAGMENT = gql(`
   fragment SpaceDiscovery on Space {
     _id
     name
+    description
     slug
     image: spaceImage {
       hash
@@ -147,6 +149,7 @@ export const GET_ALL_RECENT_SPACES = gql(`
         _id
         slug
         name
+        description
       }
       }
     }

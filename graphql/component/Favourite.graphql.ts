@@ -23,6 +23,7 @@ export const GET_ALL_FAVOURITES = gql(`
           _id
           slug
           name
+          description
         }
       }
       total
