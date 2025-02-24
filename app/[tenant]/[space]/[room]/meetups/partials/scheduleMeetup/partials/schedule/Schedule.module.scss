@@ -40,7 +40,7 @@ $radioButtonSize: 2.5rem;
       //width: calc(33.33% - 1rem);
     }
 
-    @include respond(xl) {
+    @include respond(xxl) {
       flex-wrap: wrap;
       &__item {
         flex: 1 1 calc(50% - 2rem); // Two columns for xl
@@ -48,7 +48,7 @@ $radioButtonSize: 2.5rem;
       }
     }
 
-    @include respond(lg) {
+    @include respond(xl) {
       flex-wrap: wrap;
       &__item {
         flex: 1 1 100%; // One column for lg
