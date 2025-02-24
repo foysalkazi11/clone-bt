@@ -6296,6 +6296,7 @@ export type GetAllFavoriteEntitiesQuery = {
         _id: string;
         slug: string;
         name: string;
+        description?: string | null;
       } | null;
     }>;
   };
@@ -9411,6 +9412,7 @@ export type GetUserMentionListQuery = {
     lastName?: string | null;
     email?: string | null;
     image?: string | null;
+    isInMeet?: boolean | null;
   }>;
 };
 
@@ -11458,6 +11460,7 @@ export type SpaceFragment = {
   __typename?: "Space";
   _id: string;
   name: string;
+  description?: string | null;
   slug: string;
   spaceType: SpaceType;
   banner?: string | null;
@@ -11472,6 +11475,7 @@ export type SpaceDiscoveryFragment = {
   __typename?: "Space";
   _id: string;
   name: string;
+  description?: string | null;
   slug: string;
   spaceType: SpaceType;
   image?: {
@@ -11603,6 +11607,7 @@ export type GlobalSpacesQuery = {
       __typename?: "Space";
       _id: string;
       name: string;
+      description?: string | null;
       slug: string;
       spaceType: SpaceType;
       image?: {
@@ -11635,6 +11640,7 @@ export type GlobalUserSpacesQuery = {
       __typename?: "Space";
       _id: string;
       name: string;
+      description?: string | null;
       slug: string;
       spaceType: SpaceType;
       image?: {
@@ -11687,6 +11693,7 @@ export type GetAllRecentSpacesQuery = {
         _id: string;
         slug: string;
         name: string;
+        description?: string | null;
       } | null;
     }>;
   };
@@ -11711,6 +11718,7 @@ export type MySpacesQuery = {
     participantCount?: number | null;
     _id: string;
     name: string;
+    description?: string | null;
     slug: string;
     spaceType: SpaceType;
     banner?: string | null;
@@ -11739,6 +11747,7 @@ export type CreateSpaceMutation = {
     __typename?: "Space";
     _id: string;
     name: string;
+    description?: string | null;
     slug: string;
     spaceType: SpaceType;
     banner?: string | null;
@@ -11760,6 +11769,7 @@ export type EditSpaceMutation = {
     __typename?: "Space";
     _id: string;
     name: string;
+    description?: string | null;
     slug: string;
     spaceType: SpaceType;
     banner?: string | null;
@@ -17008,6 +17018,7 @@ export const SpaceFragmentDoc = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -17047,6 +17058,7 @@ export const SpaceDiscoveryFragmentDoc = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -20902,6 +20914,10 @@ export const GetAllFavoriteEntitiesDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "description" },
                             },
                           ],
                         },
@@ -26549,6 +26565,7 @@ export const GetUserMentionListDocument = {
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "email" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -32627,6 +32644,7 @@ export const SpaceDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -32842,6 +32860,7 @@ export const GetASpaceGlobalDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -32943,6 +32962,7 @@ export const GlobalSpacesDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -33068,6 +33088,7 @@ export const GlobalUserSpacesDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -33243,6 +33264,10 @@ export const GetAllRecentSpacesDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "name" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "description" },
+                            },
                           ],
                         },
                       },
@@ -33351,6 +33376,7 @@ export const MySpacesDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -33452,6 +33478,7 @@ export const CreateSpaceDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -33537,6 +33564,7 @@ export const EditSpaceDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",

@@ -14,6 +14,7 @@ import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import { RoleType } from "@type/graphql";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faPaperPlane } from "@fortawesome/pro-light-svg-icons";
+import Status from "@atomic/atoms/Status/Status.component";
 
 type TUser = {
   _id: string;
@@ -23,6 +24,7 @@ type TUser = {
   email?: string | null;
   image?: string | null;
   role?: RoleType | null;
+  isInMeet?: boolean | null;
 };
 
 interface MentionInputProps {
@@ -178,7 +180,12 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                     <span className={styles["user-list__displayName"]}>
                       {user.displayName}
                     </span>
-                    <span>-</span>
+                    {/* <span>-</span> */}
+                    <Status
+                      online={user?.isInMeet || false}
+                      size="small"
+                      className="ml-5 mr-5"
+                    />
                     <span>{getUserName(user)}</span>
                   </li>
                 ))
@@ -198,7 +205,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                   key={user?._id || user?.displayName || user?.email}
                   style={{ padding: "1.6rem .6rem" }}
                   tagName={
-                    <div className="d-flex ai-center gap-10">
+                    <div className="d-flex ai-center gap-4">
                       {user?.image ? (
                         <Avatar
                           size="2.5rem"

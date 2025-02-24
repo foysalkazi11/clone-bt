@@ -49,7 +49,7 @@ type Documents = {
   "\n  mutation JoinSpaceRequest($input: RequestAccessInput!) {\n    requestSpaceAccess(input: $input)\n  }\n": typeof types.JoinSpaceRequestDocument;
   "\n  mutation AcceptRequestAccess($inviteId: String!) {\n    acceptRequestAccess(inviteId: $inviteId)\n  }\n": typeof types.AcceptRequestAccessDocument;
   "\n  mutation CancelRequestSpaceAccess($inviteId: String!) {\n    cancelRequestSpaceAccess(inviteId: $inviteId)\n  }\n": typeof types.CancelRequestSpaceAccessDocument;
-  "\n  query GetAllFavoriteEntities($input: GetSpaceInput!) {\n    getAllFavoriteEntities(input: $input) {\n      entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n          name\n          _id\n        }\n        space {\n          _id\n          slug\n          name\n        }\n      }\n      total\n    }\n  }\n": typeof types.GetAllFavoriteEntitiesDocument;
+  "\n  query GetAllFavoriteEntities($input: GetSpaceInput!) {\n    getAllFavoriteEntities(input: $input) {\n      entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n          name\n          _id\n        }\n        space {\n          _id\n          slug\n          name\n          description\n        }\n      }\n      total\n    }\n  }\n": typeof types.GetAllFavoriteEntitiesDocument;
   "\n  mutation ToggleFavourite($input: AddToFavoriteListInput!) {\n    addOrRemoveAnEntityToFavoriteList(input: $input) {\n      entities {\n        _id\n      }\n    }\n  }\n": typeof types.ToggleFavouriteDocument;
   "\n  query GetFavouriteStatus($input: SpaceHubSettingInput!) {\n    checkIfItemAddedToFavoriteList(input: $input)\n  }\n": typeof types.GetFavouriteStatusDocument;
   "\n  fragment UserBasic on UserProfile {\n    _id\n    displayName\n    firstName\n    email\n    lastName\n    role\n  }\n": typeof types.UserBasicFragmentDoc;
@@ -92,7 +92,7 @@ type Documents = {
   "\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n  ": typeof types.AddNewParticipantsToDirectMeetDocument;
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n": typeof types.MentionFragmentDoc;
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n": typeof types.MentionsDocument;
-  "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n    }\n  }\n": typeof types.GetUserMentionListDocument;
+  "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n      isInMeet\n    }\n  }\n": typeof types.GetUserMentionListDocument;
   "\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n": typeof types.OnMentionDocument;
   "\n query GetSpaceMuteStatus($input: LeaveASpaceInput!) {\n  getSpaceMuteStatus(input: $input)\n}\n": typeof types.GetSpaceMuteStatusDocument;
   "\n mutation MuteASpace($input: LeaveASpaceInput!) {\n  muteASpace(input: $input)\n}\n": typeof types.MuteASpaceDocument;
@@ -145,13 +145,13 @@ type Documents = {
   "\n  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n": typeof types.GetAllMediaTagsForAArchiveDocument;
   "\n  query GetAllMembersOfAContent($input: GetAllMembersOfAContent!) {\n    getAllMembersOfAContent(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n    }\n  }\n": typeof types.GetAllMembersOfAContentDocument;
   "\n  query CheckExistenceOfAMediaInShelves(\n    $checkExistenceOfAMediaInShelvesInput2: CheckExistenceOfAMediaInShelfInput!\n  ) {\n    checkExistenceOfAMediaInShelves(\n      input: $checkExistenceOfAMediaInShelvesInput2\n    ) {\n      isExists\n      name\n      _id: shelfId\n    }\n  }\n": typeof types.CheckExistenceOfAMediaInShelvesDocument;
-  "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n": typeof types.SpaceFragmentDoc;
-  "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n": typeof types.SpaceDiscoveryFragmentDoc;
+  "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n": typeof types.SpaceFragmentDoc;
+  "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    description\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n": typeof types.SpaceDiscoveryFragmentDoc;
   "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n": typeof types.SpaceDocument;
   "\n  query GetASpaceGlobal($input: GetASpaceByIdGlobalInput!) {\n  getASpaceGlobal(input: $input) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n": typeof types.GetASpaceGlobalDocument;
   "\n  query GlobalSpaces($input: GetSpaceInput!) {\n    getAllSpacesGlobal(input: $input) {\n      spaces {\n        ...SpaceDiscovery\n      }\n      total\n    }\n  }\n": typeof types.GlobalSpacesDocument;
   "\n  query GlobalUserSpaces($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceDiscovery\n      }\n      total\n    }\n  }\n": typeof types.GlobalUserSpacesDocument;
-  "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n": typeof types.GetAllRecentSpacesDocument;
+  "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n        description\n      }\n      }\n    }\n  }\n": typeof types.GetAllRecentSpacesDocument;
   "\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n": typeof types.UpdateLastSpaceAccessDocument;
   "\n  query MySpaces {\n    getMySpaces {\n      ...Space\n      roomCount\n      participantCount\n    }\n  }\n": typeof types.MySpacesDocument;
   "\n  query MySpaceCount {\n    getMySpacesCount\n  }\n": typeof types.MySpaceCountDocument;
@@ -278,7 +278,7 @@ const documents: Documents = {
     types.AcceptRequestAccessDocument,
   "\n  mutation CancelRequestSpaceAccess($inviteId: String!) {\n    cancelRequestSpaceAccess(inviteId: $inviteId)\n  }\n":
     types.CancelRequestSpaceAccessDocument,
-  "\n  query GetAllFavoriteEntities($input: GetSpaceInput!) {\n    getAllFavoriteEntities(input: $input) {\n      entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n          name\n          _id\n        }\n        space {\n          _id\n          slug\n          name\n        }\n      }\n      total\n    }\n  }\n":
+  "\n  query GetAllFavoriteEntities($input: GetSpaceInput!) {\n    getAllFavoriteEntities(input: $input) {\n      entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n          name\n          _id\n        }\n        space {\n          _id\n          slug\n          name\n          description\n        }\n      }\n      total\n    }\n  }\n":
     types.GetAllFavoriteEntitiesDocument,
   "\n  mutation ToggleFavourite($input: AddToFavoriteListInput!) {\n    addOrRemoveAnEntityToFavoriteList(input: $input) {\n      entities {\n        _id\n      }\n    }\n  }\n":
     types.ToggleFavouriteDocument,
@@ -364,7 +364,7 @@ const documents: Documents = {
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
     types.MentionsDocument,
-  "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n    }\n  }\n":
+  "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n      isInMeet\n    }\n  }\n":
     types.GetUserMentionListDocument,
   "\n  subscription OnMention($space: String!, $targetUserId: String!) {\n    onCreateMessageMentioned(space: $space, targetUserId: $targetUserId) {\n      ...Mention\n    }\n  }\n":
     types.OnMentionDocument,
@@ -470,9 +470,9 @@ const documents: Documents = {
     types.GetAllMembersOfAContentDocument,
   "\n  query CheckExistenceOfAMediaInShelves(\n    $checkExistenceOfAMediaInShelvesInput2: CheckExistenceOfAMediaInShelfInput!\n  ) {\n    checkExistenceOfAMediaInShelves(\n      input: $checkExistenceOfAMediaInShelvesInput2\n    ) {\n      isExists\n      name\n      _id: shelfId\n    }\n  }\n":
     types.CheckExistenceOfAMediaInShelvesDocument,
-  "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n":
+  "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n":
     types.SpaceFragmentDoc,
-  "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n":
+  "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    description\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n":
     types.SpaceDiscoveryFragmentDoc,
   "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n":
     types.SpaceDocument,
@@ -482,7 +482,7 @@ const documents: Documents = {
     types.GlobalSpacesDocument,
   "\n  query GlobalUserSpaces($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceDiscovery\n      }\n      total\n    }\n  }\n":
     types.GlobalUserSpacesDocument,
-  "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n":
+  "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n        description\n      }\n      }\n    }\n  }\n":
     types.GetAllRecentSpacesDocument,
   "\n  mutation UpdateLastSpaceAccess($spaceId: String!) {\n  updateLastSpaceAccess(spaceId: $spaceId)\n}\n":
     types.UpdateLastSpaceAccessDocument,
@@ -822,8 +822,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllFavoriteEntities($input: GetSpaceInput!) {\n    getAllFavoriteEntities(input: $input) {\n      entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n          name\n          _id\n        }\n        space {\n          _id\n          slug\n          name\n        }\n      }\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllFavoriteEntities($input: GetSpaceInput!) {\n    getAllFavoriteEntities(input: $input) {\n      entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n          name\n          _id\n        }\n        space {\n          _id\n          slug\n          name\n        }\n      }\n      total\n    }\n  }\n"];
+  source: "\n  query GetAllFavoriteEntities($input: GetSpaceInput!) {\n    getAllFavoriteEntities(input: $input) {\n      entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n          name\n          _id\n        }\n        space {\n          _id\n          slug\n          name\n          description\n        }\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllFavoriteEntities($input: GetSpaceInput!) {\n    getAllFavoriteEntities(input: $input) {\n      entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n          slug\n          name\n          _id\n        }\n        space {\n          _id\n          slug\n          name\n          description\n        }\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1080,8 +1080,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n    }\n  }\n",
-): (typeof documents)["\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n    }\n  }\n"];
+  source: "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n      isInMeet\n    }\n  }\n",
+): (typeof documents)["\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n      isInMeet\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1398,14 +1398,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Space on Space {\n    _id\n    name\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n",
-): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n"];
+  source: "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n",
+): (typeof documents)["\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n",
-): (typeof documents)["\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n"];
+  source: "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    description\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n",
+): (typeof documents)["\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    description\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1434,8 +1434,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n      }\n      }\n    }\n  }\n"];
+  source: "\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n        description\n      }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllRecentSpaces($input: GetSpaceInput!) {\n    getAllRecentEntities(input: $input) {\n      total\n      spaces: entities {\n        _id\n        name\n        slug\n        entityType\n        spaceType\n        image {\n          hash\n          url\n        }\n        memberCount\n        room {\n        slug\n        name\n        _id\n      }\n      space {\n        _id\n        slug\n        name\n        description\n      }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

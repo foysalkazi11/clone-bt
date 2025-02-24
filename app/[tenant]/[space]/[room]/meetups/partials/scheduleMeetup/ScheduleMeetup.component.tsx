@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./ScheduleMeetup.module.scss";
 import { MeetupPanel } from "../../page";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
@@ -215,10 +215,7 @@ const ScheduleMeetup = ({
   updateEditMeetupId = () => {},
 }: ScheduleMeetupProps) => {
   // const [toggler, setToggler] = React.useState(true);
-  const [tabValue, setTabValue] = useLocalStorage<ScheduleMeetupTab>(
-    "createScheduleMeetingTab",
-    "Details",
-  );
+  const [tabValue, setTabValue] = useState<ScheduleMeetupTab>("Details");
   const { space, room } = useParams();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
   const methods = useForm({
