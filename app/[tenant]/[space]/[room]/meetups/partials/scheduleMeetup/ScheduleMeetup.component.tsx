@@ -101,6 +101,10 @@ export enum ReoccurringIntervalEnum {
   Monthly = "monthly",
   Yearly = "yearly",
 }
+export enum MeetingDurationEntityEnum {
+  Min = "Min",
+  Hrs = "Hrs",
+}
 
 const meetupDetailsSchema = z
   .object({
@@ -108,7 +112,10 @@ const meetupDetailsSchema = z
     description: z.string().optional().nullable(),
     date: z.string().trim().min(1, { message: "Start Date Required" }),
     time: z.string().trim().min(1, { message: "Time Required" }), // Required time field
-    duration: z.string().trim().min(1, { message: "Duration Required" }),
+    duration: z.coerce
+      .number()
+      .min(1, { message: "Duration Required" })
+      .int({ message: "Must be a whole number" }),
     recurring: z.nativeEnum(ReoccurringIntervalEnum),
     //weeklyDays: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(), // Conditionally required
 
@@ -174,7 +181,7 @@ const defaultMeetupDetails: TMeetupDetails = {
   description: "",
   date: "",
   time: "",
-  duration: "",
+  duration: 0,
   recurring: ReoccurringIntervalEnum.None,
   daysOccursOn: ["workDays"],
   daysInterval: "",
@@ -285,7 +292,7 @@ const ScheduleMeetup = ({
         description,
         date: startDate,
         time: startTime,
-        duration: `${duration}`,
+        duration: duration || 0,
         recurring: reoccurringInterval,
         daysInterval:
           recurrence?.intervalCount === -1 || null
@@ -373,7 +380,7 @@ const ScheduleMeetup = ({
       type: AVMeetupType.ScheduledMeeting,
       //everyone: participants?.length ? false : true,
       participants: [],
-      duration: parseInt(value.duration || "0"),
+      duration: value.duration || 0,
       //@ts-ignore
       startTime: new Date(
         `${value.date} ${value?.time}` || new Date(),
@@ -518,7 +525,7 @@ const ScheduleMeetup = ({
           date: new Date(
             `${value.date} ${value?.time}` || new Date(),
           ).toISOString(),
-          duration: value.duration,
+          duration: `${value.duration || 0}`,
           recurring: capitalizeFirstLetter(value.recurring),
           weekdays: dataToSend.recurrence?.weeklyDays,
           time: value?.time || "",

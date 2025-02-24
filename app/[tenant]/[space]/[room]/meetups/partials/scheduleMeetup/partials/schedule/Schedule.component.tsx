@@ -19,6 +19,7 @@ import {
   MeetupEndPreferenceEnum,
   MonthlyOccurOnPreferenceEnum,
   MonthlyWeekEnum,
+  MeetingDurationEntityEnum,
 } from "../../ScheduleMeetup.component";
 import { useFormContext } from "react-hook-form";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
@@ -132,16 +133,36 @@ const Schedule = ({
             name="time"
             // placeholder="hh:mm AM/PM"
           />
-          <div className={`d-flex ai-center gap-10`}>
+          <div
+            className={`${styles.meetups__dateTimeContainer__item} flex items-center justify-between gap-8`}
+          >
             <Textfield
-              className={styles.meetups__dateTimeContainer__item}
+              className={"!w-1/2"}
               type="number"
               label="Duration"
               name="duration"
+              min={1}
+              onKeyDown={(e) => {
+                if (e.key === "-" || e.key === "e" || e.key === "E") {
+                  e.preventDefault();
+                }
+              }}
             />
-            <span className={styles.meetups__dateTimeContainer__span}>
+            <Dropdown
+              className={"!w-1/2"}
+              // label="Recurring"
+              name="durationEntity"
+              options={Object.values(MeetingDurationEntityEnum).map(
+                (value) => ({
+                  id: value,
+                  value: value,
+                }),
+              )}
+              showPlaceholderLabel={false}
+            />
+            {/* <span className={styles.meetups__dateTimeContainer__span}>
               Mins
-            </span>
+            </span> */}
           </div>
         </div>
         <div className={styles.meetups__reoccurringContainer}>
