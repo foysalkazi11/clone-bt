@@ -253,11 +253,11 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                     name="spaceType"
                   />
                 </fieldset>
-                <Textfield name="name" label="Name" className="mb-30" />
+                <Textfield name="name" label="Name" className="mb-7" />
                 <Textarea
                   name="description"
                   label="Description"
-                  className="mb-30"
+                  className="mb-7"
                 />
                 <h2 className={styles.spaceform__title}>Meetup Solutions</h2>
                 <p className={styles.spaceform__subtitle}>
@@ -267,7 +267,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                   {SOLUTIONS.map((solution) => (
                     <li key={solution.id}>
                       <Checkbox
-                        className="mr-10"
+                        className="mr-2"
                         checked={
                           solutions[solution.id as keyof typeof solutions]
                         }
@@ -304,7 +304,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                   className={styles.button}
                   onClick={() => setShow(true)}
                 >
-                  <Icon icon={faPlus} className="mr-10" />
+                  <Icon icon={faPlus} className="mr-2" />
                   Add Participant
                 </button>
               </div>

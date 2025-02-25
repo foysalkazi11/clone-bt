@@ -1,24 +1,23 @@
 const fs = require("fs");
 const path = require("path");
 
-// Function to convert rem values from a 10px base to a 16px base (multiply by 0.625)
-const convertRem = (remValue) => {
-  const numericValue = parseFloat(remValue.replace("rem", ""));
-  const newValue = (numericValue * 0.625).toFixed(4); // Round to 4 decimal places
-  return `${newValue}rem`;
+const marginClasses = ["mt", "mr", "mb", "ml"];
+
+// Function to transform class names by dividing the value by 4 and flooring it
+const transformMarginClass = (className) => {
+  const regex = new RegExp(`(${marginClasses.join("|")})-(\\d+)`, "g");
+
+  return className.replace(regex, (match, prefix, value) => {
+    const newValue = Math.floor(parseInt(value, 10) / 4);
+    return `${prefix}-${newValue}`;
+  });
 };
 
-// Function to process each .tsx file
+// Function to process a single .tsx file
 const processFile = (filePath) => {
   const fileContent = fs.readFileSync(filePath, "utf-8");
+  const updatedContent = transformMarginClass(fileContent);
 
-  // Replace rem values using regex
-  const updatedContent = fileContent.replace(
-    /([0-9]+(\.[0-9]+)?)rem/g,
-    (match, p1) => convertRem(p1),
-  );
-
-  // If changes are made, overwrite the file
   if (updatedContent !== fileContent) {
     console.log(`✅ Updated: ${filePath}`);
     fs.writeFileSync(filePath, updatedContent);
@@ -27,7 +26,7 @@ const processFile = (filePath) => {
   }
 };
 
-// Recursively walk through directories and process only .tsx files
+// Recursively walk through directories and process .tsx files
 const walkDirectory = (dirPath) => {
   const files = fs.readdirSync(dirPath);
 
@@ -36,14 +35,14 @@ const walkDirectory = (dirPath) => {
     const stat = fs.statSync(fullPath);
 
     if (stat.isDirectory()) {
-      walkDirectory(fullPath); // Recursively process subdirectories
+      walkDirectory(fullPath); // Process subdirectories
     } else if (fullPath.endsWith(".tsx")) {
       processFile(fullPath); // Only process .tsx files
     }
   });
 };
 
-// Start processing from the current directory
-console.log("🚀 Starting REM conversion (10px → 16px base) for .tsx files...");
+// Start processing from the project root
+console.log("🚀 Starting margin class conversion...");
 walkDirectory(".");
 console.log("✅ Conversion complete!");

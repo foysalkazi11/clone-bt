@@ -95,7 +95,7 @@ function Icon(props: IconProps): JSX.Element {
 
   if (url && isEmoji(url)) {
     return (
-      <span className="mr-10">
+      <span className="mr-2">
         {/* If the favicon is not an image, display it as text (emoji) */}
         {url}
       </span>

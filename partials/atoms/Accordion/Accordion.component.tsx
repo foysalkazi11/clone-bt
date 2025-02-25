@@ -26,9 +26,9 @@ const MenuItem: React.FC<MenuItemProps> = ({
         }`}
       >
         {icon ? (
-          <span className="mr-3">{icon}</span>
+          <span className="mr-0">{icon}</span>
         ) : (
-          <span className="mr-3">
+          <span className="mr-0">
             {/* Placeholder for icon */}
             <div className="w-5 h-5"></div>
           </span>

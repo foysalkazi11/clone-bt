@@ -252,7 +252,7 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
               {/* <StreamButton
                 butText="Stream"
                 icon={faCommentLines}
-                className="mt-10"
+                className="mt-2"
                 onClick={() => navigateToStream(meet)}
               /> */}
             </div>

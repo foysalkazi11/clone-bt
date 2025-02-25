@@ -230,11 +230,11 @@ const Card = (props: CardProps) => {
             </span>
             <div className={styles.card__summary}>
               <span>
-                <Icon icon={faMessageLines} className="mr-5" size={16} />
+                <Icon icon={faMessageLines} className="mr-1" size={16} />
                 {commentCounts}
               </span>
               <span>
-                <Icon icon={faEye} className="mr-5" size={16} />
+                <Icon icon={faEye} className="mr-1" size={16} />
                 {viewCounts}
               </span>
             </div>

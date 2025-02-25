@@ -6,6 +6,7 @@ module.exports = {
     "./context/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./partials/**/*.{js,ts,jsx,tsx,mdx}",
+    "./styles/**/*.scss",
   ],
   theme: {
     extend: {

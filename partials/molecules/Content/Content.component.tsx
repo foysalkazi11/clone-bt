@@ -49,13 +49,13 @@ const Content = (props: ContentProps) => {
                 className={styles.content__linkIcon}
               />
             ) : (
-              <span className="mr-10">
+              <span className="mr-2">
                 {/* If the favicon is not an image, display it as text (emoji) */}
                 {content.linkMetaData?.platform?.favicon}
               </span>
             )
           ) : (
-            <Icon size={18} className="mr-5">
+            <Icon size={18} className="mr-1">
               {icon}
             </Icon>
           )}

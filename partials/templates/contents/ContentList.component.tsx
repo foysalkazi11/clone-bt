@@ -235,7 +235,7 @@ const ContentList = (props: ContentListProps) => {
                         className={styles.image__linkImage}
                       />
                     ) : (
-                      <span className="mr-5">
+                      <span className="mr-1">
                         {/* If the favicon is not an image, display it as text (emoji) */}
                         {linkMetaData?.platform?.favicon}
                       </span>
@@ -243,7 +243,7 @@ const ContentList = (props: ContentListProps) => {
                   ) : (
                     <Icon
                       size={20}
-                      className="mr-5"
+                      className="mr-1"
                       onClick={() =>
                         onFileIconClick(
                           getFileExtension(media?.url || ""),
@@ -267,7 +267,7 @@ const ContentList = (props: ContentListProps) => {
                     <Avatar
                       src={senderInfo?.image}
                       size="1.0000rem"
-                      className="mr-10"
+                      className="mr-2"
                       userName={userName || ""}
                       avatarClick={() => onAvatarClick(senderInfo?._id || "")}
                     />

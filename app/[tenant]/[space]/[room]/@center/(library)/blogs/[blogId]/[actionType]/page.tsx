@@ -230,8 +230,8 @@ const BlogEdit = (props: BlogDetailsProps) => {
         middleIcon={faMessagePen}
         rightSide={
           <div className="flex">
-            <IconButton icon={faEye} variant="outline" className="mr-4" />
-            <IconButton icon={faSave} variant="outline" className="mr-4" />
+            <IconButton icon={faEye} variant="outline" className="mr-1" />
+            <IconButton icon={faSave} variant="outline" className="mr-1" />
             <Menu
               items={[
                 {
@@ -263,7 +263,7 @@ const BlogEdit = (props: BlogDetailsProps) => {
       <FormProvider {...hookForm}>
         <div className={styles.editor}>
           <section className="px-12 pt-12 pb-4">
-            <Textfield name="title" label="Title" className="mb-20" />
+            <Textfield name="title" label="Title" className="mb-5" />
           </section>
           <TiptapEditor
             control={hookForm.control}

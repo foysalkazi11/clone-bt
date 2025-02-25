@@ -194,7 +194,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
                 icon={faRecordVinyl}
                 size={24}
                 color="primary"
-                className="mr-10"
+                className="mr-2"
               />
               <h2
                 className={`${styles.headerMiddleInfo__title} `}

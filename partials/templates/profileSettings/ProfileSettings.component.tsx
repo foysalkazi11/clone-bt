@@ -144,12 +144,12 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
               <Textfield
                 name="name"
                 label="Space Name"
-                className="mt-40 mb-30"
+                className="mt-10 mb-7"
               />
               <Textarea
                 name="description"
                 label="Description"
-                className="mb-40"
+                className="mb-10"
               />
             </div>
 

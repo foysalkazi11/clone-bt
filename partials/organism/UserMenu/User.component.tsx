@@ -65,7 +65,7 @@ const UserMenu = () => {
         size={"2.1875rem"}
         icon={faBell}
         variant="outline"
-        className="mr-20"
+        className="mr-5"
       /> */}
       <UserAvatarWithMenu />
     </div>
@@ -185,7 +185,7 @@ export const UserAvatarWithMenu = () => {
         src={imagePaths.profile(tenant, user, "avatar", true)}
         status={user ? "online" : "offline"}
         isUser={!!user}
-        className="pointer"
+        className="pointer font-semibold"
       />
     </Menu>
   );

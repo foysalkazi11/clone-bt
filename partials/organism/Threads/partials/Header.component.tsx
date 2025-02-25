@@ -391,7 +391,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     return (
       <div className={styles.userInfo}>
         <div className="flex ai-center">
-          <Avatar src={senderInfo?.image || ""} className="mr-10" size={28} />
+          <Avatar src={senderInfo?.image || ""} className="mr-2" size={28} />
           <div className="flex direction-col gap-5">
             <p
               className={`${styles.userInfo__description} truncate line-clamp-one`}
@@ -503,11 +503,11 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
                 icon={faArrowLeft}
                 variant="fade"
                 onClick={onGoBack}
-                className="mr-20"
+                className="mr-5"
               />
             )}
             {users ? (
-              <span className="flex ai-center mr-10">
+              <span className="flex ai-center mr-2">
                 <AvatarGrid participants={users} size={45} />
                 {users.length > 4 && (
                   <i className={styles.participantCount}>+{users.length - 4}</i>
@@ -521,7 +521,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               <Icon
                 icon={faLock}
                 size={12}
-                className="ml-10"
+                className="ml-2"
                 color={iconColor}
               />
             )}
@@ -546,13 +546,13 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
         {profile &&
           profile !== userId &&
           (crateMeetupLoading ? (
-            <Spinner size={32} variant="primary" className="mr-10" />
+            <Spinner size={32} variant="primary" className="mr-2" />
           ) : (
             <IconButton
               onClick={() => createOneToOneMeetup(users, memberName)}
               icon={faCameraWeb}
               size={32}
-              className="mr-10"
+              className="mr-2"
               variant="outline"
             />
           ))}

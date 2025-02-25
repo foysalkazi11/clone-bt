@@ -252,7 +252,7 @@ const ContentList = (props: ContentListProps) => {
                   ) : (
                     <Icon
                       size={20}
-                      className="mr-5"
+                      className="mr-1"
                       onClick={() =>
                         onFileIconClick(
                           getFileExtension(media?.url || ""),
@@ -276,7 +276,7 @@ const ContentList = (props: ContentListProps) => {
                     <Avatar
                       src={senderInfo?.image}
                       size="1.0000rem"
-                      className="mr-10"
+                      className="mr-2"
                       userName={userName || ""}
                       avatarClick={() => onAvatarClick(senderInfo?._id || "")}
                     />
@@ -321,7 +321,7 @@ const ContentList = (props: ContentListProps) => {
                               isMeetup,
                             )
                       }
-                      // className="mr-5"
+                      // className="mr-1"
                     >
                       <IconButton
                         variant="fade"

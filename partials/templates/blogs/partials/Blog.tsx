@@ -128,7 +128,7 @@ const BlogView = (props: Blog) => {
                 <Icon
                   icon={faCheckCircle}
                   size={14}
-                  className="mr-5"
+                  className="mr-1"
                   color="var(--color-pending)"
                 />
                 Draft
@@ -138,7 +138,7 @@ const BlogView = (props: Blog) => {
                 <Icon
                   icon={faCalendarDays}
                   size={14}
-                  className="mr-5"
+                  className="mr-1"
                   color="var(--color-pending)"
                 />
                 {publishDate && format(parseISO(publishDate), "MM.dd.yy")}

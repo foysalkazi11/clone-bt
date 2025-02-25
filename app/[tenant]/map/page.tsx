@@ -111,7 +111,7 @@ function SpaceNavigator() {
             />
           }
         />
-        <div className="flex jc-center ai-center mt-50 mb-30 ml-20">
+        <div className="flex jc-center ai-center mt-12 mb-7 ml-5">
           <div className={styles.space}>
             <h3 className={styles.space__title}>
               <span className={styles.space__type}>

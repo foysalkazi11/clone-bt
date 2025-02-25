@@ -24,7 +24,7 @@ const FormBuilder = ({ active }: { active: string }) => {
   });
 
   return (
-    <TabContent id="forms" value={active} className="ml-50 mr-50">
+    <TabContent id="forms" value={active} className="ml-12 mr-12">
       <Dropdown
         label="Select Form fields"
         onChange={(e) => {
@@ -32,7 +32,7 @@ const FormBuilder = ({ active }: { active: string }) => {
         }}
         options={defaultOptions}
       />
-      <section className="mt-50">
+      <section className="mt-12">
         {fields.map((field, index) => (
           <fieldset key={field.id} className={styles.field}>
             <legend className={styles.field__legend}>
@@ -89,7 +89,7 @@ const Options = ({ fieldIndex }: { fieldIndex: number }) => {
                 icon={faTimes}
                 size={25}
                 iconSize={15}
-                className="ml-10"
+                className="ml-2"
                 onClick={() => remove(index)}
               />
             </li>

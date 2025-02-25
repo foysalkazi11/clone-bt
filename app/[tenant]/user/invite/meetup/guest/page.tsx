@@ -203,7 +203,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   return (
     <div className={styles.meetupLandingContainer}>
       <span className={styles.meetupLandingContainer__todayDate}>
-        <Icon color="primary" icon={faCalendarDays} className="mr-10" />
+        <Icon color="primary" icon={faCalendarDays} className="mr-2" />
         {formattedDate}
       </span>
       <h1 className={styles.meetupLandingContainer__title}>

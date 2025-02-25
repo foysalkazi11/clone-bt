@@ -70,10 +70,10 @@ export const Grid = (props: IParticipants) => {
                 size={16}
                 color="var(--color-accepted)"
                 style={{ transform: "rotate(45deg)" }}
-                className="mr-5"
+                className="mr-1"
               />
             ) : (
-              <Status className="mr-5" online={onlineStatus[member._id]} />
+              <Status className="mr-1" online={onlineStatus[member._id]} />
             )}
 
             <h3 className="truncate line-clamp-one">{getUserName(member)}</h3>
@@ -163,10 +163,10 @@ export const List = (props: IParticipants) => {
                 size={16}
                 color="var(--color-accepted)"
                 style={{ transform: "rotate(45deg)" }}
-                className="mr-10"
+                className="mr-2"
               />
             ) : (
-              <Status className="mr-10" online={onlineStatus[member._id]} />
+              <Status className="mr-2" online={onlineStatus[member._id]} />
             )}
 
             {member.displayName}

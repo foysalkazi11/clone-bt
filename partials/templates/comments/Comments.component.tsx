@@ -242,7 +242,7 @@ const Comments = ({
       <Viewer {...modal} />
       <Actionbar onBack={() => headerProps.backString || ""} title="Comments">
         {/* <IconButton
-          className="mr-20"
+          className="mr-5"
           variant="outline"
           icon={faTimes}
           onClick={() =>

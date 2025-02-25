@@ -97,7 +97,7 @@ const MeetupLanding = () => {
   return (
     <div className={styles.meetupLandingContainer}>
       <span className={styles.meetupLandingContainer__todayDate}>
-        <Icon color="primary" icon={faCalendarDays} className="mr-4" />
+        <Icon color="primary" icon={faCalendarDays} className="mr-1" />
         {meetupStatus(
           meetup?.type as AVMeetupType,
           meetup?.session as AVMeetupSession,

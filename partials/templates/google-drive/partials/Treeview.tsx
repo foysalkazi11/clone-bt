@@ -100,7 +100,7 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
           </Link>
         </div>
         {isOpen && (
-          <div className="ml-4">
+          <div className="ml-1">
             {children.map((child) => (
               <TreeNodeComponent
                 key={child.id}

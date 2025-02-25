@@ -176,12 +176,12 @@ const ShareShelf = (props: ArchiveFormProps) => {
   });
   return (
     <div className={styles.shelf}>
-      <div className="d-flex ai-center jc-between mb-30">
+      <div className="d-flex ai-center jc-between mb-7">
         <h3 className={styles.shelf__title}>
           <Icon
             icon={faSharedShelf}
             size={24}
-            className="mr-10"
+            className="mr-2"
             color="primary"
           />
           Add Shared Shelf
@@ -206,7 +206,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
         />
         <Icon icon={faMagnifyingGlass} />
       </fieldset>
-      <div className="mt-20 mb-10">
+      <div className="mt-5 mb-2">
         <Table
           table={table}
           pagination={false}
@@ -264,7 +264,7 @@ const getColumns = (selected: string, onSelectShelf: (id: string) => void) => [
       const icon = archiveType && FlowDict[archiveType];
       return (
         <h5>
-          {icon && <Icon icon={icon} size={16} className="mr-5" />}
+          {icon && <Icon icon={icon} size={16} className="mr-1" />}
           {archiveName}
         </h5>
       );
@@ -277,7 +277,7 @@ const getColumns = (selected: string, onSelectShelf: (id: string) => void) => [
       const sourceFrom = info.row.original.sourceFrom;
       return (
         <span>
-          {sourceFrom && <Icon icon={IconDict[sourceFrom]} className="mr-10" />}
+          {sourceFrom && <Icon icon={IconDict[sourceFrom]} className="mr-2" />}
           {info.getValue()}
         </span>
       );

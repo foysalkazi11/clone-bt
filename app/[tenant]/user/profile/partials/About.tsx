@@ -43,7 +43,7 @@ const AboutTab = (props: AboutProps) => {
   };
 
   return (
-    <TabContent id="About" value={tabValue} className="mt-50">
+    <TabContent id="About" value={tabValue} className="mt-12">
       <div
         className={styles.userAboutContainer}
         // onSubmit={handleSubmit(onSubmit)}

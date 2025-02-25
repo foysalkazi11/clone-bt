@@ -46,7 +46,7 @@ const AppsPage = ({ params }: { params: Params }) => {
             isMeetup,
           )}
         >
-          <IconButton icon={faAdd} variant="outline" className="mr-5" />
+          <IconButton icon={faAdd} variant="outline" className="mr-1" />
         </Link>
         {/* <Menu
           items={[
@@ -60,7 +60,7 @@ const AppsPage = ({ params }: { params: Params }) => {
             },
           ]}
         >
-          <IconButton icon={faEllipsisV} variant="outline" className="mr-5" />
+          <IconButton icon={faEllipsisV} variant="outline" className="mr-1" />
         </Menu> */}
       </Actionbar>
       <section className={styles.container}>

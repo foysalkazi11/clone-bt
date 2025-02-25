@@ -25,7 +25,7 @@ const Title = ({ type, name }: { type: string; name: string }) => {
 
   return (
     <span className={styles.node__title}>
-      <Icon icon={icon} className={`mr-5 ${styles.node__icon}`} size={12} />
+      <Icon icon={icon} className={`mr-1 ${styles.node__icon}`} size={12} />
       {name}
     </span>
   );

@@ -283,7 +283,7 @@ export const InviteForm = ({
     return (
       <div className={styles.userInfo}>
         <div className="flex ai-center">
-          <Avatar src={image} className="mr-10" size={28} />
+          <Avatar src={image} className="mr-2" size={28} />
           <p className={styles.userInfo__name}>
             {displayName || `${firstName} ${lastName}` || email}
           </p>

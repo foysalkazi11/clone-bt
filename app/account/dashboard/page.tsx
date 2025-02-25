@@ -296,7 +296,7 @@ const MobileNav = ({
       <div className={"flex ai-center"}>
         {user?.email ? (
           <Button
-            className="mr-20"
+            className="mr-5"
             style={{ width: "9.3750rem", height: "2.0000rem", borderRadius: "6px" }}
             variant="contained"
             color="primary"

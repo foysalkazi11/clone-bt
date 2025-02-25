@@ -889,7 +889,7 @@ const CreateCollectionForm = ({
             <Checkbox name="liveFilters" label="Live Filters" />
           </fieldset>
 
-          <fieldset className="col-12 mt-20 flex jc-center">
+          <fieldset className="col-12 mt-5 flex jc-center">
             <Button
               type="submit"
               align="center"

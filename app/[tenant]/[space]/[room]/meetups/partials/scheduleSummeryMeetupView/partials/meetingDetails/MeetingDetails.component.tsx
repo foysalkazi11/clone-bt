@@ -178,7 +178,7 @@ const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
         <div className={styles.meetingDetailsViewContainer__noteContainer}>
           <Textarea label="Add Note" />
 
-          <div className="d-flex ai-center jc-center gap-20 mt-20">
+          <div className="d-flex ai-center jc-center gap-20 mt-5">
             <Button
               variant="text"
               butSize="sm"

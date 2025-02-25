@@ -195,7 +195,7 @@ const ProfileFeed = ({ params }: PageProps) => {
           <Avatar size={200} src={member?.image} />
           <div className={styles.summary__info}>
             <h3>
-              <Status className="mr-10" online={status[member?._id!]} />
+              <Status className="mr-2" online={status[member?._id!]} />
               {`${getUserName(member)}`}
             </h3>
             <div>
@@ -263,13 +263,13 @@ const ProfileFeed = ({ params }: PageProps) => {
             <div className="d-flex ai-center gap-20">
               {member?.phoneNumber && (
                 <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faPhone} className="mr-5" />
+                  <FontAwesomeIcon icon={faPhone} className="mr-1" />
                   {`${member?.phoneNumber}`}
                 </p>
               )}
               {member?.title && (
                 <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faIdBadge} className="mr-5" />
+                  <FontAwesomeIcon icon={faIdBadge} className="mr-1" />
                   {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
                 </p>
               )}

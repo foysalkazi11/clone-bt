@@ -206,7 +206,7 @@ const PostForMeet = (props: PostProps) => {
           size={36}
           variant="gray"
           icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
-          className="mr-20"
+          className="mr-5"
           style={{
             cursor: "default",
           }}
@@ -215,7 +215,7 @@ const PostForMeet = (props: PostProps) => {
         {/* <Avatar
             size="2.5000rem"
             src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
-            className="mr-20"
+            className="mr-5"
           /> */}
       </button>
       <div className={styles.post__content}>
@@ -224,10 +224,10 @@ const PostForMeet = (props: PostProps) => {
             <TippyTooltip content={inheritance.breadcrumb}>
               <Link href={inheritance?.link} className={styles.post__space}>
                 {mediaId && (
-                  <Icon icon={faFolders} size={16} className="mr-5" />
+                  <Icon icon={faFolders} size={16} className="mr-1" />
                 )}
                 {blogInfo && (
-                  <Icon icon={faMessagePen} size={16} className="mr-5" />
+                  <Icon icon={faMessagePen} size={16} className="mr-1" />
                 )}
                 {inheritance?.source}
               </Link>
@@ -239,7 +239,7 @@ const PostForMeet = (props: PostProps) => {
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={getDateAgo(date)}>
-                  <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
+                  <span className="ml-2 mr-2">{format(date, "h:mm a")}</span>
                 </TippyTooltip>
               ) : (
                 ""

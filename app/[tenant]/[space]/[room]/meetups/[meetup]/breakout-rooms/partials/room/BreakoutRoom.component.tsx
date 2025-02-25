@@ -25,7 +25,7 @@ const Room = () => {
         <p className={styles.cardContainer__title}>Blending Demo Kitchen</p>
         <div className="flex">
           <Icon
-            className="mr-10"
+            className="mr-2"
             size={16}
             icon={faBolt}
             color="var(--secondary)"

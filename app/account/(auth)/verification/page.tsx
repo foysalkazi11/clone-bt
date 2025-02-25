@@ -57,7 +57,7 @@ const Verification = () => {
         <strong>{email}</strong>
         <form className={styles.form__main}>
           <OTPInput key={6} onComplete={onSubmit} />
-          <div className="mt-40">
+          <div className="mt-10">
             <p>Didn&apos;t receive code?</p>
             <button className={styles.resendbtn}>Resend Code</button>
           </div>

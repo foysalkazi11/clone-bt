@@ -238,7 +238,7 @@ const Invite = ({
               setInputValue={setInputValue}
               canEnterUserWithoutLists
             />
-            <div className="d-flex ai-center jc-between mt-10">
+            <div className="d-flex ai-center jc-between mt-2">
               <div className="d-flex ai-center gap-10 ">
                 <IconButton
                   icon={faPlus}
@@ -265,7 +265,7 @@ const Invite = ({
         )}
 
         {messageParticipant && (
-          <div className="d-flex ai-center gap-10 mt-20">
+          <div className="d-flex ai-center gap-10 mt-5">
             <IconButton
               icon={faPlus}
               size={20}

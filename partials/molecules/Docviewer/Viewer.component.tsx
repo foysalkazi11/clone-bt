@@ -122,7 +122,7 @@ export const EmbedViewer = (props: ViewerProps) => {
           variant="gray"
           iconColor="gray"
           onClick={onHide}
-          className="mr-10"
+          className="mr-2"
         />
 
         {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
@@ -132,16 +132,16 @@ export const EmbedViewer = (props: ViewerProps) => {
               alt={linkMetaData?.platform?.name!}
               height={32}
               width={32}
-              className="mr-10"
+              className="mr-2"
             />
           ) : (
-            <span className="mr-10">
+            <span className="mr-2">
               {/* If the favicon is not an image, display it as text (emoji) */}
               {linkMetaData?.platform?.favicon}
             </span>
           )
         ) : (
-          <Icon size={32} className="mr-10">
+          <Icon size={32} className="mr-2">
             {icon}
           </Icon>
         )}

@@ -184,7 +184,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                     <Status
                       online={user?.isInMeet || false}
                       size="small"
-                      className="ml-5 mr-5"
+                      className="ml-1 mr-1"
                     />
                     <span>{getUserName(user)}</span>
                   </li>

@@ -169,9 +169,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   return (
     <div className={styles.shelf}>
-      <div className="d-flex ai-center jc-between mb-30">
+      <div className="d-flex ai-center jc-between mb-7">
         <h3 className={styles.shelf__title}>
-          <Icon icon={faFolders} size={24} className="mr-10" />
+          <Icon icon={faFolders} size={24} className="mr-2" />
           {shelf?.name}
         </h3>
         <span>
@@ -192,7 +192,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
                   <RadioButton
                     options={ARCHIVE_TYPE}
                     selected={flowType}
-                    className="mt-20 mb-30"
+                    className="mt-5 mb-7"
                     disabled={!isSource}
                     onChange={(e) =>
                       setFlowType(e.target.value as ArchiveTypeEnum)
@@ -201,7 +201,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
                   <Textfield
                     label="Name"
                     name="name"
-                    className="mb-30"
+                    className="mb-7"
                     disabled={!isSource}
                   />
                   <Textarea
@@ -239,9 +239,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
                         onChange={(e) => setViewOnly(e.target.checked)}
                       />
                     </div>
-                    <p className="mt-30 mb-10">Invite People and Groups</p>
+                    <p className="mt-7 mb-2">Invite People and Groups</p>
                     <AddMember
-                      className="mt-30"
+                      className="mt-7"
                       usersState={[users, setUsers]}
                     />
                   </fieldset>

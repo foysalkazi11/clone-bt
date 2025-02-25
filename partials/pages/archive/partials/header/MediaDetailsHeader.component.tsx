@@ -30,7 +30,7 @@ const MediaDetailsHeader = ({
           >
             {name || "The Title of media"}
             {isPrivate && (
-              <Icon icon={faLock} size={12} className="ml-10" color="gray" />
+              <Icon icon={faLock} size={12} className="ml-2" color="gray" />
             )}
           </h6>
         </div>
