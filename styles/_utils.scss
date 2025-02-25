@@ -6,16 +6,6 @@
   font-weight: 600;
 }
 
-.text-green {
-  color: var(--secondary) !important;
-}
-.text-orange {
-  color: var(--primary, #fe5d1f) !important;
-}
-.text-red {
-  color: var(--color-red) !important;
-}
-
 .hide {
   display: none;
 }
@@ -25,20 +15,6 @@
 
 .pointer {
   cursor: pointer;
-}
-
-.activeColorPrimary {
-  color: var(--primary, #fe5d1f) !important;
-}
-.activeColorSecondary {
-  color: var(--secondary) !important;
-}
-
-.disabled {
-  pointer-events: none;
-}
-.fontItalic {
-  font-style: italic;
 }
 
 .truncate {
@@ -70,6 +46,7 @@
     color: #333 !important;
   }
   cursor: not-allowed;
+  pointer-events: none;
 }
 
 .container {
