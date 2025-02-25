@@ -3,7 +3,7 @@
   // box-shadow: 1px 2px 4px #ececec;
   border: 1px solid var(--foreground-light);
   padding: 8px;
-  border-radius: 35rem;
+  border-radius: 21.875rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -19,14 +19,14 @@
     cursor: pointer;
     border-radius: 5px;
     &:first-child {
-      border-top-left-radius: 3.5rem;
-      border-bottom-left-radius: 3.5rem;
+      border-top-left-radius: 2.1875rem;
+      border-bottom-left-radius: 2.1875rem;
       border-top-right-radius: 0;
       border-bottom-right-radius: 0;
     }
     &:last-child {
-      border-top-right-radius: 3.5rem;
-      border-bottom-right-radius: 3.5rem;
+      border-top-right-radius: 2.1875rem;
+      border-bottom-right-radius: 2.1875rem;
       border-top-left-radius: 0;
       border-bottom-left-radius: 0;
     }

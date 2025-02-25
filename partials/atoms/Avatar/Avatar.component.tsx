@@ -16,7 +16,7 @@ interface AvatarProps {
 const Avatar = (props: AvatarProps) => {
   const {
     src,
-    size = "4rem",
+    size = "2.5rem",
     status = "hidden",
     className,
     userName = "",

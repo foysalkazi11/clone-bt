@@ -2,39 +2,39 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.25rem;
   justify-content: center;
-  padding: 2rem 0;
+  padding: 1.25rem 0;
 
   &__fileUploadHeading {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding-bottom: 1rem;
+    gap: 0.3125rem;
+    padding-bottom: 0.625rem;
   }
   &__fileUploadTitle {
-    font-size: 1.4rem;
+    font-size: 0.875rem;
     font-weight: 400;
     color: var(--foreground-dark);
   }
   &__fileUploadSubTitle {
-    font-size: 1.2rem;
+    font-size: 0.75rem;
     font-weight: 400;
     color: #70778b;
   }
   &__tagTitle {
-    font-size: 1.4rem;
+    font-size: 0.875rem;
     font-weight: 400;
     color: var(--foreground-dark);
-    padding-bottom: 1rem;
+    padding-bottom: 0.625rem;
   }
 
   &__tagsContainer {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding-top: 2rem;
+    gap: 0.625rem;
+    padding-top: 1.25rem;
   }
 }

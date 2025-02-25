@@ -1,5 +1,5 @@
 .roomsContainer {
-  padding: 2rem;
+  padding: 1.25rem;
 
   &__toolbarContainer {
     width: 100%;
@@ -13,7 +13,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.2rem;
+    gap: 0.125rem;
   }
 
   &__toolName {
@@ -23,8 +23,8 @@
   }
 }
 .roomCardContainer {
-  padding-top: 2rem;
+  padding-top: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.25rem;
 }

@@ -1,7 +1,7 @@
 @import "mixins";
 
 .title {
-  font-size: 1.6rem;
+  font-size: 1rem;
   font-weight: 400;
   color: var(--color-grey-1);
 }
@@ -20,7 +20,7 @@
   justify-content: space-between;
   align-items: center;
   cursor: pointer;
-  padding: 1.5rem 0;
+  padding: 0.9375rem 0;
 
   .arrowIcon {
     transition: transform 0.3s;

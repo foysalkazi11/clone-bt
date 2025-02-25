@@ -1,9 +1,9 @@
 @import "mixins";
 
 .wrapper {
-  padding: 2rem;
+  padding: 1.25rem;
   @include respond(sm) {
-    padding: 1rem;
+    padding: 0.625rem;
   }
 }
 
@@ -11,12 +11,12 @@
   @include flex(between);
   color: var(--foreground);
 
-  margin-bottom: 3rem;
+  margin-bottom: 1.875rem;
   &__filter {
     background-color: var(--background);
     border: 1px solid
       light-dark(var(--light-border-theme), var(--dark-border-theme));
-    width: 12rem;
+    width: 7.5rem;
     padding: 8px;
     display: flex;
     align-items: center;

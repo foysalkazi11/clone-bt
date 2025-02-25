@@ -1,9 +1,9 @@
-$selectBoxWidth: 15rem;
+$selectBoxWidth: 9.375rem;
 .participantAccessTitle {
-  font-size: 1.8rem;
+  font-size: 1.125rem;
   font-weight: 500;
   color: var(--foreground-dark);
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
 }
 
 .menuNameContainer {
@@ -11,7 +11,7 @@ $selectBoxWidth: 15rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 2rem;
+  padding: 0.625rem 1.25rem;
   &__menu {
     width: $selectBoxWidth;
   }
@@ -22,10 +22,10 @@ $selectBoxWidth: 15rem;
   height: auto;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  padding: 2rem;
+  gap: 1.25rem;
+  padding: 1.25rem;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: 0.3125rem;
 
   &__singleParticipant {
     width: 100%;

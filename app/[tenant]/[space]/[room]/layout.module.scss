@@ -6,12 +6,12 @@
   overflow: hidden;
   > main {
     flex-grow: 1;
-    margin: 0 5rem;
+    margin: 0 3.125rem;
   }
   & > div,
   main {
     min-height: 100vh;
-    padding-top: 6rem;
+    padding-top: 3.75rem;
     @include respond(md) {
       padding-top: 0;
     }

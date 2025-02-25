@@ -95,7 +95,7 @@
 
 html {
   line-height: 1;
-  font-size: 62.5%;
+  // font-size: 62.5%;
 }
 
 body {
@@ -103,7 +103,7 @@ body {
   min-height: 100vh;
   width: 100%;
   overflow-x: hidden;
-  font-size: 1.6rem;
+  font-size: 1rem;
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   color: var(--foreground);
   overscroll-behavior: none;
@@ -197,7 +197,7 @@ body {
 //   font-style: italic;
 //   background-repeat: no-repeat;
 //   background-size: cover;
-//   shape-margin: 0.75rem;
+//   shape-margin: 0.46875rem;
 // }
 
 // textarea,

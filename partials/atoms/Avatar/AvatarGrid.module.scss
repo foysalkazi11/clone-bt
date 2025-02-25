@@ -1,9 +1,9 @@
-$avatar-size: 3rem; // 48px
+$avatar-size: 1.875rem; // 48px
 $avatar-gap: 1px; // 2px
 $border-radius: 50%;
 $background-default: #f3f4f6;
 $background-fallback: #e5e7eb;
-$indicator-size: 2rem; // 20px
+$indicator-size: 1.25rem; // 20px
 $indicator-color: #3b82f6;
 $indicator-text: #ffffff;
 
@@ -74,7 +74,7 @@ $indicator-text: #ffffff;
 
 .counter {
   color: var(--primary);
-  font-size: 1.4rem;
+  font-size: 0.875rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -86,15 +86,15 @@ $indicator-text: #ffffff;
 .users {
   background-color: white;
   border: 1px solid var(--border);
-  padding: 1rem;
+  padding: 0.625rem;
   &__item {
     display: flex;
     align-items: center;
-    line-height: 2rem;
+    line-height: 1.25rem;
     padding: 5px;
     p {
       margin-left: 5px;
-      font-size: 1.4rem;
+      font-size: 0.875rem;
     }
   }
 }

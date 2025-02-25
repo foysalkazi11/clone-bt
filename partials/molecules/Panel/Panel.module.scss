@@ -13,10 +13,10 @@ $sideTrayWidth: 0px;
   }
   &.open {
     min-width: 17%;
-    //min-width: calc(17% - 5rem);
+    //min-width: calc(17% - 3.125rem);
     @include respond(xl) {
       min-width: 25%;
-      //min-width: calc(25% - 5rem);
+      //min-width: calc(25% - 3.125rem);
     }
     // @include respond(lg) {
     //   min-width: 30%;
@@ -42,7 +42,7 @@ $sideTrayWidth: 0px;
 
 .right {
   min-width: 33%;
-  //min-width: calc(33% - 5rem);
+  //min-width: calc(33% - 3.125rem);
   border-left: 1px solid var(--border);
   &.open {
     transform: translateX(0%);
@@ -127,8 +127,8 @@ $sideTrayWidth: 0px;
     width: 50px;
   }
   @include respond(md) {
-    //top: 1.75rem;
-    top: 1.5rem;
+    //top: 1.09375rem;
+    top: 0.9375rem;
   }
 }
 
@@ -171,7 +171,7 @@ $sideTrayWidth: 0px;
   background-color: var(--background-light);
   height: calc(100% - var(--header));
   width: 100%;
-  // padding-top: 5rem;
+  // padding-top: 3.125rem;
   transform-origin: left;
   transition: transform 1.5s ease-in-out;
   overflow: auto;
