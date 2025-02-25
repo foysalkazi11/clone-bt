@@ -41,7 +41,6 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import { format, formatISO, isFuture, parseISO } from "date-fns";
 import { blogSchema, TBlog } from "./types";
-import useStatus from "./hooks/useStatus";
 import TiptapEditor from "./partials/Editor";
 import { CreateEditSpaceBlog } from "@type/graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -97,8 +96,8 @@ const BlogEditor = (props: BlogDetailsProps) => {
       console.log(content);
       hookForm.reset({
         title: blog.title,
-        description: blog.description || "",
-        publishDate: parseISO(blog.publishDate),
+        // description: blog.description || "",
+        // publishDate: parseISO(blog.publishDate),
         body: content,
       });
       setBlogId(params.blogId);
@@ -148,8 +147,8 @@ const BlogEditor = (props: BlogDetailsProps) => {
       const coverImage = parseImageFromJson(data.body);
       const blogData: CreateEditSpaceBlog = {
         title: data.title,
-        description: data.description,
-        publishDate: formatISO(data.publishDate!),
+        // description: data.description,
+        // publishDate: formatISO(data.publishDate!),
         isPublished: blog?.isPublished || !isDraft,
         body: isDraft ? blog?.body : content,
         isDraft: isDraft,
