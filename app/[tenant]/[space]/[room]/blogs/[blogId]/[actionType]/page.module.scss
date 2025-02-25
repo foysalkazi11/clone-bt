@@ -27,3 +27,79 @@
     }
   }
 }
+
+.upload {
+  h5 {
+    font-size: 1.4rem;
+    color: var(--foreground-dark);
+    margin-top: 1.5rem;
+  }
+  p {
+    font-size: 1.2rem;
+    color: var(--foreground);
+    margin: 5px 0;
+  }
+  label {
+    border: 1px dashed var(--secondary);
+    background-color: var(--background);
+    height: 11.2rem;
+    width: 100%;
+    display: block;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    p {
+      text-align: center;
+      font-size: 1.4rem;
+      line-height: 2rem;
+      i {
+        color: var(--secondary);
+      }
+    }
+  }
+  &__preview {
+    height: 11.2rem;
+    width: 100%;
+    margin-top: 1rem;
+    position: relative;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    &:hover button {
+      visibility: visible;
+    }
+
+    button {
+      visibility: hidden;
+      position: absolute;
+      right: 5px;
+      top: 5px;
+    }
+    img {
+      height: 100%;
+      width: 100%;
+      object-fit: contain;
+    }
+  }
+  &__dragging {
+    background-color: var(--background);
+  }
+}
+
+.tag {
+  &__tagTitle {
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--foreground-dark);
+    padding-bottom: 1rem;
+  }
+
+  &__tagsContainer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 2rem;
+  }
+}
