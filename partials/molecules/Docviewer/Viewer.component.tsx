@@ -148,7 +148,7 @@ export const EmbedViewer = (props: ViewerProps) => {
         <h3 className={`truncate line-clamp-two`}>{name}</h3>
         <div className="flex ai-center">
           <IconButton
-            style={{ marginRight: "0.5rem" }}
+            style={{ marginRight: "0.3125rem" }}
             iconSize={20}
             icon={faShareNodes}
             onClick={() => {
@@ -159,7 +159,7 @@ export const EmbedViewer = (props: ViewerProps) => {
           />
           {props?.contentFrom !== "archive" && (
             <IconButton
-              style={{ marginRight: "0.5rem" }}
+              style={{ marginRight: "0.3125rem" }}
               iconSize={20}
               icon={faBarsStaggered}
               onClick={addToStream}

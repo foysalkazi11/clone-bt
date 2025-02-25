@@ -203,7 +203,7 @@ const Header = () => {
         <div className={styles.header__buttonContainer}>
           {user?.email ? (
             <Button
-              style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
+              style={{ width: "9.3750rem", height: "2.0000rem", borderRadius: "6px" }}
               variant="contained"
               color="primary"
             >
@@ -220,9 +220,9 @@ const Header = () => {
           <Button
             onClick={user?.email ? handleSignOut : redirectLogin}
             style={{
-              width: "11.7rem",
-              height: "3.2rem",
-              borderRadius: ".6rem",
+              width: "7.3125rem",
+              height: "2.0000rem",
+              borderRadius: ".3.7500rem",
             }}
             variant="contained"
             color="primary"
@@ -297,7 +297,7 @@ const MobileNav = ({
         {user?.email ? (
           <Button
             className="mr-20"
-            style={{ width: "15rem", height: "3.2rem", borderRadius: "6px" }}
+            style={{ width: "9.3750rem", height: "2.0000rem", borderRadius: "6px" }}
             variant="contained"
             color="primary"
           >
@@ -312,9 +312,9 @@ const MobileNav = ({
         <Button
           onClick={handleSignOut}
           style={{
-            width: "11.7rem",
-            height: "3.2rem",
-            borderRadius: ".6rem",
+            width: "7.3125rem",
+            height: "2.0000rem",
+            borderRadius: ".3.7500rem",
           }}
           variant="contained"
           color="primary"

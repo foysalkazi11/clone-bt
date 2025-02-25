@@ -275,7 +275,7 @@ const ContentList = (props: ContentListProps) => {
                   <div className="d-flex ai-center">
                     <Avatar
                       src={senderInfo?.image}
-                      size="1.6rem"
+                      size="1.0000rem"
                       className="mr-10"
                       userName={userName || ""}
                       avatarClick={() => onAvatarClick(senderInfo?._id || "")}

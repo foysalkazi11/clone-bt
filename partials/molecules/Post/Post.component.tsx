@@ -146,7 +146,7 @@ const Post = (props: PostProps) => {
     <article
       ref={postRef}
       className={styles.post}
-      style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
+      style={isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}}
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>
@@ -156,7 +156,7 @@ const Post = (props: PostProps) => {
         >
           <Link href={participantURL}>
             <Avatar
-              size="4rem"
+              size="2.5000rem"
               // src={
               //   adminSenderInfo
               //     ? imagePaths.tenant.logo(tenant, true)

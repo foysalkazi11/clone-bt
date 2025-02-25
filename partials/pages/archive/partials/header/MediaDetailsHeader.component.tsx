@@ -35,7 +35,7 @@ const MediaDetailsHeader = ({
           </h6>
         </div>
         <div className={styles.headerContainer__mediaHeader}>
-          <Avatar size="3rem" src={userImage} />
+          <Avatar size="1.8750rem" src={userImage} />
           <p className={styles.headerContainer__username}>{userName}</p>
         </div>
       </div>

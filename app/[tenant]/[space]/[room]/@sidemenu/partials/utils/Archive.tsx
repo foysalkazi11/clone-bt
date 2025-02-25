@@ -23,7 +23,7 @@ const AddToArchive = () => {
   return (
     <Fragment>
       <Modal
-        width={"60rem"}
+        width={"37.5000rem"}
         close={false}
         show={showCreateForm}
         hideModal={() => setShowCreateForm(false)}
@@ -31,7 +31,7 @@ const AddToArchive = () => {
         <ArchiveForm hideModal={() => setShowCreateForm(false)} />
       </Modal>
       <Modal
-        width="60rem"
+        width="37.5000rem"
         close={false}
         show={showSharedForm}
         hideModal={() => setShowSharedForm(false)}

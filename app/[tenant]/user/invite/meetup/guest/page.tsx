@@ -220,16 +220,16 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
         >
           <Textfield
             label="First Name"
-            style={{ width: "100%", maxWidth: "20rem" }}
+            style={{ width: "100%", maxWidth: "12.5000rem" }}
             name="firstName"
           />
           <Textfield
             label="Last Name"
-            style={{ width: "100%", maxWidth: "20rem" }}
+            style={{ width: "100%", maxWidth: "12.5000rem" }}
             name="lastName"
           />
           <MeetupButton
-            style={{ width: "100%", maxWidth: "16rem", height: "4.2rem" }}
+            style={{ width: "100%", maxWidth: "10.0000rem", height: "2.6250rem" }}
             butText="Enter Meetup"
             type="submit"
           />

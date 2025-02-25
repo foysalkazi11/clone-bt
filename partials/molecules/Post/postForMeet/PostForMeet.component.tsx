@@ -197,7 +197,7 @@ const PostForMeet = (props: PostProps) => {
     <article
       ref={postRef}
       className={styles.post}
-      style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
+      style={isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}}
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>
@@ -213,7 +213,7 @@ const PostForMeet = (props: PostProps) => {
           iconSize={16}
         />
         {/* <Avatar
-            size="4rem"
+            size="2.5000rem"
             src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
             className="mr-20"
           /> */}
@@ -456,7 +456,7 @@ export const ParticipantsStack = ({
           return (
             <Avatar
               key={participant._id}
-              size="2rem"
+              size="1.2500rem"
               src={participant.image}
               className={styles.post__participantsStack}
             />

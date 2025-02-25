@@ -47,7 +47,7 @@ export const AvatarWithTimestamp = (content: ContentFragment) => {
     <div className="flex ai-center gap-10">
       <Avatar
         src={senderInfo?.image}
-        size="2rem"
+        size="1.2500rem"
         userName={userName || ""}
         // avatarClick={() => onAvatarClick(senderInfo?._id || "")}
       />

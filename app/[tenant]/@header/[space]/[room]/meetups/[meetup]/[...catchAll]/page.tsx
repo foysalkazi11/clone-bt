@@ -201,8 +201,8 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
                 style={{
                   maxWidth: isSM
                     ? meetupTimer === "NONE"
-                      ? "20rem"
-                      : "15rem"
+                      ? "12.5000rem"
+                      : "9.3750rem"
                     : "100%",
                 }}
               >
@@ -226,7 +226,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
       {/* {!userMeetupStatus.isPreviewed && userId && <UserAvatarWithMenu />} */}
 
       {/* <Avatar
-        size="3.5rem"
+        size="2.1875rem"
         src={imagePaths.profile(tenant, userId, "avatar", true)}
         status={userId ? "online" : "offline"}
         isUser={!!userId}

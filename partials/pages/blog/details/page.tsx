@@ -49,7 +49,7 @@ const BlogDetails = (props: BlogDetailsProps) => {
                   src={getAvatarPath(tenant, blog?.author._id!, {
                     domain: true,
                   })}
-                  size="4.5rem"
+                  size="2.8125rem"
                   className="mr-10"
                 />
                 {getUserName(blog?.author)}

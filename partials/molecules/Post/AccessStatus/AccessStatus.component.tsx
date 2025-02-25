@@ -82,7 +82,7 @@ const AccessStatus = (props: AccessStatusProps) => {
   return (
     <article className={styles.post}>
       <Avatar
-        size="4rem"
+        size="2.5000rem"
         src={
           "https://development-bigtopa-bucket.s3.amazonaws.com/blending/logo"
         }

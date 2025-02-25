@@ -144,7 +144,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
   return (
     <div>
       <Header tenant={params.tenant} />
-      <HideOnDesktop style={{ padding: "3.5rem 2rem" }}>
+      <HideOnDesktop style={{ padding: "2.1875rem 1.2500rem" }}>
         <LinkButtons />
       </HideOnDesktop>
       {/* banner */}

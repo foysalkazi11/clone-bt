@@ -17,6 +17,6 @@ export const Base: Story = {
   args: {
     icon: faThumbsUp,
     color: "primary",
-    size: "2rem",
+    size: "1.2500rem",
   },
 };

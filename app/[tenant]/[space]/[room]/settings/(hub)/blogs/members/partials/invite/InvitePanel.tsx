@@ -260,7 +260,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                             }
                           />
                           <Avatar
-                            size="2.5rem"
+                            size="1.5625rem"
                             src={imagePaths.profile(
                               tenant,
                               user?._id,
@@ -385,7 +385,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                               })
                             }
                           />
-                          <Avatar size="2.5rem" src={""} />
+                          <Avatar size="1.5625rem" src={""} />
                           <span className={styles["user-list__displayName"]}>
                             {group.groupName}
                           </span>

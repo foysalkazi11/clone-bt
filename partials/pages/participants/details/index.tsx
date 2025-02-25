@@ -202,7 +202,7 @@ const ProfileFeed = ({ params }: PageProps) => {
               <LocationAndTime
                 location={member?.location || ""}
                 timeZone={member?.timeZone || ""}
-                containerStyle={{ fontSize: "1.4rem", marginRight: "1rem" }}
+                containerStyle={{ fontSize: "0.8750rem", marginRight: "0.6250rem" }}
               />
               {/* <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
                 <IconButton icon={faEllipsisV} size={28} />

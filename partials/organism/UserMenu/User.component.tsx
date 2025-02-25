@@ -62,7 +62,7 @@ const UserMenu = () => {
       <QuickNavigation />
       <NotificationMenu />
       {/* <IconButton
-        size={"3.5rem"}
+        size={"2.1875rem"}
         icon={faBell}
         variant="outline"
         className="mr-20"
@@ -181,7 +181,7 @@ export const UserAvatarWithMenu = () => {
   return (
     <Menu items={menus}>
       <Avatar
-        size="3.5rem"
+        size="2.1875rem"
         src={imagePaths.profile(tenant, user, "avatar", true)}
         status={user ? "online" : "offline"}
         isUser={!!user}

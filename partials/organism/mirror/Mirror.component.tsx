@@ -53,7 +53,7 @@ const Mirror = ({
         {state.isCameraEnabled ? (
           <CameraPreview
             // width={"100%"}
-            // height={"32rem"}
+            // height={"20.0000rem"}
             className={`${styles.mirrorContainer__imageContainer__preview}`}
           />
         ) : (

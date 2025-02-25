@@ -116,7 +116,7 @@ const Space = ({ params }: PageProps) => {
 
   return (
     <Fragment>
-      <HideOnDesktop style={{ padding: "8rem 2rem 0 2rem" }}>
+      <HideOnDesktop style={{ padding: "5.0000rem 1.2500rem 0 1.2500rem" }}>
         <LinkButtons />
       </HideOnDesktop>
       <Hero />
@@ -220,7 +220,7 @@ const Space = ({ params }: PageProps) => {
             {recentSpacesLoading || globalSpacesLoading ? (
               <div
                 className={styles.spinnerContainer}
-                style={{ marginTop: "20rem" }}
+                style={{ marginTop: "12.5000rem" }}
               >
                 <Spinner variant="primary" />
               </div>
@@ -358,8 +358,8 @@ const LinkButtons = () => {
           <Textfield
             placeholder="Enter meetup code"
             style={{
-              width: "18rem",
-              maxWidth: "18rem",
+              width: "11.2500rem",
+              maxWidth: "11.2500rem",
               ...(showBtn || meetCode ? btnStyle : {}),
             }}
             onFocus={() => setShowBtn(true)}
@@ -374,8 +374,8 @@ const LinkButtons = () => {
               variant="contained"
               color="primary"
               style={{
-                width: "4.2rem",
-                height: "4.2rem",
+                width: "2.6250rem",
+                height: "2.6250rem",
                 borderTopLeftRadius: "0px",
                 borderBottomLeftRadius: "0px",
               }}
@@ -399,8 +399,8 @@ const LinkButtons = () => {
         <Textfield
           placeholder="Enter meetup code"
           style={{
-            width: "18rem",
-            maxWidth: "18rem",
+            width: "11.2500rem",
+            maxWidth: "11.2500rem",
             ...(showBtn || meetCode ? btnStyle : {}),
           }}
           onFocus={() => setShowBtn(true)}
@@ -415,8 +415,8 @@ const LinkButtons = () => {
             variant="contained"
             color="primary"
             style={{
-              width: "4.2rem",
-              height: "4.2rem",
+              width: "2.6250rem",
+              height: "2.6250rem",
               borderTopLeftRadius: "0px",
               borderBottomLeftRadius: "0px",
             }}

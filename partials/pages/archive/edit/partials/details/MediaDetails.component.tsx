@@ -50,7 +50,7 @@ const MediaDetailsForEdit = () => {
             formContext.setValue("customThumbnail", value[0]?.url);
             return;
           }}
-          uploadBoxStyle={{ maxHeight: "14rem", maxWidth: "100%" }}
+          uploadBoxStyle={{ maxHeight: "8.7500rem", maxWidth: "100%" }}
           dropzoneOptions={{ multiple: false }}
           uploadedFiles={uploadedFiles}
           setUploadedFiles={setUploadedFiles}

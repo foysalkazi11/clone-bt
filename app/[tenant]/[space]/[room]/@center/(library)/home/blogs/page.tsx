@@ -95,7 +95,7 @@ const BlogHub = () => {
           <section>
             <h3 className={styles.hub__heading}>Featured</h3>
             <Card
-              height="21rem"
+              height="13.1250rem"
               {...featuredBlog}
               href={navigate.toSpace({
                 page: routes.library.blogs,
@@ -193,7 +193,7 @@ type CardProps = BlogFragment & {
 };
 const Card = (props: CardProps) => {
   const {
-    height = "15rem",
+    height = "9.3750rem",
     title,
     description,
     coverImage,

@@ -71,11 +71,11 @@ const Accordion = (props: AccordionProps) => {
         <h4>{title}</h4>
         {!isSubmenu && (hasSubmenu || (submenu && submenu.length > 0)) && (
           <button
-            className={`rounded-full p-2 ${styles.link__submenu}`}
+            className={`rounded-full p-1 ${styles.link__submenu}`}
             onClick={onToggle}
           >
             <svg
-              className={`w-7 h-7 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+              className={`w-5 h-5 transition-transform ${isExpanded ? "rotate-180" : ""}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

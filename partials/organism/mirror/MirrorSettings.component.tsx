@@ -156,7 +156,7 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
         />
 
         <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
-          <div style={{ width: "3.6rem" }}></div>
+          <div style={{ width: "2.2500rem" }}></div>
         </div>
       </div>
 

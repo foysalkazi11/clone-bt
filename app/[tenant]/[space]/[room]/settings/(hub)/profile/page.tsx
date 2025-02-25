@@ -224,7 +224,7 @@ const TenantProfile = ({ params }: PageProps) => {
               </div>
             </div>
             <div className={styles.bottomSaveBtn}>
-              <SaveButton style={{ width: "22rem" }} loading={loading} />
+              <SaveButton style={{ width: "13.7500rem" }} loading={loading} />
             </div>
           </form>
         </FormProvider>
