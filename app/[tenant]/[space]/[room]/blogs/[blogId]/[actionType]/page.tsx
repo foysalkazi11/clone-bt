@@ -144,25 +144,7 @@ const BlogPage = () => {
   }
   return (
     <Fragment>
-      <Actionbar title="Blog Settings">
-        <IconButton
-          icon={faSave}
-          variant="outline"
-          onClick={() => {
-            editSpace({
-              variables: {
-                input: {
-                  editId: blogId,
-                  spaceId: space,
-                  editableObject: {
-                    blogAccess: access,
-                  },
-                },
-              },
-            });
-          }}
-        />
-      </Actionbar>
+      <Actionbar title="Settings"></Actionbar>
       <FormProvider {...hookForm}>
         <div className="px-24 py-12">
           <Tabs

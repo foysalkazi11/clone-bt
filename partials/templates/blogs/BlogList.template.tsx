@@ -1,10 +1,10 @@
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import React, { Fragment, useState } from "react";
 import styles from "./BlogList.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
+import { CREATE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import { useSpace } from "context/Space.context";
 import routes from "routes";
 import { FileBundleSortEnum } from "@type/graphql";
@@ -19,13 +19,16 @@ import { useRouter } from "next/navigation";
 import { TBlogView, TSingleBlog } from "./types";
 import BlogModalView from "./partials/Modal";
 import BlogView from "./partials/Blog";
+import { useUser } from "context/Auth.context";
 const numberArray = createNumArray(6);
 
 const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
   const { id } = useSpace();
   const { slug: roomId } = useRoom();
+  const { id: userId } = useUser();
   const router = useRouter();
   const navigation = useNavigation();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.NewFirst,
@@ -33,6 +36,9 @@ const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
   const [showGridView, setShowGridView] = useState(true);
   const [modal, setModal] = useState(false);
   const [modalContent, setModalContent] = useState<TSingleBlog | null>(null);
+
+  const [createBlog, { loading: createLoading }] =
+    useMutation(CREATE_SPACE_BLOG);
 
   const handleShowModal = (content: TSingleBlog) => {
     setModal(true);
@@ -56,6 +62,54 @@ const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
     },
   });
 
+  async function onCreateBlog() {
+    createBlog({
+      variables: {
+        input: {
+          spaceSlug: id,
+          roomSlug: roomId,
+          title: "Untitled" + Math.random(),
+          author: userId,
+        },
+      },
+      onCompleted: (data) => {
+        if (!data) return;
+        router.push(
+          navigation.toSpace({
+            page: routes.library.blogs,
+            extension: ["blog", data.createNewSpaceBlog._id],
+          }),
+        );
+      },
+      update(cache, { data }) {
+        if (!data) return;
+        const createNewSpaceBlog = data.createNewSpaceBlog;
+        cache.updateQuery(
+          {
+            query: GET_SPACE_BLOGS,
+            variables: {
+              input: {
+                spaceId: id,
+                roomSlug: roomId,
+              },
+            },
+          },
+          (prevCache) => {
+            return {
+              getAllSpaceBlogs: {
+                ...prevCache?.getAllSpaceBlogs!,
+                blogs: [
+                  ...(prevCache?.getAllSpaceBlogs.blogs || []),
+                  createNewSpaceBlog,
+                ],
+              },
+            };
+          },
+        );
+      },
+    });
+  }
+
   const blogs = data?.getAllSpaceBlogs.blogs ?? [];
   return (
     <Fragment>
@@ -74,15 +128,7 @@ const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
         }}
       >
         {view === "pageView" && (
-          <Link
-            className="mr-10"
-            href={navigation.toSpace({
-              page: routes.library.blogs,
-              extension: ["blog/create"],
-            })}
-          >
-            <IconButton icon={faPlus} variant="outline" />
-          </Link>
+          <IconButton icon={faPlus} variant="outline" onClick={onCreateBlog} />
         )}
       </Actionbar>
 
