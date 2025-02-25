@@ -1,0 +1,117 @@
+@import "mixins";
+
+%button {
+  width: 10rem;
+  height: 4rem;
+  display: block;
+  margin: auto;
+  border-radius: 5px;
+  font-size: 1.6rem;
+  display: block;
+  transition: all 0.3s ease-in-out;
+}
+
+.editor {
+  background-color: var(--background-light);
+  overflow: auto;
+  @include autoScrollbar(5px);
+  @include respond(md) {
+    padding: 1rem 0.5rem;
+    height: calc(100vh - 65px);
+  }
+  &__header {
+    padding: 3rem;
+  }
+  &__action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    > span {
+      background-color: var(--background);
+      padding: 1.25rem 3rem;
+      border-radius: 2rem;
+    }
+    > div {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+  }
+  &__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+  &__info {
+    display: flex;
+    align-items: center;
+    > img {
+      height: 3rem;
+      width: 3rem;
+      border-radius: 50%;
+      margin-right: 2rem;
+    }
+    > div {
+      font-size: 1.4rem;
+      color: #666;
+      h4 {
+        font-weight: 500;
+        margin-bottom: 5px;
+      }
+    }
+  }
+  &__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    & > * {
+      flex-grow: 1;
+    }
+  }
+  &__btn_draft {
+    @extend %button;
+    color: var(--primary);
+    background: transparent;
+    border: 1px solid var(--primary);
+    &:disabled {
+      cursor: not-allowed;
+    }
+    &:hover {
+      border: 1px solid var(--primary-dark-3);
+      background: var(--primary-dark-3);
+      color: white;
+    }
+  }
+  &__btn_publish {
+    @extend %button;
+    color: white;
+    background: var(--primary);
+    border: 1px solid transparent;
+    &:disabled {
+      cursor: not-allowed;
+      background-color: var(--foreground-light);
+      // color: var(--foreground);
+    }
+    &:hover {
+      background: var(--primary-dark-3);
+    }
+  }
+  &__type {
+    border: 1px solid var(--color-grey-2);
+    padding: 1rem 2rem;
+    position: relative;
+    border-radius: 6px;
+    > label {
+      font-size: 1.2rem;
+      position: absolute;
+      top: -6px; // Position it above the fieldset
+      left: 16px; // Align it with the padding of the fieldset
+      width: 4rem;
+      color: var(--foreground-light);
+      background: var(--background-light);
+      text-align: center;
+    }
+  }
+}

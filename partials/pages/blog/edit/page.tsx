@@ -69,31 +69,18 @@ const BlogEditor = (props: BlogDetailsProps) => {
     resolver: zodResolver(blogSchema),
     defaultValues: {
       title: "",
-      description: "",
-      publishDate: new Date(),
     },
     mode: "onChange",
   });
 
   const timeout = useRef<NodeJS.Timeout>();
   const isValueAlreadySet = useRef(false);
-  const [type, setType] = useState<"Blog" | "Doc">("Blog");
   const [blogId, setBlogId] = useState("");
-  const [author, setAuthor] = useState({ id: id, name: name });
   const [draft, setDraft] = useState("");
 
   const [isPublishing, setIsPublishing] = useState(false);
-  const [modified, setModified] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const { data: authors } = useQuery(GET_USER_LIST, {
-    variables: {
-      input: {
-        spaceId: space,
-        getAll: true,
-      },
-    },
-  });
   const { data } = useQuery(GET_BLOG, {
     variables: {
       input: {
@@ -114,12 +101,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
         publishDate: parseISO(blog.publishDate),
         body: content,
       });
-      setType(blog.type as any);
       setBlogId(params.blogId);
-      setAuthor({
-        id: blog.author._id,
-        name: getUserName(blog.author),
-      });
     },
   });
   const [createBlog, { loading: createLoading }] = useMutation(
@@ -167,13 +149,11 @@ const BlogEditor = (props: BlogDetailsProps) => {
       const blogData: CreateEditSpaceBlog = {
         title: data.title,
         description: data.description,
-        type: type,
         publishDate: formatISO(data.publishDate!),
         isPublished: blog?.isPublished || !isDraft,
         body: isDraft ? blog?.body : content,
         isDraft: isDraft,
         draftBody: content,
-        author: author.id,
         coverImage: coverImage,
       };
       try {
@@ -218,7 +198,6 @@ const BlogEditor = (props: BlogDetailsProps) => {
       }
     },
     [
-      author.id,
       blog?.body,
       blog?.isPublished,
       blogId,
@@ -227,7 +206,6 @@ const BlogEditor = (props: BlogDetailsProps) => {
       isEdit,
       navigator,
       space,
-      type,
     ],
   );
 
@@ -270,8 +248,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
   return (
     <FormProvider {...hookForm}>
       <div className={styles.editor}>
-        <header className={styles.editor__header}>
-          <section className={styles.editor__action}>
+        {/* <section className={styles.editor__action}>
             {hookForm.formState.isValid ? (
               <span>
                 Draft
@@ -301,45 +278,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
                 )}
               </button>
             </div>
-          </section>
-          <section className={styles.editor__meta}>
-            <AuthorSelector
-              authors={authors?.getAllMembersOfASpace.users! || []}
-              selectedAuthor={author}
-              onAuthorSelect={(author) => {
-                setAuthor(author);
-              }}
-            />
-            <fieldset className={styles.editor__type}>
-              <label>Type</label>
-              <RadioButton
-                options={["Blog", "Doc"]}
-                selected={type}
-                onChange={(e) => {
-                  setType(e.target.value as "Blog" | "Doc");
-                }}
-              />
-            </fieldset>
-            <fieldset style={{ textAlign: "right" }}>
-              <Datefield
-                name="publishDate"
-                active={
-                  blog?.publishDate
-                    ? isFuture(parseISO(blog.publishDate))
-                    : false
-                }
-              />
-            </fieldset>
-          </section>
-          <section className="mt-20">
-            <Textfield name="title" label="Title" className="mb-20" />
-            <Textarea
-              name="description"
-              label="Description"
-              style={{ minHeight: 80 }}
-            />
-          </section>
-        </header>
+          </section> */}
+        <section className="px-12 pt-12 pb-4">
+          <Textfield name="title" label="Title" className="mb-20" />
+        </section>
         <TiptapEditor
           control={hookForm.control}
           onModify={() => {
