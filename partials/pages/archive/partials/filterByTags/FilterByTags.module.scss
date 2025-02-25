@@ -5,15 +5,15 @@
   padding: 8px;
   display: flex;
   border-radius: 6px;
-  > svg {
-    color: var(--foreground);
-    // margin-right: 5px;
-  }
+  // > svg {
+  //   color: var(--foreground);
+  //   // margin-right: 5px;
+  // }
 }
 
 .tagsContainer {
   width: 100%;
-  max-width: 18rem;
+  max-width: 20rem;
   height: auto;
   //   padding: 1rem;
   border: 1px solid var(--border);
@@ -26,23 +26,24 @@
   }
 
   &__clearAllTags {
-    width: 100%;
+    // width: 100%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 1rem;
+    gap: 1rem;
+    // justify-content: space-between;
+    // padding: 1rem;
     cursor: pointer;
     transition: all 0.2s ease-in-out;
     color: var(--foreground--dark);
     font-size: 1.4rem;
     // border: 1px solid var(--border);
-    background-color: var(--background);
+    // background-color: var(--background);
     // border-radius: 0.5rem;
     // border-bottom: none;
     margin-bottom: 0.5rem;
 
-    &:hover {
-      background-color: var(--background-light);
-    }
+    // &:hover {
+    //   background-color: var(--background-light);
+    // }
   }
 }

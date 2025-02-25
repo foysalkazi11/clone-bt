@@ -87,7 +87,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
           url: result.data.data.file_url,
         };
       } else {
-        spaceImage = image as Image;
+        spaceImage = (image as Image) || { hash: "", url: "" };
       }
 
       let discoveryImage: string;
@@ -113,6 +113,8 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
         autoClose: 3000,
       });
     } catch (error: any) {
+      console.log({ error });
+
       toast.update(id, {
         render: error.message || "Space  updated failed",
         type: "error",
@@ -187,7 +189,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
               </div>
               <div>
                 <fieldset className={styles.upload}>
-                  <h3 className={styles.form__title}>Discovery</h3>
+                  <h3 className={styles.form__title}>Thumbnail</h3>
                   <p>
                     Recommended <strong>640x360</strong>
                   </p>
@@ -195,6 +197,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
                     {image ? (
                       <div className={styles.upload__preview}>
                         <IconButton
+                          type="button"
                           icon={faTimes}
                           variant="primary"
                           size={20}

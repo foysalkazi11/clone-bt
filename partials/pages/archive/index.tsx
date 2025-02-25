@@ -34,7 +34,7 @@ import ContentList from "./partials/contents/ContentList.component";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import { theme } from "configs/themes";
 import { FlowDict } from "data/shelf";
-import { faEye } from "@fortawesome/pro-light-svg-icons";
+import { faEye, faFilter } from "@fortawesome/pro-light-svg-icons";
 
 const ArchiveList = (
   props: PageProps & { contentFrom?: "archive" | "pageContent" },
@@ -71,7 +71,7 @@ const ArchiveList = (
 
   const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
     variables,
-    // fetchPolicy: "no-cache",  // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
+    //fetchPolicy: "cache-and-network", // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
   });
 
   const shelf = shelfdata?.getASpaceArchiveById.archiveInfo || null;
@@ -181,12 +181,24 @@ const ArchiveList = (
           </span>
           <Menu placement="bottom-end" items={menuItems}>
             <button className={styles.actions__filter}>
-              {capitalizeFirstLetter(
-                mediaFilterCriteria.mediaSelectedType.toLowerCase(),
-              ) ||
-                capitalizeFirstLetter(
-                  mediaFilterCriteria.mediaType.toLowerCase(),
-                )}
+              <div>
+                <Icon
+                  icon={
+                    menuItems.find(
+                      (menu) => menu.value === mediaFilterCriteria.mediaType,
+                    )?.icon || faFilter
+                  }
+                  size={15}
+                  className="mr-2"
+                  color="primary"
+                />
+                {capitalizeFirstLetter(
+                  mediaFilterCriteria.mediaSelectedType.toLowerCase(),
+                ) ||
+                  capitalizeFirstLetter(
+                    mediaFilterCriteria.mediaType.toLowerCase(),
+                  )}
+              </div>
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
