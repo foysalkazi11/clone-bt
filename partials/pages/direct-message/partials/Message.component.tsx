@@ -12,11 +12,13 @@ import routes from "routes";
 import Link from "next/link";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 import { useReactiveVar } from "@apollo/client";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
+import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 export type Conversation =
   DirectConversationsQuery["listChatData"]["participants"][number];
@@ -24,26 +26,42 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
   const { chatId, chatInfo, createdAt, senderId, plainContent, isAdmin } =
     message;
   const { userList, chatUserName } = chatInfo!;
-
+  const router = useRouter();
   const { id } = useUser();
   const navigation = useNavigation();
   const pathname = usePathname();
   const { profile } = useParams<{ profile: string }>();
   const status = useReactiveVar(userStatus);
-
+  const { closePanel } = usePanel();
+  const isMd = useMediaQuery("md");
   if (!userList || !userList?.length) return <Message.Skeleton />;
   const date = getDateAgo(parseISO(createdAt));
   const count = (userList && userList?.length) || 2;
+
+  const navigationToStream = () => {
+    const route = isAdmin
+      ? `${pathname}/?chatId=${chatId}`
+      : navigation.toSpace({
+          page: routes.library.messages,
+          extension: [chatId!],
+        });
+
+    router.push(route);
+    if (isMd) {
+      closePanel("right");
+    }
+  };
   return (
-    <Link
-      href={
-        isAdmin
-          ? `${pathname}/?chatId=${chatId}`
-          : navigation.toSpace({
-              page: routes.library.messages,
-              extension: [chatId!],
-            })
-      }
+    <div
+      // href={
+      //   isAdmin
+      //     ? `${pathname}/?chatId=${chatId}`
+      //     : navigation.toSpace({
+      //         page: routes.library.messages,
+      //         extension: [chatId!],
+      //       })
+      // }
+      onClick={navigationToStream}
     >
       <article
         className={`${styles.message} ${profile === chatId ? styles["message--active"] : ""}`}
@@ -65,7 +83,7 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
           </p>
         </div>
       </article>
-    </Link>
+    </div>
   );
 };
 

@@ -13,6 +13,20 @@ import {
   faMessages,
   faCommentLines,
 } from "@fortawesome/pro-light-svg-icons";
+import {
+  faCameraWeb as faCameraWebSolid,
+  faCircleUser as faCircleUserSolid,
+  faDoorClosed as faDoorClosedSolid,
+  faThumbTack as faThumbTackSolid,
+  faAt as faAtSolid,
+  faMessageDots as faMessageDotsSolid,
+  faRocket as faRocketSolid,
+  faLayerGroup as faLayerGroupSolid,
+  faMessagePen as faMessagePenSolid,
+  faFolders as faFoldersSolid,
+  faMessages as faMessagesSolid,
+  faCommentLines as faCommentLinesSolid,
+} from "@fortawesome/pro-solid-svg-icons";
 import routes from "routes";
 import { SpaceType } from "@type/graphql";
 import Sidemenu from "../partials/Sidemenu";
@@ -38,6 +52,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
                 link: routes.library.stream,
                 title: "Stream",
                 icon: faMessages,
+                iconSolid: faMessagesSolid,
                 submenu: [
                   {
                     link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
@@ -45,6 +60,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
                     )}`,
                     title: "Saved Items",
                     icon: faThumbTack,
+                    iconSolid: faThumbTackSolid,
                   },
                   {
                     link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
@@ -52,6 +68,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
                     )}`,
                     title: "Mentions",
                     icon: faAt,
+                    iconSolid: faAtSolid,
                   },
                   {
                     link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
@@ -59,6 +76,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
                     )}`,
                     title: "Content",
                     icon: faLayerGroup,
+                    iconSolid: faLayerGroupSolid,
                   },
                   {
                     link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
@@ -66,17 +84,29 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
                     )}`,
                     title: "Comments",
                     icon: faCommentLines,
+                    iconSolid: faCommentLinesSolid,
                   },
                 ],
               },
             ]
           : []),
-        { link: routes.library.shelves, title: "Shelves", icon: faFolders },
-        { link: routes.library.meetups, title: "Meetups", icon: faCameraWeb },
+        {
+          link: routes.library.shelves,
+          title: "Shelves",
+          icon: faFolders,
+          iconSolid: faFoldersSolid,
+        },
+        {
+          link: routes.library.meetups,
+          title: "Meetups",
+          icon: faCameraWeb,
+          iconSolid: faCameraWebSolid,
+        },
         {
           link: routes.library.participants,
           title: "Participants",
           icon: faCircleUser,
+          iconSolid: faCircleUserSolid,
         },
         ...(isRoom
           ? []
@@ -85,15 +115,27 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
                 link: routes.library.rooms,
                 title: "Rooms",
                 icon: faDoorClosed,
+                iconSolid: faDoorClosedSolid,
               },
             ]),
         {
           link: routes.library.messages,
           title: "Direct Messages",
           icon: faMessageDots,
+          iconSolid: faMessageDotsSolid,
         },
-        { link: routes.library.apps, title: "Apps", icon: faRocket },
-        { link: routes.library.blogs, title: "Blogs", icon: faMessagePen },
+        {
+          link: routes.library.apps,
+          title: "Apps",
+          icon: faRocket,
+          iconSolid: faRocketSolid,
+        },
+        {
+          link: routes.library.blogs,
+          title: "Blogs",
+          icon: faMessagePen,
+          iconSolid: faMessagePenSolid,
+        },
       ]}
       settings={
         isRoom

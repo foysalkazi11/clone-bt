@@ -20,13 +20,23 @@ interface PanelProps {
   always?: boolean;
   /** Font-Awesome icon or image */
   icon?: string | IconDefinition;
+  iconSolid?: string | IconDefinition;
   width?: string;
   children?: React.ReactNode;
 }
 
 const AbsolutePanelPanel: React.FC<PanelProps> = (props) => {
-  const { children, open, onOpen, onToggle, always, direction, icon, width } =
-    props;
+  const {
+    children,
+    open,
+    onOpen,
+    onToggle,
+    always,
+    direction,
+    icon,
+    iconSolid,
+    width,
+  } = props;
 
   return (
     <div
