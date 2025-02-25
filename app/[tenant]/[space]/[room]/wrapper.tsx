@@ -1,7 +1,7 @@
 "use client";
 import React, { Fragment, useMemo } from "react";
 
-import { faCommentLines, faFolders } from "@fortawesome/pro-light-svg-icons";
+import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
   SPACE_SETTINGS_MENU,
   LIBRARY_MENU,
@@ -27,6 +27,16 @@ import { usePreview } from "@av-meetup-react/contexts/preview";
 import { useMeetupActions } from "@av-meetup-react/contexts";
 import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import {
+  faCommentLines as faCommentLinesLight,
+  faFolders as faFoldersLight,
+  faFileCircleCheck as faFileCircleCheckLight,
+  // faMirror as faMirrorLight,
+} from "@fortawesome/pro-light-svg-icons";
+import {
+  faCommentLines,
+  faFileCircleCheck,
+} from "@fortawesome/pro-solid-svg-icons";
 
 const StreamLayout = ({ children }: any) => {
   const { right, left, toggle, closePanel } = usePanel();
@@ -71,10 +81,13 @@ const StreamLayout = ({ children }: any) => {
     }
   };
 
+  const iconResult = getIcon(pathname, params, spaceType);
+
   return (
     <Wrapper
       width={right ? "33%" : "0%"}
-      icon={getIcon(pathname, params, spaceType)}
+      icon={iconResult?.icon}
+      iconSolid={iconResult?.iconSolid}
       always
       direction="right"
       open={right}
@@ -92,41 +105,80 @@ export default StreamLayout;
 function getIcon(pathname: string, params: Params, spaceType: SpaceType) {
   // Archives Menu
   if (pathname.includes("/archive")) {
-    if (pathname.includes("/comments")) return faCommentLines;
-    else return faFolders;
+    if (pathname.includes("/comments")) {
+      const item = findMenu({
+        menus: LIBRARY_MENU_FOR_MEET, // Changed to appropriate menu
+        pathname,
+        splitter: "comments",
+      });
+      return {
+        icon: item?.icon || faCommentLinesLight,
+        iconSolid: item?.iconSolid || faCommentLines,
+      };
+    }
+    const item = findMenu({
+      menus: LIBRARY_MENU_FOR_MEET,
+      pathname,
+      splitter: "archive",
+    });
+    return {
+      icon: item?.icon || faFoldersLight,
+      iconSolid: item?.iconSolid || faFolders,
+    };
   }
-  // mirror Menu
+
+  // Mirror Menu
   if (pathname.includes("/mirror")) {
-    return faMirror;
+    const item = findMenu({
+      menus: LIBRARY_MENU_FOR_MEET_NOW,
+      pathname,
+      splitter: params.meetup,
+    });
+    return {
+      icon: item?.icon || faMirror,
+      iconSolid: item?.iconSolid || faMirror,
+    };
   }
 
   // Room Panel
   if (params.room && params.room !== "room") {
-    return findMenu({
+    const item = findMenu({
       menus: LIBRARY_MENU,
       pathname,
       splitter: params.room,
     });
+    return {
+      icon: item?.icon || faFileCircleCheckLight,
+      iconSolid: item?.iconSolid || faFileCircleCheck,
+    };
   }
   // Meetup Panel
   else if (params.meetup) {
-    return findMenu({
+    const item = findMenu({
       menus: [...LIBRARY_MENU_FOR_MEET_NOW, ...SETTINGS_MENU_FOR_MEETUP],
       pathname,
       splitter: params.meetup,
     });
+    return {
+      icon: item?.icon || faFileCircleCheckLight,
+      iconSolid: item?.iconSolid || faFileCircleCheck,
+    };
   }
   // Direct Message Panel
   else if (params.profile) {
-    return findMenu({
+    const item = findMenu({
       menus: LIBRARY_MENU,
       pathname,
       splitter: `${params.profile}/conversation`,
     });
+    return {
+      icon: item?.icon || faFileCircleCheckLight,
+      iconSolid: item?.iconSolid || faFileCircleCheck,
+    };
   }
   // Settings
   else if (pathname.includes("/settings")) {
-    return findMenu({
+    const item = findMenu({
       menus: SPACE_SETTINGS_MENU[spaceType],
       pathname,
       splitter: "settings",
@@ -149,6 +201,6 @@ interface IFindMenu {
 function findMenu(args: IFindMenu) {
   const { menus, pathname, splitter } = args;
   const activeMenu = pathname.split(`${splitter}/`)[1];
-  const icon = menus.find((item) => activeMenu?.startsWith(item.link))?.icon;
-  return icon;
+  const item = menus.find((item) => activeMenu?.startsWith(item.link));
+  return item;
 }

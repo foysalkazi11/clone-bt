@@ -2,6 +2,10 @@
 
 import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
+  faBooks as faBooksSolid,
+  faGear as faGearSolid,
+} from "@fortawesome/pro-light-svg-icons";
+import {
   faCircleArrowDown,
   faCircleArrowUp,
   faGridRound,
@@ -33,9 +37,9 @@ const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
 
 const PARENT_MENU_ICONS = {
-  Spaces: faSpacesSolid,
-  Library: faBooks,
-  Settings: faGear,
+  Spaces: { icon: faSpacesSolid, iconSolid: faSpacesSolid },
+  Library: { icon: faBooks, iconSolid: faBooks },
+  Settings: { icon: faGear, iconSolid: faGear },
 };
 
 interface SidemenuProps {
@@ -95,7 +99,8 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
       always
       float={float}
       width="17%"
-      icon={PARENT_MENU_ICONS[active]!}
+      icon={PARENT_MENU_ICONS[active]?.icon!}
+      iconSolid={PARENT_MENU_ICONS[active]?.iconSolid!}
       open={float ? !left : left}
       onToggle={toggleMenu}
     >

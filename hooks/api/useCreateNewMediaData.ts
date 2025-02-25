@@ -40,7 +40,6 @@ export const useUpdateShelfDate = () => {
     cache: ApolloCache<any>,
     newData: TNewMediaData[],
   ) => {
-    console.log(archiveId, newData);
     cache.updateQuery(
       {
         query: GET_SHELF_CONTENT,

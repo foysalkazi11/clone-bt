@@ -1,5 +1,6 @@
 import { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import { faGrid2 } from "@fortawesome/pro-regular-svg-icons";
+import { faGrid2 as faGrid2Solid } from "@fortawesome/pro-solid-svg-icons";
 import React, { useEffect, useState } from "react";
 
 import styles from "./Panel.module.scss";
@@ -16,6 +17,7 @@ interface PanelProps {
   always?: boolean;
   /** Font-Awesome icon or image */
   icon?: any;
+  iconSolid?: any;
   /** Floating panel */
   float?: boolean;
   /** Show panel button */
@@ -35,6 +37,7 @@ const Panel: React.FC<PanelProps> = (props) => {
     always = true,
     direction = "left",
     icon = faGrid2,
+    iconSolid = faGrid2Solid,
     float = false,
     showFloatButton = true,
     className,
@@ -71,7 +74,10 @@ const Panel: React.FC<PanelProps> = (props) => {
             {typeof icon === "string" ? (
               <img src={icon} alt="icon" />
             ) : (
-              <Icon icon={icon} size={20} />
+              <Icon
+                icon={hover ? icon : iconSolid ? iconSolid : icon}
+                size={20}
+              />
             )}
           </div>
         )}
