@@ -390,9 +390,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 
     return (
       <div className={styles.userInfo}>
-        <div className="flex ai-center">
+        <div className="flex items-center">
           <Avatar src={senderInfo?.image || ""} className="mr-2" size={28} />
-          <div className="flex direction-col gap-1">
+          <div className="flex flex-col gap-1">
             <p
               className={`${styles.userInfo__description} truncate line-clamp-one`}
               dangerouslySetInnerHTML={{ __html: html }}
@@ -507,7 +507,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               />
             )}
             {users ? (
-              <span className="flex ai-center mr-2">
+              <span className="flex items-center mr-2">
                 <AvatarGrid participants={users} size={45} />
                 {users.length > 4 && (
                   <i className={styles.participantCount}>+{users.length - 4}</i>
@@ -557,7 +557,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
             />
           ))}
         {!isHome && (
-          <div className="flex ai-center gap-2">
+          <div className="flex items-center gap-2">
             {spaceMuteStatus?.getSpaceMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
             )}

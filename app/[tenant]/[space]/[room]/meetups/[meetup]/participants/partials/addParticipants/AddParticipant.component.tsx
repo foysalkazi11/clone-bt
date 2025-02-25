@@ -107,7 +107,7 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
         />
         <Textarea label="Message" name="message" />
 
-        <fieldset className=" flex jc-center mt-5">
+        <fieldset className=" flex justify-center mt-5">
           <Button
             type="button"
             align="center"

@@ -169,7 +169,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   return (
     <div className={styles.shelf}>
-      <div className="d-flex ai-center jc-between mb-7">
+      <div className="flex items-center justify-between mb-7">
         <h3 className={styles.shelf__title}>
           <Icon icon={faFolders} size={24} className="mr-2" />
           {shelf?.name}
@@ -224,7 +224,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
               content: (
                 <Fragment>
                   <fieldset className={styles.shelf__access}>
-                    <div className="flex ai-center jc-between">
+                    <div className="flex items-center justify-between">
                       <RadioButton
                         size={10}
                         options={CONTENT_ACCESS}

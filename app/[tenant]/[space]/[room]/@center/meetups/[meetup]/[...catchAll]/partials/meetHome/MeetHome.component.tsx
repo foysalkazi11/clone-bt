@@ -341,7 +341,7 @@ const ScreenShareUserInfo = ({
   info = "",
 }: ScreenShareUserInfoProps) => {
   return (
-    <div className={`${parentClassName} d-flex ai-center gap-2`}>
+    <div className={`${parentClassName} flex items-center gap-2`}>
       {<Icon icon={faDesktop} />}
 
       <span className={childClassName}>{info}</span>

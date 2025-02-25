@@ -220,7 +220,7 @@ const InviteModal = ({
             <fieldset className="col-12">
               <Textarea name="message" label="Message" />
             </fieldset>
-            <fieldset className="col-12 mt-5 flex jc-center">
+            <fieldset className="col-12 mt-5 flex justify-center">
               <Button
                 type="submit"
                 align="center"

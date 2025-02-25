@@ -356,7 +356,7 @@ const SingleMeetup = ({
 
   return (
     <div className={styles.meetup}>
-      <div className="flex ai-center jc-between">
+      <div className="flex items-center justify-between">
         <h3
           className={`${styles.meetup__title} ${meetup?.type === AVMeetupType.ScheduledMeeting ? "pointer" : ""}`}
           onClick={() =>

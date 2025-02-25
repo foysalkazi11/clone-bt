@@ -118,7 +118,7 @@ const BlogView = (props: Blog) => {
         </button>
         {/* <p>{description}</p> */}
         <footer className={`${styles[`${blogView}__footer`]}`}>
-          <div className="flex ai-center gap-2">
+          <div className="flex items-center gap-2">
             <Avatar
               src={getAvatarPath(tenantSlug, author._id, { domain: true })}
               size="1.5000rem"
@@ -147,7 +147,7 @@ const BlogView = (props: Blog) => {
               <span>{createdAt && getDateAgo(parseISO(createdAt))}</span>
             )}
           </div>
-          <div className="flex ai-center gap-2">
+          <div className="flex items-center gap-2">
             <Icon
               className={styles.icon}
               icon={faCommentLines}

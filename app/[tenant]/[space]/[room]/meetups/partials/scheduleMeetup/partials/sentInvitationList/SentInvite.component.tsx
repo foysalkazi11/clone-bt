@@ -252,7 +252,7 @@ const SentInvite = ({
           text="Invited"
           amount={invitees.scheduleMemberAcceptanceChart?.invited || 0}
         />
-        <div className="d-flex ai-center gap-5">
+        <div className="flex items-center gap-5">
           <SmallInfoBox
             icon={faCircleCheck}
             text="Yes"

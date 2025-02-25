@@ -119,7 +119,7 @@ const ArchiveHub = (props: PageProps) => {
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
-          <div className="flex ai-center gap-2">
+          <div className="flex items-center gap-2">
             <FilterByTags
               archiveId={archiveId}
               onSelectTag={(value) => updateFilterCriteria("tags", value)}

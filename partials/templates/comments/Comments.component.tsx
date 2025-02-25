@@ -251,7 +251,7 @@ const Comments = ({
               : router.back()
           }
         /> */}
-        <div className="flex ai-center gap-2">
+        <div className="flex items-center gap-2">
           {muteProps?.muteStatus && <Icon icon={faCommentSlash} size={20} />}
           <Menu placement="bottom" items={muteProps?.muteMenu}>
             <IconButton
@@ -313,7 +313,7 @@ const Comments = ({
 //   return (
 //     <div className={styles.singleMessageContainer} ref={ref}>
 //       <div className={styles.singleMessageContainer__messageHeader}>
-//         <div className="flex ai-center gap-5">
+//         <div className="flex items-center gap-5">
 //           <Avatar size="1.8750rem" src={""} />
 //           <p className={styles.singleMessageContainer__username}>
 //             Gabriel Braun
@@ -432,7 +432,11 @@ const HeaderSkeleton = () => {
   return (
     <div className={styles.messagePanelHeader}>
       <Skeleton width={34} height={34} />
-      <Skeleton style={{ marginLeft: 10 }} height={"1.2500rem"} width={"12.5000rem"} />
+      <Skeleton
+        style={{ marginLeft: 10 }}
+        height={"1.2500rem"}
+        width={"12.5000rem"}
+      />
     </div>
   );
 };

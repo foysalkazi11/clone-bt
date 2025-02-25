@@ -81,7 +81,7 @@ const ImageToolBar = ({
     <GeneralViewerFooter
       content={content}
       middlePortion={
-        <div className="flex ai-center gap-5">
+        <div className="flex items-center gap-5">
           <Icon
             className="pointer"
             onClick={handleFullScreen}

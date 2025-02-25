@@ -143,7 +143,7 @@ const MeetupConfirmation = ({
   if (isMeetupJoinStatusUpdated) {
     return (
       <InviteContainer>
-        <div className="d-flex ai-center jc-center direction-col gap-5 mt-5">
+        <div className="flex items-center justify-center flex-col gap-5 mt-5">
           <Icon color="primary" icon={faBadgeCheck} size={48} />
           <span style={{ fontWeight: "600", color: "var(--foreground-dark)" }}>
             Response Confirmed
@@ -176,7 +176,7 @@ const MeetupConfirmation = ({
       <p className={styles.meetupLandingContainer__description}>
         {meetupInviteInfo?.description || "Meeting Description"}
       </p>
-      <div className="d-flex ai-center gap-2 mt-5">
+      <div className="flex items-center gap-2 mt-5">
         {isUser ? (
           <strong>{`${user.name} (${email})`}</strong>
         ) : (
@@ -184,7 +184,7 @@ const MeetupConfirmation = ({
         )}
       </div>
 
-      <div className="d-flex direction-col">
+      <div className="flex flex-col">
         <div className={styles.meetupLandingContainer__responseBox}>
           <span className={styles.meetupLandingContainer__responseBox__title}>
             Attending?
@@ -217,7 +217,7 @@ const MeetupConfirmation = ({
             No
           </button>
         </div>
-        <div className="d-flex ai-center gap-2 mt-5">
+        <div className="flex items-center gap-2 mt-5">
           <IconButton
             onClick={() => setIsAddNote((pre) => !pre)}
             icon={isAddNote ? faMinus : faPlus}
@@ -235,7 +235,7 @@ const MeetupConfirmation = ({
           <div className={styles.meetupLandingContainer__previewContainer}>
             <Textarea label="Add Note" />
 
-            <div className="d-flex ai-center jc-center gap-5 mt-5">
+            <div className="flex items-center justify-center gap-5 mt-5">
               <Button
                 variant="text"
                 butSize="sm"

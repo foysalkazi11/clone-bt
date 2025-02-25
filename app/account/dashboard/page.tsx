@@ -203,7 +203,11 @@ const Header = () => {
         <div className={styles.header__buttonContainer}>
           {user?.email ? (
             <Button
-              style={{ width: "9.3750rem", height: "2.0000rem", borderRadius: "6px" }}
+              style={{
+                width: "9.3750rem",
+                height: "2.0000rem",
+                borderRadius: "6px",
+              }}
               variant="contained"
               color="primary"
             >
@@ -293,11 +297,15 @@ const MobileNav = ({
           </Link>
         );
       })}
-      <div className={"flex ai-center"}>
+      <div className={"flex items-center"}>
         {user?.email ? (
           <Button
             className="mr-5"
-            style={{ width: "9.3750rem", height: "2.0000rem", borderRadius: "6px" }}
+            style={{
+              width: "9.3750rem",
+              height: "2.0000rem",
+              borderRadius: "6px",
+            }}
             variant="contained"
             color="primary"
           >

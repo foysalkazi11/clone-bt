@@ -176,7 +176,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
   });
   return (
     <div className={styles.shelf}>
-      <div className="d-flex ai-center jc-between mb-7">
+      <div className="flex items-center justify-between mb-7">
         <h3 className={styles.shelf__title}>
           <Icon
             icon={faSharedShelf}

@@ -187,7 +187,7 @@ const BlogPage = () => {
               label: "Access",
               content: (
                 <Fragment>
-                  <div className="flex ai-center jc-between">
+                  <div className="flex items-center justify-between">
                     <RadioButton
                       size={10}
                       options={CONTENT_ACCESS}
@@ -310,7 +310,7 @@ const Tags = ({
   return (
     <div>
       <h6 className={styles.tag__tagTitle}>Tags</h6>
-      <div className="flex ai-center gap-2">
+      <div className="flex items-center gap-2">
         <Textfield
           onChange={(e) => setTag(e.target.value)}
           onKeyDown={(e) => {

@@ -61,8 +61,8 @@ const IdleReminder = () => {
     <>
       <Modal show={showModal}>
         <div className={styles.idleReminderContainer}>
-          <header className="d-flex ai-center jc-between">
-            <div className="d-flex ai-center gap-5">
+          <header className="flex items-center justify-between">
+            <div className="flex items-center gap-5">
               <Icon icon={faClockRotateLeft} color="primary" />
               <h4 className={styles.idleReminderContainer__title}>
                 Are you still online ?
@@ -101,7 +101,7 @@ const IdleReminder = () => {
             </div>
           </div>
 
-          <div className="d-flex ai-center jc-center gap-10">
+          <div className="flex items-center justify-center gap-10">
             <Button
               variant="text"
               butSize="sm"

@@ -318,15 +318,13 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
           )}
           <header className={styles.meetupInvitePost__header}>
             <div className={styles.meetupInvitePost__info}>
-              <div className="d-flex ai-center">
+              <div className="flex items-center">
                 <p
                   className={styles.meetupInvitePost__info__adminName}
                 >{`${getUserName(senderInfo)} ${adminSenderInfo ? `(Admin)` : ""}`}</p>
                 {createdAt ? (
                   <TippyTooltip content={getDateAgo(date)}>
-                    <span className="ml-2 mr-2">
-                      {format(date, "h:mm a")}
-                    </span>
+                    <span className="ml-2 mr-2">{format(date, "h:mm a")}</span>
                   </TippyTooltip>
                 ) : (
                   ""
@@ -410,11 +408,11 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
           </section>
           {meetupDateAndTime && (
             <div className={styles.meetupInvitePost__dateAndTime}>
-              <div className="d-flex ai-center gap-2">
+              <div className="flex items-center gap-2">
                 <Icon icon={faCalendarDays} size={16} color="primary" />
                 <span> {meetupDateAndTime?.time}</span>
               </div>
-              <div className="d-flex ai-center gap-2">
+              <div className="flex items-center gap-2">
                 <Icon icon={faClock} size={16} color="primary" />
                 <span> {meetupDateAndTime?.duration}</span>
               </div>
@@ -425,7 +423,7 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
             viewFrom === "client" &&
             meetInfo?.meetStatus !== MeetStatusEnum.Started &&
             meetInfo?.meetStatus !== MeetStatusEnum.Closed ? (
-              <div className="d-flex ai-center gap-7 mt-5">
+              <div className="flex items-center gap-7 mt-5">
                 <div className={styles.meetupInvitePost__responseBox}>
                   <button
                     className={`${styles.meetupInvitePost__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.Yes ? styles["meetupInvitePost__responseBox--buttonActive"] : ""}`}
@@ -478,7 +476,7 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
                   </button>
                 </div>
                 <button
-                  className={`${styles.meetupInvitePost__responseBox__button} d-flex ai-center gap-2`}
+                  className={`${styles.meetupInvitePost__responseBox__button} flex items-center gap-2`}
                 >
                   <Icon
                     // onClick={() => setIsAddNote((pre) => !pre)}
@@ -493,7 +491,7 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
               </div>
             ) : null
             // <button
-            //   className={`${styles.meetupInvitePost__responseBox__button} d-flex ai-center gap-2 mt-5`}
+            //   className={`${styles.meetupInvitePost__responseBox__button} flex items-center gap-2 mt-5`}
             // >
             //   <Icon
             //     onClick={() => handleJoinMeet(meetInfo)}

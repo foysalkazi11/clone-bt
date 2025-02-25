@@ -86,8 +86,8 @@ const AcceptOrDenyModal = ({
     <>
       <Modal show={showModal}>
         <div className={styles.idleReminderContainer}>
-          <header className="d-flex ai-center jc-between">
-            <div className="d-flex ai-center gap-5">
+          <header className="flex items-center justify-between">
+            <div className="flex items-center gap-5">
               <h4 className={styles.idleReminderContainer__title}>
                 Join Request
               </h4>
@@ -105,9 +105,9 @@ const AcceptOrDenyModal = ({
             </span>
           </div>
 
-          <div className="d-flex ai-center jc-center gap-10">
+          <div className="flex items-center justify-center gap-10">
             <Button
-              className="d-flex ai-center jc-center gap-2"
+              className="flex items-center justify-center gap-2"
               variant="text"
               butSize="sm"
               onClick={async () => {
@@ -134,7 +134,7 @@ const AcceptOrDenyModal = ({
               )}
             </Button>
             <Button
-              className="d-flex ai-center jc-center gap-2"
+              className="flex items-center justify-center gap-2"
               variant="contained"
               butSize="sm"
               onClick={async () => {

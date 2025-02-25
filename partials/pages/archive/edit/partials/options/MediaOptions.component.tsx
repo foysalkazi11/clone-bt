@@ -78,7 +78,7 @@ const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
         </fieldset>
       </div> */}
       <fieldset className={styles.shelf__access}>
-        <div className="flex ai-center jc-between">
+        <div className="flex items-center justify-between">
           <RadioButton
             size={10}
             options={CONTENT_ACCESS}

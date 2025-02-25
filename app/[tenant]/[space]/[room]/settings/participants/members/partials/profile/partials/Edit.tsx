@@ -170,7 +170,7 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
           </fieldset>
         </div>
 
-        <fieldset className="col-12 flex jc-center">
+        <fieldset className="col-12 flex justify-center">
           <Button
             type="submit"
             align="center"

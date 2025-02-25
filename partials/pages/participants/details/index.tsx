@@ -177,7 +177,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             navigation.toSpace({ page: routes.library.participants })
           }
         >
-          <div className="flex ai-center gap-2">
+          <div className="flex items-center gap-2">
             {userMuteStatus?.getUserMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
             )}
@@ -202,7 +202,10 @@ const ProfileFeed = ({ params }: PageProps) => {
               <LocationAndTime
                 location={member?.location || ""}
                 timeZone={member?.timeZone || ""}
-                containerStyle={{ fontSize: "0.8750rem", marginRight: "0.6250rem" }}
+                containerStyle={{
+                  fontSize: "0.8750rem",
+                  marginRight: "0.6250rem",
+                }}
               />
               {/* <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
                 <IconButton icon={faEllipsisV} size={28} />
@@ -260,7 +263,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 </Link>
               )} */}
             </menu>
-            <div className="d-flex ai-center gap-5">
+            <div className="flex items-center gap-5">
               {member?.phoneNumber && (
                 <p className={styles.summary__details__text}>
                   <FontAwesomeIcon icon={faPhone} className="mr-1" />

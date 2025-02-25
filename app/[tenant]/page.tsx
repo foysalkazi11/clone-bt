@@ -354,7 +354,7 @@ const LinkButtons = () => {
   if (!existInTenant) {
     return (
       <div className={styles.mobileActionButtonContainer}>
-        <div className="d-flex ai-center">
+        <div className="flex items-center">
           <Textfield
             placeholder="Enter meetup code"
             style={{
@@ -395,7 +395,7 @@ const LinkButtons = () => {
 
   return (
     <div className={styles.mobileActionButtonContainer}>
-      <div className="d-flex ai-center">
+      <div className="flex items-center">
         <Textfield
           placeholder="Enter meetup code"
           style={{

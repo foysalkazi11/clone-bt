@@ -58,7 +58,7 @@ const UserMenu = () => {
   };
 
   return (
-    <div className="d-flex ai-center">
+    <div className="flex items-center">
       <QuickNavigation />
       <NotificationMenu />
       {/* <IconButton

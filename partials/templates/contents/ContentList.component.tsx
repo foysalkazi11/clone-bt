@@ -225,7 +225,7 @@ const ContentList = (props: ContentListProps) => {
                 alt=""
               />
               <figcaption>
-                <div className="flex ai-center">
+                <div className="flex items-center">
                   {mediaType === MediaTypeEnum.Link &&
                   linkMetaData?.platform?.favicon ? (
                     !isEmoji(linkMetaData?.platform?.favicon) ? (
@@ -263,7 +263,7 @@ const ContentList = (props: ContentListProps) => {
                     styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]
                   }
                 >
-                  <div className="d-flex ai-center">
+                  <div className="flex items-center">
                     <Avatar
                       src={senderInfo?.image}
                       size="1.0000rem"

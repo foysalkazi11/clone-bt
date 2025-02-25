@@ -146,7 +146,7 @@ export const EmbedViewer = (props: ViewerProps) => {
           </Icon>
         )}
         <h3 className={`truncate line-clamp-two`}>{name}</h3>
-        <div className="flex ai-center">
+        <div className="flex items-center">
           <IconButton
             style={{ marginRight: "0.3125rem" }}
             iconSize={20}
@@ -258,7 +258,14 @@ const Frame = (props: ContentFragment) => {
   const { token } = useUser();
   const { slug: tenant } = useTenant();
 
-  const { mediaType, url, previewUrl, folderId, versionId, _id: mediaId } = props;
+  const {
+    mediaType,
+    url,
+    previewUrl,
+    folderId,
+    versionId,
+    _id: mediaId,
+  } = props;
   const [isNotionLink, isPublic] = url?.includes("notion.site")
     ? [true, true]
     : url?.includes("notion.so")

@@ -189,7 +189,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
       {viewStatus !== "past" && userMeetupStatus.isPreviewed && (
         <div className={`${styles.header__middle}`}>
           <div className={`${styles.headerMiddleInfo}`}>
-            <div className="d-flex ai-center jc-center">
+            <div className="flex items-center justify-center">
               <Icon
                 icon={faRecordVinyl}
                 size={24}

@@ -97,7 +97,7 @@ const AboutTab = (props: AboutProps) => {
           <Textfield label="Title" name="title" type="text" />
         </div>
 
-        <fieldset className="flex jc-center">
+        <fieldset className="flex justify-center">
           <Button
             variant="contained"
             color="secondary"

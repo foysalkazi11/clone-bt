@@ -178,7 +178,7 @@ const Schedule = ({
           />
           {recurringWatch !== ReoccurringIntervalEnum.None && (
             <div
-              className={`${styles.meetups__reoccurringContainer__item} d-flex ai-center jc-center gap-2`}
+              className={`${styles.meetups__reoccurringContainer__item} flex items-center justify-center gap-2`}
             >
               {recurringWatch === ReoccurringIntervalEnum.Daily && (
                 <Textfield
@@ -246,7 +246,7 @@ const Schedule = ({
               }
             >
               <div
-                className={`${styles.meetups__monthlyOccursOnContainer__leftSide} d-flex ai-center jc-center gap-2`}
+                className={`${styles.meetups__monthlyOccursOnContainer__leftSide} flex items-center justify-center gap-2`}
               >
                 <label
                   htmlFor={MonthlyOccurOnPreferenceEnum.ByDay}
@@ -272,7 +272,7 @@ const Schedule = ({
                 />
               </div>
               <div
-                className={`${styles.meetups__monthlyOccursOnContainer__rightSide} d-flex ai-center jc-center gap-2`}
+                className={`${styles.meetups__monthlyOccursOnContainer__rightSide} flex items-center justify-center gap-2`}
               >
                 <label
                   htmlFor={MonthlyOccurOnPreferenceEnum.ByWeek}
@@ -314,7 +314,7 @@ const Schedule = ({
           <div className={styles.meetups__endContainer}>
             <label htmlFor="ends">Ends</label>
             <div className={styles.meetups__endContainer__endBox}>
-              <div className="d-flex ai-center gap-2">
+              <div className="flex items-center gap-2">
                 <label
                   htmlFor={MeetupEndPreferenceEnum.ByDate}
                   className={`${styles.custom_radio}`}
@@ -336,7 +336,7 @@ const Schedule = ({
                   name="endByDate"
                 />
               </div>
-              <div className="d-flex ai-center gap-2">
+              <div className="flex items-center gap-2">
                 {/* <RadioButton options={[""]} /> */}
                 <label
                   htmlFor={MeetupEndPreferenceEnum.ByOccurrence}
@@ -376,7 +376,7 @@ const Schedule = ({
           />
         )} */}
         <div className={styles.meetups__dateTimeContainer}></div>
-        {/* <fieldset className=" flex jc-center">
+        {/* <fieldset className=" flex justify-center">
           <Button
             type="submit"
             align="center"

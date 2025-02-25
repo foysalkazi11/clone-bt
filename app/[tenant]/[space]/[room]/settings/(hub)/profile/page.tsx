@@ -152,7 +152,7 @@ const TenantProfile = ({ params }: PageProps) => {
             onSubmit={methods.handleSubmit(onEditTenant)}
           >
             {/* <HideOnMobile>
-              <header className="flex ai-center jc-between mb-7">
+              <header className="flex items-center justify-between mb-7">
                 <h1 className={styles.spaceform__heading}>Profile Settings</h1>
                 <SaveButton loading={loading} />
               </header>

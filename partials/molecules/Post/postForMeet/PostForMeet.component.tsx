@@ -197,7 +197,9 @@ const PostForMeet = (props: PostProps) => {
     <article
       ref={postRef}
       className={styles.post}
-      style={isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}}
+      style={
+        isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}
+      }
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>
@@ -450,8 +452,8 @@ export const ParticipantsStack = ({
   participants: BasicMeetup["participants"] | undefined | null;
 }) => {
   return (
-    <div className="d-flex ai-center gap-2">
-      <div className="d-flex ai-center">
+    <div className="flex items-center gap-2">
+      <div className="flex items-center">
         {participants?.slice(0, 4)?.map((participant: any) => {
           return (
             <Avatar

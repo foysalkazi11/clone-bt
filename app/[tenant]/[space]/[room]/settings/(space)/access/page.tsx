@@ -200,7 +200,7 @@ const SpaceAccess = ({ params }: PageProps) => {
               </div>
               <ParticipantAccess />
             </div>
-            <fieldset className="flex jc-center mt-10">
+            <fieldset className="flex justify-center mt-10">
               <Button
                 variant="contained"
                 color="secondary"
