@@ -38,8 +38,8 @@ type TMenuType = (typeof PARENT_MENU)[number];
 
 const PARENT_MENU_ICONS = {
   Spaces: { icon: faSpacesSolid, iconSolid: faSpacesSolid },
-  Library: { icon: faBooks, iconSolid: faBooks },
-  Settings: { icon: faGear, iconSolid: faGear },
+  Library: { icon: faBooks, iconSolid: faBooksSolid },
+  Settings: { icon: faGear, iconSolid: faGearSolid },
 };
 
 interface SidemenuProps {
