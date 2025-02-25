@@ -121,6 +121,7 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
     }
   };
 
+  return children;
   return (
     <Fragment>
       <AdminHeader

@@ -155,28 +155,32 @@ const BlogPage = () => {
                 label: "Details",
                 content: (
                   <form>
-                    <fieldset className="columns-2">
-                      <AuthorSelector
-                        authors={authors?.getAllMembersOfASpace.users! || []}
-                        selectedAuthor={author}
-                        onAuthorSelect={(author) => {
-                          setAuthor(author);
-                        }}
-                      />
-                      <Datefield
-                        name="publishDate"
-                        active={
-                          blog?.publishDate
-                            ? isFuture(parseISO(blog.publishDate))
-                            : false
-                        }
-                      />
+                    <fieldset className="flex gap-12">
+                      <div className="w-1/2">
+                        <AuthorSelector
+                          authors={authors?.getAllMembersOfASpace.users! || []}
+                          selectedAuthor={author}
+                          onAuthorSelect={(author) => {
+                            setAuthor(author);
+                          }}
+                        />
+                      </div>
+                      <div className="translate-y-2">
+                        <Datefield
+                          name="publishDate"
+                          active={
+                            blog?.publishDate
+                              ? isFuture(parseISO(blog.publishDate))
+                              : false
+                          }
+                        />
+                      </div>
                     </fieldset>
                     <fieldset className="mt-12">
                       <Textarea
                         name="description"
                         label="Description"
-                        style={{ minHeight: 120 }}
+                        style={{ minHeight: 120, zIndex: -1 }}
                       />
                     </fieldset>
                     <fieldset>

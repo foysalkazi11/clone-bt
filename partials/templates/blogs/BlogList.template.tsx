@@ -77,7 +77,7 @@ const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
         router.push(
           navigation.toSpace({
             page: routes.library.blogs,
-            extension: ["blog", data.createNewSpaceBlog._id],
+            extension: [data.createNewSpaceBlog.slug, "edit"],
           }),
         );
       },

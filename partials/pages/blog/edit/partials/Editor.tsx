@@ -61,5 +61,5 @@ const TiptapEditor = ({
 
 export default TiptapEditor;
 
-const headerHeight = "34rem";
+const headerHeight = "11rem";
 const toolbarHeight = "5rem";

@@ -248,8 +248,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
   return (
     <FormProvider {...hookForm}>
       <div className={styles.editor}>
-        <header className={styles.editor__header}>
-          <section className={styles.editor__action}>
+        {/* <section className={styles.editor__action}>
             {hookForm.formState.isValid ? (
               <span>
                 Draft
@@ -279,11 +278,10 @@ const BlogEditor = (props: BlogDetailsProps) => {
                 )}
               </button>
             </div>
-          </section>
-          <section className="mt-20">
-            <Textfield name="title" label="Title" className="mb-20" />
-          </section>
-        </header>
+          </section> */}
+        <section className="px-12 pt-12 pb-4">
+          <Textfield name="title" label="Title" className="mb-20" />
+        </section>
         <TiptapEditor
           control={hookForm.control}
           onModify={() => {
