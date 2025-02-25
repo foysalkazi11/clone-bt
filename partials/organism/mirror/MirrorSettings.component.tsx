@@ -329,7 +329,7 @@ export const MeetupButton = ({
       {...props}
       className={`${styles.meetupButton} ${styles[`meetupButton--${variant}`]}  ${props?.className}`}
     >
-      <div className="d-flex ai-center gap-10">
+      <div className="d-flex ai-center gap-2">
         <span>{butText}</span>
         {loading ? (
           <Spinner variant="gray" size={20} />
@@ -356,7 +356,7 @@ export const StreamButton = ({
       {loading ? (
         <Spinner variant="primary" size={20} />
       ) : (
-        <div className="d-flex ai-center gap-10">
+        <div className="d-flex ai-center gap-2">
           <Icon icon={icon} color="primary" size={16} />
           <span>{butText}</span>
         </div>

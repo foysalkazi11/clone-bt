@@ -150,7 +150,7 @@ const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
           >
             No
           </button>
-          <div className="d-flex ai-center gap-10 ">
+          <div className="d-flex ai-center gap-2 ">
             <IconButton
               onClick={toggleNode}
               icon={isAddNote ? faMinus : faPlus}
@@ -178,7 +178,7 @@ const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
         <div className={styles.meetingDetailsViewContainer__noteContainer}>
           <Textarea label="Add Note" />
 
-          <div className="d-flex ai-center jc-center gap-20 mt-5">
+          <div className="d-flex ai-center jc-center gap-5 mt-5">
             <Button
               variant="text"
               butSize="sm"
@@ -211,7 +211,7 @@ const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
       </BorderBox>
 
       <BorderBox title="Date">
-        <div className="d-flex ai-center gap-10">
+        <div className="d-flex ai-center gap-2">
           <Icon icon={faCalendarDays} size={16} color="primary" />
           <span>
             {`${meetupDateAndTime?.time} ${meetupDateAndTime?.duration}`}
@@ -220,13 +220,13 @@ const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
       </BorderBox>
 
       <BorderBox title="Reoccurring">
-        <div className="d-flex ai-center gap-10">
+        <div className="d-flex ai-center gap-2">
           <span>{`${meeting?.scheduleMessageSetting?.recurring || ""} ${meeting?.scheduleMessageSetting?.weekdays?.length ? `(${meeting?.scheduleMessageSetting?.weekdays?.map((day) => day?.replace("day", "")).join(", ")})` : ""}`}</span>
         </div>
       </BorderBox>
 
       <BorderBox title="Scheduled By">
-        <div className="d-flex ai-center gap-10">
+        <div className="d-flex ai-center gap-2">
           <Avatar src={meeting?.createdBy?.image} size={30} />
           <span>{`${meeting?.createdBy?.displayName || `${meeting?.createdBy?.firstName} ${meeting?.createdBy?.lastName}`}`}</span>
         </div>

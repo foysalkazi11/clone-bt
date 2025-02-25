@@ -278,7 +278,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
               </button>
             </div>
           </section> */}
-        <section className="px-12 pt-12 pb-4">
+        <section className="px-12 pt-12 pb-1">
           <Textfield name="title" label="Title" className="mb-5" />
         </section>
         <TiptapEditor

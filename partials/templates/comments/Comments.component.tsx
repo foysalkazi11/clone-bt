@@ -251,7 +251,7 @@ const Comments = ({
               : router.back()
           }
         /> */}
-        <div className="flex ai-center gap-10">
+        <div className="flex ai-center gap-2">
           {muteProps?.muteStatus && <Icon icon={faCommentSlash} size={20} />}
           <Menu placement="bottom" items={muteProps?.muteMenu}>
             <IconButton
@@ -313,7 +313,7 @@ const Comments = ({
 //   return (
 //     <div className={styles.singleMessageContainer} ref={ref}>
 //       <div className={styles.singleMessageContainer__messageHeader}>
-//         <div className="flex ai-center gap-20">
+//         <div className="flex ai-center gap-5">
 //           <Avatar size="1.8750rem" src={""} />
 //           <p className={styles.singleMessageContainer__username}>
 //             Gabriel Braun

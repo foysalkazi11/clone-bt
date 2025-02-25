@@ -177,7 +177,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             navigation.toSpace({ page: routes.library.participants })
           }
         >
-          <div className="flex ai-center gap-10">
+          <div className="flex ai-center gap-2">
             {userMuteStatus?.getUserMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
             )}
@@ -260,7 +260,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                 </Link>
               )} */}
             </menu>
-            <div className="d-flex ai-center gap-20">
+            <div className="d-flex ai-center gap-5">
               {member?.phoneNumber && (
                 <p className={styles.summary__details__text}>
                   <FontAwesomeIcon icon={faPhone} className="mr-1" />

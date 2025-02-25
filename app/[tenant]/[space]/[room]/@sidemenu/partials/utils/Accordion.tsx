@@ -56,7 +56,7 @@ const Accordion = (props: AccordionProps) => {
       <Anchor
         panel="right"
         href={link}
-        className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-8" : ""}`}
+        className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-2" : ""}`}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("button")) {
             e.preventDefault(); // Prevent navigation if clicking inside a button

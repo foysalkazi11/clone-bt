@@ -80,7 +80,7 @@ const EdnReminder = () => {
       <Modal show={showModal}>
         <div className={styles.idleReminderContainer}>
           <header className="d-flex ai-center jc-between">
-            <div className="d-flex ai-center gap-20">
+            <div className="d-flex ai-center gap-5">
               <Icon icon={faClockRotateLeft} color="primary" />
               <h4 className={styles.idleReminderContainer__title}>
                 End time reminder
@@ -118,7 +118,7 @@ const EdnReminder = () => {
           </div>
         </div> */}
 
-          {/* <div className="d-flex ai-center jc-center gap-40">
+          {/* <div className="d-flex ai-center jc-center gap-10">
           <Button variant="outlined" butSize="sm" onClick={handleRedirect}>
             Leave
           </Button>

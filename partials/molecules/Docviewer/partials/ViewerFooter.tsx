@@ -44,7 +44,7 @@ export const AvatarWithTimestamp = (content: ContentFragment) => {
   const fileSize = formatFileSize(parseFloat(size || "0"));
 
   return (
-    <div className="flex ai-center gap-10">
+    <div className="flex ai-center gap-2">
       <Avatar
         src={senderInfo?.image}
         size="1.2500rem"
@@ -104,7 +104,7 @@ export const DetailsAndCommentsRoute = (content: ContentFragment) => {
   );
 
   return (
-    <div className="flex ai-center gap-20">
+    <div className="flex ai-center gap-5">
       <IconButton
         // className="pointer"
         onClick={() => router.push(details)}

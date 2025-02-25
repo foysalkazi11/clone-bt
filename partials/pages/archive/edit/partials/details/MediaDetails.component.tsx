@@ -58,7 +58,7 @@ const MediaDetailsForEdit = () => {
       </div>
       <div>
         <h6 className={styles.mediaEditContentContainer__tagTitle}>Tags</h6>
-        <div className="flex ai-center gap-10">
+        <div className="flex ai-center gap-2">
           <Textfield
             label="Add tags"
             name="tag"

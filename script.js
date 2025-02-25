@@ -1,11 +1,11 @@
 const fs = require("fs");
 const path = require("path");
 
-const marginClasses = ["mt", "mr", "mb", "ml"];
+const classesToUpdate = ["pl", "pr", "pb", "gap"];
 
 // Function to transform class names by dividing the value by 4 and flooring it
-const transformMarginClass = (className) => {
-  const regex = new RegExp(`(${marginClasses.join("|")})-(\\d+)`, "g");
+const transformClassNames = (className) => {
+  const regex = new RegExp(`(${classesToUpdate.join("|")})-(\\d+)`, "g");
 
   return className.replace(regex, (match, prefix, value) => {
     const newValue = Math.floor(parseInt(value, 10) / 4);
@@ -16,7 +16,7 @@ const transformMarginClass = (className) => {
 // Function to process a single .tsx file
 const processFile = (filePath) => {
   const fileContent = fs.readFileSync(filePath, "utf-8");
-  const updatedContent = transformMarginClass(fileContent);
+  const updatedContent = transformClassNames(fileContent);
 
   if (updatedContent !== fileContent) {
     console.log(`✅ Updated: ${filePath}`);
@@ -43,6 +43,6 @@ const walkDirectory = (dirPath) => {
 };
 
 // Start processing from the project root
-console.log("🚀 Starting margin class conversion...");
+console.log("🚀 Starting padding & gap class conversion...");
 walkDirectory(".");
 console.log("✅ Conversion complete!");

@@ -262,7 +262,7 @@ const BlogEdit = (props: BlogDetailsProps) => {
       />
       <FormProvider {...hookForm}>
         <div className={styles.editor}>
-          <section className="px-12 pt-12 pb-4">
+          <section className="px-12 pt-12 pb-1">
             <Textfield name="title" label="Title" className="mb-5" />
           </section>
           <TiptapEditor

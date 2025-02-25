@@ -63,7 +63,7 @@ export const Grid = (props: IParticipants) => {
         </TippyTooltip>
 
         <figcaption className={styles.member__content}>
-          <div className="flex ai-center pb-5">
+          <div className="flex ai-center pb-1">
             {member?.isInMeet ? (
               <Icon
                 icon={faWifi}

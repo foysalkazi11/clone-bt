@@ -23,12 +23,12 @@ const Stream = () => {
   return (
     <Fragment>
       <ThreadHeader memberName="Stream" />
-      <div className="px-64 py-8 flex gap-8 justify-between border-b border-slate-300">
+      <div className="px-32 py-4 flex gap-4 justify-between border-b border-slate-300">
         {CATEGORIES.map((category) => (
           <Link
             key={category.title}
             href={`?type=${encodeURIComponent(category.type)}`}
-            className={`flex flex-col items-center justify-center border text-gray-400 border-gray-300 w-64 h-24 rounded-lg ${type === category.type && styles.button__active} ${styles.button}`}
+            className={`flex flex-col items-center justify-center border text-gray-400 border-gray-300 w-64 h-20 rounded-lg ${type === category.type && styles.button__active} ${styles.button}`}
           >
             <Icon icon={category.icon} size={20} />
             <span className="text-14 font-medium">{category.title}</span>

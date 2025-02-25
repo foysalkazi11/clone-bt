@@ -146,7 +146,7 @@ const BlogPage = () => {
               label: "Details",
               content: (
                 <div>
-                  <fieldset className="flex gap-12">
+                  <fieldset className="flex gap-3">
                     <div className="w-1/2">
                       <AuthorSelector
                         authors={authors?.getAllMembersOfASpace.users! || []}
@@ -310,7 +310,7 @@ const Tags = ({
   return (
     <div>
       <h6 className={styles.tag__tagTitle}>Tags</h6>
-      <div className="flex ai-center gap-10">
+      <div className="flex ai-center gap-2">
         <Textfield
           onChange={(e) => setTag(e.target.value)}
           onKeyDown={(e) => {

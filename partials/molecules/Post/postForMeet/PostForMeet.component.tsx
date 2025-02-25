@@ -450,7 +450,7 @@ export const ParticipantsStack = ({
   participants: BasicMeetup["participants"] | undefined | null;
 }) => {
   return (
-    <div className="d-flex ai-center gap-10">
+    <div className="d-flex ai-center gap-2">
       <div className="d-flex ai-center">
         {participants?.slice(0, 4)?.map((participant: any) => {
           return (

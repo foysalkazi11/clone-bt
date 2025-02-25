@@ -205,7 +205,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                   key={user?._id || user?.displayName || user?.email}
                   style={{ padding: "1.0000rem .3.7500rem" }}
                   tagName={
-                    <div className="d-flex ai-center gap-4">
+                    <div className="d-flex ai-center gap-1">
                       {user?.image ? (
                         <Avatar
                           size="1.5625rem"
@@ -273,7 +273,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
             key={user?._id}
             style={{ padding: "1.0000rem .3.7500rem" }}
             tagName={
-              <div className="d-flex ai-center gap-10">
+              <div className="d-flex ai-center gap-2">
                 <Avatar
                   size="1.5625rem"
                   src={imagePaths.profile(

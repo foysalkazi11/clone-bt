@@ -131,7 +131,7 @@ const InviteUser = ({
       )}
 
       {inviteFrom === "Client" && (
-        <div className="d-flex direction-col gap-20">
+        <div className="d-flex direction-col gap-5">
           <SearchParticipantWithCheckbox
             selectedUsers={selectedUser}
             setSelectedUsers={setSelectedUser}
