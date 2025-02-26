@@ -89,7 +89,8 @@ type Documents = {
   "\nquery GetMeetUpList($input: GetMeetUpsInput!) {\n  getMeetUpList(input: $input) {\n    _id\n      meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      messageId\n  }\n}\n": typeof types.GetMeetUpListDocument;
   "\nmutation SendMessagesToMeetParticipants($input: CreateMeetInviteInput!) {\n  sendMessagesToMeetParticipants(input: $input)\n}\n": typeof types.SendMessagesToMeetParticipantsDocument;
   "\n  query GetChatIdForAdminMessage($input: GetChatIdForAdminMessageInput!) {\n    getChatIdForAdminMessage(input: $input) {\n      chatId\n      inviteId\n    }\n  }\n  ": typeof types.GetChatIdForAdminMessageDocument;
-  "\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n  ": typeof types.AddNewParticipantsToDirectMeetDocument;
+  "\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n": typeof types.AddNewParticipantsToDirectMeetDocument;
+  "\nmutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {\n  addNewParticipantsToMeet(input: $input)\n}\n": typeof types.AddNewParticipantsToMeetDocument;
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n": typeof types.MentionFragmentDoc;
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n": typeof types.MentionsDocument;
   "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n      isInMeet\n    }\n  }\n": typeof types.GetUserMentionListDocument;
@@ -358,8 +359,10 @@ const documents: Documents = {
     types.SendMessagesToMeetParticipantsDocument,
   "\n  query GetChatIdForAdminMessage($input: GetChatIdForAdminMessageInput!) {\n    getChatIdForAdminMessage(input: $input) {\n      chatId\n      inviteId\n    }\n  }\n  ":
     types.GetChatIdForAdminMessageDocument,
-  "\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n  ":
+  "\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n":
     types.AddNewParticipantsToDirectMeetDocument,
+  "\nmutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {\n  addNewParticipantsToMeet(input: $input)\n}\n":
+    types.AddNewParticipantsToMeetDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -1062,8 +1065,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n  ",
-): (typeof documents)["\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n  "];
+  source: "\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n",
+): (typeof documents)["\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nmutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {\n  addNewParticipantsToMeet(input: $input)\n}\n",
+): (typeof documents)["\nmutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {\n  addNewParticipantsToMeet(input: $input)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -4,7 +4,7 @@ import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
   faBooks as faBooksSolid,
   faGear as faGearSolid,
-} from "@fortawesome/pro-light-svg-icons";
+} from "@fortawesome/pro-solid-svg-icons";
 import {
   faCircleArrowDown,
   faCircleArrowUp,

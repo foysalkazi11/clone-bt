@@ -9387,6 +9387,15 @@ export type AddNewParticipantsToDirectMeetMutation = {
   addNewParticipantsToDirectMeet: string;
 };
 
+export type AddNewParticipantsToMeetMutationVariables = Exact<{
+  input: AddNewParticipantsToMeet;
+}>;
+
+export type AddNewParticipantsToMeetMutation = {
+  __typename?: "Mutation";
+  addNewParticipantsToMeet: string;
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -26444,6 +26453,54 @@ export const AddNewParticipantsToDirectMeetDocument = {
 } as unknown as DocumentNode<
   AddNewParticipantsToDirectMeetMutation,
   AddNewParticipantsToDirectMeetMutationVariables
+>;
+export const AddNewParticipantsToMeetDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddNewParticipantsToMeet" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "AddNewParticipantsToMeet" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addNewParticipantsToMeet" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddNewParticipantsToMeetMutation,
+  AddNewParticipantsToMeetMutationVariables
 >;
 export const MentionsDocument = {
   kind: "Document",

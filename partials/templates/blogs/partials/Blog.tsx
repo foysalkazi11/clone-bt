@@ -121,7 +121,7 @@ const BlogView = (props: Blog) => {
           <div className="flex items-center gap-2">
             <Avatar
               src={getAvatarPath(tenantSlug, author?._id!, { domain: true })}
-              size="1.5000rem"
+              size="1.5rem"
             />
             {isDraft ? (
               <span>
