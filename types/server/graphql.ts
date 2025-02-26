@@ -225,6 +225,7 @@ export type ApplicationSettingInput = {
 export type ApproveBlogForHub = {
   blogId: Scalars["String"]["input"];
   scheduleDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ApproveStatus = {
@@ -423,7 +424,7 @@ export type BasicSpaceArchiveInputSubscription = {
 export type BasicSpaceBlog = {
   __typename?: "BasicSpaceBlog";
   _id: Scalars["ID"]["output"];
-  slug: Scalars["String"]["output"];
+  slug?: Maybe<Scalars["String"]["output"]>;
   title: Scalars["String"]["output"];
 };
 
@@ -596,6 +597,8 @@ export type ChatUserProfileInput = {
 
 export type ChatUsersQueryInput = {
   adminContextId?: InputMaybe<Scalars["String"]["input"]>;
+  excludeAdmin?: InputMaybe<Scalars["Boolean"]["input"]>;
+  excludeGroup?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   notSeenOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -969,7 +972,7 @@ export type CreateNewSpaceBlog = {
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
-  title: Scalars["String"]["input"];
+  title?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
   users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
@@ -1481,6 +1484,12 @@ export type GetAllMembersOfASpaceInput = {
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllRecentAndFavoriteUsers = {
+  __typename?: "GetAllRecentAndFavoriteUsers";
+  favoriteUsers: Array<Member>;
+  recentUsers: Array<Member>;
 };
 
 export type GetAllSpaceBlogInput = {
@@ -2639,6 +2648,7 @@ export type Mutation = {
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
   activateUsers: Scalars["String"]["output"];
+  addAUserToFavorite: Scalars["String"]["output"];
   addEmojis: Scalars["String"]["output"];
   addMediaRating: MediaRating;
   /**   Application */
@@ -2818,6 +2828,10 @@ export type MutationAcceptTenantInviteArgs = {
 
 export type MutationActivateUsersArgs = {
   userIds: Array<Scalars["String"]["input"]>;
+};
+
+export type MutationAddAUserToFavoriteArgs = {
+  userId: Scalars["String"]["input"];
 };
 
 export type MutationAddEmojisArgs = {
@@ -3261,6 +3275,12 @@ export type MutationWithdrawTenantInviteArgs = {
   token: Scalars["String"]["input"];
 };
 
+export type MuteAndFavorite = {
+  __typename?: "MuteAndFavorite";
+  isFavorite: Scalars["Boolean"]["output"];
+  isMuted: Scalars["Boolean"]["output"];
+};
+
 export type MuteStatus = {
   __typename?: "MuteStatus";
   muteUserList: Array<Scalars["String"]["output"]>;
@@ -3603,6 +3623,7 @@ export type Query = {
   /**   Sound */
   getAllNotificationsSounds: Array<NotificationSound>;
   getAllPopularBlogs: SpaceBlogsWithTotal;
+  getAllRecentAndFavoriteUsers: GetAllRecentAndFavoriteUsers;
   getAllRecentBlogs: SpaceBlogsWithTotal;
   getAllRecentEntities: EntitiesWithPagination;
   getAllRecentSpaces: SpacesWithPagination;
@@ -3671,6 +3692,7 @@ export type Query = {
   /**   User */
   getUserInfo: Member;
   getUserMentionList: Array<UserProfile>;
+  getUserMuteAndFavoriteStatus: MuteAndFavorite;
   getUserMuteStatus: Scalars["Boolean"]["output"];
   getUsersForSpaceInviteList: Array<UserProfileAndEmail>;
   /**
@@ -3863,6 +3885,10 @@ export type QueryGetAllPopularBlogsArgs = {
   input: GetSpaceInput;
 };
 
+export type QueryGetAllRecentAndFavoriteUsersArgs = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
 export type QueryGetAllRecentBlogsArgs = {
   input: GetSpaceInput;
 };
@@ -4029,6 +4055,10 @@ export type QueryGetUserInfoArgs = {
 
 export type QueryGetUserMentionListArgs = {
   input: MentionListFilter;
+};
+
+export type QueryGetUserMuteAndFavoriteStatusArgs = {
+  userId: Scalars["String"]["input"];
 };
 
 export type QueryGetUserMuteStatusArgs = {
@@ -4535,7 +4565,7 @@ export type SpaceBlog = {
   owner: UserProfile;
   publishDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   ratingsCount?: Maybe<Scalars["Float"]["output"]>;
-  slug: Scalars["String"]["output"];
+  slug?: Maybe<Scalars["String"]["output"]>;
   spaceBlogType?: Maybe<SpaceBlogTypeEnum>;
   spaceId: BasicSpace;
   title: Scalars["String"]["output"];
@@ -5591,7 +5621,7 @@ export type DeleteAnApplicationForUserMutation = {
 export type BlogFragment = {
   __typename?: "SpaceBlog";
   _id: string;
-  slug: string;
+  slug?: string | null;
   title: string;
   body?: string | null;
   description?: string | null;
@@ -5633,7 +5663,7 @@ export type CreateBlogMutation = {
   createNewSpaceBlog: {
     __typename?: "SpaceBlog";
     _id: string;
-    slug: string;
+    slug?: string | null;
     title: string;
     body?: string | null;
     description?: string | null;
@@ -5676,7 +5706,7 @@ export type EditBlogMutation = {
   editASpaceBlog: {
     __typename?: "SpaceBlog";
     _id: string;
-    slug: string;
+    slug?: string | null;
     title: string;
     body?: string | null;
     description?: string | null;
@@ -5731,7 +5761,7 @@ export type BlogsQuery = {
     blogs: Array<{
       __typename?: "SpaceBlog";
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -5775,7 +5805,7 @@ export type GetASpaceBlogByIdQuery = {
   getASpaceBlogById: {
     __typename?: "SpaceBlog";
     _id: string;
-    slug: string;
+    slug?: string | null;
     title: string;
     body?: string | null;
     description?: string | null;
@@ -5829,7 +5859,7 @@ export type GetAllPopularBlogsQuery = {
     blogs: Array<{
       __typename?: "SpaceBlog";
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -5879,7 +5909,7 @@ export type GetAllFeaturedBlogsQuery = {
     blogs: Array<{
       __typename?: "SpaceBlog";
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -5929,7 +5959,7 @@ export type GetAllRecentBlogsQuery = {
     blogs: Array<{
       __typename?: "SpaceBlog";
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -5996,7 +6026,7 @@ export type BlogForApprovalQuery = {
       __typename?: "SpaceBlog";
       contextId?: string | null;
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -9554,11 +9584,33 @@ export type GetUserMuteStatusQuery = {
   getUserMuteStatus: boolean;
 };
 
+export type GetUserMuteAndFavoriteStatusQueryVariables = Exact<{
+  userId: Scalars["String"]["input"];
+}>;
+
+export type GetUserMuteAndFavoriteStatusQuery = {
+  __typename?: "Query";
+  getUserMuteAndFavoriteStatus: {
+    __typename?: "MuteAndFavorite";
+    isFavorite: boolean;
+    isMuted: boolean;
+  };
+};
+
 export type MuteAUserMutationVariables = Exact<{
   userId: Scalars["String"]["input"];
 }>;
 
 export type MuteAUserMutation = { __typename?: "Mutation"; muteAUser: boolean };
+
+export type AddAUserToFavoriteMutationVariables = Exact<{
+  userId: Scalars["String"]["input"];
+}>;
+
+export type AddAUserToFavoriteMutation = {
+  __typename?: "Mutation";
+  addAUserToFavorite: string;
+};
 
 export type NotificationFragment = {
   __typename?: "Notification";
@@ -27206,6 +27258,61 @@ export const GetUserMuteStatusDocument = {
   GetUserMuteStatusQuery,
   GetUserMuteStatusQueryVariables
 >;
+export const GetUserMuteAndFavoriteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetUserMuteAndFavoriteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getUserMuteAndFavoriteStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "userId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "isFavorite" } },
+                { kind: "Field", name: { kind: "Name", value: "isMuted" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetUserMuteAndFavoriteStatusQuery,
+  GetUserMuteAndFavoriteStatusQueryVariables
+>;
 export const MuteAUserDocument = {
   kind: "Document",
   definitions: [
@@ -27251,6 +27358,54 @@ export const MuteAUserDocument = {
     },
   ],
 } as unknown as DocumentNode<MuteAUserMutation, MuteAUserMutationVariables>;
+export const AddAUserToFavoriteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddAUserToFavorite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addAUserToFavorite" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "userId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddAUserToFavoriteMutation,
+  AddAUserToFavoriteMutationVariables
+>;
 export const NotificationsDocument = {
   kind: "Document",
   definitions: [

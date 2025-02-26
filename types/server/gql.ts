@@ -104,7 +104,9 @@ type Documents = {
   "\n query GetBlogMuteStatus($blogId: String!){\n  getBlogMuteStatus(blogId: $blogId)\n}\n": typeof types.GetBlogMuteStatusDocument;
   "\n mutation ToggleMuteStatusForABlog($toggleMuteStatusForABlogBlogId2: String!) {\n  toggleMuteStatusForABlog(blogId: $toggleMuteStatusForABlogBlogId2)\n}\n": typeof types.ToggleMuteStatusForABlogDocument;
   "\nquery GetUserMuteStatus($userId: String!) {\n  getUserMuteStatus(userId: $userId)\n}\n": typeof types.GetUserMuteStatusDocument;
+  "\nquery GetUserMuteAndFavoriteStatus($userId: String!) {\n  getUserMuteAndFavoriteStatus(userId: $userId) {\n    isFavorite\n    isMuted\n  }\n}\n": typeof types.GetUserMuteAndFavoriteStatusDocument;
   "\nmutation MuteAUser($userId: String!) {\n  muteAUser(userId: $userId)\n}\n": typeof types.MuteAUserDocument;
+  "\nmutation AddAUserToFavorite($userId: String!) {\n  addAUserToFavorite(userId: $userId)\n}\n": typeof types.AddAUserToFavoriteDocument;
   "\n  fragment Notification on Notification {\n    tenant\n    space\n    userId\n    type\n    meetups\n    rooms\n    participants\n    saved\n    mentions\n    messages\n    apps\n    contents\n    blogs\n  }\n": typeof types.NotificationFragmentDoc;
   "\n  query Notifications($input: NotificationInput!) {\n    listNotification(input: $input) {\n      ...Notification\n    }\n  }\n": typeof types.NotificationsDocument;
   "\n  subscription OnNotification($space: String!, $type: NotificationType!, $userId: String) {\n    onCreateMessageNotification(space: $space, type: $type, userId: $userId) {\n      ...Notification\n    }\n  }\n": typeof types.OnNotificationDocument;
@@ -389,8 +391,12 @@ const documents: Documents = {
     types.ToggleMuteStatusForABlogDocument,
   "\nquery GetUserMuteStatus($userId: String!) {\n  getUserMuteStatus(userId: $userId)\n}\n":
     types.GetUserMuteStatusDocument,
+  "\nquery GetUserMuteAndFavoriteStatus($userId: String!) {\n  getUserMuteAndFavoriteStatus(userId: $userId) {\n    isFavorite\n    isMuted\n  }\n}\n":
+    types.GetUserMuteAndFavoriteStatusDocument,
   "\nmutation MuteAUser($userId: String!) {\n  muteAUser(userId: $userId)\n}\n":
     types.MuteAUserDocument,
+  "\nmutation AddAUserToFavorite($userId: String!) {\n  addAUserToFavorite(userId: $userId)\n}\n":
+    types.AddAUserToFavoriteDocument,
   "\n  fragment Notification on Notification {\n    tenant\n    space\n    userId\n    type\n    meetups\n    rooms\n    participants\n    saved\n    mentions\n    messages\n    apps\n    contents\n    blogs\n  }\n":
     types.NotificationFragmentDoc,
   "\n  query Notifications($input: NotificationInput!) {\n    listNotification(input: $input) {\n      ...Notification\n    }\n  }\n":
@@ -1155,8 +1161,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\nquery GetUserMuteAndFavoriteStatus($userId: String!) {\n  getUserMuteAndFavoriteStatus(userId: $userId) {\n    isFavorite\n    isMuted\n  }\n}\n",
+): (typeof documents)["\nquery GetUserMuteAndFavoriteStatus($userId: String!) {\n  getUserMuteAndFavoriteStatus(userId: $userId) {\n    isFavorite\n    isMuted\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\nmutation MuteAUser($userId: String!) {\n  muteAUser(userId: $userId)\n}\n",
 ): (typeof documents)["\nmutation MuteAUser($userId: String!) {\n  muteAUser(userId: $userId)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nmutation AddAUserToFavorite($userId: String!) {\n  addAUserToFavorite(userId: $userId)\n}\n",
+): (typeof documents)["\nmutation AddAUserToFavorite($userId: String!) {\n  addAUserToFavorite(userId: $userId)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
