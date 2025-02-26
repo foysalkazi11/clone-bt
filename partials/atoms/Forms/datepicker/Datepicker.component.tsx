@@ -1,6 +1,6 @@
 import { faCalendar } from "@fortawesome/pro-regular-svg-icons";
 import { format, isToday, isTomorrow, isYesterday } from "date-fns";
-import React, { SyntheticEvent, useMemo } from "react";
+import React, { SyntheticEvent, useMemo, useState } from "react";
 import DatePicker, { ReactDatePickerProps } from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
@@ -12,7 +12,7 @@ import { useController, useFormContext } from "react-hook-form";
 
 interface DateControlProps {
   active?: boolean;
-  value?: string | Date;
+  value?: string | Date | null;
   onClick?: () => void;
 }
 const DateControl = (props: DateControlProps) => {
@@ -77,3 +77,32 @@ const Datefield = (props: DatefieldProps) => {
 };
 
 export default Datefield;
+
+export const DatePickerField = ({
+  minimum,
+  maximum,
+  active,
+  value,
+  onChange,
+  ...datePickerProps
+}: DatefieldProps) => {
+  const [selectedDate, setSelectedDate] = useState<Date | null>(value || null);
+
+  const handleChange = (
+    date: Date | null,
+    event?: SyntheticEvent<any, Event>,
+  ) => {
+    setSelectedDate(date);
+    onChange?.(date, event);
+  };
+
+  return (
+    <DatePicker
+      {...datePickerProps}
+      fixedHeight
+      onChange={handleChange}
+      selected={selectedDate}
+      customInput={<DateControl active={active} value={selectedDate} />}
+    />
+  );
+};
