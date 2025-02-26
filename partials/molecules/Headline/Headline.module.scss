@@ -12,13 +12,13 @@
   align-items: center;
   h1 {
     color: var(--primary);
-    font-size: 2.4rem;
+    font-size: 1.5rem;
     font-weight: 400;
-    margin-left: 2.2rem;
+    margin-left: 1.375rem;
     text-wrap: nowrap;
 
     @include respond(md) {
-      font-size: 1.8rem;
+      font-size: 1.125rem;
     }
   }
 }

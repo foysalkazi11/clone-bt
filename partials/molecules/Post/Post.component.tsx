@@ -146,7 +146,7 @@ const Post = (props: PostProps) => {
     <article
       ref={postRef}
       className={styles.post}
-      style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
+      style={isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}}
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>
@@ -156,14 +156,14 @@ const Post = (props: PostProps) => {
         >
           <Link href={participantURL}>
             <Avatar
-              size="4rem"
+              size="2.5000rem"
               // src={
               //   adminSenderInfo
               //     ? imagePaths.tenant.logo(tenant, true)
               //     : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
               // }
               src={imagePaths.profile(tenant, userInfo!._id, "avatar", true)}
-              className="mr-20"
+              className="mr-5"
             />
           </Link>
         </TippyTooltip>
@@ -174,10 +174,10 @@ const Post = (props: PostProps) => {
             <TippyTooltip content={inheritance.breadcrumb}>
               <Link href={inheritance?.link} className={styles.post__space}>
                 {mediaId && (
-                  <Icon icon={faFolders} size={16} className="mr-5" />
+                  <Icon icon={faFolders} size={16} className="mr-1" />
                 )}
                 {blogInfo && (
-                  <Icon icon={faMessagePen} size={16} className="mr-5" />
+                  <Icon icon={faMessagePen} size={16} className="mr-1" />
                 )}
                 {inheritance?.source}
               </Link>
@@ -191,7 +191,7 @@ const Post = (props: PostProps) => {
                   <Icon
                     icon={faLock}
                     size={12}
-                    className="ml-5"
+                    className="ml-1"
                     color="primary"
                   />
                 )}
@@ -207,7 +207,7 @@ const Post = (props: PostProps) => {
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={getDateAgo(date)}>
-                  <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
+                  <span className="ml-2 mr-2">{format(date, "h:mm a")}</span>
                 </TippyTooltip>
               ) : (
                 ""

@@ -1,8 +1,8 @@
 .breadcrumbs {
-  margin-left: 6rem;
+  margin-left: 3.75rem;
   display: flex;
   align-items: center;
-  font-size: 1.6rem;
+  font-size: 1rem;
   font-weight: 350;
   color: var(--foreground);
   button {
@@ -17,10 +17,10 @@
       color: var(--primary);
     }
     &:not(:last-child) {
-      margin-right: 1rem;
+      margin-right: 0.625rem;
     }
     > svg {
-      margin-right: 1rem;
+      margin-right: 0.625rem;
     }
     &:first-child {
       margin-right: 0;

@@ -116,7 +116,7 @@ const Space = ({ params }: PageProps) => {
 
   return (
     <Fragment>
-      <HideOnDesktop style={{ padding: "8rem 2rem 0 2rem" }}>
+      <HideOnDesktop style={{ padding: "5.0000rem 1.2500rem 0 1.2500rem" }}>
         <LinkButtons />
       </HideOnDesktop>
       <Hero />
@@ -125,7 +125,7 @@ const Space = ({ params }: PageProps) => {
           <div className={styles.menu}>
             <div className={styles.menu__filter}>
               <button className={styles.menu__button}>
-                <Icon icon={faSliders} size={16} className="mr-10" /> Filter
+                <Icon icon={faSliders} size={16} className="mr-2" /> Filter
               </button>
               <button className={styles.menu__search}>
                 <Icon icon={faSearch} size={16} />
@@ -220,7 +220,7 @@ const Space = ({ params }: PageProps) => {
             {recentSpacesLoading || globalSpacesLoading ? (
               <div
                 className={styles.spinnerContainer}
-                style={{ marginTop: "20rem" }}
+                style={{ marginTop: "12.5000rem" }}
               >
                 <Spinner variant="primary" />
               </div>
@@ -354,12 +354,12 @@ const LinkButtons = () => {
   if (!existInTenant) {
     return (
       <div className={styles.mobileActionButtonContainer}>
-        <div className="d-flex ai-center">
+        <div className="flex items-center">
           <Textfield
             placeholder="Enter meetup code"
             style={{
-              width: "18rem",
-              maxWidth: "18rem",
+              width: "11.2500rem",
+              maxWidth: "11.2500rem",
               ...(showBtn || meetCode ? btnStyle : {}),
             }}
             onFocus={() => setShowBtn(true)}
@@ -374,8 +374,8 @@ const LinkButtons = () => {
               variant="contained"
               color="primary"
               style={{
-                width: "4.2rem",
-                height: "4.2rem",
+                width: "2.6250rem",
+                height: "2.6250rem",
                 borderTopLeftRadius: "0px",
                 borderBottomLeftRadius: "0px",
               }}
@@ -395,12 +395,12 @@ const LinkButtons = () => {
 
   return (
     <div className={styles.mobileActionButtonContainer}>
-      <div className="d-flex ai-center">
+      <div className="flex items-center">
         <Textfield
           placeholder="Enter meetup code"
           style={{
-            width: "18rem",
-            maxWidth: "18rem",
+            width: "11.2500rem",
+            maxWidth: "11.2500rem",
             ...(showBtn || meetCode ? btnStyle : {}),
           }}
           onFocus={() => setShowBtn(true)}
@@ -415,8 +415,8 @@ const LinkButtons = () => {
             variant="contained"
             color="primary"
             style={{
-              width: "4.2rem",
-              height: "4.2rem",
+              width: "2.6250rem",
+              height: "2.6250rem",
               borderTopLeftRadius: "0px",
               borderBottomLeftRadius: "0px",
             }}
@@ -433,14 +433,14 @@ const LinkButtons = () => {
       <LinkBtn
         href={navigation.toTenant(routes.hub)}
         btnText="Spaces Hub"
-        icon={<Icon className="mr-10" icon={faBtHub} size={20} />}
+        icon={<Icon className="mr-2" icon={faBtHub} size={20} />}
         // counter={mySpaceCount?.getMySpacesCount}
         isMobile={isMd}
       />
       {/* <LinkBtn
         counter={mySpaceCount?.getMySpacesCount}
         btnText="My Meetups"
-        icon={<Icon icon={faCameraWeb} size={18} className="mr-10" />}
+        icon={<Icon icon={faCameraWeb} size={18} className="mr-2" />}
         isMobile={isMd}
       /> */}
     </div>

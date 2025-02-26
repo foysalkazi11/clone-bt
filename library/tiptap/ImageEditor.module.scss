@@ -8,7 +8,7 @@ $overlay: rgb(0 0 0 / 50%);
 .figure {
   position: relative;
   display: inline-block;
-  max-height: 40rem;
+  max-height: 25rem;
   &:hover &__menu {
     display: flex;
   }
@@ -52,12 +52,12 @@ $overlay: rgb(0 0 0 / 50%);
     display: none;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: 0.625rem;
     position: absolute;
-    top: 1rem;
-    right: 1rem;
+    top: 0.625rem;
+    right: 0.625rem;
     z-index: 1;
-    padding: 0.3rem 1rem;
+    padding: 0.1875rem 0.625rem;
     border-radius: 5px;
     // visibility: hidden;
     > button {

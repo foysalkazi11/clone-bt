@@ -146,7 +146,7 @@ const BlogPage = () => {
               label: "Details",
               content: (
                 <div>
-                  <fieldset className="flex gap-12">
+                  <fieldset className="flex gap-3">
                     <div className="w-1/2">
                       <AuthorSelector
                         authors={authors?.getAllMembersOfASpace.users! || []}
@@ -167,7 +167,7 @@ const BlogPage = () => {
                       />
                     </div> */}
                   </fieldset>
-                  <fieldset className="mt-12">
+                  <fieldset className="mt-3">
                     <Textarea
                       label="Description"
                       style={{ minHeight: 120, zIndex: -1 }}
@@ -177,7 +177,7 @@ const BlogPage = () => {
                   <fieldset>
                     <TenantImage title="File Thumbnail" dispatch={dispatch} />
                   </fieldset>
-                  <fieldset className="mt-20">
+                  <fieldset className="mt-5">
                     <Tags state={state} dispatch={dispatch} />
                   </fieldset>
                 </div>
@@ -187,7 +187,7 @@ const BlogPage = () => {
               label: "Access",
               content: (
                 <Fragment>
-                  <div className="flex ai-center jc-between">
+                  <div className="flex items-center justify-between">
                     <RadioButton
                       size={10}
                       options={CONTENT_ACCESS}
@@ -207,7 +207,7 @@ const BlogPage = () => {
                     <fieldset className={styles.settings__access}>
                       <p>Invite People and Groups</p>
                       <AddMember
-                        className="mt-30"
+                        className="mt-7"
                         usersState={[users, setUsers]}
                       />
                       <button
@@ -310,7 +310,7 @@ const Tags = ({
   return (
     <div>
       <h6 className={styles.tag__tagTitle}>Tags</h6>
-      <div className="flex ai-center gap-10">
+      <div className="flex items-center gap-2">
         <Textfield
           onChange={(e) => setTag(e.target.value)}
           onKeyDown={(e) => {

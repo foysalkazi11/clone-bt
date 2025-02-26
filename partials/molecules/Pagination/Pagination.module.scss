@@ -14,11 +14,11 @@ $backgroundRgba: rgba(40, 195, 151, 0.3);
     }
   }
   button {
-    height: 3.5rem;
-    width: 3.5rem;
+    height: 2.1875rem;
+    width: 2.1875rem;
     border-radius: 50%;
     @include flex(center);
-    padding: 1rem;
+    padding: 0.625rem;
     color: #70778b;
     font-weight: 600;
     &:hover {

@@ -32,7 +32,7 @@ const QuickNavigation = () => {
       <IconButton
         icon={faLocationDot}
         variant="outline"
-        className="mr-20"
+        className="mr-5"
         active={opened}
         onClick={() => setOpened((prev) => !prev)}
       />
@@ -75,7 +75,7 @@ const Drawer = () => {
         <Icon icon={faLocationDot} size={21} />
         <h2>Quick Nav</h2>
       </header>
-      <ul className={["mt-10", styles.drawer__menu].join(" ")}>
+      <ul className={["mt-2", styles.drawer__menu].join(" ")}>
         <li style={{ fontWeight: 500 }}>
           <Link href={`/${tenant}/map`}>
             <Icon icon={faDoorOpen} size={20} />

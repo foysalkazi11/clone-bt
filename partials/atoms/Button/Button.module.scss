@@ -7,7 +7,7 @@
   appearance: none;
   font-family: var(--font-inter);
   padding: 0 25px;
-  height: 4.5rem;
+  height: 2.8125rem;
   border-radius: 5px;
   font-size: 16px;
   display: inline-flex;
@@ -16,7 +16,7 @@
   cursor: pointer;
 
   i {
-    margin-right: 1rem;
+    margin-right: 0.625rem;
     &::before {
       font-weight: 400 !important;
     }
@@ -36,7 +36,7 @@
   display: flex;
   margin-left: 20px;
   > * + * {
-    margin-left: 1rem;
+    margin-left: 0.625rem;
   }
 }
 
@@ -44,7 +44,7 @@
   box-shadow: 1px 2px 4px var(--background-dark);
   border: 1px solid var(--background-dark-light);
   background-color: white;
-  border-radius: 0.8rem;
+  border-radius: 0.5rem;
   display: flex;
   > * {
     border-radius: 0;
@@ -56,10 +56,10 @@
       pointer-events: none;
     }
     &:first-child {
-      border-radius: 0.8rem 0 0 0.8rem;
+      border-radius: 0.5rem 0 0 0.5rem;
     }
     &:last-child {
-      border-radius: 0 0.8rem 0.8rem 0;
+      border-radius: 0 0.5rem 0.5rem 0;
     }
   }
 }

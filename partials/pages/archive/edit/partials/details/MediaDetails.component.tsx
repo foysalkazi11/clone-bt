@@ -50,7 +50,7 @@ const MediaDetailsForEdit = () => {
             formContext.setValue("customThumbnail", value[0]?.url);
             return;
           }}
-          uploadBoxStyle={{ maxHeight: "14rem", maxWidth: "100%" }}
+          uploadBoxStyle={{ maxHeight: "8.7500rem", maxWidth: "100%" }}
           dropzoneOptions={{ multiple: false }}
           uploadedFiles={uploadedFiles}
           setUploadedFiles={setUploadedFiles}
@@ -58,7 +58,7 @@ const MediaDetailsForEdit = () => {
       </div>
       <div>
         <h6 className={styles.mediaEditContentContainer__tagTitle}>Tags</h6>
-        <div className="flex ai-center gap-10">
+        <div className="flex items-center gap-2">
           <Textfield
             label="Add tags"
             name="tag"

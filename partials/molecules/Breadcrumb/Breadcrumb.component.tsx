@@ -57,7 +57,7 @@ const Breadcrumb = (props: Params) => {
       >
         <Icon icon={faChevronRight} size={16} />
         <div>
-          <Icon icon={faBtSpace} size={16} className="mr-5" />
+          <Icon icon={faBtSpace} size={16} className="mr-1" />
           Space Hub
         </div>
       </Link>
@@ -73,7 +73,7 @@ const Breadcrumb = (props: Params) => {
                 SPACE_ICON[breadcrumb.space!?.spaceType.toLocaleUpperCase()]
               }
               size={16}
-              className="mr-5"
+              className="mr-1"
             />
             {breadcrumb.space!?.name}
           </div>
@@ -86,7 +86,7 @@ const Breadcrumb = (props: Params) => {
         >
           <Icon icon={faChevronRight} size={16} />
           <div>
-            <Icon icon={faDoorOpen} size={16} className="mr-5" />
+            <Icon icon={faDoorOpen} size={16} className="mr-1" />
             {breadcrumb.room.name}
           </div>
         </Link>
@@ -98,7 +98,7 @@ const Breadcrumb = (props: Params) => {
         >
           <Icon icon={faChevronRight} size={16} />
           <div>
-            <Icon icon={faMessage} size={16} className="mr-5" />
+            <Icon icon={faMessage} size={16} className="mr-1" />
             {breadcrumb.chatUserName}
           </div>
         </Link>

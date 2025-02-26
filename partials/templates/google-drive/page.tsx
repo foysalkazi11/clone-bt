@@ -72,7 +72,7 @@ const GoogleDrivePanel = () => {
       </Actionbar>
       <section className={styles.wrapper}>
         <Dropdown
-          className="mb-30 mt-10"
+          className="mb-7 mt-2"
           label="Select Drive"
           value={email}
           onChange={(e) => onChangeAccount(e.target.value)}

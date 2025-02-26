@@ -13,7 +13,7 @@ const Mention = (props: Mention) => {
   const output = useEditorContent(content);
   return (
     <article className={styles.mention}>
-      <Avatar size="4.5rem" src={senderInfo?.image} />
+      <Avatar size="2.8125rem" src={senderInfo?.image} />
       <div className={styles.mention__content}>
         <header className={styles.mention__title}>
           <h3>

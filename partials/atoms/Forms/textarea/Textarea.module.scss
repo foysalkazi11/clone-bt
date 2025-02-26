@@ -3,31 +3,31 @@
   position: relative;
   label {
     position: absolute;
-    font-size: 1.4rem;
+    font-size: 0.875rem;
     left: 0;
     top: 12px;
     // transform: translateY(-50%);
     background-color: transparent;
     color: var(--foreground);
-    padding: 0 0.3rem;
-    margin: 0 1.5rem;
+    padding: 0 0.1875rem;
+    margin: 0 0.9375rem;
     transition: 0.1s ease-out;
     transform-origin: left top;
     pointer-events: none;
   }
   textarea {
-    font-size: 1.6rem;
+    font-size: 1rem;
     outline: none;
     border: 1px solid #d6d6d6;
     border-radius: 9px;
     padding: 12px 15px;
     transition: 0.1s ease-out;
     width: 100%;
-    min-height: 15rem;
+    min-height: 9.375rem;
     color: var(--foreground-dark);
     &::placeholder {
       color: #c8c8c8;
-      font-size: 1.6rem;
+      font-size: 1rem;
     }
   }
   textarea:focus {
@@ -47,8 +47,8 @@
 
   &__error {
     position: absolute;
-    font-size: 1.4rem;
-    bottom: -1.5rem;
+    font-size: 0.875rem;
+    bottom: -0.9375rem;
     left: 0;
     color: var(--color-red);
   }

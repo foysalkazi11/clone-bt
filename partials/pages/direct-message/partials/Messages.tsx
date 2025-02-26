@@ -11,7 +11,7 @@ interface MessagesProps {
 const Messages = (props: MessagesProps) => {
   const { loading, conversations, isAdmin } = props;
   return (
-    <section className="mt-10">
+    <section className="mt-2">
       {loading ? (
         <MessagesLayoutSkeleton />
       ) : (

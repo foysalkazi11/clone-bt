@@ -45,7 +45,7 @@ const Mention = (props: Mention) => {
           messagePointer === _id ? styles["mention--active"] : ""
         }`}
       >
-        <Avatar size="4.5rem" src={senderInfo?.image} />
+        <Avatar size="2.8125rem" src={senderInfo?.image} />
         <div className={styles.mention__content}>
           <header className={styles.mention__title}>
             <h3>

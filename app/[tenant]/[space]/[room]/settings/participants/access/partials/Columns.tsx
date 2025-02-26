@@ -206,7 +206,7 @@ const getColumns = (
       }, [row, navigate, tenantName, tenantSlug]);
       return (
         <Link href={url} className={styles.table__link}>
-          <Icon icon={icon} size={16} className="mr-5" />
+          <Icon icon={icon} size={16} className="mr-1" />
           {name}
         </Link>
       );

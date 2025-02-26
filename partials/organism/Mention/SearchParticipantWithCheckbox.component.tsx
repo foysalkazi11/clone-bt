@@ -169,7 +169,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                       onChange={(e) => handleChange(e, user)}
                     />
                     <Avatar
-                      size="2.5rem"
+                      size="1.5625rem"
                       src={imagePaths.profile(
                         tenant as string,
                         user?._id,
@@ -184,7 +184,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                     <Status
                       online={user?.isInMeet || false}
                       size="small"
-                      className="ml-5 mr-5"
+                      className="ml-1 mr-1"
                     />
                     <span>{getUserName(user)}</span>
                   </li>
@@ -203,12 +203,12 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
               {selectedUsers.map((user, index) => (
                 <Tag
                   key={user?._id || user?.displayName || user?.email}
-                  style={{ padding: "1.6rem .6rem" }}
+                  style={{ padding: "1.0000rem .3.7500rem" }}
                   tagName={
-                    <div className="d-flex ai-center gap-4">
+                    <div className="flex items-center gap-1">
                       {user?.image ? (
                         <Avatar
-                          size="2.5rem"
+                          size="1.5625rem"
                           src={imagePaths.profile(
                             tenant as string,
                             user?._id,
@@ -244,7 +244,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                 // label={inputLabel || "Select User"}
                 className={styles["tagsAndInputContainer__inputField"]}
                 style={{
-                  width: "20rem",
+                  width: "12.5000rem",
                   border: "none",
                   padding: 0,
                   background: "transparent",
@@ -271,11 +271,11 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
         {selectedUsers.map((user, index) => (
           <Tag
             key={user?._id}
-            style={{ padding: "1.6rem .6rem" }}
+            style={{ padding: "1.0000rem .3.7500rem" }}
             tagName={
-              <div className="d-flex ai-center gap-10">
+              <div className="flex items-center gap-2">
                 <Avatar
-                  size="2.5rem"
+                  size="1.5625rem"
                   src={imagePaths.profile(
                     tenant as string,
                     user?._id,
@@ -313,7 +313,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                     onChange={(e) => handleChange(e, user)}
                   />
                   <Avatar
-                    size="2.5rem"
+                    size="1.5625rem"
                     src={imagePaths.profile(
                       tenant as string,
                       user?._id,

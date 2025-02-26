@@ -118,19 +118,19 @@ const BlogView = (props: Blog) => {
         </button>
         {/* <p>{description}</p> */}
         <footer className={`${styles[`${blogView}__footer`]}`}>
-          <div className="flex ai-center gap-4">
+          <div className="flex items-center gap-2">
             <Avatar
               src={getAvatarPath(tenantSlug, author?._id || "", {
                 domain: true,
               })}
-              size="2.4rem"
+              size="1.5000rem"
             />
             {isDraft ? (
               <span>
                 <Icon
                   icon={faCheckCircle}
                   size={14}
-                  className="mr-2"
+                  className="mr-1"
                   color="var(--color-pending)"
                 />
                 Draft
@@ -140,7 +140,7 @@ const BlogView = (props: Blog) => {
                 <Icon
                   icon={faCalendarDays}
                   size={14}
-                  className="mr-2"
+                  className="mr-1"
                   color="var(--color-pending)"
                 />
                 {publishDate && format(parseISO(publishDate), "MM.dd.yy")}
@@ -149,7 +149,7 @@ const BlogView = (props: Blog) => {
               <span>{createdAt && getDateAgo(parseISO(createdAt))}</span>
             )}
           </div>
-          <div className="flex ai-center gap-4">
+          <div className="flex items-center gap-2">
             <Icon
               className={styles.icon}
               icon={faCommentLines}

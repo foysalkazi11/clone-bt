@@ -1,43 +1,43 @@
 @import "mixins";
 .updateProfileContainer {
-  padding: 2rem;
+  padding: 1.25rem;
   // display: flex;
   // align-items: center;
   width: 100%;
-  max-width: 50rem;
+  max-width: 31.25rem;
 
   &__signInContainer {
-    padding: 2rem;
+    padding: 1.25rem;
     // display: flex;
     // align-items: center;
     width: 100%;
-    max-width: 50rem;
+    max-width: 31.25rem;
 
     &__borderTop {
       width: 100%;
-      max-width: 40rem;
-      margin-top: 6rem;
+      max-width: 25rem;
+      margin-top: 3.75rem;
       border-top: 1px solid var(--border);
       margin-left: auto;
       margin-right: auto;
     }
 
     &__title {
-      margin-top: 2rem;
+      margin-top: 1.25rem;
       color: var(--foreground-light);
       text-align: center;
-      font-size: 1.2rem;
+      font-size: 0.75rem;
       font-style: italic;
       font-weight: 300;
       line-height: normal;
     }
     &__bulletPointBox {
       width: 100%;
-      margin-top: 8rem;
+      margin-top: 5rem;
       display: flex;
       align-items: center;
       flex-direction: column;
-      gap: 2rem;
+      gap: 1.25rem;
     }
     &__bulletPoint {
       color: var(--foreground-dark);
@@ -46,14 +46,14 @@
       font-weight: 400;
       line-height: normal;
       list-style: circle;
-      margin-bottom: 1rem;
+      margin-bottom: 0.625rem;
     }
 
     &__button {
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: 6rem;
+      margin-top: 3.75rem;
     }
   }
 }
@@ -61,17 +61,17 @@
 .summary {
   @include flex(center);
   flex-direction: column;
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   @include respond(md) {
-    padding: 6.25rem 0;
-    padding-bottom: 3rem;
+    padding: 3.90625rem 0;
+    padding-bottom: 1.875rem;
   }
   &__image {
     position: relative;
     display: inline-block;
     img {
-      height: 10rem;
-      width: 10rem;
+      height: 6.25rem;
+      width: 6.25rem;
       border-radius: 50%;
       border: 5px double var(--secondary);
       object-fit: cover;
@@ -94,15 +94,15 @@
   }
 
   &__info {
-    margin: 2rem 0 5rem;
+    margin: 1.25rem 0 3.125rem;
     text-align: center;
     h2 {
       font-weight: 700;
-      font-size: 2rem;
-      margin-bottom: 1rem;
+      font-size: 1.25rem;
+      margin-bottom: 0.625rem;
     }
     p {
-      font-size: 1.6rem;
+      font-size: 1rem;
       color: #777;
     }
   }
@@ -110,17 +110,17 @@
     width: 100%;
     text-align: center;
     h3 {
-      font-size: 1.6rem;
+      font-size: 1rem;
       font-weight: 600;
-      margin-bottom: 2rem;
+      margin-bottom: 1.25rem;
     }
     textarea {
       width: 90%;
-      min-height: 12rem;
-      border-radius: 1rem;
+      min-height: 7.5rem;
+      border-radius: 0.625rem;
       border: 1px solid #ddd;
-      font-size: 1.4rem;
-      padding: 1rem;
+      font-size: 0.875rem;
+      padding: 0.625rem;
       &:focus {
         outline: 1px solid var(--secondaryColor);
       }

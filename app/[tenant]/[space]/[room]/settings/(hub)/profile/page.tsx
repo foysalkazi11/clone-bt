@@ -152,7 +152,7 @@ const TenantProfile = ({ params }: PageProps) => {
             onSubmit={methods.handleSubmit(onEditTenant)}
           >
             {/* <HideOnMobile>
-              <header className="flex ai-center jc-between mb-30">
+              <header className="flex items-center justify-between mb-7">
                 <h1 className={styles.spaceform__heading}>Profile Settings</h1>
                 <SaveButton loading={loading} />
               </header>
@@ -165,18 +165,18 @@ const TenantProfile = ({ params }: PageProps) => {
                 <Textfield
                   name="tenantName"
                   label="Community Name"
-                  className="mb-30"
+                  className="mb-7"
                 />
                 <Textarea
                   name="description"
                   label="Description"
-                  className="mb-30"
+                  className="mb-7"
                   style={{ width: "100%" }}
                 />
                 <Textfield
                   name="replyToEmail"
                   label="Reply to Email"
-                  className="mb-30"
+                  className="mb-7"
                 />
               </div>
               <div>
@@ -224,7 +224,7 @@ const TenantProfile = ({ params }: PageProps) => {
               </div>
             </div>
             <div className={styles.bottomSaveBtn}>
-              <SaveButton style={{ width: "22rem" }} loading={loading} />
+              <SaveButton style={{ width: "13.7500rem" }} loading={loading} />
             </div>
           </form>
         </FormProvider>

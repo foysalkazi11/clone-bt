@@ -31,7 +31,7 @@ const BlogModalView = ({
           icon={faTimes}
           variant="outline"
           onClick={handleHideModal}
-          className="mr-10"
+          className="mr-2"
         />
       </header>
       <BlogDetails

@@ -259,7 +259,7 @@ const CreateMeetupNow = ({
             <Textfield label="Meetup Name" name="meetupName" />
             <Textarea label="Description" name="description" />
 
-            {/* <fieldset className=" flex jc-center">
+            {/* <fieldset className=" flex justify-center">
               <Button
                 type="submit"
                 align="center"

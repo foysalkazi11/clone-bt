@@ -6,7 +6,7 @@
   width: 100%;
   background-color: var(--background-light);
   min-height: var(--center-panel-header);
-  padding: 0 2rem;
+  padding: 0 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -15,22 +15,22 @@
   @include respond(md) {
     // position: fixed;
     // justify-content: center;
-    padding: 0 3rem;
+    padding: 0 1.875rem;
   }
   > h3,
   &__headline {
-    font-size: 2.4rem;
+    font-size: 1.5rem;
     font-weight: 300;
     display: flex;
     align-items: center;
     // justify-content: center;
     color: var(--color-text);
-    margin-right: 1rem;
+    margin-right: 0.625rem;
     @include respond(md) {
-      font-size: 2rem;
+      font-size: 1.25rem;
     }
     > svg {
-      margin-right: 1rem;
+      margin-right: 0.625rem;
     }
   }
 
@@ -42,32 +42,32 @@
 }
 
 .searchInput {
-  top: 1rem;
-  // right: 1rem !important;
+  top: 0.625rem;
+  // right: 0.625rem !important;
 
   width: 100%;
 
-  // max-width: calc(100% - 11rem) !important;
+  // max-width: calc(100% - 6.875rem) !important;
   @include respond(sm) {
-    // max-width: calc(100% - 6rem) !important;
-    // right: 2rem !important;
+    // max-width: calc(100% - 3.75rem) !important;
+    // right: 1.25rem !important;
   }
   &--isSpaceMute {
-    // right: 9rem !important;
-    // max-width: calc(100% - 14rem) !important;
+    // right: 5.625rem !important;
+    // max-width: calc(100% - 8.75rem) !important;
   }
 }
 
 .searchContainer {
   position: relative;
-  // top: 3rem;
-  // right: 6rem;
+  // top: 1.875rem;
+  // right: 3.75rem;
   width: 100%;
   margin: 0 auto;
-  // max-width: calc(100% - 11rem);
+  // max-width: calc(100% - 6.875rem);
   @include respond(sm) {
-    // max-width: calc(100% - 6rem);
-    // right: 3rem;
+    // max-width: calc(100% - 3.75rem);
+    // right: 1.875rem;
   }
 }
 
@@ -76,7 +76,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.625rem;
 
   &__description {
     font-size: 14px;
@@ -94,16 +94,16 @@
     color: var(--foreground);
     text-wrap: nowrap;
     // line-height: 14.63px;
-    // padding: 0.5rem 1rem;
+    // padding: 0.3125rem 0.625rem;
     // background-color: var(--background-dark);
-    // border-radius: 2rem;
+    // border-radius: 1.25rem;
     //background-color: #e8e5e5;
     // opacity: 0.5;
   }
 }
 
 .participantCount {
-  font-size: 1.4rem;
+  font-size: 0.875rem;
   font-weight: 500;
   margin-left: 5px;
   color: var(--primary);

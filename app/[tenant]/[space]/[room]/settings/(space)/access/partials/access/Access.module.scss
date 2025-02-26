@@ -2,39 +2,39 @@
 .access {
   //   @include sidePanelPaddingWrapper;
   &__title {
-    font-size: 1.8rem;
+    font-size: 1.125rem;
     font-weight: 400;
     color: var(--foreground-dark);
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
   }
   &__checkbox {
     display: flex;
     align-items: center;
-    margin: 3rem 0;
+    margin: 1.875rem 0;
   }
   &__toggle {
     border: 1px solid var(--border);
     border-radius: 9px;
-    padding: 1rem 2rem;
+    padding: 0.625rem 1.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 3rem;
+    margin-bottom: 1.875rem;
   }
 }
 
 .visibility {
   border: 1px solid var(--border);
-  padding: 2rem;
+  padding: 1.25rem;
   color: var(--foreground-light);
-  margin: 5rem 0;
+  margin: 3.125rem 0;
   &__options {
     li {
       cursor: pointer;
       color: var(--foreground-dark);
       font-weight: 600;
-      font-size: 1.4rem;
-      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      padding: 0.46875rem 0.625rem;
       transition: background-color 0.3s;
       &:hover {
         background-color: var(--background-dark);
@@ -47,11 +47,11 @@
 }
 
 .field {
-  margin-bottom: 3rem;
+  margin-bottom: 1.875rem;
   label {
     display: block;
-    margin-bottom: 1rem;
-    font-size: 1.6rem;
+    margin-bottom: 0.625rem;
+    font-size: 1rem;
     color: var(--foreground-dark);
   }
   &__input {
@@ -59,9 +59,9 @@
     input {
       flex-grow: 1;
       border: 1px solid var(--border);
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       font-style: italic;
-      padding: 1rem;
+      padding: 0.625rem;
       color: #aaa;
 
       &:focus {
@@ -72,7 +72,7 @@
       border: 1px solid var(--secondary);
       background-color: var(--secondary);
       color: var(--background);
-      padding: 1rem 2.5rem;
+      padding: 0.625rem 1.5625rem;
     }
   }
 }

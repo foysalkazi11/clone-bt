@@ -123,7 +123,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
                   ""
                 ) : (
                   <Icon
-                    className="ml-20"
+                    className="ml-5"
                     icon={isHome ? faHome : faBtHub}
                     size={24}
                   />

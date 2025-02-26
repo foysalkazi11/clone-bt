@@ -10,13 +10,13 @@
 
   z-index: 100;
   width: 100%;
-  padding: 1rem;
+  padding: 0.625rem;
   border: 1px solid var(--border);
   background-color: var(--background);
   // box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px 0px;
   // box-shadow: rgba(0, 0, 0, 0.2) 0px 0px 10px 0px;
   box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
-  border-radius: 0.5rem;
+  border-radius: 0.3125rem;
 
   &--desktopView {
     position: absolute;
@@ -25,10 +25,10 @@
 
   &__listContainer {
     width: 100%;
-    max-height: 15rem;
+    max-height: 9.375rem;
     overflow-y: scroll;
     overflow-x: hidden;
-    margin-top: 0.5rem;
+    margin-top: 0.3125rem;
     background-color: var(--background);
 
     // &::-webkit-scrollbar-track {
@@ -55,11 +55,11 @@
   }
 
   &__list {
-    padding: 1rem;
+    padding: 0.625rem;
     cursor: pointer;
     transition: all 0.2s ease-in-out;
     color: var(--foreground--dark);
-    font-size: 1.4rem;
+    font-size: 0.875rem;
     &--active {
       color: var(--primary);
     }

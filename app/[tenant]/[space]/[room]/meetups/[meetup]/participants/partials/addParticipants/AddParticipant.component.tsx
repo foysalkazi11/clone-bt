@@ -105,7 +105,7 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
       >
         {/* <IconButton
                 onClick={() => changePanel("addParticipants")}
-                className="mr-10"
+                className="mr-2"
                 variant="outline"
                 icon={faPlus}
                 />
@@ -129,7 +129,7 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           onChange={(e) => setMessage(e?.target?.value)}
         />
 
-        <fieldset className=" flex jc-center mt-20">
+        <fieldset className=" flex justify-center mt-5">
           <Button
             type="button"
             align="center"

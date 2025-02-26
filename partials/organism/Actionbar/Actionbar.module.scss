@@ -1,18 +1,18 @@
 @import "mixins";
 
-$headerHeight: 6.5rem;
+$headerHeight: 4.0625rem;
 
 .header {
   @include flex(between);
   position: relative;
-  padding: 1rem 2rem;
+  padding: 0.625rem 1.25rem;
   border-bottom: 1px solid var(--border);
   height: var(--center-panel-header);
   flex-shrink: 0;
   > h3,
   &__headline {
-    line-height: 3rem;
-    font-size: 2.1rem;
+    line-height: 1.875rem;
+    font-size: 1.3125rem;
     display: flex;
     align-items: center;
     flex: 1;

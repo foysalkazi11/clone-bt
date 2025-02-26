@@ -210,7 +210,7 @@ const InvitePanel = (props: InvitePanelProps) => {
     >
       <section className={styles.invite__wrapper}>
         <h2 className={styles.invite__title}>
-          <Icon icon={faPaperPlane} color="primary" className="mr-10" />
+          <Icon icon={faPaperPlane} color="primary" className="mr-2" />
           Invite Participants
         </h2>
         {usersOnly ? null : (
@@ -260,7 +260,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                             }
                           />
                           <Avatar
-                            size="2.5rem"
+                            size="1.5625rem"
                             src={imagePaths.profile(
                               tenant,
                               user?._id,
@@ -338,7 +338,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                 {selectedUsers.map((user) => (
                   <li key={user._id + user.email}>
                     <h6>
-                      <Avatar size={25} src={""} className="mr-10" />{" "}
+                      <Avatar size={25} src={""} className="mr-2" />{" "}
                       {getUserName(user)}
                     </h6>
                     <span>{user.role?.toLowerCase()}</span>
@@ -385,7 +385,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                               })
                             }
                           />
-                          <Avatar size="2.5rem" src={""} />
+                          <Avatar size="1.5625rem" src={""} />
                           <span className={styles["user-list__displayName"]}>
                             {group.groupName}
                           </span>
@@ -455,7 +455,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                 {selectedGroups.map((group) => (
                   <li key={group._id}>
                     <h6>
-                      <Avatar size={25} src={""} className="mr-10" />{" "}
+                      <Avatar size={25} src={""} className="mr-2" />{" "}
                       {group.groupName}
                     </h6>
                     <span>{group.role?.toLowerCase()}</span>

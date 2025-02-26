@@ -25,11 +25,11 @@
       width: 148px;
     }
     p {
-      width: 40rem;
+      width: 25rem;
       text-align: center;
       color: #777;
-      margin-top: 1rem;
-      line-height: 2rem;
+      margin-top: 0.625rem;
+      line-height: 1.25rem;
     }
   }
   &__main {
@@ -39,9 +39,9 @@
   }
   &__logo {
     width: 100%;
-    max-width: 22rem;
+    max-width: 13.75rem;
     height: auto;
-    margin: 2rem 1rem;
+    margin: 1.25rem 0.625rem;
     object-fit: contain;
     display: none;
     @include respond(md) {
@@ -49,25 +49,25 @@
     }
   }
   &__title {
-    font-size: 4rem;
+    font-size: 2.5rem;
     font-weight: 600;
     @include respond(md) {
-      font-size: 3.2rem;
+      font-size: 2rem;
     }
   }
   &__subtitle {
-    font-size: 1.6rem;
-    margin: 2rem 0 0;
-    padding: 0 1rem;
+    font-size: 1rem;
+    margin: 1.25rem 0 0;
+    padding: 0 0.625rem;
     text-align: center;
-    line-height: 2rem;
-    width: 65rem;
+    line-height: 1.25rem;
+    width: 40.625rem;
     @include respond(md) {
-      font-size: 1.5rem;
+      font-size: 0.9375rem;
     }
   }
   &__divider {
-    margin: 5rem;
+    margin: 3.125rem;
     position: relative;
     &::before,
     &::after {
@@ -76,42 +76,42 @@
       top: 50%;
       transform: translateY(1px);
       // width: 100%;
-      width: 20rem;
+      width: 12.5rem;
       height: 2px;
       background-color: #eee;
       @include respond(lg) {
-        width: 15rem;
+        width: 9.375rem;
       }
       @include respond(sm) {
-        width: 10rem;
+        width: 6.25rem;
       }
       @include respond(xsm) {
-        width: 5rem;
+        width: 3.125rem;
       }
     }
     &::before {
-      right: calc(100% + 2rem);
+      right: calc(100% + 1.25rem);
     }
     &::after {
-      left: calc(100% + 2rem);
+      left: calc(100% + 1.25rem);
     }
   }
   &__social {
-    margin-bottom: 5rem;
+    margin-bottom: 3.125rem;
     > button {
       &:not(:last-child) {
-        margin-right: 2rem;
+        margin-right: 1.25rem;
       }
     }
   }
   &__suggestion {
-    padding: 0 1rem;
-    font-size: 1.5rem;
-    line-height: 2rem;
+    padding: 0 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
     text-align: center;
     color: #777;
     @include respond(md) {
-      font-size: 1.4rem;
+      font-size: 0.875rem;
     }
     a {
       color: var(--primary, #fe5d1f);
@@ -121,19 +121,19 @@
 }
 
 .form {
-  margin-top: 5rem;
+  margin-top: 3.125rem;
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 53rem;
-  padding: 0 2rem;
+  max-width: 33.125rem;
+  padding: 0 1.25rem;
   @include respond(sm) {
-    padding: 0 1rem;
+    padding: 0 0.625rem;
   }
   input {
     width: 100%;
-    margin-bottom: 3rem;
-    padding: 1.5rem 3rem;
+    margin-bottom: 1.875rem;
+    padding: 0.9375rem 1.875rem;
     font-size: 16px;
     border-radius: 9px;
     border: 2px solid #aaa;
@@ -144,14 +144,14 @@
   button {
     background-color: var(--primary);
     color: white;
-    font-size: 1.6rem;
-    height: 5rem;
-    width: 23rem;
+    font-size: 1rem;
+    height: 3.125rem;
+    width: 14.375rem;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto;
     border-radius: 5px;
-    margin-top: 2rem;
+    margin-top: 1.25rem;
   }
 }

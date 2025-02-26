@@ -31,7 +31,7 @@ const DateControl = (props: DateControlProps) => {
       <Textfield required value={label} disabled />
       <Icon
         icon={faCalendar}
-        size={"2rem"}
+        size={"1.2500rem"}
         className={styles.date__icon}
         color={active ? "primary" : "var(--foreground)"}
       />

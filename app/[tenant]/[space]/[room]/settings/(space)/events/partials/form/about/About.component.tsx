@@ -6,9 +6,9 @@ import DatePicker from "@atomic/atoms/Forms/datepicker/Datepicker.component";
 
 const About = ({ active }: { active: string }) => {
   return (
-    <TabContent id="about" value={active} className="ml-50 mr-50">
-      <Textfield label="Meetup Name" className="mb-20" name="name" />
-      <Textarea label="Description" className="mb-20" name="description" />
+    <TabContent id="about" value={active} className="ml-12 mr-12">
+      <Textfield label="Meetup Name" className="mb-5" name="name" />
+      <Textarea label="Description" className="mb-5" name="description" />
       <div className="row">
         <div className="col-6">
           <DatePicker fluid name="createdAtStringType" />

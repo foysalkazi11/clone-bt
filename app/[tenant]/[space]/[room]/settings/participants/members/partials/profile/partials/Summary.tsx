@@ -38,7 +38,7 @@ const Summary = (member: FilterUser) => {
           <p>{date}</p>
         </div>
       </div>
-      <Table table={table} className="mt-30" />
+      <Table table={table} className="mt-7" />
     </Fragment>
   );
 };

@@ -122,7 +122,7 @@ export const EmbedViewer = (props: ViewerProps) => {
           variant="gray"
           iconColor="gray"
           onClick={onHide}
-          className="mr-10"
+          className="mr-2"
         />
 
         {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
@@ -132,23 +132,23 @@ export const EmbedViewer = (props: ViewerProps) => {
               alt={linkMetaData?.platform?.name!}
               height={32}
               width={32}
-              className="mr-10"
+              className="mr-2"
             />
           ) : (
-            <span className="mr-10">
+            <span className="mr-2">
               {/* If the favicon is not an image, display it as text (emoji) */}
               {linkMetaData?.platform?.favicon}
             </span>
           )
         ) : (
-          <Icon size={32} className="mr-10">
+          <Icon size={32} className="mr-2">
             {icon}
           </Icon>
         )}
         <h3 className={`truncate line-clamp-two`}>{name}</h3>
-        <div className="flex ai-center">
+        <div className="flex items-center">
           <IconButton
-            style={{ marginRight: "0.5rem" }}
+            style={{ marginRight: "0.3125rem" }}
             iconSize={20}
             icon={faShareNodes}
             onClick={() => {
@@ -159,7 +159,7 @@ export const EmbedViewer = (props: ViewerProps) => {
           />
           {props?.contentFrom !== "archive" && (
             <IconButton
-              style={{ marginRight: "0.5rem" }}
+              style={{ marginRight: "0.3125rem" }}
               iconSize={20}
               icon={faBarsStaggered}
               onClick={addToStream}
@@ -258,7 +258,14 @@ const Frame = (props: ContentFragment) => {
   const { token } = useUser();
   const { slug: tenant } = useTenant();
 
-  const { mediaType, url, previewUrl, folderId, versionId, _id: mediaId } = props;
+  const {
+    mediaType,
+    url,
+    previewUrl,
+    folderId,
+    versionId,
+    _id: mediaId,
+  } = props;
   const [isNotionLink, isPublic] = url?.includes("notion.site")
     ? [true, true]
     : url?.includes("notion.so")

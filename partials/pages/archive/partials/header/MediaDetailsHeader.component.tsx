@@ -30,12 +30,12 @@ const MediaDetailsHeader = ({
           >
             {name || "The Title of media"}
             {isPrivate && (
-              <Icon icon={faLock} size={12} className="ml-10" color="gray" />
+              <Icon icon={faLock} size={12} className="ml-2" color="gray" />
             )}
           </h6>
         </div>
         <div className={styles.headerContainer__mediaHeader}>
-          <Avatar size="3rem" src={userImage} />
+          <Avatar size="1.8750rem" src={userImage} />
           <p className={styles.headerContainer__username}>{userName}</p>
         </div>
       </div>

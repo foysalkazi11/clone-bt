@@ -4,8 +4,8 @@ $background-1: #eaeef3;
 $border: #e7e7e7;
 $border-1: #d9d9d9;
 
-$spaceHeight: 8rem;
-$roomHeight: 5rem;
+$spaceHeight: 5rem;
+$roomHeight: 3.125rem;
 
 .page {
   width: 100vw;
@@ -13,7 +13,7 @@ $roomHeight: 5rem;
   max-height: 100vh;
   overflow: hidden;
   display: flex;
-  gap: 2rem;
+  gap: 1.25rem;
   > main {
     background-color: var(--background-dark);
     border-right: 1px solid var(--border);
@@ -23,25 +23,25 @@ $roomHeight: 5rem;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     grid-auto-rows: 10px;
-    column-gap: 5rem;
+    column-gap: 3.125rem;
     margin: auto;
   }
 }
 
 %container {
   background-color: var(--background-light);
-  min-width: 24rem;
+  min-width: 15rem;
   border-radius: 15px;
 }
 %space {
-  font-size: 1.6rem;
+  font-size: 1rem;
   font-weight: 600;
   display: flex;
   align-items: center;
 }
 .space {
   @extend %container;
-  min-width: 24rem;
+  min-width: 15rem;
   // position: relative;
   display: flex;
   flex-direction: column;
@@ -51,7 +51,7 @@ $roomHeight: 5rem;
     justify-content: space-between;
     color: var(--primary);
     height: $spaceHeight;
-    padding: 0.5rem 2rem;
+    padding: 0.3125rem 1.25rem;
     transition: visibility 0.3s ease-in-out;
     position: relative;
     cursor: pointer;
@@ -69,8 +69,8 @@ $roomHeight: 5rem;
     transform: translateX(-50%);
     background: var(--background-dark);
     border: 1px solid var(--color-grey-2);
-    height: 3rem;
-    width: 3rem;
+    height: 1.875rem;
+    width: 1.875rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -88,8 +88,8 @@ $roomHeight: 5rem;
   justify-content: space-between;
   border-top: 1px solid var(--border);
   height: $roomHeight;
-  font-size: 1.4rem;
-  padding: 0 2rem;
+  font-size: 0.875rem;
+  padding: 0 1.25rem;
   cursor: grab;
   background-color: var(--background-light);
   transition: visibility 0.3s ease-in-out;
@@ -110,20 +110,20 @@ $roomHeight: 5rem;
 */
 
 .panel {
-  padding: 2rem 5rem;
+  padding: 1.25rem 3.125rem;
   &__hero {
     img {
       width: 100%;
     }
     p {
-      margin: 2rem 1rem;
-      line-height: 2rem;
+      margin: 1.25rem 0.625rem;
+      line-height: 1.25rem;
     }
     a {
       background-color: var(--primary);
       color: white;
-      padding: 1.5rem;
-      width: 25rem;
+      padding: 0.9375rem;
+      width: 15.625rem;
       display: block;
       margin: auto;
       text-align: center;
@@ -132,24 +132,24 @@ $roomHeight: 5rem;
   &__info {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.625rem;
     color: var(--primary);
-    margin: 2rem 0;
+    margin: 1.25rem 0;
     > div {
       flex-grow: 1;
       border: 1px solid var(--primary);
       text-align: center;
-      padding: 1rem;
+      padding: 0.625rem;
       border-radius: 5px;
     }
     h5 {
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       font-weight: 500;
     }
     span {
-      font-size: 3.6rem;
+      font-size: 2.25rem;
       font-weight: 600;
-      line-height: 4rem;
+      line-height: 2.5rem;
     }
   }
 }

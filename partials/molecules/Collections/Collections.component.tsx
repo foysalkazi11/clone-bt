@@ -680,7 +680,7 @@ export const SingleCollection = (props: SingleCollectionProps) => {
           )}
         </div>
 
-        <div className="flex ai-center">
+        <div className="flex items-center">
           <p className={styles.singleCollectionContainer__items}>{itemCount}</p>
           {showMoreMenu && (
             <Menu items={dotMenus}>
@@ -889,7 +889,7 @@ const CreateCollectionForm = ({
             <Checkbox name="liveFilters" label="Live Filters" />
           </fieldset>
 
-          <fieldset className="col-12 mt-20 flex jc-center">
+          <fieldset className="col-12 mt-5 flex justify-center">
             <Button
               type="submit"
               align="center"
