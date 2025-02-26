@@ -79,7 +79,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
         variables: {
           input: {
             spaceId: spaceId.slug,
-            spaceBlogId: slug,
+            spaceBlogId: slug!,
           },
         },
       });

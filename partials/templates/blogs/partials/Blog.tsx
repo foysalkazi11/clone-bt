@@ -120,7 +120,7 @@ const BlogView = (props: Blog) => {
         <footer className={`${styles[`${blogView}__footer`]}`}>
           <div className="flex items-center gap-2">
             <Avatar
-              src={getAvatarPath(tenantSlug, author._id, { domain: true })}
+              src={getAvatarPath(tenantSlug, author?._id!, { domain: true })}
               size="1.5000rem"
             />
             {isDraft ? (
