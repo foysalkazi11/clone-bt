@@ -2,6 +2,7 @@
 
 import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
+  faArrowRight,
   faBooks as faBooksSolid,
   faGear as faGearSolid,
 } from "@fortawesome/pro-solid-svg-icons";
@@ -94,6 +95,13 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
     if (right && isTablet && !isMobile) closePanel("right");
   };
 
+  const handleNavigation = () => {
+    const route = isHome
+      ? navigation.toTenant()
+      : navigation.toSpace({ space: "home", spaceType: "space" });
+    router.push(route);
+  };
+
   return (
     <Panel
       always
@@ -112,23 +120,31 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           </h3>
           <span>
             {isMobile && (
-              <Link
-                href={
-                  isHome
-                    ? navigation.toTenant()
-                    : navigation.toSpace({ space: "home", spaceType: "space" })
-                }
-              >
-                {active === "Spaces" && params.space !== "home" ? (
-                  ""
-                ) : (
+              <>
+                {params.space !== "home" && (
                   <Icon
-                    className="ml-5"
+                    className="ml-5 mr-4"
                     icon={isHome ? faHome : faBtHub}
                     size={24}
+                    onClick={handleNavigation}
                   />
                 )}
-              </Link>
+
+                <Icon
+                  // className="ml-5"
+                  icon={faArrowRight}
+                  size={24}
+                  onClick={() => closePanel("left")}
+                />
+
+                {/* <IconButton
+                      variant="fade"
+                      icon={faArrowRight}
+                      // size={30}
+                      className="mr-2"
+                      iconColor={isMobile ? undefined : "primary"}
+                    /> */}
+              </>
             )}
           </span>
         </header>

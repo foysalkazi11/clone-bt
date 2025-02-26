@@ -64,9 +64,22 @@ query GetUserMuteStatus($userId: String!) {
   getUserMuteStatus(userId: $userId)
 }
 `);
+export const GET_USER_MUTE_AND_FAVORITE_STATUS = gql(`
+query GetUserMuteAndFavoriteStatus($userId: String!) {
+  getUserMuteAndFavoriteStatus(userId: $userId) {
+    isFavorite
+    isMuted
+  }
+}
+`);
 
 export const MUTE_A_USER = gql(`
 mutation MuteAUser($userId: String!) {
   muteAUser(userId: $userId)
+}
+`);
+export const Favorite_A_USER = gql(`
+mutation AddAUserToFavorite($userId: String!) {
+  addAUserToFavorite(userId: $userId)
 }
 `);
