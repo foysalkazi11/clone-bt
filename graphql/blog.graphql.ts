@@ -10,6 +10,7 @@ export const SPACE_BLOG = gql(`
     createdAt
     updatedAt
     coverImage
+    customThumbnail
     averageRatings
     ratingsCount
     totalRatings
@@ -17,7 +18,6 @@ export const SPACE_BLOG = gql(`
     type
     commentCounts
 		viewCounts
-    isDraft
     isPublished
     publishDate
     commentCounts

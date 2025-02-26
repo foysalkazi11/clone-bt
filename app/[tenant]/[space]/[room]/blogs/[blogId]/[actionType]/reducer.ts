@@ -45,7 +45,7 @@ function reducer(state: State, action: Action): State {
           name: getUserName(blog.author),
         },
         access: blog.blogAccess || SpaceAccessEnum.Public,
-        date: parseISO(blog.publishDate) || null,
+        date: blog.publishDate ? parseISO(blog.publishDate) : null,
         tags: blog.keywords || [],
         thumbnail: blog.customThumbnail || blog.coverImage || "",
       };

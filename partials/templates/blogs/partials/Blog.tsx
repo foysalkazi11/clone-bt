@@ -45,7 +45,7 @@ const BlogView = (props: Blog) => {
     author,
     createdAt,
     coverImage,
-    isDraft,
+    customThumbnail,
     isPublished,
     publishDate,
     blogView = "blogGridViewContainer",
@@ -133,7 +133,7 @@ const BlogView = (props: Blog) => {
     >
       <img
         className={`${styles[`${blogView}__coverImage`]}`}
-        src={coverImage || DEFAULT_BLOG_PLACEHOLDER}
+        src={customThumbnail || coverImage || DEFAULT_BLOG_PLACEHOLDER}
         alt={title}
       />
 

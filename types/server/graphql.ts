@@ -5628,6 +5628,7 @@ export type BlogFragment = {
   createdAt: any;
   updatedAt: any;
   coverImage?: string | null;
+  customThumbnail?: string | null;
   averageRatings?: number | null;
   ratingsCount?: number | null;
   totalRatings?: number | null;
@@ -5635,7 +5636,6 @@ export type BlogFragment = {
   type?: string | null;
   commentCounts?: number | null;
   viewCounts?: number | null;
-  isDraft?: boolean | null;
   isPublished?: boolean | null;
   publishDate?: any | null;
   author?: {
@@ -5669,6 +5669,7 @@ export type CreateBlogMutation = {
     createdAt: any;
     updatedAt: any;
     coverImage?: string | null;
+    customThumbnail?: string | null;
     averageRatings?: number | null;
     ratingsCount?: number | null;
     totalRatings?: number | null;
@@ -5676,7 +5677,6 @@ export type CreateBlogMutation = {
     type?: string | null;
     commentCounts?: number | null;
     viewCounts?: number | null;
-    isDraft?: boolean | null;
     isPublished?: boolean | null;
     publishDate?: any | null;
     author?: {
@@ -5711,6 +5711,7 @@ export type EditBlogMutation = {
     createdAt: any;
     updatedAt: any;
     coverImage?: string | null;
+    customThumbnail?: string | null;
     averageRatings?: number | null;
     ratingsCount?: number | null;
     totalRatings?: number | null;
@@ -5718,7 +5719,6 @@ export type EditBlogMutation = {
     type?: string | null;
     commentCounts?: number | null;
     viewCounts?: number | null;
-    isDraft?: boolean | null;
     isPublished?: boolean | null;
     publishDate?: any | null;
     author?: {
@@ -5765,6 +5765,7 @@ export type BlogsQuery = {
       createdAt: any;
       updatedAt: any;
       coverImage?: string | null;
+      customThumbnail?: string | null;
       averageRatings?: number | null;
       ratingsCount?: number | null;
       totalRatings?: number | null;
@@ -5772,7 +5773,6 @@ export type BlogsQuery = {
       type?: string | null;
       commentCounts?: number | null;
       viewCounts?: number | null;
-      isDraft?: boolean | null;
       isPublished?: boolean | null;
       publishDate?: any | null;
       author?: {
@@ -5808,6 +5808,7 @@ export type GetASpaceBlogByIdQuery = {
     createdAt: any;
     updatedAt: any;
     coverImage?: string | null;
+    customThumbnail?: string | null;
     averageRatings?: number | null;
     ratingsCount?: number | null;
     totalRatings?: number | null;
@@ -5815,7 +5816,6 @@ export type GetASpaceBlogByIdQuery = {
     type?: string | null;
     commentCounts?: number | null;
     viewCounts?: number | null;
-    isDraft?: boolean | null;
     isPublished?: boolean | null;
     publishDate?: any | null;
     author?: {
@@ -5861,6 +5861,7 @@ export type GetAllPopularBlogsQuery = {
       createdAt: any;
       updatedAt: any;
       coverImage?: string | null;
+      customThumbnail?: string | null;
       averageRatings?: number | null;
       ratingsCount?: number | null;
       totalRatings?: number | null;
@@ -5868,7 +5869,6 @@ export type GetAllPopularBlogsQuery = {
       type?: string | null;
       commentCounts?: number | null;
       viewCounts?: number | null;
-      isDraft?: boolean | null;
       isPublished?: boolean | null;
       publishDate?: any | null;
       approveStatus?: {
@@ -5910,6 +5910,7 @@ export type GetAllFeaturedBlogsQuery = {
       createdAt: any;
       updatedAt: any;
       coverImage?: string | null;
+      customThumbnail?: string | null;
       averageRatings?: number | null;
       ratingsCount?: number | null;
       totalRatings?: number | null;
@@ -5917,7 +5918,6 @@ export type GetAllFeaturedBlogsQuery = {
       type?: string | null;
       commentCounts?: number | null;
       viewCounts?: number | null;
-      isDraft?: boolean | null;
       isPublished?: boolean | null;
       publishDate?: any | null;
       approveStatus?: {
@@ -5959,6 +5959,7 @@ export type GetAllRecentBlogsQuery = {
       createdAt: any;
       updatedAt: any;
       coverImage?: string | null;
+      customThumbnail?: string | null;
       averageRatings?: number | null;
       ratingsCount?: number | null;
       totalRatings?: number | null;
@@ -5966,7 +5967,6 @@ export type GetAllRecentBlogsQuery = {
       type?: string | null;
       commentCounts?: number | null;
       viewCounts?: number | null;
-      isDraft?: boolean | null;
       isPublished?: boolean | null;
       publishDate?: any | null;
       approveStatus?: {
@@ -6025,6 +6025,7 @@ export type BlogForApprovalQuery = {
       createdAt: any;
       updatedAt: any;
       coverImage?: string | null;
+      customThumbnail?: string | null;
       averageRatings?: number | null;
       ratingsCount?: number | null;
       totalRatings?: number | null;
@@ -6032,7 +6033,6 @@ export type BlogForApprovalQuery = {
       type?: string | null;
       commentCounts?: number | null;
       viewCounts?: number | null;
-      isDraft?: boolean | null;
       isPublished?: boolean | null;
       publishDate?: any | null;
       approveStatus?: {
@@ -15055,6 +15055,7 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
           { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
@@ -15062,7 +15063,6 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
-          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
           { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
@@ -18783,6 +18783,7 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
           { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
@@ -18790,7 +18791,6 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
-          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
           { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
@@ -18897,6 +18897,7 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
           { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
@@ -18904,7 +18905,6 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
-          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
           { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
@@ -19066,6 +19066,7 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
           { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
@@ -19073,7 +19074,6 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
-          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
           { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
@@ -19180,6 +19180,7 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
           { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
@@ -19187,7 +19188,6 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
-          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
           { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
@@ -19370,6 +19370,7 @@ export const GetAllPopularBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
           { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
@@ -19377,7 +19378,6 @@ export const GetAllPopularBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
-          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
           { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
@@ -19509,6 +19509,7 @@ export const GetAllFeaturedBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
           { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
@@ -19516,7 +19517,6 @@ export const GetAllFeaturedBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
-          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
           { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
@@ -19648,6 +19648,7 @@ export const GetAllRecentBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
           { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
@@ -19655,7 +19656,6 @@ export const GetAllRecentBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
-          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
           { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
@@ -19849,6 +19849,7 @@ export const BlogForApprovalDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdAt" } },
           { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
           { kind: "Field", name: { kind: "Name", value: "coverImage" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
           { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
           { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
@@ -19856,7 +19857,6 @@ export const BlogForApprovalDocument = {
           { kind: "Field", name: { kind: "Name", value: "type" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
-          { kind: "Field", name: { kind: "Name", value: "isDraft" } },
           { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },

@@ -43,6 +43,8 @@ import { formatISO, parseISO } from "date-fns";
 import styles from "./page.module.scss";
 import { functions } from "lodash";
 import { parseImageFromJson } from "@atomic/molecules/Editor/utils/parseImage";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import BlogDetails from "@atomic/pages/blog/details/page";
 interface BlogDetailsProps {
   params: {
     blogId: string;
@@ -66,6 +68,7 @@ const BlogEdit = (props: BlogDetailsProps) => {
   });
 
   const [autosave, setAutosave] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
 
   const { data } = useQuery(GET_BLOG_FORM, {
     variables: {
@@ -156,7 +159,7 @@ const BlogEdit = (props: BlogDetailsProps) => {
 
     const autosave = setInterval(() => {
       setAutosave(true);
-    }, 60 * 1000);
+    }, 30 * 1000);
 
     return () => {
       setAutosave(false);
@@ -172,10 +175,6 @@ const BlogEdit = (props: BlogDetailsProps) => {
     }
   }, [autosave, hookForm, onSubmit]);
 
-  console.log({
-    isDirty: hookForm.formState.isDirty,
-    state: hookForm.formState.errors,
-  });
   async function onDeleteBlog() {
     try {
       await deleteBlog({
@@ -193,29 +192,11 @@ const BlogEdit = (props: BlogDetailsProps) => {
     }
   }
 
-  async function onUnpublishBlog() {
-    try {
-      await editBlog({
-        variables: {
-          input: {
-            spaceId: space,
-            editId: blogId,
-            editableObject: {
-              isPublished: false,
-              isDraft: true,
-            },
-          },
-        },
-      });
-      toastSuccess("Blog unpublished successfully");
-      router.push(navigate.toSpace({ page: routes.library.blogs }));
-    } catch (error) {
-      notification("error", "Failed to unpublish blog");
-    }
-  }
-
   return (
     <Fragment>
+      <Modal show={showPreview} hideModal={() => setShowPreview(false)}>
+        <BlogDetails params={props.params} />
+      </Modal>
       <AdminHeader
         middleText="Blog"
         onClose={() => {
@@ -229,39 +210,24 @@ const BlogEdit = (props: BlogDetailsProps) => {
         middleIcon={faMessagePen}
         rightSide={
           <div className="flex">
-            <IconButton icon={faEye} variant="outline" className="mr-2" />
-            <IconButton icon={faSave} variant="outline" className="mr-2" />
-            <Menu
-              items={[
-                {
-                  title: "Edit",
-                  icon: faPen,
-                  url: navigate.toSpace({
-                    page: routes.library.blogs,
-                    extension: [blogId, "edit"],
-                  }),
-                },
-                { title: "Delete", icon: faTrash, handler: onDeleteBlog },
-                {
-                  title: "Unpublish",
-                  icon: faEyeSlash,
-                  handler: onUnpublishBlog,
-                },
-              ]}
-            >
-              <IconButton
-                icon={faEllipsisV}
-                size={30}
-                iconSize={20}
-                variant="outline"
-              />
-            </Menu>
+            <IconButton
+              icon={faEye}
+              variant="outline"
+              className="mr-2"
+              onClick={() => setShowPreview(true)}
+            />
+            <IconButton
+              icon={faSave}
+              variant="outline"
+              className="mr-2"
+              onClick={hookForm.handleSubmit((data) => onSubmit(data, false))}
+            />
           </div>
         }
       />
       <FormProvider {...hookForm}>
         <div className={styles.editor}>
-          <section className="px-12 pt-12 pb-1">
+          <section className="px-8 pt-6 pb-1">
             <Textfield name="title" label="Title" className="mb-5" />
           </section>
           <TiptapEditor
