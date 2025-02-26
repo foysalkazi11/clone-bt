@@ -100,6 +100,12 @@ export type AddNewParticipantsToDirectMeet = {
   users: Array<Scalars["ID"]["input"]>;
 };
 
+export type AddNewParticipantsToMeet = {
+  isDirectMeet?: InputMaybe<Scalars["Boolean"]["input"]>;
+  meetId: Scalars["String"]["input"];
+  users: Array<Scalars["ID"]["input"]>;
+};
+
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
@@ -748,6 +754,7 @@ export type CreateEditSpaceBlog = {
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
+  customThumbnail?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -941,6 +948,7 @@ export type CreateNewSpaceBlog = {
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
+  customThumbnail?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -2641,6 +2649,7 @@ export type Mutation = {
   /**   Sound */
   addNewNotificationSound?: Maybe<Scalars["String"]["output"]>;
   addNewParticipantsToDirectMeet: Scalars["String"]["output"];
+  addNewParticipantsToMeet: Scalars["String"]["output"];
   /**  Favorite */
   addOrRemoveAnEntityToFavoriteList: EntitiesWithPagination;
   addOrRemoveContentsToASpaceArchive: Scalars["String"]["output"];
@@ -2841,6 +2850,10 @@ export type MutationAddNewNotificationSoundArgs = {
 
 export type MutationAddNewParticipantsToDirectMeetArgs = {
   input: AddNewParticipantsToDirectMeet;
+};
+
+export type MutationAddNewParticipantsToMeetArgs = {
+  input: AddNewParticipantsToMeet;
 };
 
 export type MutationAddOrRemoveAnEntityToFavoriteListArgs = {
@@ -4498,7 +4511,7 @@ export type SpaceBlog = {
   _id: Scalars["ID"]["output"];
   accessStatus?: Maybe<InviteStatusType>;
   approveStatus?: Maybe<ApproveStatusType>;
-  author: UserProfile;
+  author?: Maybe<UserProfile>;
   averageRatings?: Maybe<Scalars["Float"]["output"]>;
   blogAccess?: Maybe<SpaceAccessEnum>;
   body?: Maybe<Scalars["String"]["output"]>;
@@ -4507,6 +4520,7 @@ export type SpaceBlog = {
   contextId?: Maybe<Scalars["String"]["output"]>;
   coverImage?: Maybe<Scalars["String"]["output"]>;
   createdAt: Scalars["AWSDateTime"]["output"];
+  customThumbnail?: Maybe<Scalars["String"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
   draftBody?: Maybe<Scalars["String"]["output"]>;
   groupIds?: Maybe<Array<BasicGroup>>;
@@ -5595,13 +5609,13 @@ export type BlogFragment = {
   isDraft?: boolean | null;
   publishDate?: any | null;
   isPublished?: boolean | null;
-  author: {
+  author?: {
     __typename?: "UserProfile";
     _id: string;
     firstName?: string | null;
     lastName?: string | null;
     displayName: string;
-  };
+  } | null;
   spaceId: {
     __typename?: "BasicSpace";
     name: string;
@@ -5637,13 +5651,13 @@ export type CreateBlogMutation = {
     isDraft?: boolean | null;
     publishDate?: any | null;
     isPublished?: boolean | null;
-    author: {
+    author?: {
       __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
       displayName: string;
-    };
+    } | null;
     spaceId: {
       __typename?: "BasicSpace";
       name: string;
@@ -5680,13 +5694,13 @@ export type EditBlogMutation = {
     isDraft?: boolean | null;
     publishDate?: any | null;
     isPublished?: boolean | null;
-    author: {
+    author?: {
       __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
       displayName: string;
-    };
+    } | null;
     spaceId: {
       __typename?: "BasicSpace";
       name: string;
@@ -5735,13 +5749,13 @@ export type BlogsQuery = {
       isDraft?: boolean | null;
       publishDate?: any | null;
       isPublished?: boolean | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;
@@ -5779,13 +5793,13 @@ export type GetASpaceBlogByIdQuery = {
     isDraft?: boolean | null;
     publishDate?: any | null;
     isPublished?: boolean | null;
-    author: {
+    author?: {
       __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
       displayName: string;
-    };
+    } | null;
     spaceId: {
       __typename?: "BasicSpace";
       name: string;
@@ -5837,13 +5851,13 @@ export type GetAllPopularBlogsQuery = {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;
@@ -5887,13 +5901,13 @@ export type GetAllFeaturedBlogsQuery = {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;
@@ -5937,13 +5951,13 @@ export type GetAllRecentBlogsQuery = {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;
@@ -6004,13 +6018,13 @@ export type BlogForApprovalQuery = {
         __typename?: "ApproveStatusType";
         currentStatus?: BlogApproveStatusEnum | null;
       } | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;
@@ -9354,6 +9368,15 @@ export type AddNewParticipantsToDirectMeetMutationVariables = Exact<{
 export type AddNewParticipantsToDirectMeetMutation = {
   __typename?: "Mutation";
   addNewParticipantsToDirectMeet: string;
+};
+
+export type AddNewParticipantsToMeetMutationVariables = Exact<{
+  input: AddNewParticipantsToMeet;
+}>;
+
+export type AddNewParticipantsToMeetMutation = {
+  __typename?: "Mutation";
+  addNewParticipantsToMeet: string;
 };
 
 export type MentionFragment = {
@@ -26413,6 +26436,54 @@ export const AddNewParticipantsToDirectMeetDocument = {
 } as unknown as DocumentNode<
   AddNewParticipantsToDirectMeetMutation,
   AddNewParticipantsToDirectMeetMutationVariables
+>;
+export const AddNewParticipantsToMeetDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddNewParticipantsToMeet" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "AddNewParticipantsToMeet" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addNewParticipantsToMeet" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddNewParticipantsToMeetMutation,
+  AddNewParticipantsToMeetMutationVariables
 >;
 export const MentionsDocument = {
   kind: "Document",

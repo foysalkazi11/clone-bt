@@ -303,4 +303,9 @@ export const ADD_NEW_PARTICIPANT_TO_DIRECT_MEET = gql(`
   mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {
   addNewParticipantsToDirectMeet(input: $input)
 }
-  `);
+`);
+export const ADD_NEW_PARTICIPANT_TO_MEET = gql(`
+mutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {
+  addNewParticipantsToMeet(input: $input)
+}
+`);

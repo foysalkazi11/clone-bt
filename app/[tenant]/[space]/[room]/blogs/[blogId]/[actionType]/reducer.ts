@@ -44,7 +44,7 @@ function reducer(state: State, action: Action): State {
         ...state,
         description: blog.description || "",
         author: {
-          id: blog.author._id,
+          id: blog?.author?._id || "",
           name: getUserName(blog.author),
         },
       };

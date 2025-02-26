@@ -46,7 +46,7 @@ const BlogDetails = (props: BlogDetailsProps) => {
             <div className={styles.blog__info}>
               <h4>
                 <Avatar
-                  src={getAvatarPath(tenant, blog?.author._id!, {
+                  src={getAvatarPath(tenant, blog?.author?._id!, {
                     domain: true,
                   })}
                   size="4.5rem"

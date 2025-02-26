@@ -11,7 +11,6 @@ import { useMutation, useQuery } from "@apollo/client";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
 import {
-  CREATE_MEET_INVITE,
   GET_A_SCHEDULE_MEETUP_INVITE_LIST,
   SEND_MESSAGES_TO_MEET_PARTICIPANTS,
 } from "@graphql/meetup.graphql";
@@ -19,6 +18,8 @@ import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
+import { CreateMeetInviteInput } from "@type/graphql";
+import useCreateNewMeetingInvite from "hooks/api/meetup/useCreateNewMeetingInvite";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -46,14 +47,13 @@ const Invite = ({
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   const debounceValue = useDebounce(inputValue, 300);
   const { data } = useToGetMentionList(debounceValue, true, "home");
-  const [handleMeetupInvite] = useMutation(CREATE_MEET_INVITE);
   const [handleResendMessageToMeetupInvite] = useMutation(
     SEND_MESSAGES_TO_MEET_PARTICIPANTS,
   );
   const [rowSelection, setRowSelection] = React.useState({});
   const [messageParticipant, setMessageParticipant] = React.useState(false);
   //console.log({ message });
-
+  const createMeetingInvite = useCreateNewMeetingInvite();
   const { data: scheduleMeetingInviteListData } = useQuery(
     GET_A_SCHEDULE_MEETUP_INVITE_LIST,
     {
@@ -94,21 +94,17 @@ const Invite = ({
     try {
       setInviteLoading(true);
 
-      await handleMeetupInvite({
-        variables: {
-          input: {
-            meetId: editMeetupId,
-            scheduleMeetMembers: selectedUsers?.map((user) => ({
-              email: user?.email || "",
-              userId: user?._id || null,
-              message,
-              plainContent: content?.plainContent || message,
-              content: content?.content || "",
-              files: content?.files || [],
-              linkUrls: content?.linkUrls || [],
-            })),
-          },
-        },
+      await createMeetingInvite({
+        meetId: editMeetupId,
+        scheduleMeetMembers: selectedUsers?.map((user) => ({
+          email: user?.email || "",
+          userId: user?._id || null,
+          message,
+          plainContent: content?.plainContent || message,
+          content: content?.content || "",
+          files: content?.files || [],
+          linkUrls: content?.linkUrls || [],
+        })),
       });
 
       setInviteLoading(false);

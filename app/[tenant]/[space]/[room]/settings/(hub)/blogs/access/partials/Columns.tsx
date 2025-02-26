@@ -66,7 +66,7 @@ const getColumns = (
         <TippyTooltip>
           <div className={styles.nameContainer}>
             <Avatar
-              src={imagePaths.profile(slug, member._id, "avatar", true)}
+              src={imagePaths.profile(slug, member?._id || "", "avatar", true)}
               size={30}
             />
           </div>
