@@ -22,7 +22,7 @@ type Documents = {
   "\n  query AppSettingId($input: GetApplicationSettingIdInput!) {\n    getApplicationSettingId(input: $input)\n  }\n": typeof types.AppSettingIdDocument;
   "\n  mutation UpdateAnApplicationSettingForUser($input: EditApplicationSetting!) {\n    updateAnApplicationSettingForUser(input: $input) {\n      ...ApplicationSetting\n    }\n  }\n": typeof types.UpdateAnApplicationSettingForUserDocument;
   "\n  mutation DeleteAnApplicationForUser($appSettingId: String!) {\n    deleteAnApplicationForUser(appSettingId: $appSettingId)\n  }\n": typeof types.DeleteAnApplicationForUserDocument;
-  "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    isDraft\n    isPublished\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n": typeof types.BlogFragmentDoc;
+  "\n  fragment Blog on SpaceBlog {\n    _id\n    title\n    body\n    draftBody\n    description\n    createdAt\n    updatedAt\n    coverImage\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n": typeof types.BlogFragmentDoc;
   "\n  mutation CreateBlog($input: CreateNewSpaceBlog!) {\n    createNewSpaceBlog(input: $input) {\n      ...Blog\n    }\n  }\n": typeof types.CreateBlogDocument;
   "\n  mutation EditBlog($input: EditSpaceBlog!) {\n    editASpaceBlog(input: $input) {\n      ...Blog\n    }\n  }\n": typeof types.EditBlogDocument;
   "\n  mutation DeleteBlog($input: GetASpaceBlogById!) {\n    deleteSpaceBlog(input: $input)\n  }\n": typeof types.DeleteBlogDocument;
@@ -34,7 +34,7 @@ type Documents = {
   "\n  query GetAllRecentBlogs($input: GetSpaceInput!) {\n    getAllRecentBlogs(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          publishedAt\n        }\n      }\n    }\n  }\n": typeof types.GetAllRecentBlogsDocument;
   "\n  query SpaceForBlogHub($input: SpacesWithPublishedBlogsInput!) {\n    getSpacesWithPublishedBlogs(input: $input) {\n      _id\n      name\n      slug\n      blogsCount\n    }\n  }\n": typeof types.SpaceForBlogHubDocument;
   "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n        contextId\n      }\n      total\n    }\n  }\n": typeof types.BlogForApprovalDocument;
-  "\n  query SpaceBlogAccess($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      accessStatus\n    }\n  }\n": typeof types.SpaceBlogAccessDocument;
+  "\n  query BlogForm($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      _id\n      title\n      draftBody\n      description\n      blogAccess\n      accessStatus\n      keywords\n      customThumbnail\n      coverImage\n      publishDate\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      author {\n        _id\n        firstName\n        lastName\n        displayName\n      }\n    }\n  }\n": typeof types.BlogFormDocument;
   "\n  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {\n    approveBlogForHub(input: $input)\n  }\n": typeof types.ApproveBlogForHubDocument;
   "\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n": typeof types.PublishBlogForHubDocument;
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n": typeof types.GetAllGroupsForATenantDocument;
@@ -225,7 +225,7 @@ const documents: Documents = {
     types.UpdateAnApplicationSettingForUserDocument,
   "\n  mutation DeleteAnApplicationForUser($appSettingId: String!) {\n    deleteAnApplicationForUser(appSettingId: $appSettingId)\n  }\n":
     types.DeleteAnApplicationForUserDocument,
-  "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    isDraft\n    isPublished\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n":
+  "\n  fragment Blog on SpaceBlog {\n    _id\n    title\n    body\n    draftBody\n    description\n    createdAt\n    updatedAt\n    coverImage\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n":
     types.BlogFragmentDoc,
   "\n  mutation CreateBlog($input: CreateNewSpaceBlog!) {\n    createNewSpaceBlog(input: $input) {\n      ...Blog\n    }\n  }\n":
     types.CreateBlogDocument,
@@ -249,8 +249,8 @@ const documents: Documents = {
     types.SpaceForBlogHubDocument,
   "\n  query BlogForApproval($input: GetAllSubmittedToHubBlogInput!) {\n    getAllSubmittedBlogsToHub(input: $input) {\n      blogs {\n        ...Blog\n        approveStatus {\n          currentStatus\n        }\n        contextId\n      }\n      total\n    }\n  }\n":
     types.BlogForApprovalDocument,
-  "\n  query SpaceBlogAccess($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      accessStatus\n    }\n  }\n":
-    types.SpaceBlogAccessDocument,
+  "\n  query BlogForm($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      _id\n      title\n      draftBody\n      description\n      blogAccess\n      accessStatus\n      keywords\n      customThumbnail\n      coverImage\n      publishDate\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      author {\n        _id\n        firstName\n        lastName\n        displayName\n      }\n    }\n  }\n":
+    types.BlogFormDocument,
   "\n  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {\n    approveBlogForHub(input: $input)\n  }\n":
     types.ApproveBlogForHubDocument,
   "\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n":
@@ -663,8 +663,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    isDraft\n    isPublished\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n",
-): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    slug\n    title\n    body\n    description\n    createdAt\n    updatedAt\n    coverImage\n    images\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    isDraft\n    isPublished\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n"];
+  source: "\n  fragment Blog on SpaceBlog {\n    _id\n    title\n    body\n    draftBody\n    description\n    createdAt\n    updatedAt\n    coverImage\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n",
+): (typeof documents)["\n  fragment Blog on SpaceBlog {\n    _id\n    title\n    body\n    draftBody\n    description\n    createdAt\n    updatedAt\n    coverImage\n    averageRatings\n    ratingsCount\n    totalRatings\n    myRating\n    type\n    commentCounts\n\t\tviewCounts\n    isDraft\n    publishDate\n    commentCounts\n\t\tviewCounts\n    publishDate\n    author {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    spaceId {\n      name\n      name\n      slug\n      spaceType\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -735,8 +735,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query SpaceBlogAccess($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      accessStatus\n    }\n  }\n",
-): (typeof documents)["\n  query SpaceBlogAccess($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      accessStatus\n    }\n  }\n"];
+  source: "\n  query BlogForm($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      _id\n      title\n      draftBody\n      description\n      blogAccess\n      accessStatus\n      keywords\n      customThumbnail\n      coverImage\n      publishDate\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      author {\n        _id\n        firstName\n        lastName\n        displayName\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query BlogForm($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      _id\n      title\n      draftBody\n      description\n      blogAccess\n      accessStatus\n      keywords\n      customThumbnail\n      coverImage\n      publishDate\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      author {\n        _id\n        firstName\n        lastName\n        displayName\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

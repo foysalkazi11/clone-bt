@@ -40,7 +40,6 @@ type Blog = TSingleBlog & {
 const BlogView = (props: Blog) => {
   const {
     _id,
-    slug,
     spaceId,
     title,
     author,
@@ -210,7 +209,7 @@ const BlogView = (props: Blog) => {
                 {
                   icon: faTrash,
                   title: "Delete",
-                  handler: () => onDeleteBlog(_id!, slug!, spaceId.slug!),
+                  // handler: () => onDeleteBlog(_id!, slug!, spaceId.slug!),
                 },
               ]}
             >

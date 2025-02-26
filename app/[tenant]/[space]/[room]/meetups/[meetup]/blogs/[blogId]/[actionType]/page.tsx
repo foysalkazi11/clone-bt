@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { useRouter } from "next/navigation";
-import BlogEditor from "@atomic/pages/blog/edit/page";
+// import BlogEditor from "@atomic/pages/blog/edit/page";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 
 interface BlogDetailsProps {
@@ -17,7 +17,7 @@ const BlogEditorPage = (props: BlogDetailsProps) => {
   return (
     <>
       <Actionbar onCustomBack={() => router.back()} title="Blog Editor" />
-      <BlogEditor params={props.params} />
+      {/* <BlogEditor params={props.params} /> */}
     </>
   );
 };

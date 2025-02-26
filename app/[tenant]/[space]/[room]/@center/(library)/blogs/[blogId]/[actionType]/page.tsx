@@ -17,7 +17,6 @@ import {
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
-import BlogEditor from "@atomic/pages/blog/edit/page";
 import { useRouter } from "next/navigation";
 import routes from "routes";
 import { useMutation, useQuery } from "@apollo/client";
@@ -25,6 +24,7 @@ import {
   DELETE_SPACE_BLOG,
   EDIT_SPACE_BLOG,
   GET_BLOG,
+  GET_BLOG_FORM,
   GET_SPACE_BLOGS,
 } from "@graphql/blog.graphql";
 import useNavigation from "hooks/useNavigation";
@@ -67,7 +67,7 @@ const BlogEdit = (props: BlogDetailsProps) => {
 
   const [autosave, setAutosave] = useState(false);
 
-  const { data } = useQuery(GET_BLOG, {
+  const { data } = useQuery(GET_BLOG_FORM, {
     variables: {
       input: {
         spaceId: space,
@@ -78,7 +78,7 @@ const BlogEdit = (props: BlogDetailsProps) => {
     onCompleted(data) {
       if (!data) return;
       const blog = data.getASpaceBlogById;
-      const content = JSON.parse(blog?.body!);
+      const content = JSON.parse(blog?.draftBody!);
       hookForm.reset({
         title: blog.title,
         body: content,
@@ -127,11 +127,10 @@ const BlogEdit = (props: BlogDetailsProps) => {
               editId: blogId,
               editableObject: {
                 title: data.title,
-                isPublished: blog?.isPublished || !isDraft,
-                body: isDraft ? blog?.body : content,
                 isDraft: isDraft,
                 draftBody: content,
                 coverImage: coverImage,
+                ...(!isDraft && { isPublished: true, body: content }),
               },
             },
           },
@@ -141,7 +140,7 @@ const BlogEdit = (props: BlogDetailsProps) => {
           window.location.replace(
             navigate.toSpace({
               page: routes.library.blogs,
-              extension: [response.data?.editASpaceBlog.slug!],
+              extension: [response.data?.editASpaceBlog._id!],
             }),
           );
         }
@@ -149,7 +148,7 @@ const BlogEdit = (props: BlogDetailsProps) => {
         console.log(error);
       }
     },
-    [blog, blogId, editBlog, navigate, space],
+    [blogId, editBlog, navigate, space],
   );
 
   useEffect(() => {
@@ -199,7 +198,7 @@ const BlogEdit = (props: BlogDetailsProps) => {
       await editBlog({
         variables: {
           input: {
-            spaceId: blog?.spaceId.slug!,
+            spaceId: space,
             editId: blogId,
             editableObject: {
               isPublished: false,

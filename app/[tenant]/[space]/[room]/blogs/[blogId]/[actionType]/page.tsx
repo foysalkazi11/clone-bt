@@ -23,7 +23,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import {
   EDIT_SPACE_BLOG,
   GET_BLOG,
-  GET_BLOG_ACCESS_STATUS,
+  GET_BLOG_FORM,
 } from "@graphql/blog.graphql";
 import { useParams } from "next/navigation";
 import {
@@ -48,7 +48,7 @@ import { isFuture, parseISO } from "date-fns";
 import { uploadImage } from "utils/image/uploadImage";
 
 const BlogPage = () => {
-  const { blogId, space, room, actionType } = useParams<
+  const { blogId, space } = useParams<
     Params & { blogId: string; actionType: "edit" | "create" }
   >();
 
@@ -60,7 +60,7 @@ const BlogPage = () => {
 
   const ref = useRef(false);
   const [users, setUsers] = useState<AddUserSuggestion[]>([]);
-  const { data: blogData } = useQuery(GET_BLOG, {
+  const { data } = useQuery(GET_BLOG_FORM, {
     variables: {
       input: {
         spaceId: space,
@@ -85,37 +85,7 @@ const BlogPage = () => {
       },
     },
   });
-
-  const { data } = useQuery(GET_BLOG_ACCESS_STATUS, {
-    variables: {
-      input: {
-        spaceBlogId: blogId,
-        spaceId: space,
-        roomSlug: room === "room" ? "" : room,
-      },
-    },
-    // onCompleted: (data) => {
-    //   if (!data) return;
-    //   setAccess(
-    //     data.getASpaceBlogById.accessStatus
-    //   );
-    // },
-  });
   const [editBlog] = useMutation(EDIT_SPACE_BLOG);
-  // const onEditBlog = (key: keyof CreateEditSpaceBlog, value: any) => {
-  //   editBlog({
-  //     variables: {
-  //       input: {
-  //         spaceId: space,
-  //         editId: blogId,
-  //         editableObject: {
-  //           [key]: value,
-  //         },
-  //       },
-  //     },
-  //   });
-  // };
-
   useEffect(() => {
     if (!ref.current) return;
     editBlog({
@@ -129,13 +99,14 @@ const BlogPage = () => {
             publishDate: state.date,
             blogAccess: state.access,
             keywords: state.tags,
+            customThumbnail: state.thumbnail,
           },
         },
       },
     });
   }, [blogId, editBlog, space, state]);
 
-  const blog = blogData?.getASpaceBlogById ?? null;
+  const blog = data?.getASpaceBlogById ?? null;
   function onInvite() {}
   function onPublish() {}
   return (

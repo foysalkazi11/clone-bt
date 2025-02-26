@@ -1,11 +1,11 @@
 import React, { Fragment, useEffect, useMemo } from "react";
 import styles from "./StatusTracker.module.scss";
-import { BlogApproveStatusEnum, SpaceBlogAccessQuery } from "@type/graphql";
+import { BlogApproveStatusEnum, BlogFormQuery } from "@type/graphql";
 import { format, parseISO } from "date-fns";
 import { preconnect } from "react-dom";
 import BlogPublish from "@atomic/organism/Alert/BlogPublish.component";
 
-type ApproveStatus = SpaceBlogAccessQuery["getASpaceBlogById"]["approveStatus"];
+type ApproveStatus = BlogFormQuery["getASpaceBlogById"]["approveStatus"];
 interface Status {
   label: string;
   active: boolean;

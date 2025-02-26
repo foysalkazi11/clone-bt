@@ -1,9 +1,5 @@
-import { AddUserSuggestion } from "@atomic/organism/AddMember/AddMember.organism";
-import {
-  CreateEditSpaceBlog,
-  GetASpaceBlogByIdQuery,
-  SpaceAccessEnum,
-} from "@type/graphql";
+import { BlogFormQuery, SpaceAccessEnum } from "@type/graphql";
+import { parseISO } from "date-fns";
 import getUserName from "utils/string/userName";
 
 export enum ActionKind {
@@ -13,7 +9,7 @@ export enum ActionKind {
 export type Action =
   | {
       type: ActionKind.HYDRATE_BLOG;
-      payload: GetASpaceBlogByIdQuery;
+      payload: BlogFormQuery;
     }
   | {
       type: ActionKind.UPDATE_BLOG;
@@ -48,6 +44,10 @@ function reducer(state: State, action: Action): State {
           id: blog.author?._id!,
           name: getUserName(blog.author),
         },
+        access: blog.blogAccess || SpaceAccessEnum.Public,
+        date: parseISO(blog.publishDate) || null,
+        tags: blog.keywords || [],
+        thumbnail: blog.customThumbnail || blog.coverImage || "",
       };
 
     case ActionKind.UPDATE_BLOG:
