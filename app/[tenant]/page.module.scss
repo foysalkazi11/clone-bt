@@ -2,7 +2,7 @@
 
 @import "mixins";
 
-$offsetX: 30rem;
+$offsetX: 18.75rem;
 @mixin button {
   border: none;
   background-color: transparent;
@@ -28,8 +28,8 @@ $offsetX: 30rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 3.5rem;
-  width: 3.5rem;
+  height: 2.1875rem;
+  width: 2.1875rem;
   border-radius: 50%;
   background-color: transparent;
   cursor: pointer;
@@ -45,7 +45,7 @@ $offsetX: 30rem;
   width: 60%;
   border-bottom: 1px solid #ddd;
   position: relative;
-  // margin-bottom: 2rem;
+  // margin-bottom: 1.25rem;
   // display: flex;
   // justify-content: space-between;
   // align-items: center;
@@ -55,7 +55,7 @@ $offsetX: 30rem;
   //   bottom: -2.5px;
   //   left: 0;
   //   height: 4px;
-  //   width: 20rem;
+  //   width: 12.5rem;
   //   border-radius: 5px;
   //   background-color: var(--secondary);
   // }
@@ -63,21 +63,21 @@ $offsetX: 30rem;
 
 .headline {
   color: var(--foreground-dark);
-  font-size: 1.8rem;
+  font-size: 1.125rem;
   font-weight: 500;
-  padding: 1.5rem 0.5rem;
+  padding: 0.9375rem 0.3125rem;
   width: 100%;
-  // margin-bottom: 3rem;
+  // margin-bottom: 1.875rem;
   text-wrap: nowrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-right: 2rem;
+  padding-right: 1.25rem;
   &__link {
     font-family: var(--font-inter);
-    font-size: 1.6rem;
+    font-size: 1rem;
     font-weight: 400;
-    line-height: 1.9rem;
+    line-height: 1.1875rem;
     color: var(--primary);
     align-items: end;
   }
@@ -85,30 +85,30 @@ $offsetX: 30rem;
 
 .wrapper {
   width: 100%;
-  max-width: 138rem;
+  max-width: 86.25rem;
   height: auto;
   margin: 0 auto;
   overflow: auto;
   // display: flex;
   &__data {
     width: 100%;
-    margin: 2rem 0rem;
+    margin: 1.25rem 0rem;
 
     @include respond(md) {
-      margin: 3rem 0rem;
+      margin: 1.875rem 0rem;
     }
   }
   &__meetings {
-    margin-left: 8rem;
+    margin-left: 5rem;
     width: 35%;
-    max-height: 80rem;
+    max-height: 50rem;
     background-color: white;
   }
 }
 
 .menu {
-  margin-bottom: 3rem;
-  padding: 0 2rem;
+  margin-bottom: 1.875rem;
+  padding: 0 1.25rem;
   @include flex(between);
   &__filter {
     width: 100%;
@@ -119,40 +119,40 @@ $offsetX: 30rem;
     }
   }
   &__Theme {
-    margin-left: 2rem;
+    margin-left: 1.25rem;
   }
 
   &__button {
     @include button;
-    // width: 7.8rem;
-    // height: 3.1rem;
+    // width: 4.875rem;
+    // height: 1.9375rem;
   }
   &__search {
     @include search;
-    margin-left: 2rem;
+    margin-left: 1.25rem;
   }
   &__mybutton {
     @include button;
     color: var(--primary, #fe5d1f);
-    width: 16.4rem;
-    height: 4.2rem;
+    width: 10.25rem;
+    height: 2.625rem;
     position: relative;
     text-wrap: nowrap;
-    font-size: 1.6rem;
+    font-size: 1rem;
     @include respond(sm) {
-      font-size: 1.4rem;
+      font-size: 0.875rem;
     }
     &__mobile {
       background-color: #fff4f0;
     }
     & span {
       position: absolute;
-      right: -1rem;
-      top: -1rem;
+      right: -0.625rem;
+      top: -0.625rem;
       background-color: var(--primary, #fe5d1f);
       color: white;
-      height: 2rem;
-      width: 2rem;
+      height: 1.25rem;
+      width: 1.25rem;
       @include flex(center);
       border-radius: 50%;
     }
@@ -161,12 +161,12 @@ $offsetX: 30rem;
 
 .mobileActionButtonContainer {
   width: 100%;
-  // padding: 3.5rem 2rem;
+  // padding: 2.1875rem 1.25rem;
   padding-bottom: 0;
   @include flex(start);
-  gap: 1.8rem;
+  gap: 1.125rem;
   // @include respond(sm) {
-  //   gap: 1.5rem;
+  //   gap: 0.9375rem;
   // }
 
   // overflow-x: scroll; /* Enable horizontal scrolling */
@@ -183,15 +183,15 @@ $offsetX: 30rem;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 3rem;
-  padding-left: 2rem;
+  gap: 1.875rem;
+  padding-left: 1.25rem;
   // @include respond(xxl) {
-  //   padding-left: 1.7rem;
+  //   padding-left: 1.0625rem;
   // }
 
   &__viewAllPageContainer {
-    // margin-right: 2rem;
-    margin-bottom: 5rem;
+    // margin-right: 1.25rem;
+    margin-bottom: 3.125rem;
   }
 
   &__titleContainer {
@@ -199,13 +199,13 @@ $offsetX: 30rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-right: 2.4rem;
+    padding-right: 1.5rem;
 
     &__viewAll {
       font-family: Inter;
-      font-size: 1.6rem;
+      font-size: 1rem;
       font-weight: 400;
-      line-height: 1.9rem;
+      line-height: 1.1875rem;
       color: var(--primary);
     }
   }
@@ -213,9 +213,9 @@ $offsetX: 30rem;
   &__viewAllCardContainer {
     width: 100%;
     @include flex(start);
-    gap: 1.6rem;
+    gap: 1rem;
     @include respond(md) {
-      gap: 1.6rem;
+      gap: 1rem;
     }
     @include respond(sm) {
       justify-content: center;
@@ -225,9 +225,9 @@ $offsetX: 30rem;
   &__cardContainer {
     width: 100%;
     @include flex(start);
-    gap: 2.1rem;
+    gap: 1.3125rem;
     @include respond(md) {
-      gap: 1.6rem;
+      gap: 1rem;
     }
     overflow-x: scroll; /* Enable horizontal scrolling */
     scrollbar-width: none; /* Hide scrollbar (works in most browsers) */
@@ -241,9 +241,9 @@ $offsetX: 30rem;
 
   &__card {
     flex-shrink: 0;
-    padding-right: 2rem;
+    padding-right: 1.25rem;
     @include respond(md) {
-      padding-right: 1.6rem;
+      padding-right: 1rem;
     }
   }
 }
@@ -254,7 +254,7 @@ $offsetX: 30rem;
 .customCheckbox {
   opacity: 0;
   position: absolute;
-  margin-left: 2rem;
+  margin-left: 1.25rem;
 }
 
 .customLabel {
@@ -274,7 +274,7 @@ $offsetX: 30rem;
 
 .customIconMoon,
 .customIconSun {
-  font-size: 2rem; /* Slightly increase icon size for new width */
+  font-size: 1.25rem; /* Slightly increase icon size for new width */
   color: #fff;
 }
 

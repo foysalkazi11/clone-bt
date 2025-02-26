@@ -1,4 +1,4 @@
-$radioButtonSize: 2rem;
+$radioButtonSize: 1.25rem;
 @import "mixins";
 
 .radioButtonContainer {
@@ -6,7 +6,7 @@ $radioButtonSize: 2rem;
   align-items: center;
   // justify-content: space-between;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 1.25rem;
 }
 
 .field {
@@ -14,7 +14,7 @@ $radioButtonSize: 2rem;
   flex-direction: column;
   & > h5 {
     font-weight: 400;
-    margin-bottom: 1.2rem;
+    margin-bottom: 0.75rem;
   }
 }
 
@@ -31,7 +31,7 @@ $radioButtonSize: 2rem;
   }
 
   &_content {
-    padding-left: 3rem;
+    padding-left: 1.875rem;
     position: relative;
     line-height: $radioButtonSize;
     //margin-bottom: $radioButtonSize;

@@ -138,7 +138,7 @@ const PhoneNumberWithCountryCodeTextfield = ({
           // ref={timezoneRef}
           virtualized
           style={{
-            top: "4.5rem",
+            top: "2.8125rem",
             position: "absolute",
           }}
         />

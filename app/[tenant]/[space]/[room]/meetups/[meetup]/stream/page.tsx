@@ -25,7 +25,7 @@ const Stream = (props: PageProps) => {
       <Actionbar title="Stream">
         {chatId ||
         currentMeetup?.type === AVMeetupType.ScheduledMeeting ? null : (
-          <div className="flex ai-center mr-20">
+          <div className="flex items-center mr-5">
             <TippyTooltip content="Show Stream">
               <span>
                 <Togglebutton

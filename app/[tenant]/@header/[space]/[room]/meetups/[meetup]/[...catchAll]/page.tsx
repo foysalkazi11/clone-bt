@@ -189,20 +189,20 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
       {viewStatus !== "past" && userMeetupStatus.isPreviewed && (
         <div className={`${styles.header__middle}`}>
           <div className={`${styles.headerMiddleInfo}`}>
-            <div className="d-flex ai-center jc-center">
+            <div className="flex items-center justify-center">
               <Icon
                 icon={faRecordVinyl}
                 size={24}
                 color="primary"
-                className="mr-10"
+                className="mr-2"
               />
               <h2
                 className={`${styles.headerMiddleInfo__title} `}
                 style={{
                   maxWidth: isSM
                     ? meetupTimer === "NONE"
-                      ? "20rem"
-                      : "15rem"
+                      ? "12.5000rem"
+                      : "9.3750rem"
                     : "100%",
                 }}
               >
@@ -226,7 +226,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
       {/* {!userMeetupStatus.isPreviewed && userId && <UserAvatarWithMenu />} */}
 
       {/* <Avatar
-        size="3.5rem"
+        size="2.1875rem"
         src={imagePaths.profile(tenant, userId, "avatar", true)}
         status={userId ? "online" : "offline"}
         isUser={!!userId}

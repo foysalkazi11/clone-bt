@@ -5,11 +5,11 @@
   // min-height: 100vh;
   &__header {
     @include flex(between);
-    padding: 1.5rem 2rem;
+    padding: 0.9375rem 1.25rem;
     border-bottom: 1px solid var(--border);
     > h2 {
       color: #656565;
-      font-size: 2.1rem;
+      font-size: 1.3125rem;
     }
   }
   &__actions {
@@ -19,7 +19,7 @@
       border-radius: 50%;
       padding: 8px;
       &:not(:last-child) {
-        margin-right: 1rem;
+        margin-right: 0.625rem;
       }
       > svg {
         color: var(--foreground);
@@ -27,9 +27,9 @@
     }
   }
   &__content {
-    padding: 0 2rem;
+    padding: 0 1.25rem;
     @include respond(400px) {
-      padding: 0 1rem;
+      padding: 0 0.625rem;
     }
   }
   &__items {
@@ -38,27 +38,27 @@
 }
 
 .meetup {
-  padding: 2rem 0;
+  padding: 1.25rem 0;
   &:not(:last-child) {
     border-bottom: 1px solid var(--border);
   }
   > h3 {
-    font-size: 1.6rem;
+    font-size: 1rem;
     font-weight: 500;
     color: var(--primary, #fe5d1f);
-    margin-bottom: 1rem;
+    margin-bottom: 0.625rem;
   }
   > p {
-    font-size: 1.4rem;
-    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    margin-bottom: 0.3125rem;
   }
   > span {
-    font-size: 1.4rem;
+    font-size: 0.875rem;
   }
   // > button {
   //   @include flex(C);
-  //   margin-top: 1rem;
-  //   font-size: 1.4rem;
+  //   margin-top: 0.625rem;
+  //   font-size: 0.875rem;
   //   border: 1px solid var(--foreground-dark);
   //   padding: 7px 15px;
   //   color: var(--foreground);
@@ -78,13 +78,13 @@
 .meetupActionButtons {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.625rem;
 }
 
 .meetupButton {
   @include flex(C);
-  margin-top: 1rem;
-  font-size: 1.4rem;
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
   border: 1px solid var(--foreground-dark);
   padding: 7px 15px;
   color: var(--foreground);

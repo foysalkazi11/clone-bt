@@ -30,11 +30,11 @@ const Tickets = (props: TicketsProps) => {
   };
 
   return (
-    <TabContent id="tickets" value={active} className="ml-50 mr-50">
+    <TabContent id="tickets" value={active} className="ml-12 mr-12">
       {showForm ? <TicketForm ticket={formData} onClose={onCloseForm} /> : <TicketList />}
       {!showForm && (
         <button className={styles.button} onClick={() => setShowForm(true)}>
-          <Icon icon={faPlus} className="mr-10" color="white" /> Add Ticket
+          <Icon icon={faPlus} className="mr-2" color="white" /> Add Ticket
         </button>
       )}
     </TabContent>
@@ -96,13 +96,13 @@ const TicketForm = ({ onClose }: any) => {
       </div>
       <div className="row">
         <div className="col-12">
-          <Textfield name="name" label="Package Name" className="mb-20" />
+          <Textfield name="name" label="Package Name" className="mb-5" />
         </div>
         <div className="col-6">
-          <Textfield type="number" name="price" label="Price" className="mb-20" />
+          <Textfield type="number" name="price" label="Price" className="mb-5" />
         </div>
         <div className="col-6">
-          <Textfield type="number" label="Quantity" className="mb-20" name="quantity" />
+          <Textfield type="number" label="Quantity" className="mb-5" name="quantity" />
         </div>
         <div className="col-12">
           <Tree keys={keys} onChange={setKeys} />

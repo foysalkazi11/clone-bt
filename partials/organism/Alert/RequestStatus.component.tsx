@@ -51,7 +51,7 @@ const RequestStatus = (props: RequestStatusProps) => {
       <header className={styles.alert__header}>
         <h3>
           <Icon
-            className="mr-5"
+            className="mr-1"
             size={20}
             icon={faCircleExclamation}
             color={Colors[accessStatus]}

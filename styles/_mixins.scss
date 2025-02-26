@@ -152,29 +152,29 @@
   // border: 1px solid var(--border);
   border-top: none;
   overflow: auto;
-  padding: 2rem 2rem;
+  padding: 1.25rem 1.25rem;
   @include respond(md) {
-    padding: 2rem;
+    padding: 1.25rem;
   }
 }
 @mixin sidePanelPaddingWrapper {
-  padding: 1.5rem 3rem;
+  padding: 0.9375rem 1.875rem;
   @include respond(lg) {
-    padding: 1.5rem;
+    padding: 0.9375rem;
   }
   @include respond(md) {
-    padding: 1.5rem 2rem;
+    padding: 0.9375rem 1.25rem;
     height: 100%;
   }
   @include respond(400px) {
-    padding: 1.5rem;
+    padding: 0.9375rem;
   }
 }
 
 @mixin contentGridLayout {
   width: 100%;
   display: grid;
-  gap: 2rem;
+  gap: 1.25rem;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: auto;
   margin: auto;

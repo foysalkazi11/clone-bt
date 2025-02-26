@@ -225,7 +225,7 @@ const ContentList = (props: ContentListProps) => {
                 alt=""
               />
               <figcaption>
-                <div className="flex ai-center">
+                <div className="flex items-center">
                   {mediaType === MediaTypeEnum.Link &&
                   linkMetaData?.platform?.favicon ? (
                     !isEmoji(linkMetaData?.platform?.favicon) ? (
@@ -235,7 +235,7 @@ const ContentList = (props: ContentListProps) => {
                         className={styles.image__linkImage}
                       />
                     ) : (
-                      <span className="mr-5">
+                      <span className="mr-1">
                         {/* If the favicon is not an image, display it as text (emoji) */}
                         {linkMetaData?.platform?.favicon}
                       </span>
@@ -243,7 +243,7 @@ const ContentList = (props: ContentListProps) => {
                   ) : (
                     <Icon
                       size={20}
-                      className="mr-5"
+                      className="mr-1"
                       onClick={() =>
                         onFileIconClick(
                           getFileExtension(media?.url || ""),
@@ -263,11 +263,11 @@ const ContentList = (props: ContentListProps) => {
                     styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]
                   }
                 >
-                  <div className="d-flex ai-center">
+                  <div className="flex items-center">
                     <Avatar
                       src={senderInfo?.image}
-                      size="1.6rem"
-                      className="mr-10"
+                      size="1.0000rem"
+                      className="mr-2"
                       userName={userName || ""}
                       avatarClick={() => onAvatarClick(senderInfo?._id || "")}
                     />

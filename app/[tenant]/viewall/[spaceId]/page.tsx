@@ -144,7 +144,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
   return (
     <div>
       <Header tenant={params.tenant} />
-      <HideOnDesktop style={{ padding: "3.5rem 2rem" }}>
+      <HideOnDesktop style={{ padding: "2.1875rem 1.2500rem" }}>
         <LinkButtons />
       </HideOnDesktop>
       {/* banner */}
@@ -160,7 +160,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
           <div className={styles.menu}>
             <div className={styles.menu__filter}>
               <button className={styles.menu__button}>
-                <Icon icon={faSliders} size={16} className="mr-10" /> Filter
+                <Icon icon={faSliders} size={16} className="mr-2" /> Filter
               </button>
               <button className={styles.menu__search}>
                 <Icon icon={faSearch} size={16} />
@@ -180,7 +180,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
                   icon={faTimes}
                   variant="gray"
                   iconColor="gray"
-                  className="mr-20"
+                  className="mr-5"
                   onClick={() => router.push(navigation.toTenant())}
                 />
               </div>
@@ -219,14 +219,14 @@ const LinkButtons = () => {
       <LinkBtn
         href={navigation.toTenant(routes.hub)}
         btnText="Spaces Hub"
-        icon={<Icon className="mr-10" icon={faBtHub} size={20} />}
+        icon={<Icon className="mr-2" icon={faBtHub} size={20} />}
         // counter={mySpaceCount?.getMySpacesCount}
         isMobile={isMd}
       />
       {/* <LinkBtn
         counter={mySpaceCount?.getMySpacesCount}
         btnText="My Meetups"
-        icon={<Icon icon={faCameraWeb} size={18} className="mr-10" />}
+        icon={<Icon icon={faCameraWeb} size={18} className="mr-2" />}
         isMobile={isMd}
       /> */}
     </div>

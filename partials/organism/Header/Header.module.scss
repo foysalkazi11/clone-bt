@@ -8,15 +8,15 @@
   height: var(--header);
   padding: 0 var(--padding-right);
   &__logo {
-    height: 4.8rem;
-    width: 4.8rem;
+    height: 3rem;
+    width: 3rem;
   }
   &__navigation {
     display: flex;
     align-items: center;
   }
   &__social {
-    margin-right: 10rem;
+    margin-right: 6.25rem;
     display: flex;
     align-items: center;
     > button {
@@ -26,27 +26,27 @@
         filter: grayscale(100);
       }
       &:not(:last-child) {
-        margin-right: 1rem;
+        margin-right: 0.625rem;
       }
     }
   }
 }
 
 // .auth {
-//   font-size: 1.8rem;
+//   font-size: 1.125rem;
 //   @include flex(center);
 //   @include respond(sm) {
 //     display: none;
 //   }
 //   & > a {
 //     @include flex(center);
-//     height: 3.6rem;
-//     width: 11rem;
+//     height: 2.25rem;
+//     width: 6.875rem;
 //     border-radius: 5px;
 //   }
 //   &__login {
 //     color: var(--primary, #fe5d1f);
-//     margin-right: 2rem;
+//     margin-right: 1.25rem;
 //     border: 1px solid transparent;
 //     transition: border 0.2s ease-in-out;
 //     &:hover {

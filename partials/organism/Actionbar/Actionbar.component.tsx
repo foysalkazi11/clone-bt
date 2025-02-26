@@ -81,7 +81,7 @@ const Actionbar = (props: ActionbarProps) => {
               variant="fade"
               icon={faArrowLeft}
               // size={30}
-              className="mr-10"
+              className="mr-2"
               iconColor={isMobile ? undefined : "primary"}
               onClick={() => {
                 //Custom back button
@@ -94,13 +94,13 @@ const Actionbar = (props: ActionbarProps) => {
           {isMobile &&
             icon &&
             (typeof icon === "string" ? (
-              <Icon className="mr-10" color="primary" size={24}>
+              <Icon className="mr-2" color="primary" size={24}>
                 {icon}
               </Icon>
             ) : (
-              <Icon icon={icon} className="mr-10" color="primary" size={24} />
+              <Icon icon={icon} className="mr-2" color="primary" size={24} />
             ))}
-          {image && <img src={image} alt="logo" width={32} className="mr-10" />}
+          {image && <img src={image} alt="logo" width={32} className="mr-2" />}
           {titlePrefix}
           {title}
           {titleSuffix}

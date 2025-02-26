@@ -6,43 +6,43 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  margin: 2rem;
+  margin: 1.25rem;
   @include respond(md) {
-    margin-top: 8rem;
+    margin-top: 5rem;
   }
 
   &__todayDate {
-    font-size: 1.6rem;
+    font-size: 1rem;
     color: var(--foreground);
-    padding: 0.5rem 1rem;
+    padding: 0.3125rem 0.625rem;
     border: 1px solid var(--primary);
     border-radius: 20px;
   }
   &__title {
-    font-size: 3.6rem;
+    font-size: 2.25rem;
     color: var(--primary);
-    padding: 1rem;
+    padding: 0.625rem;
     font-weight: 600;
   }
   &__description {
-    font-size: 1.8rem;
+    font-size: 1.125rem;
     color: var(--foreground);
     width: 100%;
-    max-width: 100rem;
+    max-width: 62.5rem;
     height: auto;
     text-align: center;
   }
   &__meetingCountDownContainer {
-    padding: 1rem 2rem;
+    padding: 0.625rem 1.25rem;
     background-color: var(--background-dark);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: 2rem;
-    border-radius: 20rem;
+    margin-top: 1.25rem;
+    border-radius: 12.5rem;
   }
   &__joinBtn {
-    margin-top: 2rem;
+    margin-top: 1.25rem;
   }
   &__contentContainer {
     width: 100%;
@@ -50,8 +50,8 @@
     display: flex;
     // align-items: center;
     justify-content: center;
-    gap: 2rem;
-    margin-top: 2rem;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
     @include respond(lg) {
       flex-direction: column;
       align-items: center;
@@ -60,18 +60,18 @@
 
   &__previewContainer {
     width: 100%;
-    max-width: 50rem;
+    max-width: 31.25rem;
     height: auto;
 
-    padding: 2rem;
+    padding: 1.25rem;
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: 0.3125rem;
   }
 
   &__previewTitle {
-    font-size: 2.1rem;
+    font-size: 1.3125rem;
     color: var(--foreground-dark);
-    // padding-bottom: 2rem;
+    // padding-bottom: 1.25rem;
     text-align: center;
     font-weight: 600;
   }

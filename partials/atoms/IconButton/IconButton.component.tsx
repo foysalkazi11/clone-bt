@@ -22,7 +22,7 @@ export interface IconButtonProps {
   color?: "primary" | "secondary" | "white" | `#${string}`;
   /** Type of button i.e "button" | "submit" | "reset" */
   type?: "button" | "submit" | "reset";
-  /** Size for the button. i.e "2rem"|"20px"|20 */
+  /** Size for the button. i.e "1.2500rem"|"20px"|20 */
   size?: Size;
   /** Fontawesome icon */
   icon?: TFontawesomeIcon;

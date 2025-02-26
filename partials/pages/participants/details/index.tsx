@@ -177,7 +177,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             navigation.toSpace({ page: routes.library.participants })
           }
         >
-          <div className="flex ai-center gap-10">
+          <div className="flex items-center gap-2">
             {userMuteStatus?.getUserMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
             )}
@@ -195,14 +195,17 @@ const ProfileFeed = ({ params }: PageProps) => {
           <Avatar size={200} src={member?.image} />
           <div className={styles.summary__info}>
             <h3>
-              <Status className="mr-10" online={status[member?._id!]} />
+              <Status className="mr-2" online={status[member?._id!]} />
               {`${getUserName(member)}`}
             </h3>
             <div>
               <LocationAndTime
                 location={member?.location || ""}
                 timeZone={member?.timeZone || ""}
-                containerStyle={{ fontSize: "1.4rem", marginRight: "1rem" }}
+                containerStyle={{
+                  fontSize: "0.8750rem",
+                  marginRight: "0.6250rem",
+                }}
               />
               {/* <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
                 <IconButton icon={faEllipsisV} size={28} />
@@ -260,16 +263,16 @@ const ProfileFeed = ({ params }: PageProps) => {
                 </Link>
               )} */}
             </menu>
-            <div className="d-flex ai-center gap-20">
+            <div className="flex items-center gap-5">
               {member?.phoneNumber && (
                 <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faPhone} className="mr-5" />
+                  <FontAwesomeIcon icon={faPhone} className="mr-1" />
                   {`${member?.phoneNumber}`}
                 </p>
               )}
               {member?.title && (
                 <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faIdBadge} className="mr-5" />
+                  <FontAwesomeIcon icon={faIdBadge} className="mr-1" />
                   {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
                 </p>
               )}

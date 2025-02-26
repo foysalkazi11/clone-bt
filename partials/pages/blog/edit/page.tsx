@@ -255,7 +255,7 @@ const BlogEditor = (props: BlogDetailsProps) => {
                   <Icon
                     icon={faCheckCircle}
                     color="var(--color-accepted)"
-                    className="ml-5"
+                    className="ml-1"
                   />
                 )}
               </span>
@@ -278,8 +278,8 @@ const BlogEditor = (props: BlogDetailsProps) => {
               </button>
             </div>
           </section> */}
-        <section className="px-12 pt-12 pb-4">
-          <Textfield name="title" label="Title" className="mb-20" />
+        <section className="px-12 pt-12 pb-1">
+          <Textfield name="title" label="Title" className="mb-5" />
         </section>
         <TiptapEditor
           control={hookForm.control}

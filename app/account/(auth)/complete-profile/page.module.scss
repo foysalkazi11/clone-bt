@@ -5,18 +5,18 @@
   &__wrapper {
     box-shadow: 0px 8px 24px 0px #959da533;
     background-color: white;
-    width: 35rem;
-    height: 46.5rem;
+    width: 21.875rem;
+    height: 29.0625rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     > h2 {
-      margin-bottom: 4rem;
+      margin-bottom: 2.5rem;
     }
     p {
       color: #9a9a9a;
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       margin-bottom: 5px;
     }
   }
@@ -30,14 +30,14 @@
   flex-direction: column;
   &__title {
     font-weight: 700;
-    font-size: 3.2rem;
+    font-size: 2rem;
     color: #231d1b;
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
   }
   &__main {
     width: 80%;
     > input {
-      margin-bottom: 2rem;
+      margin-bottom: 1.25rem;
     }
   }
   &__checkbox {
@@ -46,7 +46,7 @@
     justify-content: center;
     color: #9b9a9a;
     input {
-      margin-right: 1rem;
+      margin-right: 0.625rem;
       accent-color: var(--color-primary);
     }
   }
@@ -54,23 +54,23 @@
     display: block;
     color: white;
     text-transform: uppercase;
-    font-size: 1.4rem;
-    width: 14rem;
-    height: 4.5rem;
-    border-radius: 3rem;
-    margin: 5rem auto 2rem;
+    font-size: 0.875rem;
+    width: 8.75rem;
+    height: 2.8125rem;
+    border-radius: 1.875rem;
+    margin: 3.125rem auto 1.25rem;
     background-color: var(--color-primary);
   }
 }
 
 .field {
   display: block;
-  margin-bottom: 1rem;
+  margin-bottom: 0.625rem;
   width: 100%;
   border: none;
   background-color: #eee;
-  padding: 1rem 2rem;
-  font-size: 1.6rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 1rem;
   color: #231d1b;
   border-radius: 5px;
   &:focus {

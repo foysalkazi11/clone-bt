@@ -98,8 +98,10 @@ function SpaceNavigator() {
   }
 
   return (
-    <div className={styles.page} style={{ gap: showPanel ? "5rem" : "0" }}>
-      <main style={{ width: showPanel ? "calc(100% - (33% + 2rem))" : "100%" }}>
+    <div className={styles.page} style={{ gap: showPanel ? "3.1250rem" : "0" }}>
+      <main
+        style={{ width: showPanel ? "calc(100% - (33% + 1.2500rem))" : "100%" }}
+      >
         <AdminHeader
           middleText="Spaces Map"
           middleIcon={faChartTreeMap}
@@ -111,7 +113,7 @@ function SpaceNavigator() {
             />
           }
         />
-        <div className="flex jc-center ai-center mt-50 mb-30 ml-20">
+        <div className="flex justify-center items-center mt-12 mb-7 ml-5">
           <div className={styles.space}>
             <h3 className={styles.space__title}>
               <span className={styles.space__type}>
@@ -124,7 +126,7 @@ function SpaceNavigator() {
         <DndContext onDragEnd={handleDragEnd}>
           <div
             className={styles.page__flow}
-            style={{ maxWidth: showPanel ? "100rem" : "125rem" }}
+            style={{ maxWidth: showPanel ? "62.5000rem" : "78.1250rem" }}
           >
             {tree?.map((tree) => (
               <Space

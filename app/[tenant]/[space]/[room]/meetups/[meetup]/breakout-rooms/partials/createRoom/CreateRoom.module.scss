@@ -1,20 +1,20 @@
 .createBreakoutRoomContainer {
-  padding: 2rem;
+  padding: 1.25rem;
   width: 100%;
   &__title {
     // font-family: Segoe UI;
-    font-size: 2.4rem;
+    font-size: 1.5rem;
     font-weight: 400;
     // color: #111111;
   }
 
   &__formContainer {
     width: 100%;
-    padding-top: 3rem;
+    padding-top: 1.875rem;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2rem;
+    gap: 1.25rem;
   }
 
   &__input {
@@ -23,6 +23,6 @@
 
   &__submitBtn {
     align-self: center;
-    padding-top: 2rem;
+    padding-top: 1.25rem;
   }
 }

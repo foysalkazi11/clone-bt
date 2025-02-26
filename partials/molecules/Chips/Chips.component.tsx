@@ -18,8 +18,8 @@ export const Chip = (props: ChipProps) => {
       {removeHandler && (
         <IconButton
           icon={faTimes}
-          size="1.6rem"
-          iconSize="1rem"
+          size="1.0000rem"
+          iconSize="0.6250rem"
           className={styles.chip__remove}
           onClick={() => removeHandler!(chip)}
         />

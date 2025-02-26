@@ -50,7 +50,7 @@ const Link = (props: LinkProps) => {
     >
       <Icon className={styles.link__icon} icon={icon} size={size} />
       <h4>
-        {title} {isPrivate && <Icon icon={faLock} size={12} className="ml-5" />}
+        {title} {isPrivate && <Icon icon={faLock} size={12} className="ml-1" />}
       </h4>
       {notification && +notification !== 0 ? (
         <span className={styles.link__notification}>{notification}</span>

@@ -7,13 +7,13 @@
 }
 
 .label {
-  margin-bottom: 1rem;
+  margin-bottom: 0.625rem;
   display: block;
 
   &.required:after {
     content: "*";
     color: var(--color-red);
-    margin-left: 0.3rem;
+    margin-left: 0.1875rem;
   }
 }
 

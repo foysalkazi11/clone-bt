@@ -95,7 +95,7 @@ const Banner = (props: BannerProps) => {
             <Icon
               icon={banner?.icon || faInfoCircle}
               size={30}
-              className="banner__icon ml-20"
+              className="banner__icon ml-5"
             />
             <div className="banner__content">
               <h3>{banner.title}</h3>
@@ -115,7 +115,7 @@ const Banner = (props: BannerProps) => {
                   {action.label}
                 </button>
               ))}
-              <button className="ml-20" onClick={() => removeBanner(banner.id)}>
+              <button className="ml-5" onClick={() => removeBanner(banner.id)}>
                 <Icon icon={faTimes} size={28} color="grey" />
               </button>
             </div>

@@ -96,8 +96,8 @@ const Chip = (props: ChipProps) => {
     //   {removeHandler && (
     //     <IconButton
     //       icon={faTimes}
-    //       size="1.6rem"
-    //       iconSize="1.2rem"
+    //       size="1.0000rem"
+    //       iconSize="0.7500rem"
     //       className={styles.chip__remove}
     //       onClick={() => removeHandler!(chip?.filterCriteria, chip?.value)}
     //     />

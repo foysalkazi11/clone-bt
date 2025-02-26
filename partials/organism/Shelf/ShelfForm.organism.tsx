@@ -158,9 +158,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   return (
     <div className={styles.shelf}>
-      <div className="d-flex ai-center jc-between mb-30">
+      <div className="flex items-center justify-between mb-7">
         <h3 className={styles.shelf__title}>
-          <Icon icon={faFolders} size={24} className="mr-10" color="primary" />
+          <Icon icon={faFolders} size={24} className="mr-2" color="primary" />
           {isEdit ? "Edit" : "Create"} Shelf
         </h3>
 
@@ -180,7 +180,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
       <FormProvider {...methods}>
         <fieldset className={styles.shelf__access}>
           <p>Flow</p>
-          <div className="flex ai-center jc-between">
+          <div className="flex items-center justify-between">
             <RadioButton
               disabled={isEdit}
               options={ARCHIVE_TYPE}
@@ -192,18 +192,18 @@ const ShelfForm = (props: ArchiveFormProps) => {
         <Textfield
           label="Name"
           name="name"
-          className="mb-20"
+          className="mb-5"
           disabled={isEdit}
         />
         <Textarea
           label="Description"
           name="description"
-          className="mb-20"
+          className="mb-5"
           disabled={isEdit}
         />
         <fieldset className={styles.shelf__access}>
           <p>Access</p>
-          <div className="flex ai-center jc-between">
+          <div className="flex items-center justify-between">
             <RadioButton
               size={10}
               options={CONTENT_ACCESS}

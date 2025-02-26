@@ -1,6 +1,6 @@
 @import "mixins";
 
-$sideTrayWidth: 39rem;
+$sideTrayWidth: 24.375rem;
 
 .left {
   // transition: min-width 0.3s ease-in-out;
@@ -56,7 +56,7 @@ $sideTrayWidth: 39rem;
 
 .tray {
   position: fixed; /* Change from 'absolute' to 'fixed' */
-  top: 6rem;
+  top: 3.75rem;
   z-index: 999;
   box-shadow:
     0 1px 3px 0 rgba(0, 0, 0, 0.1),
@@ -66,13 +66,13 @@ $sideTrayWidth: 39rem;
   transition: all 0.3s ease-in-out;
   overflow: auto;
   @include respond(md) {
-    top: 6.5rem;
+    top: 4.0625rem;
   }
 }
 
 .image {
   position: absolute;
-  top: 9rem;
+  top: 5.625rem;
   cursor: pointer;
   transition: all;
   transition-duration: 0.2s;
@@ -106,10 +106,10 @@ $sideTrayWidth: 39rem;
   position: absolute;
   z-index: 100;
   background-color: var(--background-light);
-  height: calc(100% - 5rem);
+  height: calc(100% - 3.125rem);
   // border-left: 1px solid var(--border);
   width: 100%;
-  // padding-top: 5rem;
+  // padding-top: 3.125rem;
   transform-origin: left;
   transition: transform 1.5s ease-in-out;
   overflow: auto;
@@ -117,13 +117,13 @@ $sideTrayWidth: 39rem;
 }
 
 .collectionHeaderContainer {
-  padding: 0 2.2rem;
-  padding-top: 3.3rem;
+  padding: 0 1.375rem;
+  padding-top: 2.0625rem;
 
   &__header {
     width: 100%;
-    padding-bottom: 1.7rem;
-    // padding-right: 3rem;
+    padding-bottom: 1.0625rem;
+    // padding-right: 1.875rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -133,17 +133,17 @@ $sideTrayWidth: 39rem;
     &__leftSide {
       display: flex;
       align-items: center;
-      gap: 0.8rem;
+      gap: 0.5rem;
     }
     &__title {
-      font-size: 2.1rem;
+      font-size: 1.3125rem;
       font-weight: 400;
       color: var(--foreground-light);
     }
     &__rightSide {
       position: absolute;
-      top: 0.7rem;
-      right: -1.5rem;
+      top: 0.4375rem;
+      right: -0.9375rem;
     }
   }
 }

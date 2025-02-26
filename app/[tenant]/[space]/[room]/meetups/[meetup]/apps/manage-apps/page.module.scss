@@ -1,36 +1,36 @@
 .wrapper {
-  padding: 2rem 3rem;
+  padding: 1.25rem 1.875rem;
   h4 {
     font-weight: 500;
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
   }
   &__apps {
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
   }
 }
 
 .installed {
   display: flex;
   align-items: center;
-  padding: 1.5rem 2rem;
+  padding: 0.9375rem 1.25rem;
   border: 1px solid var(--border);
   border-radius: 15px;
-  margin-bottom: 1rem;
+  margin-bottom: 0.625rem;
   &__image {
-    width: 6rem;
-    height: 6rem;
+    width: 3.75rem;
+    height: 3.75rem;
     object-fit: contain;
-    margin-right: 2rem;
+    margin-right: 1.25rem;
   }
   &__content {
     flex-grow: 1;
     h3 {
       font-weight: 600;
-      margin-bottom: 1rem;
+      margin-bottom: 0.625rem;
       color: var(--foreground-dark);
     }
     p {
-      line-height: 2rem;
+      line-height: 1.25rem;
       margin-bottom: 5px;
     }
   }
@@ -44,25 +44,25 @@
 .recommended {
   display: flex;
   align-items: center;
-  padding: 1.5rem 2rem;
+  padding: 0.9375rem 1.25rem;
   border: 1px solid var(--border);
   border-radius: 15px;
-  margin-bottom: 1rem;
+  margin-bottom: 0.625rem;
   &__image {
-    width: 6rem;
-    height: 6rem;
+    width: 3.75rem;
+    height: 3.75rem;
     object-fit: contain;
-    margin-right: 2rem;
+    margin-right: 1.25rem;
   }
   &__content {
     flex-grow: 1;
     h3 {
       font-weight: 600;
-      margin-bottom: 1rem;
+      margin-bottom: 0.625rem;
       color: var(--foreground-dark);
     }
     p {
-      line-height: 2rem;
+      line-height: 1.25rem;
     }
   }
   &__actions {

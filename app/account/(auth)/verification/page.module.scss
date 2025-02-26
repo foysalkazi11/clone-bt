@@ -5,25 +5,25 @@
   &__wrapper {
     box-shadow: 0px 8px 24px 0px #959da533;
     background-color: white;
-    width: 45rem;
-    height: 46.5rem;
+    width: 28.125rem;
+    height: 29.0625rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     > h2 {
-      margin-bottom: 2rem;
+      margin-bottom: 1.25rem;
     }
     p {
       color: #9a9a9a;
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       text-align: center;
       margin-bottom: 5px;
     }
     strong {
       color: #040404;
       font-weight: 500;
-      margin-bottom: 5rem;
+      margin-bottom: 3.125rem;
     }
   }
 }
@@ -36,26 +36,26 @@
   flex-direction: column;
   &__title {
     font-weight: 700;
-    font-size: 3.2rem;
+    font-size: 2rem;
     color: #231d1b;
-    margin-bottom: 1rem;
+    margin-bottom: 0.625rem;
   }
   &__social {
-    margin-bottom: 5rem;
+    margin-bottom: 3.125rem;
     > button {
       box-shadow: 0px 3px 6px 0px #00000029;
       img {
         filter: brightness(0);
       }
       &:not(:last-child) {
-        margin-right: 2rem;
+        margin-right: 1.25rem;
       }
     }
   }
   &__main {
     width: 80%;
     input {
-      margin-bottom: 2rem;
+      margin-bottom: 1.25rem;
     }
   }
   &__checkbox {
@@ -64,7 +64,7 @@
     justify-content: center;
     color: #9b9a9a;
     input {
-      margin-right: 1rem;
+      margin-right: 0.625rem;
       accent-color: var(--color-primary);
     }
   }
@@ -73,23 +73,23 @@
     margin: auto;
     color: white;
     text-transform: uppercase;
-    font-size: 1.4rem;
-    border-radius: 3rem;
-    margin-top: 5rem;
+    font-size: 0.875rem;
+    border-radius: 1.875rem;
+    margin-top: 3.125rem;
     background-color: var(--color-primary);
-    width: 16rem;
-    height: 4.5rem;
+    width: 10rem;
+    height: 2.8125rem;
   }
 }
 
 .field {
   display: block;
-  margin-bottom: 1rem;
+  margin-bottom: 0.625rem;
   width: 100%;
   border: none;
   background-color: #eee;
-  padding: 1rem 2rem;
-  font-size: 1.6rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 1rem;
   color: #231d1b;
   border-radius: 5px;
   &:focus {
