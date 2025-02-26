@@ -44,7 +44,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
   const blogCommentsRoute = toSpace(
     {
       page: routes.library.blogs,
-      extension: [`comments/${_id}`],
+      extension: [`${_id}/comments`],
     },
     isRoom,
     isMeetup,
