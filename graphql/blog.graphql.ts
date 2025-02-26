@@ -18,6 +18,7 @@ export const SPACE_BLOG = gql(`
     commentCounts
 		viewCounts
     isDraft
+    isPublished
     publishDate
     commentCounts
 		viewCounts

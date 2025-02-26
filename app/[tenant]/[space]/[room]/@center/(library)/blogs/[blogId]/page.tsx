@@ -146,11 +146,15 @@ const BlogDetailsPage = (props: BlogDetailsProps) => {
                   }),
                 },
                 { title: "Delete", icon: faTrash, handler: onDeleteBlog },
-                {
-                  title: "Unpublish",
-                  icon: faEyeSlash,
-                  handler: onUnpublishBlog,
-                },
+                ...(blog?.isPublished
+                  ? [
+                      {
+                        title: "Unpublish",
+                        icon: faEyeSlash,
+                        handler: onUnpublishBlog,
+                      },
+                    ]
+                  : []),
               ]}
             >
               <IconButton icon={faEllipsisV} size={30} iconSize={20} />
