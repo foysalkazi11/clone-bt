@@ -328,8 +328,9 @@ const SingleMeetup = ({
         meetup.startTime?.toString() as string,
         meetup.endTime?.toString() as string,
         meetup.duration as number,
+        meetup.durationUnit as string
       ),
-    [meetup.duration, meetup.endTime, meetup.startTime],
+    [meetup.startTime, meetup.endTime, meetup.duration, meetup.durationUnit]
   );
 
   const meetupStatus = React.useCallback(

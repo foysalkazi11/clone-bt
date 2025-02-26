@@ -6911,7 +6911,8 @@ export type DirectMessageFragment = {
       __typename?: "ScheduleMessageSetting";
       date?: string | null;
       duration?: string | null;
-      time?: string | null;
+      durationUnit?: string | null;
+      time?: string | " ";
     } | null;
   } | null;
   replySiblingParentId?: {
@@ -9157,6 +9158,7 @@ export type GetAScheduleMeetupDetailsViewQuery = {
       date?: string | null;
       time?: string | null;
       duration?: string | null;
+      durationUnit?: string | " ";
       recurring?: string | null;
       weekdays?: Array<string | null> | null;
     } | null;

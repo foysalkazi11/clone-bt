@@ -9,7 +9,7 @@ import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
-  AVMeetupType,
+  AVMeetupType, DurationUnit,
   MeetingAccessLevel,
   WaitingRoomType,
 } from "@av-meetup-core/enums";
@@ -116,6 +116,7 @@ const meetupDetailsSchema = z
       .number()
       .min(1, { message: "Duration Required" })
       .int({ message: "Must be a whole number" }),
+    durationEntity: z.nativeEnum(MeetingDurationEntityEnum),
     recurring: z.nativeEnum(ReoccurringIntervalEnum),
     //weeklyDays: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(), // Conditionally required
 
@@ -182,6 +183,7 @@ const defaultMeetupDetails: TMeetupDetails = {
   date: "",
   time: "",
   duration: 0,
+  durationEntity: MeetingDurationEntityEnum.Min,
   recurring: ReoccurringIntervalEnum.None,
   daysOccursOn: ["workDays"],
   daysInterval: "",
@@ -381,6 +383,15 @@ const ScheduleMeetup = ({
       //everyone: participants?.length ? false : true,
       participants: [],
       duration: value.duration || 0,
+      durationUnit:(()=>{
+        switch (value.durationEntity) {
+          case "Hrs":
+            return DurationUnit.Hours;
+          case "Min":
+            return DurationUnit.Minutes
+        }
+        return undefined
+      })(),
       //@ts-ignore
       startTime: new Date(
         `${value.date} ${value?.time}` || new Date(),

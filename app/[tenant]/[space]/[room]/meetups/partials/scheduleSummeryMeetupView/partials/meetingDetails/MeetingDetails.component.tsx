@@ -53,13 +53,16 @@ const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
             `${meeting?.scheduleMessageSetting?.date}`,
             "",
             parseInt(meeting?.scheduleMessageSetting?.duration || "0"),
+            meeting?.scheduleMessageSetting?.durationUnit || "Minutes" // Default to "Minutes"
           )
         : { time: "", duration: "" },
     [
       meeting?.scheduleMessageSetting?.date,
       meeting?.scheduleMessageSetting?.duration,
-    ],
+      meeting?.scheduleMessageSetting?.durationUnit,
+    ]
   );
+  
 
   const [updateScheduleMeetingStatus, { loading: updateStatusLoading }] =
     useMutation(UPDATE_USER_MEETING_JOIN_STATUS);
