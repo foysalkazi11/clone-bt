@@ -597,6 +597,8 @@ export type ChatUserProfileInput = {
 
 export type ChatUsersQueryInput = {
   adminContextId?: InputMaybe<Scalars["String"]["input"]>;
+  excludeAdmin?: InputMaybe<Scalars["Boolean"]["input"]>;
+  excludeGroup?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   notSeenOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1482,6 +1484,12 @@ export type GetAllMembersOfASpaceInput = {
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllRecentAndFavoriteUsers = {
+  __typename?: "GetAllRecentAndFavoriteUsers";
+  favoriteUsers: Array<Member>;
+  recentUsers: Array<Member>;
 };
 
 export type GetAllSpaceBlogInput = {
@@ -3615,6 +3623,7 @@ export type Query = {
   /**   Sound */
   getAllNotificationsSounds: Array<NotificationSound>;
   getAllPopularBlogs: SpaceBlogsWithTotal;
+  getAllRecentAndFavoriteUsers: GetAllRecentAndFavoriteUsers;
   getAllRecentBlogs: SpaceBlogsWithTotal;
   getAllRecentEntities: EntitiesWithPagination;
   getAllRecentSpaces: SpacesWithPagination;
@@ -3874,6 +3883,10 @@ export type QueryGetAllNotificationsSoundsArgs = {
 
 export type QueryGetAllPopularBlogsArgs = {
   input: GetSpaceInput;
+};
+
+export type QueryGetAllRecentAndFavoriteUsersArgs = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
 export type QueryGetAllRecentBlogsArgs = {
@@ -9571,11 +9584,33 @@ export type GetUserMuteStatusQuery = {
   getUserMuteStatus: boolean;
 };
 
+export type GetUserMuteAndFavoriteStatusQueryVariables = Exact<{
+  userId: Scalars["String"]["input"];
+}>;
+
+export type GetUserMuteAndFavoriteStatusQuery = {
+  __typename?: "Query";
+  getUserMuteAndFavoriteStatus: {
+    __typename?: "MuteAndFavorite";
+    isFavorite: boolean;
+    isMuted: boolean;
+  };
+};
+
 export type MuteAUserMutationVariables = Exact<{
   userId: Scalars["String"]["input"];
 }>;
 
 export type MuteAUserMutation = { __typename?: "Mutation"; muteAUser: boolean };
+
+export type AddAUserToFavoriteMutationVariables = Exact<{
+  userId: Scalars["String"]["input"];
+}>;
+
+export type AddAUserToFavoriteMutation = {
+  __typename?: "Mutation";
+  addAUserToFavorite: string;
+};
 
 export type NotificationFragment = {
   __typename?: "Notification";
@@ -27223,6 +27258,61 @@ export const GetUserMuteStatusDocument = {
   GetUserMuteStatusQuery,
   GetUserMuteStatusQueryVariables
 >;
+export const GetUserMuteAndFavoriteStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetUserMuteAndFavoriteStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getUserMuteAndFavoriteStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "userId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "isFavorite" } },
+                { kind: "Field", name: { kind: "Name", value: "isMuted" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetUserMuteAndFavoriteStatusQuery,
+  GetUserMuteAndFavoriteStatusQueryVariables
+>;
 export const MuteAUserDocument = {
   kind: "Document",
   definitions: [
@@ -27268,6 +27358,54 @@ export const MuteAUserDocument = {
     },
   ],
 } as unknown as DocumentNode<MuteAUserMutation, MuteAUserMutationVariables>;
+export const AddAUserToFavoriteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddAUserToFavorite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addAUserToFavorite" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "userId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddAUserToFavoriteMutation,
+  AddAUserToFavoriteMutationVariables
+>;
 export const NotificationsDocument = {
   kind: "Document",
   definitions: [
