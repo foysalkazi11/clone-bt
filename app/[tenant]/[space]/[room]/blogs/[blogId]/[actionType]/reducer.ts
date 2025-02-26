@@ -28,7 +28,7 @@ export interface State {
     id: string;
     name: string;
   };
-  date: string;
+  date: Date | null;
   description: string;
   thumbnail: string;
   tags: string[];
@@ -39,12 +39,13 @@ function reducer(state: State, action: Action): State {
   switch (type) {
     case ActionKind.HYDRATE_BLOG:
       const blog = payload.getASpaceBlogById;
+      console.log(blog);
       if (!blog) return state;
       return {
         ...state,
         description: blog.description || "",
         author: {
-          id: blog.author._id,
+          id: blog.author?._id!,
           name: getUserName(blog.author),
         },
       };
@@ -68,7 +69,7 @@ export const DEFAULT_STATE: State = {
     id: "",
     name: "",
   },
-  date: "",
+  date: new Date(),
   description: "",
   thumbnail: "",
   tags: [],

@@ -9,7 +9,13 @@ import AddMember, {
 } from "@atomic/organism/AddMember/AddMember.organism";
 import { CreateEditSpaceBlog, SpaceAccessEnum } from "@type/graphql";
 import { CONTENT_ACCESS } from "data/access";
-import React, { Fragment, useReducer, useState } from "react";
+import React, {
+  Fragment,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 
 import styles from "./page.module.scss";
 import StatusTracker from "./partials/StatusTracker";
@@ -37,6 +43,9 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import Tag from "@atomic/atoms/Tag/Tag.component";
 import reducer, { State, Action, ActionKind, DEFAULT_STATE } from "./reducer";
+import { DatePickerField } from "@atomic/atoms/Forms/datepicker/Datepicker.component";
+import { isFuture, parseISO } from "date-fns";
+import { uploadImage } from "utils/image/uploadImage";
 
 const BlogPage = () => {
   const { blogId, space, room, actionType } = useParams<
@@ -49,8 +58,8 @@ const BlogPage = () => {
     author: { id, name },
   });
 
+  const ref = useRef(false);
   const [users, setUsers] = useState<AddUserSuggestion[]>([]);
-
   const { data: blogData } = useQuery(GET_BLOG, {
     variables: {
       input: {
@@ -64,9 +73,9 @@ const BlogPage = () => {
         type: ActionKind.HYDRATE_BLOG,
         payload: data,
       });
+      ref.current = true;
     },
   });
-  const blog = blogData?.getASpaceBlogById ?? null;
 
   const { data: authors } = useQuery(GET_USER_LIST, {
     variables: {
@@ -93,51 +102,46 @@ const BlogPage = () => {
     // },
   });
   const [editBlog] = useMutation(EDIT_SPACE_BLOG);
-  const onEditBlog = (key: keyof CreateEditSpaceBlog, value: any) => {
+  // const onEditBlog = (key: keyof CreateEditSpaceBlog, value: any) => {
+  //   editBlog({
+  //     variables: {
+  //       input: {
+  //         spaceId: space,
+  //         editId: blogId,
+  //         editableObject: {
+  //           [key]: value,
+  //         },
+  //       },
+  //     },
+  //   });
+  // };
+
+  useEffect(() => {
+    if (!ref.current) return;
     editBlog({
       variables: {
         input: {
-          spaceId: space,
           editId: blogId,
+          spaceId: space,
           editableObject: {
-            [key]: value,
+            description: state.description,
+            author: state.author.id,
+            publishDate: state.date,
+            blogAccess: state.access,
+            keywords: state.tags,
           },
         },
       },
     });
-  };
-  const onPublish = (note: string) => {
-    // editSpace({
-    //   variables: {
-    //     input: {
-    //       editId: blogId,
-    //       spaceId: space,
-    //       editableObject: {
-    //         isPublishedToHub: true,
-    //         note: note,
-    //       },
-    //     },
-    //   },
-    // });
-  };
+  }, [blogId, editBlog, space, state]);
 
-  function onInvite() {
-    // editSpace({
-    //   variables: {
-    //     input: {
-    //       editId: blogId,
-    //       spaceId: space,
-    //       editableObject: {
-    //         users: users.map((user) => user._id),
-    //       },
-    //     },
-    //   },
-    // });
-  }
+  const blog = blogData?.getASpaceBlogById ?? null;
+  function onInvite() {}
+  function onPublish() {}
   return (
     <Fragment>
       <Actionbar title="Settings"></Actionbar>
-      <div className="px-24 py-12">
+      <div className="px-12 py-8">
         <Tabs
           centered
           ariaLabel="Latest Data from Participants"
@@ -152,30 +156,59 @@ const BlogPage = () => {
                         authors={authors?.getAllMembersOfASpace.users! || []}
                         selectedAuthor={state.author}
                         onAuthorSelect={(author) => {
-                          onEditBlog("author", author.id);
+                          dispatch({
+                            type: ActionKind.UPDATE_BLOG,
+                            payload: {
+                              key: "author",
+                              value: author,
+                            },
+                          });
                         }}
                       />
                     </div>
-                    {/* <div className="translate-y-2">
-                      <Datefield
-                        name="publishDate"
+                    <div className="translate-y-2">
+                      <DatePickerField
+                        value={state.date}
                         active={
                           blog?.publishDate
                             ? isFuture(parseISO(blog.publishDate))
                             : false
                         }
+                        onChange={(date) => {
+                          dispatch({
+                            type: ActionKind.UPDATE_BLOG,
+                            payload: {
+                              key: "date",
+                              value: date,
+                            },
+                          });
+                        }}
                       />
-                    </div> */}
+                    </div>
                   </fieldset>
                   <fieldset className="mt-3">
                     <Textarea
                       label="Description"
                       style={{ minHeight: 120, zIndex: -1 }}
-                      onChange={(e) => onEditBlog("body", e.target.value)}
+                      value={state.description}
+                      onChange={(e) => {
+                        dispatch({
+                          type: ActionKind.UPDATE_BLOG,
+                          payload: {
+                            key: "description",
+                            value: e.target.value,
+                          },
+                        });
+                      }}
                     />
                   </fieldset>
                   <fieldset>
-                    <TenantImage title="File Thumbnail" dispatch={dispatch} />
+                    <TenantImage
+                      title="File Thumbnail"
+                      recommended="480*360"
+                      state={state}
+                      dispatch={dispatch}
+                    />
                   </fieldset>
                   <fieldset className="mt-5">
                     <Tags state={state} dispatch={dispatch} />
@@ -237,9 +270,34 @@ const BlogPage = () => {
 
 export default BlogPage;
 
-const TenantImage = ({ title, recommended, state, setState }: any) => {
-  const onUpload = (files: FileList) => {
-    setState(files[0]);
+interface TenantImageProps {
+  title: string;
+  state: State;
+  dispatch: React.Dispatch<Action>;
+  recommended: string;
+}
+const TenantImage = (props: TenantImageProps) => {
+  const { title, recommended, state, dispatch } = props;
+  const onUpload = async (files: FileList) => {
+    dispatch({
+      type: ActionKind.UPDATE_BLOG,
+      payload: {
+        key: "thumbnail",
+        value: URL.createObjectURL(files[0]),
+      },
+    });
+
+    const response = await uploadImage({
+      file: files[0],
+      folderName: "blogs",
+    });
+    dispatch({
+      type: ActionKind.UPDATE_BLOG,
+      payload: {
+        key: "thumbnail",
+        value: response.data.data.file_url,
+      },
+    });
   };
 
   return (
@@ -247,16 +305,24 @@ const TenantImage = ({ title, recommended, state, setState }: any) => {
       <h5>{title}</h5>
       <p>Recommended {recommended}</p>
 
-      {state ? (
+      {state.thumbnail ? (
         <div className={styles.upload__preview}>
           <IconButton
             icon={faTimes}
             variant="primary"
             size={20}
             iconSize={12}
-            onClick={() => setState("")}
+            onClick={() => {
+              dispatch({
+                type: ActionKind.UPDATE_BLOG,
+                payload: {
+                  key: "thumbnail",
+                  value: "",
+                },
+              });
+            }}
           />
-          <img src={getImage(state)} alt="" />
+          <img src={state.thumbnail} alt="" />
         </div>
       ) : (
         <Upload dragClass={styles.upload_dragging} onUpload={onUpload}>
@@ -312,6 +378,7 @@ const Tags = ({
       <h6 className={styles.tag__tagTitle}>Tags</h6>
       <div className="flex items-center gap-2">
         <Textfield
+          value={tag}
           onChange={(e) => setTag(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {

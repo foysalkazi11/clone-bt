@@ -100,6 +100,12 @@ export type AddNewParticipantsToDirectMeet = {
   users: Array<Scalars["ID"]["input"]>;
 };
 
+export type AddNewParticipantsToMeet = {
+  isDirectMeet?: InputMaybe<Scalars["Boolean"]["input"]>;
+  meetId: Scalars["String"]["input"];
+  users: Array<Scalars["ID"]["input"]>;
+};
+
 export type AddOrRemoveBlogsToASpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
@@ -219,6 +225,7 @@ export type ApplicationSettingInput = {
 export type ApproveBlogForHub = {
   blogId: Scalars["String"]["input"];
   scheduleDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ApproveStatus = {
@@ -417,7 +424,7 @@ export type BasicSpaceArchiveInputSubscription = {
 export type BasicSpaceBlog = {
   __typename?: "BasicSpaceBlog";
   _id: Scalars["ID"]["output"];
-  slug: Scalars["String"]["output"];
+  slug?: Maybe<Scalars["String"]["output"]>;
   title: Scalars["String"]["output"];
 };
 
@@ -748,6 +755,7 @@ export type CreateEditSpaceBlog = {
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
+  customThumbnail?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -941,6 +949,7 @@ export type CreateNewSpaceBlog = {
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
   coverImage?: InputMaybe<Scalars["String"]["input"]>;
+  customThumbnail?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -961,7 +970,7 @@ export type CreateNewSpaceBlog = {
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
-  title: Scalars["String"]["input"];
+  title?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
   users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
@@ -2631,6 +2640,7 @@ export type Mutation = {
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
   activateUsers: Scalars["String"]["output"];
+  addAUserToFavorite: Scalars["String"]["output"];
   addEmojis: Scalars["String"]["output"];
   addMediaRating: MediaRating;
   /**   Application */
@@ -2641,6 +2651,7 @@ export type Mutation = {
   /**   Sound */
   addNewNotificationSound?: Maybe<Scalars["String"]["output"]>;
   addNewParticipantsToDirectMeet: Scalars["String"]["output"];
+  addNewParticipantsToMeet: Scalars["String"]["output"];
   /**  Favorite */
   addOrRemoveAnEntityToFavoriteList: EntitiesWithPagination;
   addOrRemoveContentsToASpaceArchive: Scalars["String"]["output"];
@@ -2811,6 +2822,10 @@ export type MutationActivateUsersArgs = {
   userIds: Array<Scalars["String"]["input"]>;
 };
 
+export type MutationAddAUserToFavoriteArgs = {
+  userId: Scalars["String"]["input"];
+};
+
 export type MutationAddEmojisArgs = {
   input: AddEmojiInput;
 };
@@ -2841,6 +2856,10 @@ export type MutationAddNewNotificationSoundArgs = {
 
 export type MutationAddNewParticipantsToDirectMeetArgs = {
   input: AddNewParticipantsToDirectMeet;
+};
+
+export type MutationAddNewParticipantsToMeetArgs = {
+  input: AddNewParticipantsToMeet;
 };
 
 export type MutationAddOrRemoveAnEntityToFavoriteListArgs = {
@@ -3246,6 +3265,12 @@ export type MutationWithdrawSpaceInviteArgs = {
 
 export type MutationWithdrawTenantInviteArgs = {
   token: Scalars["String"]["input"];
+};
+
+export type MuteAndFavorite = {
+  __typename?: "MuteAndFavorite";
+  isFavorite: Scalars["Boolean"]["output"];
+  isMuted: Scalars["Boolean"]["output"];
 };
 
 export type MuteStatus = {
@@ -3658,6 +3683,7 @@ export type Query = {
   /**   User */
   getUserInfo: Member;
   getUserMentionList: Array<UserProfile>;
+  getUserMuteAndFavoriteStatus: MuteAndFavorite;
   getUserMuteStatus: Scalars["Boolean"]["output"];
   getUsersForSpaceInviteList: Array<UserProfileAndEmail>;
   /**
@@ -4016,6 +4042,10 @@ export type QueryGetUserInfoArgs = {
 
 export type QueryGetUserMentionListArgs = {
   input: MentionListFilter;
+};
+
+export type QueryGetUserMuteAndFavoriteStatusArgs = {
+  userId: Scalars["String"]["input"];
 };
 
 export type QueryGetUserMuteStatusArgs = {
@@ -4498,7 +4528,7 @@ export type SpaceBlog = {
   _id: Scalars["ID"]["output"];
   accessStatus?: Maybe<InviteStatusType>;
   approveStatus?: Maybe<ApproveStatusType>;
-  author: UserProfile;
+  author?: Maybe<UserProfile>;
   averageRatings?: Maybe<Scalars["Float"]["output"]>;
   blogAccess?: Maybe<SpaceAccessEnum>;
   body?: Maybe<Scalars["String"]["output"]>;
@@ -4507,6 +4537,7 @@ export type SpaceBlog = {
   contextId?: Maybe<Scalars["String"]["output"]>;
   coverImage?: Maybe<Scalars["String"]["output"]>;
   createdAt: Scalars["AWSDateTime"]["output"];
+  customThumbnail?: Maybe<Scalars["String"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
   draftBody?: Maybe<Scalars["String"]["output"]>;
   groupIds?: Maybe<Array<BasicGroup>>;
@@ -4521,7 +4552,7 @@ export type SpaceBlog = {
   owner: UserProfile;
   publishDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   ratingsCount?: Maybe<Scalars["Float"]["output"]>;
-  slug: Scalars["String"]["output"];
+  slug?: Maybe<Scalars["String"]["output"]>;
   spaceBlogType?: Maybe<SpaceBlogTypeEnum>;
   spaceId: BasicSpace;
   title: Scalars["String"]["output"];
@@ -5577,7 +5608,7 @@ export type DeleteAnApplicationForUserMutation = {
 export type BlogFragment = {
   __typename?: "SpaceBlog";
   _id: string;
-  slug: string;
+  slug?: string | null;
   title: string;
   body?: string | null;
   description?: string | null;
@@ -5595,13 +5626,13 @@ export type BlogFragment = {
   isDraft?: boolean | null;
   publishDate?: any | null;
   isPublished?: boolean | null;
-  author: {
+  author?: {
     __typename?: "UserProfile";
     _id: string;
     firstName?: string | null;
     lastName?: string | null;
     displayName: string;
-  };
+  } | null;
   spaceId: {
     __typename?: "BasicSpace";
     name: string;
@@ -5619,7 +5650,7 @@ export type CreateBlogMutation = {
   createNewSpaceBlog: {
     __typename?: "SpaceBlog";
     _id: string;
-    slug: string;
+    slug?: string | null;
     title: string;
     body?: string | null;
     description?: string | null;
@@ -5637,13 +5668,13 @@ export type CreateBlogMutation = {
     isDraft?: boolean | null;
     publishDate?: any | null;
     isPublished?: boolean | null;
-    author: {
+    author?: {
       __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
       displayName: string;
-    };
+    } | null;
     spaceId: {
       __typename?: "BasicSpace";
       name: string;
@@ -5662,7 +5693,7 @@ export type EditBlogMutation = {
   editASpaceBlog: {
     __typename?: "SpaceBlog";
     _id: string;
-    slug: string;
+    slug?: string | null;
     title: string;
     body?: string | null;
     description?: string | null;
@@ -5680,13 +5711,13 @@ export type EditBlogMutation = {
     isDraft?: boolean | null;
     publishDate?: any | null;
     isPublished?: boolean | null;
-    author: {
+    author?: {
       __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
       displayName: string;
-    };
+    } | null;
     spaceId: {
       __typename?: "BasicSpace";
       name: string;
@@ -5717,7 +5748,7 @@ export type BlogsQuery = {
     blogs: Array<{
       __typename?: "SpaceBlog";
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -5735,13 +5766,13 @@ export type BlogsQuery = {
       isDraft?: boolean | null;
       publishDate?: any | null;
       isPublished?: boolean | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;
@@ -5761,7 +5792,7 @@ export type GetASpaceBlogByIdQuery = {
   getASpaceBlogById: {
     __typename?: "SpaceBlog";
     _id: string;
-    slug: string;
+    slug?: string | null;
     title: string;
     body?: string | null;
     description?: string | null;
@@ -5779,13 +5810,13 @@ export type GetASpaceBlogByIdQuery = {
     isDraft?: boolean | null;
     publishDate?: any | null;
     isPublished?: boolean | null;
-    author: {
+    author?: {
       __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
       displayName: string;
-    };
+    } | null;
     spaceId: {
       __typename?: "BasicSpace";
       name: string;
@@ -5815,7 +5846,7 @@ export type GetAllPopularBlogsQuery = {
     blogs: Array<{
       __typename?: "SpaceBlog";
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -5837,13 +5868,13 @@ export type GetAllPopularBlogsQuery = {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;
@@ -5865,7 +5896,7 @@ export type GetAllFeaturedBlogsQuery = {
     blogs: Array<{
       __typename?: "SpaceBlog";
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -5887,13 +5918,13 @@ export type GetAllFeaturedBlogsQuery = {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;
@@ -5915,7 +5946,7 @@ export type GetAllRecentBlogsQuery = {
     blogs: Array<{
       __typename?: "SpaceBlog";
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -5937,13 +5968,13 @@ export type GetAllRecentBlogsQuery = {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;
@@ -5982,7 +6013,7 @@ export type BlogForApprovalQuery = {
       __typename?: "SpaceBlog";
       contextId?: string | null;
       _id: string;
-      slug: string;
+      slug?: string | null;
       title: string;
       body?: string | null;
       description?: string | null;
@@ -6004,13 +6035,13 @@ export type BlogForApprovalQuery = {
         __typename?: "ApproveStatusType";
         currentStatus?: BlogApproveStatusEnum | null;
       } | null;
-      author: {
+      author?: {
         __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
         displayName: string;
-      };
+      } | null;
       spaceId: {
         __typename?: "BasicSpace";
         name: string;

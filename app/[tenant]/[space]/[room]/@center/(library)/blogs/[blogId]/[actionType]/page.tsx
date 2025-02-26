@@ -230,8 +230,8 @@ const BlogEdit = (props: BlogDetailsProps) => {
         middleIcon={faMessagePen}
         rightSide={
           <div className="flex">
-            <IconButton icon={faEye} variant="outline" className="mr-1" />
-            <IconButton icon={faSave} variant="outline" className="mr-1" />
+            <IconButton icon={faEye} variant="outline" className="mr-2" />
+            <IconButton icon={faSave} variant="outline" className="mr-2" />
             <Menu
               items={[
                 {

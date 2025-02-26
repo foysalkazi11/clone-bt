@@ -36,7 +36,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
       spaceType: spaceId.spaceType,
       space: spaceId.slug,
       page: routes.library.blogs,
-      extension: [slug],
+      extension: [_id],
     },
     isRoom,
     isMeetup,
