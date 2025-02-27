@@ -747,17 +747,23 @@ export class MeetupProvider extends Component<
     kind?: DataPacket_Kind,
     topic?: string,
   ) => {
-    console.log(payload,participant,"recieved")
-    const decodedMessage = new TextDecoder().decode(payload);
-    const message: DataMessageInterface = JSON.parse(decodedMessage);
-    this.dataChannel.emit(message.event, {
-      payload: message.data,
-      participant,
-      kind,
-      topic,
-    });
+    try {
+      const decodedMessage = new TextDecoder().decode(payload);
+      const message: DataMessageInterface<any> = JSON.parse(decodedMessage);
+  
+      if (this.dataChannel) {
+        this.dataChannel.emit(message.event, {
+          payload: message.data,
+          participant,
+          kind,
+          topic,
+        });
+      }
+    } catch (error) {
+      console.error("Error decoding DataChannel message:", error);
+    }
   };
-
+  
   onParticipantsChanged = async () => {
     const { room } = this.state.externalState;
 

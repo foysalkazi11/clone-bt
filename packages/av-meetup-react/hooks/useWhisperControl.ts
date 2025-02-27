@@ -1,6 +1,7 @@
 import { useMeetupActions, useMeetupState } from "@av-meetup-react/contexts";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { WhisperControlActions } from "../types"; // Import WhisperControlActions from your types
+import { WhisperControlActions,DataChannelMessage ,WhisperOfferEvent,WhisperAnswerEvent,WhisperIceCandidateEvent} from "../types"; // Import WhisperControlActions from your types
+
 
 export function useWhisperControl() {
   const actions = useMeetupActions();
@@ -122,40 +123,45 @@ console.log(startWhisper);
    * 🔹 Listen for Incoming Data Messages (Offer, Answer, ICE)
    */
   useEffect(() => {
+    if (!state.dataChannel) return; // Ensure dataChannel exists
+  
+    // Subscribe to Whisper Offer
     const observerOffer = state.dataChannel.on("whisper-offer");
     const subscriptionOffer = observerOffer.subscribe({
-      next: (event: { action: string; offer: string }) => {
-        if (event.action === WhisperControlActions.Offer) {
-          acceptOffer(event.offer);
+      next: (event: DataChannelMessage<WhisperOfferEvent>) => {
+        if (event.payload.action === WhisperControlActions.Offer) {
+          acceptOffer(event.payload.offer);
         }
       },
     });
-
+  
+    // Subscribe to Whisper Answer
     const observerAnswer = state.dataChannel.on("whisper-answer");
     const subscriptionAnswer = observerAnswer.subscribe({
-      next: (event: { action: string; answer: string }) => {
-        if (event.action === WhisperControlActions.Answer) {
-          submitAnswer(event.answer);
+      next: (event: DataChannelMessage<WhisperAnswerEvent>) => {
+        if (event.payload.action === WhisperControlActions.Answer) {
+          submitAnswer(event.payload.answer);
         }
       },
     });
-
+  
+    // Subscribe to Whisper ICE Candidates
     const observerIce = state.dataChannel.on("whisper-ice");
     const subscriptionIce = observerIce.subscribe({
-      next: (event: { action: string; candidate: RTCIceCandidateInit }) => {
-        if (event.action === WhisperControlActions.IceCandidate) {
-          addIceCandidate(event.candidate);
+      next: (event: DataChannelMessage<WhisperIceCandidateEvent>) => {
+        if (event.payload.action === WhisperControlActions.IceCandidate) {
+          addIceCandidate(event.payload.candidate);
         }
       },
     });
-
+  
     return () => {
       subscriptionOffer.unsubscribe();
       subscriptionAnswer.unsubscribe();
       subscriptionIce.unsubscribe();
     };
   }, [state.dataChannel, acceptOffer, submitAnswer, addIceCandidate]);
-
+  
   /**
    * 🔹 End Whisper Session & Clean Up
    */
