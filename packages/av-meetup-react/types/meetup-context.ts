@@ -1,4 +1,5 @@
 import {
+  DataPublishOptions,
   LocalParticipant,
   LocalTrack,
   Participant,
@@ -26,6 +27,11 @@ import {
   AVMeetupType,
 } from "@av-meetup-core/enums";
 import { MeetupParticipantMetadata } from "@av-meetup-react/types/meetup-participant-context";
+import { RxTypedEmitter } from "@av-meetup-core/utility";
+import {
+  MeetupDataChannelEvents,
+  MeetupDataChannelEventsMessage,
+} from "@av-meetup-react/types/meetup-data-channel";
 
 export interface RoomInput {
   name: string;
@@ -63,6 +69,7 @@ export interface MeetupState {
   participantsInfo: MeetupParticipantMetadata[];
   isPreviewActive: boolean;
   session?: AVMeetupSession;
+  dataChannel: Omit<RxTypedEmitter<MeetupDataChannelEventsMessage>, "emit">;
 }
 
 export interface CreateTokenResponse {
@@ -86,23 +93,46 @@ export interface MeetupActions {
   ) => Promise<JoinMeetupGuestResponse["joinMeetupAsGuest"]>;
   leaveMeetup: () => Promise<LeaveMeetupResponse>;
   exitForAll: (meetupId: string) => Promise<void>;
+
   changeLayout(data: ChangeLayoutInput): Promise<AVMeetup>;
+
   enableCamera(): void;
+
   disableCamera(): void;
+
   enableMicrophone(): void;
+
   disableMicrophone(): void;
+
   startScreenShare(): void;
+
   stopScreenShare(): void;
+
   enableCanvas(): void;
+
   disableCanvas(): void;
+
   switchCameraDevice(deviceId: string): void;
+
   switchMicrophoneDevice(deviceId: string): void;
+
   switchSpeakerDevice(deviceId: string): void;
+
   stay(time: number): void;
+
   leave(meetupId: string): void;
+
   pause(disableSpeaker?: boolean): void;
+
   resume(): void;
+
   applyPreviewChanges(): void;
+
+  emitDataMessage<EventType extends keyof MeetupDataChannelEvents>(
+    event: EventType,
+    data: MeetupDataChannelEvents[EventType],
+    options?: DataPublishOptions,
+  ): Promise<void>;
 }
 
 export type Identifier = {
