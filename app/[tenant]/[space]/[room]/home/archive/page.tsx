@@ -38,7 +38,7 @@ const ArchiveFilters = () => {
       <Actionbar title="Shelves">
         <IconButton icon={faPlus} variant="outline" />
       </Actionbar>
-      <section className="px-20 py-10">
+      <section className="py-10 px-8">
         <RadioButton
           options={SHELVE_TYPE}
           selected={shelveType}

@@ -21,29 +21,32 @@ import Comments from "./partials/Comments";
 import { faEdit } from "@fortawesome/pro-regular-svg-icons";
 import routes from "routes";
 
-const MediaDetails = ({ params }: PageProps) => {
+const MediaDetails = ({ params, searchParams }: PageProps) => {
   const { archiveId, mediaId } = params;
   const navigate = useNavigation();
   const { media, mediaVersion, thumbnail, icon, userName, userImage } =
     useGetAMediaData(mediaId);
   return (
     <Fragment>
-      <Actionbar title="Media Details">
+      <Actionbar title="Media">
         <IconButton
           icon={faEdit}
           variant="outline"
           onClick={() =>
-            navigate.toSpace({
-              keepContext: true,
-              page: routes.library.shelves,
-              extension: [archiveId, "media", mediaId, "edit"],
-            })
+            navigate.push(
+              navigate.toSpace({
+                keepContext: true,
+                page: routes.library.shelves,
+                extension: [archiveId, "media", mediaId, "edit"],
+              }),
+            )
           }
         />
       </Actionbar>
       <Tabs
         centered
         ariaLabel="Media details"
+        initialTab={searchParams.panel === "comments" ? 1 : 0}
         layout={
           <MediaDetailsHeader
             icon={icon}
@@ -56,7 +59,7 @@ const MediaDetails = ({ params }: PageProps) => {
         }
         tabs={[
           {
-            label: "Details",
+            label: "Info",
             content: (
               <div>
                 <div className={styles.mediaDetailsContainer}>

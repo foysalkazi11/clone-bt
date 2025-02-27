@@ -56,6 +56,8 @@ export type Content = MediaContentFragment;
 //type Content = MediaDataType;
 
 interface ContentListProps {
+  /** Archive Id from the parent component */
+  inheritArchiveId?: string;
   loading: boolean;
   contents: MediaWithVersionFragment[];
   observer: (node: any) => (() => void | undefined) | undefined;
@@ -66,6 +68,7 @@ interface ContentListProps {
 }
 const ContentList = (props: ContentListProps) => {
   const {
+    inheritArchiveId,
     contents = [],
     loading,
     contentFrom,
@@ -73,27 +76,23 @@ const ContentList = (props: ContentListProps) => {
     onFileIconClick = () => {},
     toggleShelf,
   } = props;
-  const { id: spaceId, isHome } = useSpace();
-  const params = useParams<{
-    archiveId: string;
-    space: string;
-    spaceType: string;
-    tenant: string;
-    room: string;
-    meetup: string;
-  }>();
+  const params = useParams<
+    Params & {
+      archiveId: string;
+    }
+  >();
+  const router = useRouter();
   const navigation = useNavigation();
+  const searchParams = useSearchParams();
+
   const modal = useModal();
+  const { id: spaceId, isHome } = useSpace();
   const shelves = useShelves();
   // const toggleShelf = useShelf(shelves);
   const isMobile = useMediaQuery("sm");
-  const router = useRouter();
-  const pathname = usePathname();
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const navigate = useNavigation();
-  const searchParams: any = useSearchParams();
-  const paramsMediaId = searchParams.get("mediaId");
 
   const [deleteMedia] = useMutation(DELETE_MEDIA, {
     update: (cache, { data }) => {
@@ -135,20 +134,8 @@ const ContentList = (props: ContentListProps) => {
     [spaceId, toggleShelf],
   );
 
-  const isEmoji = (str: string) => {
-    const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
-    if (urlRegex.test(str)) {
-      return false;
-    }
-
-    const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
-    if (base64Regex.test(str)) {
-      return false;
-    }
-
-    const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
-    return emojiRegex.test(str);
-  };
+  const archiveId =
+    inheritArchiveId || searchParams.get("archive") || params.archiveId;
 
   return (
     <section className={styles.contentContainer}>
@@ -211,7 +198,7 @@ const ContentList = (props: ContentListProps) => {
                         navigation.toSpace({
                           keepContext: true,
                           page: routes.library.shelves,
-                          extension: [params?.archiveId, "media", entity._id],
+                          extension: [archiveId, "media", entity._id],
                         }),
                       )
                     : getDetails(media, modal.onShow)
@@ -280,11 +267,7 @@ const ContentList = (props: ContentListProps) => {
                           ? navigation.toSpace({
                               keepContext: true,
                               page: routes.library.shelves,
-                              extension: [
-                                params?.archiveId,
-                                "media",
-                                entity._id,
-                              ],
+                              extension: [archiveId, "media", entity._id],
                               queryParams: {
                                 panel: "comments",
                               },
@@ -372,7 +355,7 @@ const ContentList = (props: ContentListProps) => {
                               url: media?.downloadUrl || media.url || "",
                               downloadable: true,
                             },
-                        ...(params.archiveId
+                        ...(archiveId
                           ? [
                               {
                                 title: "Edit",
@@ -383,7 +366,7 @@ const ContentList = (props: ContentListProps) => {
                                       {
                                         page: "archive",
                                         extension: [
-                                          params.archiveId,
+                                          archiveId,
                                           "edit",
                                           entity._id,
                                         ],
@@ -401,7 +384,7 @@ const ContentList = (props: ContentListProps) => {
                                     variables: {
                                       input: {
                                         mediaVersionId: entity._id,
-                                        shelfVersionId: params.archiveId,
+                                        shelfVersionId: archiveId,
                                       },
                                     },
                                   });
@@ -507,5 +490,21 @@ export const ImageSkeleton = () => {
     </div>
   );
 };
+
+const isEmoji = (str: string) => {
+  const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
+  if (urlRegex.test(str)) {
+    return false;
+  }
+
+  const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
+  if (base64Regex.test(str)) {
+    return false;
+  }
+
+  const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
+  return emojiRegex.test(str);
+};
+
 const ImageLoading = () =>
   createNumArray(10).map((num) => <ImageSkeleton key={num} />);

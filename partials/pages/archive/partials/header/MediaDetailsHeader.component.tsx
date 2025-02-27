@@ -22,7 +22,7 @@ const MediaDetailsHeader = ({
 }: MediaDetailsHeaderProps) => {
   return (
     <div className="flex items-center justify-between h-20 w-full border-b-2 px-4">
-      <div className={styles.headerContainer__left}>
+      <div className={`${styles.headerContainer__left} w-[80%]`}>
         <div className={styles.headerContainer__mediaHeader}>
           <Icon size={28}>{icon}</Icon>
           <h6
@@ -39,7 +39,11 @@ const MediaDetailsHeader = ({
           <p className={styles.headerContainer__username}>{userName}</p>
         </div>
       </div>
-      <img src={thumbnail} alt="thumbnail" className="h-full w-20" />
+      <img
+        src={thumbnail}
+        alt="thumbnail"
+        className="h-full w-[20%] object-contain text-right"
+      />
     </div>
   );
 };
