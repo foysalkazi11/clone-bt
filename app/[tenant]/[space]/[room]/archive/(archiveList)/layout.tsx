@@ -22,7 +22,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useSpace } from "context/Space.context";
-import AddToArchive from "../@sidemenu/partials/utils/Archive";
+import AddToArchive from "../../@sidemenu/partials/utils/Archive";
 
 const ArchiveFilters = () => {
   const { slug } = useTenant();
@@ -44,7 +44,7 @@ const ArchiveFilters = () => {
       <Actionbar title="Shelves">
         <AddToArchive />
       </Actionbar>
-      <section className="p-20">
+      <section className="py-10 px-8">
         <table className={styles.table}>
           <thead>
             <th>

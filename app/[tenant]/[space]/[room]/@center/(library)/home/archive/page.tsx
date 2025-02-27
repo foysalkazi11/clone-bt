@@ -133,6 +133,7 @@ const ArchiveHub = (props: PageProps) => {
           </div>
         </header>
         <ContentList
+          inheritArchiveId={archiveId}
           loading={loading}
           contents={data?.getAllMediaDataByArchiveIdsForHub.mediaData! || []}
           observer={observer}

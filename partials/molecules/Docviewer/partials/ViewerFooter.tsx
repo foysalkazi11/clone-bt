@@ -29,9 +29,7 @@ export const GeneralViewerFooter = ({
       <AvatarWithTimestamp {...content} />
       {middlePortion}
       <div>
-        {content?.contentFrom === "archive" && (
-          <DetailsAndCommentsRoute {...content} />
-        )}
+        {content?.contentFrom === "archive" && <DetailsAndCommentsRoute />}
       </div>
     </div>
   );
@@ -60,61 +58,18 @@ export const AvatarWithTimestamp = (content: ContentFragment) => {
   );
 };
 
-// http://localhost:3000/blending101/fruit/archive/6789898c11ccdaf9b975527a?mediaId=6797656cf8c1508383021ea4
-export const DetailsAndCommentsRoute = (content: ContentFragment) => {
+export const DetailsAndCommentsRoute = () => {
   const router = useRouter();
-  const params = useParams();
-  const { toSpace } = useNavigation();
-
-  const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup !== "meetup";
-
-  const details = toSpace(
-    {
-      page: "archive",
-      extension: [
-        (params?.archiveId as string) || "",
-        "details",
-        content?.versionId!,
-      ],
-      queryParams: {
-        [SearchParams.MEDIA_ID]: content?.versionId!,
-      },
-    },
-    isRoom,
-    isMeetup,
-  );
-
-  console.log(details);
-
-  const commentsRoute = toSpace(
-    {
-      page: "archive",
-      extension: [
-        (params?.archiveId as string) || "",
-        "comments",
-        `${content?.linkType === LinkTypeEnum.Blog ? `blogId_${content?.blogId}` : `mediaId_${content?._id}`}`,
-      ],
-      queryParams: {
-        [SearchParams.MEDIA_ID]: content?.versionId!,
-      },
-    },
-    isRoom,
-    isMeetup,
-  );
-
   return (
     <div className="flex items-center gap-5">
       <IconButton
-        // className="pointer"
-        onClick={() => router.push(details)}
+        onClick={() => router.replace(`?panel=info`)}
         icon={faCircleInfo}
         size={20}
         iconSize={16}
       />
       <IconButton
-        // className="pointer"
-        onClick={() => router.push(commentsRoute)}
+        onClick={() => router.replace(`?panel=comments`)}
         icon={faCommentLines}
         size={20}
         iconSize={16}

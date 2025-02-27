@@ -1,4 +1,4 @@
-import React, { useState, ReactNode } from "react";
+import React, { useState, ReactNode, useEffect } from "react";
 import styles from "./Tabs.module.scss";
 
 interface TabProps {
@@ -35,12 +35,20 @@ interface TabData {
 
 interface TabsProps {
   tabs: TabData[];
-  ariaLabel: string;
+  layout?: ReactNode;
+  ariaLabel?: string;
   centered?: boolean;
+  initialTab?: number;
 }
 
-const Tabs: React.FC<TabsProps> = ({ tabs, ariaLabel, centered = false }) => {
+const Tabs: React.FC<TabsProps> = (props) => {
+  const { tabs, layout, ariaLabel, centered = false, initialTab } = props;
   const [activeTab, setActiveTab] = useState(0);
+
+  useEffect(() => {
+    if (!initialTab) return;
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   const handleTabClick = (index: number) => {
     if (!tabs[index].disabled) {
@@ -65,7 +73,10 @@ const Tabs: React.FC<TabsProps> = ({ tabs, ariaLabel, centered = false }) => {
           />
         ))}
       </div>
-      <div className={styles.tabs__content}>{tabs[activeTab].content}</div>
+      <section>
+        {layout}
+        {tabs[activeTab].content}
+      </section>
     </div>
   );
 };

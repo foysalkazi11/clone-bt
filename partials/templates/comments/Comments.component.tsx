@@ -239,18 +239,8 @@ const Comments = ({
 
   return (
     <div>
-      <Viewer {...modal} />
+      {/* <Viewer {...modal} />
       <Actionbar onBack={() => headerProps.backString || ""} title="Comments">
-        {/* <IconButton
-          className="mr-5"
-          variant="outline"
-          icon={faTimes}
-          onClick={() =>
-            headerProps.backString
-              ? router.push(headerProps.backString)
-              : router.back()
-          }
-        /> */}
         <div className="flex items-center gap-2">
           {muteProps?.muteStatus && <Icon icon={faCommentSlash} size={20} />}
           <Menu placement="bottom" items={muteProps?.muteMenu}>
@@ -264,7 +254,7 @@ const Comments = ({
         </div>
       </Actionbar>
 
-      <Header {...info.mediaInfoProps} />
+      <Header {...info.mediaInfoProps} /> */}
       <MediaRating {...info.userRatingProps} />
       <div className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
