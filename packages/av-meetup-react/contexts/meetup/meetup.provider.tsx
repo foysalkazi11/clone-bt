@@ -13,6 +13,7 @@ import {
   Room,
   RoomEvent,
   Track,
+  DataPublishOptions,
 } from "livekit-client";
 
 import {
@@ -28,8 +29,11 @@ import {
 import {
   AVSessionUpdateState,
   AVStorageMap,
+  DataMessageInterface,
   LeaveMeetupResponse,
   MeetupActions,
+  MeetupDataChannelEvents,
+  MeetupDataChannelEventsMessage,
   MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupParticipantMetadata,
@@ -43,7 +47,7 @@ import {
   GuestJoinMeetupInput,
   JoinMeetupResponse,
 } from "@av-meetup-core/schemas";
-import { BrowserStorage } from "@av-meetup-core/utility";
+import { BrowserStorage, RxTypedEmitter } from "@av-meetup-core/utility";
 import {
   AVMeetup,
   AVPermissions,
@@ -59,6 +63,7 @@ import {
   AVMeetupParticipantRoleType,
 } from "@av-meetup-core/enums";
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
+import { DataPacket_Kind } from "@livekit/protocol";
 
 interface MeetupProviderProps {
   tenantId?: string;
@@ -73,6 +78,7 @@ export class MeetupProvider extends Component<
   PropsWithChildren<MeetupProviderProps>,
   State
 > {
+  dataChannel = new RxTypedEmitter<MeetupDataChannelEventsMessage>();
   state: State = {
     externalState: {
       room: undefined,
@@ -97,6 +103,7 @@ export class MeetupProvider extends Component<
       presenters: [],
       isPreviewActive: false,
       participantsInfo: [],
+      dataChannel: this.dataChannel,
     },
     permissions: {
       canAddParticipants: false,
@@ -126,7 +133,9 @@ export class MeetupProvider extends Component<
   };
   private isBrowser: Boolean = typeof window !== "undefined"; // Ensure we're on the client
   // private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
-  private readonly storage = this.isBrowser ? new BrowserStorage<AVStorageMap>(sessionStorage) : null; 
+  private readonly storage = this.isBrowser
+    ? new BrowserStorage<AVStorageMap>(sessionStorage)
+    : null;
   private readonly lockKey = "meetup-operations-lock";
   private readonly meetupService: MeetupService;
   private meetupEndStatus$ = new Subject<MeetupEndReminder>();
@@ -184,6 +193,7 @@ export class MeetupProvider extends Component<
       applyPreviewChanges: this.applyPreviewChanges.bind(this),
       stay: this.stay.bind(this),
       leave: this.leave.bind(this),
+      emitDataMessage: this.emitDataMessage.bind(this),
     };
   }
 
@@ -395,6 +405,7 @@ export class MeetupProvider extends Component<
   async componentWillUnmount() {
     this.cleanupLocalTracks();
     await this.disconnectRoom();
+    this.state.externalState.dataChannel.reset();
   }
 
   cleanupLocalTracks() {
@@ -634,6 +645,7 @@ export class MeetupProvider extends Component<
 
   disconnectHandler = () => {
     this.subjects.roomDisconnect.next("disconnect");
+    this.dataChannel.reset();
   };
 
   attachRoomListeners(room: Room) {
@@ -659,7 +671,8 @@ export class MeetupProvider extends Component<
       .on(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .on(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .on(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
+      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
+      .on(RoomEvent.DataReceived, this.onDataReceived);
   }
 
   detachRoomListeners(room: Room) {
@@ -685,7 +698,8 @@ export class MeetupProvider extends Component<
       .off(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .off(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .off(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
+      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
+      .off(RoomEvent.DataReceived, this.onDataReceived);
 
     this.state.externalState.localTracks.forEach((item) => item.stop());
 
@@ -726,6 +740,23 @@ export class MeetupProvider extends Component<
 
     return !hasActiveAudioOrVideo;
   }
+
+  onDataReceived = (
+    payload: Uint8Array,
+    participant?: RemoteParticipant,
+    kind?: DataPacket_Kind,
+    topic?: string,
+  ) => {
+    console.log(payload,participant,"recieved")
+    const decodedMessage = new TextDecoder().decode(payload);
+    const message: DataMessageInterface = JSON.parse(decodedMessage);
+    this.dataChannel.emit(message.event, {
+      payload: message.data,
+      participant,
+      kind,
+      topic,
+    });
+  };
 
   onParticipantsChanged = async () => {
     const { room } = this.state.externalState;
@@ -1035,6 +1066,26 @@ export class MeetupProvider extends Component<
     });
   }
 
+  async emitDataMessage<EventType extends keyof MeetupDataChannelEvents>(
+    event: EventType,
+    data: MeetupDataChannelEvents[EventType],
+    options: DataPublishOptions = { reliable: true },
+  ) {
+    const message = JSON.stringify({ event, data });
+    const { room } = this.state.externalState;
+    if (room) {
+      const { localParticipant } = room;
+      try {
+        await localParticipant.publishData(
+          new TextEncoder().encode(message),
+          options,
+        );
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }
+
   async disableMicrophone() {
     return navigator.locks.request(this.lockKey, async () => {
       if (this.isPaused) {
@@ -1269,6 +1320,7 @@ export class MeetupProvider extends Component<
       throw error;
     }
   }
+
   private async joinMeetup(
     id: string,
     spaceId: string,
