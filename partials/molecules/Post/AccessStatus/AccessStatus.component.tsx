@@ -185,15 +185,18 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
   const meetupDateAndTime = React.useMemo(
     () =>
       formatEventTime(
-        `${meetInfo?.scheduleMessageSetting?.date}` || "",
+        meetInfo?.scheduleMessageSetting?.date || "",
         "",
         parseInt(meetInfo?.scheduleMessageSetting?.duration || "0"),
+        meetInfo?.scheduleMessageSetting?.durationUnit || "Minutes" // Default to "Minutes"
       ),
     [
       meetInfo?.scheduleMessageSetting?.date,
       meetInfo?.scheduleMessageSetting?.duration,
-    ],
+      meetInfo?.scheduleMessageSetting?.durationUnit,
+    ]
   );
+  
 
   const { room, space } = useParams();
   const { toSpace } = useNavigation();

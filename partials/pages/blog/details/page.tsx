@@ -30,6 +30,7 @@ const BlogDetails = (props: BlogDetailsProps) => {
         spaceBlogObjectId: isHome ? blogId : "",
       },
     },
+    fetchPolicy: "network-only",
   });
 
   const blog = data?.getASpaceBlogById ?? null;
@@ -79,7 +80,7 @@ export default BlogDetails;
 const BlogSkeleton = () => {
   return (
     <Fragment>
-      <Skeleton className="mb-5" line={1} />
+      <Skeleton className="mb-2" line={1} />
       <Skeleton line={20} />
     </Fragment>
   );

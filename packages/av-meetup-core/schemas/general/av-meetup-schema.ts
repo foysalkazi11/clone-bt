@@ -52,6 +52,7 @@ export const AV_MEETUP_GQL_SCHEMA = `
   startTime
   endTime
   duration
+  durationUnit
   participants {
     ${AV_MEETUP_PARTICIPANT_GQL_SCHEMA}
   }

@@ -4,6 +4,8 @@ import { createContext } from "react";
 import { Observable, Subject } from "rxjs";
 import {
   MeetupActions,
+  MeetupDataChannelEvents,
+  MeetupDataChannelEventsMessage,
   MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupState,
@@ -21,6 +23,8 @@ import {
   ChangeLayoutInput,
   MeetupEndReminder,
 } from "@av-meetup-core/types";
+import { RxTypedEmitter } from "@av-meetup-core/utility";
+import { DataPublishOptions } from "livekit-client";
 
 const defaultState: MeetupState = {
   isAuthenticated: false,
@@ -44,6 +48,7 @@ const defaultState: MeetupState = {
   presenters: [],
   isPreviewActive: false,
   participantsInfo: [],
+  dataChannel: new RxTypedEmitter<MeetupDataChannelEventsMessage>(),
 };
 
 export interface MeetupContextType {
@@ -127,6 +132,13 @@ const defaultActions: MeetupActions = {
   },
   applyPreviewChanges() {
     console.log("preview changes applied");
+  },
+  async emitDataMessage<EventType extends keyof MeetupDataChannelEvents>(
+    event: EventType,
+    data: MeetupDataChannelEvents[EventType],
+    options?: DataPublishOptions,
+  ) {
+    console.log("emitDataMessage:", event, data, options);
   },
 };
 
