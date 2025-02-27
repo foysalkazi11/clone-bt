@@ -319,6 +319,13 @@ const CurrentParticipant = () => {
     remoteStream,
     isWhisperActive,
   } = useWhisperControl();
+  const toggleWhisper = () => {
+    if (isWhisperActive) {
+      endWhisper();
+    } else {
+      startWhisper();createOffer();
+    }
+  };
 
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -377,7 +384,7 @@ const CurrentParticipant = () => {
                 <IconButton icon={faCommentLines} size={32} iconSize={18} onClick={() => unmute(participant.sid)} />
               </TippyTooltip>
               <TippyTooltip content="Whisper">
-                <IconButton icon={faEar} size={32} iconSize={18} />
+                <IconButton icon={faEar} size={32} iconSize={18} onClick={toggleWhisper}  />
               </TippyTooltip>
               <IconButton
                 icon={faCommentLines}

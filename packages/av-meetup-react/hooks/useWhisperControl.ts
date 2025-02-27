@@ -22,6 +22,7 @@ export function useWhisperControl() {
    */
   const startWhisper = useCallback(async () => {
     try {
+      console.log("startWhisper")
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       setLocalStream(stream);
       setIsWhisperActive(true);
@@ -31,7 +32,7 @@ export function useWhisperControl() {
       });
 
       stream.getTracks().forEach((track) => peerConnection.current?.addTrack(track, stream));
-console.log(startWhisper);
+
       peerConnection.current.ontrack = (event) => {
         if (event.streams.length > 0) setRemoteStream(event.streams[0]);
       };
@@ -53,6 +54,7 @@ console.log(startWhisper);
    * 🔹 Create Offer & Emit SDP Offer
    */
   const createOffer = useCallback(async () => {
+    
     if (!peerConnection.current) return;
     try {
       const offer = await peerConnection.current.createOffer();
