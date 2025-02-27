@@ -61,7 +61,6 @@ import {
   GET_FAVOURITE_STATUS,
   TOGGLE_FAVOURITE,
 } from "@graphql/component/Favourite.graphql";
-import { ca } from "date-fns/locale";
 import { GetFavouriteStatusQueryVariables } from "../../../../types/server/graphql";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 import { useUser } from "context/Auth.context";
@@ -514,7 +513,12 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
                 )}
               </span>
             ) : (
-              <Icon icon={icon} size={20} color="var(--primary)" />
+              <Icon
+                icon={icon}
+                size={20}
+                color="var(--primary)"
+                className="mr-2"
+              />
             )}
             {headline || <Skeleton width={300} />}
             {isPrivate && (
@@ -525,6 +529,10 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
                 color={iconColor}
               />
             )}
+            {spaceMuteStatus?.getSpaceMuteStatus && (
+              <Icon icon={faCommentSlash} size={20} className="ml-2" />
+            )}
+            {isFavourite && <Icon icon={faStar} size={20} className="ml-2" />}
           </h3>
 
           {isSearchEnabled && (
@@ -558,12 +566,10 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           ))}
         {!isHome && (
           <div className="flex items-center gap-2">
-            {spaceMuteStatus?.getSpaceMuteStatus && (
+            {/* {spaceMuteStatus?.getSpaceMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
             )}
-            {favouriteStatus?.checkIfItemAddedToFavoriteList && (
-              <Icon icon={faStar} size={20} />
-            )}
+            {isFavourite && <Icon icon={faStar} size={20} />} */}
             <Menu placement="bottom-end" items={menus}>
               <IconButton
                 size={32}

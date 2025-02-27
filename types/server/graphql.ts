@@ -2648,7 +2648,7 @@ export type Mutation = {
   acceptSpaceInvite: Scalars["String"]["output"];
   acceptTenantInvite: Scalars["String"]["output"];
   activateUsers: Scalars["String"]["output"];
-  addAUserToFavorite: Scalars["String"]["output"];
+  addAUserToFavorite: Scalars["Boolean"]["output"];
   addEmojis: Scalars["String"]["output"];
   addMediaRating: MediaRating;
   /**   Application */
@@ -9609,7 +9609,7 @@ export type AddAUserToFavoriteMutationVariables = Exact<{
 
 export type AddAUserToFavoriteMutation = {
   __typename?: "Mutation";
-  addAUserToFavorite: string;
+  addAUserToFavorite: boolean;
 };
 
 export type NotificationFragment = {
@@ -14970,6 +14970,37 @@ export type GetAllUsersQuery = {
         firstName?: string | null;
         lastName?: string | null;
       };
+    }>;
+  };
+};
+
+export type GetAllRecentAndFavoriteUsersQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+}>;
+
+export type GetAllRecentAndFavoriteUsersQuery = {
+  __typename?: "Query";
+  getAllRecentAndFavoriteUsers: {
+    __typename?: "GetAllRecentAndFavoriteUsers";
+    favoriteUsers: Array<{
+      __typename?: "Member";
+      _id: string;
+      displayName?: string | null;
+      email: string;
+      firstName?: string | null;
+      image?: string | null;
+      isInMeet?: boolean | null;
+      lastName?: string | null;
+    }>;
+    recentUsers: Array<{
+      __typename?: "Member";
+      _id: string;
+      displayName?: string | null;
+      email: string;
+      firstName?: string | null;
+      image?: string | null;
+      isInMeet?: boolean | null;
+      lastName?: string | null;
     }>;
   };
 };
@@ -39467,3 +39498,106 @@ export const GetAllUsersDocument = {
     },
   ],
 } as unknown as DocumentNode<GetAllUsersQuery, GetAllUsersQueryVariables>;
+export const GetAllRecentAndFavoriteUsersDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllRecentAndFavoriteUsers" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "limit" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllRecentAndFavoriteUsers" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "limit" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "limit" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "favoriteUsers" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "recentUsers" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllRecentAndFavoriteUsersQuery,
+  GetAllRecentAndFavoriteUsersQueryVariables
+>;

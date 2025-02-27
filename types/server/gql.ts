@@ -209,6 +209,7 @@ type Documents = {
   "\n  mutation SetStreamFlow($input: EditAStreamControlSetting!) {\n    editAStreamControlSetting(input: $input) {\n      __typename\n    }\n  }\n": typeof types.SetStreamFlowDocument;
   "\n  mutation SetSoundSettings($input: EditASoundControlSetting) {\n    editASoundControlSetting(input: $input) {\n      __typename\n    }\n  }\n": typeof types.SetSoundSettingsDocument;
   "\n  query GetAllUsers($input: GetAllMembersOfASpaceInput!) {\n    getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n": typeof types.GetAllUsersDocument;
+  "\nquery GetAllRecentAndFavoriteUsers($limit: Int) {\n  getAllRecentAndFavoriteUsers(limit: $limit) {\n    favoriteUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n    recentUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n  }\n}\n": typeof types.GetAllRecentAndFavoriteUsersDocument;
 };
 const documents: Documents = {
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID, $chatId: String) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom, chatId: $chatId }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n      chatUserName\n    }\n  }\n":
@@ -601,6 +602,8 @@ const documents: Documents = {
     types.SetSoundSettingsDocument,
   "\n  query GetAllUsers($input: GetAllMembersOfASpaceInput!) {\n    getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n":
     types.GetAllUsersDocument,
+  "\nquery GetAllRecentAndFavoriteUsers($limit: Int) {\n  getAllRecentAndFavoriteUsers(limit: $limit) {\n    favoriteUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n    recentUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n  }\n}\n":
+    types.GetAllRecentAndFavoriteUsersDocument,
 };
 
 /**
@@ -1787,6 +1790,12 @@ export function gql(
 export function gql(
   source: "\n  query GetAllUsers($input: GetAllMembersOfASpaceInput!) {\n    getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n",
 ): (typeof documents)["\n  query GetAllUsers($input: GetAllMembersOfASpaceInput!) {\n    getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery GetAllRecentAndFavoriteUsers($limit: Int) {\n  getAllRecentAndFavoriteUsers(limit: $limit) {\n    favoriteUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n    recentUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n  }\n}\n",
+): (typeof documents)["\nquery GetAllRecentAndFavoriteUsers($limit: Int) {\n  getAllRecentAndFavoriteUsers(limit: $limit) {\n    favoriteUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n    recentUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n  }\n}\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};
