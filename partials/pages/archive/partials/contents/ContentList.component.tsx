@@ -202,31 +202,17 @@ const ContentList = (props: ContentListProps) => {
                   size={20}
                   iconSize={14}
                   title={spaceInfo?.name!}
-                  onClick={() =>
-                    contentFrom === "archive" &&
-                    router.push(
-                      navigate.toSpace(
-                        {
-                          page: "archive",
-                          extension: [params?.archiveId, "details", entity._id],
-                          queryParams: paramsMediaId
-                            ? {
-                                [SearchParams.MEDIA_ID]: paramsMediaId,
-                              }
-                            : {},
-                        },
-                        isRoom,
-                        isMeetup,
-                      ),
-                    )
-                  }
                 />
               </TippyTooltip>
               <img
                 onClick={() =>
                   contentFrom === "archive"
                     ? router.push(
-                        `${pathname}?${SearchParams.MEDIA_ID}=${entity._id}`,
+                        navigation.toSpace({
+                          keepContext: true,
+                          page: routes.library.shelves,
+                          extension: [params?.archiveId, "media", entity._id],
+                        }),
                       )
                     : getDetails(media, modal.onShow)
                 }
@@ -291,23 +277,18 @@ const ContentList = (props: ContentListProps) => {
                     <Link
                       href={
                         contentFrom === "archive"
-                          ? navigation.toSpace(
-                              {
-                                page: "archive",
-                                extension: [
-                                  params?.archiveId,
-                                  "comments",
-                                  `${linkType === LinkTypeEnum.Blog ? `blogId_${blogId}` : `mediaId_${_id}`}`,
-                                ],
-                                queryParams: paramsMediaId
-                                  ? {
-                                      [SearchParams.MEDIA_ID]: paramsMediaId,
-                                    }
-                                  : {},
+                          ? navigation.toSpace({
+                              keepContext: true,
+                              page: routes.library.shelves,
+                              extension: [
+                                params?.archiveId,
+                                "media",
+                                entity._id,
+                              ],
+                              queryParams: {
+                                panel: "comments",
                               },
-                              isRoom,
-                              isMeetup,
-                            )
+                            })
                           : navigation.toSpace(
                               {
                                 page: routes.library.contents,
