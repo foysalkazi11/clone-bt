@@ -20,8 +20,8 @@ import {
   faEllipsisV,
   faCommentSlash,
   faIdBadge,
-  faStar,
 } from "@fortawesome/pro-light-svg-icons";
+import { faStar } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 import Post from "@atomic/molecules/Post/Post.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";

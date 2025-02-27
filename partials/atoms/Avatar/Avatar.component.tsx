@@ -11,6 +11,7 @@ interface AvatarProps {
   isUser?: boolean;
   userName?: string;
   avatarClick?: () => void;
+  statusPosition?: "top-right" | "bottom-right" | "top-left" | "bottom-left";
 }
 
 const Avatar = (props: AvatarProps) => {
@@ -21,6 +22,7 @@ const Avatar = (props: AvatarProps) => {
     className,
     userName = "",
     avatarClick = () => {},
+    statusPosition = "bottom-left",
   } = props;
   const user = useUser();
   const userImg = user?.id
@@ -32,9 +34,10 @@ const Avatar = (props: AvatarProps) => {
   return (
     <AvatarUnderToolTip userName={userName}>
       <figure
-        className={`${styles.avatar} ${
-          status !== "hidden" ? styles[status] : ""
-        } ${className ?? ""}`}
+        className={`${styles.avatar} 
+          ${status !== "hidden" ? styles[status] : ""}
+          ${statusPosition ? styles[`position-${statusPosition}`] : ""}
+          ${className ?? ""}`}
         style={{ height: size, width: size, minWidth: size }}
         onClick={avatarClick}
       >

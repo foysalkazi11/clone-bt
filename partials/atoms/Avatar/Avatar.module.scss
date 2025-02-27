@@ -20,5 +20,29 @@
     width: 10px;
     border-radius: 50%;
     background-color: var(--color-online);
+
+    // Position variants
+    .position-top-right & {
+      left: auto;
+      right: 0;
+      top: 0;
+      bottom: auto;
+    }
+
+    .position-bottom-right & {
+      left: auto;
+      right: 0;
+    }
+
+    .position-top-left & {
+      left: 0;
+      top: 0;
+      right: auto;
+      bottom: auto;
+    }
+
+    .position-bottom-left & {
+      // Default position, no changes needed
+    }
   }
 }

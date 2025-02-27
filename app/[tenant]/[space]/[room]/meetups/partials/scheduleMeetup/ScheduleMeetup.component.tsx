@@ -9,7 +9,8 @@ import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
-  AVMeetupType, DurationUnit,
+  AVMeetupType,
+  DurationUnit,
   MeetingAccessLevel,
   WaitingRoomType,
 } from "@av-meetup-core/enums";
@@ -383,14 +384,14 @@ const ScheduleMeetup = ({
       //everyone: participants?.length ? false : true,
       participants: [],
       duration: value.duration || 0,
-      durationUnit:(()=>{
+      durationUnit: (() => {
         switch (value.durationEntity) {
           case "Hrs":
             return DurationUnit.Hours;
           case "Min":
-            return DurationUnit.Minutes
+            return DurationUnit.Minutes;
         }
-        return undefined
+        return undefined;
       })(),
       //@ts-ignore
       startTime: new Date(

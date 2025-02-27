@@ -32,7 +32,7 @@ const QuickNavigation = () => {
       <IconButton
         icon={faLocationDot}
         variant="outline"
-        className="mr-5"
+        className="mr-4"
         active={opened}
         onClick={() => setOpened((prev) => !prev)}
       />
