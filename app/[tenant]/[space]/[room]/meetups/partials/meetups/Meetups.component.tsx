@@ -357,7 +357,7 @@ const SingleMeetup = ({
 
   return (
     <div className={styles.meetup}>
-      <div className="flex ai-center jc-between">
+      <div className="flex items-center justify-between">
         <h3
           className={`${styles.meetup__title} ${meetup?.type === AVMeetupType.ScheduledMeeting ? "pointer" : ""}`}
           onClick={() =>
@@ -380,7 +380,7 @@ const SingleMeetup = ({
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
         meetup?.session ? (
           <MeetupButton
-            className="mt-10"
+            className="mt-2"
             onClick={() =>
               handleRedirectMirrorPage(meetup?.id || "", meetup?.spaceId)
             }
@@ -388,7 +388,7 @@ const SingleMeetup = ({
         ) : null
       ) : (
         <MeetupButton
-          className="mt-10"
+          className="mt-2"
           onClick={() =>
             handleRedirectMirrorPage(meetup?.id || "", meetup?.spaceId)
           }

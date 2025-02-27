@@ -237,7 +237,7 @@ export const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
             <Status
               online={status[item._id]}
               size="small"
-              className="ml-5 mr-5"
+              className="ml-1 mr-1"
             />
             {item?.firstName && (
               <span className={styles.mention__suggestion__name}>

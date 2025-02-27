@@ -47,7 +47,7 @@ const ArchiveFilters = () => {
               `?shelveType=${e.target.value}&archiveId=${activeArchiveId || null}`,
             );
           }}
-          className="mb-20"
+          className="mb-5"
         />
         <table className={styles.table}>
           <thead>

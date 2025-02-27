@@ -37,14 +37,14 @@ const Mirror = ({
         <MeetupButton
           butText="Enter Meetup"
           onClick={joinNow}
-          className="mb-20"
+          className="mb-5"
         />
       )}
       {showApplyChangeButton && (
         <MeetupButton
           butText="Apply Changes"
           onClick={applyChanges}
-          className="mb-20"
+          className="mb-5"
           icon={faCircleArrowUp}
         />
       )}
@@ -53,7 +53,7 @@ const Mirror = ({
         {state.isCameraEnabled ? (
           <CameraPreview
             // width={"100%"}
-            // height={"32rem"}
+            // height={"20.0000rem"}
             className={`${styles.mirrorContainer__imageContainer__preview}`}
           />
         ) : (

@@ -99,7 +99,7 @@ const MeetupLanding = () => {
   return (
     <div className={styles.meetupLandingContainer}>
       <span className={styles.meetupLandingContainer__todayDate}>
-        <Icon color="primary" icon={faCalendarDays} className="mr-10" />
+        <Icon color="primary" icon={faCalendarDays} className="mr-1" />
         {meetupStatus(
           meetup?.type as AVMeetupType,
           meetup?.session as AVMeetupSession,
@@ -121,7 +121,7 @@ const MeetupLanding = () => {
           {loading ? (
             <Spinner variant="white" size={20} />
           ) : (
-            <div className="d-flex ai-center gap-20">
+            <div className="flex items-center gap-2">
               <span>Enter Meetup</span>
 
               <Icon icon={faCircleChevronRight} size={20} />
@@ -138,7 +138,7 @@ const MeetupLanding = () => {
       /> */}
       <div className={styles.meetupLandingContainer__contentContainer}>
         <div className={styles.meetupLandingContainer__previewContainer}>
-          <div className="d-flex ai-center jc-center gap-10 pb-20">
+          <div className="flex items-center justify-center gap-1 pb-2">
             <IconButton icon={faMagnifyingGlass} variant="secondaryLight" />
             <h2 className={styles.meetupLandingContainer__previewTitle}>
               Mirror

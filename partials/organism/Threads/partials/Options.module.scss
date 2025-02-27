@@ -15,13 +15,13 @@
   font-weight: 300;
   color: #000000;
   &__handle {
-    margin-top: 1rem;
+    margin-top: 0.625rem;
     height: 4px;
     width: 32px;
     background-color: #79747e;
   }
   &__menu {
-    padding: 1rem 2rem;
+    padding: 0.625rem 1.25rem;
     li {
       cursor: pointer;
       &:not(:last-child) {
@@ -29,7 +29,7 @@
       }
       svg {
         color: var(--primary);
-        margin-right: 1rem;
+        margin-right: 0.625rem;
         height: 16px;
         width: 16px;
       }
@@ -49,9 +49,9 @@
   }
   &__info {
     color: var(--foreground-dark);
-    padding: 2rem;
+    padding: 1.25rem;
     h3 {
-      margin-bottom: 1rem;
+      margin-bottom: 0.625rem;
       font-weight: 500;
     }
   }

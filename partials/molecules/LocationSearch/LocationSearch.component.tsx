@@ -70,7 +70,7 @@ const LocationSearch = ({
       handleClickList={handleLocationSelect}
       style={{
         position: "absolute",
-        top: "4.5rem",
+        top: "2.8125rem",
       }}
       placeholder="Search City"
       closeSuggestionBox={() => setShowLocationSuggestionsBox(false)}

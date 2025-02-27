@@ -2,9 +2,9 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  line-height: 2.8rem;
-  font-size: 1.4rem;
-  margin: 0.5rem 0rem 3rem 1rem;
+  line-height: 1.75rem;
+  font-size: 0.875rem;
+  margin: 0.3125rem 0rem 1.875rem 0.625rem;
   & a {
     display: flex;
     align-items: center;
@@ -15,7 +15,7 @@
       color: var(--primary);
     }
     &:not(:last-child) {
-      margin-right: 1rem;
+      margin-right: 0.625rem;
     }
     > svg {
       margin-right: 5px;

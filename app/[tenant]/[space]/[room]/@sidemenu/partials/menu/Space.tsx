@@ -225,7 +225,7 @@ export const SpaceMenu = () => {
                       <Icon
                         icon={faLock}
                         size={12}
-                        className="ml-5"
+                        className="ml-1"
                         color={theme.status[space.accessStatus || "default"]}
                       />
                     </i>

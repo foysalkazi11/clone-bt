@@ -2,9 +2,9 @@
 
 .addContentContainer {
   &__toggle {
-    padding: 0 2rem;
+    padding: 0 1.25rem;
     @include respond(400px) {
-      padding: 0 1rem;
+      padding: 0 0.625rem;
     }
   }
   &__content {

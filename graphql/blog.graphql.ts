@@ -3,14 +3,14 @@ import { gql } from "@type";
 export const SPACE_BLOG = gql(`
   fragment Blog on SpaceBlog {
     _id
-    slug
     title
     body
+    draftBody
     description
     createdAt
     updatedAt
     coverImage
-    images
+    customThumbnail
     averageRatings
     ratingsCount
     totalRatings
@@ -18,12 +18,10 @@ export const SPACE_BLOG = gql(`
     type
     commentCounts
 		viewCounts
-    isDraft
+    isPublished
     publishDate
     commentCounts
 		viewCounts
-    isDraft
-    isPublished
     publishDate
     author {
       _id
@@ -154,16 +152,31 @@ export const GET_ALL_BLOGS_FOR_APPROVAL = gql(`
   }
 `);
 
-export const GET_BLOG_ACCESS_STATUS = gql(`
-  query SpaceBlogAccess($input: GetASpaceBlogById!) {
+export const GET_BLOG_FORM = gql(`
+  query BlogForm($input: GetASpaceBlogById!) {
     getASpaceBlogById(input: $input) {
+      _id
+      title
+      draftBody
+      description
+      blogAccess
+      accessStatus
+      keywords
+      customThumbnail
+      coverImage
+      publishDate
       approveStatus {
         submittedAt
         publishedAt
         currentStatus
         approvedAt
       }
-      accessStatus
+      author {
+        _id
+        firstName
+        lastName
+        displayName
+      }
     }
   }
 `);

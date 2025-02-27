@@ -34,7 +34,7 @@ import ContentList from "./partials/contents/ContentList.component";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import { theme } from "configs/themes";
 import { FlowDict } from "data/shelf";
-import { faEye } from "@fortawesome/pro-light-svg-icons";
+import { faEye, faFilter } from "@fortawesome/pro-light-svg-icons";
 
 const ArchiveList = (
   props: PageProps & { contentFrom?: "archive" | "pageContent" },
@@ -71,7 +71,7 @@ const ArchiveList = (
 
   const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
     variables,
-    // fetchPolicy: "no-cache",  // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
+    //fetchPolicy: "cache-and-network", // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
   });
 
   const shelf = shelfdata?.getASpaceArchiveById.archiveInfo || null;
@@ -117,7 +117,7 @@ const ArchiveList = (
               <Icon
                 icon={faLock}
                 size={12}
-                className="ml-10"
+                className="ml-2"
                 color={
                   theme.status[
                     shelfdata?.getASpaceArchiveById.accessStatus || "default"
@@ -125,10 +125,10 @@ const ArchiveList = (
                 }
               />
             ) : null}
-            <span className="ml-30">
+            <span className="ml-7">
               {flowIcon && <Icon icon={flowIcon} size={18} />}
               {shelf?.viewOnly && (
-                <Icon icon={faEye} size={18} className="ml-10" />
+                <Icon icon={faEye} size={18} className="ml-2" />
               )}
             </span>
           </Fragment>
@@ -142,7 +142,7 @@ const ArchiveList = (
         {!isEdit && (
           <Fragment>
             <IconButton
-              className="mr-10"
+              className="mr-2"
               variant="outline"
               icon={faPlus}
               onClick={() => router.push(`${archiveId}/upload`)}
@@ -173,7 +173,7 @@ const ArchiveList = (
       </Actionbar>
       <div
         style={{ display: isEdit ? "none" : "block" }}
-        className="ml-20 mr-20 mt-20 mb-20"
+        className="ml-5 mr-5 mt-5 mb-5"
       >
         <header className={styles.actions}>
           <span>
@@ -181,16 +181,28 @@ const ArchiveList = (
           </span>
           <Menu placement="bottom-end" items={menuItems}>
             <button className={styles.actions__filter}>
-              {capitalizeFirstLetter(
-                mediaFilterCriteria.mediaSelectedType.toLowerCase(),
-              ) ||
-                capitalizeFirstLetter(
-                  mediaFilterCriteria.mediaType.toLowerCase(),
-                )}
+              <div>
+                <Icon
+                  icon={
+                    menuItems.find(
+                      (menu) => menu.value === mediaFilterCriteria.mediaType,
+                    )?.icon || faFilter
+                  }
+                  size={15}
+                  className="mr-0"
+                  color="primary"
+                />
+                {capitalizeFirstLetter(
+                  mediaFilterCriteria.mediaSelectedType.toLowerCase(),
+                ) ||
+                  capitalizeFirstLetter(
+                    mediaFilterCriteria.mediaType.toLowerCase(),
+                  )}
+              </div>
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
-          <div className="flex ai-center gap-10">
+          <div className="flex items-center gap-2">
             <FilterByTags
               archiveId={archiveId}
               onSelectTag={(value) => updateFilterCriteria("tags", value)}
@@ -221,7 +233,7 @@ const ArchiveList = (
         />
       </div>
       {isEdit && (
-        <div className="ml-40 mr-40">
+        <div className="ml-10 mr-10">
           <ShelfForm
             isEdit
             spaceId={space}

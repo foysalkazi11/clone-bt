@@ -175,7 +175,7 @@ const InviteModal = ({
           className={styles.modal__close}
           onClick={onHide}
         />
-        <Headline title="Invite User" icon={faUserGear} className="mb-30" />
+        <Headline title="Invite User" icon={faUserGear} className="mb-7" />
         <InviteUser
           handleInviteSubmit={onSubmit}
           role={spaceSlug ? SPACE_USER_TYPE : TENANT_USER_TYPE}
@@ -220,7 +220,7 @@ const InviteModal = ({
             <fieldset className="col-12">
               <Textarea name="message" label="Message" />
             </fieldset>
-            <fieldset className="col-12 mt-20 flex jc-center">
+            <fieldset className="col-12 mt-5 flex justify-center">
               <Button
                 type="submit"
                 align="center"

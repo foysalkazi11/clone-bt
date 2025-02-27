@@ -43,7 +43,7 @@ const AboutTab = (props: AboutProps) => {
   };
 
   return (
-    <TabContent id="About" value={tabValue} className="mt-50">
+    <TabContent id="About" value={tabValue} className="mt-12">
       <div
         className={styles.userAboutContainer}
         // onSubmit={handleSubmit(onSubmit)}
@@ -97,7 +97,7 @@ const AboutTab = (props: AboutProps) => {
           <Textfield label="Title" name="title" type="text" />
         </div>
 
-        <fieldset className="flex jc-center">
+        <fieldset className="flex justify-center">
           <Button
             variant="contained"
             color="secondary"

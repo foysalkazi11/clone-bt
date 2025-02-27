@@ -132,13 +132,22 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
       <Actionbar title="Participants">
         <IconButton
           onClick={() => changePanel("addParticipants")}
-          className="mr-10"
+          className="mr-2"
           variant="outline"
           icon={faPlus}
         />
-        <IconButton variant="outline" className="mr-10" icon={faMagnifyingGlass} />
+
+        <IconButton
+          variant="outline"
+          className="mr-2"
+          icon={faMagnifyingGlass}
+        />
         <Menu items={menus}>
-          <IconButton variant="outline" className="mr-10" icon={faEllipsisVertical} />
+          <IconButton
+            variant="outline"
+            className="mr-2"
+            icon={faEllipsisVertical}
+          />
         </Menu>
       </Actionbar>
       <div className={styles.wrapper}>
@@ -223,7 +232,7 @@ const WaitingRoomParticipants = () => {
               icon={faCircleXmarkBold}
               size={18}
               color="var(--color-rejected)"
-              className="mr-20"
+              className="mr-5"
             />
           </TippyTooltip>
 
@@ -274,7 +283,7 @@ const WaitingRoomParticipants = () => {
                     icon={faCircleXmark}
                     size={18}
                     color="var(--color-rejected)"
-                    className="pointer mr-20"
+                    className="pointer mr-5"
                     onClick={() =>
                       handleAcceptOrRejectGuestJoinRequest(
                         uuid || "",

@@ -25,21 +25,21 @@
   // --background-dark-light: #f6f6f6;
   // --background-dark-dark: #dbdbdb;
 
-  --container: 120rem;
-  --container-settings: 125rem; //Settings page width
+  --container: 75rem;
+  --container-settings: 78.125rem; //Settings page width
 
-  --header: 6rem;
+  --header: 3.75rem;
   //Thread Header Height
-  --center-panel-header: 6rem;
+  --center-panel-header: 3.75rem;
   // Panel button position
-  --panel-btn: 6.75rem;
+  --panel-btn: 4.21875rem;
   // Padding for the space panel
-  --padding-left: 1.25rem;
-  --padding-right: 3rem;
+  --padding-left: 0.78125rem;
+  --padding-right: 1.875rem;
   // button sizes
-  --large-button: 22rem;
-  --medium-button: 15rem;
-  --small-button: 10rem;
+  --large-button: 13.75rem;
+  --medium-button: 9.375rem;
+  --small-button: 6.25rem;
 
   // Bigtopa Colors
   --color-primary: #fe5d1f;
@@ -47,19 +47,20 @@
   --color-error: #ff0000;
 }
 
+// ZINC PALETTE
 :root {
   color-scheme: light;
 
-  --background: #f8f8f8;
-  --background-light: #ffffff;
-  --background-dark: #ececec;
+  --background: #f4f4f5;
+  --background-light: white;
+  --background-dark: #e4e4e7;
 
-  --foreground: #707070;
-  --foreground-light: #aaaaaa;
-  --foreground-dark: #313030;
+  --foreground: #52525b;
+  --foreground-light: #71717a;
+  --foreground-dark: #3f3f46;
 
-  --border: #d0d0d0;
-  --border-light: #b0b0b0;
+  --border: #d4d4d8;
+  --border-light: #d1d5db;
 }
 
 [data-theme="dark"] {

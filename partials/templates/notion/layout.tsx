@@ -110,7 +110,7 @@ const NotionDefault = () => {
       </Actionbar>
       <section className={styles.wrapper}>
         <Dropdown
-          className="mb-30 mt-10"
+          className="mb-7 mt-2"
           label="Select Workspace"
           value={workspace}
           options={accounts.map((user) => ({

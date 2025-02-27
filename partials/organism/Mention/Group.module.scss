@@ -3,11 +3,11 @@
   position: relative;
   margin-top: 20px !important;
   .selected-users {
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 0.625rem;
     .selected-user {
       display: inline-block;
       background-color: var(--background-dark);
@@ -43,7 +43,7 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.3125rem;
 
       &:hover {
         background: light-dark(var(--primary-light-10), var(--primary-dark-10));

@@ -31,7 +31,7 @@ import { faFolders } from "@fortawesome/pro-regular-svg-icons";
 import { useShelfSuggestions } from "hooks/api/useShelf";
 import { useState } from "react";
 import getDateAgo from "utils/date/getDateAgo";
-import { parseISO, format } from "date-fns";
+import { parseISO, format, isToday } from "date-fns";
 
 type Blog = TSingleBlog & {
   blogView: "blogGridViewContainer" | "blogListViewContainer";
@@ -40,13 +40,13 @@ type Blog = TSingleBlog & {
 const BlogView = (props: Blog) => {
   const {
     _id,
-    slug,
     spaceId,
     title,
     author,
     createdAt,
     coverImage,
-    isDraft,
+    customThumbnail,
+    isPublished,
     publishDate,
     blogView = "blogGridViewContainer",
     handleShowModal,
@@ -95,6 +95,35 @@ const BlogView = (props: Blog) => {
     };
   }
 
+  function renderBlogStatus() {
+    if (!isPublished) {
+      return (
+        <span>
+          <Icon
+            icon={faCheckCircle}
+            size={14}
+            className="mr-1"
+            color="var(--color-pending)"
+          />
+          Draft
+        </span>
+      );
+    }
+    if (isToday(parseISO(publishDate))) {
+      return (
+        <span>
+          <Icon
+            icon={faCalendarDays}
+            size={14}
+            className="mr-1"
+            color="var(--color-pending)"
+          />
+          {publishDate && format(parseISO(publishDate), "MM.dd.yy")}
+        </span>
+      );
+    }
+    return <span>{createdAt && getDateAgo(parseISO(createdAt))}</span>;
+  }
   return (
     <article
       className={`${styles[`${blogView}__contentContainer`]}`}
@@ -104,7 +133,7 @@ const BlogView = (props: Blog) => {
     >
       <img
         className={`${styles[`${blogView}__coverImage`]}`}
-        src={coverImage || DEFAULT_BLOG_PLACEHOLDER}
+        src={customThumbnail || coverImage || DEFAULT_BLOG_PLACEHOLDER}
         alt={title}
       />
 
@@ -116,38 +145,15 @@ const BlogView = (props: Blog) => {
             {title}
           </h2>
         </button>
-        {/* <p>{description}</p> */}
         <footer className={`${styles[`${blogView}__footer`]}`}>
-          <div className="flex ai-center gap-10">
+          <div className="flex items-center gap-2">
             <Avatar
-              src={getAvatarPath(tenantSlug, author._id, { domain: true })}
-              size="2.4rem"
+              src={getAvatarPath(tenantSlug, author?._id!, { domain: true })}
+              size="1.5rem"
             />
-            {isDraft ? (
-              <span>
-                <Icon
-                  icon={faCheckCircle}
-                  size={14}
-                  className="mr-5"
-                  color="var(--color-pending)"
-                />
-                Draft
-              </span>
-            ) : publishDate ? (
-              <span>
-                <Icon
-                  icon={faCalendarDays}
-                  size={14}
-                  className="mr-5"
-                  color="var(--color-pending)"
-                />
-                {publishDate && format(parseISO(publishDate), "MM.dd.yy")}
-              </span>
-            ) : (
-              <span>{createdAt && getDateAgo(parseISO(createdAt))}</span>
-            )}
+            {renderBlogStatus()}
           </div>
-          <div className="flex ai-center gap-10">
+          <div className="flex items-center gap-2">
             <Icon
               className={styles.icon}
               icon={faCommentLines}
@@ -210,7 +216,7 @@ const BlogView = (props: Blog) => {
                 {
                   icon: faTrash,
                   title: "Delete",
-                  handler: () => onDeleteBlog(_id!, slug!, spaceId.slug!),
+                  handler: () => onDeleteBlog(_id!, spaceId.slug!),
                 },
               ]}
             >

@@ -197,7 +197,9 @@ const PostForMeet = (props: PostProps) => {
     <article
       ref={postRef}
       className={styles.post}
-      style={isReply ? { padding: "1rem 2rem 1rem 8rem" } : {}}
+      style={
+        isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}
+      }
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>
@@ -206,16 +208,16 @@ const PostForMeet = (props: PostProps) => {
           size={36}
           variant="gray"
           icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
-          className="mr-20"
+          className="mr-5"
           style={{
             cursor: "default",
           }}
           iconSize={16}
         />
         {/* <Avatar
-            size="4rem"
+            size="2.5000rem"
             src={imagePaths.profile(tenant, senderInfo!._id, "avatar", true)}
-            className="mr-20"
+            className="mr-5"
           /> */}
       </button>
       <div className={styles.post__content}>
@@ -224,10 +226,10 @@ const PostForMeet = (props: PostProps) => {
             <TippyTooltip content={inheritance.breadcrumb}>
               <Link href={inheritance?.link} className={styles.post__space}>
                 {mediaId && (
-                  <Icon icon={faFolders} size={16} className="mr-5" />
+                  <Icon icon={faFolders} size={16} className="mr-1" />
                 )}
                 {blogInfo && (
-                  <Icon icon={faMessagePen} size={16} className="mr-5" />
+                  <Icon icon={faMessagePen} size={16} className="mr-1" />
                 )}
                 {inheritance?.source}
               </Link>
@@ -239,7 +241,7 @@ const PostForMeet = (props: PostProps) => {
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={getDateAgo(date)}>
-                  <span className="ml-10 mr-10">{format(date, "h:mm a")}</span>
+                  <span className="ml-2 mr-2">{format(date, "h:mm a")}</span>
                 </TippyTooltip>
               ) : (
                 ""
@@ -450,13 +452,13 @@ export const ParticipantsStack = ({
   participants: BasicMeetup["participants"] | undefined | null;
 }) => {
   return (
-    <div className="d-flex ai-center gap-10">
-      <div className="d-flex ai-center">
+    <div className="flex items-center gap-2">
+      <div className="flex items-center">
         {participants?.slice(0, 4)?.map((participant: any) => {
           return (
             <Avatar
               key={participant._id}
-              size="2rem"
+              size="1.2500rem"
               src={participant.image}
               className={styles.post__participantsStack}
             />

@@ -1,49 +1,49 @@
 @import "mixins";
 .meetupLandingContainer {
   width: 100%;
-  max-width: 62rem;
+  max-width: 38.75rem;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   margin: 0 auto;
-  padding: 1rem;
-  padding-top: 6rem;
+  padding: 0.625rem;
+  padding-top: 3.75rem;
 
   &__todayDate {
-    font-size: 1.6rem;
+    font-size: 1rem;
     color: var(--foreground);
-    padding: 0.5rem 1rem;
+    padding: 0.3125rem 0.625rem;
     border: 1px solid var(--primary);
     border-radius: 20px;
   }
   &__title {
-    font-size: 3.6rem;
+    font-size: 2.25rem;
     color: var(--primary);
-    padding: 1rem;
+    padding: 0.625rem;
     font-weight: 600;
   }
   &__description {
-    font-size: 1.8rem;
+    font-size: 1.125rem;
     color: var(--foreground);
   }
   &__joinBtn {
-    margin-top: 3rem;
+    margin-top: 1.875rem;
   }
   &__smallText {
     font-weight: 600;
     color: var(--foreground-dark);
   }
   &__responseBox {
-    margin-top: 3rem;
+    margin-top: 1.875rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 2rem;
+    gap: 1.25rem;
 
     &__title {
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       color: var(--foreground);
     }
     &__button {
@@ -53,8 +53,8 @@
       color: var(--foreground-dark);
       cursor: pointer;
       outline: none;
-      padding: 0.5rem;
-      font-size: 1.5rem;
+      padding: 0.3125rem;
+      font-size: 0.9375rem;
       font-weight: 600;
     }
     &--buttonActive {
@@ -69,8 +69,8 @@
     display: flex;
     // align-items: center;
     justify-content: center;
-    gap: 2rem;
-    margin-top: 2rem;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
     @include respond(lg) {
       flex-direction: column;
       align-items: center;
@@ -79,18 +79,18 @@
 
   &__previewContainer {
     width: 100%;
-    max-width: 40rem;
+    max-width: 25rem;
     height: auto;
 
-    // padding: 2rem;
+    // padding: 1.25rem;
     // border: 1px solid var(--border);
-    // border-radius: 0.5rem;
+    // border-radius: 0.3125rem;
   }
 
   &__previewTitle {
-    font-size: 2.1rem;
+    font-size: 1.3125rem;
     color: var(--foreground-dark);
-    // padding-bottom: 2rem;
+    // padding-bottom: 1.25rem;
     text-align: center;
     font-weight: 600;
   }

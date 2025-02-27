@@ -58,7 +58,7 @@ const ParticipantsPage = ({
       onClick={handleChangeView}
       variant="outline"
       icon={isTenant ? faUserGear : faUserPlus}
-      className="mr-10"
+      className="mr-2"
     />
   );
 
@@ -75,7 +75,7 @@ const ParticipantsPage = ({
         }
         titlePrefix={
           icon && (
-            <Icon icon={icon} size={32} color="primary" className="mr-10" />
+            <Icon icon={icon} size={32} color="primary" className="mr-2" />
           )
         }
       >

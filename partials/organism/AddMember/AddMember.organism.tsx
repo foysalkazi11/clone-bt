@@ -61,7 +61,7 @@ const AddMember = (props: AddMemberProps) => {
                 }}
               >
                 <Avatar
-                  size="2.5rem"
+                  size="1.5625rem"
                   src={imagePaths.profile(tenant, user?._id, "avatar", true)}
                 />
                 <span className={styles["user-list__displayName"]}>

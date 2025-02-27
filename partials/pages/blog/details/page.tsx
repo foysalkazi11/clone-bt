@@ -30,6 +30,7 @@ const BlogDetails = (props: BlogDetailsProps) => {
         spaceBlogObjectId: isHome ? blogId : "",
       },
     },
+    fetchPolicy: "network-only",
   });
 
   const blog = data?.getASpaceBlogById ?? null;
@@ -46,21 +47,21 @@ const BlogDetails = (props: BlogDetailsProps) => {
             <div className={styles.blog__info}>
               <h4>
                 <Avatar
-                  src={getAvatarPath(tenant, blog?.author._id!, {
+                  src={getAvatarPath(tenant, blog?.author?._id!, {
                     domain: true,
                   })}
-                  size="4.5rem"
-                  className="mr-10"
+                  size="2.8125rem"
+                  className="mr-2"
                 />
                 {getUserName(blog?.author)}
               </h4>
               <div className={styles.blog__summary}>
                 <span>
-                  <Icon icon={faMessageLines} className="mr-5" size={16} />
+                  <Icon icon={faMessageLines} className="mr-1" size={16} />
                   {blog?.commentCounts || 0}
                 </span>
                 <span>
-                  <Icon icon={faEye} className="mr-5" size={16} />
+                  <Icon icon={faEye} className="mr-1" size={16} />
                   {blog?.viewCounts || 0}
                 </span>
               </div>
@@ -79,7 +80,7 @@ export default BlogDetails;
 const BlogSkeleton = () => {
   return (
     <Fragment>
-      <Skeleton className="mb-20" line={1} />
+      <Skeleton className="mb-2" line={1} />
       <Skeleton line={20} />
     </Fragment>
   );

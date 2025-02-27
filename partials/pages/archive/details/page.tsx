@@ -58,7 +58,7 @@ const ContentDetails = ({ params, searchParams }: PageProps) => {
     <div>
       <Actionbar onBack={() => backRoute} title="Details Info">
         {/* <Options
-          className="mr-10"
+          className="mr-2"
           onEdit={() =>
             router.push(
               `${toSpace({ page: "archive", extension: [archiveId, "edit", mediaId] })}`,

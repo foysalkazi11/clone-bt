@@ -242,7 +242,7 @@ const Comments = ({
       <Viewer {...modal} />
       <Actionbar onBack={() => headerProps.backString || ""} title="Comments">
         {/* <IconButton
-          className="mr-20"
+          className="mr-5"
           variant="outline"
           icon={faTimes}
           onClick={() =>
@@ -251,7 +251,7 @@ const Comments = ({
               : router.back()
           }
         /> */}
-        <div className="flex ai-center gap-10">
+        <div className="flex items-center gap-2">
           {muteProps?.muteStatus && <Icon icon={faCommentSlash} size={20} />}
           <Menu placement="bottom" items={muteProps?.muteMenu}>
             <IconButton
@@ -313,8 +313,8 @@ const Comments = ({
 //   return (
 //     <div className={styles.singleMessageContainer} ref={ref}>
 //       <div className={styles.singleMessageContainer__messageHeader}>
-//         <div className="flex ai-center gap-20">
-//           <Avatar size="3rem" src={""} />
+//         <div className="flex items-center gap-5">
+//           <Avatar size="1.8750rem" src={""} />
 //           <p className={styles.singleMessageContainer__username}>
 //             Gabriel Braun
 //           </p>
@@ -389,7 +389,7 @@ const MediaRating = ({
   if (loading) {
     return (
       <div className={styles.userRatingContainer}>
-        <Skeleton height={"2rem"} width={"20rem"} />
+        <Skeleton height={"1.2500rem"} width={"12.5000rem"} />
       </div>
     );
   }
@@ -432,7 +432,11 @@ const HeaderSkeleton = () => {
   return (
     <div className={styles.messagePanelHeader}>
       <Skeleton width={34} height={34} />
-      <Skeleton style={{ marginLeft: 10 }} height={"2rem"} width={"20rem"} />
+      <Skeleton
+        style={{ marginLeft: 10 }}
+        height={"1.2500rem"}
+        width={"12.5000rem"}
+      />
     </div>
   );
 };

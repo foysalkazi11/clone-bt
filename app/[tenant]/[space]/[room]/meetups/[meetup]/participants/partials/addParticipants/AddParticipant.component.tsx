@@ -16,7 +16,12 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
 import { useMutation } from "@apollo/client";
-import { ADD_NEW_PARTICIPANT_TO_DIRECT_MEET } from "@graphql/meetup.graphql";
+import {
+  ADD_NEW_PARTICIPANT_TO_DIRECT_MEET,
+  ADD_NEW_PARTICIPANT_TO_MEET,
+  CREATE_MEET_INVITE,
+} from "@graphql/meetup.graphql";
+import useCreateNewMeetingInvite from "hooks/api/meetup/useCreateNewMeetingInvite";
 
 type AddParticipantProps = {
   chatId: string;
@@ -26,16 +31,16 @@ type AddParticipantProps = {
 const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
   const { service } = useMeetup();
-  const { meetupId } = useMeetupContext();
+  const { meetupId, scheduleMeetId } = useMeetupContext();
   const handleUpdateMeetupStream = useUpdateMeetStream();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const [loading, setLoading] = React.useState(false);
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   const debounceValue = useDebounce(inputValue, 300);
   const { data } = useToGetMentionList(debounceValue, true);
-  const [addNewParticipantToDirectMeet] = useMutation(
-    ADD_NEW_PARTICIPANT_TO_DIRECT_MEET,
-  );
+  const [addNewParticipantToMeet] = useMutation(ADD_NEW_PARTICIPANT_TO_MEET);
+  const createMeetingInvite = useCreateNewMeetingInvite();
+  const [message, setMessage] = useState("");
 
   const addNewParticipant = async () => {
     try {
@@ -49,10 +54,23 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           image: user?.image || "",
         })),
       });
-      const input = selectedUsers?.map((user) => user?._id);
 
-      if (chatId) {
-        await addNewParticipantToDirectMeet({
+      if (scheduleMeetId) {
+        await createMeetingInvite({
+          meetId: meetupId,
+          scheduleMeetMembers: selectedUsers?.map((user) => ({
+            email: user?.email || "",
+            userId: user?._id || null,
+            message,
+            plainContent: message,
+            // content: content?.content || "",
+            // files: content?.files || [],
+            // linkUrls: content?.linkUrls || [],
+          })),
+        });
+      } else {
+        const input = selectedUsers?.map((user) => user?._id);
+        await addNewParticipantToMeet({
           variables: {
             input: {
               meetId: meetupId,
@@ -60,18 +78,17 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
             },
           },
         });
-      } else {
-        await handleUpdateMeetupStream(
-          {
-            createEditMeetStream: {
-              scheduleMeetMembers: input,
-            },
-            editId: meetupId,
-          },
-          handleToUpdateCacheMessage,
-        );
+        // await handleUpdateMeetupStream(
+        //   {
+        //     createEditMeetStream: {
+        //       scheduleMeetMembers: input,
+        //     },
+        //     editId: meetupId,
+        //   },
+        //   handleToUpdateCacheMessage,
+        // );
       }
-
+      setMessage("");
       setLoading(false);
       notification("success", "Invitation sent");
       changePanel("participants");
@@ -88,7 +105,7 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
       >
         {/* <IconButton
                 onClick={() => changePanel("addParticipants")}
-                className="mr-10"
+                className="mr-2"
                 variant="outline"
                 icon={faPlus}
                 />
@@ -105,9 +122,14 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           inputValue={inputValue}
           setInputValue={setInputValue}
         />
-        <Textarea label="Message" name="message" />
+        <Textarea
+          value={message}
+          label="Message"
+          name="message"
+          onChange={(e) => setMessage(e?.target?.value)}
+        />
 
-        <fieldset className=" flex jc-center mt-20">
+        <fieldset className=" flex justify-center mt-5">
           <Button
             type="button"
             align="center"

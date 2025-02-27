@@ -3,7 +3,7 @@
   top: 0;
   right: 0;
   > div:nth-child(2) {
-    margin-top: 6rem;
+    margin-top: 3.75rem;
   }
 }
 
@@ -11,45 +11,45 @@
 // .form {
 //   @include sidePanelPaddingWrapper;
 //   &__title {
-//     font-size: 1.8rem;
+//     font-size: 1.125rem;
 //     font-weight: 500;
 //     color: #1c1c1c;
 //   }
 //   &__subtitle {
-//     font-size: 1.4rem;
+//     font-size: 0.875rem;
 //     color: #707070;
-//     margin-top: 1rem;
-//     margin-bottom: 3rem;
+//     margin-top: 0.625rem;
+//     margin-bottom: 1.875rem;
 //   }
 // }
 
 // .upload {
 //   h5 {
-//     font-size: 1.4rem;
+//     font-size: 0.875rem;
 //     color: #111111;
-//     margin-top: 1.5rem;
+//     margin-top: 0.9375rem;
 //   }
 //   p {
-//     font-size: 1.2rem;
+//     font-size: 0.75rem;
 //     color: #70778b;
-//     margin: 1rem 0 1.5rem;
+//     margin: 0.625rem 0 0.9375rem;
 //   }
 //   label {
 //     border: 1px dashed var(--secondary);
 //     background-color: #efefef;
 //     display: block;
-//     border-radius: 1rem;
+//     border-radius: 0.625rem;
 //     display: flex;
 //     align-items: center;
 //     justify-content: center;
-//     padding: 3rem;
+//     padding: 1.875rem;
 //     input {
 //       display: none;
 //     }
 //     p {
 //       text-align: center;
-//       font-size: 1.4rem;
-//       line-height: 2rem;
+//       font-size: 0.875rem;
+//       line-height: 1.25rem;
 //       i {
 //         color: var(--secondary);
 //       }
@@ -71,7 +71,7 @@
 //   }
 
 //   &__preview {
-//     margin-top: 1rem;
+//     margin-top: 0.625rem;
 //     position: relative;
 //     border: 1px solid #ccc;
 //     &:hover button {
@@ -106,11 +106,11 @@
 //   @include respond(sm) {
 //     grid-template-columns: 1fr;
 //   }
-//   gap: 2rem;
+//   gap: 1.25rem;
 // }
 
 // .submitBtn {
-//   padding-top: 4rem;
+//   padding-top: 2.5rem;
 //   display: flex;
 //   align-items: center;
 //   justify-content: center;

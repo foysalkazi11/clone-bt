@@ -171,7 +171,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
         <MeetUpStatus meetInfo={meetInfo} />
       </span>
       <MeetupButton
-        className="mt-10"
+        className="mt-2"
         onClick={() =>
           handleRedirectMirrorPage(
             meetInfo?.meetId || "",

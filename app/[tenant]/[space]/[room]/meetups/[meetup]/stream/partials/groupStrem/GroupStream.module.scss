@@ -2,7 +2,7 @@
 .streamContainer {
   display: flex;
   flex-direction: column;
-  min-height: calc(100% - 7rem);
+  min-height: calc(100% - 4.375rem);
   &__container {
     flex-grow: 1;
   }
@@ -23,7 +23,7 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column-reverse;
-    padding-bottom: 2rem;
+    padding-bottom: 1.25rem;
     overflow-anchor: none;
     text-wrap: wrap;
     @include autoScrollbar(5px);
@@ -37,7 +37,7 @@
 
   &__editor {
     width: 100%;
-    padding: 1.5rem;
+    padding: 0.9375rem;
     border-top: 1px solid var(--border);
     transition: height 0.2s ease-out;
     &__hub {
@@ -51,7 +51,7 @@
     }
     &__active {
       height: auto;
-      padding: 1.5rem;
+      padding: 0.9375rem;
       // transform: scaleY(1);
     }
   }

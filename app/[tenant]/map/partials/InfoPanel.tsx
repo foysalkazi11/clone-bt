@@ -105,7 +105,7 @@ const InfoPanel = (props: InfoPanelProps) => {
       <Actionbar
         title={info.title}
         titlePrefix={
-          <Icon icon={faInfoCircle} className="mr-10" color="primary" />
+          <Icon icon={faInfoCircle} className="mr-2" color="primary" />
         }
       >
         <IconButton

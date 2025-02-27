@@ -13,11 +13,11 @@
 .modal {
   position: absolute;
   background-color: var(--background-light);
-  border-radius: 0.8rem;
-  // padding: 1rem;
-  margin: 1rem;
-  min-height: 20rem;
-  min-width: 45rem;
+  border-radius: 0.5rem;
+  // padding: 0.625rem;
+  margin: 0.625rem;
+  min-height: 12.5rem;
+  min-width: 28.125rem;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -26,14 +26,14 @@
   border: 1px solid var(--border);
   @include respond(md) {
     min-height: auto;
-    min-width: 35rem;
+    min-width: 21.875rem;
   }
   &__title {
-    padding: 0.5rem;
+    padding: 0.3125rem;
   }
   &__close {
     position: absolute;
-    right: -1rem;
-    top: -1rem;
+    right: -0.625rem;
+    top: -0.625rem;
   }
 }

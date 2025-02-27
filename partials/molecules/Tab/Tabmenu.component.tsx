@@ -34,7 +34,7 @@ export const TabMenu: React.FC<TabmenuProps> = (props) => {
     maxWidth,
     fluid,
     containerStyle = { margin: "auto" },
-    childrenContainerStyle = { marginTop: "3rem" },
+    childrenContainerStyle = { marginTop: "1.8750rem" },
   } = props;
   let sizeClass = "";
   switch (size) {

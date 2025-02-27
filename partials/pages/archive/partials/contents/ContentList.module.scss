@@ -3,7 +3,7 @@
 .contentContainer {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1.5rem;
+  gap: 0.9375rem;
   &__preview {
     img {
       max-height: 80vh;
@@ -17,13 +17,13 @@
   width: 100%;
   height: auto;
   max-width: auto;
-  min-width: 15rem;
+  min-width: 9.375rem;
   box-shadow:
     rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
     rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
   border: 1px solid
     light-dark(var(--light-border-theme), var(--dark-border-theme));
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
   border-radius: 9px;
   // overflow: hidden;
   cursor: pointer;
@@ -34,8 +34,8 @@
   &__info {
     opacity: 0;
     position: absolute;
-    right: 1rem;
-    top: 1rem;
+    right: 0.625rem;
+    top: 0.625rem;
     color: #fff;
     background-color: #777;
     box-shadow: none;
@@ -45,25 +45,25 @@
     }
   }
   > img {
-    height: 15rem;
+    height: 9.375rem;
     width: 100%;
 
     object-fit: cover;
     border-radius: 9px;
   }
   figcaption {
-    padding: 1rem;
+    padding: 0.625rem;
     h6 {
       color: var(--foreground-dark);
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       flex-grow: 1;
       width: 100%;
       text-overflow: ellipsis;
       white-space: nowrap;
       overflow: hidden;
       font-weight: 500;
-      font-size: 1.4rem;
-      line-height: 2rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
     }
     span {
       display: flex;
@@ -75,24 +75,24 @@
       @include flex(between);
     }
     &--desktop {
-      padding: 0.5rem 0;
+      padding: 0.3125rem 0;
       display: flex;
       align-items: center;
       @include flex(between);
 
       > p {
         flex-grow: 1;
-        font-size: 1.3rem;
+        font-size: 0.8125rem;
       }
     }
 
     &__date {
-      font-size: 1.3rem;
+      font-size: 0.8125rem;
     }
   }
 
   &__createDate {
-    font-size: 1.2rem !important;
+    font-size: 0.75rem !important;
   }
 
   &__linkImage {
@@ -105,27 +105,27 @@
 .gridSkeleton {
   width: 100%;
   &__image {
-    height: 14rem;
+    height: 8.75rem;
   }
   &__content {
-    padding-top: 0.5rem;
-    height: 4.3rem;
+    padding-top: 0.3125rem;
+    height: 2.6875rem;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.3125rem;
   }
   &__menu {
-    height: 3.5rem;
+    height: 2.1875rem;
     display: flex;
     align-items: center;
-    gap: 2rem;
+    gap: 1.25rem;
   }
 }
 
 .mediaRollOverInfoContainer {
   width: 100%;
-  min-width: 28rem;
-  max-width: 30rem;
+  min-width: 17.5rem;
+  max-width: 18.75rem;
   height: auto;
   // box-shadow: 5px 5px 5px #d4d4d4;
   background-color: var(--background);
@@ -133,34 +133,34 @@
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem;
+    gap: 0.625rem;
+    padding: 0.625rem;
     border-bottom: 1px solid #d4d4d4;
   }
   &__headerTitle {
-    font-size: 1.8rem;
+    font-size: 1.125rem;
     color: var(--foreground-dark);
   }
   &__headerImage {
-    width: 6rem;
-    height: 6rem;
-    border-radius: 0.6rem;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 0.375rem;
     flex-shrink: 0;
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 0.6rem;
+      border-radius: 0.375rem;
     }
   }
 
   &__properties {
-    padding: 1rem;
+    padding: 0.625rem;
   }
   &__propertiesTitle {
-    font-size: 1.8rem;
+    font-size: 1.125rem;
     color: var(--foreground-dark);
-    padding-bottom: 2rem;
+    padding-bottom: 1.25rem;
   }
 }
 
@@ -170,10 +170,10 @@
   // grid-template-columns: 2fr 3fr;
   // grid-template-rows: auto;
   display: flex;
-  font-size: 1.4rem;
+  font-size: 0.875rem;
   color: var(--foreground-dark);
-  padding-bottom: 0.5rem;
-  gap: 1rem;
+  padding-bottom: 0.3125rem;
+  gap: 0.625rem;
 
   &--property {
     font-weight: 600;

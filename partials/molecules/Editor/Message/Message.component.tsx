@@ -364,8 +364,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               maxHeight: isMd
                 ? "auto"
                 : contents.length > 0
-                  ? "calc(25rem - 60px)"
-                  : "25rem",
+                  ? "calc(15.6250rem - 60px)"
+                  : "15.6250rem",
             }}
             // style={{ height: `${height}px` }}
             className={styles.editor__field}

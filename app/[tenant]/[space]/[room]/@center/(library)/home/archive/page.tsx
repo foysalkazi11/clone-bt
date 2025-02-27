@@ -98,12 +98,12 @@ const ArchiveHub = (props: PageProps) => {
         title="Shelf"
         hasSearch
         titlePrefix={
-          <Icon icon={faFolders} color="primary" className="mr-10" size={32} />
+          <Icon icon={faFolders} color="primary" className="mr-2" size={32} />
         }
       >
         <IconButton icon={faEllipsisV} variant="outline" />
       </Actionbar>
-      <section className="ml-20 mr-20 mt-20 mb-20">
+      <section className="ml-5 mr-5 mt-5 mb-5">
         <header className={styles.actions}>
           <span>
             {data?.getAllMediaDataByArchiveIdsForHub?.mediaData?.length} Results
@@ -119,7 +119,7 @@ const ArchiveHub = (props: PageProps) => {
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
-          <div className="flex ai-center gap-10">
+          <div className="flex items-center gap-2">
             <FilterByTags
               archiveId={archiveId}
               onSelectTag={(value) => updateFilterCriteria("tags", value)}

@@ -20,6 +20,7 @@ import {
   faEllipsisV,
   faCommentSlash,
   faIdBadge,
+  faStar,
 } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import Post from "@atomic/molecules/Post/Post.component";
@@ -33,7 +34,12 @@ import ContentList from "@atomic/templates/contents/ContentList.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
-import { GET_USER_MUTE_STATUS, MUTE_A_USER } from "@graphql/mute.graphql";
+import {
+  Favorite_A_USER,
+  GET_USER_MUTE_AND_FAVORITE_STATUS,
+  GET_USER_MUTE_STATUS,
+  MUTE_A_USER,
+} from "@graphql/mute.graphql";
 import { useMuteStatus } from "context/Mute.context";
 import notification from "library/notification";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -58,11 +64,18 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { startConversation, loading: startConversationLoading } =
     useStartConversation();
   const status = useReactiveVar(userStatus);
-  const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
-    variables: { userId: params.profile },
-  });
+  // const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
+  //   variables: { userId: params.profile },
+  // });
+  const { data: userMuteAndFavoriteStatus } = useQuery(
+    GET_USER_MUTE_AND_FAVORITE_STATUS,
+    {
+      variables: { userId: params.profile },
+    },
+  );
 
   const [toggleMuteUser] = useMutation(MUTE_A_USER);
+  const [toggleFavoriteUser] = useMutation(Favorite_A_USER);
   const { updateMuteStatus } = useMuteStatus();
 
   const { data: user } = useQuery(GET_USER, {
@@ -92,6 +105,9 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
 
+  const userCurrentStatus =
+    userMuteAndFavoriteStatus?.getUserMuteAndFavoriteStatus;
+
   //handle mute media
   const handleToggleMuteUser = useCallback(
     async (userId: string) => {
@@ -101,46 +117,95 @@ const ProfileFeed = ({ params }: PageProps) => {
 
           update: (cache, result) => {
             if (result.data?.muteAUser === undefined) return;
-            cache.writeQuery({
-              query: GET_USER_MUTE_STATUS,
-              variables: { userId },
-              data: {
-                getUserMuteStatus: result.data.muteAUser,
+            cache.updateQuery(
+              {
+                query: GET_USER_MUTE_AND_FAVORITE_STATUS,
+                variables: { userId },
               },
-            });
+              (preCache) => {
+                if (!preCache) return;
+                return {
+                  getUserMuteAndFavoriteStatus: {
+                    ...preCache?.getUserMuteAndFavoriteStatus,
+                    isMuted: Boolean(result.data?.muteAUser),
+                  },
+                };
+              },
+            );
             updateMuteStatus("muteUserList", userId, result.data?.muteAUser);
           },
         });
         notification(
           "success",
-          ` ${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} successfully`,
+          ` ${userCurrentStatus?.isMuted ? "UnMute" : "Mute"} successfully`,
         );
       } catch (error: any) {
         console.log(error);
         notification(
           "error",
-          `${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} failed. ${error?.message}`,
+          `${userCurrentStatus?.isMuted ? "UnMute" : "Mute"} failed. ${error?.message}`,
         );
       }
     },
-    [toggleMuteUser, userMuteStatus?.getUserMuteStatus, updateMuteStatus],
+    [toggleMuteUser, userCurrentStatus?.isMuted, updateMuteStatus],
+  );
+  //handle mute media
+  const handleToggleFavoriteUser = useCallback(
+    async (userId: string) => {
+      try {
+        await toggleFavoriteUser({
+          variables: { userId },
+
+          update: (cache, result) => {
+            if (result.data?.addAUserToFavorite === undefined) return;
+            cache.updateQuery(
+              {
+                query: GET_USER_MUTE_AND_FAVORITE_STATUS,
+                variables: { userId },
+              },
+              (preCache) => {
+                if (!preCache) return;
+                return {
+                  getUserMuteAndFavoriteStatus: {
+                    ...preCache?.getUserMuteAndFavoriteStatus,
+                    isFavorite: Boolean(result.data?.addAUserToFavorite),
+                  },
+                };
+              },
+            );
+          },
+        });
+        notification("success", ` Status update successfully`);
+      } catch (error: any) {
+        console.log(error);
+        notification("error", `Failed to update status ${error?.message}`);
+      }
+    },
+    [toggleFavoriteUser],
   );
 
   // mute menu
   const menus: TMenu[] = React.useMemo(() => {
     return [
       {
-        title: `${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} User`,
+        title: `${userCurrentStatus?.isMuted ? "UnMute" : "Mute"} User`,
         icon: faCommentSlash,
         handler: () => handleToggleMuteUser(params.profile),
-        isSelected: userMuteStatus?.getUserMuteStatus,
+        isSelected: userCurrentStatus?.isMuted,
+      },
+      {
+        title: `Favorite`,
+        icon: faStar,
+        handler: () => handleToggleFavoriteUser(params.profile),
+        isSelected: userCurrentStatus?.isFavorite,
       },
     ];
   }, [
-    userMuteStatus?.getUserMuteStatus,
+    userCurrentStatus?.isMuted,
+    userCurrentStatus?.isFavorite,
     handleToggleMuteUser,
     params.profile,
-    // handleLeaveSpace,
+    handleToggleFavoriteUser,
   ]);
 
   const onFetchMorePost = useCallback(async () => {
@@ -176,11 +241,18 @@ const ProfileFeed = ({ params }: PageProps) => {
           onBack={() =>
             navigation.toSpace({ page: routes.library.participants })
           }
+          titleSuffix={
+            <div className="flex items-center ">
+              {userCurrentStatus?.isMuted && (
+                <Icon icon={faCommentSlash} size={20} className="ml-2" />
+              )}
+              {userCurrentStatus?.isFavorite && (
+                <Icon icon={faStar} size={20} className="ml-2" />
+              )}
+            </div>
+          }
         >
-          <div className="flex ai-center gap-10">
-            {userMuteStatus?.getUserMuteStatus && (
-              <Icon icon={faCommentSlash} size={20} />
-            )}
+          <div className="flex items-center gap-2">
             <Menu placement="bottom" items={menus}>
               <IconButton
                 variant="fade"
@@ -195,14 +267,17 @@ const ProfileFeed = ({ params }: PageProps) => {
           <Avatar size={200} src={member?.image} />
           <div className={styles.summary__info}>
             <h3>
-              <Status className="mr-10" online={status[member?._id!]} />
+              <Status className="mr-2" online={status[member?._id!]} />
               {`${getUserName(member)}`}
             </h3>
             <div>
               <LocationAndTime
                 location={member?.location || ""}
                 timeZone={member?.timeZone || ""}
-                containerStyle={{ fontSize: "1.4rem", marginRight: "1rem" }}
+                containerStyle={{
+                  fontSize: "0.8750rem",
+                  marginRight: "0.6250rem",
+                }}
               />
               {/* <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
                 <IconButton icon={faEllipsisV} size={28} />
@@ -260,16 +335,16 @@ const ProfileFeed = ({ params }: PageProps) => {
                 </Link>
               )} */}
             </menu>
-            <div className="d-flex ai-center gap-20">
+            <div className="flex items-center gap-5">
               {member?.phoneNumber && (
                 <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faPhone} className="mr-5" />
+                  <FontAwesomeIcon icon={faPhone} className="mr-1" />
                   {`${member?.phoneNumber}`}
                 </p>
               )}
               {member?.title && (
                 <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faIdBadge} className="mr-5" />
+                  <FontAwesomeIcon icon={faIdBadge} className="mr-1" />
                   {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
                 </p>
               )}
