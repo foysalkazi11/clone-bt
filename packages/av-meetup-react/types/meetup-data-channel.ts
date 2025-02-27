@@ -49,6 +49,18 @@ export interface MeetupDataChannelEvents {
   "whisper-answer": WhisperAnswerEvent;
   "whisper-ice": WhisperIceCandidateEvent;
 }
+export interface DataChannelMessage<E> {
+  payload: E;
+  participant?: RemoteParticipant;
+  kind?: DataPacket_Kind;
+  topic?: string;
+}
+
+export type MeetupDataChannelEventsMessage = {
+  [K in keyof MeetupDataChannelEvents]: DataChannelMessage<
+    MeetupDataChannelEvents[K]
+  >;
+};
 
 /**
  * 🔹 Generic Data Message Interface for DataChannel Communication
