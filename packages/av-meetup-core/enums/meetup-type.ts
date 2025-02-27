@@ -41,3 +41,8 @@ export enum AVMeetupDaysEnum {
   Friday = "friday",
   Saturday = "saturday",
 }
+
+export enum DurationUnit {
+  Hours = "Hours",
+  Minutes = "Minutes",
+}

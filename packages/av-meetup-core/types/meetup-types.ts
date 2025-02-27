@@ -4,7 +4,7 @@ import {
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
-  AVMeetupType,
+  AVMeetupType, DurationUnit,
   MeetupSessionStateEnum,
 } from "../enums";
 import {
@@ -36,6 +36,7 @@ export interface AVMeetup {
   startTime?: Date;
   endTime?: Date;
   duration?: number;
+  durationUnit?: DurationUnit;
   spaceId: string;
   tenantId: string;
   roomId: string;
