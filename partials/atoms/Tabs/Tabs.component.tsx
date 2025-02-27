@@ -35,11 +35,17 @@ interface TabData {
 
 interface TabsProps {
   tabs: TabData[];
-  ariaLabel: string;
+  layout?: ReactNode;
+  ariaLabel?: string;
   centered?: boolean;
 }
 
-const Tabs: React.FC<TabsProps> = ({ tabs, ariaLabel, centered = false }) => {
+const Tabs: React.FC<TabsProps> = ({
+  tabs,
+  layout,
+  ariaLabel,
+  centered = false,
+}) => {
   const [activeTab, setActiveTab] = useState(0);
 
   const handleTabClick = (index: number) => {
@@ -65,7 +71,10 @@ const Tabs: React.FC<TabsProps> = ({ tabs, ariaLabel, centered = false }) => {
           />
         ))}
       </div>
-      <div className={styles.tabs__content}>{tabs[activeTab].content}</div>
+      <section>
+        {layout}
+        {tabs[activeTab].content}
+      </section>
     </div>
   );
 };
