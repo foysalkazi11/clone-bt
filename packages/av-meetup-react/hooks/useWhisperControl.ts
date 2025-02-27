@@ -45,6 +45,7 @@ export function useWhisperControl() {
           });
         }
       };
+     // createOffer();
     } catch (error) {
       console.error("❌ Error Starting Whisper:", error);
     }
@@ -54,7 +55,7 @@ export function useWhisperControl() {
    * 🔹 Create Offer & Emit SDP Offer
    */
   const createOffer = useCallback(async () => {
-    
+
     if (!peerConnection.current) return;
     try {
       const offer = await peerConnection.current.createOffer();

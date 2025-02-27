@@ -395,7 +395,8 @@ const CurrentParticipant = () => {
                 }
               />
               <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
-            </div>
+            </div><audio ref={localAudioRef} autoPlay muted />
+            <audio ref={remoteAudioRef} autoPlay />
           </div>
         );
       })}
