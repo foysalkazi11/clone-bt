@@ -6,6 +6,7 @@ import Button from "@atomic/atoms/Button/Button.component";
 import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
+  DurationUnit,
 } from "@av-meetup-core/enums/meetup-type";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
@@ -19,7 +20,6 @@ import {
   MeetupEndPreferenceEnum,
   MonthlyOccurOnPreferenceEnum,
   MonthlyWeekEnum,
-  MeetingDurationEntityEnum,
 } from "../../ScheduleMeetup.component";
 import { useFormContext } from "react-hook-form";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
@@ -151,13 +151,11 @@ const Schedule = ({
             <Dropdown
               className={"!w-1/2"}
               // label="Recurring"
-              name="durationEntity"
-              options={Object.values(MeetingDurationEntityEnum).map(
-                (value) => ({
-                  id: value,
-                  value: value,
-                }),
-              )}
+              name="durationUnit"
+              options={Object.values(DurationUnit).map((value) => ({
+                id: value === DurationUnit.Minutes ? "Min" : "Hrs",
+                value: value,
+              }))}
               showPlaceholderLabel={false}
             />
             {/* <span className={styles.meetups__dateTimeContainer__span}>
