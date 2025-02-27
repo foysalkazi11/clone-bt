@@ -70,7 +70,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
 
       <section className={styles.container}>
         {showGridView ? (
-          <ul className={styles.participants}>
+          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {loading ? (
               <GridSkeleton />
             ) : (
@@ -78,12 +78,12 @@ const ParticipantList = (props: { searchTerm: string }) => {
                 ({ member, postCount }, index) => (
                   <li
                     key={member!._id}
+                    className="relative"
                     ref={
                       index + 1 === data?.getAllMembersOfASpace?.users.length
                         ? observer
                         : null
                     }
-                    // className={styles.gridContainer}
                   >
                     <Grid
                       {...member}

@@ -2,6 +2,8 @@
 
 // variables
 $toolbar-height: 72px;
+$screenShareInfo-height: 26px;
+$screenShareContainerPadding: 10px;
 
 // variables
 $toolbar-height: 72px;
@@ -22,7 +24,6 @@ $toolbar-height: 72px;
   padding-top: 2rem;
   width: 100%;
   height: calc(100vh - var(--header));
-  height: calc(100vh - var(--header));
   padding-right: 0.5rem;
   // overflow: auto;
   display: grid;
@@ -36,21 +37,21 @@ $toolbar-height: 72px;
 
   &--hightAdjustWithToolbar {
     height: calc(100vh - var(--header) - $toolbar-height);
-    height: calc(100vh - var(--header) - $toolbar-height);
   }
 
   &__presentersBottomView {
     z-index: 2;
-    z-index: 2;
     background-color: var(--background-dark);
-
     position: absolute;
     width: auto;
     max-width: 90.5rem;
     // top: 3rem;
     bottom: 0rem;
     left: 50%;
-    transform: translate(-50%, 92%);
+    transform: translate(
+      -50%,
+      calc(100% - $screenShareContainerPadding - $screenShareInfo-height)
+    );
     //transform: translate(-50%, -50%);
     padding: 2rem;
     //padding-bottom: 3.5rem;
@@ -69,6 +70,10 @@ $toolbar-height: 72px;
     &:hover {
       background-color: var(--background-light);
       transform: translate(-50%, 0%);
+      .meetupGridContainer__screenShareUserInfoBottom {
+        bottom: -2rem;
+        top: auto;
+      }
     }
 
     &--whenToolbarBottom {
@@ -77,13 +82,6 @@ $toolbar-height: 72px;
       &:hover {
         background-color: var(--background-light);
         transform: translate(-50%, 52%);
-      }
-      @include respond(md) {
-        transform: translate(-50%, 90%);
-        &:hover {
-          background-color: var(--background-light);
-          transform: translate(-50%, 0%);
-        }
       }
       @include respond(md) {
         transform: translate(-50%, 90%);
@@ -145,7 +143,6 @@ $toolbar-height: 72px;
   &--screenShare {
     grid-template-columns: auto minmax(15rem, 20rem);
     grid-auto-rows: calc(100vh - var(--header) - 32px);
-    grid-auto-rows: calc(100vh - var(--header) - 32px);
 
     &__toolbarAttach {
       grid-auto-rows: calc(100vh - var(--header) - 32px - $toolbar-height);
@@ -154,8 +151,6 @@ $toolbar-height: 72px;
     @include respond(md) {
       grid-template-columns: 1fr;
       overflow: auto;
-      display: flex;
-      flex-direction: column;
       display: flex;
       flex-direction: column;
     }
@@ -219,7 +214,6 @@ $toolbar-height: 72px;
         grid-column: 1;
         grid-row: 2;
         display: flex;
-        display: flex;
       }
     }
 
@@ -266,6 +260,13 @@ $toolbar-height: 72px;
     top: 0.5rem;
     left: 0.5rem;
   }
+  &__userScreenShareIcon {
+    position: absolute;
+    // background-color: rgba(0, 0, 0, 0.5);
+    bottom: 0.5rem;
+    right: 0.5rem;
+    cursor: pointer;
+  }
   &__screenShareUserInfoTop {
     position: absolute;
     // background-color: rgba(0, 0, 0, 0.5);
@@ -289,23 +290,29 @@ $toolbar-height: 72px;
     width: 100%;
     position: absolute;
     // background-color: rgba(0, 0, 0, 0.5);
-    bottom: 0rem;
+    top: -1rem;
     left: 50%;
     transform: translate(-50%);
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0.5rem 1rem;
+    background: gainsboro;
+    border-radius: 5px;
+    transition: all 0.3s;
     &__userName {
       // display: flex;
       // align-items: center;
       //padding: 0.5rem;
-      background-color: rgba(0, 0, 0, 0.5);
+      //background-color: rgba(0, 0, 0, 0.5);
       // border-radius: 0.5rem;
       // gap: 0.5rem;
+      // font-size: 1.2rem;
+      // color: var(--color-grey-2);
+      // padding: 2px;
+      // border-radius: 2px;
       font-size: 1.2rem;
-      color: var(--color-grey-2);
-      padding: 2px;
-      border-radius: 2px;
+      color: var(--foreground);
     }
   }
 }

@@ -48,7 +48,6 @@ const Meetups = ({
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
-  console.log(currentMeetups?.meetups);
 
   const menu: TMenu[] = useMemo(
     () => [
@@ -313,16 +312,6 @@ const SingleMeetup = ({
     [space, router, isRoom, toSpace],
   );
 
-  const meetEvent = React.useMemo(
-    () =>
-      formatEventTime(
-        meetup.startTime?.toString() as string,
-        meetup.endTime?.toString() as string,
-        meetup.duration as number,
-      ),
-    [meetup.duration, meetup.endTime, meetup.startTime],
-  );
-
   const showMeetingDetailsViewPanel = (
     meetingType: AVMeetupType,
     meetupId: string,
@@ -332,6 +321,17 @@ const SingleMeetup = ({
       changePanel("scheduleMeetupDetailsView");
     }
   };
+
+  const meetEvent = React.useMemo(
+    () =>
+      formatEventTime(
+        meetup.startTime?.toString() as string,
+        meetup.endTime?.toString() as string,
+        meetup.duration as number,
+        meetup.durationUnit as string
+      ),
+    [meetup.startTime, meetup.endTime, meetup.duration, meetup.durationUnit]
+  );
 
   const meetupStatus = React.useCallback(
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
@@ -346,8 +346,7 @@ const SingleMeetup = ({
             ? `${meetEvent?.duration} , ${meetEvent?.time}`
             : "";
         }
-      }
-      if (meetingType === AVMeetupType.Meeting) {
+      } else {
         sessionStatus = session?.startedAt ? duration : "Now Today";
       }
 

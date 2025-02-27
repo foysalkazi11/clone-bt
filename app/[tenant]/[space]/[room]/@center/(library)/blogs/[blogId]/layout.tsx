@@ -15,6 +15,7 @@ import routes from "routes";
 import { useMutation, useQuery } from "@apollo/client";
 import {
   DELETE_SPACE_BLOG,
+  EDIT_SPACE_BLOG,
   GET_BLOG,
   GET_SPACE_BLOGS,
 } from "@graphql/blog.graphql";
@@ -23,6 +24,7 @@ import { useParams } from "next/navigation";
 import { toastSuccess } from "library/toast";
 import { useRoom } from "context/Room.context";
 import notification from "library/notification";
+import { faEyeSlash } from "@fortawesome/pro-regular-svg-icons";
 
 const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
   const { children } = props;
@@ -35,6 +37,12 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
   const { slug: roomId } = useRoom();
 
   const router = useRouter();
+  const params = useParams<
+    Params & {
+      blogId: string;
+      actionType: "edit" | "create";
+    }
+  >();
   const { toSpace } = useNavigation();
 
   const { data } = useQuery(GET_BLOG, {
@@ -46,9 +54,10 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
     },
   });
   const blog = data?.getASpaceBlogById ?? null;
-
+  const [editBlog] = useMutation(EDIT_SPACE_BLOG);
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
+      cache.evict({ id: `${blog?.__typename}:${blog?._id}` });
       cache.updateQuery(
         {
           query: GET_SPACE_BLOGS,
@@ -61,7 +70,6 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
         },
         (prevCache) => {
           if (!prevCache) return;
-          cache.evict({ id: `${blog?.__typename}:${blog?._id}` });
           return {
             getAllSpaceBlogs: {
               ...prevCache.getAllSpaceBlogs,
@@ -92,6 +100,27 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
     }
   };
 
+  const onUnpublishBlog = async () => {
+    try {
+      await editBlog({
+        variables: {
+          input: {
+            spaceId: blog?.spaceId.slug!,
+            editId: blogId,
+            editableObject: {
+              isPublished: false,
+              isDraft: true,
+            },
+          },
+        },
+      });
+      toastSuccess("Blog unpublished successfully");
+      router.push(toSpace({ page: routes.library.blogs }));
+    } catch (error) {
+      notification("error", "Failed to unpublish blog");
+    }
+  };
+
   return (
     <Fragment>
       <AdminHeader
@@ -106,21 +135,30 @@ const BlogDetailsLayout = (props: PropsWithChildren<{ params: any }>) => {
         }}
         middleIcon={faMessagePen}
         rightSide={
-          <Menu
-            items={[
-              {
-                title: "Edit",
-                icon: faPen,
-                url: toSpace({
-                  page: routes.library.blogs,
-                  extension: [blogId, "edit"],
-                }),
-              },
-              { title: "Delete", icon: faTrash, handler: onDeleteBlog },
-            ]}
-          >
-            <IconButton icon={faEllipsisV} size={30} iconSize={20} />
-          </Menu>
+          params.actionType !== "create" ? (
+            <Menu
+              items={[
+                {
+                  title: "Edit",
+                  icon: faPen,
+                  url: toSpace({
+                    page: routes.library.blogs,
+                    extension: [blogId, "edit"],
+                  }),
+                },
+                { title: "Delete", icon: faTrash, handler: onDeleteBlog },
+                {
+                  title: "Unpublish",
+                  icon: faEyeSlash,
+                  handler: onUnpublishBlog,
+                },
+              ]}
+            >
+              <IconButton icon={faEllipsisV} size={30} iconSize={20} />
+            </Menu>
+          ) : (
+            <span>&nbsp;</span>
+          )
         }
       />
       {children}

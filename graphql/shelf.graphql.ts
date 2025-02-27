@@ -27,6 +27,7 @@ gql(`
       ...ShelfDetail
     }
     isSourceVersion
+    mediaCount
   }
 `);
 
@@ -144,6 +145,42 @@ export const GET_ARCHIVE = gql(`
   query GetArchive($archiveId: ID!) {
     getASpaceArchiveById(spaceArchiveId: $archiveId) {
       ...Shelf
+    }
+  }
+`);
+
+export const GET_SHELF_HUB_CONTENT = gql(`
+   query HubShelfContent(
+    $limit: Float!
+    $nextToken: String
+    $sortBy: FileBundleSortEnum
+    $mediaType: MediaTypeEnum
+    $searchTerm: String
+    $fileType: String
+    $userId: String
+    $tags: [String!]
+    $archiveIds: [String!]
+  ) {
+    getAllMediaDataByArchiveIdsForHub(
+      input: {
+        limit: $limit
+        filter: {
+          mediaType: $mediaType
+          searchTerm: $searchTerm
+          fileType: $fileType
+          userId: $userId
+          tags: $tags
+        }
+        archiveIds: $archiveIds
+        sortBy: $sortBy
+        nextToken: $nextToken
+      }
+    ) {
+      mediaData {
+        ...MediaWithVersion
+      }
+      nextToken
+      total
     }
   }
 `);

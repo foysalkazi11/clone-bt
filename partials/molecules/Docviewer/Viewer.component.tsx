@@ -40,6 +40,7 @@ import { useTenant } from "context/Tenant.context";
 import addContentToStream from "utils/storage/addContentToStream";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
+import routes from "routes";
 
 export type ContentFragment = MediaContentFragment & {
   contentFrom?: "archive" | "pageContent";
@@ -71,7 +72,7 @@ export const EmbedViewer = (props: ViewerProps) => {
   const navigate = useNavigation();
   const shelves = useShelves();
   const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup !== "meetup";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const toggleShelf = useShelf(shelves);
 
   const isEmoji = (str: string) => {
@@ -89,11 +90,11 @@ export const EmbedViewer = (props: ViewerProps) => {
     return emojiRegex.test(str);
   };
 
-
   if (!content) return;
 
   const { name, url, linkMetaData, mediaType } = content;
   const { icon } = getImage(content);
+  console.log({ url });
 
   function addToStream() {
     if (!content) return;
@@ -101,6 +102,9 @@ export const EmbedViewer = (props: ViewerProps) => {
     navigate.push(
       navigate.toSpace(
         {
+          page: isMeetup
+            ? routes.library_meetup.stream
+            : routes.library.participants,
           queryParams: {
             [SearchParams.MESSAGE_SHARE_POINTER]: uid,
           },
@@ -163,9 +167,14 @@ export const EmbedViewer = (props: ViewerProps) => {
           )}
           {content.mediaType === MediaTypeEnum.Link ||
           content.mediaType === MediaTypeEnum.Blog ? null : (
-            <Link href={url || ""} download>
+            <a
+              href={url || ""}
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <IconButton icon={faArrowDownToLine} iconSize={20} />
-            </Link>
+            </a>
           )}
 
           <Menu
@@ -249,7 +258,7 @@ const Frame = (props: ContentFragment) => {
   const { token } = useUser();
   const { slug: tenant } = useTenant();
 
-  const { mediaType, url, previewUrl } = props;
+  const { mediaType, url, previewUrl, folderId, versionId, _id: mediaId } = props;
   const [isNotionLink, isPublic] = url?.includes("notion.site")
     ? [true, true]
     : url?.includes("notion.so")
@@ -283,9 +292,9 @@ const Frame = (props: ContentFragment) => {
                 accessFrom: "archive",
                 space: spaceId || "",
                 room: roomId || "",
-                shelfId: props.folderId || "",
-                mediaVersionId: props.versionId || "",
-                mediaId: props._id || "",
+                shelfId: folderId || "",
+                mediaVersionId: versionId || "",
+                mediaId: mediaId || "",
               },
             },
           );
@@ -322,7 +331,9 @@ const Frame = (props: ContentFragment) => {
     previewUrl,
     spaceId,
     roomId,
-    props,
+    folderId,
+    versionId,
+    mediaId,
   ]);
 
   if (loading) {
@@ -334,6 +345,7 @@ const Frame = (props: ContentFragment) => {
     return <ExternalLink {...props} />;
   }
 
+  console.log(mediaType);
   // Render appropriate component based on mediaType
   switch (mediaType) {
     case MediaTypeEnum.Video:
@@ -377,7 +389,7 @@ export const useModal = () => {
   const [modal, setModal] = useState(false);
   const [content, setContent] = useState<ContentFragment | null>(null);
 
-  const showModal = (content: ContentFragment) => {
+  const showModal = (content: ContentFragment | null) => {
     setModal(true);
     setContent(content);
   };

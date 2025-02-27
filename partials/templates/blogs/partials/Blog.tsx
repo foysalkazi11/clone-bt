@@ -8,13 +8,14 @@ import {
   faEllipsisV,
   faPen,
   faTrash,
+  faCheckCircle,
+  faCalendarDays,
 } from "@fortawesome/pro-solid-svg-icons";
 import { getAvatarPath } from "configs/images";
 import { usePanel } from "context/Panel.context";
 import { useTenant } from "context/Tenant.context";
 import { DEFAULT_BLOG_PLACEHOLDER } from "data/icons";
 import { useRouter } from "next-nprogress-bar";
-import { convertToRelativeTime } from "utils/date/converToRelativeTime";
 import { TSingleBlog } from "../types";
 
 import styles from "../BlogList.module.scss";
@@ -29,6 +30,9 @@ import { useParams } from "next/navigation";
 import { faFolders } from "@fortawesome/pro-regular-svg-icons";
 import { useShelfSuggestions } from "hooks/api/useShelf";
 import { useState } from "react";
+import getDateAgo from "utils/date/getDateAgo";
+import { parseISO, format } from "date-fns";
+
 type Blog = TSingleBlog & {
   blogView: "blogGridViewContainer" | "blogListViewContainer";
   handleShowModal?: (content: TSingleBlog) => void;
@@ -42,6 +46,8 @@ const BlogView = (props: Blog) => {
     author,
     createdAt,
     coverImage,
+    isDraft,
+    publishDate,
     blogView = "blogGridViewContainer",
     handleShowModal,
   } = props;
@@ -117,11 +123,33 @@ const BlogView = (props: Blog) => {
               src={getAvatarPath(tenantSlug, author._id, { domain: true })}
               size="2.4rem"
             />
-            <span>{convertToRelativeTime(createdAt)}</span>
+            {isDraft ? (
+              <span>
+                <Icon
+                  icon={faCheckCircle}
+                  size={14}
+                  className="mr-5"
+                  color="var(--color-pending)"
+                />
+                Draft
+              </span>
+            ) : publishDate ? (
+              <span>
+                <Icon
+                  icon={faCalendarDays}
+                  size={14}
+                  className="mr-5"
+                  color="var(--color-pending)"
+                />
+                {publishDate && format(parseISO(publishDate), "MM.dd.yy")}
+              </span>
+            ) : (
+              <span>{createdAt && getDateAgo(parseISO(createdAt))}</span>
+            )}
           </div>
           <div className="flex ai-center gap-10">
             <Icon
-              className="pointer"
+              className={styles.icon}
               icon={faCommentLines}
               onClick={(e) => {
                 router.push(blogCommentsRoute);
@@ -186,7 +214,11 @@ const BlogView = (props: Blog) => {
                 },
               ]}
             >
-              <Icon icon={faEllipsisV} onClick={(e) => e.stopPropagation()} />
+              <Icon
+                icon={faEllipsisV}
+                onClick={(e) => e.stopPropagation()}
+                className={styles.icon}
+              />
             </Menu>
           </div>
         </footer>

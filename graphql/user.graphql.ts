@@ -194,3 +194,18 @@ export const SET_SOUND_SETTINGS = gql(`
     }
   }
 `);
+
+export const GET_USER_LIST = gql(`
+  query GetAllUsers($input: GetAllMembersOfASpaceInput!) {
+    getAllMembersOfASpace(input: $input) {
+      users {
+        member: userId {
+          _id
+          displayName
+          firstName
+          lastName
+        }
+      }
+    }
+  }
+`);

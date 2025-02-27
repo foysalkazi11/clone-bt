@@ -138,6 +138,28 @@ export type AdminMessageFilter = {
   statusUpdateDate?: InputMaybe<JoinDateFilterObject>;
 };
 
+export type AdminMessageSendData = {
+  __typename?: "AdminMessageSendData";
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  inviteId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type Application = {
+  __typename?: "Application";
+  _id: Scalars["ID"]["output"];
+  /**   addedBy: Member */
+  addedBy?: Maybe<Scalars["ID"]["output"]>;
+  authentication_url?: Maybe<Scalars["String"]["output"]>;
+  description: Scalars["String"]["output"];
+  isAuthenticated?: Maybe<Scalars["Boolean"]["output"]>;
+  isInstalled?: Maybe<Scalars["Boolean"]["output"]>;
+  logo?: Maybe<Scalars["String"]["output"]>;
+  name: Scalars["String"]["output"];
+  redirect_url?: Maybe<Scalars["String"]["output"]>;
+  slug: Scalars["String"]["output"];
+  version?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type ApplicationContextSettingInput = {
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
@@ -156,6 +178,23 @@ export type ApplicationEditData = {
   redirect_url?: InputMaybe<Scalars["String"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   version?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type ApplicationSetting = {
+  __typename?: "ApplicationSetting";
+  _id: Scalars["ID"]["output"];
+  appId: Application;
+  authentication_url?: Maybe<Scalars["String"]["output"]>;
+  installedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  isAuthenticated?: Maybe<Scalars["Boolean"]["output"]>;
+  isInstalled?: Maybe<Scalars["Boolean"]["output"]>;
+  /**   userInfo: Member */
+  isTurnedOn?: Maybe<Scalars["Boolean"]["output"]>;
+  meetInfo?: Maybe<Scalars["ID"]["output"]>;
+  redirect_url?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<Scalars["ID"]["output"]>;
+  spaceInfo?: Maybe<Scalars["ID"]["output"]>;
+  userInfo?: Maybe<Scalars["ID"]["output"]>;
 };
 
 export type ApplicationSettingForUser = {
@@ -187,12 +226,51 @@ export type ApproveStatus = {
   submittedAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
 };
 
+export type ApproveStatusType = {
+  __typename?: "ApproveStatusType";
+  approvedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  currentStatus?: Maybe<BlogApproveStatusEnum>;
+  deniedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  publishedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  scheduledAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  submittedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type ArchiveSetting = {
+  __typename?: "ArchiveSetting";
+  createdBy?: Maybe<Scalars["ID"]["output"]>;
+  settings: ArchiveSettingData;
+};
+
+export type ArchiveSettingData = {
+  __typename?: "ArchiveSettingData";
+  archiveAccess?: Maybe<SpaceAccessEnum>;
+  embeddedCode?: Maybe<Scalars["String"]["output"]>;
+  link?: Maybe<Scalars["String"]["output"]>;
+};
+
 export enum ArchiveTypeEnum {
   FlowDown = "FLOW_DOWN",
   FlowUp = "FLOW_UP",
   FullFlow = "FULL_FLOW",
   NoFlow = "NO_FLOW",
 }
+
+export type AudioMetaData = {
+  __typename?: "AudioMetaData";
+  album?: Maybe<Scalars["String"]["output"]>;
+  artist?: Maybe<Scalars["String"]["output"]>;
+  codecInformation?: Maybe<Scalars["String"]["output"]>;
+  /**   Duration might be stored as a string (e.g., "03:45"). */
+  dimensions?: Maybe<DimensionType>;
+  /**   Track number is typically an integer. */
+  duration?: Maybe<Scalars["String"]["output"]>;
+  genre?: Maybe<Scalars["String"]["output"]>;
+  title?: Maybe<Scalars["String"]["output"]>;
+  /**   Year should be an integer (e.g., 2023). */
+  trackNumber?: Maybe<Scalars["Int"]["output"]>;
+  year?: Maybe<Scalars["Int"]["output"]>;
+};
 
 export type AudioMetaDataInput = {
   album?: InputMaybe<Scalars["String"]["input"]>;
@@ -224,9 +302,55 @@ export type AudioMetaDataInputSubscription = {
   year?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
+export type BasicBRoom = {
+  __typename?: "BasicBRoom";
+  _id: Scalars["ID"]["output"];
+  name: Scalars["String"]["output"];
+  slug: Scalars["String"]["output"];
+};
+
+export type BasicGroup = {
+  __typename?: "BasicGroup";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  groupName?: Maybe<Scalars["String"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type BasicMediaDataInputSubscription = {
   _id: Scalars["ID"]["input"];
   name: Scalars["String"]["input"];
+};
+
+export type BasicMediaDataType = {
+  __typename?: "BasicMediaDataType";
+  _id: Scalars["ID"]["output"];
+  name: Scalars["String"]["output"];
+};
+
+export type BasicMeetup = {
+  __typename?: "BasicMeetup";
+  _id?: Maybe<Scalars["ID"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<UserProfile>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  isScheduleMeetup?: Maybe<Scalars["Boolean"]["output"]>;
+  meetId?: Maybe<Scalars["String"]["output"]>;
+  meetNowEndTime?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  meetStatus?: Maybe<MeetStatusEnum>;
+  meetUsersType?: Maybe<MeetUsersTypeEnum>;
+  meetupType?: Maybe<MeetupTypeEnum>;
+  messageId?: Maybe<Scalars["ID"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  participants?: Maybe<Array<Member>>;
+  password?: Maybe<Scalars["String"]["output"]>;
+  roomId?: Maybe<Scalars["ID"]["output"]>;
+  scheduleMeetMembers?: Maybe<Array<ScheduleMessageMemberType>>;
+  scheduleMemberAcceptanceChart?: Maybe<ScheduleMemberAcceptanceChart>;
+  scheduleMessageSetting?: Maybe<ScheduleMessageSetting>;
+  slug?: Maybe<Scalars["String"]["output"]>;
+  spaceId?: Maybe<Scalars["ID"]["output"]>;
+  startedTime?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  url?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type BasicMeetupInputSubscription = {
@@ -243,6 +367,13 @@ export type BasicMeetupInputSubscription = {
   slug?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type BasicRoom = {
+  __typename?: "BasicRoom";
+  _id?: Maybe<Scalars["ID"]["output"]>;
+  name: Scalars["String"]["output"];
+  slug: Scalars["String"]["output"];
+};
+
 export type BasicRoomInput = {
   _id?: InputMaybe<Scalars["ID"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
@@ -255,9 +386,39 @@ export type BasicRoomInputSubscription = {
   slug: Scalars["String"]["input"];
 };
 
+export type BasicSpace = {
+  __typename?: "BasicSpace";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<Scalars["ID"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  discoveryImage?: Maybe<Scalars["String"]["output"]>;
+  name: Scalars["String"]["output"];
+  slug: Scalars["String"]["output"];
+  spaceType: Scalars["String"]["output"];
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type BasicSpaceArchive = {
+  __typename?: "BasicSpaceArchive";
+  _id: Scalars["ID"]["output"];
+  alreadyExists?: Maybe<Scalars["Boolean"]["output"]>;
+  archiveName: Scalars["String"]["output"];
+  archiveType?: Maybe<ArchiveTypeEnum>;
+  source?: Maybe<Scalars["String"]["output"]>;
+  sourceFrom?: Maybe<ShelfTypeEnum>;
+};
+
 export type BasicSpaceArchiveInputSubscription = {
   _id: Scalars["ID"]["input"];
   archiveName: Scalars["String"]["input"];
+};
+
+export type BasicSpaceBlog = {
+  __typename?: "BasicSpaceBlog";
+  _id: Scalars["ID"]["output"];
+  slug: Scalars["String"]["output"];
+  title: Scalars["String"]["output"];
 };
 
 export type BasicSpaceBlogInputSubscription = {
@@ -299,6 +460,42 @@ export enum BlogApproveStatusEnum {
   Submitted = "SUBMITTED",
 }
 
+export type BreadCrumb = {
+  __typename?: "BreadCrumb";
+  bRoom?: Maybe<BasicBRoom>;
+  chatUserName?: Maybe<Scalars["String"]["output"]>;
+  meetup?: Maybe<BasicMeetup>;
+  room?: Maybe<BasicRoom>;
+  space: BasicSpace;
+};
+
+export type ChatBasicInfo = {
+  __typename?: "ChatBasicInfo";
+  _id: Scalars["ID"]["output"];
+  altName?: Maybe<Scalars["String"]["output"]>;
+  chatType?: Maybe<ChatTypeEnum>;
+};
+
+export type ChatData = {
+  __typename?: "ChatData";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  chatInfo?: Maybe<ChatInfo>;
+  content?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  emojis?: Maybe<Array<Emoji>>;
+  inviteId?: Maybe<Scalars["String"]["output"]>;
+  inviteInfo?: Maybe<Invite>;
+  mentions?: Maybe<Array<Scalars["String"]["output"]>>;
+  plainContent?: Maybe<Scalars["String"]["output"]>;
+  receiverId?: Maybe<Scalars["String"]["output"]>;
+  receiverInfo?: Maybe<UserProfile>;
+  seenBy?: Maybe<Array<Scalars["String"]["output"]>>;
+  senderId?: Maybe<Scalars["String"]["output"]>;
+  senderInfo?: Maybe<UserProfile>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type ChatDataInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
@@ -316,11 +513,30 @@ export type ChatDataInput = {
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type ChatDataList = {
+  __typename?: "ChatDataList";
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+  participants: Array<ChatData>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+  userId?: Maybe<Scalars["String"]["output"]>;
+};
+
 export enum ChatHistoryEnum {
   All = "ALL",
   None = "NONE",
   Today = "TODAY",
 }
+
+export type ChatInfo = {
+  __typename?: "ChatInfo";
+  _id: Scalars["ID"]["output"];
+  altName?: Maybe<Scalars["String"]["output"]>;
+  chatLogo?: Maybe<Scalars["String"]["output"]>;
+  chatType?: Maybe<ChatTypeEnum>;
+  chatUserName?: Maybe<Scalars["String"]["output"]>;
+  isActive?: Maybe<Scalars["Boolean"]["output"]>;
+  userList?: Maybe<Array<UserProfile>>;
+};
 
 export type ChatInfoInput = {
   _id: Scalars["ID"]["input"];
@@ -330,6 +546,26 @@ export type ChatInfoInput = {
   chatUserName?: InputMaybe<Scalars["String"]["input"]>;
   isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
   userList?: InputMaybe<Array<UserProfileInput>>;
+};
+
+export type ChatList = {
+  __typename?: "ChatList";
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+  otherUsers?: Maybe<Array<Scalars["String"]["output"]>>;
+  participants: Array<Message>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+  userId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type ChatParticipant = {
+  __typename?: "ChatParticipant";
+  content?: Maybe<Scalars["String"]["output"]>;
+  messageId?: Maybe<Scalars["String"]["output"]>;
+  senderId?: Maybe<Scalars["String"]["output"]>;
+  senderInfo?: Maybe<UserProfile>;
+  space?: Maybe<Scalars["String"]["output"]>;
+  spaceInfo?: Maybe<BasicSpace>;
+  targetUserId?: Maybe<Scalars["String"]["output"]>;
 };
 
 export enum ChatTypeEnum {
@@ -382,6 +618,14 @@ export enum ColorMoodEnum {
   Dark = "DARK",
   Light = "LIGHT",
 }
+
+export type ControlSetting = {
+  __typename?: "ControlSetting";
+  notificationControlSetting: NotificationCentreSetting;
+  quietHours?: Maybe<QuietHours>;
+  soundControlSettings: SoundControlSetting;
+  streamControlSetting: StreamControlSetting;
+};
 
 export type CreateAReoccurringMeeting = {
   meetId: Scalars["String"]["input"];
@@ -468,6 +712,7 @@ export type CreateEditSpace = {
    */
   duration?: InputMaybe<Scalars["Float"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  isFeatured?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetupSolutions?: InputMaybe<MeetupSolutionsInput>;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
@@ -498,6 +743,7 @@ export type CreateEditSpaceArchive = {
 
 export type CreateEditSpaceBlog = {
   approveStatus?: InputMaybe<ApproveStatus>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
   blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
@@ -505,6 +751,7 @@ export type CreateEditSpaceBlog = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  hubSchedulePublishedDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -666,6 +913,7 @@ export type CreateNewSpaceArchive = {
   archiveName: Scalars["String"]["input"];
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   archiveType?: InputMaybe<ArchiveTypeEnum>;
+  createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -688,6 +936,7 @@ export type CreateNewSpaceBlog = {
   approveStatus?: InputMaybe<ApproveStatus>;
   /**  note */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
   blogAccess?: InputMaybe<SpaceAccessEnum>;
   body?: InputMaybe<Scalars["String"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
@@ -695,6 +944,7 @@ export type CreateNewSpaceBlog = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   draftBody?: InputMaybe<Scalars["String"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  hubSchedulePublishedDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   images?: InputMaybe<Array<Scalars["String"]["input"]>>;
   isDraft?: InputMaybe<Scalars["Boolean"]["input"]>;
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -809,6 +1059,21 @@ export type DimensionInputSubscription = {
   width?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
+export type DimensionType = {
+  __typename?: "DimensionType";
+  /**   Width and height should be numerical (e.g., 1920.0, 1080.0). */
+  height?: Maybe<Scalars["Float"]["output"]>;
+  width?: Maybe<Scalars["Float"]["output"]>;
+};
+
+export type DirectMessages = {
+  __typename?: "DirectMessages";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  receiverId?: Maybe<Scalars["String"]["output"]>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type DynamicFilterInput = {
   dynamicFilterClient: Scalars["String"]["input"];
   dynamicFilterServer: Scalars["String"]["input"];
@@ -817,6 +1082,12 @@ export type DynamicFilterInput = {
 export type DynamicFilterInputSubscription = {
   dynamicFilterClient: Scalars["String"]["input"];
   dynamicFilterServer: Scalars["String"]["input"];
+};
+
+export type DynamicFilterType = {
+  __typename?: "DynamicFilterType";
+  dynamicFilterClient: Scalars["String"]["output"];
+  dynamicFilterServer: Scalars["String"]["output"];
 };
 
 export type EditAHubSettingInput = {
@@ -935,6 +1206,17 @@ export type EditUser = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type Emoji = {
+  __typename?: "Emoji";
+  emoji: Scalars["String"]["output"];
+  emojiCode: Scalars["String"]["output"];
+  emojiCount?: Maybe<Scalars["Float"]["output"]>;
+  image: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  skinTone: Scalars["String"]["output"];
+  userList?: Maybe<Array<EmojiUserList>>;
+};
+
 export type EmojiInput = {
   emoji: Scalars["String"]["input"];
   emojiCode: Scalars["String"]["input"];
@@ -945,11 +1227,25 @@ export type EmojiInput = {
   userList?: InputMaybe<Array<EmojiUserListInput>>;
 };
 
+export type EmojiUserList = {
+  __typename?: "EmojiUserList";
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  userId: Member;
+};
+
 export type EmojiUserListInput = {
   /**   Assuming 'Member' is represented by an ID */
   createdAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   userId: Scalars["ID"]["input"];
 };
+
+export type EntitiesWithPagination = {
+  __typename?: "EntitiesWithPagination";
+  entities: Array<EntityType>;
+  total: Scalars["Float"]["output"];
+};
+
+export type Entity = Member | Space;
 
 export enum EntityEnum {
   Meet = "MEET",
@@ -957,12 +1253,38 @@ export enum EntityEnum {
   Space = "SPACE",
 }
 
+export type EntityType = {
+  __typename?: "EntityType";
+  _id: Scalars["ID"]["output"];
+  banner?: Maybe<Scalars["String"]["output"]>;
+  entityType?: Maybe<EntityEnum>;
+  image?: Maybe<ImageWithHash>;
+  isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
+  isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
+  memberCount?: Maybe<Scalars["Int"]["output"]>;
+  name: Scalars["String"]["output"];
+  room?: Maybe<BasicRoom>;
+  slug: Scalars["String"]["output"];
+  space?: Maybe<BasicSpace>;
+  spaceType?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type EventTicket = {
   meetups?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name: Scalars["String"]["input"];
   price?: InputMaybe<Scalars["Float"]["input"]>;
   quantity?: InputMaybe<Scalars["Float"]["input"]>;
   rooms?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+};
+
+export type EventTicketType = {
+  __typename?: "EventTicketType";
+  _id: Scalars["String"]["output"];
+  meetups?: Maybe<Array<Scalars["String"]["output"]>>;
+  name: Scalars["String"]["output"];
+  price?: Maybe<Scalars["Float"]["output"]>;
+  quantity?: Maybe<Scalars["Float"]["output"]>;
+  rooms?: Maybe<Array<SimpleSpaceRoom>>;
 };
 
 export type FacilitatorInput = {
@@ -979,6 +1301,7 @@ export type FileBundleFilter = {
   /**   sortBy: FileBundleSortEnum */
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   mediaType?: InputMaybe<MediaTypeEnum>;
+  onlineStatus?: InputMaybe<OnlineStatusEnum>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceObjectIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -992,6 +1315,19 @@ export enum FileBundleSortEnum {
   OldFirst = "OLD_FIRST",
 }
 
+export type FileInfo = {
+  __typename?: "FileInfo";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  file: FileType;
+  messageId?: Maybe<Scalars["String"]["output"]>;
+  room?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<UserProfile>;
+  spaceInfo?: Maybe<BasicSpace>;
+};
+
 export type FileInput = {
   downloadUrl?: InputMaybe<Scalars["String"]["input"]>;
   image: Scalars["String"]["input"];
@@ -999,6 +1335,24 @@ export type FileInput = {
   thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   type: Scalars["String"]["input"];
   url: Scalars["String"]["input"];
+};
+
+export type FileMetaData = {
+  __typename?: "FileMetaData";
+  author?: Maybe<Scalars["String"]["output"]>;
+  comments?: Maybe<Array<Scalars["String"]["output"]>>;
+  /**   Keywords are a list of strings. */
+  creationDate?: Maybe<Scalars["String"]["output"]>;
+  keywords?: Maybe<Array<Scalars["String"]["output"]>>;
+  lastModifiedBy?: Maybe<Scalars["String"]["output"]>;
+  /**   Dates can be stored as strings, typically in ISO 8601 format. */
+  modificationDate?: Maybe<Scalars["String"]["output"]>;
+  pdfVersion?: Maybe<Scalars["String"]["output"]>;
+  producer?: Maybe<Scalars["String"]["output"]>;
+  /**   Comments are a list of strings. */
+  revisionNumber?: Maybe<Scalars["Int"]["output"]>;
+  subject?: Maybe<Scalars["String"]["output"]>;
+  title?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type FileMetaDataInput = {
@@ -1033,6 +1387,15 @@ export type FileMetaDataInputSubscription = {
   revisionNumber?: InputMaybe<Scalars["Int"]["input"]>;
   subject?: InputMaybe<Scalars["String"]["input"]>;
   title?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type FileType = {
+  __typename?: "FileType";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
+  type: Scalars["String"]["output"];
+  url: Scalars["String"]["output"];
 };
 
 export type FilterInviteInput = {
@@ -1070,6 +1433,15 @@ export type GetAllGroupsForASpaceInput = {
 
 export type GetAllMediaDataByArchiveId = {
   archiveId: Scalars["String"]["input"];
+  filter?: InputMaybe<FileBundleFilter>;
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  page?: InputMaybe<Scalars["Float"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
+};
+
+export type GetAllMediaDataByArchiveIdForHub = {
+  archiveIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   filter?: InputMaybe<FileBundleFilter>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
@@ -1181,6 +1553,8 @@ export type GetShelfAnFileExtendedInfoInput = {
 
 export type GetSpaceInput = {
   /**  done */
+  isFeatured?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /**  done */
   joinDate?: InputMaybe<JoinDateFilterObject>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -1230,6 +1604,43 @@ export type GpsLocationInputSubscription = {
   speed?: InputMaybe<Scalars["Float"]["input"]>;
 };
 
+export type GpsLocationType = {
+  __typename?: "GpsLocationType";
+  accuracy?: Maybe<Scalars["Float"]["output"]>;
+  altitude?: Maybe<Scalars["Float"]["output"]>;
+  altitudeAccuracy?: Maybe<Scalars["Float"]["output"]>;
+  heading?: Maybe<Scalars["Float"]["output"]>;
+  latitude?: Maybe<Scalars["Float"]["output"]>;
+  /**   Latitude, longitude, and other GPS data should be numerical. */
+  longitude?: Maybe<Scalars["Float"]["output"]>;
+  speed?: Maybe<Scalars["Float"]["output"]>;
+};
+
+export type Group = {
+  __typename?: "Group";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<Member>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  dynamicFilter?: Maybe<DynamicFilterType>;
+  groupName: Scalars["String"]["output"];
+  itemCount?: Maybe<Scalars["Float"]["output"]>;
+  items: Array<Scalars["String"]["output"]>;
+  liveFilters?: Maybe<Scalars["Boolean"]["output"]>;
+  slug: Scalars["String"]["output"];
+  spaceId?: Maybe<BasicSpace>;
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type GroupAndUser = {
+  __typename?: "GroupAndUser";
+  _id: Scalars["ID"]["output"];
+  firstName?: Maybe<Scalars["String"]["output"]>;
+  isGroup?: Maybe<Scalars["Boolean"]["output"]>;
+  lastName?: Maybe<Scalars["String"]["output"]>;
+  name: Scalars["String"]["output"];
+};
+
 export type GroupInput = {
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -1267,12 +1678,77 @@ export enum GroupType {
   User = "USER",
 }
 
+export type GuestFacilitator = {
+  __typename?: "GuestFacilitator";
+  email: Scalars["String"]["output"];
+  invitedBy?: Maybe<Member>;
+  message: Scalars["String"]["output"];
+};
+
+export enum HubMessageFilterTypeEnum {
+  All = "ALL",
+  Comments = "COMMENTS",
+  Contents = "CONTENTS",
+  Mentions = "MENTIONS",
+  SavedItems = "SAVED_ITEMS",
+}
+
+export type HubSetting = {
+  __typename?: "HubSetting";
+  embeddedCode: Scalars["String"]["output"];
+  enablingAddingMembers: Scalars["Boolean"]["output"];
+  link: Scalars["String"]["output"];
+  participantAccess: ParticipantAccess;
+  profileVisibility: ProfileVisibility;
+  spaceAccess: SpaceAccessEnum;
+};
+
+export type HubSettingPopulated = {
+  __typename?: "HubSettingPopulated";
+  _id: Scalars["ID"]["output"];
+  settings: HubSetting;
+};
+
+export type ICommonMessage = {
+  _id?: Maybe<Scalars["String"]["output"]>;
+  content?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  senderId?: Maybe<Scalars["String"]["output"]>;
+  /**   images: [ImageWithHash] */
+  senderInfo?: Maybe<UserProfile>;
+  space?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type ImageInfo = {
+  __typename?: "ImageInfo";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<ImageWithHash>;
+  messageId?: Maybe<Scalars["String"]["output"]>;
+  room?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<UserProfile>;
+  spaceInfo?: Maybe<BasicSpace>;
+};
+
 export type ImageInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   imageHash?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   url?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type ImageMetaData = {
+  __typename?: "ImageMetaData";
+  cameraModel?: Maybe<Scalars["String"]["output"]>;
+  /**   Changed from "camera_model" to "cameraModel" for consistent camelCase. */
+  creationDate?: Maybe<Scalars["String"]["output"]>;
+  dimensions?: Maybe<DimensionType>;
+  /**   Changed from "creation_date" to "creationDate". */
+  gpsLocation?: Maybe<GpsLocationType>;
+  orientation?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type ImageMetaDataInput = {
@@ -1294,6 +1770,37 @@ export type ImageMetaDataInputSubscription = {
   orientation?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type ImageWithHash = {
+  __typename?: "ImageWithHash";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  hash?: Maybe<Scalars["String"]["output"]>;
+  imageHash?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  url?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type Invite = {
+  __typename?: "Invite";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<UserProfile>;
+  email?: Maybe<Scalars["String"]["output"]>;
+  inviteType: InviteType;
+  isAdminInvite?: Maybe<Scalars["Boolean"]["output"]>;
+  joinDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  mediaVersion?: Maybe<MediaVersion>;
+  meetId?: Maybe<BasicMeetup>;
+  message?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<Scalars["String"]["output"]>;
+  roomId?: Maybe<BasicRoom>;
+  seen?: Maybe<Scalars["Boolean"]["output"]>;
+  shelfVersion?: Maybe<ShelfVersion>;
+  spaceId?: Maybe<BasicSpace>;
+  status: Scalars["String"]["output"];
+  tenantId: Scalars["String"]["output"];
+  userId: UserProfile;
+};
+
 export type InviteInput = {
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   displayName?: InputMaybe<Scalars["String"]["input"]>;
@@ -1309,11 +1816,23 @@ export type InviteInput = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type InviteListWithTotal = {
+  __typename?: "InviteListWithTotal";
+  invites: Array<Invite>;
+  total?: Maybe<Scalars["Int"]["output"]>;
+};
+
 export enum InviteStatusType {
   Accepted = "ACCEPTED",
   Pending = "PENDING",
   Rejected = "REJECTED",
 }
+
+export type InviteToSpaceUser = {
+  __typename?: "InviteToSpaceUser";
+  hasAccepted?: Maybe<Scalars["Boolean"]["output"]>;
+  user: Member;
+};
 
 export enum InviteType {
   Blog = "BLOG",
@@ -1339,6 +1858,15 @@ export type JoinDateFilterObject = {
   between?: InputMaybe<BetweenObjet>;
 };
 
+export type LastMessage = {
+  __typename?: "LastMessage";
+  content?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  images?: Maybe<Array<Maybe<ImageWithHash>>>;
+  receiverId?: Maybe<Scalars["String"]["output"]>;
+  senderId?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type LeaveASpaceInput = {
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
@@ -1348,6 +1876,23 @@ export type LinkData = {
   link: Scalars["String"]["input"];
   linkMetaData?: InputMaybe<LinkMetaDataInput>;
   linkType: LinkTypeEnum;
+};
+
+export type LinkMetaData = {
+  __typename?: "LinkMetaData";
+  /**   Keywords are a list of strings. */
+  author?: Maybe<Scalars["String"]["output"]>;
+  canEmbed?: Maybe<Scalars["Boolean"]["output"]>;
+  canonicalUrl?: Maybe<Scalars["String"]["output"]>;
+  charset?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  isInternal?: Maybe<Scalars["Boolean"]["output"]>;
+  keywords?: Maybe<Array<Scalars["String"]["output"]>>;
+  openGraphData?: Maybe<Scalars["String"]["output"]>;
+  platform?: Maybe<Platform>;
+  title?: Maybe<Scalars["String"]["output"]>;
+  twitterCardData?: Maybe<Scalars["String"]["output"]>;
+  viewportSettings?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type LinkMetaDataInput = {
@@ -1440,6 +1985,62 @@ export type MediaDataInputSubscription = {
   videoMetaData?: InputMaybe<VideoMetaDataInputSubscription>;
 };
 
+export type MediaDataType = {
+  __typename?: "MediaDataType";
+  _id: Scalars["ID"]["output"];
+  access?: Maybe<SpaceAccessEnum>;
+  audioMetaData?: Maybe<AudioMetaData>;
+  author?: Maybe<Scalars["ID"]["output"]>;
+  averageRatings?: Maybe<Scalars["Float"]["output"]>;
+  blogId?: Maybe<Scalars["ID"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  customThumbnail?: Maybe<Scalars["String"]["output"]>;
+  /**
+   *   link: String #2
+   *  title: String #1
+   */
+  description?: Maybe<Scalars["String"]["output"]>;
+  /**
+   *   author: Member
+   *  thumbnail: String
+   */
+  downloadUrl?: Maybe<Scalars["String"]["output"]>;
+  fileMetaData?: Maybe<FileMetaData>;
+  groupIds?: Maybe<Array<BasicGroup>>;
+  hasAccess?: Maybe<Scalars["Boolean"]["output"]>;
+  hash?: Maybe<Scalars["String"]["output"]>;
+  image: Scalars["String"]["output"];
+  imageHash?: Maybe<Scalars["String"]["output"]>;
+  imageMetaData?: Maybe<ImageMetaData>;
+  linkMetaData?: Maybe<LinkMetaData>;
+  linkType?: Maybe<LinkTypeEnum>;
+  loading?: Maybe<Scalars["Boolean"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  mediaType: MediaTypeEnum;
+  modifiedAt?: Maybe<Scalars["String"]["output"]>;
+  myRating?: Maybe<Scalars["Float"]["output"]>;
+  name: Scalars["String"]["output"];
+  platform?: Maybe<Platform>;
+  previewUrl?: Maybe<Scalars["String"]["output"]>;
+  pricing?: Maybe<PricingType>;
+  ratingsCount?: Maybe<Scalars["Float"]["output"]>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<Member>;
+  size?: Maybe<Scalars["String"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
+  spaceId?: Maybe<Scalars["String"]["output"]>;
+  spaceInfo?: Maybe<BasicSpace>;
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
+  totalRatings?: Maybe<Scalars["Float"]["output"]>;
+  /**  2 */
+  type?: Maybe<Scalars["String"]["output"]>;
+  /**  1 */
+  url: Scalars["String"]["output"];
+  videoMetaData?: Maybe<VideoMetaData>;
+};
+
 export type MediaFileInput = {
   _id?: InputMaybe<Scalars["String"]["input"]>;
   access?: InputMaybe<SpaceAccessEnum>;
@@ -1490,6 +2091,14 @@ export type MediaPricingInput = {
   discount: Scalars["Float"]["input"];
 };
 
+export type MediaRating = {
+  __typename?: "MediaRating";
+  averageRatings: Scalars["Float"]["output"];
+  myRating: Scalars["Float"]["output"];
+  ratingsCount: Scalars["Float"]["output"];
+  totalRatings: Scalars["Float"]["output"];
+};
+
 export type MediaSettingsInput = {
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1507,6 +2116,89 @@ export enum MediaTypeEnum {
   Video = "VIDEO",
 }
 
+/**
+ *   type MediaType {
+ *    _id: String!
+ *    messageId: String
+ *    userId: String
+ *    spaceInfo: BasicSpace
+ *    roomInfo: BasicRoom
+ *    chatId: String
+ *    media: MediaDataType!
+ *    senderInfo: UserProfile
+ *    createdAt: String
+ *    modifiedAt: String
+ *    totalRatings: Float
+ *    averageRatings: Float
+ *    myRating: Float
+ *    ratingsCount: Float
+ *  }
+ */
+export type MediaTypesWithNextToken = {
+  __typename?: "MediaTypesWithNextToken";
+  mediaData: Array<MediaDataType>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+  total?: Maybe<Scalars["Float"]["output"]>;
+};
+
+export type MediaVersion = {
+  __typename?: "MediaVersion";
+  _id: Scalars["ID"]["output"];
+  access?: Maybe<SpaceAccessEnum>;
+  accessStatus?: Maybe<InviteStatusType>;
+  createdBy?: Maybe<UserProfile>;
+  groupIds?: Maybe<Array<BasicGroup>>;
+  hasAccess?: Maybe<Scalars["Boolean"]["output"]>;
+  mediaInfo?: Maybe<MediaDataType>;
+};
+
+export type MediaVersionTypesWithNextToken = {
+  __typename?: "MediaVersionTypesWithNextToken";
+  mediaData: Array<MediaVersion>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+  total?: Maybe<Scalars["Float"]["output"]>;
+};
+
+/**
+ *   type Media {
+ *    _id: ID!
+ *    slug: String
+ *    messageId: String
+ *    userId: ID
+ *    chatId: String
+ *    name: String
+ *    url: String
+ *    type: String
+ *    hash: String
+ *    imageHash: String
+ *    link: String
+ *    title: String
+ *    description: String
+ *    thumbnail: String
+ *    downloadUrl: String
+ *    image: String
+ *    platform: Platform
+ *    mediaType: MediaTypeEnum!
+ *    createdAt: String
+ *    modifiedAt: String
+ *    spaceId: String
+ *    roomId: String
+ *    author: ID
+ *    tags: [String!]
+ *    customThumbnail: String
+ *    access: SpaceAccessEnum
+ *    location: String
+ *    size: String
+ *    pricing: PricingType
+ *    groupIds: [Group!]
+ *  }
+ */
+export type MediaWithPagination = {
+  __typename?: "MediaWithPagination";
+  mediaData: Array<MediaDataType>;
+  total: Scalars["Float"]["output"];
+};
+
 export enum MeetActiveStatus {
   Activated = "ACTIVATED",
   Closed = "CLOSED",
@@ -1517,6 +2209,21 @@ export type MeetFilterInput = {
   meetStatus: MeetStatusEnum;
   meetupType: MeetupTypeEnum;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type MeetForStream = {
+  __typename?: "MeetForStream";
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<Member>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  meetId: Scalars["String"]["output"];
+  meetStatus: MeetStatusEnum;
+  meetupType: MeetupTypeEnum;
+  name: Scalars["String"]["output"];
+  roomId?: Maybe<BasicRoom>;
+  scheduleMessageSetting?: Maybe<ScheduleMessageSetting>;
+  spaceId: BasicSpace;
+  startedTime?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
 
 export type MeetForStreamInput = {
@@ -1571,6 +2278,40 @@ export enum MeetingJoinStatusEnum {
   Yes = "YES",
 }
 
+export type Meetup = {
+  __typename?: "Meetup";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<Member>;
+  description: Scalars["String"]["output"];
+  meetStatus?: Maybe<MeetStatusEnum>;
+  meetupDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  meetupDateString: Scalars["String"]["output"];
+  meetupDuration: Scalars["Float"]["output"];
+  meetupTime: Scalars["String"]["output"];
+  meetupType: MeetupTypeEnum;
+  name: Scalars["String"]["output"];
+  recording?: Maybe<Recording>;
+  roomId?: Maybe<BasicRoom>;
+  slug: Scalars["String"]["output"];
+  spaceId: BasicSpace;
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type MeetupData = {
+  __typename?: "MeetupData";
+  pastMeetups: Array<Meetup>;
+  upcomingMeetups: Array<Meetup>;
+};
+
+export type MeetupSolutions = {
+  __typename?: "MeetupSolutions";
+  broadCast: Scalars["Boolean"]["output"];
+  meet: Scalars["Boolean"]["output"];
+  meetings: Scalars["Boolean"]["output"];
+  webinars: Scalars["Boolean"]["output"];
+};
+
 export type MeetupSolutionsInput = {
   broadCast: Scalars["Boolean"]["input"];
   meet: Scalars["Boolean"]["input"];
@@ -1586,6 +2327,60 @@ export enum MeetupTypeEnum {
   MeetNow = "MEET_NOW",
   Webinar = "WEBINAR",
 }
+
+/**
+ *   type UserMessageConnection {
+ *    spaceInfo: BasicSpace
+ *    items: [UserMessage]
+ *    nextToken: String
+ *  }
+ *  type MessageConnectionSpace {
+ *    spaceInfo: BasicSpace
+ *    items: [SpaceMessage]
+ *    nextToken: String
+ *  }
+ *  type MessageConnectionRoom {
+ *    spaceInfo: BasicSpace
+ *    room: Room
+ *    items: [RoomMessage]
+ *    nextToken: String
+ *  }
+ *  Space
+ */
+export type Member = {
+  __typename?: "Member";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  displayName?: Maybe<Scalars["String"]["output"]>;
+  email: Scalars["String"]["output"];
+  firstName?: Maybe<Scalars["String"]["output"]>;
+  hasDisabled?: Maybe<Scalars["Boolean"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  isInMeet?: Maybe<Scalars["Boolean"]["output"]>;
+  lastAccess?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  lastName?: Maybe<Scalars["String"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  phoneNumber?: Maybe<Scalars["String"]["output"]>;
+  postCount?: Maybe<Scalars["Float"]["output"]>;
+  role?: Maybe<RoleType>;
+  tenantId?: Maybe<Tenant>;
+  timeZone?: Maybe<Scalars["String"]["output"]>;
+  title?: Maybe<Scalars["String"]["output"]>;
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  userType?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type MemberFacilitator = {
+  __typename?: "MemberFacilitator";
+  email?: Maybe<Scalars["String"]["output"]>;
+  invitedBy?: Maybe<Member>;
+  message?: Maybe<Scalars["String"]["output"]>;
+  postCount?: Maybe<Scalars["Float"]["output"]>;
+  roleType: RoleType;
+  timeZone?: Maybe<Scalars["String"]["output"]>;
+  userId: Member;
+};
 
 export type MemberInputSubscription = {
   _id: Scalars["ID"]["input"];
@@ -1617,11 +2412,110 @@ export type MentionListFilter = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type MentionedMessages = {
+  __typename?: "MentionedMessages";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  content?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<UserProfile>;
+  space?: Maybe<Scalars["String"]["output"]>;
+  spaceInfo?: Maybe<BasicSpace>;
+  targetUserId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type MentionedMessagesList = {
+  __typename?: "MentionedMessagesList";
+  items: Array<MentionedMessages>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+  spaceInfo?: Maybe<BasicSpace>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type MentionsQueryInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+};
+
+export type Message = ICommonMessage & {
+  __typename?: "Message";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  adminSenderInfo?: Maybe<UserProfile>;
+  approvalContextId?: Maybe<Scalars["ID"]["output"]>;
+  archiveInfo?: Maybe<BasicSpaceArchive>;
+  blogId?: Maybe<Scalars["ID"]["output"]>;
+  blogInfo?: Maybe<BasicSpaceBlog>;
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  chatInfo?: Maybe<ChatInfo>;
+  content?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  emojis?: Maybe<Array<Emoji>>;
+  files?: Maybe<Array<MediaDataType>>;
+  hasReply?: Maybe<Scalars["Boolean"]["output"]>;
+  homeId?: Maybe<Scalars["String"]["output"]>;
+  images?: Maybe<Array<MediaDataType>>;
+  inheritance?: Maybe<MessageInheritance>;
+  inviteId?: Maybe<Scalars["String"]["output"]>;
+  inviteInfo?: Maybe<Invite>;
+  isPinned?: Maybe<Scalars["Boolean"]["output"]>;
+  isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
+  /**  MediaDataType */
+  links?: Maybe<Array<MediaDataType>>;
+  loading?: Maybe<Scalars["Boolean"]["output"]>;
+  mediaId?: Maybe<Scalars["ID"]["output"]>;
+  mediaInfo?: Maybe<BasicMediaDataType>;
+  meetInfo?: Maybe<BasicMeetup>;
+  mentions?: Maybe<Array<Scalars["String"]["output"]>>;
+  modifiedAt?: Maybe<Scalars["String"]["output"]>;
+  parentId?: Maybe<Scalars["String"]["output"]>;
+  pinnedBy?: Maybe<Array<Scalars["String"]["output"]>>;
+  plainContent?: Maybe<Scalars["String"]["output"]>;
+  privateMessageReceivers?: Maybe<Array<UserProfile>>;
+  receiverId?: Maybe<Scalars["String"]["output"]>;
+  /**
+   *  Don't remove and its related for subscription
+   *  senderProfile: UserProfile #receiverProfile must be removed
+   *  receiverProfile: UserProfile #sender profile must be removed
+   */
+  receiverInfo?: Maybe<UserProfile>;
+  replies?: Maybe<Array<Message>>;
+  replySiblingParentId?: Maybe<Message>;
+  /**  Don't remove and its related for subscription */
+  room?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  seenBy?: Maybe<Array<Scalars["String"]["output"]>>;
+  /**  MediaDataType */
+  senderId?: Maybe<Scalars["String"]["output"]>;
+  senderInfo?: Maybe<UserProfile>;
+  space?: Maybe<Scalars["String"]["output"]>;
+  /**  Don't remove and its related for subscription */
+  spaceInfo?: Maybe<BasicSpace>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+  totalReplies?: Maybe<Scalars["Int"]["output"]>;
+  /**  Don't remove and its related for subscription */
+  userSpace?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type MessageConnection = {
+  __typename?: "MessageConnection";
+  blogInfo?: Maybe<SpaceBlog>;
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  isFirstPage?: Maybe<Scalars["Boolean"]["output"]>;
+  items: Array<Message>;
+  mediaInfo?: Maybe<MediaDataType>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+  prevToken?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  spaceInfo?: Maybe<BasicSpace>;
+};
+
+export type MessageInheritance = {
+  __typename?: "MessageInheritance";
+  breadcrumb: Scalars["String"]["output"];
+  link: Scalars["String"]["output"];
+  source: Scalars["String"]["output"];
 };
 
 export type MessageInput = {
@@ -1724,6 +2618,646 @@ export type MongoQueryInput = {
   nextPage?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
+export type Mutation = {
+  __typename?: "Mutation";
+  /**
+   *   TEST
+   *  updateUserInfoOnCognito: String!
+   */
+  DONT_USE_THIS: Scalars["String"]["output"];
+  acceptInviteSystemRole: Scalars["String"]["output"];
+  acceptRequestAccess: Scalars["String"]["output"];
+  acceptRoomInvite: Scalars["String"]["output"];
+  acceptSpaceInvite: Scalars["String"]["output"];
+  acceptTenantInvite: Scalars["String"]["output"];
+  activateUsers: Scalars["String"]["output"];
+  addEmojis: Scalars["String"]["output"];
+  addMediaRating: MediaRating;
+  /**   Application */
+  addNewApplicationForAdmin: ApplicationSetting;
+  addNewBlogToSpaceArchive: Scalars["String"]["output"];
+  addNewMemberToASpace: Scalars["String"]["output"];
+  addNewMemberToASpaceRoom: Scalars["String"]["output"];
+  /**   Sound */
+  addNewNotificationSound?: Maybe<Scalars["String"]["output"]>;
+  addNewParticipantsToDirectMeet: Scalars["String"]["output"];
+  /**  Favorite */
+  addOrRemoveAnEntityToFavoriteList: EntitiesWithPagination;
+  addOrRemoveContentsToASpaceArchive: Scalars["String"]["output"];
+  addOrRemoveItemsOnGroups: Array<NewGroupItemsCount>;
+  approveBlogForHub: Scalars["String"]["output"];
+  cancelRequestSpaceAccess: Scalars["String"]["output"];
+  changeUsersMeetActiveStatus: Scalars["String"]["output"];
+  createAReoccurringMeeting: Scalars["String"]["output"];
+  createDirectMessage?: Maybe<Message>;
+  createHomeMessage?: Maybe<Message>;
+  createIndividualDirectMessage?: Maybe<ChatData>;
+  createMeetInvite: BasicMeetup;
+  /**   Message Mutations */
+  createMessage?: Maybe<Message>;
+  createMessageMention?: Maybe<MentionedMessages>;
+  /**
+   *   dynamo lambda resolver
+   *  createMessage(input: MessageInput): Message
+   *  togglePinMessage(input: PinMessageInput): Boolean
+   *  editAMessage(input: EditMessageInput!): Message!
+   *  deleteAMessage(input: PinMessageInput!): String!
+   *  createUserMessage(input: UserMessageInput): Message
+   *  deleteMessagesBySpaceId(spaceId: String!): Boolean
+   *  START: private mutations
+   *  notification resolver
+   */
+  createMessageNotification?: Maybe<Notification>;
+  /**   chat */
+  createNewChat: Scalars["String"]["output"];
+  /**   Group */
+  createNewGroup: Group;
+  /**
+   *   Space Invite
+   *  createInvite(input: inviteInputData!): String!
+   */
+  createNewInvite: Scalars["String"]["output"];
+  /**
+   *   Media Data
+   *  createNewMediaData(input: NewMediaDataInput!): MediaTypesWithNextToken!
+   */
+  createNewMediaData: MediaVersionTypesWithNextToken;
+  createNewMeetForStream?: Maybe<Message>;
+  /**
+   *   Emoji
+   *  addEmojis(input: AddEmojiInput!): String!
+   *  addEmojisX(input: AddEmojiInput!): String!
+   *  Meetup
+   */
+  createNewMeetup: Meetup;
+  createNewOpenChatNotification?: Maybe<NewChatOpenNotification>;
+  createNewShelfVersion: ShelfVersion;
+  /**   Space */
+  createNewSpace: Space;
+  /**
+   *   SpaceArchive
+   *  createNewSpaceArchive(input: CreateNewSpaceArchive!): SimpleSpaceArchive!
+   */
+  createNewSpaceArchive: ShelfVersion;
+  /**   SpaceBlog */
+  createNewSpaceBlog: SpaceBlog;
+  /**   SpaceRoom */
+  createNewSpaceRoom: SpaceRoomPopulated;
+  /**   Tenant User */
+  createNewTenant: Tenant;
+  createNewTenantUser: Scalars["String"]["output"];
+  /**   Create User */
+  createNewUser: Scalars["String"]["output"];
+  /**   User Chat */
+  createNewUserChat: UserChat;
+  /**   User Reference */
+  createNewUserReference: Scalars["String"]["output"];
+  createParticipantUserMessage?: Maybe<ChatParticipant>;
+  createReoccurringMeetInvite: BasicMeetup;
+  createThumbUploadNotification?: Maybe<ThumbUploadConfirmation>;
+  deleteAGroup: Scalars["String"]["output"];
+  deleteAMessage: Scalars["String"]["output"];
+  deleteAnApplicationForAdmin: Scalars["String"]["output"];
+  deleteAnApplicationForUser: Scalars["String"]["output"];
+  deleteFileInfo: Scalars["String"]["output"];
+  deleteSpaceArchive: Scalars["String"]["output"];
+  deleteSpaceBlog: Scalars["String"]["output"];
+  deleteSpaceEvent: Scalars["String"]["output"];
+  deleteSpaceRoom: Scalars["String"]["output"];
+  denyBlogForHub: Scalars["String"]["output"];
+  editAChatInfo: ChatInfo;
+  /**   space settings */
+  editAHubSetting: HubSettingPopulated;
+  editAMediaData: MediaVersion;
+  /**   Meet Stream */
+  editAMeetForStream?: Maybe<Message>;
+  editAMeetup: Meetup;
+  editAMessage: Message;
+  editASoundControlSetting: ControlSetting;
+  editASpace: Space;
+  editASpaceBlog: SpaceBlog;
+  editASpaceEvent: SimpleSpaceEvent;
+  editASpaceRoom: SpaceRoomPopulated;
+  /**   Stream Control */
+  editAStreamControlSetting: ControlSetting;
+  editATenant: Tenant;
+  /**  editSpaceArchive(input: EditSpaceArchive!): SimpleSpaceArchive! */
+  editSpaceArchive: ShelfVersion;
+  editSpaceArchiveNameOrIcon: SimpleSpaceArchive;
+  joinASpace: Scalars["String"]["output"];
+  leaveASpace: Scalars["String"]["output"];
+  muteASpace: Scalars["Boolean"]["output"];
+  muteAUser: Scalars["Boolean"]["output"];
+  publishBlogForHub: Scalars["String"]["output"];
+  removeAMeetForStream: Scalars["String"]["output"];
+  removeASpace: Scalars["String"]["output"];
+  removeAVersionFromShelf: Scalars["String"]["output"];
+  removeAllInternalEntity: Scalars["String"]["output"];
+  removeAllTenantMedias: Scalars["String"]["output"];
+  removeMeetScheduleMembers: BasicMeetup;
+  removeMemberFromASpace: Scalars["String"]["output"];
+  removeMemberFromASpaceRoom: Scalars["String"]["output"];
+  removeUserFromTenant: Scalars["String"]["output"];
+  removeUsers: Scalars["String"]["output"];
+  requestSpaceAccess: Scalars["String"]["output"];
+  scheduledBlogPublishForHub: Scalars["String"]["output"];
+  sendMessagesToMeetParticipants: Scalars["String"]["output"];
+  toggleMuteStatusForABlog: Scalars["Boolean"]["output"];
+  toggleMuteStatusForAMedia: Scalars["Boolean"]["output"];
+  togglePinMessage: Scalars["Boolean"]["output"];
+  toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
+  updateAGroup: Group;
+  updateAnApplicationSettingForAdmin: ApplicationSetting;
+  updateAnApplicationSettingForUser: ApplicationSetting;
+  updateFileInfo: UpdatedMediaDataType;
+  updateFirstNameLastNameOfMeetGuest: BasicMeetup;
+  updateLastSpaceAccess: Scalars["String"]["output"];
+  updateSystemRole: Scalars["String"]["output"];
+  updateUser: Scalars["String"]["output"];
+  updateUserMeetingJoinStatus: BasicMeetup;
+  /**
+   *   END: private mutations
+   *  mongodb lambda resolver
+   *  update user available status
+   */
+  updateUserStatus?: Maybe<UserOnlineStatus>;
+  withdrawInvite: Scalars["String"]["output"];
+  withdrawRoomInvite: Scalars["String"]["output"];
+  withdrawSpaceInvite: Scalars["String"]["output"];
+  withdrawTenantInvite: Scalars["String"]["output"];
+};
+
+export type MutationAcceptInviteSystemRoleArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MutationAcceptRequestAccessArgs = {
+  inviteId: Scalars["String"]["input"];
+};
+
+export type MutationAcceptRoomInviteArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MutationAcceptSpaceInviteArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MutationAcceptTenantInviteArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MutationActivateUsersArgs = {
+  userIds: Array<Scalars["String"]["input"]>;
+};
+
+export type MutationAddEmojisArgs = {
+  input: AddEmojiInput;
+};
+
+export type MutationAddMediaRatingArgs = {
+  input: AddMediaRatingInput;
+};
+
+export type MutationAddNewApplicationForAdminArgs = {
+  input: NewApplicationInput;
+};
+
+export type MutationAddNewBlogToSpaceArchiveArgs = {
+  input: AddNewBlogToSpaceArchiveInput;
+};
+
+export type MutationAddNewMemberToASpaceArgs = {
+  input: AddNewMemberToASpaceInput;
+};
+
+export type MutationAddNewMemberToASpaceRoomArgs = {
+  input: AddNewMemberToASpaceRoomInput;
+};
+
+export type MutationAddNewNotificationSoundArgs = {
+  input: NotificationSoundInput;
+};
+
+export type MutationAddNewParticipantsToDirectMeetArgs = {
+  input: AddNewParticipantsToDirectMeet;
+};
+
+export type MutationAddOrRemoveAnEntityToFavoriteListArgs = {
+  input: AddToFavoriteListInput;
+};
+
+export type MutationAddOrRemoveContentsToASpaceArchiveArgs = {
+  input: AddOrRemoveBlogsToASpaceArchiveInput;
+};
+
+export type MutationAddOrRemoveItemsOnGroupsArgs = {
+  input: AddOrRemoveItemsOnAGroupInput;
+};
+
+export type MutationApproveBlogForHubArgs = {
+  input: ApproveBlogForHub;
+};
+
+export type MutationCancelRequestSpaceAccessArgs = {
+  inviteId: Scalars["String"]["input"];
+};
+
+export type MutationChangeUsersMeetActiveStatusArgs = {
+  input: TurnOnMeetActiveStatusInput;
+};
+
+export type MutationCreateAReoccurringMeetingArgs = {
+  input: CreateAReoccurringMeeting;
+};
+
+export type MutationCreateDirectMessageArgs = {
+  input?: InputMaybe<MessageInput>;
+};
+
+export type MutationCreateHomeMessageArgs = {
+  messageInput: MessageInputSubscription;
+};
+
+export type MutationCreateIndividualDirectMessageArgs = {
+  chatInput: ChatDataInput;
+};
+
+export type MutationCreateMeetInviteArgs = {
+  input: CreateMeetInviteInput;
+};
+
+export type MutationCreateMessageArgs = {
+  input?: InputMaybe<MessageInput>;
+};
+
+export type MutationCreateMessageMentionArgs = {
+  _id?: InputMaybe<Scalars["String"]["input"]>;
+  content?: InputMaybe<Scalars["String"]["input"]>;
+  roomInfo?: InputMaybe<BasicRoomInput>;
+  senderInfo?: InputMaybe<UserProfileInput>;
+  spaceInfo?: InputMaybe<BasicSpaceInput>;
+  targetUserId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type MutationCreateMessageNotificationArgs = {
+  forMessage?: InputMaybe<Scalars["Boolean"]["input"]>;
+  incrementNumber?: InputMaybe<Scalars["Float"]["input"]>;
+  notificationType?: InputMaybe<NotificationTypeEnum>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  specificNumber?: InputMaybe<Scalars["Float"]["input"]>;
+  type: NotificationType;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type MutationCreateNewChatArgs = {
+  input: CreateNewChatInput;
+};
+
+export type MutationCreateNewGroupArgs = {
+  input: GroupInput;
+};
+
+export type MutationCreateNewInviteArgs = {
+  input: Array<NewInviteInput>;
+};
+
+export type MutationCreateNewMediaDataArgs = {
+  input: NewMediaDataInput;
+};
+
+export type MutationCreateNewMeetForStreamArgs = {
+  input: MeetForStreamInput;
+};
+
+export type MutationCreateNewMeetupArgs = {
+  input: CreateNewMeetupInput;
+};
+
+export type MutationCreateNewOpenChatNotificationArgs = {
+  tenant: Scalars["String"]["input"];
+  type: NotificationType;
+  userId: Scalars["String"]["input"];
+};
+
+export type MutationCreateNewShelfVersionArgs = {
+  input: CreateNewShelfVersionInput;
+};
+
+export type MutationCreateNewSpaceArgs = {
+  input: CreateNewSpace;
+};
+
+export type MutationCreateNewSpaceArchiveArgs = {
+  input: CreateNewSpaceArchive;
+};
+
+export type MutationCreateNewSpaceBlogArgs = {
+  input: CreateNewSpaceBlog;
+};
+
+export type MutationCreateNewSpaceRoomArgs = {
+  input: CreateNewSpaceRoom;
+};
+
+export type MutationCreateNewTenantArgs = {
+  input: CreateNewTenantInput;
+};
+
+export type MutationCreateNewTenantUserArgs = {
+  input: CreateNewTenantUserInput;
+};
+
+export type MutationCreateNewUserArgs = {
+  input: CreateUserInput;
+};
+
+export type MutationCreateNewUserChatArgs = {
+  input: CreateUserChatInput;
+};
+
+export type MutationCreateNewUserReferenceArgs = {
+  input: CreateUserReferenceInput;
+};
+
+export type MutationCreateParticipantUserMessageArgs = {
+  content?: InputMaybe<Scalars["String"]["input"]>;
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
+  senderId?: InputMaybe<Scalars["String"]["input"]>;
+  senderInfo?: InputMaybe<UserProfileInput>;
+  space?: InputMaybe<Scalars["String"]["input"]>;
+  spaceInfo?: InputMaybe<BasicSpaceInput>;
+  targetUserId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type MutationCreateReoccurringMeetInviteArgs = {
+  input: CreateReoccurringMeetInviteInput;
+};
+
+export type MutationCreateThumbUploadNotificationArgs = {
+  fileId: Scalars["String"]["input"];
+  success?: InputMaybe<Scalars["Boolean"]["input"]>;
+  thumbnailUrl?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type MutationDeleteAGroupArgs = {
+  input: GroupItemsInput;
+};
+
+export type MutationDeleteAMessageArgs = {
+  messageId: Scalars["String"]["input"];
+};
+
+export type MutationDeleteAnApplicationForAdminArgs = {
+  appId: Scalars["String"]["input"];
+};
+
+export type MutationDeleteAnApplicationForUserArgs = {
+  appSettingId: Scalars["String"]["input"];
+};
+
+export type MutationDeleteFileInfoArgs = {
+  mediaId: Scalars["String"]["input"];
+};
+
+export type MutationDeleteSpaceArchiveArgs = {
+  input: DeleteSpaceArchiveInput;
+};
+
+export type MutationDeleteSpaceBlogArgs = {
+  input: GetASpaceBlogById;
+};
+
+export type MutationDeleteSpaceEventArgs = {
+  spaceEventId: Scalars["ID"]["input"];
+};
+
+export type MutationDeleteSpaceRoomArgs = {
+  input: GetSpaceRoomByIdInput;
+};
+
+export type MutationDenyBlogForHubArgs = {
+  input: ApproveBlogForHub;
+};
+
+export type MutationEditAChatInfoArgs = {
+  input: EditChatInfoInput;
+};
+
+export type MutationEditAHubSettingArgs = {
+  input: EditAHubSettingInput;
+};
+
+export type MutationEditAMediaDataArgs = {
+  input: EditMediaFileInput;
+};
+
+export type MutationEditAMeetForStreamArgs = {
+  input: EditMeetStreamInput;
+};
+
+export type MutationEditAMeetupArgs = {
+  input: EditMeetup;
+};
+
+export type MutationEditAMessageArgs = {
+  input: EditMessageInput;
+};
+
+export type MutationEditASoundControlSettingArgs = {
+  input?: InputMaybe<EditASoundControlSetting>;
+};
+
+export type MutationEditASpaceArgs = {
+  input: EditSpace;
+};
+
+export type MutationEditASpaceBlogArgs = {
+  input: EditSpaceBlog;
+};
+
+export type MutationEditASpaceEventArgs = {
+  input: EditSpaceEvent;
+};
+
+export type MutationEditASpaceRoomArgs = {
+  input: EditSpaceRoom;
+};
+
+export type MutationEditAStreamControlSettingArgs = {
+  input: EditAStreamControlSetting;
+};
+
+export type MutationEditATenantArgs = {
+  input: EditTenant;
+};
+
+export type MutationEditSpaceArchiveArgs = {
+  input: EditSpaceArchive;
+};
+
+export type MutationEditSpaceArchiveNameOrIconArgs = {
+  input: EditSpaceArchiveNameOrIconInput;
+};
+
+export type MutationJoinASpaceArgs = {
+  spaceId: Scalars["String"]["input"];
+};
+
+export type MutationLeaveASpaceArgs = {
+  input: LeaveASpaceInput;
+};
+
+export type MutationMuteASpaceArgs = {
+  input: LeaveASpaceInput;
+};
+
+export type MutationMuteAUserArgs = {
+  userId: Scalars["String"]["input"];
+};
+
+export type MutationPublishBlogForHubArgs = {
+  input: ApproveBlogForHub;
+};
+
+export type MutationRemoveAMeetForStreamArgs = {
+  meetId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveASpaceArgs = {
+  spaceId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveAVersionFromShelfArgs = {
+  input: RemoveAVersionFromShelfInput;
+};
+
+export type MutationRemoveAllInternalEntityArgs = {
+  tenantDBId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveAllTenantMediasArgs = {
+  tenantDBId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveMeetScheduleMembersArgs = {
+  input: RemoveMeetScheduleMembersInput;
+};
+
+export type MutationRemoveMemberFromASpaceArgs = {
+  input: RemoveMemberFromASpaceInput;
+};
+
+export type MutationRemoveMemberFromASpaceRoomArgs = {
+  input: RemoveMemberFromASpaceRoomInput;
+};
+
+export type MutationRemoveUserFromTenantArgs = {
+  userId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveUsersArgs = {
+  input: RemoveUsersInput;
+};
+
+export type MutationRequestSpaceAccessArgs = {
+  input: RequestAccessInput;
+};
+
+export type MutationScheduledBlogPublishForHubArgs = {
+  input: ApproveBlogForHub;
+};
+
+export type MutationSendMessagesToMeetParticipantsArgs = {
+  input: CreateMeetInviteInput;
+};
+
+export type MutationToggleMuteStatusForABlogArgs = {
+  blogId: Scalars["String"]["input"];
+};
+
+export type MutationToggleMuteStatusForAMediaArgs = {
+  mediaId: Scalars["String"]["input"];
+};
+
+export type MutationTogglePinMessageArgs = {
+  messageId: Scalars["String"]["input"];
+};
+
+export type MutationToggleUserOnlineStatusArgs = {
+  online: Scalars["Boolean"]["input"];
+  tenantId: Scalars["String"]["input"];
+  userId: Scalars["String"]["input"];
+};
+
+export type MutationUpdateAGroupArgs = {
+  input: EditGroup;
+};
+
+export type MutationUpdateAnApplicationSettingForAdminArgs = {
+  input: UpdateAnApplicationSettingForAdminInput;
+};
+
+export type MutationUpdateAnApplicationSettingForUserArgs = {
+  input: EditApplicationSetting;
+};
+
+export type MutationUpdateFileInfoArgs = {
+  input: UpdateFileInfoInput;
+};
+
+export type MutationUpdateFirstNameLastNameOfMeetGuestArgs = {
+  input: UpdateFirstNameLastNameOfMeetGuest;
+};
+
+export type MutationUpdateLastSpaceAccessArgs = {
+  spaceId: Scalars["String"]["input"];
+};
+
+export type MutationUpdateSystemRoleArgs = {
+  input: InviteInput;
+};
+
+export type MutationUpdateUserArgs = {
+  input: EditUser;
+};
+
+export type MutationUpdateUserMeetingJoinStatusArgs = {
+  input: MeetInfoGlobalInput;
+};
+
+export type MutationUpdateUserStatusArgs = {
+  input: UserStatusInput;
+};
+
+export type MutationWithdrawInviteArgs = {
+  input: WithdrawInviteInput;
+};
+
+export type MutationWithdrawRoomInviteArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MutationWithdrawSpaceInviteArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MutationWithdrawTenantInviteArgs = {
+  token: Scalars["String"]["input"];
+};
+
+export type MuteStatus = {
+  __typename?: "MuteStatus";
+  muteUserList: Array<Scalars["String"]["output"]>;
+  mutedRoomList: Array<Scalars["String"]["output"]>;
+  mutedRoomsWithSpace: Array<RoomsWithSpace>;
+  mutedSpaceList: Array<Scalars["String"]["output"]>;
+  unMutedBlogList: Array<Scalars["String"]["output"]>;
+  unMutedMediaList: Array<Scalars["String"]["output"]>;
+};
+
 export type NewApplicationInput = {
   addedBy?: InputMaybe<Scalars["ID"]["input"]>;
   authentication_url?: InputMaybe<Scalars["String"]["input"]>;
@@ -1736,6 +3270,22 @@ export type NewApplicationInput = {
   redirect_url?: InputMaybe<Scalars["String"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   version?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type NewChatOpenNotification = {
+  __typename?: "NewChatOpenNotification";
+  tenant?: Maybe<Scalars["String"]["output"]>;
+  type?: Maybe<NotificationType>;
+  userId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type NewGroupItemsCount = {
+  __typename?: "NewGroupItemsCount";
+  _id: Scalars["ID"]["output"];
+  groupName?: Maybe<Scalars["String"]["output"]>;
+  itemCount?: Maybe<Scalars["Float"]["output"]>;
+  items: Array<Scalars["ID"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type NewInviteInput = {
@@ -1763,6 +3313,31 @@ export type NewMediaDataInput = {
   files?: InputMaybe<Array<MediaFileInput>>;
 };
 
+export type Notification = {
+  __typename?: "Notification";
+  apps?: Maybe<Scalars["Int"]["output"]>;
+  blogs?: Maybe<Scalars["Int"]["output"]>;
+  contents?: Maybe<Scalars["Int"]["output"]>;
+  meetups?: Maybe<Scalars["Int"]["output"]>;
+  mentions?: Maybe<Scalars["Int"]["output"]>;
+  messages?: Maybe<Scalars["Int"]["output"]>;
+  participants?: Maybe<Scalars["Int"]["output"]>;
+  rooms?: Maybe<Scalars["Int"]["output"]>;
+  saved?: Maybe<Scalars["Int"]["output"]>;
+  space?: Maybe<Scalars["String"]["output"]>;
+  tenant?: Maybe<Scalars["String"]["output"]>;
+  type?: Maybe<NotificationType>;
+  userId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type NotificationCentreSetting = {
+  __typename?: "NotificationCentreSetting";
+  activityUpdates?: Maybe<Scalars["Boolean"]["output"]>;
+  promotional?: Maybe<Scalars["Boolean"]["output"]>;
+  remainders?: Maybe<Scalars["Boolean"]["output"]>;
+  systemAlerts?: Maybe<Scalars["Boolean"]["output"]>;
+};
+
 export type NotificationCentreSettingInput = {
   activityUpdates?: InputMaybe<Scalars["Boolean"]["input"]>;
   promotional?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -1772,6 +3347,14 @@ export type NotificationCentreSettingInput = {
 
 export type NotificationInput = {
   space: Scalars["String"]["input"];
+};
+
+export type NotificationSound = {
+  __typename?: "NotificationSound";
+  _id: Scalars["ID"]["output"];
+  soundName: Scalars["String"]["output"];
+  soundType?: Maybe<SoundTypeEnum>;
+  url: Scalars["String"]["output"];
 };
 
 export type NotificationSoundInput = {
@@ -1799,6 +3382,22 @@ export enum NotificationTypeEnum {
   Saved = "SAVED",
 }
 
+export enum OnlineStatusEnum {
+  All = "ALL",
+  Offline = "OFFLINE",
+  Online = "ONLINE",
+}
+
+export type ParticipantAccess = {
+  __typename?: "ParticipantAccess";
+  app: TenantRoleType;
+  creatingMeetups: TenantRoleType;
+  creatingRoom: TenantRoleType;
+  invitingParticipants: TenantRoleType;
+  libraryCollection: TenantRoleType;
+  publishingPosts: TenantRoleType;
+};
+
 export type ParticipantAccessInput = {
   app: TenantRoleType;
   creatingMeetups: TenantRoleType;
@@ -1825,6 +3424,15 @@ export type ParticipantsSettingsInput = {
   profileView: Scalars["Boolean"]["input"];
 };
 
+export type ParticipantsSettingsType = {
+  __typename?: "ParticipantsSettingsType";
+  chatHistory: Scalars["Boolean"]["output"];
+  directMessage: Scalars["Boolean"]["output"];
+  location: Scalars["Boolean"]["output"];
+  meetCall: Scalars["Boolean"]["output"];
+  profileView: Scalars["Boolean"]["output"];
+};
+
 export type PinListQueryInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
@@ -1838,6 +3446,23 @@ export type PinMessageInput = {
   space: Scalars["String"]["input"];
 };
 
+export type PinMessageList = {
+  __typename?: "PinMessageList";
+  items: Array<PinMessages>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+  spaceInfo?: Maybe<BasicSpace>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type PinMessages = {
+  __typename?: "PinMessages";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  content?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<UserProfile>;
+  spaceInfo?: Maybe<BasicSpace>;
+};
+
 export type PinQueryInput = {
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   limit: Scalars["Int"]["input"];
@@ -1845,6 +3470,12 @@ export type PinQueryInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+};
+
+export type Platform = {
+  __typename?: "Platform";
+  favicon?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type PlatformInput = {
@@ -1857,10 +3488,41 @@ export type PlatformInputSubscription = {
   name?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type PopulatedSpaceArchive = {
+  __typename?: "PopulatedSpaceArchive";
+  _id: Scalars["ID"]["output"];
+  archiveName: Scalars["String"]["output"];
+  archiveType?: Maybe<ArchiveTypeEnum>;
+  blogsCount: Scalars["Float"]["output"];
+  createdBy?: Maybe<Member>;
+  description: Scalars["String"]["output"];
+  files: Array<Scalars["String"]["output"]>;
+  icon?: Maybe<Scalars["String"]["output"]>;
+  roomId: SpaceRoom;
+  spaceBlogs: Array<Scalars["String"]["output"]>;
+  spaceId: BasicSpace;
+};
+
 export type PricingInputSubscription = {
   cost: Scalars["Float"]["input"];
   currency: Scalars["String"]["input"];
   discount: Scalars["String"]["input"];
+};
+
+export type PricingType = {
+  __typename?: "PricingType";
+  cost: Scalars["Float"]["output"];
+  currency: Scalars["String"]["output"];
+  discount: Scalars["String"]["output"];
+};
+
+export type ProfileVisibility = {
+  __typename?: "ProfileVisibility";
+  directMeet: Scalars["Boolean"]["output"];
+  directMessage: Scalars["Boolean"]["output"];
+  isTurnedOn: Scalars["Boolean"]["output"];
+  latestPostAndContent: Scalars["Boolean"]["output"];
+  location: Scalars["Boolean"]["output"];
 };
 
 export type ProfileVisibilityInput = {
@@ -1869,6 +3531,559 @@ export type ProfileVisibilityInput = {
   isTurnedOn: Scalars["Boolean"]["input"];
   latestPostAndContent: Scalars["Boolean"]["input"];
   location: Scalars["Boolean"]["input"];
+};
+
+export type Query = {
+  __typename?: "Query";
+  checkAuthExample: Scalars["String"]["output"];
+  checkExistenceOfAChat: Scalars["String"]["output"];
+  checkExistenceOfAMediaInShelves: Array<ShelfAndMediaExistsInfo>;
+  checkIfItemAddedToFavoriteList: Scalars["Boolean"]["output"];
+  checkTenantId: Scalars["Boolean"]["output"];
+  checkUserExistence: StatusType;
+  filterUser: UserProfileWithPagination;
+  getAChatInfo: ChatInfo;
+  getAMediaData: MediaDataType;
+  getAMediaVersionData: MediaVersion;
+  /**   Meet Stream */
+  getAMeetInfo: BasicMeetup;
+  getAMeetInfoByCode: BasicMeetup;
+  getAMeetInfoGlobal: BasicMeetup;
+  getAMeetup: Meetup;
+  getASingleUserByEmail: UserProfile;
+  /**   getASpaceArchiveById(spaceArchiveId: ID!): SimpleSpaceArchive! */
+  getASpaceArchiveById: ShelfVersion;
+  getASpaceBlogById: SpaceBlog;
+  getASpaceByIdGlobal: Space;
+  getASpaceEvent: SpaceEvent;
+  getASpaceGlobal: Space;
+  /**   space settings */
+  getASpaceHubSetting: HubSettingPopulated;
+  /**   Stream Control */
+  getAStreamControlSetting: StreamControlSetting;
+  /**   Tenant */
+  getATenantByTenantId: Tenant;
+  getATenantByTenantIdGlobal: TenantGlobal;
+  getAdminChatReference: Scalars["String"]["output"];
+  getAllChatsForAUser: Array<ChatInfo>;
+  getAllData?: Maybe<Scalars["String"]["output"]>;
+  /**  Favorite */
+  getAllFavoriteEntities: EntitiesWithPagination;
+  getAllFeaturedBlogs: SpaceBlogsWithTotal;
+  getAllGroupsForASpace: Array<Group>;
+  /**   Group */
+  getAllGroupsForATenant: Array<Group>;
+  /**   Application */
+  getAllInstalledApps: Array<ApplicationSetting>;
+  getAllInstalledAppsForAdmin: Array<ApplicationSetting>;
+  /**
+   *  Media
+   *  getAllMediaDataByArchiveId(
+   *    input: GetAllMediaDataByArchiveId!
+   *  ): MediaTypesWithNextToken!
+   */
+  getAllMediaDataByArchiveId: MediaVersionTypesWithNextToken;
+  getAllMediaDataByArchiveIdsForHub: MediaVersionTypesWithNextToken;
+  getAllMediaTagsForAArchive: Array<Scalars["String"]["output"]>;
+  getAllMembersOfAContent: Array<UserProfile>;
+  getAllMembersOfASpace: UsersWithPagination;
+  /**   Sound */
+  getAllNotificationsSounds: Array<NotificationSound>;
+  getAllPopularBlogs: SpaceBlogsWithTotal;
+  getAllRecentBlogs: SpaceBlogsWithTotal;
+  getAllRecentEntities: EntitiesWithPagination;
+  getAllRecentSpaces: SpacesWithPagination;
+  getAllRecommendedApps: Array<ApplicationSetting>;
+  /**   SpaceArchive */
+  getAllSpaceArchives: Array<ShelfVersion>;
+  getAllSpaceArchivesForCreatingVersion: Array<BasicSpaceArchive>;
+  /**   SpaceBlog */
+  getAllSpaceBlogs: SpaceBlogsWithTotal;
+  getAllSpaceEventSuggestions: Array<SimpleSpaceEvent>;
+  /**   Space Event */
+  getAllSpaceEventsForASpace: Array<SimpleSpaceEvent>;
+  /**
+   *   Meetup
+   *  getAMeetup(meetupId: String!): Meetup!
+   */
+  getAllSpaceMeetups: MeetupData;
+  /**   SpaceRoom */
+  getAllSpaceRooms: Array<SpaceRoomPopulated>;
+  getAllSpaces: SpacesWithPagination;
+  getAllSpacesForAdmin: SpacesWithPagination;
+  /**   Space */
+  getAllSpacesGlobal: SpacesWithPagination;
+  getAllSubmittedBlogsToHub: SpaceBlogsWithTotal;
+  /**   User Chat */
+  getAllUsersFromAChatId: Array<Member>;
+  getApplicationBySlugForAdmin: Application;
+  getApplicationSettingId: Scalars["String"]["output"];
+  getBasicSpaceInfoById: BasicSpace;
+  getBasicSpaceRoomById: SpaceRoom;
+  getBlogMuteStatus: Scalars["Boolean"]["output"];
+  getBreadCrumb: BreadCrumb;
+  getChatIdForAdminMessage: AdminMessageSendData;
+  /**   getSoundControlSetting: SoundControlSetting! */
+  getControlSetting: ControlSetting;
+  getFileLoadingStatus: Scalars["Boolean"]["output"];
+  getHomeIds: Array<Scalars["String"]["output"]>;
+  /**   Invite */
+  getInviteInfo: InviteListWithTotal;
+  getMediaMuteStatus: Scalars["Boolean"]["output"];
+  getMeetUpList: Array<BasicMeetup>;
+  getMuteStatus: MuteStatus;
+  getMySpaceEvents: Array<SimpleSpaceEvent>;
+  getMySpaceRole: SpaceRoleType;
+  getMySpaces: Array<Space>;
+  getMySpacesCount: Scalars["Float"]["output"];
+  getMySpacesName: Array<SimpleSpace>;
+  getNextGroupName: Scalars["String"]["output"];
+  getOrCreateChatInfo: ChatInfo;
+  getRoomInviteInfo: SpaceInvitesWithPagination;
+  getShelfAndFileExtendedInfo: ShelfAndFileExtendedInfo;
+  getSpaceById: Space;
+  getSpaceInviteInfo: SpaceInvitesWithPagination;
+  getSpaceMuteStatus: Scalars["Boolean"]["output"];
+  getSpaceRoomById: SpaceRoomPopulated;
+  getSpaceTree: Array<SpaceTree>;
+  getSpacesWithPublishedBlogs: Array<SpacesWithPublishedBlogs>;
+  /**   Space Invite */
+  getTenantInviteInfo: TenantInvitesWithPagination;
+  /**
+   *   viewItemsInAGroup(input: GroupItemsInput!): [Entity!]!
+   * Utility
+   */
+  getTimeWithGMTValue: Scalars["String"]["output"];
+  getUserAndGroupData: Array<GroupAndUser>;
+  /**   User */
+  getUserInfo: Member;
+  getUserMentionList: Array<UserProfile>;
+  getUserMuteStatus: Scalars["Boolean"]["output"];
+  getUsersForSpaceInviteList: Array<UserProfileAndEmail>;
+  /**
+   *   dynamodb lambda resolver
+   *  listMessagesForAllSpace(input: QueryInput!): MessageConnection!
+   *  listMessagesForSpace(input: SpaceMessageInput!): MessageConnection!
+   *  listMessagesForRoom(input: RoomMessageInput!): MessageConnection!
+   *  listUserImages(input: UserImagesInput!): UserImages!
+   *  listUserFiles(input: UserFilesInput!): UserFiles!
+   *  listUserFileBundle(input: UserFileBundleInput!): MediaTypesWithNextToken!
+   *  listMessagesForUser(input: UserQueryMessageInput!): MessageConnection!
+   *  listChatsUsers(input: ChatUsersQueryInput!): ChatList!
+   *  listMentions(input: MentionsQueryInput!): MentionedMessagesList!
+   *  listPinMessages(input: PinQueryInput!): PinMessageList!
+   *  listReplyMessages(input: ReplyMessageInput!): [Message!]!
+   *  listNotification(input: NotificationInput!): Notification!
+   *  listSearchContext(input: SearchContextInput!): MessageConnection!
+   *  linkPreview(link: String): UrlMetaData!
+   *  mongodb lambda resolver
+   * OnlineOfflineStatus
+   */
+  getUsersStatus?: Maybe<UsersActiveStatus>;
+  linkPreview: UrlMetaData;
+  listAdminMessages: MessageConnection;
+  listChatData: ChatDataList;
+  listChatsUsers: ChatList;
+  listDirectMessagesForAUser: MessageConnection;
+  listMentions: MentionedMessagesList;
+  /**  Messages Copy */
+  listMessagesForSpace: MessageConnection;
+  listNotification: Notification;
+  listPinMessages: PinMessageList;
+  listSingleUserMessages: MessageConnection;
+  listUserFileBundle: MediaTypesWithNextToken;
+  listUserFileBundleForDirectMessage: MediaTypesWithNextToken;
+  listUserTenantInfo: Array<UserTenant>;
+  /**   viewItemsInASpaceGroup(slug: String!): [Space!]! */
+  viewItemsInAUserGroup: UserProfileWithPagination;
+};
+
+export type QueryCheckAuthExampleArgs = {
+  input: CheckAuthExamPleInput;
+};
+
+export type QueryCheckExistenceOfAChatArgs = {
+  userIds: Array<Scalars["String"]["input"]>;
+};
+
+export type QueryCheckExistenceOfAMediaInShelvesArgs = {
+  input: CheckExistenceOfAMediaInShelfInput;
+};
+
+export type QueryCheckIfItemAddedToFavoriteListArgs = {
+  input: SpaceHubSettingInput;
+};
+
+export type QueryCheckTenantIdArgs = {
+  tenantId: Scalars["String"]["input"];
+};
+
+export type QueryCheckUserExistenceArgs = {
+  input: CheckUserExistenceInput;
+};
+
+export type QueryFilterUserArgs = {
+  input: UserFilterInput;
+};
+
+export type QueryGetAChatInfoArgs = {
+  chatId: Scalars["String"]["input"];
+};
+
+export type QueryGetAMediaDataArgs = {
+  mediaId: Scalars["String"]["input"];
+};
+
+export type QueryGetAMediaVersionDataArgs = {
+  mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetAMeetInfoArgs = {
+  meetId: Scalars["String"]["input"];
+};
+
+export type QueryGetAMeetInfoByCodeArgs = {
+  code: Scalars["String"]["input"];
+};
+
+export type QueryGetAMeetInfoGlobalArgs = {
+  input: MeetInfoGlobalInput;
+};
+
+export type QueryGetAMeetupArgs = {
+  meetupId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetASingleUserByEmailArgs = {
+  email: Scalars["String"]["input"];
+};
+
+export type QueryGetASpaceArchiveByIdArgs = {
+  spaceArchiveId: Scalars["ID"]["input"];
+};
+
+export type QueryGetASpaceBlogByIdArgs = {
+  input: GetASpaceBlogById;
+};
+
+export type QueryGetASpaceByIdGlobalArgs = {
+  input: GetASpaceByIdGlobalInput;
+};
+
+export type QueryGetASpaceEventArgs = {
+  spaceEventId: Scalars["ID"]["input"];
+};
+
+export type QueryGetASpaceGlobalArgs = {
+  input: GetASpaceByIdGlobalInput;
+};
+
+export type QueryGetASpaceHubSettingArgs = {
+  input: SpaceHubSettingInput;
+};
+
+export type QueryGetAStreamControlSettingArgs = {
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetATenantByTenantIdArgs = {
+  tenantId: Scalars["String"]["input"];
+};
+
+export type QueryGetATenantByTenantIdGlobalArgs = {
+  tenantId: Scalars["String"]["input"];
+};
+
+export type QueryGetAdminChatReferenceArgs = {
+  input: AdminChatReferenceContext;
+};
+
+export type QueryGetAllChatsForAUserArgs = {
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetAllFavoriteEntitiesArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllFeaturedBlogsArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllGroupsForASpaceArgs = {
+  input: GetAllGroupsForASpaceInput;
+};
+
+export type QueryGetAllGroupsForATenantArgs = {
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetAllInstalledAppsArgs = {
+  input: ApplicationSettingInput;
+};
+
+export type QueryGetAllMediaDataByArchiveIdArgs = {
+  input: GetAllMediaDataByArchiveId;
+};
+
+export type QueryGetAllMediaDataByArchiveIdsForHubArgs = {
+  input: GetAllMediaDataByArchiveIdForHub;
+};
+
+export type QueryGetAllMediaTagsForAArchiveArgs = {
+  spaceArchiveId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllMembersOfAContentArgs = {
+  input: GetAllMembersOfAContent;
+};
+
+export type QueryGetAllMembersOfASpaceArgs = {
+  input: GetAllMembersOfASpaceInput;
+};
+
+export type QueryGetAllNotificationsSoundsArgs = {
+  input?: InputMaybe<SoundFilter>;
+};
+
+export type QueryGetAllPopularBlogsArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllRecentBlogsArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllRecentEntitiesArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllRecentSpacesArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllRecommendedAppsArgs = {
+  input: ApplicationSettingInput;
+};
+
+export type QueryGetAllSpaceArchivesArgs = {
+  input: GetAllSpaceBlogInput;
+};
+
+export type QueryGetAllSpaceArchivesForCreatingVersionArgs = {
+  input: GetAllSpaceBlogInput;
+};
+
+export type QueryGetAllSpaceBlogsArgs = {
+  input: GetAllSpaceBlogInput;
+};
+
+export type QueryGetAllSpaceEventsForASpaceArgs = {
+  spaceId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllSpaceMeetupsArgs = {
+  input: GetAllMeetupsForASpaceInput;
+};
+
+export type QueryGetAllSpaceRoomsArgs = {
+  input: GetAllSpaceRoomInput;
+};
+
+export type QueryGetAllSpacesArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllSpacesForAdminArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllSpacesGlobalArgs = {
+  input: GetSpaceInput;
+};
+
+export type QueryGetAllSubmittedBlogsToHubArgs = {
+  input: GetAllSubmittedToHubBlogInput;
+};
+
+export type QueryGetAllUsersFromAChatIdArgs = {
+  chatId: Scalars["String"]["input"];
+};
+
+export type QueryGetApplicationBySlugForAdminArgs = {
+  slug: Scalars["String"]["input"];
+};
+
+export type QueryGetApplicationSettingIdArgs = {
+  input: GetApplicationSettingIdInput;
+};
+
+export type QueryGetBasicSpaceInfoByIdArgs = {
+  spaceId: Scalars["ID"]["input"];
+};
+
+export type QueryGetBasicSpaceRoomByIdArgs = {
+  spaceRoomId: Scalars["ID"]["input"];
+};
+
+export type QueryGetBlogMuteStatusArgs = {
+  blogId: Scalars["String"]["input"];
+};
+
+export type QueryGetBreadCrumbArgs = {
+  input: GetBreadCrumbInput;
+};
+
+export type QueryGetChatIdForAdminMessageArgs = {
+  input: GetChatIdForAdminMessageInput;
+};
+
+export type QueryGetControlSettingArgs = {
+  spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetFileLoadingStatusArgs = {
+  mediaId: Scalars["String"]["input"];
+};
+
+export type QueryGetInviteInfoArgs = {
+  input: GetInviteInfoInput;
+};
+
+export type QueryGetMediaMuteStatusArgs = {
+  mediaId: Scalars["String"]["input"];
+};
+
+export type QueryGetMeetUpListArgs = {
+  input: GetMeetUpsInput;
+};
+
+export type QueryGetMySpaceRoleArgs = {
+  spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetOrCreateChatInfoArgs = {
+  userIds: Array<Scalars["String"]["input"]>;
+};
+
+export type QueryGetRoomInviteInfoArgs = {
+  input: GetSpaceInviteInput;
+};
+
+export type QueryGetShelfAndFileExtendedInfoArgs = {
+  input?: InputMaybe<GetShelfAnFileExtendedInfoInput>;
+};
+
+export type QueryGetSpaceByIdArgs = {
+  spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetSpaceInviteInfoArgs = {
+  input: GetSpaceInviteInput;
+};
+
+export type QueryGetSpaceMuteStatusArgs = {
+  input: LeaveASpaceInput;
+};
+
+export type QueryGetSpaceRoomByIdArgs = {
+  input: GetSpaceRoomByIdInput;
+};
+
+export type QueryGetSpaceTreeArgs = {
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetSpacesWithPublishedBlogsArgs = {
+  input: SpacesWithPublishedBlogsInput;
+};
+
+export type QueryGetTenantInviteInfoArgs = {
+  input: GetTenantInviteInfoInput;
+};
+
+export type QueryGetTimeWithGmtValueArgs = {
+  gmt: Scalars["Float"]["input"];
+};
+
+export type QueryGetUserAndGroupDataArgs = {
+  input: MentionListFilter;
+};
+
+export type QueryGetUserInfoArgs = {
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetUserMentionListArgs = {
+  input: MentionListFilter;
+};
+
+export type QueryGetUserMuteStatusArgs = {
+  userId: Scalars["String"]["input"];
+};
+
+export type QueryGetUsersForSpaceInviteListArgs = {
+  input: UsersForSpaceInviteListInput;
+};
+
+export type QueryGetUsersStatusArgs = {
+  input: MongoQueryInput;
+};
+
+export type QueryLinkPreviewArgs = {
+  link?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryListAdminMessagesArgs = {
+  input: ListAdminMessageInput;
+};
+
+export type QueryListChatDataArgs = {
+  input: ChatUsersQueryInput;
+};
+
+export type QueryListChatsUsersArgs = {
+  input: ChatUsersQueryInput;
+};
+
+export type QueryListDirectMessagesForAUserArgs = {
+  input: SpaceMessageInput;
+};
+
+export type QueryListMentionsArgs = {
+  input: MentionsQueryInput;
+};
+
+export type QueryListMessagesForSpaceArgs = {
+  input: SpaceMessageInput;
+};
+
+export type QueryListNotificationArgs = {
+  input: NotificationInput;
+};
+
+export type QueryListPinMessagesArgs = {
+  input: PinQueryInput;
+};
+
+export type QueryListSingleUserMessagesArgs = {
+  input: SingleUserMessagesInput;
+};
+
+export type QueryListUserFileBundleArgs = {
+  input: UserFileBundleInput;
+};
+
+export type QueryListUserFileBundleForDirectMessageArgs = {
+  input: UserFileBundleInput;
+};
+
+export type QueryListUserTenantInfoArgs = {
+  email: Scalars["String"]["input"];
+};
+
+export type QueryViewItemsInAUserGroupArgs = {
+  input: ViewGroupItemsInput;
 };
 
 /**   Dynamo lambda */
@@ -1883,6 +4098,19 @@ export enum QueryType {
   Image = "IMAGE",
   Link = "LINK",
 }
+
+export type QuietHours = {
+  __typename?: "QuietHours";
+  from: Scalars["String"]["output"];
+  to: Scalars["String"]["output"];
+};
+
+export type QuietHoursDataType = {
+  __typename?: "QuietHoursDataType";
+  hours: Scalars["Int"]["output"];
+  minutes: Scalars["Int"]["output"];
+  shift: ShiftEnum;
+};
 
 export type QuietHoursInput = {
   from?: InputMaybe<Scalars["String"]["input"]>;
@@ -2002,6 +4230,28 @@ export type RoomMessageInput = {
   space: Scalars["String"]["input"];
 };
 
+export type RoomTree = {
+  __typename?: "RoomTree";
+  _id: Scalars["ID"]["output"];
+  name: Scalars["String"]["output"];
+  slug?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type RoomsWithSpace = {
+  __typename?: "RoomsWithSpace";
+  room: Scalars["String"]["output"];
+  space: Scalars["String"]["output"];
+};
+
+export type ScheduleMemberAcceptanceChart = {
+  __typename?: "ScheduleMemberAcceptanceChart";
+  MAYBE: Scalars["Int"]["output"];
+  NO: Scalars["Int"]["output"];
+  WAITING: Scalars["Int"]["output"];
+  YES: Scalars["Int"]["output"];
+  invited: Scalars["Int"]["output"];
+};
+
 export type ScheduleMessageMemberInput = {
   content?: InputMaybe<Scalars["String"]["input"]>;
   email?: InputMaybe<Scalars["String"]["input"]>;
@@ -2010,6 +4260,27 @@ export type ScheduleMessageMemberInput = {
   message?: InputMaybe<Scalars["String"]["input"]>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
+export type ScheduleMessageMemberType = {
+  __typename?: "ScheduleMessageMemberType";
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  email?: Maybe<Scalars["String"]["output"]>;
+  firstName?: Maybe<Scalars["String"]["output"]>;
+  lastName?: Maybe<Scalars["String"]["output"]>;
+  meetingJoinStatus?: Maybe<MeetingJoinStatusEnum>;
+  messageSeen?: Maybe<Scalars["Boolean"]["output"]>;
+  userId?: Maybe<UserProfile>;
+};
+
+export type ScheduleMessageSetting = {
+  __typename?: "ScheduleMessageSetting";
+  date?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  duration?: Maybe<Scalars["String"]["output"]>;
+  recurring?: Maybe<Scalars["String"]["output"]>;
+  time?: Maybe<Scalars["String"]["output"]>;
+  weekdays?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
 };
 
 export type ScheduleMessageSettingInput = {
@@ -2033,6 +4304,20 @@ export type SearchContextInput = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type ShelfAndFileExtendedInfo = {
+  __typename?: "ShelfAndFileExtendedInfo";
+  access: Scalars["Boolean"]["output"];
+  ownerInfo?: Maybe<UserProfile>;
+};
+
+export type ShelfAndMediaExistsInfo = {
+  __typename?: "ShelfAndMediaExistsInfo";
+  _id: Scalars["ID"]["output"];
+  isExists: Scalars["Boolean"]["output"];
+  name: Scalars["String"]["output"];
+  shelfId?: Maybe<Scalars["String"]["output"]>;
+};
+
 export enum ShelfTypeEnum {
   Hub = "HUB",
   Meet = "MEET",
@@ -2040,10 +4325,84 @@ export enum ShelfTypeEnum {
   Space = "SPACE",
 }
 
+export type ShelfVersion = {
+  __typename?: "ShelfVersion";
+  _id: Scalars["ID"]["output"];
+  accessStatus?: Maybe<InviteStatusType>;
+  archiveInfo: SimpleSpaceArchive;
+  createdBy?: Maybe<Scalars["ID"]["output"]>;
+  files?: Maybe<Array<Scalars["String"]["output"]>>;
+  groupIds?: Maybe<Array<BasicGroup>>;
+  hasAccess?: Maybe<Scalars["Boolean"]["output"]>;
+  isSourceVersion?: Maybe<Scalars["Boolean"]["output"]>;
+  mediaCount?: Maybe<Scalars["Int"]["output"]>;
+  settings: ArchiveSettingData;
+};
+
 export enum ShiftEnum {
   Am = "AM",
   Pm = "PM",
 }
+
+export type SimpleEventTicket = {
+  __typename?: "SimpleEventTicket";
+  _id: Scalars["String"]["output"];
+  meetups?: Maybe<Array<Scalars["String"]["output"]>>;
+  name: Scalars["String"]["output"];
+  price?: Maybe<Scalars["Float"]["output"]>;
+  quantity?: Maybe<Scalars["Float"]["output"]>;
+  rooms?: Maybe<Array<Scalars["ID"]["output"]>>;
+};
+
+export type SimpleSpace = {
+  __typename?: "SimpleSpace";
+  _id: Scalars["ID"]["output"];
+  name: Scalars["String"]["output"];
+  slug: Scalars["String"]["output"];
+  spaceType: Scalars["String"]["output"];
+};
+
+export type SimpleSpaceArchive = {
+  __typename?: "SimpleSpaceArchive";
+  _id: Scalars["ID"]["output"];
+  archiveName: Scalars["String"]["output"];
+  archiveType?: Maybe<ArchiveTypeEnum>;
+  blogsCount: Scalars["Float"]["output"];
+  createdBy?: Maybe<Scalars["ID"]["output"]>;
+  description: Scalars["String"]["output"];
+  files?: Maybe<Array<Scalars["String"]["output"]>>;
+  icon?: Maybe<Scalars["String"]["output"]>;
+  meetId?: Maybe<BasicMeetup>;
+  roomId?: Maybe<BasicRoom>;
+  spaceBlogs?: Maybe<Array<Scalars["ID"]["output"]>>;
+  spaceId?: Maybe<BasicSpace>;
+  viewOnly?: Maybe<Scalars["Boolean"]["output"]>;
+};
+
+export type SimpleSpaceEvent = {
+  __typename?: "SimpleSpaceEvent";
+  _id: Scalars["ID"]["output"];
+  createdAtDateType?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdAtStringType?: Maybe<Scalars["String"]["output"]>;
+  createdBy?: Maybe<Scalars["ID"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  duration?: Maybe<Scalars["Float"]["output"]>;
+  name: Scalars["String"]["output"];
+  spaceId?: Maybe<Scalars["ID"]["output"]>;
+  tickets?: Maybe<Array<SimpleEventTicket>>;
+};
+
+export type SimpleSpaceRoom = {
+  __typename?: "SimpleSpaceRoom";
+  _id: Scalars["ID"]["output"];
+  createdAt: Scalars["AWSDateTime"]["output"];
+  createdBy?: Maybe<Scalars["ID"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  isActive?: Maybe<Scalars["Boolean"]["output"]>;
+  name: Scalars["String"]["output"];
+  spaceId: Scalars["ID"]["output"];
+  updatedAt: Scalars["AWSDateTime"]["output"];
+};
 
 export type SingleUserMessagesInput = {
   limit: Scalars["Int"]["input"];
@@ -2056,6 +4415,14 @@ export type SingleUserMessagesInput = {
 export type SoundControlInput = {
   settings: SoundControlSettingType;
   soundControlType: SoundTypeEnum;
+};
+
+export type SoundControlSetting = {
+  __typename?: "SoundControlSetting";
+  direct_meet?: Maybe<SoundSetting>;
+  direct_message?: Maybe<SoundSetting>;
+  meet_now?: Maybe<SoundSetting>;
+  meetings?: Maybe<SoundSetting>;
 };
 
 export type SoundControlSettingType = {
@@ -2076,21 +4443,143 @@ export enum SoundTypeEnum {
   MeetNow = "MEET_NOW",
 }
 
+export type Space = {
+  __typename?: "Space";
+  _id: Scalars["ID"]["output"];
+  accessStatus?: Maybe<InviteStatusType>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  /**
+   *   isEnabledJoin: Boolean
+   *  isPublishedToDiscovery: Boolean
+   */
+  createdAtDateType?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdAtStringType?: Maybe<Scalars["String"]["output"]>;
+  createdBy?: Maybe<Member>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  discoveryImage?: Maybe<Scalars["String"]["output"]>;
+  duration?: Maybe<Scalars["Float"]["output"]>;
+  /**
+   *   requestAccess: Boolean
+   *  isPrivate: Boolean
+   *  spaceAccess: SpaceAccessEnum
+   */
+  enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
+  groupIds?: Maybe<Array<Group>>;
+  hubSettingInfo?: Maybe<HubSettingPopulated>;
+  isFeatured?: Maybe<Scalars["Boolean"]["output"]>;
+  meetupSolutions?: Maybe<MeetupSolutions>;
+  members: Array<MemberFacilitator>;
+  /**
+   *   accessTo: String
+   *  participantsSettings: ParticipantsSettingsType!
+   *  streamSettings: StreamSettingsType!
+   */
+  mySpaceRole?: Maybe<SpaceRoleType>;
+  name: Scalars["String"]["output"];
+  participantCount?: Maybe<Scalars["Int"]["output"]>;
+  roomCount?: Maybe<Scalars["Int"]["output"]>;
+  slug: Scalars["String"]["output"];
+  spaceImage?: Maybe<ImageWithHash>;
+  spaceType: SpaceType;
+  tenant?: Maybe<Tenant>;
+  tickets?: Maybe<Array<EventTicketType>>;
+  userIds?: Maybe<Array<UserInviteData>>;
+  visitationCount?: Maybe<Scalars["Float"]["output"]>;
+};
+
 export enum SpaceAccessEnum {
   Private = "PRIVATE",
   Public = "PUBLIC",
   Secret = "SECRET",
 }
 
+export type SpaceBlog = {
+  __typename?: "SpaceBlog";
+  _id: Scalars["ID"]["output"];
+  accessStatus?: Maybe<InviteStatusType>;
+  approveStatus?: Maybe<ApproveStatusType>;
+  author: UserProfile;
+  averageRatings?: Maybe<Scalars["Float"]["output"]>;
+  blogAccess?: Maybe<SpaceAccessEnum>;
+  body?: Maybe<Scalars["String"]["output"]>;
+  category?: Maybe<Scalars["String"]["output"]>;
+  commentCounts?: Maybe<Scalars["Int"]["output"]>;
+  contextId?: Maybe<Scalars["String"]["output"]>;
+  coverImage?: Maybe<Scalars["String"]["output"]>;
+  createdAt: Scalars["AWSDateTime"]["output"];
+  description?: Maybe<Scalars["String"]["output"]>;
+  draftBody?: Maybe<Scalars["String"]["output"]>;
+  groupIds?: Maybe<Array<BasicGroup>>;
+  hubSchedulePublishedDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  images?: Maybe<Array<Scalars["String"]["output"]>>;
+  isDraft?: Maybe<Scalars["Boolean"]["output"]>;
+  isPublished?: Maybe<Scalars["Boolean"]["output"]>;
+  keywords?: Maybe<Array<Scalars["String"]["output"]>>;
+  mediaLength?: Maybe<Scalars["Float"]["output"]>;
+  mediaUrl?: Maybe<Scalars["String"]["output"]>;
+  myRating?: Maybe<Scalars["Float"]["output"]>;
+  owner: UserProfile;
+  publishDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  ratingsCount?: Maybe<Scalars["Float"]["output"]>;
+  slug: Scalars["String"]["output"];
+  spaceBlogType?: Maybe<SpaceBlogTypeEnum>;
+  spaceId: BasicSpace;
+  title: Scalars["String"]["output"];
+  totalRatings?: Maybe<Scalars["Float"]["output"]>;
+  type?: Maybe<Scalars["String"]["output"]>;
+  uniqueViewCounts?: Maybe<Scalars["Int"]["output"]>;
+  updatedAt: Scalars["AWSDateTime"]["output"];
+  viewCounts?: Maybe<Scalars["Int"]["output"]>;
+};
+
 export enum SpaceBlogTypeEnum {
   Blog = "BLOG",
   Doc = "DOC",
 }
 
+export type SpaceBlogsWithTotal = {
+  __typename?: "SpaceBlogsWithTotal";
+  blogs: Array<SpaceBlog>;
+  total: Scalars["Float"]["output"];
+};
+
+export type SpaceEvent = {
+  __typename?: "SpaceEvent";
+  _id: Scalars["ID"]["output"];
+  createdAtDateType?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdAtStringType?: Maybe<Scalars["String"]["output"]>;
+  createdBy?: Maybe<Scalars["ID"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  duration?: Maybe<Scalars["Float"]["output"]>;
+  name: Scalars["String"]["output"];
+  spaceId?: Maybe<Scalars["ID"]["output"]>;
+  tickets?: Maybe<Array<EventTicketType>>;
+};
+
 export type SpaceHubSettingInput = {
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type SpaceInvite = {
+  __typename?: "SpaceInvite";
+  _id: Scalars["String"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<UserProfile>;
+  email?: Maybe<Scalars["String"]["output"]>;
+  joinDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  message?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<Scalars["String"]["output"]>;
+  status?: Maybe<Scalars["String"]["output"]>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+  userId?: Maybe<UserProfile>;
+};
+
+export type SpaceInvitesWithPagination = {
+  __typename?: "SpaceInvitesWithPagination";
+  spaceInvites: Array<SpaceInvite>;
+  total: Scalars["Float"]["output"];
 };
 
 export type SpaceMessageInput = {
@@ -2102,6 +4591,7 @@ export type SpaceMessageInput = {
   directMessagesReceiverIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   filter?: InputMaybe<FileBundleFilter>;
   getPastMeetUp?: InputMaybe<Scalars["Boolean"]["input"]>;
+  hubMessageFilterType?: InputMaybe<HubMessageFilterTypeEnum>;
   inviteId?: InputMaybe<Scalars["String"]["input"]>;
   isAdminList?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
@@ -2127,12 +4617,73 @@ export enum SpaceRoleType {
   Restricted = "RESTRICTED",
 }
 
+export type SpaceRoom = {
+  __typename?: "SpaceRoom";
+  _id: Scalars["ID"]["output"];
+  createdAt: Scalars["AWSDateTime"]["output"];
+  createdBy?: Maybe<Member>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  hubSettingInfo?: Maybe<HubSettingPopulated>;
+  /**
+   *   requestAccess: Boolean
+   *  participantsSettings: ParticipantsSettingsType
+   */
+  meetupSolutions?: Maybe<MeetupSolutions>;
+  /**   isPrivate: Boolean */
+  members?: Maybe<Array<MemberFacilitator>>;
+  /**   isActive: Boolean */
+  name: Scalars["String"]["output"];
+  slug: Scalars["String"]["output"];
+  spaceId: Scalars["ID"]["output"];
+  updatedAt: Scalars["AWSDateTime"]["output"];
+};
+
+export type SpaceRoomPopulated = {
+  __typename?: "SpaceRoomPopulated";
+  _id: Scalars["ID"]["output"];
+  accessStatus?: Maybe<InviteStatusType>;
+  accessTo?: Maybe<Scalars["String"]["output"]>;
+  createdAt: Scalars["AWSDateTime"]["output"];
+  createdBy?: Maybe<Member>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  discoveryImage?: Maybe<Scalars["String"]["output"]>;
+  enablingAddingMembers?: Maybe<Scalars["Boolean"]["output"]>;
+  groupIds?: Maybe<Array<Group>>;
+  hubSettingInfo?: Maybe<HubSettingPopulated>;
+  isEnabledJoin?: Maybe<Scalars["Boolean"]["output"]>;
+  isPrivate?: Maybe<Scalars["Boolean"]["output"]>;
+  isPublishedToDiscovery?: Maybe<Scalars["Boolean"]["output"]>;
+  meetupSolutions?: Maybe<MeetupSolutions>;
+  members: Array<MemberFacilitator>;
+  name: Scalars["String"]["output"];
+  participantCount?: Maybe<Scalars["Float"]["output"]>;
+  participantsSettings: ParticipantsSettingsType;
+  requestAccess?: Maybe<Scalars["Boolean"]["output"]>;
+  roomAccess?: Maybe<SpaceAccessEnum>;
+  roomImage?: Maybe<ImageWithHash>;
+  slug: Scalars["String"]["output"];
+  spaceId?: Maybe<BasicSpace>;
+  streamSettings: StreamSettingsType;
+  tenant?: Maybe<Tenant>;
+  userIds?: Maybe<Array<UserInviteData>>;
+  visitationCount?: Maybe<Scalars["Float"]["output"]>;
+};
+
 export enum SpaceRoomRoleType {
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
 }
+
+export type SpaceTree = {
+  __typename?: "SpaceTree";
+  _id: Scalars["ID"]["output"];
+  children: Array<RoomTree>;
+  name: Scalars["String"]["output"];
+  slug: Scalars["String"]["output"];
+  spaceType: SpaceType;
+};
 
 export enum SpaceType {
   All = "ALL",
@@ -2148,6 +4699,21 @@ export enum SpaceTypeForPublishedBlogEnum {
   Work = "WORK",
 }
 
+export type SpacesWithPagination = {
+  __typename?: "SpacesWithPagination";
+  spaces: Array<Space>;
+  total: Scalars["Float"]["output"];
+};
+
+export type SpacesWithPublishedBlogs = {
+  __typename?: "SpacesWithPublishedBlogs";
+  _id: Scalars["ID"]["output"];
+  blogsCount: Scalars["Int"]["output"];
+  name: Scalars["String"]["output"];
+  slug?: Maybe<Scalars["String"]["output"]>;
+  spaceType?: Maybe<SpaceTypeForPublishedBlogEnum>;
+};
+
 export type SpacesWithPublishedBlogsInput = {
   spaceTypes?: InputMaybe<Array<SpaceTypeForPublishedBlogEnum>>;
 };
@@ -2157,6 +4723,13 @@ export enum StatusType {
   DifferentTenantExist = "DIFFERENT_TENANT_EXIST",
   UserNotExist = "USER_NOT_EXIST",
 }
+
+export type StreamControlSetting = {
+  __typename?: "StreamControlSetting";
+  comments: ThreadSetting;
+  meetups: ThreadSetting;
+  streams: ThreadSetting;
+};
 
 export type StreamControlSettingInput = {
   comments?: InputMaybe<ThreadSettingInput>;
@@ -2175,6 +4748,153 @@ export type StreamSettingsInput = {
   createRooms: Scalars["Boolean"]["input"];
   inviteParticipants: Scalars["Boolean"]["input"];
   libraryCollections: Scalars["Boolean"]["input"];
+};
+
+export type StreamSettingsType = {
+  __typename?: "StreamSettingsType";
+  createPosts: Scalars["Boolean"]["output"];
+  createRooms: Scalars["Boolean"]["output"];
+  inviteParticipants: Scalars["Boolean"]["output"];
+  libraryCollections: Scalars["Boolean"]["output"];
+};
+
+export type Subscription = {
+  __typename?: "Subscription";
+  onCreateDirectMessages: ChatData;
+  onCreateHomeMessage?: Maybe<Message>;
+  /**   dynamo lambda resolver */
+  onCreateMessageByAllSpace: Message;
+  onCreateMessageByBlogId: Message;
+  onCreateMessageByMediaId: Message;
+  onCreateMessageByRoom: Message;
+  onCreateMessageBySpaceId: Message;
+  /**   In the onCreateMessageMentioned, the targetUserId parameter refers to the user's own user Id. */
+  onCreateMessageMentioned: MentionedMessages;
+  onCreateMessageNotification: Notification;
+  onCreateNewMeetup: Message;
+  onOpenNewActiveChat: NewChatOpenNotification;
+  /**
+   *   onThumbnailUploadConfirmed(fileId: String!): ThumbUploadConfirmation!
+   *    @aws_subscribe(mutations: ["createThumbUploadNotification"])
+   */
+  onThumbnailUploadConfirmed: UpdatedMediaDataType;
+  onUpdateUserStatus: UserOnlineStatus;
+  /**
+   *   onCreateUserMessage(
+   *    space: String!
+   *    senderId: String!
+   *    receiverId: String!
+   *  ): Message! @aws_subscribe(mutations: ["createUserMessage"])
+   *  onUserMessageCreatedByParticipant(
+   *    space: String!
+   *    targetUserId: String!
+   *  ): ChatParticipant!
+   *    @aws_subscribe(mutations: ["createParticipantUserMessage"])
+   */
+  onUserMessageCreatedByParticipant: Message;
+};
+
+export type SubscriptionOnCreateDirectMessagesArgs = {
+  receiverId: Scalars["String"]["input"];
+  tenantId: Scalars["String"]["input"];
+};
+
+export type SubscriptionOnCreateHomeMessageArgs = {
+  chatId: Scalars["String"]["input"];
+  tenantId: Scalars["String"]["input"];
+};
+
+export type SubscriptionOnCreateMessageByBlogIdArgs = {
+  blogId: Scalars["String"]["input"];
+};
+
+export type SubscriptionOnCreateMessageByMediaIdArgs = {
+  mediaId: Scalars["String"]["input"];
+};
+
+export type SubscriptionOnCreateMessageByRoomArgs = {
+  room: Scalars["String"]["input"];
+  space: Scalars["String"]["input"];
+};
+
+export type SubscriptionOnCreateMessageBySpaceIdArgs = {
+  space?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SubscriptionOnCreateMessageMentionedArgs = {
+  space: Scalars["String"]["input"];
+  targetUserId: Scalars["String"]["input"];
+};
+
+export type SubscriptionOnCreateMessageNotificationArgs = {
+  space: Scalars["String"]["input"];
+  type: NotificationType;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SubscriptionOnCreateNewMeetupArgs = {
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SubscriptionOnOpenNewActiveChatArgs = {
+  tenant?: InputMaybe<Scalars["String"]["input"]>;
+  type?: InputMaybe<NotificationType>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SubscriptionOnThumbnailUploadConfirmedArgs = {
+  _id: Scalars["ID"]["input"];
+};
+
+export type SubscriptionOnUpdateUserStatusArgs = {
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SubscriptionOnUserMessageCreatedByParticipantArgs = {
+  chatId: Scalars["String"]["input"];
+  tenantId: Scalars["String"]["input"];
+};
+
+export type Tenant = {
+  __typename?: "Tenant";
+  _id: Scalars["ID"]["output"];
+  appClientId?: Maybe<Scalars["String"]["output"]>;
+  banner?: Maybe<Scalars["String"]["output"]>;
+  colorMood?: Maybe<ColorMoodEnum>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  gqlHostURI?: Maybe<Scalars["String"]["output"]>;
+  hubCover?: Maybe<Scalars["String"]["output"]>;
+  isActive?: Maybe<Scalars["Boolean"]["output"]>;
+  logo?: Maybe<Scalars["String"]["output"]>;
+  ownerInfo?: Maybe<Member>;
+  primaryColor?: Maybe<Scalars["String"]["output"]>;
+  replyToEmail?: Maybe<Scalars["String"]["output"]>;
+  secondaryColor?: Maybe<Scalars["String"]["output"]>;
+  tenantAddress?: Maybe<Scalars["String"]["output"]>;
+  tenantEmail: Scalars["String"]["output"];
+  tenantId: Scalars["String"]["output"];
+  tenantName?: Maybe<Scalars["String"]["output"]>;
+  tenantPackage?: Maybe<Scalars["String"]["output"]>;
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  userPoolId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type TenantGlobal = {
+  __typename?: "TenantGlobal";
+  _id: Scalars["ID"]["output"];
+  banner?: Maybe<Scalars["String"]["output"]>;
+  colorMood?: Maybe<ColorMoodEnum>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  hubCover?: Maybe<Scalars["String"]["output"]>;
+  logo?: Maybe<Scalars["String"]["output"]>;
+  primaryColor?: Maybe<Scalars["String"]["output"]>;
+  secondaryColor?: Maybe<Scalars["String"]["output"]>;
+  tenantId: Scalars["String"]["output"];
+  tenantName?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type TenantInputSubscription = {
@@ -2201,6 +4921,28 @@ export type TenantInputSubscription = {
   userPoolId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type TenantInvite = {
+  __typename?: "TenantInvite";
+  _id: Scalars["String"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<UserProfile>;
+  displayName?: Maybe<Scalars["String"]["output"]>;
+  email: Scalars["String"]["output"];
+  firstName?: Maybe<Scalars["String"]["output"]>;
+  joinDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  lastName?: Maybe<Scalars["String"]["output"]>;
+  message?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<Scalars["String"]["output"]>;
+  status?: Maybe<Scalars["String"]["output"]>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type TenantInvitesWithPagination = {
+  __typename?: "TenantInvitesWithPagination";
+  tenantInvites: Array<TenantInvite>;
+  total: Scalars["Float"]["output"];
+};
+
 export enum TenantRoleType {
   Admin = "ADMIN",
   Guest = "GUEST",
@@ -2215,10 +4957,24 @@ export type Test = {
   name?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type ThreadSetting = {
+  __typename?: "ThreadSetting";
+  email: FlowEnum;
+  feedFlow: FlowEnum;
+  notification: FlowEnum;
+};
+
 export type ThreadSettingInput = {
   email: FlowEnum;
   feedFlow: FlowEnum;
   notification: FlowEnum;
+};
+
+export type ThumbUploadConfirmation = {
+  __typename?: "ThumbUploadConfirmation";
+  fileId: Scalars["String"]["output"];
+  success?: Maybe<Scalars["Boolean"]["output"]>;
+  thumbnailUrl?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type TurnOnMeetActiveStatusInput = {
@@ -2254,6 +5010,73 @@ export type UpdateFirstNameLastNameOfMeetGuest = {
   meetId: Scalars["String"]["input"];
 };
 
+export type UpdatedMediaDataType = {
+  __typename?: "UpdatedMediaDataType";
+  _id: Scalars["ID"]["output"];
+  access?: Maybe<SpaceAccessEnum>;
+  audioMetaData?: Maybe<AudioMetaData>;
+  author?: Maybe<Scalars["ID"]["output"]>;
+  averageRatings?: Maybe<Scalars["Float"]["output"]>;
+  createdAt?: Maybe<Scalars["String"]["output"]>;
+  customThumbnail?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  downloadUrl?: Maybe<Scalars["String"]["output"]>;
+  fileMetaData?: Maybe<FileMetaData>;
+  groupIds?: Maybe<Array<Group>>;
+  hash?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  imageHash?: Maybe<Scalars["String"]["output"]>;
+  imageMetaData?: Maybe<ImageMetaData>;
+  link?: Maybe<Scalars["String"]["output"]>;
+  linkMetaData?: Maybe<LinkMetaData>;
+  linkType?: Maybe<LinkTypeEnum>;
+  loading?: Maybe<Scalars["Boolean"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  mediaType?: Maybe<MediaTypeEnum>;
+  modifiedAt?: Maybe<Scalars["String"]["output"]>;
+  myRating?: Maybe<Scalars["Float"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  platform?: Maybe<Platform>;
+  pricing?: Maybe<PricingType>;
+  ratingsCount?: Maybe<Scalars["Float"]["output"]>;
+  roomId?: Maybe<Scalars["String"]["output"]>;
+  roomInfo?: Maybe<BasicRoom>;
+  senderInfo?: Maybe<Member>;
+  size?: Maybe<Scalars["String"]["output"]>;
+  slug?: Maybe<Scalars["String"]["output"]>;
+  spaceId?: Maybe<Scalars["String"]["output"]>;
+  spaceInfo?: Maybe<BasicSpace>;
+  success?: Maybe<Scalars["Boolean"]["output"]>;
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
+  /**   author: Member */
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
+  title?: Maybe<Scalars["String"]["output"]>;
+  totalRatings?: Maybe<Scalars["Float"]["output"]>;
+  type?: Maybe<Scalars["String"]["output"]>;
+  url?: Maybe<Scalars["String"]["output"]>;
+  videoMetaData?: Maybe<VideoMetaData>;
+};
+
+export type UrlMetaData = {
+  __typename?: "UrlMetaData";
+  _id?: Maybe<Scalars["String"]["output"]>;
+  blogId?: Maybe<Scalars["String"]["output"]>;
+  canEmbed?: Maybe<Scalars["Boolean"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  /**  title */
+  description?: Maybe<Scalars["String"]["output"]>;
+  /**  description */
+  image: Scalars["String"]["output"];
+  link: Scalars["String"]["output"];
+  /**  images[0] */
+  linkType?: Maybe<LinkTypeEnum>;
+  /**  slug */
+  name: Scalars["String"]["output"];
+  platform?: Maybe<Platform>;
+  senderInfo?: Maybe<Scalars["ID"]["output"]>;
+  url: Scalars["String"]["output"];
+};
+
 export type UrlMetaDataInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   image: Scalars["String"]["input"];
@@ -2262,6 +5085,29 @@ export type UrlMetaDataInput = {
   platform?: InputMaybe<PlatformInput>;
   thumbnail: Scalars["String"]["input"];
   url?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UserChat = {
+  __typename?: "UserChat";
+  _id: Scalars["ID"]["output"];
+  chatId?: Maybe<Scalars["String"]["output"]>;
+  userIds: Array<Member>;
+};
+
+export type UserFacilitator = {
+  __typename?: "UserFacilitator";
+  email?: Maybe<Scalars["String"]["output"]>;
+  invitedBy?: Maybe<Member>;
+  message: Scalars["String"]["output"];
+  userId?: Maybe<Member>;
+};
+
+export type UserFileBundle = {
+  __typename?: "UserFileBundle";
+  files: Array<FileInfo>;
+  images: Array<ImageInfo>;
+  links: Array<UrlMetaData>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type UserFileBundleInput = {
@@ -2276,6 +5122,13 @@ export type UserFileBundleInput = {
   sortBy?: InputMaybe<FileBundleSortEnum>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UserFiles = {
+  __typename?: "UserFiles";
+  files: Array<FileInfo>;
+  /**   images: [ImageInfo!]! */
+  nextToken?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type UserFilesInput = {
@@ -2307,11 +5160,25 @@ export type UserFilterInput = {
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type UserImages = {
+  __typename?: "UserImages";
+  images: Array<ImageInfo>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+};
+
 export type UserImagesInput = {
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+};
+
+export type UserInviteData = {
+  __typename?: "UserInviteData";
+  email?: Maybe<Scalars["String"]["output"]>;
+  message?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<RoleType>;
+  userId?: Maybe<Scalars["ID"]["output"]>;
 };
 
 export type UserMessageInput = {
@@ -2325,6 +5192,51 @@ export type UserMessageInput = {
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   receiverId: Scalars["ID"]["input"];
   space: Scalars["String"]["input"];
+};
+
+export type UserOnlineStatus = {
+  __typename?: "UserOnlineStatus";
+  online?: Maybe<Scalars["Boolean"]["output"]>;
+  tenantId?: Maybe<Scalars["String"]["output"]>;
+  userId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type UserProfile = {
+  __typename?: "UserProfile";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  displayName: Scalars["String"]["output"];
+  email?: Maybe<Scalars["String"]["output"]>;
+  firstName?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  isInMeet?: Maybe<Scalars["Boolean"]["output"]>;
+  lastName?: Maybe<Scalars["String"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  phoneNumber?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<RoleType>;
+  timeZone?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type UserProfileAndEmail = {
+  __typename?: "UserProfileAndEmail";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  displayName: Scalars["String"]["output"];
+  email: Scalars["String"]["output"];
+  firstName?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  lastName?: Maybe<Scalars["String"]["output"]>;
+  location?: Maybe<Scalars["String"]["output"]>;
+  phoneNumber?: Maybe<Scalars["String"]["output"]>;
+  role?: Maybe<RoleType>;
+};
+
+export type UserProfileAndGroupWithPagination = {
+  __typename?: "UserProfileAndGroupWithPagination";
+  group: Group;
+  total: Scalars["Float"]["output"];
+  users: Array<UserProfile>;
 };
 
 export type UserProfileInput = {
@@ -2351,6 +5263,14 @@ export type UserProfileInputSubscription = {
   postCount?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
+export type UserProfileWithPagination = {
+  __typename?: "UserProfileWithPagination";
+  dynamicFilterClient?: Maybe<Scalars["String"]["output"]>;
+  dynamicFilterServer?: Maybe<Scalars["String"]["output"]>;
+  total: Scalars["Float"]["output"];
+  users: Array<UserProfile>;
+};
+
 export type UserQueryMessageInput = {
   limit: Scalars["Int"]["input"];
   messageId?: InputMaybe<Scalars["String"]["input"]>;
@@ -2361,8 +5281,37 @@ export type UserQueryMessageInput = {
   space: Scalars["String"]["input"];
 };
 
+export type UserReference = {
+  __typename?: "UserReference";
+  _id: Scalars["ID"]["output"];
+  role: RoleType;
+  tenantId: Tenant;
+  userId: Member;
+};
+
 export type UserStatusInput = {
   online: Scalars["Boolean"]["input"];
+};
+
+export type UserTenant = {
+  __typename?: "UserTenant";
+  _id: Scalars["ID"]["output"];
+  banner?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  lastVisit?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  logo?: Maybe<Scalars["String"]["output"]>;
+  tenantId: Scalars["String"]["output"];
+  tenantName?: Maybe<Scalars["String"]["output"]>;
+  tenantPackage?: Maybe<Scalars["String"]["output"]>;
+  totalMembers?: Maybe<Scalars["Float"]["output"]>;
+  userRole?: Maybe<RoleType>;
+};
+
+export type UsersActiveStatus = {
+  __typename?: "UsersActiveStatus";
+  nextPage?: Maybe<Scalars["Int"]["output"]>;
+  /**   JSON string containing user data with online availability {"userId":true} */
+  users: Scalars["String"]["output"];
 };
 
 export type UsersForSpaceInviteListInput = {
@@ -2370,6 +5319,28 @@ export type UsersForSpaceInviteListInput = {
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type UsersWithPagination = {
+  __typename?: "UsersWithPagination";
+  total: Scalars["Float"]["output"];
+  users: Array<MemberFacilitator>;
+};
+
+export type VideoMetaData = {
+  __typename?: "VideoMetaData";
+  album?: Maybe<Scalars["String"]["output"]>;
+  artist?: Maybe<Scalars["String"]["output"]>;
+  codecInformation?: Maybe<Scalars["String"]["output"]>;
+  /**   Duration might be stored as a string (e.g., "03:45"). */
+  dimensions?: Maybe<DimensionType>;
+  /**   Track number is typically an integer. */
+  duration?: Maybe<Scalars["String"]["output"]>;
+  genre?: Maybe<Scalars["String"]["output"]>;
+  title?: Maybe<Scalars["String"]["output"]>;
+  /**   Year should be an integer (e.g., 2023). */
+  trackNumber?: Maybe<Scalars["Int"]["output"]>;
+  year?: Maybe<Scalars["Int"]["output"]>;
 };
 
 export type VideoMetaDataInput = {
@@ -2435,6 +5406,13 @@ export enum InviteCategoryEnum {
 export type InviteInputData = {
   invites?: InputMaybe<Array<InviteInput>>;
   notRegisteredEmails?: InputMaybe<Array<Scalars["String"]["input"]>>;
+};
+
+export type SoundSetting = {
+  __typename?: "soundSetting";
+  isTurnedOn?: Maybe<Scalars["Boolean"]["output"]>;
+  sound?: Maybe<NotificationSound>;
+  soundPercentage?: Maybe<Scalars["Int"]["output"]>;
 };
 
 export type SoundSettingType = {
@@ -2616,12 +5594,13 @@ export type BlogFragment = {
   viewCounts?: number | null;
   isDraft?: boolean | null;
   publishDate?: any | null;
+  isPublished?: boolean | null;
   author: {
-    __typename?: "Member";
+    __typename?: "UserProfile";
     _id: string;
     firstName?: string | null;
     lastName?: string | null;
-    displayName?: string | null;
+    displayName: string;
   };
   spaceId: {
     __typename?: "BasicSpace";
@@ -2657,12 +5636,13 @@ export type CreateBlogMutation = {
     viewCounts?: number | null;
     isDraft?: boolean | null;
     publishDate?: any | null;
+    isPublished?: boolean | null;
     author: {
-      __typename?: "Member";
+      __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
-      displayName?: string | null;
+      displayName: string;
     };
     spaceId: {
       __typename?: "BasicSpace";
@@ -2699,12 +5679,13 @@ export type EditBlogMutation = {
     viewCounts?: number | null;
     isDraft?: boolean | null;
     publishDate?: any | null;
+    isPublished?: boolean | null;
     author: {
-      __typename?: "Member";
+      __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
-      displayName?: string | null;
+      displayName: string;
     };
     spaceId: {
       __typename?: "BasicSpace";
@@ -2753,12 +5734,13 @@ export type BlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -2796,12 +5778,13 @@ export type GetASpaceBlogByIdQuery = {
     viewCounts?: number | null;
     isDraft?: boolean | null;
     publishDate?: any | null;
+    isPublished?: boolean | null;
     author: {
-      __typename?: "Member";
+      __typename?: "UserProfile";
       _id: string;
       firstName?: string | null;
       lastName?: string | null;
-      displayName?: string | null;
+      displayName: string;
     };
     spaceId: {
       __typename?: "BasicSpace";
@@ -2849,16 +5832,17 @@ export type GetAllPopularBlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -2898,16 +5882,17 @@ export type GetAllFeaturedBlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -2947,16 +5932,17 @@ export type GetAllRecentBlogsQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         publishedAt?: any | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -3013,16 +5999,17 @@ export type BlogForApprovalQuery = {
       viewCounts?: number | null;
       isDraft?: boolean | null;
       publishDate?: any | null;
+      isPublished?: boolean | null;
       approveStatus?: {
         __typename?: "ApproveStatusType";
         currentStatus?: BlogApproveStatusEnum | null;
       } | null;
       author: {
-        __typename?: "Member";
+        __typename?: "UserProfile";
         _id: string;
         firstName?: string | null;
         lastName?: string | null;
-        displayName?: string | null;
+        displayName: string;
       };
       spaceId: {
         __typename?: "BasicSpace";
@@ -3309,6 +6296,7 @@ export type GetAllFavoriteEntitiesQuery = {
         _id: string;
         slug: string;
         name: string;
+        description?: string | null;
       } | null;
     }>;
   };
@@ -3923,7 +6911,8 @@ export type DirectMessageFragment = {
       __typename?: "ScheduleMessageSetting";
       date?: string | null;
       duration?: string | null;
-      time?: string | null;
+      durationUnit?: string | null;
+      time?: string | " ";
     } | null;
   } | null;
   replySiblingParentId?: {
@@ -6169,6 +9158,7 @@ export type GetAScheduleMeetupDetailsViewQuery = {
       date?: string | null;
       time?: string | null;
       duration?: string | null;
+      durationUnit?: string | " ";
       recurring?: string | null;
       weekdays?: Array<string | null> | null;
     } | null;
@@ -6424,6 +9414,7 @@ export type GetUserMentionListQuery = {
     lastName?: string | null;
     email?: string | null;
     image?: string | null;
+    isInMeet?: boolean | null;
   }>;
 };
 
@@ -6655,6 +9646,7 @@ export type GetAllMembersQueryVariables = Exact<{
   sortBy?: InputMaybe<FileBundleSortEnum>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
+  status?: InputMaybe<OnlineStatusEnum>;
 }>;
 
 export type GetAllMembersQuery = {
@@ -7385,6 +10377,7 @@ export type ShelfFragment = {
   accessStatus?: InviteStatusType | null;
   hasAccess?: boolean | null;
   isSourceVersion?: boolean | null;
+  mediaCount?: number | null;
   settings: {
     __typename?: "ArchiveSettingData";
     archiveAccess?: SpaceAccessEnum | null;
@@ -7581,6 +10574,7 @@ export type CreateArchiveMutation = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -7616,6 +10610,7 @@ export type EditShelfMutation = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -7660,6 +10655,7 @@ export type GetArchivesQuery = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -7695,6 +10691,7 @@ export type GetArchiveQuery = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -7715,6 +10712,117 @@ export type GetArchiveQuery = {
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
     };
+  };
+};
+
+export type HubShelfContentQueryVariables = Exact<{
+  limit: Scalars["Float"]["input"];
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
+  mediaType?: InputMaybe<MediaTypeEnum>;
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  fileType?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+  tags?: InputMaybe<
+    Array<Scalars["String"]["input"]> | Scalars["String"]["input"]
+  >;
+  archiveIds?: InputMaybe<
+    Array<Scalars["String"]["input"]> | Scalars["String"]["input"]
+  >;
+}>;
+
+export type HubShelfContentQuery = {
+  __typename?: "Query";
+  getAllMediaDataByArchiveIdsForHub: {
+    __typename?: "MediaVersionTypesWithNextToken";
+    nextToken?: string | null;
+    total?: number | null;
+    mediaData: Array<{
+      __typename?: "MediaVersion";
+      _id: string;
+      access?: SpaceAccessEnum | null;
+      accessStatus?: InviteStatusType | null;
+      groupIds?: Array<{
+        __typename?: "BasicGroup";
+        _id?: string | null;
+        groupName?: string | null;
+        slug?: string | null;
+      }> | null;
+      mediaInfo?: {
+        __typename?: "MediaDataType";
+        _id: string;
+        name: string;
+        description?: string | null;
+        url: string;
+        type?: string | null;
+        image: string;
+        mediaType: MediaTypeEnum;
+        hash?: string | null;
+        thumbnail?: string | null;
+        downloadUrl?: string | null;
+        location?: string | null;
+        size?: string | null;
+        customThumbnail?: string | null;
+        linkType?: LinkTypeEnum | null;
+        blogId?: string | null;
+        averageRatings?: number | null;
+        myRating?: number | null;
+        ratingsCount?: number | null;
+        totalRatings?: number | null;
+        tags?: Array<string> | null;
+        previewUrl?: string | null;
+        createdAt?: string | null;
+        modifiedAt?: string | null;
+        audioMetaData?: {
+          __typename?: "AudioMetaData";
+          duration?: string | null;
+        } | null;
+        videoMetaData?: {
+          __typename?: "VideoMetaData";
+          duration?: string | null;
+        } | null;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          canEmbed?: boolean | null;
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
+        platform?: {
+          __typename?: "Platform";
+          favicon?: string | null;
+          name?: string | null;
+        } | null;
+        pricing?: {
+          __typename?: "PricingType";
+          cost: number;
+          currency: string;
+          discount: string;
+        } | null;
+        spaceInfo?: {
+          __typename?: "BasicSpace";
+          name: string;
+          slug: string;
+          spaceType: string;
+          _id: string;
+        } | null;
+        roomInfo?: {
+          __typename?: "BasicRoom";
+          slug: string;
+          _id?: string | null;
+        } | null;
+        senderInfo?: {
+          __typename?: "Member";
+          image?: string | null;
+          displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
+          _id: string;
+        } | null;
+      } | null;
+    }>;
   };
 };
 
@@ -8287,6 +11395,7 @@ export type CreateNewShelfVersionMutation = {
     accessStatus?: InviteStatusType | null;
     hasAccess?: boolean | null;
     isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
     settings: {
       __typename?: "ArchiveSettingData";
       archiveAccess?: SpaceAccessEnum | null;
@@ -8353,6 +11462,7 @@ export type SpaceFragment = {
   __typename?: "Space";
   _id: string;
   name: string;
+  description?: string | null;
   slug: string;
   spaceType: SpaceType;
   banner?: string | null;
@@ -8367,6 +11477,7 @@ export type SpaceDiscoveryFragment = {
   __typename?: "Space";
   _id: string;
   name: string;
+  description?: string | null;
   slug: string;
   spaceType: SpaceType;
   image?: {
@@ -8498,6 +11609,7 @@ export type GlobalSpacesQuery = {
       __typename?: "Space";
       _id: string;
       name: string;
+      description?: string | null;
       slug: string;
       spaceType: SpaceType;
       image?: {
@@ -8530,6 +11642,7 @@ export type GlobalUserSpacesQuery = {
       __typename?: "Space";
       _id: string;
       name: string;
+      description?: string | null;
       slug: string;
       spaceType: SpaceType;
       image?: {
@@ -8582,6 +11695,7 @@ export type GetAllRecentSpacesQuery = {
         _id: string;
         slug: string;
         name: string;
+        description?: string | null;
       } | null;
     }>;
   };
@@ -8602,8 +11716,11 @@ export type MySpacesQuery = {
   __typename?: "Query";
   getMySpaces: Array<{
     __typename?: "Space";
+    roomCount?: number | null;
+    participantCount?: number | null;
     _id: string;
     name: string;
+    description?: string | null;
     slug: string;
     spaceType: SpaceType;
     banner?: string | null;
@@ -8632,6 +11749,7 @@ export type CreateSpaceMutation = {
     __typename?: "Space";
     _id: string;
     name: string;
+    description?: string | null;
     slug: string;
     spaceType: SpaceType;
     banner?: string | null;
@@ -8653,6 +11771,7 @@ export type EditSpaceMutation = {
     __typename?: "Space";
     _id: string;
     name: string;
+    description?: string | null;
     slug: string;
     spaceType: SpaceType;
     banner?: string | null;
@@ -8703,9 +11822,10 @@ export type GetAllSpacesForAdminQuery = {
       name: string;
       slug: string;
       spaceType: SpaceType;
-      createdAt: any;
+      createdAt?: any | null;
       participantCount?: number | null;
       visitationCount?: number | null;
+      isFeatured?: boolean | null;
     }>;
   };
 };
@@ -8796,6 +11916,7 @@ export type MySpaceListQuery = {
   __typename?: "Query";
   getMySpaces: Array<{
     __typename?: "Space";
+    roomCount?: number | null;
     _id: string;
     name: string;
     slug: string;
@@ -9047,6 +12168,7 @@ export type SpaceMessageQueryVariables = Exact<{
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   getPastMeetUp?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetFilter?: InputMaybe<MeetFilterInput>;
+  hubMessageFilterType?: InputMaybe<HubMessageFilterTypeEnum>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -9797,7 +12919,7 @@ export type OnSpaceMessageSubscription = {
 };
 
 export type OnHubMessageSubscriptionVariables = Exact<{
-  receiverId: Scalars["String"]["input"];
+  chatId: Scalars["String"]["input"];
   tenantId: Scalars["String"]["input"];
 }>;
 
@@ -11758,6 +14880,27 @@ export type SetSoundSettingsMutation = {
   editASoundControlSetting: { __typename: "ControlSetting" };
 };
 
+export type GetAllUsersQueryVariables = Exact<{
+  input: GetAllMembersOfASpaceInput;
+}>;
+
+export type GetAllUsersQuery = {
+  __typename?: "Query";
+  getAllMembersOfASpace: {
+    __typename?: "UsersWithPagination";
+    users: Array<{
+      __typename?: "MemberFacilitator";
+      member: {
+        __typename?: "Member";
+        _id: string;
+        displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
+      };
+    }>;
+  };
+};
+
 export const ApplicationFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -11867,6 +15010,7 @@ export const BlogFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -13502,6 +16646,7 @@ export const ShelfFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -13875,6 +17020,7 @@ export const SpaceFragmentDoc = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -13914,6 +17060,7 @@ export const SpaceDiscoveryFragmentDoc = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -15593,6 +18740,7 @@ export const CreateBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15708,6 +18856,7 @@ export const EditBlogDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15878,6 +19027,7 @@ export const BlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -15993,6 +19143,7 @@ export const GetASpaceBlogByIdDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16184,6 +19335,7 @@ export const GetAllPopularBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16324,6 +19476,7 @@ export const GetAllFeaturedBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16464,6 +19617,7 @@ export const GetAllRecentBlogsDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -16666,6 +19820,7 @@ export const BlogForApprovalDocument = {
           { kind: "Field", name: { kind: "Name", value: "commentCounts" } },
           { kind: "Field", name: { kind: "Name", value: "viewCounts" } },
           { kind: "Field", name: { kind: "Name", value: "isDraft" } },
+          { kind: "Field", name: { kind: "Name", value: "isPublished" } },
           { kind: "Field", name: { kind: "Name", value: "publishDate" } },
           {
             kind: "Field",
@@ -17761,6 +20916,10 @@ export const GetAllFavoriteEntitiesDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "description" },
                             },
                           ],
                         },
@@ -23408,6 +26567,7 @@ export const GetUserMentionListDocument = {
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "email" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -24452,6 +27612,17 @@ export const GetAllMembersDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "status" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "OnlineStatusEnum" },
+          },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -24507,6 +27678,14 @@ export const GetAllMembersDocument = {
                             value: {
                               kind: "Variable",
                               name: { kind: "Name", value: "searchTerm" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "onlineStatus" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "status" },
                             },
                           },
                         ],
@@ -26406,6 +29585,7 @@ export const CreateArchiveDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -26538,6 +29718,7 @@ export const EditShelfDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -26712,6 +29893,7 @@ export const GetArchivesDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -26838,11 +30020,426 @@ export const GetArchiveDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
   ],
 } as unknown as DocumentNode<GetArchiveQuery, GetArchiveQueryVariables>;
+export const HubShelfContentDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "HubShelfContent" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "limit" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "nextToken" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "sortBy" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "FileBundleSortEnum" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaType" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "MediaTypeEnum" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "searchTerm" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "fileType" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "tags" } },
+          type: {
+            kind: "ListType",
+            type: {
+              kind: "NonNullType",
+              type: {
+                kind: "NamedType",
+                name: { kind: "Name", value: "String" },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "archiveIds" },
+          },
+          type: {
+            kind: "ListType",
+            type: {
+              kind: "NonNullType",
+              type: {
+                kind: "NamedType",
+                name: { kind: "Name", value: "String" },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMediaDataByArchiveIdsForHub" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "limit" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "limit" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "filter" },
+                      value: {
+                        kind: "ObjectValue",
+                        fields: [
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "mediaType" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "mediaType" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "searchTerm" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "searchTerm" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "fileType" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "fileType" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "userId" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "userId" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "tags" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "tags" },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "archiveIds" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "archiveIds" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "sortBy" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "sortBy" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "nextToken" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "nextToken" },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mediaData" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "MediaWithVersion" },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaContent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "hash" } },
+          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "location" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "linkType" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "tags" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "audioMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "videoMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "canEmbed" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "pricing" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "cost" } },
+                { kind: "Field", name: { kind: "Name", value: "currency" } },
+                { kind: "Field", name: { kind: "Name", value: "discount" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaWithVersion" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MediaContent" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  HubShelfContentQuery,
+  HubShelfContentQueryVariables
+>;
 export const ShelfContentDocument = {
   kind: "Document",
   definitions: [
@@ -28677,6 +32274,7 @@ export const CreateNewShelfVersionDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
         ],
       },
     },
@@ -29048,6 +32646,7 @@ export const SpaceDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -29263,6 +32862,7 @@ export const GetASpaceGlobalDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -29364,6 +32964,7 @@ export const GlobalSpacesDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -29489,6 +33090,7 @@ export const GlobalUserSpacesDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -29664,6 +33266,10 @@ export const GetAllRecentSpacesDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "name" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "description" },
+                            },
                           ],
                         },
                       },
@@ -29749,6 +33355,11 @@ export const MySpacesDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "Space" },
                 },
+                { kind: "Field", name: { kind: "Name", value: "roomCount" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "participantCount" },
+                },
               ],
             },
           },
@@ -29767,6 +33378,7 @@ export const MySpacesDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -29868,6 +33480,7 @@ export const CreateSpaceDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -29953,6 +33566,7 @@ export const EditSpaceDocument = {
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           {
             kind: "Field",
@@ -30185,6 +33799,10 @@ export const GetAllSpacesForAdminDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "visitationCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isFeatured" },
                       },
                     ],
                   },
@@ -30515,6 +34133,7 @@ export const MySpaceListDocument = {
                   kind: "FragmentSpread",
                   name: { kind: "Name", value: "SpaceList" },
                 },
+                { kind: "Field", name: { kind: "Name", value: "roomCount" } },
               ],
             },
           },
@@ -31596,6 +35215,17 @@ export const SpaceMessageDocument = {
             name: { kind: "Name", value: "MeetFilterInput" },
           },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "hubMessageFilterType" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "HubMessageFilterTypeEnum" },
+          },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -31725,6 +35355,14 @@ export const SpaceMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "meetFilter" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "hubMessageFilterType" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "hubMessageFilterType" },
                       },
                     },
                   ],
@@ -32774,7 +36412,7 @@ export const OnHubMessageDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "receiverId" },
+            name: { kind: "Name", value: "chatId" },
           },
           type: {
             kind: "NonNullType",
@@ -32808,10 +36446,10 @@ export const OnHubMessageDocument = {
             arguments: [
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "receiverId" },
+                name: { kind: "Name", value: "chatId" },
                 value: {
                   kind: "Variable",
-                  name: { kind: "Name", value: "receiverId" },
+                  name: { kind: "Name", value: "chatId" },
                 },
               },
               {
@@ -35520,3 +39158,88 @@ export const SetSoundSettingsDocument = {
   SetSoundSettingsMutation,
   SetSoundSettingsMutationVariables
 >;
+export const GetAllUsersDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllUsers" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllMembersOfASpaceInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMembersOfASpace" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "users" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        alias: { kind: "Name", value: "member" },
+                        name: { kind: "Name", value: "userId" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "displayName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "firstName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "lastName" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllUsersQuery, GetAllUsersQueryVariables>;

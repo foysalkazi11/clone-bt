@@ -10,7 +10,7 @@ import {
 } from "@atomic/molecules/Post/Post.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { MessageOrderType } from "@type/graphql";
+import { HubMessageFilterTypeEnum, MessageOrderType } from "@type/graphql";
 import usePost from "../hooks/usePost";
 import useDelete from "../hooks/useDelete";
 import useReaction from "../hooks/useReaction";
@@ -51,6 +51,12 @@ const SpaceThread = ({
   const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
 
+  const hubMessageFilterType =
+    (searchParams
+      .get(SearchParams.MESSAGE_TYPE)
+      ?.toUpperCase() as HubMessageFilterTypeEnum) ??
+    HubMessageFilterTypeEnum.All;
+
   const { id, space, isHome } = useSpace();
   const {
     roomSlug,
@@ -58,6 +64,8 @@ const SpaceThread = ({
     name: roomName,
     discoveryImage: discoveryImageRoom,
   } = useRoom();
+
+  const spaceSlug = searchParams.get("spaceId") || id;
 
   // Exposing imperative editor relevant methods
   const editorRef = useRef<EditorRef>(null);
@@ -74,12 +82,15 @@ const SpaceThread = ({
     order: MessageOrderType.Ascending,
     nextToken: "",
     prevToken: "",
-    space: id,
+    space: spaceSlug,
     room: roomSlug,
     user: memberId,
     messageId: messagePointer,
     receiver: memberName !== "" ? profile : "",
+    hubMessageFilterType,
   };
+
+  console.log(hubMessageFilterType);
 
   const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
     GET_SPACE_MESSAGES,
@@ -122,7 +133,7 @@ const SpaceThread = ({
   const [showEditor, setShowEditor] = useState(false);
   const [topElement, setTopElement] = useState<number | null>(null);
 
-  const onSubscribe = useSubscribe(id, subscribeToMore);
+  const onSubscribe = useSubscribe(spaceSlug, subscribeToMore);
   const { topRef, bottomRef } = usePagination(
     data,
     loading,
@@ -206,7 +217,7 @@ const SpaceThread = ({
   useEffect(() => {
     // if (id !== "home") onSubscribe();
     onSubscribe();
-  }, [id, onSubscribe]);
+  }, [onSubscribe]);
 
   const onFeedScroll = () => {
     setHero(false);
@@ -236,19 +247,6 @@ const SpaceThread = ({
     // }
   };
 
-  const banner = React.useMemo(() => {
-    let url = "";
-    if (isHome) {
-      url = getTenantImage("hub", tenant, { domain: true });
-    } else if (!isHome && id && !isRoom) {
-      url = space.banner || "";
-    } else if (isRoom) {
-      url = discoveryImageRoom || "";
-    }
-
-    return url;
-  }, [isHome, isRoom, id, space.banner, discoveryImageRoom, tenant]);
-
   return (
     <Drawer.Root
       open={showDrawer}
@@ -256,9 +254,9 @@ const SpaceThread = ({
       onRelease={onHideDrawer}
     >
       <Viewer {...modal} />
-      {showThreadHeader && <ThreadHeader memberName={memberName} />}
+      {/* {showThreadHeader && <ThreadHeader memberName={memberName} />} */}
 
-      {showBanner && !profile && hero && banner && (
+      {/* {showBanner && !profile && hero && banner && (
         <div className={styles.feed__imageBox}>
           <div
             className={styles.feed__imageBlurBox}
@@ -284,7 +282,7 @@ const SpaceThread = ({
             }}
           />
         </div>
-      )}
+      )} */}
       {/* <span className={styles.feed__date}>Mon, Aug 28</span> */}
       <div
         ref={wrapperRef}

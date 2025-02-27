@@ -1,5 +1,7 @@
 @import "mixins";
 
+$footerMenuHeight: 5rem;
+
 @mixin title {
   font-size: 2.1rem;
   font-weight: 400;
@@ -67,13 +69,15 @@
     > button {
       @include title();
       display: flex;
+      align-items: center;
       width: 100%;
       text-align: left;
-      padding: 1rem 1.25rem;
+      // padding: 1rem 1.25rem;
+      height: $footerMenuHeight;
       padding-left: calc(var(--padding-left) + 1rem);
       box-shadow: none;
       border-top: 1px solid #e2e8f0;
-      color: #707070;
+      color: var(--foreground);
       &:hover > svg {
         color: var(--primary, #fe5d1f);
       }
@@ -83,7 +87,10 @@
     }
   }
   &__list {
-    margin-top: 1rem;
+    max-height: calc(100vh - (var(--header) * 2 + $footerMenuHeight * 2));
+    overflow-y: auto;
+    @include autoScrollbar(3px);
+    padding: 1rem;
     flex-grow: 1;
   }
 }
@@ -132,6 +139,12 @@
     .link__info {
       display: block;
     }
+    .link__submenu {
+      background-color: var(--border);
+      svg {
+        color: var(--primary, #fe5d1f);
+      }
+    }
   }
   &--active,
   &--active:hover {
@@ -164,17 +177,15 @@
   }
 }
 
-.menuScroll {
-  padding: 0 1rem;
-  overflow-y: auto; // Vertical scrolling, scrollbar appears only when needed
-  overflow-x: hidden; // No horizontal scrollbar
-  height: calc(
-    100vh - (var(--center-panel-header) + var(--center-panel-header) + 102px)
-  );
-  width: 100%;
+// .menuScroll {
+//   padding: 0 1rem;
+//   overflow-y: auto; // Vertical scrolling, scrollbar appears only when needed
+//   overflow-x: hidden; // No horizontal scrollbar
+//   ;
+//   width: 100%;
 
-  @include autoScrollbar(6px);
-}
+//   @include autoScrollbar(6px);
+// }
 
 .divider {
   background-color: var(--foreground-light);
@@ -190,4 +201,6 @@
   padding: 4px 10px;
   border-radius: 5px;
   font-size: 1.2rem;
+  min-width: none;
+  min-width: 5.5rem;
 }

@@ -56,36 +56,43 @@ const nextConfig = {
         source: "/",
         destination: "/account/dashboard",
       },
-      {
-        source: "/:tenant/login/:path*",
-        destination: "/:tenant/login/:path*",
-      },
-      {
-        source: "/:tenant/signup/:path*",
-        destination: "/:tenant/signup/:path*",
-      },
-      {
-        source: "/:tenant/user/:path*",
-        destination: "/:tenant/user/:path*",
-      },
-      {
-        source: "/:tenant/map/:path*",
-        destination: "/:tenant/map/:path*",
-      },
-      {
-        source: "/:tenant/viewall/:path*",
-        destination: "/:tenant/viewall/:path*",
-      },
-      {
-        source: "/:tenant/:space/rooms/:room/:path*",
-        destination: "/:tenant/:space/:room/:path*",
-      },
-      {
-        source: "/:tenant/:space/:path*",
-        destination: "/:tenant/:space/room/:path*",
-      },
+      ...rewriteTenantPages(),
+      ...rewriteHubPages(),
+      ...mapSpaceAndRoomToSameRoute(),
     ];
   },
 };
+
+// We have to manually map even though the source and destination is same because these pages gets considered as dynamic space slug
+function rewriteTenantPages() {
+  const pages = ["login", "signup", "user", "map", "viewall"];
+  return pages.map((page) => ({
+    source: `/:tenant/${page}/:path*`,
+    destination: `/:tenant/${page}/:path*`,
+  }));
+}
+
+// We are maintaining different sets of file only for the hub
+function rewriteHubPages() {
+  const pages = ["stream", "participants", "blogs", "archive"];
+  return pages.map((page) => ({
+    source: `/:tenant/home/${page}`,
+    destination: `/:tenant/home/room/home/${page}`,
+  }));
+}
+
+// Mapping the space level pages and room level pages to the same instance
+function mapSpaceAndRoomToSameRoute() {
+  return [
+    {
+      source: "/:tenant/:space/rooms/:room/:path*",
+      destination: "/:tenant/:space/:room/:path*",
+    },
+    {
+      source: "/:tenant/:space/:path*",
+      destination: "/:tenant/:space/room/:path*",
+    },
+  ];
+}
 
 module.exports = withPWA(nextConfig);

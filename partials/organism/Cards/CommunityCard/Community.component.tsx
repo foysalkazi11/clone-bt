@@ -1,7 +1,6 @@
 "use client";
-
 import { useMutation } from "@apollo/client";
-import { faShareNodes } from "@fortawesome/pro-light-svg-icons";
+import { faInfo, faShareNodes } from "@fortawesome/pro-light-svg-icons";
 import { useUser } from "context/Auth.context";
 import React, { useState } from "react";
 import styles from "./Community.module.scss";
@@ -106,17 +105,27 @@ const CommunityCard = (props: CommunityProps) => {
         href={`/${tenant}/${slug}/${routes.library.participants}`}
         className={styles.community}
       >
-        <Tippy content={name}>
-          <div className={styles.community__hero}>
+        <div className={styles.community__hero}>
+          <Tippy content={name}>
             <img src={image?.url || getSpaceImage(spaceType)} alt="Card" />
+          </Tippy>
+          <IconButton
+            className={styles.action__share}
+            icon={faShareNodes}
+            variant="white"
+            size={30}
+          />
+          <Tippy content={space?.description}>
             <IconButton
-              className={styles.action__share}
-              icon={faShareNodes}
               variant="white"
-              size={30}
+              icon={faInfo}
+              className={"absolute top-2 right-2"}
+              size={20}
+              iconSize={14}
             />
-          </div>
-        </Tippy>
+          </Tippy>
+        </div>
+
         <div className={styles.community__content}>
           <span className="text-small">{members.length ?? 0} Members</span>
           <h5 className="headingFive">{name}</h5>
@@ -128,7 +137,9 @@ const CommunityCard = (props: CommunityProps) => {
   return (
     <article className={styles.community}>
       <div className={styles.community__hero}>
-        <img src={image?.url || getSpaceImage(spaceType)} alt="Card" />
+        <Tippy content={name}>
+          <img src={image?.url || getSpaceImage(spaceType)} alt="Card" />
+        </Tippy>
         <button className={styles.action__join} onClick={onJoin}>
           {joining ? <Spinner size={20} dense="10" /> : "Join"}
         </button>
@@ -138,6 +149,15 @@ const CommunityCard = (props: CommunityProps) => {
           variant="white"
           size={30}
         />
+        <Tippy content={space?.description}>
+          <IconButton
+            variant="white"
+            icon={faInfo}
+            className={"absolute top-2 right-2"}
+            size={20}
+            iconSize={14}
+          />
+        </Tippy>
       </div>
       <div className={styles.community__content}>
         <span className="text-small">{members.length ?? 0} Members</span>

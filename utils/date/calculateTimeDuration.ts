@@ -30,21 +30,22 @@ export function formatEventTime(
   startTime: string,
   endTime: string = "",
   duration = 0,
+  durationUnit: string = "Minutes" // Default to minutes
 ) {
   if (!startTime) return { duration: "", time: "" };
 
   const startDate = new Date(startTime);
-  const endDate = new Date(endTime);
 
-  // Format the time range and date
+  // Convert duration based on unit
+  const durationInMinutes = durationUnit === "Hours" ? duration * 60 : duration;
+
   const formattedStartTime = format(startDate, "h:mma");
-  const formattedEndTime = format(addMinutes(startDate, duration), "h:mma");
+  const formattedEndTime = format(addMinutes(startDate, durationInMinutes), "h:mma");
   const formattedDate = format(startDate, "EEEE, MMM d, yyyy");
 
-  // Combine into the desired output format
-  // return `${formattedStartTime} - ${formattedEndTime}, ${formattedDate}`;
   return {
     duration: `${formattedStartTime} - ${formattedEndTime}`,
     time: `${formattedDate}`,
   };
 }
+

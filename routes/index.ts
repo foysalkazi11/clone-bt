@@ -14,6 +14,8 @@ const routes = Object.freeze({
     verification: "/signup/verification",
   },
   library: {
+    stream: "stream",
+    shelves: "archive",
     meetups: "meetups",
     rooms: "rooms",
     participants: "participants",

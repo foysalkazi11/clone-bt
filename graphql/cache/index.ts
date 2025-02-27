@@ -30,6 +30,7 @@ const cache: InMemoryCacheConfig = {
             "$sortBy",
             "$chatId",
             "$meetId",
+            "$status",
           ],
           merge(existing, incoming) {
             const users = [...(existing?.users || [])];

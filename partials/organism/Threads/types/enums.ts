@@ -11,4 +11,8 @@ export enum SearchParams {
   MESSAGE_SHARE_POINTER = "share",
   /** Media id of the pointed media */
   MEDIA_ID = "mediaId",
+  /** Message type */
+  MESSAGE_TYPE = "type",
+  /** Space specific stream filter */
+  SPACE_FILTER = "space",
 }

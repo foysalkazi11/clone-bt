@@ -18,9 +18,6 @@ const DirectMessage = ({ params }: PageProps) => {
   const { left, right, toggle } = usePanel();
   const { tenant, profile } = params; // profile id and tenant id are passed as params in the URL path.
 
-  const searchParams = useSearchParams();
-  const memberName = searchParams.get(SearchParams.MEMBER_NAME) ?? "";
-
   const centerPanel = useSwipe({
     onSwipedLeft: () => toggle("right"),
     onSwipedRight: () => toggle("left"),

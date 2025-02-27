@@ -86,6 +86,10 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
     useToCreateOneToOneMeetup();
   // console.log({ userInfo, userId });
 
+  if (userInfo?._id === userId) {
+    return null;
+  }
+
   return (
     <div className={styles.userPopupMenu}>
       {startConversationLoading ? (

@@ -37,6 +37,7 @@ export const GET_MENTION_SUGGESTION = gql(`
       lastName
       email
       image
+      isInMeet
     }
   }
 `);

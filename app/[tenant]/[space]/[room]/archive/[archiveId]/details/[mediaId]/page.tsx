@@ -1,8 +1,5 @@
-"use client";
-import ContentDetails from "@atomic/pages/archive/details/page";
-
-const ContentDetailsPage = (props: PageProps) => {
-  return <ContentDetails {...props} />;
+const ShelvesDefault = () => {
+  return null;
 };
 
-export default ContentDetailsPage;
+export default ShelvesDefault;

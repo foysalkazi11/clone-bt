@@ -22,15 +22,12 @@ import { useUser } from "context/Auth.context";
 import useNavigation from "hooks/useNavigation";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useSwipe from "library/swipeable";
-import { MySpacesQuery } from "@type/graphql";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import AddToArchive from "app/[tenant]/[space]/[room]/@sidemenu/partials/partials/Archive";
-import LibraryMenu, {
-  SpaceMenu,
-  SettingsMenu,
-} from "app/[tenant]/[space]/[room]/@sidemenu/partials/partials/Navbar";
 import { TLink } from "data/menu";
+import LibraryMenu from "./menu/Library";
+import SpaceMenu from "./menu/Space";
+import SettingsMenu from "./menu/Settings";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -71,9 +68,11 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${space}/`)[1] || "";
 
-  const [active, setActive] = useState<TMenuType>(
-    isHome ? "Spaces" : "Library",
-  );
+  // const [active, setActive] = useState<TMenuType>(
+  //   isHome ? "Spaces" : "Library",
+  // );
+  const [active, setActive] = useState<TMenuType>("Library");
+
   const isLibrary = active === "Library";
 
   const handlers = useSwipe({
@@ -107,7 +106,6 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             {active}
           </h3>
           <span>
-            {isLibrary ? <AddToArchive /> : null}
             {isMobile && (
               <Link
                 href={

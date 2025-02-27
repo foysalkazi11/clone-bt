@@ -1,6 +1,6 @@
 "use client";
 
-import { faShareNodes } from "@fortawesome/pro-light-svg-icons";
+import { faInfo, faShareNodes } from "@fortawesome/pro-light-svg-icons";
 import React from "react";
 
 import styles from "./Community.module.scss";
@@ -39,25 +39,30 @@ const CommunityCard = (props: CommunityProps) => {
       });
     }
     return route;
-  }, []);
+  }, [navigation, props.entity.entityType, slug, space?.slug]);
   return (
     <Link href={cardRoute} className={styles.community}>
-      <Tippy
-        content={`${name} (${capitalizeFirstLetter(entityType?.toLowerCase() || "")})`}
-      >
-        <article className={styles.community__hero}>
+      <article className={styles.community__hero}>
+        <Tippy
+          content={`${name} (${capitalizeFirstLetter(entityType?.toLowerCase() || "")})`}
+        >
           <img
             src={image?.url || getSpaceImage(SpaceType.Community)}
             alt="Card"
           />
+        </Tippy>
+
+        <Tippy content={space?.description}>
           <IconButton
-            className={styles.action__share}
-            icon={faShareNodes}
             variant="white"
-            size={30}
+            icon={faInfo}
+            className={"absolute top-2 right-2"}
+            size={20}
+            iconSize={14}
           />
-        </article>
-      </Tippy>
+        </Tippy>
+      </article>
+
       <footer className={styles.community__content}>
         <span>{memberCount} Members</span>
         <h5>{name}</h5>

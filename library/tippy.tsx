@@ -4,8 +4,14 @@ import Tippy from "@tippyjs/react";
 
 const TippyTooltip = (props: TippyProps) => {
   const { content, placement = "top", arrow = true, ...rest } = props;
+
   return (
     <TippyComponent
+      onShow={(tooltipInstance) => {
+        if (String(tooltipInstance.props.content).length === 0) {
+          return false;
+        }
+      }}
       disabled={!content}
       delay={500}
       placement={placement}
@@ -31,7 +37,7 @@ const TippyTooltip = (props: TippyProps) => {
           {...attrs}
           data-popper-placement={placement}
         >
-          {content}
+          {content || null}
           {arrow && <div id="arrow" data-popper-arrow />}
         </div>
       )}
@@ -53,6 +59,11 @@ export const TippyPopover = ({
   const [ariaExpanded, setAriaExpanded] = React.useState(false);
   return (
     <Tippy
+      onShow={(tooltipInstance) => {
+        if (String(tooltipInstance.props.content).length === 0) {
+          return false;
+        }
+      }}
       trigger={trigger || "click"}
       interactive={true}
       placement={placement}
@@ -63,7 +74,7 @@ export const TippyPopover = ({
       appendTo="parent"
       onMount={() => setAriaExpanded(true)}
       onHide={() => setAriaExpanded(false)}
-      content={content}
+      content={content || null}
       disabled={!content}
       {...props}
     >
