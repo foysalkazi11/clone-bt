@@ -49,10 +49,10 @@ export const AvatarWithTimestamp = (content: ContentFragment) => {
         userName={userName || ""}
         // avatarClick={() => onAvatarClick(senderInfo?._id || "")}
       />
-      <span>{timestamp}</span>
+      <span className="text-sm">{timestamp}</span>
       {content.mediaType === MediaTypeEnum.Link ||
       content.mediaType === MediaTypeEnum.Blog ? null : size ? (
-        <span>{fileSize}</span>
+        <span className="text-xs">{fileSize}</span>
       ) : null}
     </div>
   );

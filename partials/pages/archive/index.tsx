@@ -19,7 +19,6 @@ import React, { Fragment, useState } from "react";
 import useNavigation from "hooks/useNavigation";
 import ShelfForm from "./partials/editForm/ShelfForm";
 import routes from "routes";
-import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
@@ -28,13 +27,18 @@ import useDebounce from "hooks/useDebounce";
 import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import FilterByTags from "./partials/filterByTags/FilterByTags.component";
-import { SpaceAccessEnum } from "@type/graphql";
+import { ArchiveTypeEnum, SpaceAccessEnum } from "@type/graphql";
 import useShelf from "./hooks/useShelf";
 import ContentList from "./partials/contents/ContentList.component";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import { theme } from "configs/themes";
 import { FlowDict } from "data/shelf";
 import { faEye, faFilter } from "@fortawesome/pro-light-svg-icons";
+import {
+  faSharedShelf,
+  faSourceShelf,
+} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { faFolders } from "@fortawesome/pro-solid-svg-icons";
 
 const ArchiveList = (
   props: PageProps & { contentFrom?: "archive" | "pageContent" },
@@ -110,6 +114,20 @@ const ArchiveList = (
         onCustomBack={isEdit ? () => setIsEdit(false) : null}
         hasSearch={!isEdit}
         title={isEdit ? "Edit Shelf" : shelf?.archiveName}
+        titlePrefix={
+          <Icon
+            className="mr-2"
+            icon={
+              shelf?.archiveType === ArchiveTypeEnum.NoFlow
+                ? faFolders
+                : shelfdata?.getASpaceArchiveById.isSourceVersion
+                  ? faSourceShelf
+                  : faSharedShelf
+            }
+            color="primary"
+            size={32}
+          />
+        }
         titleSuffix={
           <Fragment>
             {shelfdata?.getASpaceArchiveById.settings.archiveAccess ===
@@ -189,7 +207,7 @@ const ArchiveList = (
                     )?.icon || faFilter
                   }
                   size={15}
-                  className="mr-0"
+                  className="mr-2"
                   color="primary"
                 />
                 {capitalizeFirstLetter(
