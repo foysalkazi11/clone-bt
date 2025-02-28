@@ -6,6 +6,8 @@ import { TippyPopover } from "library/tippy";
 import Popover from "@popperjs/core";
 import { Instance } from "tippy.js";
 import styles from "./Menu.module.scss";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { Drawer } from "vaul";
 
 export type TMenu = {
   title: string;
@@ -105,7 +107,8 @@ const MenuItemWrapper = ({
 const Menu = (props: MenuProps) => {
   const { onOpen, children, items = [], placement = "bottom" } = props;
   const tippyInstance = useRef<Instance | null>(null);
-
+  const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const isMd = useMediaQuery("md");
   useEffect(() => {
     return () => tippyInstance.current?.destroy();
   }, []);
@@ -114,7 +117,23 @@ const Menu = (props: MenuProps) => {
     return children;
   }
 
-  return (
+  const handleClick = (event: React.MouseEvent) => {
+    event.stopPropagation(); // Prevents the event from bubbling up
+    // Your click handling logic here
+    setIsDrawerOpen(!isDrawerOpen);
+    event.preventDefault(); // Prevents the default link behavior (opening in a new tab)
+  };
+
+  return isMd ? (
+    <>
+      <div onClick={handleClick}>{children}</div>
+      <MenuOptionsWithinDrawer
+        menu={props?.items}
+        isDrawerOpen={isDrawerOpen}
+        setIsDrawerOpen={setIsDrawerOpen}
+      />
+    </>
+  ) : (
     <TippyPopover
       placement={placement}
       onCreate={(instance) => {
@@ -122,33 +141,31 @@ const Menu = (props: MenuProps) => {
       }}
       onShow={() => onOpen && onOpen()}
       content={
-        <div>
-          <div className={`${styles.menu__list} ${styles["menu__list--show"]}`}>
-            <ul>
-              {items.map(
-                (item) =>
-                  !item.hide && (
-                    <li key={item.title}>
-                      {item.submenu?.length ? (
-                        <Menu placement="right" items={item.submenu}>
-                          <MenuItemWrapper
-                            item={item}
-                            tippyInstance={tippyInstance}
-                            closeMenu={false}
-                          />
-                        </Menu>
-                      ) : (
+        <div className={`${styles.menu__list} ${styles["menu__list--show"]}`}>
+          <ul>
+            {items.map(
+              (item) =>
+                !item.hide && (
+                  <li key={item.title}>
+                    {item.submenu?.length ? (
+                      <Menu placement="right" items={item.submenu}>
                         <MenuItemWrapper
                           item={item}
                           tippyInstance={tippyInstance}
-                          closeMenu={true}
+                          closeMenu={false}
                         />
-                      )}
-                    </li>
-                  ),
-              )}
-            </ul>
-          </div>
+                      </Menu>
+                    ) : (
+                      <MenuItemWrapper
+                        item={item}
+                        tippyInstance={tippyInstance}
+                        closeMenu={true}
+                      />
+                    )}
+                  </li>
+                ),
+            )}
+          </ul>
         </div>
       }
     >
@@ -158,3 +175,55 @@ const Menu = (props: MenuProps) => {
 };
 
 export default Menu;
+
+type DrawerMenuOptionsProps = {
+  menu?: TMenu[];
+  isDrawerOpen: boolean;
+  setIsDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
+};
+export const MenuOptionsWithinDrawer = (props: DrawerMenuOptionsProps) => {
+  const { menu = [], isDrawerOpen, setIsDrawerOpen } = props;
+
+  const onHideDrawer = () => setIsDrawerOpen(false);
+  return (
+    <Drawer.Root
+      open={isDrawerOpen}
+      onClose={onHideDrawer}
+      onRelease={onHideDrawer}
+    >
+      <Drawer.Portal>
+        <Drawer.Content className={styles.drawer}>
+          <Drawer.Handle className={styles.drawer__handle} />
+
+          <ul className={styles.drawer__menu}>
+            {menu.map(
+              (item) =>
+                !item.hide && (
+                  <li
+                    key={item.title}
+                    className={` ${item.isSelected && styles["drawer__menu--active"]}`}
+                  >
+                    <button
+                      onClick={() => {
+                        if (item?.handler) {
+                          item?.handler(item);
+                          onHideDrawer();
+                        }
+                      }}
+                    >
+                      <Icon icon={item.icon} size={20} />
+                      {item.title}
+                    </button>
+                  </li>
+                ),
+            )}
+          </ul>
+        </Drawer.Content>
+        <Drawer.Overlay
+          className={styles.drawer__overlay}
+          onClick={onHideDrawer}
+        />
+      </Drawer.Portal>
+    </Drawer.Root>
+  );
+};
