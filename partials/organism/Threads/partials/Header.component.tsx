@@ -264,7 +264,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   );
 
   React.useEffect(() => {
-    if (isMount) {
+    if (isMount && debounceValue) {
       handleSearchMessage(debounceValue);
     }
   }, [debounceValue, handleSearchMessage, isMount]);
@@ -472,25 +472,25 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     handleLeaveSpace,
   ]);
 
-  const createOneToOneMeetup = (
-    users: ChatFragment["userList"],
-    memberName: string,
-  ) => {
-    if (!users || !users?.length)
-      return notification("error", "Participant not found!!!");
-    const filterUser = users?.filter((user) => user?._id !== userId);
-    if (!filterUser?.length)
-      return notification("error", "Participant not found!!!");
-    console.log("Call filterUser", filterUser);
-    // We can emit the socket event here
-    handleCreateOneToOneMeetup(
-      { displayName: memberName },
-      filterUser?.map((user) => ({
-        id: user?._id || "",
-        email: user?.email || "",
-      })),
-    );
-  };
+  // const createOneToOneMeetup = (
+  //   users: ChatFragment["userList"],
+  //   memberName: string,
+  // ) => {
+  //   if (!users || !users?.length)
+  //     return notification("error", "Participant not found!!!");
+  //   const filterUser = users?.filter((user) => user?._id !== userId);
+  //   if (!filterUser?.length)
+  //     return notification("error", "Participant not found!!!");
+  //   console.log("Call filterUser", filterUser);
+  //   // We can emit the socket event here
+  //   handleCreateOneToOneMeetup(
+  //     { displayName: memberName },
+  //     filterUser?.map((user) => ({
+  //       id: user?._id || "",
+  //       email: user?.email || "",
+  //     })),
+  //   );
+  // };
 
   return (
     <>
@@ -551,7 +551,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           )}
         </div>
 
-        {profile &&
+        {/* {profile &&
           profile !== userId &&
           (crateMeetupLoading ? (
             <Spinner size={32} variant="primary" className="mr-2" />
@@ -563,7 +563,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               className="mr-2"
               variant="outline"
             />
-          ))}
+          ))} */}
         {!isHome && (
           <div className="flex items-center gap-2">
             {/* {spaceMuteStatus?.getSpaceMuteStatus && (
