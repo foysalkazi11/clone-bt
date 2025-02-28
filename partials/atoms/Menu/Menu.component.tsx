@@ -108,7 +108,7 @@ const Menu = (props: MenuProps) => {
   const { onOpen, children, items = [], placement = "bottom" } = props;
   const tippyInstance = useRef<Instance | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
-  const isSM = useMediaQuery("sm");
+  const isMd = useMediaQuery("md");
   useEffect(() => {
     return () => tippyInstance.current?.destroy();
   }, []);
@@ -124,7 +124,7 @@ const Menu = (props: MenuProps) => {
     event.preventDefault(); // Prevents the default link behavior (opening in a new tab)
   };
 
-  return isSM ? (
+  return isMd ? (
     <>
       <div onClick={handleClick}>{children}</div>
       <MenuOptionsWithinDrawer
