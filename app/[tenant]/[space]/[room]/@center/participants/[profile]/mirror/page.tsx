@@ -8,7 +8,6 @@ import getCenterWidth from "utils/ui/getCenterWidth";
 import styles from "./page.module.scss";
 import useSwipe from "library/swipeable";
 import MessageThread from "@atomic/templates/messages/thread/Thread.template";
-import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useSearchParams } from "next/navigation";
 import imagePaths from "configs/images";

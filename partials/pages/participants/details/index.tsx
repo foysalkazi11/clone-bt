@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQuery, useReactiveVar } from "@apollo/client";
+import { useQuery, useReactiveVar } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Status from "@atomic/atoms/Status/Status.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
@@ -33,15 +33,7 @@ import { GET_CONTENTS } from "@graphql/contents.graphql";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import Tabs from "@atomic/atoms/Tabs/Tabs.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
-import {
-  Favorite_A_USER,
-  GET_USER_MUTE_AND_FAVORITE_STATUS,
-  GET_USER_MUTE_STATUS,
-  MUTE_A_USER,
-} from "@graphql/mute.graphql";
-import { useMuteStatus } from "context/Mute.context";
-import notification from "library/notification";
+import Menu from "@atomic/atoms/Menu/Menu.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -49,6 +41,7 @@ import { useUser } from "context/Auth.context";
 import { LocationAndTime } from "@atomic/pages/participants/partials/Timezone.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import TippyTooltip from "library/tippy";
+import { useUserMuteFavorite } from "hooks/api/user/useUserMuteFavorite";
 
 export interface PageProps {
   params: { profile: string; space: string; room: string };
@@ -67,16 +60,6 @@ const ProfileFeed = ({ params }: PageProps) => {
   // const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
   //   variables: { userId: params.profile },
   // });
-  const { data: userMuteAndFavoriteStatus } = useQuery(
-    GET_USER_MUTE_AND_FAVORITE_STATUS,
-    {
-      variables: { userId: params.profile },
-    },
-  );
-
-  const [toggleMuteUser] = useMutation(MUTE_A_USER);
-  const [toggleFavoriteUser] = useMutation(Favorite_A_USER);
-  const { updateMuteStatus } = useMuteStatus();
 
   const { data: user } = useQuery(GET_USER, {
     variables: { userId: params.profile },
@@ -88,6 +71,8 @@ const ProfileFeed = ({ params }: PageProps) => {
       variables: { nextToken: "", space: params.space, user: params.profile },
     },
   );
+  const { userMuteFavoriteStatus: userCurrentStatus, menus } =
+    useUserMuteFavorite(params.profile);
 
   const {
     data: contents,
@@ -104,109 +89,6 @@ const ProfileFeed = ({ params }: PageProps) => {
   });
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
-
-  const userCurrentStatus =
-    userMuteAndFavoriteStatus?.getUserMuteAndFavoriteStatus;
-
-  //handle mute media
-  const handleToggleMuteUser = useCallback(
-    async (userId: string) => {
-      try {
-        await toggleMuteUser({
-          variables: { userId },
-
-          update: (cache, result) => {
-            if (result.data?.muteAUser === undefined) return;
-            cache.updateQuery(
-              {
-                query: GET_USER_MUTE_AND_FAVORITE_STATUS,
-                variables: { userId },
-              },
-              (preCache) => {
-                if (!preCache) return;
-                return {
-                  getUserMuteAndFavoriteStatus: {
-                    ...preCache?.getUserMuteAndFavoriteStatus,
-                    isMuted: Boolean(result.data?.muteAUser),
-                  },
-                };
-              },
-            );
-            updateMuteStatus("muteUserList", userId, result.data?.muteAUser);
-          },
-        });
-        notification(
-          "success",
-          ` ${userCurrentStatus?.isMuted ? "UnMute" : "Mute"} successfully`,
-        );
-      } catch (error: any) {
-        console.log(error);
-        notification(
-          "error",
-          `${userCurrentStatus?.isMuted ? "UnMute" : "Mute"} failed. ${error?.message}`,
-        );
-      }
-    },
-    [toggleMuteUser, userCurrentStatus?.isMuted, updateMuteStatus],
-  );
-  //handle mute media
-  const handleToggleFavoriteUser = useCallback(
-    async (userId: string) => {
-      try {
-        await toggleFavoriteUser({
-          variables: { userId },
-
-          update: (cache, result) => {
-            if (result.data?.addAUserToFavorite === undefined) return;
-            cache.updateQuery(
-              {
-                query: GET_USER_MUTE_AND_FAVORITE_STATUS,
-                variables: { userId },
-              },
-              (preCache) => {
-                if (!preCache) return;
-                return {
-                  getUserMuteAndFavoriteStatus: {
-                    ...preCache?.getUserMuteAndFavoriteStatus,
-                    isFavorite: Boolean(result.data?.addAUserToFavorite),
-                  },
-                };
-              },
-            );
-          },
-        });
-        notification("success", ` Status update successfully`);
-      } catch (error: any) {
-        console.log(error);
-        notification("error", `Failed to update status ${error?.message}`);
-      }
-    },
-    [toggleFavoriteUser],
-  );
-
-  // mute menu
-  const menus: TMenu[] = React.useMemo(() => {
-    return [
-      {
-        title: `${userCurrentStatus?.isMuted ? "UnMute" : "Mute"} User`,
-        icon: faCommentSlash,
-        handler: () => handleToggleMuteUser(params.profile),
-        isSelected: userCurrentStatus?.isMuted,
-      },
-      {
-        title: `Favorite`,
-        icon: faStar,
-        handler: () => handleToggleFavoriteUser(params.profile),
-        isSelected: userCurrentStatus?.isFavorite,
-      },
-    ];
-  }, [
-    userCurrentStatus?.isMuted,
-    userCurrentStatus?.isFavorite,
-    handleToggleMuteUser,
-    params.profile,
-    handleToggleFavoriteUser,
-  ]);
 
   const onFetchMorePost = useCallback(async () => {
     if (posts?.listSingleUserMessages?.nextToken !== "") {

@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery } from "@apollo/client";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Options from "@atomic/molecules/Options.component";
+import Options from "@atomic/molecules/options/Options.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faChevronDown,
