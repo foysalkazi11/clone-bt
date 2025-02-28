@@ -80,6 +80,7 @@ const Space = (props: SpaceDropProps) => {
             />
           ))}
         </ul>
+        <div className="bg-white h-6 rounded-b-[15px]"></div>
       </div>
     </div>
   );
