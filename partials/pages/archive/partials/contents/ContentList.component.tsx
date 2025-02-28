@@ -16,6 +16,7 @@ import {
   faPencil,
 } from "@fortawesome/pro-light-svg-icons";
 import {
+  CommentIconEnum,
   ContentsQuery,
   LinkTypeEnum,
   MediaContentFragment,
@@ -51,6 +52,7 @@ import { getImage } from "@atomic/templates/contents/ContentList.component";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
 import MediaRollOverInfo from "@atomic/organism/MediaInfo/MediaInfo.organism";
+import { faComment } from "@fortawesome/pro-solid-svg-icons";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
@@ -145,10 +147,10 @@ const ContentList = (props: ContentListProps) => {
       ) : (
         contents.map((entity, index) => {
           const media = entity.mediaInfo!;
+          const status = entity.commentStatus;
           const {
             _id,
             name,
-            type,
             url,
             mediaType,
             senderInfo,
@@ -248,7 +250,7 @@ const ContentList = (props: ContentListProps) => {
                   <div className="flex items-center">
                     <Avatar
                       src={senderInfo?.image}
-                      size="1.0000rem"
+                      size="1rem"
                       className="mr-2"
                       userName={userName || ""}
                       avatarClick={() => onAvatarClick(senderInfo?._id || "")}
@@ -289,13 +291,14 @@ const ContentList = (props: ContentListProps) => {
                     >
                       <IconButton
                         variant="fade"
-                        icon={
-                          contentFrom === "archive"
-                            ? faCommentLines
-                            : faBarsStaggered
-                        }
+                        icon={getIcon(status!, contentFrom)}
                         size={20}
                         iconSize={16}
+                        color={
+                          status === CommentIconEnum.NotSeenComment
+                            ? "primary"
+                            : "#707070"
+                        }
                       />
                     </Link>
 
@@ -456,22 +459,6 @@ function MediaHeading({ name }: { name: string }) {
   );
 }
 
-// export function getImage(media: Content) {
-//   return {
-//     thumbnail: media?.customThumbnail || media?.image || "",
-//     icon:
-//       media?.linkMetaData?.platform?.favicon ||
-//       `/icons/${
-//         FILE_TYPE_ICONS[
-//           media?.mediaType === MediaTypeEnum.File
-//             ? media?.type?.replace("application/", "") ||
-//               getFileExtension(media?.url || media?.name || "unknown")
-//             : media?.mediaType
-//         ]
-//       }.svg`,
-//   };
-// }
-
 const getDetails = (content: Content, onShow: (content: Content) => void) => {
   if (content.mediaType === MediaTypeEnum.Blog) {
     return window.open(content.url, "_blank");
@@ -506,5 +493,22 @@ const isEmoji = (str: string) => {
   return emojiRegex.test(str);
 };
 
+function getIcon(
+  status: CommentIconEnum,
+  contentFrom: ContentListProps["contentFrom"],
+) {
+  if (contentFrom === "pageContent") return faBarsStaggered;
+
+  switch (status) {
+    case CommentIconEnum.NoComment:
+      return faComment;
+    case CommentIconEnum.Comment:
+      return faCommentLines;
+    case CommentIconEnum.NotSeenComment:
+      return faCommentLines;
+    default:
+      return faComment;
+  }
+}
 const ImageLoading = () =>
   createNumArray(10).map((num) => <ImageSkeleton key={num} />);

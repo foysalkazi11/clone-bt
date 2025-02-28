@@ -23,6 +23,7 @@ export type TMenu = {
 interface MenuProps {
   items?: TMenu[];
   children: React.ReactElement;
+  className?: string;
   placement?: Popover.Placement;
   onOpen?: () => void;
 }
@@ -103,7 +104,13 @@ const MenuItemWrapper = ({
 };
 
 const Menu = (props: MenuProps) => {
-  const { onOpen, children, items = [], placement = "bottom" } = props;
+  const {
+    onOpen,
+    children,
+    items = [],
+    placement = "bottom",
+    className,
+  } = props;
   const tippyInstance = useRef<Instance | null>(null);
 
   useEffect(() => {
@@ -116,6 +123,7 @@ const Menu = (props: MenuProps) => {
 
   return (
     <TippyPopover
+      className={className}
       placement={placement}
       onCreate={(instance) => {
         tippyInstance.current = instance;

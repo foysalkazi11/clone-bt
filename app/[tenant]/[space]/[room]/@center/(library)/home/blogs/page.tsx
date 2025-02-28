@@ -51,7 +51,7 @@ const BlogHub = () => {
   const { data: latest } = useQuery(GET_LATEST_BLOG, {
     variables: {
       input: {
-        limit: 20,
+        limit: 2,
       },
     },
   });
@@ -61,6 +61,7 @@ const BlogHub = () => {
       input: {
         forCard: true,
         spaceId: "home",
+        limit: 20,
       },
     },
   });
@@ -91,36 +92,39 @@ const BlogHub = () => {
         <IconButton icon={faEllipsisV} variant="outline" />
       </header>
       {activeTab === "news" ? (
-        <div className={styles.hub}>
-          <section>
-            <h3 className={styles.hub__heading}>Featured</h3>
-            <Card
-              height="13.1250rem"
-              {...featuredBlog}
-              href={navigate.toSpace({
-                page: routes.library.blogs,
-                extension: [featuredBlog?._id],
-              })}
-            />
-          </section>
-          <section className={styles.popular}>
-            <h3 className={styles.hub__heading}>Popular</h3>
-            <ul>
-              {popular?.getAllPopularBlogs.blogs.map((blog) => (
-                <List
-                  key={blog._id}
-                  {...blog}
-                  href={navigate.toSpace({
-                    page: routes.library.blogs,
-                    extension: [blog._id],
-                  })}
-                />
-              ))}
-            </ul>
-          </section>
-          <section className={styles.latest}>
+        <div className="px-4 py-4">
+          <div className="flex gap-4">
+            <section className="w-1/2">
+              <h3 className={styles.hub__heading}>Featured</h3>
+              <Card
+                height="100%"
+                {...featuredBlog}
+                href={navigate.toSpace({
+                  page: routes.library.blogs,
+                  extension: [featuredBlog?._id],
+                })}
+              />
+            </section>
+            <section className="w-1/2">
+              <h3 className={styles.hub__heading}>Popular</h3>
+              <ul className="flex flex-col gap-3">
+                {popular?.getAllPopularBlogs.blogs.map((blog) => (
+                  <List
+                    key={blog._id}
+                    {...blog}
+                    href={navigate.toSpace({
+                      page: routes.library.blogs,
+                      extension: [blog._id],
+                    })}
+                    // className="mb-3 last:mb-0"
+                  />
+                ))}
+              </ul>
+            </section>
+          </div>
+          <section className="mt-4">
             <h3 className={styles.hub__heading}>Latest</h3>
-            <ul>
+            <ul className="columns-3">
               {latest?.getAllRecentBlogs.blogs.map((blog) => (
                 <Card
                   key={blog._id}
@@ -154,19 +158,18 @@ const BlogHub = () => {
   );
 };
 
-type ListProps = BlogFragment & { href: string };
+type ListProps = BlogFragment & { href: string; className?: string };
 const List = (props: ListProps) => {
-  const { href, title, description, coverImage, approveStatus } = props;
+  const { href, title, description, coverImage, approveStatus, className } =
+    props;
   return (
-    <li>
-      <Link href={href} className={styles["list"]}>
-        <div className={styles["list__image-container"]}>
-          <img
-            src={coverImage || BLOG_PLACEHOLDER}
-            alt={title}
-            className={styles["list__image"]}
-          />
-        </div>
+    <li className={className}>
+      <Link href={href} className="h-20 flex gap-3 overflow-hidden">
+        <img
+          src={coverImage || BLOG_PLACEHOLDER}
+          alt={title}
+          className="h-full w-20 object-cover rounded-xl"
+        />
         <div className={styles["list__content"]}>
           <div className={styles["list__header"]}>
             <span className={styles["list__date"]}>
@@ -174,13 +177,9 @@ const List = (props: ListProps) => {
                 ? format(parseISO(approveStatus?.publishedAt), "MMM d, yyyy")
                 : ""}
             </span>
-            <h2 className={styles["list__title"]}>{title}</h2>
+            <h2 className="line-clamp-1 font-semibold text-sm">{title}</h2>
           </div>
-          <p className={styles["list__description"]}>
-            {description && description.length > 80
-              ? `${description?.slice(0, 80)}...`
-              : description}
-          </p>
+          <p className="line-clamp-2 text-xs ">{description}</p>
         </div>
       </Link>
     </li>

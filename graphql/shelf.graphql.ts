@@ -105,6 +105,7 @@ gql(`
       groupName
       slug
     }
+    commentStatus
     mediaInfo {
       ...MediaContent
     }

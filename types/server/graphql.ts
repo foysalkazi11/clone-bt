@@ -628,6 +628,12 @@ export enum ColorMoodEnum {
   Light = "LIGHT",
 }
 
+export enum CommentIconEnum {
+  Comment = "COMMENT",
+  NotSeenComment = "NOT_SEEN_COMMENT",
+  NoComment = "NO_COMMENT",
+}
+
 export type ControlSetting = {
   __typename?: "ControlSetting";
   notificationControlSetting: NotificationCentreSetting;
@@ -2168,6 +2174,7 @@ export type MediaVersion = {
   _id: Scalars["ID"]["output"];
   access?: Maybe<SpaceAccessEnum>;
   accessStatus?: Maybe<InviteStatusType>;
+  commentStatus?: Maybe<CommentIconEnum>;
   createdBy?: Maybe<UserProfile>;
   groupIds?: Maybe<Array<BasicGroup>>;
   hasAccess?: Maybe<Scalars["Boolean"]["output"]>;
@@ -10582,6 +10589,7 @@ export type MediaWithVersionFragment = {
   _id: string;
   access?: SpaceAccessEnum | null;
   accessStatus?: InviteStatusType | null;
+  commentStatus?: CommentIconEnum | null;
   groupIds?: Array<{
     __typename?: "BasicGroup";
     _id?: string | null;
@@ -10844,6 +10852,7 @@ export type HubShelfContentQuery = {
       _id: string;
       access?: SpaceAccessEnum | null;
       accessStatus?: InviteStatusType | null;
+      commentStatus?: CommentIconEnum | null;
       groupIds?: Array<{
         __typename?: "BasicGroup";
         _id?: string | null;
@@ -10953,6 +10962,7 @@ export type ShelfContentQuery = {
       _id: string;
       access?: SpaceAccessEnum | null;
       accessStatus?: InviteStatusType | null;
+      commentStatus?: CommentIconEnum | null;
       groupIds?: Array<{
         __typename?: "BasicGroup";
         _id?: string | null;
@@ -11059,6 +11069,7 @@ export type CreateNewMediaDataMutation = {
       _id: string;
       access?: SpaceAccessEnum | null;
       accessStatus?: InviteStatusType | null;
+      commentStatus?: CommentIconEnum | null;
       groupIds?: Array<{
         __typename?: "BasicGroup";
         _id?: string | null;
@@ -11154,6 +11165,7 @@ export type EditAMediaDataMutation = {
     _id: string;
     access?: SpaceAccessEnum | null;
     accessStatus?: InviteStatusType | null;
+    commentStatus?: CommentIconEnum | null;
     groupIds?: Array<{
       __typename?: "BasicGroup";
       _id?: string | null;
@@ -11281,6 +11293,7 @@ export type MediaVersionQuery = {
     _id: string;
     access?: SpaceAccessEnum | null;
     accessStatus?: InviteStatusType | null;
+    commentStatus?: CommentIconEnum | null;
     groupIds?: Array<{
       __typename?: "BasicGroup";
       _id?: string | null;
@@ -17003,6 +17016,7 @@ export const MediaWithVersionFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "commentStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "mediaInfo" },
@@ -30778,6 +30792,7 @@ export const HubShelfContentDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "commentStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "mediaInfo" },
@@ -31189,6 +31204,7 @@ export const ShelfContentDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "commentStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "mediaInfo" },
@@ -31485,6 +31501,7 @@ export const CreateNewMediaDataDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "commentStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "mediaInfo" },
@@ -31724,6 +31741,7 @@ export const EditAMediaDataDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "commentStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "mediaInfo" },
@@ -32069,6 +32087,7 @@ export const MediaVersionDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "commentStatus" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "mediaInfo" },
