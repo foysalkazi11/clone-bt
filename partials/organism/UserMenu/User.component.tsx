@@ -52,7 +52,7 @@ const UserMenu = () => {
     let initialTheme: any;
     if (typeof window !== "undefined") {
       if (localStorage.getItem("theme")) {
-        initialTheme = await localStorage.getItem("theme");
+        initialTheme = localStorage.getItem("theme");
         document.body.classList.remove(`${initialTheme}-theme`);
       }
     }
