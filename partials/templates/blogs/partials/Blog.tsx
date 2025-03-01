@@ -111,7 +111,7 @@ const BlogView = (props: Blog) => {
         </span>
       );
     }
-    if (isToday(parseISO(publishDate))) {
+    if (publishDate && isToday(parseISO(publishDate))) {
       return (
         <span className={className}>
           <Icon
