@@ -54,7 +54,7 @@ const BlogView = (props: Blog) => {
   } = props;
 
   console.log("Temporary Log for BlogView");
-  console.log(_id, title , createdAt, isPublished, publishDate, blogView );
+  console.log(_id, title, createdAt, isPublished, publishDate, blogView);
   const { name: tenantName, slug: tenantSlug } = useTenant();
   const router = useRouter();
   const { navigate } = usePanel();
@@ -123,7 +123,7 @@ const BlogView = (props: Blog) => {
             className="mr-1"
             color="var(--color-pending)"
           />
-          {publishDate && format(parseISO(publishDate), "MM.dd.yy")}
+          {format(parseISO(publishDate), "MM.dd.yy")}
         </span>
       );
     }
