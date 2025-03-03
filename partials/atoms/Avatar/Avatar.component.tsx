@@ -12,6 +12,8 @@ interface AvatarProps {
   userName?: string;
   avatarClick?: () => void;
   statusPosition?: "top-right" | "bottom-right" | "top-left" | "bottom-left";
+  indicatorStyle?: React.CSSProperties;
+  indicatorSize?: "small" | "regular";
 }
 
 const Avatar = (props: AvatarProps) => {
@@ -23,6 +25,8 @@ const Avatar = (props: AvatarProps) => {
     userName = "",
     avatarClick = () => {},
     statusPosition = "bottom-left",
+    indicatorStyle = "",
+    indicatorSize = "small",
   } = props;
   const user = useUser();
   const userImg = user?.id
@@ -42,6 +46,14 @@ const Avatar = (props: AvatarProps) => {
         onClick={avatarClick}
       >
         <img className={styles.avatar__img} src={userImg} alt="Logo" />
+        {(status === "online" || status === "offline") && (
+          <div
+            className={`${styles[`indicator--${indicatorSize}`]} ${styles.indicator} ${styles[`indicator--${status}`]}`}
+            style={{
+              ...indicatorStyle,
+            }}
+          />
+        )}
       </figure>
     </AvatarUnderToolTip>
   );
