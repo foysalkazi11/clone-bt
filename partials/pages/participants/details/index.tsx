@@ -15,11 +15,11 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faCommentLines,
   faCameraWeb,
-  faPhone,
   faPersonCircleCheck,
   faEllipsisV,
   faCommentSlash,
   faIdBadge,
+  faHeadphones,
 } from "@fortawesome/pro-light-svg-icons";
 import { faStar } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
@@ -42,6 +42,8 @@ import { LocationAndTime } from "@atomic/pages/participants/partials/Timezone.co
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import TippyTooltip from "library/tippy";
 import { useUserMuteFavorite } from "hooks/api/user/useUserMuteFavorite";
+import { faEnvelope, faPhone } from "@fortawesome/pro-solid-svg-icons";
+import { formatPhoneNumber } from "utils/string/formatePhoneNumber";
 
 export interface PageProps {
   params: { profile: string; space: string; room: string };
@@ -146,12 +148,20 @@ const ProfileFeed = ({ params }: PageProps) => {
           </div>
         </Actionbar>
         <div className={styles.summary}>
-          <Avatar size={200} src={member?.image} />
+          <Avatar
+            size={200}
+            src={member?.image}
+            status={status[member?._id!] ? "online" : "offline"}
+            statusPosition="top-right"
+            indicatorSize="regular"
+          />
+          <div className="-m-5 z-10 flex justify-center flex-col items-center pb-6">
+            <h3 className="px-5 py-[2px] bg-primary rounded-[4px] text-[21px] text-white">{`${getUserName(member)}`}</h3>
+            <span className="text-[18px] text-[var(--foreground-dark)]">
+              {member?.title}
+            </span>
+          </div>
           <div className={styles.summary__info}>
-            <h3>
-              <Status className="mr-2" online={status[member?._id!]} />
-              {`${getUserName(member)}`}
-            </h3>
             <div>
               <LocationAndTime
                 location={member?.location || ""}
@@ -165,8 +175,10 @@ const ProfileFeed = ({ params }: PageProps) => {
                 <IconButton icon={faEllipsisV} size={28} />
               </Menu> */}
             </div>
-          </div>
-          <div className={styles.summary__details}>
+            {/* <h3>
+              <Status className="mr-2" online={status[member?._id!]} />
+              {`${getUserName(member)}`}
+            </h3> */}
             <menu className={styles.summary__menu}>
               {directMessage &&
                 (startConversationLoading ? (
@@ -205,37 +217,49 @@ const ProfileFeed = ({ params }: PageProps) => {
                     />
                   </TippyTooltip>
                 ))}
-              {/* {latestPostAndContent && (
-                <Link
-                  className={styles.summary__menu_badge}
-                  href={navigation.toSpace({
-                    page: routes.library.participants,
-                    queryParams: { user: member?._id! },
-                  })}
-                >
-                  {member?.postCount}
-                </Link>
-              )} */}
+              {directMeet && params?.profile !== userId && (
+                <TippyTooltip content="DM Call">
+                  <IconButton
+                    // onClick={() => handleCreateOneToOneMeetup(member)}
+                    size={20}
+                    icon={faHeadphones}
+                  />
+                </TippyTooltip>
+              )}
             </menu>
-            <div className="flex items-center gap-5">
-              {member?.phoneNumber && (
-                <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faPhone} className="mr-1" />
-                  {`${member?.phoneNumber}`}
-                </p>
-              )}
-              {member?.title && (
-                <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faIdBadge} className="mr-1" />
-                  {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
-                </p>
-              )}
-            </div>
+          </div>
+          <div className={styles.summary__details}>
+            {member?.phoneNumber && (
+              <p className={styles.summary__details__text}>
+                <span className="mr-2 p-1 bg-[var(--background)] rounded-md">
+                  <FontAwesomeIcon icon={faPhone} />
+                </span>
+                <a
+                  href={`tel:${member.phoneNumber}`}
+                  className="hover:text-[var(--primary)] transition-colors"
+                >
+                  {formatPhoneNumber(member.phoneNumber)}
+                </a>
+              </p>
+            )}
+
+            {member?.email && (
+              <p className={styles.summary__details__text}>
+                <span className="mr-2 p-1 bg-[var(--background)] rounded-md">
+                  <FontAwesomeIcon icon={faEnvelope} />
+                </span>
+                <a
+                  href={`mailto:${member.email}`}
+                  className="hover:text-[var(--primary)] transition-colors"
+                >
+                  {member.email}
+                </a>
+              </p>
+            )}
           </div>
         </div>
         <div className={styles.divider}>
           <Tabs
-            centered
             ariaLabel="Latest Data from Participants"
             tabs={[
               {
@@ -270,6 +294,14 @@ const ProfileFeed = ({ params }: PageProps) => {
                     contents={contents?.listUserFileBundle.mediaData ?? []}
                     contentFrom="pageContent"
                   />
+                ),
+              },
+              {
+                label: "Bio",
+                content: (
+                  <div className="p-4">
+                    <p className="text-left">{member?.description}</p>
+                  </div>
                 ),
               },
             ]}

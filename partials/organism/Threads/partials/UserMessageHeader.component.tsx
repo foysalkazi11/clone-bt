@@ -368,22 +368,21 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
               variant="outline"
             />
           ))}
-        {!isHome && (
-          <div className="flex items-center gap-2">
-            {/* {spaceMuteStatus?.getSpaceMuteStatus && (
+
+        <div className="flex items-center gap-2">
+          {/* {spaceMuteStatus?.getSpaceMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
             )}
             {isFavourite && <Icon icon={faStar} size={20} />} */}
-            <Menu placement="bottom-end" items={menus}>
-              <IconButton
-                size={32}
-                icon={faEllipsisV}
-                className="pointer"
-                variant="outline"
-              />
-            </Menu>
-          </div>
-        )}
+          <Menu placement="bottom-end" items={menus}>
+            <IconButton
+              size={32}
+              icon={faEllipsisV}
+              className="pointer"
+              variant="outline"
+            />
+          </Menu>
+        </div>
       </header>
 
       {/* <div className={styles.searchContainer}>

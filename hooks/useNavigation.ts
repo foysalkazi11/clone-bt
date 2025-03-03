@@ -57,7 +57,7 @@ const useNavigation = () => {
       isRoom: keepContext ? params.room !== "room" : inRoom,
       isMeet: keepContext ? (meetup ? meetup !== "meetup" : false) : inMeet,
       tenant: url.tenant ?? params.tenant,
-      space: url.space ?? params.space,
+      space: url.space ?? (params.space || "home"),
       room: url.room ?? params.room,
       meetup,
       page: url.page ?? routes.library.participants,
