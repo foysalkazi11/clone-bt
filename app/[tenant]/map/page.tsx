@@ -112,17 +112,15 @@ function SpaceNavigator() {
           }
         />
         <div className="flex justify-center items-center mt-12 mb-7 ml-5">
-          <div className={styles.space}>
-            <h3 className={styles.space__title}>
-              <span className={styles.space__type}>
-                <Icon icon={faBtHub} color="primary" />
-              </span>
-              Space Hub
-            </h3>
+          <div className="min-w-60 bg-white py-3 relative rounded-2xl hover:drop-shadow-xl">
+            <span className={styles.space__type}>
+              <Icon icon={faBtHub} color="primary" />
+            </span>
+            <h3 className={styles.space__title}>Space Hub</h3>
           </div>
         </div>
         <DndContext onDragEnd={handleDragEnd}>
-          <div
+          <ul
             className={styles.page__flow}
             style={{ maxWidth: showPanel ? "62.5rem" : "78.125rem" }}
           >
@@ -134,7 +132,7 @@ function SpaceNavigator() {
                 onSelect={onSelect}
               />
             ))}
-          </div>
+          </ul>
         </DndContext>
       </main>
       <InfoPanel
