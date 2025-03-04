@@ -55,6 +55,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
+import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 
 const toolBoxMenus: {
   name: string;
@@ -87,24 +88,6 @@ const toolBoxMenus: {
     icon: faHand,
   },
 ];
-
-const withMeetupParticipantProvider = (
-  WrappedComponent: React.ComponentType, // Specify the props type here
-) => {
-  const WrappedComponentWithDisplayName = (props: any) => {
-    // Use ToolbarProps for props
-    const { state } = useMeetup();
-
-    if (!state.localParticipant) return <WrappedComponent {...props} />;
-    return (
-      <MeetupParticipantProvider participant={state.localParticipant}>
-        <WrappedComponent {...props} />
-      </MeetupParticipantProvider>
-    );
-  };
-  WrappedComponentWithDisplayName.displayName = `WithMeetupParticipantProvider(${WrappedComponent.displayName || WrappedComponent.name || "Component"})`;
-  return WrappedComponentWithDisplayName;
-};
 
 const Toolbar = () => {
   const { handleRedirect } = useJoinMeetup();
