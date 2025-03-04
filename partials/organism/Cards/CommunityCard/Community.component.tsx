@@ -22,6 +22,7 @@ import Tippy from "library/tippy";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import getSpaceImage from "utils/image/getSpaceImage";
 import { useTenant } from "context/Tenant.context";
+import useHover from "hooks/interface/useHover";
 
 interface CommunityProps {
   space: SpaceFragment & {
@@ -39,9 +40,8 @@ const CommunityCard = (props: CommunityProps) => {
   const { id: userId } = useUser();
   const router = useRouter();
   const navigation = useNavigation();
-
   const [joining, setJoining] = useState(false);
-
+  const [ref, hover] = useHover();
   const [joinSpace] = useMutation(JOIN_SPACE, {
     update(cache) {
       // Updating my space count
@@ -104,6 +104,7 @@ const CommunityCard = (props: CommunityProps) => {
       <Link
         href={`/${tenant}/${slug}/${routes.library.participants}`}
         className={styles.community}
+        ref={ref}
       >
         <div className={styles.community__hero}>
           <Tippy content={name}>
@@ -115,15 +116,17 @@ const CommunityCard = (props: CommunityProps) => {
             variant="white"
             size={30}
           />
-          <Tippy content={space?.description}>
-            <IconButton
-              variant="white"
-              icon={faInfo}
-              className={"absolute top-2 right-2"}
-              size={20}
-              iconSize={14}
-            />
-          </Tippy>
+          {hover && (
+            <Tippy content={space?.description}>
+              <IconButton
+                variant="white"
+                icon={faInfo}
+                className={"absolute top-2 right-2"}
+                size={20}
+                iconSize={14}
+              />
+            </Tippy>
+          )}
         </div>
 
         <div className={styles.community__content}>
@@ -135,7 +138,7 @@ const CommunityCard = (props: CommunityProps) => {
   }
 
   return (
-    <article className={styles.community}>
+    <article className={styles.community} ref={ref}>
       <div className={styles.community__hero}>
         <Tippy content={name}>
           <img src={image?.url || getSpaceImage(spaceType)} alt="Card" />
@@ -149,15 +152,17 @@ const CommunityCard = (props: CommunityProps) => {
           variant="white"
           size={30}
         />
-        <Tippy content={space?.description}>
-          <IconButton
-            variant="white"
-            icon={faInfo}
-            className={"absolute top-2 right-2"}
-            size={20}
-            iconSize={14}
-          />
-        </Tippy>
+        {hover && (
+          <Tippy content={space?.description}>
+            <IconButton
+              variant="white"
+              icon={faInfo}
+              className={"absolute top-2 right-2"}
+              size={20}
+              iconSize={14}
+            />
+          </Tippy>
+        )}
       </div>
       <div className={styles.community__content}>
         <span className="text-small">{members.length ?? 0} Members</span>

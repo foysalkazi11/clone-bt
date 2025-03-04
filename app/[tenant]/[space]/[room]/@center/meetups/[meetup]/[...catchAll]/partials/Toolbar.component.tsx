@@ -113,6 +113,8 @@ const Toolbar = () => {
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
+  //console.log({ tootipParticipants: participantState });
+
   // console.log({ participantState: participantState });
   //console.log({ isPushedToolbar: participantState.isPaused });
   const pathname = usePathname();
@@ -122,11 +124,11 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-  const { toggle } = usePanel();
+  //const { toggle } = usePanel();
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
-  const { currentMeetups } = useMeetupContext();
+  //const { currentMeetups } = useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  const { currentMeetup } = currentMeetups;
+  //const { currentMeetup } = currentMeetups;
   // const currentMeetup = React.useMemo(
   //   () => currentMeetups?.findMeetup(meetupId),
   //   [currentMeetups, meetupId],
@@ -138,7 +140,7 @@ const Toolbar = () => {
   //   toolBarIsPreview: state.isPreviewActive,
   // });
   //console.log({  });
-  console.log({ currentMeetup });
+  //console.log({ currentMeetup });
   //console.log({ stateMeetup: state });
 
   const leaveMeetup = React.useCallback(async () => {

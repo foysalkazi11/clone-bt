@@ -10,8 +10,10 @@ import {
   faEllipsisVertical,
   faGear,
   faMagnifyingGlass,
+  faMapPin,
   faMicrophoneSlash,
   faPlus,
+  faUserXmark,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCircleCheck as faCircleCheckBold,
@@ -22,7 +24,7 @@ import React, { useEffect, useRef } from "react";
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
-import { useMeetup } from "@av-meetup-react/contexts";
+import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
 import { RemoteParticipant } from "livekit-client";
 import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
 import routes from "routes";
@@ -43,7 +45,7 @@ import {
 } from "@av-meetup-core/enums";
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { useMuteControl,useWhisperControl } from "@av-meetup-react/hooks";
+import { useMuteControl, useWhisperControl } from "@av-meetup-react/hooks";
 //import { useWhisperControl } from "hooks/useWhisperControl";
 
 const numberArr = createNumArray(10);
@@ -55,12 +57,19 @@ type ParticipantsPageProps = {
 };
 
 const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
-  const { service } = useMeetup();
+  const { service, state } = useMeetup();
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
-  const participants = (currentMeetup?.session?.participants || []) as unknown as RemoteParticipant[];
-  const { muteAll, unmuteAll } = useMuteControl(participants);
-  
+  const participants = (currentMeetup?.session?.participants ||
+    []) as unknown as RemoteParticipant[];
+  const { muteAll, unmuteAll } = useMuteControl(state.remoteParticipant);
+  const { state: participantState } = useMeetupParticipant();
+
+  const isUserPermitted = React.useMemo(
+    () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
+    [participantState?.userInfo?.role],
+  );
+
   const handleGuestRequestAction = React.useCallback(
     async (data: GuestRequestActionTypes) => {
       if (!service) return;
@@ -71,7 +80,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         notification("error", `Failed to request ${data.action}`);
       }
     },
-    [service]
+    [service],
   );
 
   const menus: TMenu[] = React.useMemo(() => {
@@ -80,19 +89,22 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         title: "Settings",
         icon: faGear,
       },
-      {
+
+      // {
+      //   title: "Unmute All",
+      //   icon: faCommentLines,
+      //   handler: unmuteAll,
+      // },
+    ];
+    if (isUserPermitted) {
+      menu.push({
         title: "Mute All",
         icon: faMicrophoneSlash,
         handler: muteAll,
-      },
-      {
-        title: "Unmute All",
-        icon: faCommentLines,
-        handler: unmuteAll,
-      },
-    ];
+      });
+    }
 
-    if (currentMeetup?.session?.requests?.length) {
+    if (currentMeetup?.session?.requests?.length && isUserPermitted) {
       menu.push(
         {
           title: "Accept All",
@@ -113,7 +125,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
               meetup: currentMeetup.id || "",
               session: currentMeetup.session?._id || "",
             }),
-        }
+        },
       );
     }
 
@@ -124,7 +136,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
     currentMeetup?.session?.requests?.length,
     handleGuestRequestAction,
     muteAll,
-    unmuteAll,
+    isUserPermitted,
   ]);
 
   return (
@@ -151,12 +163,12 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         </Menu>
       </Actionbar>
       <div className={styles.wrapper}>
+        <WaitingRoomParticipants />
         {chatId ? <ParticipantList searchTerm={""} /> : <CurrentParticipant />}
       </div>
     </React.Fragment>
   );
 };
-
 
 type WaitingRoomParticipantsProps = {
   waitingParticipants: AVSessionRequests[];
@@ -314,8 +326,16 @@ type ParticipantProps = {
 const CurrentParticipant = () => {
   const { state } = useMeetup();
   const participants = state?.remoteParticipant || [];
+  const { state: participantState } = useMeetupParticipant();
+  const { mute } = useMuteControl(participants);
+  // console.log({
+  //   remoteParticipants: participants,
+  //   localParticipant: state.localParticipant,
+  //   participants: participantState,
+  // });
 
-  const { mute, unmute } = useMuteControl(participants);
+  const isUserPermitted =
+    participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host;
 
   const {
     startWhisper,
@@ -332,19 +352,20 @@ const CurrentParticipant = () => {
     if (isWhisperActive) {
       endWhisper();
     } else {
-      startWhisper();createOffer();
+      startWhisper();
+      createOffer();
     }
   };
 
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
-  
+
   useEffect(() => {
     if (localAudioRef.current && localStream) {
       (localAudioRef.current as HTMLAudioElement).srcObject = localStream;
     }
   }, [localStream]);
-  
+
   useEffect(() => {
     if (remoteAudioRef.current && remoteStream) {
       (remoteAudioRef.current as HTMLAudioElement).srcObject = remoteStream;
@@ -370,6 +391,7 @@ const CurrentParticipant = () => {
     );
     router.push(streamRoute);
   };
+
   return (
     <div className={styles.participantContainer}>
       {state?.remoteParticipant?.map((participant, index) => {
@@ -386,25 +408,50 @@ const CurrentParticipant = () => {
               </p>
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>
-            <TippyTooltip content="Mute">
-                <IconButton icon={faMicrophoneSlash} size={32} iconSize={18} onClick={() => mute(participant.sid)} />
-              </TippyTooltip>
-              <TippyTooltip content="Unmute">
-                <IconButton icon={faCommentLines} size={32} iconSize={18} onClick={() => unmute(participant.sid)} />
-              </TippyTooltip>
               <TippyTooltip content="Whisper">
-                <IconButton icon={faEar} size={32} iconSize={18} onClick={toggleWhisper}  />
+                <IconButton
+                  icon={faEar}
+                  size={32}
+                  iconSize={18}
+                  onClick={toggleWhisper}
+                />
               </TippyTooltip>
-              <IconButton
-                icon={faCommentLines}
-                size={32}
-                iconSize={18}
-                onClick={() =>
-                  redirectStream(userInfo?.userId, userInfo?.displayName)
+              <TippyTooltip content="Private Message">
+                <IconButton
+                  icon={faCommentLines}
+                  size={32}
+                  iconSize={18}
+                  onClick={() =>
+                    redirectStream(userInfo?.userId, userInfo?.displayName)
+                  }
+                />
+              </TippyTooltip>
+
+              <Menu
+                items={
+                  isUserPermitted
+                    ? [
+                        {
+                          title: "Pin Speaker",
+                          icon: faMapPin,
+                        },
+                        {
+                          title: "Mute",
+                          icon: faMicrophoneSlash,
+                          handler: () => mute(participant.sid),
+                        },
+                        {
+                          title: "Remove",
+                          icon: faUserXmark,
+                        },
+                      ]
+                    : []
                 }
-              />
-              <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
-            </div><audio ref={localAudioRef} autoPlay muted />
+              >
+                <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
+              </Menu>
+            </div>
+            <audio ref={localAudioRef} autoPlay muted />
             <audio ref={remoteAudioRef} autoPlay />
           </div>
         );
