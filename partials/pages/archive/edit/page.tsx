@@ -60,7 +60,8 @@ const mediaEditDefault: TMediaEdit = {
 const ContentEdit = ({ params }: PageProps) => {
   const { archiveId, mediaId } = params;
   const navigate = useNavigation();
-
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const [toggleTab, setToggleTab] = useState(true);
   const [accessType, setAccessType] = useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
@@ -135,11 +136,15 @@ const ContentEdit = ({ params }: PageProps) => {
     <div>
       <Actionbar
         onBack={() =>
-          navigate.toSpace({
-            keepContext: true,
-            page: routes.library.shelves,
-            extension: [archiveId, "media", mediaId],
-          })
+          navigate.toSpace(
+            {
+              keepContext: true,
+              page: routes.library.shelves,
+              extension: [archiveId, "media", mediaId],
+            },
+            isRoom,
+            isMeetup,
+          )
         }
         title="Edit Media"
       />
