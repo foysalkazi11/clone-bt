@@ -41,7 +41,10 @@ import {
 import { faFolders } from "@fortawesome/pro-solid-svg-icons";
 
 const ArchiveList = (
-  props: PageProps & { contentFrom?: "archive" | "pageContent" },
+  props: PageProps & {
+    contentFrom?: "archive" | "pageContent";
+    viewFrom?: "space" | "meetup";
+  },
 ) => {
   const { archiveId, space } = props.params;
   const router = useRouter();
@@ -77,6 +80,7 @@ const ArchiveList = (
     variables,
     //fetchPolicy: "cache-and-network", // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
   });
+  console.log({ data });
 
   const shelf = shelfdata?.getASpaceArchiveById.archiveInfo || null;
   const toggleShelf = useShelf({});
@@ -111,7 +115,19 @@ const ArchiveList = (
   return (
     <Fragment>
       <Actionbar
-        onCustomBack={isEdit ? () => setIsEdit(false) : null}
+        onCustomBack={
+          isEdit
+            ? () => setIsEdit(false)
+            : props?.viewFrom === "meetup"
+              ? () =>
+                  router.push(
+                    toSpace({
+                      page: routes.library.shelves,
+                      keepContext: true,
+                    }),
+                  )
+              : null
+        }
         hasSearch={!isEdit}
         title={isEdit ? "Edit Shelf" : shelf?.archiveName}
         titlePrefix={

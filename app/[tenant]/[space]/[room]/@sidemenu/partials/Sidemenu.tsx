@@ -2,7 +2,6 @@
 
 import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
-  faArrowRight,
   faBooks as faBooksSolid,
   faGear as faGearSolid,
 } from "@fortawesome/pro-solid-svg-icons";
@@ -33,6 +32,8 @@ import { TLink } from "data/menu";
 import LibraryMenu from "./menu/Library";
 import SpaceMenu from "./menu/Space";
 import SettingsMenu from "./menu/Settings";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faArrowRight } from "@fortawesome/pro-regular-svg-icons";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -121,29 +122,26 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           <span>
             {isMobile && (
               <>
-                {params.space !== "home" && (
-                  <Icon
-                    className="ml-5 mr-4"
-                    icon={isHome ? faHome : faBtHub}
-                    size={24}
-                    onClick={handleNavigation}
-                  />
-                )}
-
                 <Icon
+                  className="ml-5 mr-4"
+                  icon={isHome ? faHome : faBtHub}
+                  size={24}
+                  onClick={handleNavigation}
+                />
+
+                {/* <Icon
                   // className="ml-5"
                   icon={faArrowRight}
                   size={24}
                   onClick={() => closePanel("left")}
+                /> */}
+                <IconButton
+                  variant="fade"
+                  icon={faArrowRight}
+                  // size={30}
+                  // className="mr-2"
+                  iconColor={undefined}
                 />
-
-                {/* <IconButton
-                      variant="fade"
-                      icon={faArrowRight}
-                      // size={30}
-                      className="mr-2"
-                      iconColor={isMobile ? undefined : "primary"}
-                    /> */}
               </>
             )}
           </span>
