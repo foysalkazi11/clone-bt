@@ -48,7 +48,7 @@ const ArchiveFilters = () => {
         <IconButton icon={faPlus} variant="outline" />
       </Actionbar>
       <section className="py-10 px-8">
-        <RadioButton
+        {/* <RadioButton
           options={SHELVE_TYPE}
           selected={shelveType}
           onChange={(e) => {
@@ -57,7 +57,7 @@ const ArchiveFilters = () => {
             );
           }}
           className="mb-5"
-        />
+        /> */}
         <table className={styles.table}>
           <thead>
             <th>

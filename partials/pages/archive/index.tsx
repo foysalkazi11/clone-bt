@@ -80,14 +80,12 @@ const ArchiveList = (
     variables,
     //fetchPolicy: "cache-and-network", // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
   });
-  console.log({ data });
-
   const shelf = shelfdata?.getASpaceArchiveById.archiveInfo || null;
   const toggleShelf = useShelf({});
 
   const [deleteShelf] = useMutation(DELETE_SHELF, {
     update: (cache) => {
-      cache.evict({ id: `${shelf?.__typename}:${archiveId}` });
+      cache.evict({ id: `ShelfVersion:${archiveId}` });
     },
     onCompleted: () => {
       router.push(
@@ -197,7 +195,8 @@ const ArchiveList = (
                 });
                 router.push(
                   toSpace({
-                    page: routes.library.meetups,
+                    keepContext: true,
+                    page: routes.library.shelves,
                   }),
                 );
               }}
@@ -251,6 +250,7 @@ const ArchiveList = (
         </header>
 
         <ContentList
+          className="grid-cols-4 gap-3"
           loading={loading}
           contents={data?.getAllMediaDataByArchiveId.mediaData || []}
           observer={observer}

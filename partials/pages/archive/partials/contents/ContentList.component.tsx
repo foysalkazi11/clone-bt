@@ -67,6 +67,7 @@ interface ContentListProps {
   onAvatarClick?: (value: string) => void;
   onFileIconClick?: (value: string, mediaType: MediaTypeEnum) => void;
   toggleShelf?: any;
+  className?: string;
 }
 const ContentList = (props: ContentListProps) => {
   const {
@@ -77,6 +78,7 @@ const ContentList = (props: ContentListProps) => {
     onAvatarClick = () => {},
     onFileIconClick = () => {},
     toggleShelf,
+    className = "grid grid-cols-3 gap-3",
   } = props;
   const params = useParams<
     Params & {
@@ -140,7 +142,7 @@ const ContentList = (props: ContentListProps) => {
     inheritArchiveId || searchParams.get("archive") || params.archiveId;
 
   return (
-    <section className={styles.contentContainer}>
+    <section className={`grid ${className}`}>
       <Viewer {...modal} contentFrom={contentFrom} />
       {loading ? (
         <ImageLoading />

@@ -95,8 +95,13 @@ const ArchiveHub = (props: PageProps) => {
   return (
     <Fragment>
       <Actionbar
-        title="Shelf"
+        title="All Shelf Content"
         hasSearch
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
         titlePrefix={
           <Icon icon={faFolders} color="primary" className="mr-2" size={32} />
         }
@@ -133,6 +138,7 @@ const ArchiveHub = (props: PageProps) => {
           </div>
         </header>
         <ContentList
+          className="grid-cols-4 gap-3"
           inheritArchiveId={archiveId}
           loading={loading}
           contents={data?.getAllMediaDataByArchiveIdsForHub.mediaData! || []}

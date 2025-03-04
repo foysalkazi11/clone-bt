@@ -1,17 +1,5 @@
 @import "mixins";
 
-.contentContainer {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.9375rem;
-  &__preview {
-    img {
-      max-height: 80vh;
-      max-width: 80vw;
-    }
-  }
-}
-
 .image {
   background-color: var(--background);
   width: 100%;
