@@ -97,7 +97,7 @@ const Meetups = ({
               {currentMeetups?.loading ? (
                 <MeetupSkeleton />
               ) : (
-                currentMeetups?.meetups?.map((meetup) => {
+                [...(currentMeetups?.meetups || [])].reverse().map((meetup) => {
                   return (
                     meetup?.status !== AVMeetupModeStatus.Closed &&
                     meetup.type !== AVMeetupType.DMMeet &&
@@ -328,9 +328,9 @@ const SingleMeetup = ({
         meetup.startTime?.toString() as string,
         meetup.endTime?.toString() as string,
         meetup.duration as number,
-        meetup.durationUnit as string
+        meetup.durationUnit as string,
       ),
-    [meetup.startTime, meetup.endTime, meetup.duration, meetup.durationUnit]
+    [meetup.startTime, meetup.endTime, meetup.duration, meetup.durationUnit],
   );
 
   const meetupStatus = React.useCallback(

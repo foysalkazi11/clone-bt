@@ -73,11 +73,11 @@ const ParticipantsPage = ({
         title={
           panel === "InviteParticipant" ? "Invite Participants" : "Participants"
         }
-        titlePrefix={
-          icon && (
-            <Icon icon={icon} size={32} color="primary" className="mr-2" />
-          )
-        }
+        // titlePrefix={
+        //   icon && (
+        //     <Icon icon={icon} size={32} color="primary" className="mr-2" />
+        //   )
+        // }
       >
         {/* {panel === "ParticipantList" && inviteUserBtn} */}
         {!profile &&

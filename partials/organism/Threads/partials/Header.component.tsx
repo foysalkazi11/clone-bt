@@ -12,7 +12,6 @@ import {
   faBarsStaggered,
   faHexagonXmark,
   faCameraWeb,
-  faStar,
 } from "@fortawesome/pro-regular-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
@@ -71,6 +70,7 @@ import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { theme } from "configs/themes";
+import { faStar } from "@fortawesome/pro-light-svg-icons";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {

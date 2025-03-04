@@ -20,6 +20,8 @@ import { userStatus } from "hooks/api/useActivitiyStatus";
 import { useUser } from "context/Auth.context";
 import TippyTooltip from "library/tippy";
 import { UserPopupMenu } from "../User.component";
+import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const QuickContract = () => {
   const [opened, setOpened] = useState(false);
@@ -46,6 +48,8 @@ export default QuickContract;
 
 const Drawer = () => {
   const { id: userId } = useUser();
+  const { startConversation, loading: startConversationLoading } =
+    useStartConversation();
   const { data: recentAndFavoriteDate, loading: recentAndFavoriteLoading } =
     useQuery(GET_ALL_RECENT_AND_FAVORITE_USER_LIST, {
       variables: { limit: 5 },
@@ -61,7 +65,7 @@ const Drawer = () => {
     <section className={styles.drawer}>
       <header className={styles.drawer__header}>
         <Icon icon={faAddressBook} size={21} />
-        <h2>Quick Contract</h2>
+        <h2>Quick Contact</h2>
       </header>
 
       <h3 className={styles.drawer__title}>
@@ -87,7 +91,12 @@ const Drawer = () => {
                     // statusPosition="top-right"
                     status={status[user._id] ? "online" : "offline"}
                     src={user?.image}
-                  />{" "}
+                    avatarClick={() =>
+                      user?._id !== userId && startConversation([user?._id!])
+                    }
+                    className="cursor-pointer"
+                  />
+
                   <span> {getUserName(user)}</span>
                   {user?.isInMeet && (
                     <Icon

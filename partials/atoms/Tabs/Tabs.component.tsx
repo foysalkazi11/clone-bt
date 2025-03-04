@@ -63,15 +63,17 @@ const Tabs: React.FC<TabsProps> = (props) => {
         role="tablist"
         aria-label={ariaLabel}
       >
-        {tabs.map((tab, index) => (
-          <Tab
-            key={index}
-            label={tab.label}
-            isActive={activeTab === index}
-            isDisabled={tab.disabled}
-            onClick={() => handleTabClick(index)}
-          />
-        ))}
+        <div className="mx-4">
+          {tabs.map((tab, index) => (
+            <Tab
+              key={index}
+              label={tab.label}
+              isActive={activeTab === index}
+              isDisabled={tab.disabled}
+              onClick={() => handleTabClick(index)}
+            />
+          ))}
+        </div>
       </div>
       <section>
         {layout}

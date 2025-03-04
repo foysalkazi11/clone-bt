@@ -21,6 +21,7 @@ import {
   faBlog as faBlogLight,
   faMessages as faMessagesLight,
   faLockKeyhole as faLockKeyholeLight,
+  faFolders as faFoldersLight,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCameraWeb,
@@ -44,6 +45,7 @@ import {
   faBlog,
   faMessages,
   faLockKeyhole,
+  faFolder,
 } from "@fortawesome/pro-solid-svg-icons";
 import { SpaceType } from "@type/graphql";
 import routes from "routes";
@@ -235,6 +237,12 @@ export const LIBRARY_MENU_FOR_MEET_NOW: TLink[] = [
     title: "Stream",
     icon: faCommentDotsLight,
     iconSolid: faCommentDots,
+  },
+  {
+    link: routes.library_meetup.shelves,
+    title: "Shelves",
+    icon: faFoldersLight,
+    iconSolid: faFolder,
   },
   {
     link: routes.library_meetup.participants,
