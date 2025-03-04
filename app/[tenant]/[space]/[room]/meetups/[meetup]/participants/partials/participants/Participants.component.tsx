@@ -25,7 +25,7 @@ import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
 import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
-import { RemoteParticipant } from "livekit-client";
+import { LocalParticipant, RemoteParticipant } from "livekit-client";
 import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
 import routes from "routes";
 import { useParams } from "next/navigation";
@@ -46,6 +46,7 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl, useWhisperControl } from "@av-meetup-react/hooks";
+import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 //import { useWhisperControl } from "hooks/useWhisperControl";
 
 const numberArr = createNumArray(10);
@@ -62,8 +63,14 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   const { currentMeetup } = currentMeetups;
   const participants = (currentMeetup?.session?.participants ||
     []) as unknown as RemoteParticipant[];
-  const { muteAll, unmuteAll } = useMuteControl(state.remoteParticipant);
+  const { muteAll } = useMuteControl(state.remoteParticipant);
   const { state: participantState } = useMeetupParticipant();
+  // console.log({
+  //   participantState,
+  //   mute: participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
+  //   remoteParticipant: state.remoteParticipant,
+  //   LocalParticipant: state.localParticipant,
+  // });
 
   const isUserPermitted = React.useMemo(
     () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
@@ -184,7 +191,7 @@ const WaitingRoomParticipants = () => {
   const userInfo = JSON.parse(state?.localParticipant?.metadata || "");
   if (!currentMeetup) return null;
   const { id: meetupId, session } = currentMeetup;
-  console.log({ waitingParticipant: session?.requests });
+  // console.log({ waitingParticipant: session?.requests });
   if (!session?.requests?.length) return null;
   if (userInfo?.role !== AVMeetupParticipantRoleType.Host) return null;
 
@@ -323,7 +330,7 @@ type ParticipantProps = {
   participant: RemoteParticipant;
 };
 
-const CurrentParticipant = () => {
+const CurrentParticipant = withMeetupParticipantProvider(() => {
   const { state } = useMeetup();
   const participants = state?.remoteParticipant || [];
   const { state: participantState } = useMeetupParticipant();
@@ -458,9 +465,9 @@ const CurrentParticipant = () => {
       })}
     </div>
   );
-};
+});
 
-export default Participants;
+export default withMeetupParticipantProvider(Participants);
 
 export const sessionRequests: AVSessionRequests[] = [
   {

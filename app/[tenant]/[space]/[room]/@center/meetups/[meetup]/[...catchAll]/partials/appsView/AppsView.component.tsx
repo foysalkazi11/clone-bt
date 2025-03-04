@@ -15,7 +15,7 @@ const AppsView = ({ pageProps, pathName }: AppsViewProps) => {
 
   const isGoogleDrive = pathName.includes("/apps/google-drive");
   const isNotion = pathName.includes("apps/notion");
-  console.log({ isNotion, isGoogleDrive });
+  // console.log({ isNotion, isGoogleDrive });
 
   //   useEffect(() => {
   //     if (isGoogleDrive || isNotion) {
