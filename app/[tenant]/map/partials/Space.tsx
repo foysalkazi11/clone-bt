@@ -47,6 +47,11 @@ const Space = (props: SpaceDropProps) => {
       >
         <h3
           className={styles.space__title}
+          style={
+            data.children.length > 0
+              ? { borderBottom: "1px solid var(--border)" }
+              : {}
+          }
           onClick={() => {
             router.push(
               navigate.toSpace({
@@ -59,7 +64,12 @@ const Space = (props: SpaceDropProps) => {
           <span className={styles.space__type}>
             <Icon icon={SPACE_ICON[data.spaceType]} color="primary" />
           </span>
-          {data.name}
+          <span className="flex items-center">
+            <i className="inline-flex items-center justify-center h-5 w-5 rounded text-xs bg-slate-200 mr-2">
+              {data.membersCount}
+            </i>
+            {data.name}
+          </span>
           <button onClick={onSelectSpace}>
             <Icon
               icon={faInfoCircle}
@@ -80,7 +90,7 @@ const Space = (props: SpaceDropProps) => {
             />
           ))}
         </ul>
-        <div className="bg-white h-6 rounded-b-[15px]"></div>
+        {/* <div className="bg-white h-6 rounded-b-[15px]"></div> */}
       </div>
     </div>
   );

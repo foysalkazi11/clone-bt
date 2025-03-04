@@ -46,7 +46,7 @@ const Tabs: React.FC<TabsProps> = (props) => {
   const [activeTab, setActiveTab] = useState(0);
 
   useEffect(() => {
-    if (!initialTab) return;
+    if (initialTab === undefined) return;
     setActiveTab(initialTab);
   }, [initialTab]);
 

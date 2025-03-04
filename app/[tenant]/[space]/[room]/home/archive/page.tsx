@@ -19,7 +19,16 @@ import { getAvatarPath } from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { useSearchParams, useRouter } from "next/navigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import MediaDetails from "@atomic/pages/archive/details/page";
 
+const HomeArchive = (props: PageProps) => {
+  const searchparams = useSearchParams();
+  const panelType = searchparams.get("panel");
+  const mediaId = searchparams.get("media");
+
+  if (panelType === "comments") return <MediaDetails {...props} />;
+  return <ArchiveFilters />;
+};
 const ArchiveFilters = () => {
   const { slug } = useTenant();
   const router = useRouter();
@@ -125,7 +134,7 @@ const ArchiveFilters = () => {
   );
 };
 
-export default ArchiveFilters;
+export default HomeArchive;
 
 const SHELVE_TYPE = [
   {

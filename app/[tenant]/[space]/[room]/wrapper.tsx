@@ -39,7 +39,7 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 
 const StreamLayout = ({ children }: any) => {
-  const { right, left, toggle, closePanel } = usePanel();
+  const { right, left, rightIcon, toggle, closePanel } = usePanel();
   const params = useParams<Params>();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),

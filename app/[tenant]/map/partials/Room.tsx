@@ -10,6 +10,8 @@ import { RoomNode, Tree } from "../types";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
 import routes from "routes";
+import { SpaceAccessEnum } from "@type/graphql";
+import { faLock } from "@fortawesome/pro-regular-svg-icons";
 
 interface RoomProps {
   isEdit: boolean;
@@ -57,7 +59,14 @@ const Room = (props: RoomProps) => {
         );
       }}
     >
-      {room.name}
+      <span className="flex items-center">
+        <i className="inline-flex items-center justify-center h-5 w-5 rounded text-xs bg-slate-200 mr-2">
+          {room.membersCount}
+        </i>
+        {room.name}
+        {room.hubSettingInfo?.settings.spaceAccess ===
+          SpaceAccessEnum.Private && <Icon icon={faLock} />}
+      </span>
       <button
         onPointerDown={() => setIsDragging(false)} // Reset drag state on pointer down
         onPointerMove={() => setIsDragging(true)} // Mark as dragging on move

@@ -266,14 +266,11 @@ const ContentList = (props: ContentListProps) => {
                     <Link
                       href={
                         contentFrom === "archive"
-                          ? navigation.toSpace({
-                              keepContext: true,
-                              page: routes.library.shelves,
-                              extension: [archiveId, "media", entity._id],
-                              queryParams: {
-                                panel: "comments",
-                              },
-                            })
+                          ? true
+                            ? navigation.toSpace({
+                                page: routes.library.shelves,
+                              })
+                            : `?panel=comments&archiveId=${entity._id}&mediaId=${_id}`
                           : navigation.toSpace(
                               {
                                 page: routes.library.contents,

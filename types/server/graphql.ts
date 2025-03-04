@@ -4288,6 +4288,8 @@ export type RoomMessageInput = {
 export type RoomTree = {
   __typename?: "RoomTree";
   _id: Scalars["ID"]["output"];
+  hubSettingInfo?: Maybe<HubSettingPopulated>;
+  membersCount?: Maybe<Scalars["Int"]["output"]>;
   name: Scalars["String"]["output"];
   slug?: Maybe<Scalars["String"]["output"]>;
 };
@@ -4738,6 +4740,8 @@ export type SpaceTree = {
   __typename?: "SpaceTree";
   _id: Scalars["ID"]["output"];
   children: Array<RoomTree>;
+  hubSettingInfo?: Maybe<HubSettingPopulated>;
+  membersCount?: Maybe<Scalars["Int"]["output"]>;
   name: Scalars["String"]["output"];
   slug: Scalars["String"]["output"];
   spaceType: SpaceType;
@@ -12251,19 +12255,32 @@ export type TenantEditThemeQuery = {
   getATenantByTenantIdGlobal: { __typename?: "TenantGlobal"; _id: string };
 };
 
-export type GetSpaceMapQueryVariables = Exact<{ [key: string]: never }>;
+export type SpaceTreeQueryVariables = Exact<{ [key: string]: never }>;
 
-export type GetSpaceMapQuery = {
+export type SpaceTreeQuery = {
   __typename?: "Query";
   getSpaceTree: Array<{
     __typename?: "SpaceTree";
+    _id: string;
     name: string;
     slug: string;
     spaceType: SpaceType;
+    membersCount?: number | null;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
+    } | null;
     children: Array<{
       __typename?: "RoomTree";
+      _id: string;
       name: string;
       slug?: string | null;
+      membersCount?: number | null;
+      hubSettingInfo?: {
+        __typename?: "HubSettingPopulated";
+        _id: string;
+        settings: { __typename?: "HubSetting"; spaceAccess: SpaceAccessEnum };
+      } | null;
     }>;
   }>;
 };
@@ -35429,13 +35446,13 @@ export const TenantEditThemeDocument = {
   TenantEditThemeQuery,
   TenantEditThemeQueryVariables
 >;
-export const GetSpaceMapDocument = {
+export const SpaceTreeDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetSpaceMap" },
+      name: { kind: "Name", value: "SpaceTree" },
       selectionSet: {
         kind: "SelectionSet",
         selections: [
@@ -35445,17 +35462,78 @@ export const GetSpaceMapDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "membersCount" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "hubSettingInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaceAccess" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "children" },
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
                       { kind: "Field", name: { kind: "Name", value: "name" } },
                       { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "membersCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "hubSettingInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "settings" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "spaceAccess",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
                     ],
                   },
                 },
@@ -35466,7 +35544,7 @@ export const GetSpaceMapDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<GetSpaceMapQuery, GetSpaceMapQueryVariables>;
+} as unknown as DocumentNode<SpaceTreeQuery, SpaceTreeQueryVariables>;
 export const SpaceMessageDocument = {
   kind: "Document",
   definitions: [
