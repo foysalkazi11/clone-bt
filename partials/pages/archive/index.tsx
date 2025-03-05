@@ -205,7 +205,7 @@ const ArchiveList = (
       </Actionbar>
       <div
         style={{ display: isEdit ? "none" : "block" }}
-        className="ml-5 mr-5 mt-5 mb-5"
+        className={`pl-5 pr-5 pt-5 pb-5 ${styles.container}`}
       >
         <header className={styles.actions}>
           <span>

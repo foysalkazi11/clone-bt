@@ -288,9 +288,10 @@ const ContentList = (props: ContentListProps) => {
                       }
                       // className="mr-1"
                     >
-                      <IconButton
+                      <Icon icon={getIcon(status!, contentFrom)} size={16} />
+                      {/* <IconButton
                         variant="fade"
-                        icon={getIcon(status!, contentFrom)}
+                        icon={}
                         size={20}
                         iconSize={16}
                         color={
@@ -298,7 +299,7 @@ const ContentList = (props: ContentListProps) => {
                             ? "primary"
                             : "#707070"
                         }
-                      />
+                      /> */}
                     </Link>
 
                     <Menu

@@ -108,7 +108,7 @@ const ArchiveHub = (props: PageProps) => {
       >
         <IconButton icon={faEllipsisV} variant="outline" />
       </Actionbar>
-      <section className="ml-5 mr-5 mt-5 mb-5">
+      <section className={`pl-5 pr-5 pt-5 pb-5 ${styles.container}`}>
         <header className={styles.actions}>
           <span>
             {data?.getAllMediaDataByArchiveIdsForHub?.mediaData?.length} Results
