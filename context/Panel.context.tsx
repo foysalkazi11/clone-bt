@@ -77,6 +77,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
 
   /** Handling mobile panel navigation */
   const navigatePanel = useCallback((panel: TPanel) => {
+    console.log("navigatePanel", panel);
     setState((prev) => ({
       ...prev,
       left: false,
@@ -87,6 +88,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   }, []);
 
   const toggle = (panel: TPanel) => {
+    console.log("togglePanel", panel);
     setState({
       ...state,
       [panel]: !state[panel],
@@ -94,6 +96,8 @@ const PanelProvider = (prop: PropsWithChildren) => {
   };
 
   const openPanel = useCallback((panel: TPanel) => {
+    console.log("openPanel", panel);
+
     setState((prev) => ({
       ...prev,
       [panel]: true,
@@ -101,6 +105,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   }, []);
 
   const closePanel = useCallback((panel: TPanel) => {
+    console.log("closePanel", panel);
     setState((prev) => ({
       ...prev,
       [panel]: false,

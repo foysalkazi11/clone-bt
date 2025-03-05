@@ -269,7 +269,7 @@ const WaitingRoomParticipants = () => {
             <div className={styles.singleParticipantContainer__leftSide}>
               <Avatar src={image || ""} size={38} />
               <p className={styles.singleParticipantContainer__participantName}>
-                {getUserName(participant)}
+                {`${getUserName(participant)}(Guest)`}
               </p>
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>

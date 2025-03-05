@@ -14,8 +14,14 @@ import Link from "next/link";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_INSTALLED_APPS } from "@graphql/apps.graphql";
 import { faAdd } from "@fortawesome/pro-solid-svg-icons";
+import { useRouter } from "next/navigation";
+import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const AppsPage = ({ params }: { params: Params }) => {
+  const router = useRouter();
+  const { closePanel } = usePanel();
+  const isMd = useMediaQuery("md");
   const navigation = useNavigation();
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
@@ -81,6 +87,11 @@ const AppsPage = ({ params }: { params: Params }) => {
                 isRoom,
                 isMeetup,
               )}
+              onClick={() => {
+                if (isMd) {
+                  closePanel("right");
+                }
+              }}
             >
               <div className={styles.apps__image}>
                 <img src={app.logo!} alt={app.name} />
