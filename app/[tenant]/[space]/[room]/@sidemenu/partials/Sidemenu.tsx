@@ -65,7 +65,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
     ...linkProps
   } = props;
   const { space } = params;
-
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const { image } = useUser();
   const { left, toggle, right, closePanel } = usePanel();
 
@@ -122,12 +122,14 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           <span>
             {isMobile && (
               <>
-                <Icon
-                  className="ml-5 mr-4"
-                  icon={isHome ? faHome : faBtHub}
-                  size={24}
-                  onClick={handleNavigation}
-                />
+                {!isMeetup && (
+                  <Icon
+                    className="ml-5 mr-4"
+                    icon={isHome ? faHome : faBtHub}
+                    size={24}
+                    onClick={handleNavigation}
+                  />
+                )}
 
                 {/* <Icon
                   // className="ml-5"
@@ -141,6 +143,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
                   // size={30}
                   // className="mr-2"
                   iconColor={undefined}
+                  onClick={() => closePanel("left")}
                 />
               </>
             )}
