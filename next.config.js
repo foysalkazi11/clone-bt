@@ -77,6 +77,7 @@ function rewriteHubPages() {
   const pages = [
     "stream",
     "participants",
+    "participants/:profile",
     "blogs",
     "archive",
     "archive/details",

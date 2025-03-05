@@ -47,7 +47,7 @@ const ArchiveHub = (props: PageProps) => {
   const query = useDebounce(searchTerm, 500);
   const { data, loading, fetchMore } = useQuery(GET_SHELF_HUB_CONTENT, {
     variables: {
-      limit: 10,
+      limit: 20,
       mediaType: mediaFilterCriteria.mediaType,
       searchTerm: query,
       sortBy: mediaFilterCriteria.sortBy,

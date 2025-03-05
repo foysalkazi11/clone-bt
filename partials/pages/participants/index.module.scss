@@ -31,3 +31,7 @@
     }
   }
 }
+
+.container {
+  @include autoScrollbar(5px);
+}
