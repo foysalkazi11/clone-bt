@@ -17,9 +17,11 @@ import {
 import { FlowDict } from "data/shelf";
 import { getAvatarPath } from "configs/images";
 import { useTenant } from "context/Tenant.context";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter, useParams } from "next/navigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import MediaDetails from "@atomic/pages/archive/details/page";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const HomeArchive = (props: PageProps) => {
   const searchparams = useSearchParams();
@@ -29,12 +31,12 @@ const HomeArchive = (props: PageProps) => {
   if (panelType === "comments") return <MediaDetails {...props} />;
   return <ArchiveFilters />;
 };
+
 const ArchiveFilters = () => {
   const { slug } = useTenant();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const activeArchiveId = searchParams.get("archiveId");
-  const shelveType = searchParams.get("shelveType") || "Hub";
+  const navigate = useNavigation();
+  const params = useParams<{ archiveId: string }>();
+  const activeArchiveId = params.archiveId;
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       input: {
@@ -81,8 +83,12 @@ const ArchiveFilters = () => {
                   shelf._id === activeArchiveId ? styles.row_active : ""
                 }
                 onClick={() => {
-                  router.push(
-                    `?shelveType=${shelveType}&archiveId=${shelf._id}`,
+                  navigate.push(
+                    navigate.toSpace({
+                      keepContext: true,
+                      page: routes.library.shelves,
+                      extension: [shelf._id],
+                    }),
                   );
                 }}
               >

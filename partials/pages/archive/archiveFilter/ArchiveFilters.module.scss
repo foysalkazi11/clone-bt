@@ -54,13 +54,19 @@
       vertical-align: middle;
 
       &:first-child {
-        padding-left: 16px;
+        margin-left: 16px;
+        padding-left: 5px;
         display: flex;
         align-items: center;
         gap: 8px;
         .folder-icon {
           color: var(--primary);
         }
+      }
+      &:last-child {
+        display: flex;
+        padding-right: 5px;
+        margin-right: 16px;
       }
       &:not(:first-child) {
         min-width: 3.75rem;
@@ -73,6 +79,9 @@
   }
 
   .row_active {
-    background-color: var(--background-dark);
+    td {
+      background-color: red;
+    }
+    // background-color: var(--background-dark);
   }
 }

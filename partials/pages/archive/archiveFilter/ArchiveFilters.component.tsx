@@ -25,16 +25,14 @@ import { useSpace } from "context/Space.context";
 import AddToArchive from "app/[tenant]/[space]/[room]/@sidemenu/partials/utils/Archive";
 
 const ArchiveFilters = () => {
-  const params = useParams();
+  const params = useParams<{ archiveId: string }>();
   const { slug } = useTenant();
   const { id: spaceId } = useSpace();
   const router = useRouter();
   const searchParams = useSearchParams();
   const navigate = useNavigation();
-  const activeArchiveId = searchParams.get("archiveId");
-  const shelveType = searchParams.get("shelveType") || "Hub";
-  const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
+  const activeArchiveId = params.archiveId || searchParams.get("archiveId");
+
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       input: {
@@ -71,17 +69,24 @@ const ArchiveFilters = () => {
                   shelf._id === activeArchiveId ? styles.row_active : ""
                 }
                 onClick={() => {
-                  router.push(
-                    navigate.toSpace(
-                      {
+                  console.log(activeArchiveId);
+                  if (activeArchiveId) {
+                    router.push(
+                      navigate.toSpace({
+                        page: routes.library.shelves,
+                        extension: [""],
+                        keepContext: true,
+                      }),
+                    );
+                  } else {
+                    router.push(
+                      navigate.toSpace({
                         page: routes.library.shelves,
                         extension: [shelf._id],
                         keepContext: true,
-                      },
-                      isRoom,
-                      isMeetup,
-                    ),
-                  );
+                      }),
+                    );
+                  }
                 }}
               >
                 <td>
