@@ -23,6 +23,8 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faFileLines } from "@fortawesome/pro-regular-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import useAccounts from "hooks/api/app/useAccounts";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { usePanel } from "context/Panel.context";
 
 interface IPages {
   pageId: string;
@@ -53,7 +55,6 @@ const NotionDefault = () => {
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
 
-
   const onChangeAccount = async (workspace: string) => {
     setWorkspace(workspace);
 
@@ -72,7 +73,7 @@ const NotionDefault = () => {
     if (newPages.length === 0) return;
 
     console.log("Initial pages", newPages[0]);
-    
+
     setPages(newPages);
 
     if (searchParams.get("page")) return;
@@ -187,6 +188,8 @@ const Title = ({
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const isActive = searchParams.get("page") === id;
+  const isMd = useMediaQuery("md");
+  const { closePanel } = usePanel();
   return (
     <Link
       shallow
@@ -200,6 +203,11 @@ const Title = ({
         isMeetup,
       )}
       className={`${styles.node__title} ${isActive ? styles.active : ""} `}
+      onClick={() => {
+        if (isMd) {
+          closePanel("right");
+        }
+      }}
     >
       <Icon
         url={icon}
