@@ -16,6 +16,8 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import useFolders from "../hooks/useFolders";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { usePanel } from "context/Panel.context";
 
 interface TreeNode {
   id: string;
@@ -39,11 +41,11 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
     const searchParams = useSearchParams();
     const folder = searchParams.get("folder") || "home";
     const isFolderOpened = folder === node.id;
-
     const [isOpen, setIsOpen] = useState(false);
     const [children, setChildren] = useState<TreeNode[]>([]);
     const [isLoading, setIsLoading] = useState(false);
-
+    const isMd = useMediaQuery("md");
+    const { closePanel } = usePanel();
     // Reset state when email changes
     useEffect(() => {
       setIsOpen(false);
@@ -89,6 +91,11 @@ const TreeNodeComponent: React.FC<TreeNodeProps> = React.memo(
             shallow
             href={`${pathName}/?email=${email}&folder=${node.id}`}
             className={styles.node__folder}
+            onClick={() => {
+              if (isMd) {
+                closePanel("right");
+              }
+            }}
           >
             <span className={styles.node__icon}>
               <Icon

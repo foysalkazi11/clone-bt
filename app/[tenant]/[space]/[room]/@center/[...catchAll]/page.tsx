@@ -36,10 +36,10 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
   useEffect(() => {
     if (mediaId) {
       closePanel("left");
+      return () => {
+        openPanel("left");
+      };
     }
-    return () => {
-      openPanel("left");
-    };
   }, [closePanel, mediaId, openPanel]);
 
   const banner = React.useMemo(() => {
