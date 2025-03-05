@@ -25,14 +25,11 @@ const ParticipantsPage = ({ params, searchParams }: PageProps) => {
     switch (activeParticipantPanel) {
       case "participants":
         return <Participants chatId={chatId} changePanel={changePanel} />;
-        break;
       case "addParticipants":
         return <AddParticipant chatId={chatId} changePanel={changePanel} />;
-        break;
 
       default:
         return <Participants chatId={chatId} changePanel={changePanel} />;
-        break;
     }
   };
   if (meetupViewStatus === "past") {

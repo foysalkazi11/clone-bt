@@ -17,20 +17,20 @@
   cursor: pointer;
   position: relative;
   &:hover &__info {
-    opacity: 1;
+    visibility: visible;
   }
   &__info {
-    opacity: 0;
+    visibility: hidden;
     position: absolute;
     right: 0.625rem;
     top: 0.625rem;
-    color: #fff;
-    background-color: #777;
-    box-shadow: none;
-    transition: opacity 0.3s;
-    &:hover {
-      background-color: #555;
-    }
+    // color: #fff;
+    // background-color: #777;
+    // box-shadow: none;
+    // transition: opacity 0.3s;
+    // &:hover {
+    //   background-color: #555;
+    // }
   }
   > img {
     height: 9.375rem;

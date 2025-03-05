@@ -35,7 +35,7 @@ function reducer(state: State, action: Action): State {
   switch (type) {
     case ActionKind.HYDRATE_BLOG:
       const blog = payload.getASpaceBlogById;
-      console.log(blog);
+      console.log("Blog", blog);
       if (!blog) return state;
       return {
         ...state,

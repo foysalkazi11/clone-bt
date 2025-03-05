@@ -43,7 +43,6 @@ import { faFolders } from "@fortawesome/pro-solid-svg-icons";
 const ArchiveList = (
   props: PageProps & {
     contentFrom?: "archive" | "pageContent";
-    viewFrom?: "space" | "meetup";
   },
 ) => {
   const { archiveId, space } = props.params;
@@ -116,7 +115,7 @@ const ArchiveList = (
         onCustomBack={
           isEdit
             ? () => setIsEdit(false)
-            : props?.viewFrom === "meetup"
+            : props?.contentFrom === "pageContent"
               ? () =>
                   router.push(
                     toSpace({
