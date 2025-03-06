@@ -9,7 +9,13 @@ import {
   faLayerGroup,
   faThumbTack,
 } from "@fortawesome/pro-regular-svg-icons";
-import React, { Fragment } from "react";
+import {
+  faAt as faAtSolid,
+  faCommentLines as faCommentLinesSolid,
+  faLayerGroup as faLayerGroupSolid,
+  faThumbTack as faThumbTackSolid,
+} from "@fortawesome/pro-solid-svg-icons";
+import React, { act, Fragment } from "react";
 
 import styles from "./page.module.scss";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -23,17 +29,26 @@ const Stream = () => {
   return (
     <Fragment>
       <ThreadHeader memberName="Stream" />
-      <div className="px-32 py-4 flex gap-4 justify-between border-b border-slate-300">
-        {CATEGORIES.map((category) => (
-          <Link
-            key={category.title}
-            href={`?type=${encodeURIComponent(category.type)}`}
-            className={`flex flex-col items-center justify-center border text-gray-400 border-gray-300 w-64 h-20 rounded-lg ${type === category.type && styles.button__active} ${styles.button}`}
-          >
-            <Icon icon={category.icon} size={20} />
-            <span className="text-14 font-medium">{category.title}</span>
-          </Link>
-        ))}
+      <div className="py-1 mx-auto flex gap-2 lg:gap-6  justify-between">
+        {CATEGORIES.map((category) => {
+          const isActive = type === category.type;
+          return (
+            <Link
+              key={category.title}
+              href={
+                isActive ? `?` : `?type=${encodeURIComponent(category.type)}`
+              }
+              className={`flex items-center justify-center  p-1 ${isActive && styles.button__active} ${styles.button}`}
+            >
+              <Icon
+                icon={isActive ? category.active : category.icon}
+                size={20}
+                className="mr-1"
+              />
+              <span className="text-14 font-medium">{category.title}</span>
+            </Link>
+          );
+        })}
       </div>
       <SpaceThread />
     </Fragment>
@@ -46,17 +61,20 @@ const CATEGORIES = [
   {
     title: "Saved Items",
     icon: faThumbTack,
+    active: faThumbTackSolid,
     type: "SAVED_ITEMS",
   },
-  { title: "Mentions", icon: faAt, type: "MENTIONS" },
+  { title: "Mentions", icon: faAt, active: faAtSolid, type: "MENTIONS" },
   {
     title: "Contents",
     icon: faLayerGroup,
+    active: faLayerGroupSolid,
     type: "CONTENTS",
   },
   {
     title: "Comments",
     icon: faCommentLines,
+    active: faCommentLinesSolid,
     type: "COMMENTS",
   },
 ];
