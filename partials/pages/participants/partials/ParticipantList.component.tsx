@@ -71,7 +71,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
       <section className={styles.container}>
         {showGridView ? (
           <ul
-            className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 ${styles.list}`}
+            className={`grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4  gap-2 ${styles.list}`}
           >
             {loading ? (
               <GridSkeleton />
