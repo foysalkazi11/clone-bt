@@ -18,8 +18,9 @@ import {
 import {
   faCircleCheck as faCircleCheckBold,
   faCircleXmark as faCircleXmarkBold,
+  faUserSlash,
 } from "@fortawesome/pro-solid-svg-icons";
-import React, { useEffect, useRef } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
@@ -46,7 +47,9 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl, useWhisperControl } from "@av-meetup-react/hooks";
+
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
+
 //import { useWhisperControl } from "hooks/useWhisperControl";
 
 const numberArr = createNumArray(10);
@@ -61,9 +64,10 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   const { service, state } = useMeetup();
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
-  const participants = (currentMeetup?.session?.participants ||
-    []) as unknown as RemoteParticipant[];
-  const { muteAll } = useMuteControl(state.remoteParticipant);
+  const participants = (currentMeetup?.session?.participants || []) as unknown as RemoteParticipant[];
+  const { muteAll, unmuteAll, muteAllExceptSpeaker } = useMuteControl(participants);
+
+
   const { state: participantState } = useMeetupParticipant();
   // console.log({
   //   participantState,
@@ -359,6 +363,7 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
     if (isWhisperActive) {
       endWhisper();
     } else {
+
       startWhisper();
       createOffer();
     }
@@ -415,23 +420,14 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
               </p>
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>
-              <TippyTooltip content="Whisper">
-                <IconButton
-                  icon={faEar}
-                  size={32}
-                  iconSize={18}
-                  onClick={toggleWhisper}
-                />
+              <TippyTooltip content="Mute">
+                <IconButton icon={faMicrophoneSlash} size={32} iconSize={18} onClick={() => mute(participant.sid)} />
               </TippyTooltip>
-              <TippyTooltip content="Private Message">
-                <IconButton
-                  icon={faCommentLines}
-                  size={32}
-                  iconSize={18}
-                  onClick={() =>
-                    redirectStream(userInfo?.userId, userInfo?.displayName)
-                  }
-                />
+              <TippyTooltip content="Unmute">
+                <IconButton icon={faCommentLines} size={32} iconSize={18} onClick={() => unmute(participant.sid)} />
+              </TippyTooltip>
+              <TippyTooltip content="Whisper">
+                <IconButton icon={faEar} size={32} iconSize={18} onClick={toggleWhisper} />
               </TippyTooltip>
 
               <Menu
