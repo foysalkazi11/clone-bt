@@ -32,7 +32,7 @@ import { GetAllFeaturedBlogsQuery } from "@type/graphql";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
 const BlogHub = () => {
-  const [activeTab, setActiveTab] = useState<"news" | "cards">("news");
+  const [activeTab, setActiveTab] = useState<"news" | "cards">("cards");
   const navigate = useNavigation();
   const { data: featured } = useQuery(GET_FEATURED_BLOG, {
     variables: {
@@ -73,7 +73,7 @@ const BlogHub = () => {
           <Icon icon={faMessageEdit} color="primary" />
           Blogs
         </h2>
-        <div className={styles.tab}>
+        {/* <div className={styles.tab}>
           <button
             className={activeTab === "news" ? styles.active : ""}
             onClick={() => setActiveTab("news")}
@@ -88,7 +88,7 @@ const BlogHub = () => {
             <Icon icon={faTableCellsLarge} size={20} />
             Cards
           </button>
-        </div>
+        </div> */}
         <IconButton icon={faEllipsisV} variant="outline" />
       </header>
       {activeTab === "news" ? (

@@ -76,7 +76,9 @@ const BlogDetails = (props: BlogDetailsProps) => {
                   {blog?.viewCounts || 0}
                 </span>
               </div>
-              <i>{getDateAgo(parseISO(blog?.createdAt))}</i>
+              {blog?.createdAt && (
+                <i>{getDateAgo(parseISO(blog?.createdAt))}</i>
+              )}
             </div>
           </header>
           <Markup blog={blog!} />
