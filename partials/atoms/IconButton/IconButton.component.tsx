@@ -13,6 +13,7 @@ export const IconButtonVariants = [
   "secondary",
   "secondaryLight",
   "gray",
+  "none",
 ] as const;
 
 export interface IconButtonProps {
@@ -102,6 +103,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           width: size,
           height: size,
           backgroundColor: variant !== "fade" ? getColor(color) : "auto",
+          borderRadius: "50%",
           ...style,
         }}
         disabled={disabled}
