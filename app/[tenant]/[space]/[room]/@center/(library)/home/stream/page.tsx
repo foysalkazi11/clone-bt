@@ -22,6 +22,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { HubMessageFilterTypeEnum } from "@type/graphql";
 import Link from "next/link";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import ContentList from "@atomic/templates/contents/ContentList.component";
+import { useQuery } from "@apollo/client";
+import { GET_CONTENTS } from "@graphql/contents.graphql";
+import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 
 const Stream = () => {
   const searchParams = useSearchParams();
@@ -50,11 +54,47 @@ const Stream = () => {
           );
         })}
       </div>
-      <SpaceThread />
+      {type === "CONTENTS" ? <Contents /> : <SpaceThread />}
+      {/* <Contents /> */}
+      {/* <SpaceThread /> */}
     </Fragment>
   );
 };
 
+const Contents = () => {
+  const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
+    variables: {
+      limit: 10,
+      space: "home",
+      room: "",
+      searchTerm: "",
+      nextToken: null,
+    },
+  });
+
+  const onFetchMore = () => {
+    if (loading || !data) return;
+    const hasMoreData = data.listUserFileBundle.nextToken !== "";
+    if (data.listUserFileBundle && hasMoreData) {
+      fetchMore({
+        variables: {
+          nextToken: data.listUserFileBundle.nextToken,
+        },
+      });
+    }
+  };
+  const observer = useIntersectionObserver(onFetchMore);
+  return (
+    <div className={styles.contents}>
+      <ContentList
+        loading={loading}
+        observer={observer}
+        contents={data?.listUserFileBundle.mediaData ?? []}
+        contentFrom="pageContent"
+      />
+    </div>
+  );
+};
 export default Stream;
 
 const CATEGORIES = [

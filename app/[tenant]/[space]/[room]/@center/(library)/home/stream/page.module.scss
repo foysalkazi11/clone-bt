@@ -1,6 +1,4 @@
-%highlight {
-}
-
+@import "mixins";
 .button {
   color: var(--foreground-light);
   &__active {
@@ -13,4 +11,10 @@
   &:hover {
     color: var(--primary, #fe5d1f);
   }
+}
+
+.contents {
+  padding: 16px;
+  overflow: auto;
+  @include autoScrollbar(5px);
 }
