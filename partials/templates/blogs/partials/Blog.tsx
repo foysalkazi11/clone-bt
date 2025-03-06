@@ -32,6 +32,7 @@ import { useShelfSuggestions } from "hooks/api/useShelf";
 import { useState } from "react";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO, format, isToday } from "date-fns";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 type Blog = TSingleBlog & {
   blogView: "blogGridViewContainer" | "blogListViewContainer";
@@ -51,6 +52,9 @@ const BlogView = (props: Blog) => {
     blogView = "blogGridViewContainer",
     handleShowModal,
   } = props;
+
+  console.log("Temporary Log for BlogView");
+  console.log(_id, title, createdAt, isPublished, publishDate, blogView);
   const { name: tenantName, slug: tenantSlug } = useTenant();
   const router = useRouter();
   const { navigate } = usePanel();
@@ -96,9 +100,10 @@ const BlogView = (props: Blog) => {
   }
 
   function renderBlogStatus() {
+    const className = "flex items-center";
     if (!isPublished) {
       return (
-        <span>
+        <span className={className}>
           <Icon
             icon={faCheckCircle}
             size={14}
@@ -109,20 +114,24 @@ const BlogView = (props: Blog) => {
         </span>
       );
     }
-    if (isToday(parseISO(publishDate))) {
+    if (publishDate && isToday(parseISO(publishDate))) {
       return (
-        <span>
+        <span className={className}>
           <Icon
             icon={faCalendarDays}
             size={14}
             className="mr-1"
             color="var(--color-pending)"
           />
-          {publishDate && format(parseISO(publishDate), "MM.dd.yy")}
+          {format(parseISO(publishDate), "MM.dd.yy")}
         </span>
       );
     }
-    return <span>{createdAt && getDateAgo(parseISO(createdAt))}</span>;
+    return (
+      <span className={className}>
+        {createdAt && getDateAgo(parseISO(createdAt))}
+      </span>
+    );
   }
   return (
     <article
@@ -139,94 +148,83 @@ const BlogView = (props: Blog) => {
 
       <div className={`${styles[`${blogView}__content`]}`}>
         <button className={`${styles[`${blogView}__title`]}`}>
-          <h2
-            className={`truncate ${blogView === "blogGridViewContainer" ? "line-clamp-two" : "line-clamp-one"}`}
-          >
-            {title}
-          </h2>
+          <h2 className="line-clamp-1">{title}</h2>
         </button>
         <footer className={`${styles[`${blogView}__footer`]}`}>
           <div className="flex items-center gap-2">
             <Avatar
               src={getAvatarPath(tenantSlug, author?._id!, { domain: true })}
-              size="1.5rem"
+              size="1rem"
             />
             {renderBlogStatus()}
           </div>
-          <div className="flex items-center gap-2">
-            <Icon
-              className={styles.icon}
-              icon={faCommentLines}
-              onClick={(e) => {
-                router.push(blogCommentsRoute);
-                e.stopPropagation();
-              }}
-            />
-
-            <Menu
-              onOpen={() => {
-                getShelves(_id).then((res) => {
-                  setShelves(res.data?.checkExistenceOfAMediaInShelves || []);
-                });
-              }}
-              items={[
-                {
-                  title: "Add to Shelf",
+          <Menu
+            className="h-5 w-5"
+            onOpen={() => {
+              getShelves(_id).then((res) => {
+                setShelves(res.data?.checkExistenceOfAMediaInShelves || []);
+              });
+            }}
+            items={[
+              {
+                title: "Add to Shelf",
+                icon: faFolders,
+                submenu: shelves?.map((shelf) => ({
+                  title: shelf.name,
                   icon: faFolders,
-                  submenu: shelves?.map((shelf) => ({
-                    title: shelf.name,
-                    icon: faFolders,
-                    isSelected: shelf.isExist,
-                    handler() {
-                      if (shelf.isExist) return;
-                      addToShelf({
-                        archiveId: shelf._id,
-                        files: [getBlogMetaData()],
-                      });
-                    },
-                  })),
-                },
-
-                {
-                  icon: faBarsStaggered,
-                  title: "Add To Stream",
-                  handler: () => {
-                    const metadata = getBlogMetaData();
-                    const uid = addContentToStream(metadata);
-                    router.push(
-                      navigation.toSpace(
-                        {
-                          page: routes.library.blogs,
-                          queryParams: {
-                            [SearchParams.MESSAGE_SHARE_POINTER]: uid,
-                          },
-                        },
-                        isRoom,
-                        isMeetup,
-                      ),
-                    );
+                  isSelected: shelf.isExist,
+                  handler() {
+                    if (shelf.isExist) return;
+                    addToShelf({
+                      archiveId: shelf._id,
+                      files: [getBlogMetaData()],
+                    });
                   },
-                },
+                })),
+              },
 
-                {
-                  icon: faPen,
-                  title: "Edit",
-                  url: `${blogRoute}/edit`,
+              {
+                icon: faBarsStaggered,
+                title: "Add To Stream",
+                handler: () => {
+                  const metadata = getBlogMetaData();
+                  const uid = addContentToStream(metadata);
+                  router.push(
+                    navigation.toSpace(
+                      {
+                        page: routes.library.blogs,
+                        queryParams: {
+                          [SearchParams.MESSAGE_SHARE_POINTER]: uid,
+                        },
+                      },
+                      isRoom,
+                      isMeetup,
+                    ),
+                  );
                 },
-                {
-                  icon: faTrash,
-                  title: "Delete",
-                  handler: () => onDeleteBlog(_id!, spaceId.slug!),
-                },
-              ]}
-            >
-              <Icon
-                icon={faEllipsisV}
-                onClick={(e) => e.stopPropagation()}
-                className={styles.icon}
-              />
-            </Menu>
-          </div>
+              },
+
+              {
+                icon: faPen,
+                title: "Edit",
+                url: `${blogRoute}/edit`,
+              },
+              {
+                icon: faTrash,
+                title: "Delete",
+                handler: () => onDeleteBlog(_id!, spaceId.slug!),
+              },
+            ]}
+          >
+            <IconButton
+              variant="fade"
+              icon={faEllipsisV}
+              size={20}
+              iconSize={16}
+              className=" translate-y-[2px]"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </Menu>
         </footer>
       </div>
     </article>

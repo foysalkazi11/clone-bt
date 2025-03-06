@@ -46,6 +46,7 @@ $footerMenuHeight: 3.125rem;
     }
     > span {
       display: flex;
+      align-items: center;
     }
     &_addbtn {
       transition: color 0.3s ease-out;

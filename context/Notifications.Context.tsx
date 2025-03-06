@@ -83,7 +83,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
       // Handle incoming messages
       socket.on("notification", (message) => {
-        console.log(message);
+        // console.log(message);
         if (message?.payload?.priority === "High") {
           playNotification();
         }

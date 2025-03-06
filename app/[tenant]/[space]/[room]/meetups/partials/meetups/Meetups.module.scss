@@ -23,7 +23,7 @@
       overflow: auto;
       width: 100%;
       display: flex;
-      flex-direction: column-reverse;
+      flex-direction: column;
       // gap: 2.1875rem;
       // @include sidePanelPaddingWrapper;
       @include autoScrollbar(5px);

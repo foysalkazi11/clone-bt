@@ -73,11 +73,17 @@ const ParticipantsPage = ({
         title={
           panel === "InviteParticipant" ? "Invite Participants" : "Participants"
         }
-        titlePrefix={
-          icon && (
-            <Icon icon={icon} size={32} color="primary" className="mr-2" />
-          )
-        }
+        hasSearch
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
+        // titlePrefix={
+        //   icon && (
+        //     <Icon icon={icon} size={32} color="primary" className="mr-2" />
+        //   )
+        // }
       >
         {/* {panel === "ParticipantList" && inviteUserBtn} */}
         {!profile &&

@@ -36,3 +36,9 @@
     }
   }
 }
+
+.container {
+  height: calc(100vh - var(--header) * 2);
+  overflow: auto;
+  @include autoScrollbar(5px);
+}

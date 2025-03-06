@@ -155,6 +155,7 @@ export const GET_A_SCHEDULE_MEETUP_DETAILS_VIEW = gql(`
       duration
       recurring
       weekdays
+      durationUnit
     }
 		scheduleMeetMembers{
 			userId{
@@ -226,6 +227,7 @@ query GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {
       date
       time
       duration
+      durationUnit
     }
   }
 }

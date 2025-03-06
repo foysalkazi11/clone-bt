@@ -8,7 +8,10 @@ import {
 } from "./_thread";
 import { SPACE_POLICIES } from "./_space";
 import { CONTENT_POLICIES } from "./_content";
+import { HubShelfContentQuery } from "@type/graphql";
 
+type HubShelfContent =
+  HubShelfContentQuery["getAllMediaDataByArchiveIdsForHub"];
 const cache: InMemoryCacheConfig = {
   typePolicies: {
     ...USER_POLICIES,
@@ -41,6 +44,46 @@ const cache: InMemoryCacheConfig = {
               if (!isExisting) users.push(incoming);
             });
             return { ...incoming, users };
+          },
+        },
+        getAllMediaDataByArchiveIdsForHub: {
+          keyArgs: [
+            "$sortBy",
+            "$mediaType",
+            "$searchTerm",
+            "$fileType",
+            "$userId",
+            "$tags",
+            "archiveIds",
+          ],
+          merge(existing: HubShelfContent, incoming: HubShelfContent) {
+            return {
+              ...incoming,
+              mediaData: [
+                ...(existing?.mediaData || []),
+                ...(incoming?.mediaData || []),
+              ],
+            };
+          },
+        },
+        getAllMediaDataByArchiveId: {
+          keyArgs: [
+            "$archiveId",
+            "$sortBy",
+            "$mediaType",
+            "$searchTerm",
+            "$userId",
+            "$fileType",
+            "$tags",
+          ],
+          merge(existing, incoming) {
+            return {
+              ...incoming,
+              mediaData: [
+                ...(existing?.mediaData || []),
+                ...(incoming?.mediaData || []),
+              ],
+            };
           },
         },
         // getAllMediaDataByArchiveId: {

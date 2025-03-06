@@ -57,7 +57,9 @@ function Clock({ status = "", gmtOffset = 0 }: TimeZoneDataType) {
 
   if (status !== "OK") return null;
 
-  return <p>{currentTime}</p>;
+  return (
+    <p className={styles.timeAndLocationContainer__location}>{currentTime}</p>
+  );
 }
 
 export const LocationAndTime = ({

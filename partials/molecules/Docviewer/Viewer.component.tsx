@@ -145,7 +145,7 @@ export const EmbedViewer = (props: ViewerProps) => {
             {icon}
           </Icon>
         )}
-        <h3 className={`truncate line-clamp-two`}>{name}</h3>
+        <h3 className="line-clamp-1">{name}</h3>
         <div className="flex items-center">
           <IconButton
             style={{ marginRight: "0.3125rem" }}

@@ -209,3 +209,27 @@ export const GET_USER_LIST = gql(`
     }
   }
 `);
+export const GET_ALL_RECENT_AND_FAVORITE_USER_LIST = gql(`
+query GetAllRecentAndFavoriteUsers($limit: Int) {
+  getAllRecentAndFavoriteUsers(limit: $limit) {
+    favoriteUsers {
+      _id
+      displayName
+      email
+      firstName
+      image
+      isInMeet
+      lastName
+    }
+    recentUsers {
+      _id
+      displayName
+      email
+      firstName
+      image
+      isInMeet
+      lastName
+    }
+  }
+}
+`);
