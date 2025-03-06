@@ -64,9 +64,10 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   const { service, state } = useMeetup();
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
-  const participants = (currentMeetup?.session?.participants || []) as unknown as RemoteParticipant[];
-  const { muteAll, unmuteAll, muteAllExceptSpeaker } = useMuteControl(participants);
-
+  const participants = (currentMeetup?.session?.participants ||
+    []) as unknown as RemoteParticipant[];
+  const { muteAll, unmuteAll, muteAllExceptSpeaker } =
+    useMuteControl(participants);
 
   const { state: participantState } = useMeetupParticipant();
   // console.log({
@@ -338,7 +339,7 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
   const { state } = useMeetup();
   const participants = state?.remoteParticipant || [];
   const { state: participantState } = useMeetupParticipant();
-  const { mute } = useMuteControl(participants);
+  const { unmute, mute } = useMuteControl(participants);
   // console.log({
   //   remoteParticipants: participants,
   //   localParticipant: state.localParticipant,
@@ -363,7 +364,6 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
     if (isWhisperActive) {
       endWhisper();
     } else {
-
       startWhisper();
       createOffer();
     }
@@ -421,13 +421,28 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>
               <TippyTooltip content="Mute">
-                <IconButton icon={faMicrophoneSlash} size={32} iconSize={18} onClick={() => mute(participant.sid)} />
+                <IconButton
+                  icon={faMicrophoneSlash}
+                  size={32}
+                  iconSize={18}
+                  onClick={() => mute(participant.sid)}
+                />
               </TippyTooltip>
               <TippyTooltip content="Unmute">
-                <IconButton icon={faCommentLines} size={32} iconSize={18} onClick={() => unmute(participant.sid)} />
+                <IconButton
+                  icon={faCommentLines}
+                  size={32}
+                  iconSize={18}
+                  onClick={() => unmute(participant.sid)}
+                />
               </TippyTooltip>
               <TippyTooltip content="Whisper">
-                <IconButton icon={faEar} size={32} iconSize={18} onClick={toggleWhisper} />
+                <IconButton
+                  icon={faEar}
+                  size={32}
+                  iconSize={18}
+                  onClick={toggleWhisper}
+                />
               </TippyTooltip>
 
               <Menu
