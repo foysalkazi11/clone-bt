@@ -45,93 +45,96 @@ const ArchiveFilters = () => {
       <Actionbar title="Shelves">
         <AddToArchive />
       </Actionbar>
-      <section className="py-10 px-8">
-        <table className={styles.table}>
-          <thead>
-            <th>
-              <span>Shelf Name</span>
-            </th>
-            <th>
-              <span>Flow</span>
-            </th>
-            <th>
-              <span>Content</span>
-            </th>
-            <th>
-              <span>Owner</span>
-            </th>
-          </thead>
-          <tbody>
-            {data?.getAllSpaceArchives.map((shelf) => (
-              <tr
-                key={shelf._id}
-                className={
-                  shelf._id === activeArchiveId ? styles.row_active : ""
-                }
-                onClick={() => {
-                  console.log(activeArchiveId);
-                  if (activeArchiveId) {
-                    router.push(
-                      navigate.toSpace({
-                        page: routes.library.shelves,
-                        extension: [""],
-                        keepContext: true,
-                      }),
-                    );
-                  } else {
-                    router.push(
-                      navigate.toSpace({
-                        page: routes.library.shelves,
-                        extension: [shelf._id],
-                        keepContext: true,
-                      }),
-                    );
+      <section className="px-10 py-10">
+        <div className="px-4 pt-2 pb-4 relative border border-gray-200 rounded-lg">
+          <table className={styles.table}>
+            <thead>
+              <th>
+                <span>Shelf Name</span>
+              </th>
+              <th>
+                <span>Flow</span>
+              </th>
+              <th>
+                <span>Content</span>
+              </th>
+              <th>
+                <span>Owner</span>
+              </th>
+            </thead>
+            <tbody>
+              {data?.getAllSpaceArchives.map((shelf) => (
+                <tr
+                  key={shelf._id}
+                  className={
+                    shelf._id === activeArchiveId ? styles.row_active : ""
                   }
-                }}
-              >
-                <td>
-                  <span className={styles["folder-icon"]}>
-                    <Icon
-                      className={styles.link__icon}
-                      icon={
-                        shelf.archiveInfo.archiveType === ArchiveTypeEnum.NoFlow
-                          ? faFolders
-                          : shelf.isSourceVersion
-                            ? faSourceShelf
-                            : faSharedShelf
-                      }
-                      size={20}
-                    />
-                  </span>
-                  {shelf.archiveInfo.archiveName}
-                </td>
-                <td>
-                  <span className={styles["flow-icon"]}>
-                    <Icon
-                      icon={FlowDict[shelf?.archiveInfo.archiveType!]}
-                      size={20}
-                    />
-                  </span>
-                </td>
-                <td className={styles["contents-cell"]}>
-                  {shelf.mediaCount || 0}
-                </td>
-                <td>
-                  <div className={styles.avatar}>
-                    <Avatar
-                      src={
-                        getAvatarPath(slug, shelf.archiveInfo.createdBy!, {
-                          domain: true,
-                        }) || ""
-                      }
-                      size={24}
-                    />
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  onClick={() => {
+                    console.log(activeArchiveId);
+                    if (activeArchiveId) {
+                      router.push(
+                        navigate.toSpace({
+                          page: routes.library.shelves,
+                          extension: [""],
+                          keepContext: true,
+                        }),
+                      );
+                    } else {
+                      router.push(
+                        navigate.toSpace({
+                          page: routes.library.shelves,
+                          extension: [shelf._id],
+                          keepContext: true,
+                        }),
+                      );
+                    }
+                  }}
+                >
+                  <td>
+                    <span className={styles["folder-icon"]}>
+                      <Icon
+                        className={styles.link__icon}
+                        icon={
+                          shelf.archiveInfo.archiveType ===
+                          ArchiveTypeEnum.NoFlow
+                            ? faFolders
+                            : shelf.isSourceVersion
+                              ? faSourceShelf
+                              : faSharedShelf
+                        }
+                        size={20}
+                      />
+                    </span>
+                    {shelf.archiveInfo.archiveName}
+                  </td>
+                  <td>
+                    <span className={styles["flow-icon"]}>
+                      <Icon
+                        icon={FlowDict[shelf?.archiveInfo.archiveType!]}
+                        size={20}
+                      />
+                    </span>
+                  </td>
+                  <td className={styles["contents-cell"]}>
+                    <span>{shelf.mediaCount || 0}</span>
+                  </td>
+                  <td>
+                    <div className={styles.avatar}>
+                      <Avatar
+                        src={
+                          getAvatarPath(slug, shelf.archiveInfo.createdBy!, {
+                            domain: true,
+                          }) || ""
+                        }
+                        size={24}
+                      />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </Fragment>
   );

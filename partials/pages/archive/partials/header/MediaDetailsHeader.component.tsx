@@ -26,9 +26,9 @@ const MediaDetailsHeader = ({
         <div className={styles.headerContainer__mediaHeader}>
           <Icon size={28}>{icon}</Icon>
           <h6
-            className={`${styles.headerContainer__mediaHeaderTitle} truncate line-clamp-two`}
+            className={`${styles.headerContainer__mediaHeaderTitle} line-clamp-1`}
           >
-            {name || "The Title of media"}
+            {name}
             {isPrivate && (
               <Icon icon={faLock} size={12} className="ml-2" color="gray" />
             )}
@@ -39,11 +39,13 @@ const MediaDetailsHeader = ({
           <p className={styles.headerContainer__username}>{userName}</p>
         </div>
       </div>
-      <img
-        src={thumbnail}
-        alt="thumbnail"
-        className="h-full w-[20%] object-contain text-right"
-      />
+      {thumbnail && (
+        <img
+          src={thumbnail}
+          alt="thumbnail"
+          className="h-full w-[20%] object-contain text-right"
+        />
+      )}
     </div>
   );
 };

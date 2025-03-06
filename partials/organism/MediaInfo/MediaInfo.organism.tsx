@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 import styles from "./MediaInfo.module.scss";
 import { MediaTypeEnum } from "@type/graphql";
 import getUserName from "utils/string/userName";
@@ -11,13 +11,19 @@ interface MediaInfoProps {
   info: Record<string, string>;
 }
 
-export const MediaInfo = ({ info }: MediaInfoProps) =>
-  Object.entries(info).map(([key, value], index) => (
-    <div key={index} className={styles.propertiesContainer}>
-      <p className={styles["propertiesContainer--property"]}>{key}:</p>
-      <p className={styles["propertiesContainer--value"]}>{value}</p>
-    </div>
-  ));
+export const MediaInfo = ({ info }: MediaInfoProps) => (
+  <Fragment>
+    {Object.entries(info).map(([key, value], index) => (
+      <div key={index} className={styles.propertiesContainer}>
+        <p className={styles["propertiesContainer--property"]}>{key}</p>
+        <p className={styles["propertiesContainer--value"]}>
+          <i className="mr-4 font-extrabold">:</i>
+          {value}
+        </p>
+      </div>
+    ))}
+  </Fragment>
+);
 
 interface MediaRollOverInfoProps {
   name: string;
