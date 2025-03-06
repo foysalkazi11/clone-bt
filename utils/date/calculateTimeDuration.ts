@@ -40,7 +40,7 @@ export function formatEventTime(
   const durationInMinutes = durationUnit === "Hours" ? duration * 60 : duration;
 
   const formattedStartTime = format(startDate, "h:mma");
-  const formattedEndTime = format(addMinutes(startDate, durationInMinutes), "h:mma");
+  const formattedEndTime = format(addMinutes(startDate, durationInMinutes), "h:mma") || endTime;
   const formattedDate = format(startDate, "EEEE, MMM d, yyyy");
 
   return {
