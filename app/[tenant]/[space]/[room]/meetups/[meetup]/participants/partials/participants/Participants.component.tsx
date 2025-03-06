@@ -16,8 +16,9 @@ import {
 import {
   faCircleCheck as faCircleCheckBold,
   faCircleXmark as faCircleXmarkBold,
+  faUserSlash,
 } from "@fortawesome/pro-solid-svg-icons";
-import React, { useEffect, useRef } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
@@ -43,7 +44,7 @@ import {
 } from "@av-meetup-core/enums";
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { useMuteControl,useWhisperControl } from "@av-meetup-react/hooks";
+import { useMuteControl, useWhisperControl } from "@av-meetup-react/hooks";
 //import { useWhisperControl } from "hooks/useWhisperControl";
 
 const numberArr = createNumArray(10);
@@ -59,8 +60,8 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
   const participants = (currentMeetup?.session?.participants || []) as unknown as RemoteParticipant[];
-  const { muteAll, unmuteAll } = useMuteControl(participants);
-  
+  const { muteAll, unmuteAll, muteAllExceptSpeaker } = useMuteControl(participants);
+
   const handleGuestRequestAction = React.useCallback(
     async (data: GuestRequestActionTypes) => {
       if (!service) return;
@@ -84,6 +85,11 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         title: "Mute All",
         icon: faMicrophoneSlash,
         handler: muteAll,
+      },
+      {
+        title: "Mute All Except Speaker",
+        icon: faUserSlash,
+        handler: muteAllExceptSpeaker,
       },
       {
         title: "Unmute All",
@@ -124,6 +130,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
     currentMeetup?.session?.requests?.length,
     handleGuestRequestAction,
     muteAll,
+    muteAllExceptSpeaker,
     unmuteAll,
   ]);
 
@@ -332,19 +339,19 @@ const CurrentParticipant = () => {
     if (isWhisperActive) {
       endWhisper();
     } else {
-      startWhisper();createOffer();
+      startWhisper(); createOffer();
     }
   };
 
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
-  
+
   useEffect(() => {
     if (localAudioRef.current && localStream) {
       (localAudioRef.current as HTMLAudioElement).srcObject = localStream;
     }
   }, [localStream]);
-  
+
   useEffect(() => {
     if (remoteAudioRef.current && remoteStream) {
       (remoteAudioRef.current as HTMLAudioElement).srcObject = remoteStream;
@@ -386,14 +393,14 @@ const CurrentParticipant = () => {
               </p>
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>
-            <TippyTooltip content="Mute">
+              <TippyTooltip content="Mute">
                 <IconButton icon={faMicrophoneSlash} size={32} iconSize={18} onClick={() => mute(participant.sid)} />
               </TippyTooltip>
               <TippyTooltip content="Unmute">
                 <IconButton icon={faCommentLines} size={32} iconSize={18} onClick={() => unmute(participant.sid)} />
               </TippyTooltip>
               <TippyTooltip content="Whisper">
-                <IconButton icon={faEar} size={32} iconSize={18} onClick={toggleWhisper}  />
+                <IconButton icon={faEar} size={32} iconSize={18} onClick={toggleWhisper} />
               </TippyTooltip>
               <IconButton
                 icon={faCommentLines}
