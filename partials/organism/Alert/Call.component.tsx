@@ -81,6 +81,7 @@ const Call = () => {
     if (typeof window !== "undefined") {
       setRingtone(new Audio(`/assets/audio/call.mp3`));
     }
+    //setCalling(dummyCall);
   }, []);
 
   const isInAlreadyMeetup = useMemo(

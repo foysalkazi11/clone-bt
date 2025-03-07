@@ -9,6 +9,9 @@ $headerHeight: 4.0625rem;
   border-bottom: 1px solid var(--border);
   height: var(--center-panel-header);
   flex-shrink: 0;
+  @include respond(md) {
+    padding: 0.625rem 2rem;
+  }
   > h3,
   &__headline {
     line-height: 1.875rem;

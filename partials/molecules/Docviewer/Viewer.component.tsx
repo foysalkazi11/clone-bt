@@ -5,6 +5,7 @@ import React, { Fragment, useEffect, useState } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faArrowDownToLine,
+  faArrowLeft,
   faBarsStaggered,
   faEllipsisV,
   faShareNodes,
@@ -118,7 +119,7 @@ export const EmbedViewer = (props: ViewerProps) => {
     <Fragment>
       <header className={styles.viewer__header}>
         <IconButton
-          icon={faTimes}
+          icon={faArrowLeft || faTimes}
           variant="gray"
           iconColor="gray"
           onClick={onHide}
@@ -128,8 +129,11 @@ export const EmbedViewer = (props: ViewerProps) => {
         {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
           !isEmoji(linkMetaData?.platform?.favicon) ? (
             <img
-              src={linkMetaData?.platform?.favicon}
-              alt={linkMetaData?.platform?.name!}
+              src={
+                linkMetaData?.platform?.favicon ||
+                "/assets/images/placeholder/view.png"
+              }
+              alt={"img"}
               height={32}
               width={32}
               className="mr-2"

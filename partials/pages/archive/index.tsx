@@ -1,6 +1,8 @@
 "use client";
 import { useMutation, useQuery } from "@apollo/client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton, {
+  IconButtonProps,
+} from "@atomic/atoms/IconButton/IconButton.component";
 import Options from "@atomic/molecules/options/Options.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
@@ -43,6 +45,7 @@ import { faFolders } from "@fortawesome/pro-solid-svg-icons";
 const ArchiveList = (
   props: PageProps & {
     contentFrom?: "archive" | "pageContent";
+    backIconProps?: IconButtonProps;
   },
 ) => {
   const { archiveId, space } = props.params;
@@ -115,15 +118,13 @@ const ArchiveList = (
         onCustomBack={
           isEdit
             ? () => setIsEdit(false)
-            : props?.contentFrom === "pageContent"
-              ? () =>
-                  router.push(
-                    toSpace({
-                      page: routes.library.shelves,
-                      keepContext: true,
-                    }),
-                  )
-              : null
+            : () =>
+                router.push(
+                  toSpace({
+                    page: routes.library.participants,
+                    keepContext: true,
+                  }),
+                )
         }
         hasSearch={!isEdit}
         title={isEdit ? "Edit Shelf" : shelf?.archiveName}
@@ -169,6 +170,7 @@ const ArchiveList = (
           onChange: (e) => setSearchTerm(e.target.value.trim()),
           onReset: () => setSearchTerm(""),
         }}
+        backIconProps={props?.backIconProps || {}}
       >
         {!isEdit && (
           <Fragment>

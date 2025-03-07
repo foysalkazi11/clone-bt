@@ -1,8 +1,13 @@
-import { faArrowLeft } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faArrowLeft,
+  IconDefinition,
+} from "@fortawesome/pro-regular-svg-icons";
 import React, { useMemo, useRef } from "react";
 
 import styles from "./Actionbar.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton, {
+  IconButtonProps,
+} from "@atomic/atoms/IconButton/IconButton.component";
 import { SPACE_SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 import { usePathname, useRouter } from "next/navigation";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -35,6 +40,7 @@ type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
   onCustomBack?: (() => void) | null;
   children?: React.ReactNode;
   searchboxProps?: SearchboxProps;
+  backIconProps?: IconButtonProps;
 };
 
 const Actionbar = (props: ActionbarProps) => {
@@ -49,6 +55,7 @@ const Actionbar = (props: ActionbarProps) => {
     titleSuffix,
     titlePrefix,
     className,
+    backIconProps = {},
     ...rest
   } = props;
 
@@ -89,6 +96,7 @@ const Actionbar = (props: ActionbarProps) => {
                 else if (onCustomBack) onCustomBack();
                 else toggle("right");
               }}
+              {...backIconProps}
             />
           )}
           {isMobile &&

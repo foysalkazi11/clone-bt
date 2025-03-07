@@ -22,6 +22,8 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import MediaDetails from "@atomic/pages/archive/details/page";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { usePanel } from "context/Panel.context";
 
 const HomeArchive = (props: PageProps) => {
   const searchparams = useSearchParams();
@@ -37,6 +39,8 @@ const ArchiveFilters = () => {
   const navigate = useNavigation();
   const params = useParams<{ archiveId: string }>();
   const activeArchiveId = params.archiveId;
+  const isMobile = useMediaQuery("md");
+  const { closePanel } = usePanel();
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       input: {
@@ -49,7 +53,7 @@ const ArchiveFilters = () => {
       <Actionbar title="Shelves">
         <IconButton icon={faPlus} variant="outline" />
       </Actionbar>
-      <section className="py-10 px-8">
+      <section className="py-8 px-4 lg:py-10 lg:px-8">
         {/* <RadioButton
           options={SHELVE_TYPE}
           selected={shelveType}
@@ -90,6 +94,9 @@ const ArchiveFilters = () => {
                       extension: [shelf._id],
                     }),
                   );
+                  if (isMobile) {
+                    closePanel("right");
+                  }
                 }}
               >
                 <td>
