@@ -44,6 +44,7 @@ const Image = (content: ContentFragment) => {
           style={{
             transform: `scale(${zoom}) translate(${position.x}px, ${position.y}px)`,
             maxWidth: isFullScreen ? "100%" : "fit-content",
+            width: "100%",
           }}
         />
       </div>

@@ -179,6 +179,9 @@ export const GET_SHELF_HUB_CONTENT = gql(`
     ) {
       mediaData {
         ...MediaWithVersion
+        shelfVersion {
+          _id
+        }
       }
       nextToken
       total

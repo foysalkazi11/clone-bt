@@ -139,7 +139,6 @@ const ArchiveHub = (props: PageProps) => {
         </header>
         <ContentList
           className="grid-cols-4 gap-3"
-          inheritArchiveId={archiveId}
           loading={loading}
           contents={data?.getAllMediaDataByArchiveIdsForHub.mediaData! || []}
           observer={observer}
