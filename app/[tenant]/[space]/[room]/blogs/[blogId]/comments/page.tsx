@@ -25,14 +25,8 @@ import routes from "routes";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 
 const BlogComments = ({ params }: PageProps) => {
-  const { tenant, space, blogId } = params;
+  const { space, blogId } = params;
   const editorRef = React.useRef<EditorRef>(null);
-
-  // const { data: mediaData, loading: mediaLoading } = useGetBlogDetails(
-  //   space || "",
-  //   blogId || "",
-  // );
-  const mediaLoading = false;
   const { toSpace } = useNavigation();
   const blogsRoute = toSpace({
     page: routes.library.blogs,
@@ -162,9 +156,9 @@ const BlogComments = ({ params }: PageProps) => {
     <Fragment>
       <Actionbar
         title="Comments"
-        onBack={() =>
-          toSpace({ page: routes.library.blogs, extension: [blogId] })
-        }
+        // onBack={() =>
+        //   toSpace({ page: routes.library.blogs, extension: [blogId] })
+        // }
       />
       <Comments {...commentsProps} height="calc(100vh - 12.5rem)" />
     </Fragment>

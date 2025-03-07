@@ -33,26 +33,28 @@ const Stream = () => {
   return (
     <Fragment>
       <ThreadHeader memberName="Stream" />
-      <div className="py-1 mx-auto flex gap-2 lg:gap-6  justify-between">
-        {CATEGORIES.map((category) => {
-          const isActive = type === category.type;
-          return (
-            <Link
-              key={category.title}
-              href={
-                isActive ? `?` : `?type=${encodeURIComponent(category.type)}`
-              }
-              className={`flex items-center justify-center  p-1 ${isActive && styles.button__active} ${styles.button}`}
-            >
-              <Icon
-                icon={isActive ? category.active : category.icon}
-                size={20}
-                className="mr-1"
-              />
-              <span className="text-14 font-medium">{category.title}</span>
-            </Link>
-          );
-        })}
+      <div className="flex justify-center shadow-md sticky top-0 z-10">
+        <menu className="flex gap-2 lg:gap-6">
+          {CATEGORIES.map((category) => {
+            const isActive = type === category.type;
+            return (
+              <Link
+                key={category.title}
+                href={
+                  isActive ? `?` : `?type=${encodeURIComponent(category.type)}`
+                }
+                className={`flex items-center justify-center p-2 sm:p-2 ${isActive && styles.button__active} ${styles.button}`}
+              >
+                <Icon
+                  icon={isActive ? category.active : category.icon}
+                  size={20}
+                  className="mr-1"
+                />
+                <span className="text-14 font-medium">{category.title}</span>
+              </Link>
+            );
+          })}
+        </menu>
       </div>
       {type === "CONTENTS" ? <Contents /> : <SpaceThread />}
       {/* <Contents /> */}

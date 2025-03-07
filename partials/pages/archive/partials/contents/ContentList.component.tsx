@@ -138,7 +138,7 @@ const ContentList = (props: ContentListProps) => {
     [spaceId, toggleShelf],
   );
 
-  const archiveId =
+  const id =
     inheritArchiveId || searchParams.get("archive") || params.archiveId;
 
   return (
@@ -150,6 +150,9 @@ const ContentList = (props: ContentListProps) => {
         contents.map((entity, index) => {
           const media = entity.mediaInfo!;
           const status = entity.commentStatus;
+          //@ts-ignore
+          const archiveId = id || entity?.shelfVersion?._id;
+          console.log(archiveId);
           const {
             _id,
             name,

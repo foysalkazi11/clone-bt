@@ -18,23 +18,22 @@ interface LibraryMenuProps {
 const LibraryMenu = (props: LibraryMenuProps) => {
   const { libraries, activeMenu } = props;
 
-  const queryParams = useSearchParams();
-  const queryParamsObject = Object.fromEntries(queryParams.entries());
-
   const navigate = useNavigation();
-  const { space, room, meetup } = useParams<
-    Params & { archiveId: string; profile: string }
-  >();
-
-  const isRoom = room !== "room";
-  const isMeetup = meetup ? meetup !== "meetup" : false;
   const { notification, onResetNotification } = useNotification();
 
   return (
     <Fragment>
       {libraries.map((menu) =>
         menu.submenu && menu.submenu.length > 0 ? (
-          <Accordion key={menu.link} {...menu} />
+          <Accordion
+            {...menu}
+            key={menu.link}
+            link={navigate.toSpace({
+              keepContext: true,
+              page: menu.link,
+            })}
+            active={activeMenu.includes(menu.link)}
+          />
         ) : (
           <Link
             key={menu.link}

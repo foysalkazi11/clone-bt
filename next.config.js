@@ -80,7 +80,6 @@ function rewriteHubPages() {
     "participants/:profile",
     "blogs",
     "archive",
-    "archive/details",
   ];
   return pages.map((page) => ({
     source: `/:tenant/home/${page}`,
