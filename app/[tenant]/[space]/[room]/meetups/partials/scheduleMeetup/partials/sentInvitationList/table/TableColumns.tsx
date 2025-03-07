@@ -60,7 +60,7 @@ export const columns = (
           <Avatar src={member?.image} size={30} />
           <p>
             <span className={styles.nameContainer__name}>
-              {getUserName(member)}
+              {member?.displayName ? getUserName(member) : member?.email}
             </span>
             <span className={styles.nameContainer__email}>{member?.email}</span>
           </p>

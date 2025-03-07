@@ -23,6 +23,8 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useSpace } from "context/Space.context";
 import AddToArchive from "app/[tenant]/[space]/[room]/@sidemenu/partials/utils/Archive";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { usePanel } from "context/Panel.context";
 
 const ArchiveFilters = () => {
   const params = useParams<{ archiveId: string }>();
@@ -32,6 +34,8 @@ const ArchiveFilters = () => {
   const searchParams = useSearchParams();
   const navigate = useNavigation();
   const activeArchiveId = params.archiveId || searchParams.get("archiveId");
+  const isMobile = useMediaQuery("md");
+  const { closePanel } = usePanel();
 
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
@@ -45,7 +49,7 @@ const ArchiveFilters = () => {
       <Actionbar title="Shelves">
         <AddToArchive />
       </Actionbar>
-      <section className="px-10 py-10">
+      <section className="px-4 py-8 lg:px-10 lg:py-10 ">
         <div className="px-4 pt-2 pb-4 relative border border-gray-200 rounded-lg">
           <table className={styles.table}>
             <thead>
@@ -71,23 +75,34 @@ const ArchiveFilters = () => {
                   }
                   onClick={() => {
                     console.log(activeArchiveId);
-                    if (activeArchiveId) {
-                      router.push(
-                        navigate.toSpace({
-                          page: routes.library.shelves,
-                          extension: [""],
-                          keepContext: true,
-                        }),
-                      );
-                    } else {
-                      router.push(
-                        navigate.toSpace({
-                          page: routes.library.shelves,
-                          extension: [shelf._id],
-                          keepContext: true,
-                        }),
-                      );
+
+                    router.push(
+                      navigate.toSpace({
+                        page: routes.library.shelves,
+                        extension: [shelf._id],
+                        keepContext: true,
+                      }),
+                    );
+                    if (isMobile) {
+                      closePanel("right");
                     }
+                    // if (activeArchiveId) {
+                    //   router.push(
+                    //     navigate.toSpace({
+                    //       page: routes.library.shelves,
+                    //       extension: [""],
+                    //       keepContext: true,
+                    //     }),
+                    //   );
+                    // } else {
+                    //   router.push(
+                    //     navigate.toSpace({
+                    //       page: routes.library.shelves,
+                    //       extension: [shelf._id],
+                    //       keepContext: true,
+                    //     }),
+                    //   );
+                    // }
                   }}
                 >
                   <td>
