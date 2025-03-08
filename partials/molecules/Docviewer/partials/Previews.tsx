@@ -1,0 +1,112 @@
+import React, { Fragment, useCallback } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import { useQuery } from "@apollo/client";
+import { GET_SHELF_THUMBNAILS } from "@graphql/shelf.graphql";
+import { useParams } from "next/navigation";
+
+import styles from "../Viewer.module.scss";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import {
+  faChevronLeft,
+  faChevronRight,
+} from "@fortawesome/pro-regular-svg-icons";
+import useShelfPreviews from "../hooks/useShelfPreviews";
+import Link from "next/link";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+
+const Thumbnails = () => {
+  const navigate = useNavigation();
+  const params = useParams<Params & { archiveId: string; mediaId: string }>();
+  const { data } = useQuery(GET_SHELF_THUMBNAILS, {
+    variables: {
+      input: {
+        archiveIds: params.space === "home" ? [] : [params.archiveId],
+        mediaId: params.mediaId,
+        limit: 10,
+        nextToken: "",
+        prevToken: "",
+      },
+    },
+  });
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    dragFree: true,
+    slidesToScroll: 1,
+    startIndex: 2,
+  });
+  const { goNext, goPrev } = useShelfPreviews();
+
+  const scrollPrev = useCallback(() => {
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback(() => {
+    if (emblaApi) emblaApi.scrollNext();
+  }, [emblaApi]);
+
+  return (
+    <Fragment>
+      <button
+        className={`absolute top-1/2 -translate-y-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.navigate__left} z-10`}
+        onClick={goPrev}
+      >
+        <Icon
+          icon={faChevronLeft}
+          size={24}
+          className="absolute right-2 top-1/2 -translate-y-1/2"
+        />
+      </button>
+      <button
+        className={`absolute top-1/2 -translate-y-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.navigate__right} z-10`}
+        onClick={goNext}
+      >
+        <Icon
+          icon={faChevronRight}
+          size={24}
+          className="absolute left-2 top-1/2 -translate-y-1/2"
+        />
+      </button>
+
+      <section className="absolute bottom-0 flex bg-gray-100">
+        <button
+          className="w-6 hover:bg-gray-300 flex items-center justify-center"
+          onClick={scrollPrev}
+        >
+          <Icon icon={faChevronLeft} size={20} />
+        </button>
+        <div className={styles.thumbnails} ref={emblaRef}>
+          <div className={styles.thumbnails__container}>
+            {data?.getAllMediaWithPointer.medias?.map((media) => (
+              <Link
+                href={navigate.toSpace({
+                  keepContext: true,
+                  page: routes.library.shelves,
+                  extension: [media.shelfVersion?._id!, "media", media._id],
+                })}
+                className={`${styles.thumbnails__item} relative border-4 ${params.mediaId === media._id ? "border-primary" : "border-transparent"}`}
+                key={media._id}
+              >
+                <img
+                  src={media.mediaInfo?.image}
+                  alt="thumbnail"
+                  className="h-28 w-full object-cover"
+                />
+                <h6 className="line-clamp-1 text-sm  bg-opacity-50 bg-black text-white absolute bottom-0 left-0 w-full p-1">
+                  {media.mediaInfo?.name}
+                </h6>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <button
+          className="w-6 hover:bg-gray-300 flex items-center justify-center"
+          onClick={scrollNext}
+        >
+          <Icon icon={faChevronRight} size={20} />
+        </button>
+      </section>
+    </Fragment>
+  );
+};
+
+export default Thumbnails;

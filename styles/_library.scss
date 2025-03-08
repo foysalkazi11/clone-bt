@@ -288,3 +288,20 @@ div[data-html2canvas-ignore] {
 .rc-tree-switcher {
   background-image: none !important;
 }
+
+/* 
+  ************************
+  * REACT EMBLA 
+  ************************
+*/
+
+.embla {
+  overflow: hidden;
+}
+.embla__container {
+  display: flex;
+}
+.embla__slide {
+  flex: 0 0 50%; /* Slide covers 50% of the viewport */
+  min-width: 0;
+}

@@ -3547,6 +3547,7 @@ export type PointerMediaInput = {
   mediaId: Scalars["String"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
 };
 
 export type PopulatedSpaceArchive = {
@@ -11598,6 +11599,27 @@ export type CheckExistenceOfAMediaInShelvesQuery = {
     name: string;
     _id?: string | null;
   }>;
+};
+
+export type ShelfThumbnailsQueryVariables = Exact<{
+  input: PointerMediaInput;
+}>;
+
+export type ShelfThumbnailsQuery = {
+  __typename?: "Query";
+  getAllMediaWithPointer: {
+    __typename?: "MediaVersionWithPrevAndNextToken";
+    medias?: Array<{
+      __typename?: "MediaVersion";
+      _id: string;
+      mediaInfo?: {
+        __typename?: "MediaDataType";
+        name: string;
+        image: string;
+      } | null;
+      shelfVersion?: { __typename?: "ShelfVersion"; _id: string } | null;
+    }> | null;
+  };
 };
 
 export type SpaceFragment = {
@@ -32885,6 +32907,99 @@ export const CheckExistenceOfAMediaInShelvesDocument = {
 } as unknown as DocumentNode<
   CheckExistenceOfAMediaInShelvesQuery,
   CheckExistenceOfAMediaInShelvesQueryVariables
+>;
+export const ShelfThumbnailsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ShelfThumbnails" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "PointerMediaInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMediaWithPointer" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "medias" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "mediaInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "shelfVersion" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ShelfThumbnailsQuery,
+  ShelfThumbnailsQueryVariables
 >;
 export const SpaceDocument = {
   kind: "Document",

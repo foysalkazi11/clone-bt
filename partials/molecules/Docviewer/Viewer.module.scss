@@ -599,3 +599,17 @@
     }
   }
 }
+
+.thumbnails {
+  width: calc(100% - 3rem);
+  overflow: hidden;
+  &__container {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  &__item {
+    flex: 0 0 20%;
+    min-width: 0;
+  }
+}

@@ -399,3 +399,20 @@ export const GET_ADD_SHELF_SUGGESTION = gql(`
     }
   }
 `);
+
+export const GET_SHELF_THUMBNAILS = gql(`
+  query ShelfThumbnails($input: PointerMediaInput!) {
+    getAllMediaWithPointer(input: $input) {
+      medias {
+        _id
+        mediaInfo {
+          name
+          image
+        }
+        shelfVersion {
+          _id
+        }
+      }
+    }
+  }
+`);

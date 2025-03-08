@@ -46,6 +46,7 @@ import {
   faChevronLeft,
   faChevronRight,
 } from "@fortawesome/pro-solid-svg-icons";
+import Thumbnails from "./partials/Previews";
 
 export type ContentFragment = MediaContentFragment & {
   contentFrom?: "archive" | "pageContent";
@@ -234,20 +235,6 @@ export const EmbedViewer = (props: ViewerProps) => {
           </Menu>
         </div>
       </header>
-
-      {/* Left Button */}
-      {/* <button className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-12 bg-gray-300 rounded-r-full overflow-hidden transition-all duration-300 hover:w-16">
-        <div className="w-16 h-16 bg-gray-300 rounded-full flex items-center justify-center">
-          <span className="text-white">{`<`}</span>
-        </div>
-      </button> */}
-
-      {/* Right Button */}
-      {/* <button className="absolute right-0 top-1/2 -translate-y-1/2 w-6 h-12 bg-gray-300 rounded-l-full overflow-hidden transition-all duration-300 hover:w-16">
-        <div className="w-16 h-16 bg-gray-300 rounded-full flex items-center justify-center">
-          <span className="text-white">{`>`}</span>
-        </div>
-      </button> */}
       <div
         className={styles.viewer__body}
         style={{
@@ -256,34 +243,8 @@ export const EmbedViewer = (props: ViewerProps) => {
           })`,
         }}
       >
-        <button
-          className={`absolute top-1/2 -translate-y-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.navigate__left} z-10`}
-        >
-          <Icon
-            icon={faChevronLeft}
-            size={24}
-            className="absolute right-2 top-1/2 -translate-y-1/2"
-          />
-        </button>
-        <button
-          className={`absolute top-1/2 -translate-y-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.navigate__right} z-10`}
-        >
-          <Icon
-            icon={faChevronRight}
-            size={24}
-            className="absolute left-2 top-1/2 -translate-y-1/2"
-          />
-        </button>
         <Frame {...content} contentFrom={props?.contentFrom} />
-        <button
-          className={`absolute left-1/2 -translate-x-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.navigate__bottom} z-10`}
-        >
-          <Icon
-            icon={faChevronDown}
-            size={24}
-            className="absolute top-2 left-1/2 -translate-x-1/2 "
-          />
-        </button>
+        <Thumbnails />
       </div>
       {content.mediaType !== MediaTypeEnum.Image && (
         <Footer
