@@ -19,6 +19,21 @@ $headerHeight: 4.0625rem;
     display: flex;
     align-items: center;
     flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    &__text {
+      @include respond(sm) {
+        // max-width: 100px; // or any specific width you want
+        // white-space: nowrap;
+        // overflow: hidden;
+        // text-overflow: ellipsis;
+      }
+      // overflow: hidden;
+      // display: -webkit-box;
+      // -webkit-box-orient: vertical;
+      // -webkit-line-clamp: 1;
+    }
+
     @include respond(md) {
       color: var(--primary);
     }

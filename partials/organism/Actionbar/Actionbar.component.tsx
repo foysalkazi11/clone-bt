@@ -17,9 +17,8 @@ import Searchbox, {
   SearchboxProps,
 } from "@atomic/molecules/Searchbox/Searchbox.component";
 import { useSpace } from "context/Space.context";
-import { faLock } from "@fortawesome/pro-solid-svg-icons";
 
-type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
+export type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
   /** To control the header for formview */
   isForm?: boolean;
   /** To show the private indicator */
@@ -110,7 +109,8 @@ const Actionbar = (props: ActionbarProps) => {
             ))}
           {image && <img src={image} alt="logo" width={32} className="mr-2" />}
           {titlePrefix}
-          {title}
+          <span className={styles.header__headline__text}>{title}</span>
+
           {titleSuffix}
         </h2>
         {hasSearch && <Searchbox {...props?.searchboxProps} />}

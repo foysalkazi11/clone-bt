@@ -9,7 +9,8 @@ const ArchiveListPage = (props: PageProps) => {
       contentFrom="archive"
       backIconProps={{
         icon: faClose,
-        variant: "gray",
+        variant: "outline",
+        iconColor: undefined,
       }}
     />
   );

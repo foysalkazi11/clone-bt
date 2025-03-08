@@ -4,12 +4,10 @@ import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faEye, faMessageLines } from "@fortawesome/pro-solid-svg-icons";
 import {
+  faClose,
   faEllipsisV,
-  faEye,
-  faMessageLines,
-} from "@fortawesome/pro-solid-svg-icons";
-import {
   faNewspaper,
   faTableCellsLarge,
 } from "@fortawesome/pro-light-svg-icons";
@@ -31,12 +29,13 @@ import routes from "routes";
 import { GetAllFeaturedBlogsQuery } from "@type/graphql";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { getAvatarPath } from "configs/images";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
 const BlogHub = () => {
   const [activeTab, setActiveTab] = useState<"news" | "cards">("cards");
   const navigate = useNavigation();
+  const router = useRouter();
   const { data: featured } = useQuery(GET_FEATURED_BLOG, {
     variables: {
       input: {
@@ -72,10 +71,24 @@ const BlogHub = () => {
   return (
     <Fragment>
       <header className={styles.header}>
-        <h2>
-          <Icon icon={faMessageEdit} color="primary" />
-          Blogs
-        </h2>
+        <div className="flex items-center gap-4">
+          <IconButton
+            icon={faClose}
+            variant="outline"
+            onClick={() =>
+              router.push(
+                navigate.toSpace({
+                  page: routes.library.stream,
+                  keepContext: true,
+                }),
+              )
+            }
+          />
+          <h2 className={styles.header__title}>
+            <Icon icon={faMessageEdit} color="primary" />
+            Blogs
+          </h2>
+        </div>
         {/* <div className={styles.tab}>
           <button
             className={activeTab === "news" ? styles.active : ""}
