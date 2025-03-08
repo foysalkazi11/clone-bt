@@ -312,45 +312,34 @@ type ParticipantProps = {
 };
 
 const CurrentParticipant = () => {
-  const { state } = useMeetup();
+  //const { state } = useMeetup();
+  const { state, actions } = useMeetup(); 
+  
   const participants = state?.remoteParticipant || [];
-
   const { mute, unmute } = useMuteControl(participants);
-
-  const {
-    startWhisper,
-    createOffer,
-    acceptOffer,
-    submitAnswer,
-    addIceCandidate,
-    endWhisper,
-    localStream,
-    remoteStream,
-    isWhisperActive,
-  } = useWhisperControl();
-  const toggleWhisper = () => {
-    if (isWhisperActive) {
-      endWhisper();
-    } else {
-      startWhisper();createOffer();
+  const handleStartWhisperTest = (participantId: string) => {
+    console.log("🔹 Initiating Whisper for:", participants);
+    if (!actions.startWhisper) {
+      console.error("🚨 startWhisper function not available in context!");
+      return;
     }
+    //actions.startWhisperTest(participantId);
+    
+    actions.startWhisper(participantId);
   };
 
+  // 🔹 Stop Whisper for a Participant via Context
+  const handleStopWhisperTest = (participantId: string) => {
+    console.log("🛑 Stopping Whisper for:", participantId);
+    if (!actions.stopWhisper) {
+      console.error("🚨 stopWhisper function not available in context!");
+      return;
+    }
+    actions.stopWhisper(participantId);
+  };
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
   
-  useEffect(() => {
-    if (localAudioRef.current && localStream) {
-      (localAudioRef.current as HTMLAudioElement).srcObject = localStream;
-    }
-  }, [localStream]);
-  
-  useEffect(() => {
-    if (remoteAudioRef.current && remoteStream) {
-      (remoteAudioRef.current as HTMLAudioElement).srcObject = remoteStream;
-    }
-  }, [remoteStream]);
-
   const { room, meetup, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
@@ -392,9 +381,12 @@ const CurrentParticipant = () => {
               <TippyTooltip content="Unmute">
                 <IconButton icon={faCommentLines} size={32} iconSize={18} onClick={() => unmute(participant.sid)} />
               </TippyTooltip>
-              <TippyTooltip content="Whisper">
-                <IconButton icon={faEar} size={32} iconSize={18} onClick={toggleWhisper}  />
+              <TippyTooltip content="startWhisper">
+                <IconButton icon={faEar} size={32} iconSize={18}  onClick={() => handleStartWhisperTest(participant.identity)}  />
+              </TippyTooltip><TippyTooltip content="EndWhisper">
+                <IconButton icon={faEar} size={32} iconSize={18}  onClick={() => handleStopWhisperTest(participant.identity)}  />
               </TippyTooltip>
+          
               <IconButton
                 icon={faCommentLines}
                 size={32}
