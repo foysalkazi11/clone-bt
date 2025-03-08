@@ -109,7 +109,8 @@ const ArchiveHub = (props: PageProps) => {
         }
         backIconProps={{
           icon: faClose,
-          variant: "gray",
+          variant: "outline",
+          iconColor: undefined,
         }}
         title="All Shelf Content"
         hasSearch

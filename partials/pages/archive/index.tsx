@@ -157,7 +157,7 @@ const ArchiveList = (
                 }
               />
             ) : null}
-            <span className="ml-7">
+            <span className="ml-4  lg:ml-7">
               {flowIcon && <Icon icon={flowIcon} size={18} />}
               {shelf?.viewOnly && (
                 <Icon icon={faEye} size={18} className="ml-2" />

@@ -72,6 +72,7 @@ import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { theme } from "configs/themes";
 import { useUserMuteFavorite } from "hooks/api/user/useUserMuteFavorite";
+import { faClose } from "@fortawesome/pro-light-svg-icons";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -144,7 +145,9 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
           router.push(
             navigation.toSpace(
               {
-                page: routes.library.participants,
+                page: isHome
+                  ? routes.library.stream
+                  : routes.library.participants,
               },
               isRoom,
             ),
@@ -301,8 +304,8 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
           <h3 className={styles.header__headline}>
             {onGoBack && (
               <IconButton
-                icon={faArrowLeft}
-                variant="fade"
+                icon={faClose}
+                variant="outline"
                 onClick={onGoBack}
                 className="mr-5"
               />
