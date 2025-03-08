@@ -6,6 +6,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faArrowDownToLine,
   faBarsStaggered,
+  faChevronDown,
   faEllipsisV,
   faShareNodes,
   faTimes,
@@ -41,7 +42,10 @@ import addContentToStream from "utils/storage/addContentToStream";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
 import routes from "routes";
-import { faChevronLeft } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faChevronLeft,
+  faChevronRight,
+} from "@fortawesome/pro-solid-svg-icons";
 
 export type ContentFragment = MediaContentFragment & {
   contentFrom?: "archive" | "pageContent";
@@ -230,24 +234,20 @@ export const EmbedViewer = (props: ViewerProps) => {
           </Menu>
         </div>
       </header>
-      {/* Bottom Button */}
-      <button className="absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-8 bg-gray-300 rounded-t-full overflow-hidden transition-all duration-300 hover:h-16">
-        <div className="w-16 h-16 bg-gray-300 rounded-full"></div>
-      </button>
 
       {/* Left Button */}
-      <button className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-12 bg-gray-300 rounded-r-full overflow-hidden transition-all duration-300 hover:w-16">
+      {/* <button className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-12 bg-gray-300 rounded-r-full overflow-hidden transition-all duration-300 hover:w-16">
         <div className="w-16 h-16 bg-gray-300 rounded-full flex items-center justify-center">
           <span className="text-white">{`<`}</span>
         </div>
-      </button>
+      </button> */}
 
       {/* Right Button */}
-      <button className="absolute right-0 top-1/2 -translate-y-1/2 w-6 h-12 bg-gray-300 rounded-l-full overflow-hidden transition-all duration-300 hover:w-16">
+      {/* <button className="absolute right-0 top-1/2 -translate-y-1/2 w-6 h-12 bg-gray-300 rounded-l-full overflow-hidden transition-all duration-300 hover:w-16">
         <div className="w-16 h-16 bg-gray-300 rounded-full flex items-center justify-center">
           <span className="text-white">{`>`}</span>
         </div>
-      </button>
+      </button> */}
       <div
         className={styles.viewer__body}
         style={{
@@ -256,7 +256,34 @@ export const EmbedViewer = (props: ViewerProps) => {
           })`,
         }}
       >
+        <button
+          className={`absolute top-1/2 -translate-y-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.navigate__left} z-10`}
+        >
+          <Icon
+            icon={faChevronLeft}
+            size={24}
+            className="absolute right-2 top-1/2 -translate-y-1/2"
+          />
+        </button>
+        <button
+          className={`absolute top-1/2 -translate-y-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.navigate__right} z-10`}
+        >
+          <Icon
+            icon={faChevronRight}
+            size={24}
+            className="absolute left-2 top-1/2 -translate-y-1/2"
+          />
+        </button>
         <Frame {...content} contentFrom={props?.contentFrom} />
+        <button
+          className={`absolute left-1/2 -translate-x-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.navigate__bottom} z-10`}
+        >
+          <Icon
+            icon={faChevronDown}
+            size={24}
+            className="absolute top-2 left-1/2 -translate-x-1/2 "
+          />
+        </button>
       </div>
       {content.mediaType !== MediaTypeEnum.Image && (
         <Footer
