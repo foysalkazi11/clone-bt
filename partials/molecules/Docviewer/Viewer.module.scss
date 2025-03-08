@@ -51,7 +51,7 @@
     }
 
     @include respond(md) {
-      padding: 0 0.3125rem;
+      padding: 0 2rem;
 
       > h3 {
         font-size: 20px; /* Reduce font size on smaller screens */
@@ -59,7 +59,7 @@
     }
 
     @include respond(sm) {
-      padding: 0 0.3125rem;
+      // padding: 0 0.3125rem;
 
       > h3 {
         font-size: 18px; /* Further reduce font size on smaller screens */

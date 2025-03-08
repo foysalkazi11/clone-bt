@@ -409,9 +409,9 @@ const ContentList = (props: ContentListProps) => {
                     </Menu>
                   </span>
                 </div>
-                {isMobile && (
+                {/* {isMobile && (
                   <p className={styles.image__createDate}>{timestamp}</p>
-                )}
+                )} */}
               </figcaption>
             </figure>
           );

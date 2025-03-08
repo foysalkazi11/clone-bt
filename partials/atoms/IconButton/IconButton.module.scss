@@ -16,6 +16,10 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  @include respond(md) {
+    height: 24px;
+    width: 24px;
+  }
   i {
     margin-right: 0.625rem;
     &::before {
