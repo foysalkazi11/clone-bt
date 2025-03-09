@@ -9,7 +9,6 @@ import {
   faBarsStaggered,
   faChevronDown,
   faEllipsisV,
-  faShareNodes,
   faTimes,
 } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -30,7 +29,11 @@ import { useParams } from "next/navigation";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useShelf, { useShelves } from "hooks/api/useShelf";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
+import {
+  faFolders,
+  faShareNodes,
+  faWindow,
+} from "@fortawesome/pro-light-svg-icons";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { GeneralViewerFooter as Footer } from "./partials/ViewerFooter";
 import { NotionPreview } from "./partials/NotionPreview";
@@ -48,6 +51,7 @@ import {
   faChevronRight,
 } from "@fortawesome/pro-solid-svg-icons";
 import Thumbnails from "./partials/Previews";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 export type ContentFragment = MediaContentFragment & {
   contentFrom?: "archive" | "pageContent";
@@ -81,6 +85,7 @@ export const EmbedViewer = (props: ViewerProps) => {
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const toggleShelf = useShelf(shelves);
+  const isMobile = useMediaQuery("md");
 
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
@@ -126,7 +131,7 @@ export const EmbedViewer = (props: ViewerProps) => {
       <header className={styles.viewer__header}>
         <IconButton
           icon={faArrowLeft || faTimes}
-          variant="gray"
+          variant="outline"
           iconColor="gray"
           onClick={onHide}
           className="mr-2"
@@ -157,16 +162,21 @@ export const EmbedViewer = (props: ViewerProps) => {
         )}
         <h3 className="line-clamp-1">{name}</h3>
         <div className="flex items-center">
-          <IconButton
-            style={{ marginRight: "0.3125rem" }}
-            iconSize={20}
-            icon={faShareNodes}
-            onClick={() => {
-              navigator.share({
-                text: url || "",
-              });
-            }}
-          />
+          {!isMobile && (
+            <>
+              <IconButton
+                style={{ marginRight: "0.3125rem" }}
+                iconSize={20}
+                icon={faShareNodes}
+                onClick={() => {
+                  navigator.share({
+                    text: url || "",
+                  });
+                }}
+              />
+            </>
+          )}
+
           {props?.contentFrom !== "archive" && (
             <IconButton
               style={{ marginRight: "0.3125rem" }}
@@ -189,6 +199,19 @@ export const EmbedViewer = (props: ViewerProps) => {
 
           <Menu
             items={[
+              ...(isMobile
+                ? [
+                    {
+                      title: "Share",
+                      icon: faShareNodes,
+                      handler: () => {
+                        navigator.share({
+                          text: url || "",
+                        });
+                      },
+                    },
+                  ]
+                : []),
               ...(shelves?.length
                 ? [
                     {
