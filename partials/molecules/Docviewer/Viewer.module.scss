@@ -10,7 +10,50 @@
   overflow: hidden;
   padding: 0;
   margin: 0;
-
+  &__body:hover &__navigate_left {
+    left: -6rem;
+  }
+  &__body:hover &__navigate_right {
+    right: -6rem;
+  }
+  &__body:hover &__thumbnails {
+    display: block;
+  }
+  &__navigate_left {
+    height: 8rem;
+    width: 8rem;
+    left: -8rem;
+    clip-path: inset(0 0 0 75%);
+    &:hover {
+      clip-path: inset(0 0 0 60%);
+      left: -4.8rem !important;
+    }
+  }
+  &__navigate_right {
+    height: 8rem;
+    width: 8rem;
+    right: -8rem;
+    clip-path: inset(0 75% 0 0);
+    &:hover {
+      clip-path: inset(0 60% 0 0);
+      right: -4.8rem !important;
+    }
+  }
+  &__navigate_bottom {
+    position: absolute;
+    z-index: -1;
+    // clip-path: inset(0 0 75% 0);
+    top: -2rem;
+    height: 8rem;
+    width: 8rem;
+    // &:hover {
+    //   clip-path: inset(0 0 60% 0);
+    //   bottom: -4.8rem;
+    // }
+  }
+  &__thumbnails {
+    display: none;
+  }
   @include respond(md) {
     min-width: 100%;
     min-height: 100%;

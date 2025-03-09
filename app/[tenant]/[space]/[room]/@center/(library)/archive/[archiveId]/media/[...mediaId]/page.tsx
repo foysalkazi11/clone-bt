@@ -4,13 +4,14 @@ import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import useNavigation from "hooks/useNavigation";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
+import routes from "routes";
 
 interface MediaPreviewProps {
   params: Params & { mediaId: string; archiveId: string };
 }
 const MediaPreview = (props: MediaPreviewProps) => {
   const { params } = props;
-  const router = useRouter();
+  const navigate = useNavigation();
   const { data } = useGetAMediaData(params.mediaId);
   return (
     <EmbedViewer
@@ -24,7 +25,14 @@ const MediaPreview = (props: MediaPreviewProps) => {
       // mediaId={mediaId} // Commented out to avoid error
       show={false}
       onShow={() => {}}
-      onHide={() => router.back()}
+      onHide={() =>
+        navigate.push(
+          navigate.toSpace({
+            keepContext: true,
+            page: routes.library.shelves,
+          }),
+        )
+      }
     />
   );
 };

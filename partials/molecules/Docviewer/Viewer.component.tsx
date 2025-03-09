@@ -125,7 +125,7 @@ export const EmbedViewer = (props: ViewerProps) => {
     <Fragment>
       <header className={styles.viewer__header}>
         <IconButton
-          icon={faArrowLeft || faTimes}
+          icon={faArrowLeft}
           variant="gray"
           iconColor="gray"
           onClick={onHide}
