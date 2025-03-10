@@ -4,7 +4,9 @@ import {
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
-  AVMeetupType, DurationUnit,
+  AVMeetupType,
+  DurationUnit,
+  MeetingJoinStatusEnum,
   MeetupSessionStateEnum,
 } from "../enums";
 import {
@@ -88,6 +90,8 @@ export interface AVParticipant {
   image?: string;
   displayName?: string;
   permissions: AVPermissions;
+  meetingJoinStatus?: MeetingJoinStatusEnum;
+  note?: string;
 }
 
 export interface MeetupEndReminder {
