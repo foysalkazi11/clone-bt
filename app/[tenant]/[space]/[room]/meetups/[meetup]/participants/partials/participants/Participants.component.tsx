@@ -66,8 +66,9 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   const { currentMeetup } = currentMeetups;
   const participants = (currentMeetup?.session?.participants ||
     []) as unknown as RemoteParticipant[];
-  const { muteAll, unmuteAll, muteAllExceptSpeaker } =
-    useMuteControl(participants);
+  const { muteAll, unmuteAll, muteAllExceptSpeaker } = useMuteControl(
+    state.remoteParticipant,
+  );
 
   const { state: participantState } = useMeetupParticipant();
   // console.log({
@@ -112,7 +113,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
       menu.push({
         title: "Mute All",
         icon: faMicrophoneSlash,
-        handler: muteAll,
+        handler: muteAllExceptSpeaker,
       });
     }
 
@@ -147,7 +148,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
     currentMeetup?.session?._id,
     currentMeetup?.session?.requests?.length,
     handleGuestRequestAction,
-    muteAll,
+    muteAllExceptSpeaker,
     isUserPermitted,
   ]);
 
@@ -416,11 +417,11 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
             <div className={styles.singleParticipantContainer__leftSide}>
               <Avatar src={userInfo?.image} size={38} />
               <p className={styles.singleParticipantContainer__participantName}>
-                {participant?.name || userInfo?.name}
+                {participant?.name || userInfo?.displayName}
               </p>
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>
-              <TippyTooltip content="Mute">
+              {/* <TippyTooltip content="Mute">
                 <IconButton
                   icon={faMicrophoneSlash}
                   size={32}
@@ -435,13 +436,26 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
                   iconSize={18}
                   onClick={() => unmute(participant.sid)}
                 />
-              </TippyTooltip>
+              </TippyTooltip> */}
               <TippyTooltip content="Whisper">
                 <IconButton
                   icon={faEar}
                   size={32}
                   iconSize={18}
                   onClick={toggleWhisper}
+                />
+              </TippyTooltip>
+              <TippyTooltip content="Private Message">
+                <IconButton
+                  icon={faCommentLines}
+                  size={32}
+                  iconSize={18}
+                  onClick={() =>
+                    redirectStream(
+                      participant?.name || userInfo?.displayName,
+                      userInfo?.userId,
+                    )
+                  }
                 />
               </TippyTooltip>
 
