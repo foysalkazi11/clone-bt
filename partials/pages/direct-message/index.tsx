@@ -47,8 +47,6 @@ const ConversationPage = () => {
     },
   });
 
-  console.log(showAll);
-
   return (
     <Fragment>
       <AddGroup

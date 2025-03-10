@@ -30,16 +30,13 @@ const useBlogFunctionality = (props: TSingleBlog) => {
   const { isMeetup } = useMeetupContext();
   const router = useRouter();
   const { toSpace } = useNavigation();
-  const blogRoute = toSpace(
-    {
-      spaceType: spaceId.spaceType,
-      space: spaceId.slug,
-      page: routes.library.blogs,
-      extension: [_id],
-    },
-    isRoom,
-    isMeetup,
-  );
+  const blogRoute = toSpace({
+    spaceType: spaceId.spaceType,
+    space: spaceId.slug,
+    page: routes.library.blogs,
+    extension: [_id, "comments"],
+    keepContext: true,
+  });
   const blogCommentsRoute = toSpace(
     {
       page: routes.library.blogs,

@@ -9,6 +9,9 @@ $headerHeight: 4.0625rem;
   border-bottom: 1px solid var(--border);
   height: var(--center-panel-header);
   flex-shrink: 0;
+  @include respond(md) {
+    padding: 0.625rem 2rem;
+  }
   > h3,
   &__headline {
     line-height: 1.875rem;
@@ -16,6 +19,21 @@ $headerHeight: 4.0625rem;
     display: flex;
     align-items: center;
     flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    &__text {
+      @include respond(sm) {
+        // max-width: 100px; // or any specific width you want
+        // white-space: nowrap;
+        // overflow: hidden;
+        // text-overflow: ellipsis;
+      }
+      // overflow: hidden;
+      // display: -webkit-box;
+      // -webkit-box-orient: vertical;
+      // -webkit-line-clamp: 1;
+    }
+
     @include respond(md) {
       color: var(--primary);
     }

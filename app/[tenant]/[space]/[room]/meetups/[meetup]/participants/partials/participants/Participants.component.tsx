@@ -57,6 +57,25 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
 
+  const participants = (currentMeetup?.session?.participants ||
+    []) as unknown as RemoteParticipant[];
+  const { muteAll, unmuteAll, muteAllExceptSpeaker } = useMuteControl(
+    state.remoteParticipant,
+  );
+
+  const { state: participantState } = useMeetupParticipant();
+  // console.log({
+  //   participantState,
+  //   mute: participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
+  //   remoteParticipant: state.remoteParticipant,
+  //   LocalParticipant: state.localParticipant,
+  // });
+
+  const isUserPermitted = React.useMemo(
+    () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
+    [participantState?.userInfo?.role],
+  );
+
   const handleGuestRequestAction = React.useCallback(
     async (data: GuestRequestActionTypes) => {
       if (!service) return;
@@ -113,6 +132,8 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
     currentMeetup?.session?._id,
     currentMeetup?.session?.requests?.length,
     handleGuestRequestAction,
+    muteAllExceptSpeaker,
+    isUserPermitted,
   ]);
 
   return (
@@ -338,19 +359,63 @@ const CurrentParticipant = () => {
             <div className={styles.singleParticipantContainer__leftSide}>
               <Avatar src={userInfo?.image} size={38} />
               <p className={styles.singleParticipantContainer__participantName}>
-                {participant?.name || userInfo?.name}
+                {participant?.name || userInfo?.displayName}
               </p>
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>
+
+              {/* <TippyTooltip content="Mute">
+                <IconButton
+                  icon={faMicrophoneSlash}
+                  size={32}
+                  iconSize={18}
+                  onClick={() => mute(participant.sid)}
+                />
+              </TippyTooltip>
+              <TippyTooltip content="Unmute">
+                <IconButton
+                  icon={faCommentLines}
+                  size={32}
+                  iconSize={18}
+                  onClick={() => unmute(participant.sid)}
+                />
+              </TippyTooltip> */}
               <TippyTooltip content="Whisper">
                 <IconButton icon={faEar} size={32} iconSize={18} />
               </TippyTooltip>
-              <IconButton
-                icon={faCommentLines}
-                size={32}
-                iconSize={18}
-                onClick={() =>
-                  redirectStream(userInfo?.userId, userInfo?.displayName)
+              <TippyTooltip content="Private Message">
+                <IconButton
+                  icon={faCommentLines}
+                  size={32}
+                  iconSize={18}
+                  onClick={() =>
+                    redirectStream(
+                      participant?.name || userInfo?.displayName,
+                      userInfo?.userId,
+                    )
+                  }
+                />
+              </TippyTooltip>
+
+              <Menu
+                items={
+                  isUserPermitted
+                    ? [
+                        {
+                          title: "Pin Speaker",
+                          icon: faMapPin,
+                        },
+                        {
+                          title: "Mute",
+                          icon: faMicrophoneSlash,
+                          handler: () => mute(participant.sid),
+                        },
+                        {
+                          title: "Remove",
+                          icon: faUserXmark,
+                        },
+                      ]
+                    : []
                 }
               />
               <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />

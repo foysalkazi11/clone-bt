@@ -4,12 +4,10 @@ import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faEye, faMessageLines } from "@fortawesome/pro-solid-svg-icons";
 import {
+  faClose,
   faEllipsisV,
-  faEye,
-  faMessageLines,
-} from "@fortawesome/pro-solid-svg-icons";
-import {
   faNewspaper,
   faTableCellsLarge,
 } from "@fortawesome/pro-light-svg-icons";
@@ -29,11 +27,15 @@ import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { GetAllFeaturedBlogsQuery } from "@type/graphql";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { getAvatarPath } from "configs/images";
+import { useParams, useRouter } from "next/navigation";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
 const BlogHub = () => {
   const [activeTab, setActiveTab] = useState<"news" | "cards">("cards");
   const navigate = useNavigation();
+  const router = useRouter();
   const { data: featured } = useQuery(GET_FEATURED_BLOG, {
     variables: {
       input: {
@@ -69,10 +71,24 @@ const BlogHub = () => {
   return (
     <Fragment>
       <header className={styles.header}>
-        <h2>
-          <Icon icon={faMessageEdit} color="primary" />
-          Blogs
-        </h2>
+        <div className="flex items-center gap-4">
+          <IconButton
+            icon={faClose}
+            variant="outline"
+            onClick={() =>
+              router.push(
+                navigate.toSpace({
+                  page: routes.library.stream,
+                  keepContext: true,
+                }),
+              )
+            }
+          />
+          <h2 className={styles.header__title}>
+            <Icon icon={faMessageEdit} color="primary" />
+            Blogs
+          </h2>
+        </div>
         {/* <div className={styles.tab}>
           <button
             className={activeTab === "news" ? styles.active : ""}
@@ -147,7 +163,7 @@ const BlogHub = () => {
                 {...blog}
                 href={navigate.toSpace({
                   page: routes.library.blogs,
-                  extension: [blog._id],
+                  extension: [blog._id, "comments"],
                 })}
               />
             ))}
@@ -198,8 +214,11 @@ const Card = (props: CardProps) => {
     coverImage,
     commentCounts,
     viewCounts,
-    approveStatus,
+    createdAt,
+    author,
   } = props;
+
+  const params = useParams<Params>();
   // const date = format(parseISO(approveStatus?.publishedAt), "MM dd, yy");
 
   return (
@@ -213,20 +232,22 @@ const Card = (props: CardProps) => {
           />
         </div>
         <div className={styles["card__content"]}>
-          <h2 className={styles["card__title"]}>
-            {title && title.length > 50 ? `${title?.slice(0, 20)}...` : title}
-          </h2>
-          <p className={styles["card__description"]}>
-            {description && description.length > 80
-              ? `${description?.slice(0, 50)}...`
-              : description}
+          <h2 className={`${styles["card__title"]} line-clamp-1`}>{title}</h2>
+          <p className={`${styles["card__description"]} line-clamp-2`}>
+            {description}
           </p>
           <div className={styles["card__footer"]}>
-            <span className={styles["card__date"]}>
-              {approveStatus?.publishedAt
-                ? format(parseISO(approveStatus?.publishedAt), "MMM d, yyyy")
-                : ""}
-            </span>
+            <div className="flex items-center gap-1">
+              <Avatar
+                src={getAvatarPath(params.tenant, author?._id!, {
+                  domain: true,
+                })}
+                size={20}
+              />
+              <span className={styles["card__date"]}>
+                {createdAt ? format(parseISO(createdAt), "MMM d, yyyy") : ""}
+              </span>
+            </div>
             <div className={styles.card__summary}>
               <span>
                 <Icon icon={faMessageLines} className="mr-1" size={16} />

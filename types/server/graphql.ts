@@ -2179,6 +2179,7 @@ export type MediaVersion = {
   groupIds?: Maybe<Array<BasicGroup>>;
   hasAccess?: Maybe<Scalars["Boolean"]["output"]>;
   mediaInfo?: Maybe<MediaDataType>;
+  shelfVersion?: Maybe<ShelfVersion>;
 };
 
 export type MediaVersionTypesWithNextToken = {
@@ -2186,6 +2187,13 @@ export type MediaVersionTypesWithNextToken = {
   mediaData: Array<MediaVersion>;
   nextToken?: Maybe<Scalars["String"]["output"]>;
   total?: Maybe<Scalars["Float"]["output"]>;
+};
+
+export type MediaVersionWithPrevAndNextToken = {
+  __typename?: "MediaVersionWithPrevAndNextToken";
+  medias?: Maybe<Array<MediaVersion>>;
+  nextToken: Scalars["String"]["output"];
+  prevToken: Scalars["String"]["output"];
 };
 
 /**
@@ -3533,6 +3541,15 @@ export type PlatformInputSubscription = {
   name?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type PointerMediaInput = {
+  archiveIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  limit?: InputMaybe<Scalars["Float"]["input"]>;
+  mediaId: Scalars["String"]["input"];
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
+};
+
 export type PopulatedSpaceArchive = {
   __typename?: "PopulatedSpaceArchive";
   _id: Scalars["ID"]["output"];
@@ -3630,6 +3647,7 @@ export type Query = {
   getAllMediaDataByArchiveId: MediaVersionTypesWithNextToken;
   getAllMediaDataByArchiveIdsForHub: MediaVersionTypesWithNextToken;
   getAllMediaTagsForAArchive: Array<Scalars["String"]["output"]>;
+  getAllMediaWithPointer: MediaVersionWithPrevAndNextToken;
   getAllMembersOfAContent: Array<UserProfile>;
   getAllMembersOfASpace: UsersWithPagination;
   /**   Sound */
@@ -3879,6 +3897,10 @@ export type QueryGetAllMediaDataByArchiveIdsForHubArgs = {
 
 export type QueryGetAllMediaTagsForAArchiveArgs = {
   spaceArchiveId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllMediaWithPointerArgs = {
+  input: PointerMediaInput;
 };
 
 export type QueryGetAllMembersOfAContentArgs = {
@@ -5275,6 +5297,7 @@ export type UserProfile = {
   isInMeet?: Maybe<Scalars["Boolean"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
+  online?: Maybe<Scalars["Boolean"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
   role?: Maybe<RoleType>;
   timeZone?: Maybe<Scalars["String"]["output"]>;
@@ -10857,6 +10880,7 @@ export type HubShelfContentQuery = {
       access?: SpaceAccessEnum | null;
       accessStatus?: InviteStatusType | null;
       commentStatus?: CommentIconEnum | null;
+      shelfVersion?: { __typename?: "ShelfVersion"; _id: string } | null;
       groupIds?: Array<{
         __typename?: "BasicGroup";
         _id?: string | null;
@@ -11575,6 +11599,27 @@ export type CheckExistenceOfAMediaInShelvesQuery = {
     name: string;
     _id?: string | null;
   }>;
+};
+
+export type ShelfThumbnailsQueryVariables = Exact<{
+  input: PointerMediaInput;
+}>;
+
+export type ShelfThumbnailsQuery = {
+  __typename?: "Query";
+  getAllMediaWithPointer: {
+    __typename?: "MediaVersionWithPrevAndNextToken";
+    medias?: Array<{
+      __typename?: "MediaVersion";
+      _id: string;
+      mediaInfo?: {
+        __typename?: "MediaDataType";
+        name: string;
+        image: string;
+      } | null;
+      shelfVersion?: { __typename?: "ShelfVersion"; _id: string } | null;
+    }> | null;
+  };
 };
 
 export type SpaceFragment = {
@@ -30632,6 +30677,19 @@ export const HubShelfContentDocument = {
                         kind: "FragmentSpread",
                         name: { kind: "Name", value: "MediaWithVersion" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "shelfVersion" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
                     ],
                   },
                 },
@@ -32849,6 +32907,99 @@ export const CheckExistenceOfAMediaInShelvesDocument = {
 } as unknown as DocumentNode<
   CheckExistenceOfAMediaInShelvesQuery,
   CheckExistenceOfAMediaInShelvesQueryVariables
+>;
+export const ShelfThumbnailsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ShelfThumbnails" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "PointerMediaInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMediaWithPointer" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "medias" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "mediaInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "shelfVersion" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ShelfThumbnailsQuery,
+  ShelfThumbnailsQueryVariables
 >;
 export const SpaceDocument = {
   kind: "Document",

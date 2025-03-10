@@ -178,7 +178,7 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
                 <h3>{`${viewAllData?.categoryName}`}</h3>
                 <IconButton
                   icon={faTimes}
-                  variant="gray"
+                  variant="outline"
                   iconColor="gray"
                   className="mr-5"
                   onClick={() => router.push(navigation.toTenant())}

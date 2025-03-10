@@ -15,6 +15,7 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import { useRouter } from "next-nprogress-bar";
 import Link from "./Link";
+import useNavigation from "hooks/useNavigation";
 
 interface AccordionProps extends TLink {
   /** To distinguish if it is a submenu */
@@ -25,6 +26,8 @@ interface AccordionProps extends TLink {
   loadingSubmenu?: boolean;
   /** Submenu count */
   count?: number;
+  /** To distinguish if it is active */
+  active?: boolean;
   onExpand?: () => void;
 }
 const Accordion = (props: AccordionProps) => {
@@ -40,7 +43,7 @@ const Accordion = (props: AccordionProps) => {
     onExpand,
   } = props;
   const [isExpanded, setIsExpanded] = useState(false);
-  const router = useRouter();
+  const navigate = useRouter();
   const onToggle = (
     e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>,
   ) => {
@@ -64,7 +67,7 @@ const Accordion = (props: AccordionProps) => {
             return;
           }
           if (isSubmenu) return;
-          router.push(link);
+          navigate.push(link);
         }}
       >
         <Icon className={styles.link__icon} icon={icon} size={20} />

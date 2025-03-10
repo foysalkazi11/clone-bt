@@ -15,12 +15,13 @@ import { faLock } from "@fortawesome/pro-regular-svg-icons";
 
 interface RoomProps {
   isEdit: boolean;
+  index: number;
   data: Tree;
   room: RoomNode;
   onSelect: (params: InfoPanelContext) => void;
 }
 const Room = (props: RoomProps) => {
-  const { isEdit, room, data, onSelect } = props;
+  const { isEdit, room, data, index, onSelect } = props;
   const [isDragging, setIsDragging] = useState(false);
   const router = useRouter();
   const navigate = useNavigation();
@@ -43,11 +44,11 @@ const Room = (props: RoomProps) => {
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className="hover:bg-zinc-600"
       style={{
         ...style,
         cursor: isEdit ? "grab" : "pointer",
       }}
+      className="px-2 last:px-0 hover:bg-zinc-100"
       onClick={() => {
         if (isEdit) return;
         router.push(
@@ -59,7 +60,12 @@ const Room = (props: RoomProps) => {
         );
       }}
     >
-      <div className={styles.room}>
+      <div
+        className={styles.room}
+        style={{
+          padding: index == data.children.length - 1 ? "0 8px" : "unset",
+        }}
+      >
         <span className="flex items-center text-zinc-800 font-medium text-sm">
           <i className="inline-flex items-center justify-center h-5 w-5 rounded text-xs bg-slate-200 mr-2">
             {room.membersCount}

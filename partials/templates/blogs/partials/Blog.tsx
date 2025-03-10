@@ -53,8 +53,6 @@ const BlogView = (props: Blog) => {
     handleShowModal,
   } = props;
 
-  console.log("Temporary Log for BlogView");
-  console.log(_id, title, createdAt, isPublished, publishDate, blogView);
   const { name: tenantName, slug: tenantSlug } = useTenant();
   const router = useRouter();
   const { navigate } = usePanel();

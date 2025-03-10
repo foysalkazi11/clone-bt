@@ -191,13 +191,13 @@ const LoginPage = ({ params }: PageProps) => {
               height="25px"
             />
           </IconButton>
-          <IconButton variant="white">
+          {/* <IconButton variant="white">
             <img
               src="/assets/images/social/twitter.svg"
               alt="Icons"
               height="25px"
             />
-          </IconButton>
+          </IconButton> */}
           <IconButton variant="white" onClick={() => oAuthLogin("Apple")}>
             <img
               src="/assets/images/social/apple.svg"

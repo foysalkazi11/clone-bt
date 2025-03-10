@@ -11,6 +11,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useSpace } from "./Space.context";
 
 interface IPanelState {
   left: boolean;
@@ -24,6 +25,10 @@ const DEFAULT_PANEL_STATE = {
   right: true,
   rightIcon: null,
 };
+
+const openCenterPanelInHub = ["/stream", "/archive", "/participants", "/blogs"];
+const isPathExist = (pathname: string) =>
+  openCenterPanelInHub.some((path) => pathname.includes(path));
 
 interface IPanelContext extends IPanelState {
   /**
@@ -53,7 +58,7 @@ const PanelContext = createContext(DEFAULT_PANEL_CONTEXT);
 
 const PanelProvider = (prop: PropsWithChildren) => {
   const isTriggered = useRef<TPanel | null>(null);
-
+  const { isHome } = useSpace();
   const { meetup, breakoutRoom } = useParams<Params>();
   const pathname = usePathname();
   // const isMobile = useMediaQuery("md");
@@ -76,19 +81,34 @@ const PanelProvider = (prop: PropsWithChildren) => {
   }, [isTablet]);
 
   /** Handling mobile panel navigation */
-  const navigatePanel = useCallback((panel: TPanel) => {
-    console.log("navigatePanel", panel);
-    setState((prev) => ({
-      ...prev,
-      left: false,
-      center: false,
-      right: false,
-      [panel]: true,
-    }));
-  }, []);
+  const navigatePanel = useCallback(
+    (panel: TPanel) => {
+      // console.log("navigatePanel", panel);
+      if (isHome && isPathExist(pathname)) {
+        let panelToClose: TPanel = panel;
+        if (panel === "left") {
+          panelToClose = "right";
+        }
+        if (panel === "right") {
+          panelToClose = "left";
+        }
+        closePanel(panelToClose);
+      } else {
+        setState((prev) => ({
+          ...prev,
+          left: false,
+          center: false,
+          right: false,
+          [panel]: true,
+        }));
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isHome, pathname],
+  );
 
   const toggle = (panel: TPanel) => {
-    console.log("togglePanel", panel);
+    // console.log("togglePanel", panel);
     setState({
       ...state,
       [panel]: !state[panel],
@@ -96,7 +116,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   };
 
   const openPanel = useCallback((panel: TPanel) => {
-    console.log("openPanel", panel);
+    // console.log("openPanel", panel);
 
     setState((prev) => ({
       ...prev,
@@ -105,7 +125,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   }, []);
 
   const closePanel = useCallback((panel: TPanel) => {
-    console.log("closePanel", panel);
+    // console.log("closePanel", panel);
     setState((prev) => ({
       ...prev,
       [panel]: false,
@@ -120,6 +140,8 @@ const PanelProvider = (prop: PropsWithChildren) => {
   }, [isTablet, navigatePanel, pathname]);
 
   const navigate = (panel: TPanel, link?: string) => {
+    // console.log({ panel, link, pathname });
+
     /** Skipping navigation handling on desktop */
     if (!isTablet) return;
     /** If we click on the same menu link which is already activated then we directly open the right panel */
