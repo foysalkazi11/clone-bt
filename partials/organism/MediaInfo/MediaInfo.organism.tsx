@@ -6,6 +6,8 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getLocaleDateString from "utils/date/getLocaleDateString";
 import { formatDuration, formatFileSize } from "utils/string/convertFileData";
 import getFileExtension from "utils/string/getFileExtension";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faArrowRight } from "@fortawesome/pro-light-svg-icons";
 
 interface MediaInfoProps {
   info: Record<string, string>;
@@ -17,7 +19,12 @@ export const MediaInfo = ({ info }: MediaInfoProps) => (
       <div key={index} className={styles.propertiesContainer}>
         <p className={styles["propertiesContainer--property"]}>{key}</p>
         <p className={styles["propertiesContainer--value"]}>
-          <i className="mr-4 font-extrabold">:</i>
+          <Icon
+            icon={faArrowRight}
+            size={12}
+            className="mr-4"
+            color="#707070"
+          />
           {value}
         </p>
       </div>

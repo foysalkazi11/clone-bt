@@ -54,10 +54,10 @@ const Spacelist = () => {
       <table className={styles.table}>
         <thead>
           <th>
-            <span>Space Name</span>
+            <span className="px-1 bg-white">Space Name</span>
           </th>
           <th>
-            <span>Participants</span>
+            <span className="px-1 bg-white">Participants</span>
           </th>
         </thead>
         <tbody>

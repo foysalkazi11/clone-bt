@@ -67,16 +67,16 @@ const ArchiveFilters = () => {
         <table className={styles.table}>
           <thead>
             <th>
-              <span>Shelf Name</span>
+              <span className="px-2 bg-white">Shelf Name</span>
             </th>
             <th>
-              <span>Flow</span>
+              <span className="px-2 bg-white">Flow</span>
             </th>
             <th>
-              <span>Content</span>
+              <span className="px-2 bg-white">Content</span>
             </th>
             <th>
-              <span>Owner</span>
+              <span className="px-2 bg-white">Owner</span>
             </th>
           </thead>
           <tbody>
@@ -116,18 +116,18 @@ const ArchiveFilters = () => {
                   {shelf.archiveInfo.archiveName}
                 </td>
                 <td>
-                  <span className={styles["flow-icon"]}>
+                  <span className="pl-3">
                     <Icon
                       icon={FlowDict[shelf?.archiveInfo.archiveType!]}
                       size={20}
                     />
                   </span>
                 </td>
-                <td className={styles["contents-cell"]}>
-                  {shelf.mediaCount || 0}
+                <td>
+                  <span className="pl-4">{shelf.mediaCount || 0}</span>
                 </td>
                 <td>
-                  <div className={styles.avatar}>
+                  <div className="pl-3">
                     <Avatar
                       src={
                         getAvatarPath(slug, shelf.archiveInfo.createdBy!, {

@@ -26,10 +26,14 @@ import ContentList from "@atomic/templates/contents/ContentList.component";
 import { useQuery } from "@apollo/client";
 import { GET_CONTENTS } from "@graphql/contents.graphql";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const Stream = () => {
   const searchParams = useSearchParams();
-  const type = searchParams.get(SearchParams.MESSAGE_TYPE);
+  const navigate = useNavigation();
+  const type = searchParams.get(SearchParams.MESSAGE_TYPE) || "";
+
   return (
     <Fragment>
       <ThreadHeader memberName="Stream" />
@@ -41,7 +45,14 @@ const Stream = () => {
               <Link
                 key={category.title}
                 href={
-                  isActive ? `?` : `?type=${encodeURIComponent(category.type)}`
+                  category.title === "All"
+                    ? navigate.toSpace({
+                        keepContext: true,
+                        page: routes.library.stream,
+                      })
+                    : isActive
+                      ? `?`
+                      : `?type=${encodeURIComponent(category.type)}`
                 }
                 className={`flex items-center justify-center p-2 sm:p-2 ${isActive && styles.button__active} ${styles.button}`}
               >
@@ -102,6 +113,7 @@ const Contents = () => {
 export default Stream;
 
 const CATEGORIES = [
+  { title: "All", icon: faLayerGroup, active: faLayerGroupSolid, type: "" },
   {
     title: "Saved Items",
     icon: faThumbTack,
