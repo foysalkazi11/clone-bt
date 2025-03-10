@@ -273,15 +273,15 @@ export const EmbedViewer = (props: ViewerProps) => {
         <Frame {...content} contentFrom={props?.contentFrom} />
         <Thumbnails />
       </div>
-      {content.mediaType !== MediaTypeEnum.Image && (
-        <Footer
-          content={{
-            ...content,
-            contentFrom: props?.contentFrom,
-            versionId: content?.versionId,
-          }}
-        />
-      )}
+      <Footer
+        content={{
+          ...content,
+          contentFrom: props?.contentFrom,
+          versionId: content?.versionId,
+        }}
+      />
+      {/* {content.mediaType !== MediaTypeEnum.Image && (
+      )} */}
     </Fragment>
   );
 };

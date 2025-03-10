@@ -1,4 +1,4 @@
-import React, { Fragment, useCallback } from "react";
+import React, { Fragment, useCallback, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useQuery } from "@apollo/client";
 import { GET_SHELF_THUMBNAILS } from "@graphql/shelf.graphql";
@@ -18,6 +18,8 @@ import routes from "routes";
 
 const Thumbnails = () => {
   const navigate = useNavigation();
+
+  const [showPreviews, setShowPreviews] = useState(false);
   const params = useParams<Params & { archiveId: string; mediaId: string }>();
   const { data } = useQuery(GET_SHELF_THUMBNAILS, {
     variables: {
@@ -54,69 +56,85 @@ const Thumbnails = () => {
         <Icon
           icon={faChevronLeft}
           size={24}
-          className="absolute right-2 top-1/2 -translate-y-1/2"
+          className="absolute right-8 top-1/2 -translate-y-1/2"
         />
       </button>
       <button
-        className={`absolute top-1/2 -translate-y-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.viewer__navigate_right} z-10`}
+        className={`absolute top-1/2 -translate-y-1/2 bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.viewer__navigate_right} z-10`}
         onClick={goNext}
       >
         <Icon
           icon={faChevronRight}
           size={24}
-          className="absolute left-2 top-1/2 -translate-y-1/2"
+          className="absolute left-8 top-1/2 -translate-y-1/2"
         />
       </button>
-      <div className={`w-full absolute bottom-0 ${styles.viewer__thumbnails}`}>
-        <button
-          className={`absolute left-1/2 -translate-x-1/2  bg-red-300 rounded-full overflow-hidden transition-all duration-300 ${styles.viewer__navigate_bottom} z-10 top-0`}
-          onClick={goNext}
+      {showPreviews && (
+        <div
+          className={`w-full absolute bottom-0 ${styles.viewer__thumbnails}`}
         >
-          <Icon
-            icon={faChevronDown}
-            size={24}
-            className="absolute left-2 top-1/2 -translate-y-1/2"
-          />
-        </button>
-        <section className="flex bg-gray-100 w-full">
           <button
-            className="w-6 hover:bg-gray-300 flex items-center justify-center"
-            onClick={scrollPrev}
+            className={`absolute left-1/2 -translate-x-1/2  bg-red-300 rounded-full overflow-hidden transition-all duration-300 ${styles.viewer__navigate_bottom} z-10 top-0`}
+            onClick={goNext}
           >
-            <Icon icon={faChevronLeft} size={20} />
+            <Icon
+              icon={faChevronDown}
+              size={24}
+              className="absolute left-2 top-1/2 -translate-y-1/2"
+            />
           </button>
-          <div className={styles.thumbnails} ref={emblaRef}>
-            <div className={styles.thumbnails__container}>
-              {data?.getAllMediaWithPointer.medias?.map((media) => (
-                <Link
-                  href={navigate.toSpace({
-                    keepContext: true,
-                    page: routes.library.shelves,
-                    extension: [media.shelfVersion?._id!, "media", media._id],
-                  })}
-                  className={`${styles.thumbnails__item} relative border-4 ${params.mediaId === media._id ? "border-primary" : "border-transparent"}`}
-                  key={media._id}
-                >
-                  <img
-                    src={media.mediaInfo?.image}
-                    alt="thumbnail"
-                    className="h-28 w-full object-cover"
-                  />
-                  <h6 className="line-clamp-1 text-sm  bg-opacity-50 bg-black text-white absolute bottom-0 left-0 w-full p-1">
-                    {media.mediaInfo?.name}
-                  </h6>
-                </Link>
-              ))}
+          <section className="flex bg-gray-100 w-full">
+            <button
+              className="w-6 hover:bg-gray-300 flex items-center justify-center"
+              onClick={scrollPrev}
+            >
+              <Icon icon={faChevronLeft} size={20} />
+            </button>
+            <div className={styles.thumbnails} ref={emblaRef}>
+              <div className={styles.thumbnails__container}>
+                {data?.getAllMediaWithPointer.medias?.map((media) => (
+                  <Link
+                    href={navigate.toSpace({
+                      keepContext: true,
+                      page: routes.library.shelves,
+                      extension: [media.shelfVersion?._id!, "media", media._id],
+                    })}
+                    className={`${styles.thumbnails__item} relative border-4 ${params.mediaId === media._id ? "border-primary" : "border-transparent"}`}
+                    key={media._id}
+                  >
+                    <img
+                      src={media.mediaInfo?.image}
+                      alt="thumbnail"
+                      className="h-28 w-full object-cover"
+                    />
+                    <h6 className="line-clamp-1 text-sm  bg-opacity-50 bg-black text-white absolute bottom-0 left-0 w-full p-1">
+                      {media.mediaInfo?.name}
+                    </h6>
+                  </Link>
+                ))}
+              </div>
             </div>
-          </div>
-          <button
-            className="w-6 hover:bg-gray-300 flex items-center justify-center"
-            onClick={scrollNext}
-          >
-            <Icon icon={faChevronRight} size={20} />
-          </button>
-        </section>
-      </div>
+            <button
+              className="w-6 hover:bg-gray-300 flex items-center justify-center"
+              onClick={scrollNext}
+            >
+              <Icon icon={faChevronRight} size={20} />
+            </button>
+          </section>
+        </div>
+      )}
+      <button
+        className={`absolute left-1/2 -translate-x-1/2 bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.viewer__navigate_bottom} z-10`}
+        onClick={() => {
+          setShowPreviews(true);
+        }}
+      >
+        <Icon
+          icon={faChevronDown}
+          size={24}
+          className="absolute top-8 left-1/2 -translate-x-1/2"
+        />
+      </button>
     </Fragment>
   );
 };

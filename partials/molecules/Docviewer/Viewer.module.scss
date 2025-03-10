@@ -16,6 +16,10 @@
   &__body:hover &__navigate_right {
     right: -6rem;
   }
+  &__body:hover &__navigate_bottom {
+    bottom: -6rem;
+    z-index: 1;
+  }
   &__body:hover &__thumbnails {
     display: block;
   }
@@ -25,8 +29,8 @@
     left: -8rem;
     clip-path: inset(0 0 0 75%);
     &:hover {
-      clip-path: inset(0 0 0 60%);
-      left: -4.8rem !important;
+      clip-path: inset(0 0 0 50%);
+      left: -4rem !important;
     }
   }
   &__navigate_right {
@@ -35,21 +39,20 @@
     right: -8rem;
     clip-path: inset(0 75% 0 0);
     &:hover {
-      clip-path: inset(0 60% 0 0);
-      right: -4.8rem !important;
+      clip-path: inset(0 50% 0 0);
+      right: -4rem !important;
     }
   }
   &__navigate_bottom {
-    position: absolute;
-    z-index: -1;
-    // clip-path: inset(0 0 75% 0);
-    top: -2rem;
     height: 8rem;
     width: 8rem;
-    // &:hover {
-    //   clip-path: inset(0 0 60% 0);
-    //   bottom: -4.8rem;
-    // }
+    bottom: -8rem;
+    z-index: -1;
+    clip-path: inset(0 0 75% 0);
+    &:hover {
+      clip-path: inset(0 0 50% 0);
+      bottom: -4rem;
+    }
   }
   &__thumbnails {
     display: none;
@@ -610,38 +613,38 @@
   color: #666; /* Change color for better visibility */
 }
 
-.navigate {
-  &__left {
-    height: 8rem;
-    width: 8rem;
-    left: -6rem;
-    clip-path: inset(0 0 0 75%);
-    &:hover {
-      clip-path: inset(0 0 0 60%);
-      left: -4.8rem;
-    }
-  }
-  &__right {
-    height: 8rem;
-    width: 8rem;
-    right: -6rem;
-    clip-path: inset(0 75% 0 0);
-    &:hover {
-      clip-path: inset(0 60% 0 0);
-      right: -4.8rem;
-    }
-  }
-  &__bottom {
-    clip-path: inset(0 0 75% 0);
-    bottom: -6rem;
-    height: 8rem;
-    width: 8rem;
-    &:hover {
-      clip-path: inset(0 0 60% 0);
-      bottom: -4.8rem;
-    }
-  }
-}
+// .navigate {
+//   &__left {
+//     height: 8rem;
+//     width: 8rem;
+//     // left: -6rem;
+//     // clip-path: inset(0 0 0 75%);
+//     &:hover {
+//       clip-path: inset(0 0 0 60%);
+//       left: -4.8rem;
+//     }
+//   }
+//   &__right {
+//     height: 8rem;
+//     width: 8rem;
+//     right: -6rem;
+//     clip-path: inset(0 75% 0 0);
+//     &:hover {
+//       clip-path: inset(0 60% 0 0);
+//       right: -4.8rem;
+//     }
+//   }
+//   &__bottom {
+//     clip-path: inset(0 0 75% 0);
+//     bottom: -6rem;
+//     height: 8rem;
+//     width: 8rem;
+//     &:hover {
+//       clip-path: inset(0 0 60% 0);
+//       bottom: -4.8rem;
+//     }
+//   }
+// }
 
 .thumbnails {
   width: calc(100% - 3rem);
