@@ -217,8 +217,14 @@ stopWhisperreciver() {
       this.participants.set(id, participant);
 
       participant.offerSubject.subscribe((offer) => this.onOfferGenerate(id, offer));
-      participant.iceCandidateSubject.subscribe((candidate) => this.onIceCandadatesGenerate(id, candidate));
-
+      participant.iceCandidateSubject.subscribe((candidate) => {
+        console.log(`✅ ICE Candidate detected for ID: ${id}:`, candidate);
+        if (!candidate) {
+            console.warn("❌ No ICE Candidate received.");
+        }
+        this.onIceCandadatesGenerate(id, candidate);
+    });
+    
       participant.connect();
     }
   }
@@ -243,15 +249,31 @@ stopWhisperreciver() {
   };
 
 
-  private onIceCandadatesGenerate = (id:string, candidate:RTCIceCandidateInit) => {
-    console.log("onIceCandadatesGenerate is working");
-    this.emitDataMessage("whisper-ice", { action: WhisperControlActions.IceCandidate, candidate  },
-      {
-        reliable: true,
-        destinationIdentities: [id],
-      },);
+  // private onIceCandadatesGenerate = (id:string, candidate:RTCIceCandidateInit) => {
+  //   console.log("onIceCandadatesGenerate is working");
+  //   this.emitDataMessage("whisper-ice", { action: WhisperControlActions.IceCandidate, candidate  },
+  //     {
+  //       reliable: true,
+  //       destinationIdentities: [id],
+  //     },);
 
-  }
+  // }
+
+
+
+  private onIceCandadatesGenerate = (id: string, candidate: RTCIceCandidateInit) => {
+    if (!candidate) {
+        console.warn("❌ No ICE Candidate to send.");
+        return;
+    }
+    console.log(`📡 Sending ICE Candidate to ${id}:`, candidate);
+    this.emitDataMessage(
+        "whisper-ice", 
+        { action: WhisperControlActions.IceCandidate, candidate }, 
+        { reliable: true, destinationIdentities: [id] }
+    );
+};
+
   /** Remove a participant */
   private removeParticipant=(id: string) => {
     const remoteParticipant = this.participants.get(id);
@@ -359,14 +381,28 @@ private onDataReceived = async (
       else if (message.event === "whisper-ice") {
        
         const { candidate } = message.data;
-        console.log("Processing Whisper ICE Candidate...",candidate);
-        try {
-          await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
-          console.log("ICE Candidate added successfully.");
-        } catch (error) {
-          console.error("Error adding ICE Candidate:", error);
+        console.log("📥 Received ICE Candidate:", candidate);
+    
+        if (!peerConnection) {
+            console.warn("⚠️ No peer connection found for ICE Candidate.");
+            return;
         }
-      }if (message.event === "whisper-start") {
+        if (!candidate) {
+            console.warn("❌ No ICE Candidate received.");
+            return;
+        }
+    
+        try {
+            await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+            console.log("✅ ICE Candidate added successfully.");
+        } catch (error) {
+            console.error("🚨 Error adding ICE Candidate:", error);
+        }
+      }
+      
+      
+      
+      if (message.event === "whisper-start") {
         console.log(`🎤 Whisper Start received for ${message.data.targetId}`);
         this.startWhisperreciver(message.data.targetId);
       } else if (message.event === "whisper-stop") {
