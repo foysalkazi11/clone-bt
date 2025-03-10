@@ -4,12 +4,10 @@ import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faEye, faMessageLines } from "@fortawesome/pro-solid-svg-icons";
 import {
+  faClose,
   faEllipsisV,
-  faEye,
-  faMessageLines,
-} from "@fortawesome/pro-solid-svg-icons";
-import {
   faNewspaper,
   faTableCellsLarge,
 } from "@fortawesome/pro-light-svg-icons";
@@ -29,11 +27,15 @@ import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { GetAllFeaturedBlogsQuery } from "@type/graphql";
+import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import { getAvatarPath } from "configs/images";
+import { useParams, useRouter } from "next/navigation";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
 const BlogHub = () => {
-  const [activeTab, setActiveTab] = useState<"news" | "cards">("news");
+  const [activeTab, setActiveTab] = useState<"news" | "cards">("cards");
   const navigate = useNavigation();
+  const router = useRouter();
   const { data: featured } = useQuery(GET_FEATURED_BLOG, {
     variables: {
       input: {
@@ -51,7 +53,7 @@ const BlogHub = () => {
   const { data: latest } = useQuery(GET_LATEST_BLOG, {
     variables: {
       input: {
-        limit: 20,
+        limit: 2,
       },
     },
   });
@@ -61,6 +63,7 @@ const BlogHub = () => {
       input: {
         forCard: true,
         spaceId: "home",
+        limit: 20,
       },
     },
   });
@@ -68,11 +71,25 @@ const BlogHub = () => {
   return (
     <Fragment>
       <header className={styles.header}>
-        <h2>
-          <Icon icon={faMessageEdit} color="primary" />
-          Blogs
-        </h2>
-        <div className={styles.tab}>
+        <div className="flex items-center gap-4">
+          <IconButton
+            icon={faClose}
+            variant="outline"
+            onClick={() =>
+              router.push(
+                navigate.toSpace({
+                  page: routes.library.stream,
+                  keepContext: true,
+                }),
+              )
+            }
+          />
+          <h2 className={styles.header__title}>
+            <Icon icon={faMessageEdit} color="primary" />
+            Blogs
+          </h2>
+        </div>
+        {/* <div className={styles.tab}>
           <button
             className={activeTab === "news" ? styles.active : ""}
             onClick={() => setActiveTab("news")}
@@ -87,40 +104,43 @@ const BlogHub = () => {
             <Icon icon={faTableCellsLarge} size={20} />
             Cards
           </button>
-        </div>
+        </div> */}
         <IconButton icon={faEllipsisV} variant="outline" />
       </header>
       {activeTab === "news" ? (
-        <div className={styles.hub}>
-          <section>
-            <h3 className={styles.hub__heading}>Featured</h3>
-            <Card
-              height="21rem"
-              {...featuredBlog}
-              href={navigate.toSpace({
-                page: routes.library.blogs,
-                extension: [featuredBlog?._id],
-              })}
-            />
-          </section>
-          <section className={styles.popular}>
-            <h3 className={styles.hub__heading}>Popular</h3>
-            <ul>
-              {popular?.getAllPopularBlogs.blogs.map((blog) => (
-                <List
-                  key={blog._id}
-                  {...blog}
-                  href={navigate.toSpace({
-                    page: routes.library.blogs,
-                    extension: [blog._id],
-                  })}
-                />
-              ))}
-            </ul>
-          </section>
-          <section className={styles.latest}>
+        <div className="px-4 py-4">
+          <div className="flex gap-4">
+            <section className="w-1/2">
+              <h3 className={styles.hub__heading}>Featured</h3>
+              <Card
+                height="100%"
+                {...featuredBlog}
+                href={navigate.toSpace({
+                  page: routes.library.blogs,
+                  extension: [featuredBlog?._id],
+                })}
+              />
+            </section>
+            <section className="w-1/2">
+              <h3 className={styles.hub__heading}>Popular</h3>
+              <ul className="flex flex-col gap-3">
+                {popular?.getAllPopularBlogs.blogs.map((blog) => (
+                  <List
+                    key={blog._id}
+                    {...blog}
+                    href={navigate.toSpace({
+                      page: routes.library.blogs,
+                      extension: [blog._id],
+                    })}
+                    // className="mb-3 last:mb-0"
+                  />
+                ))}
+              </ul>
+            </section>
+          </div>
+          <section className="mt-4">
             <h3 className={styles.hub__heading}>Latest</h3>
-            <ul>
+            <ul className="columns-3">
               {latest?.getAllRecentBlogs.blogs.map((blog) => (
                 <Card
                   key={blog._id}
@@ -143,7 +163,7 @@ const BlogHub = () => {
                 {...blog}
                 href={navigate.toSpace({
                   page: routes.library.blogs,
-                  extension: [blog._id],
+                  extension: [blog._id, "comments"],
                 })}
               />
             ))}
@@ -154,19 +174,18 @@ const BlogHub = () => {
   );
 };
 
-type ListProps = BlogFragment & { href: string };
+type ListProps = BlogFragment & { href: string; className?: string };
 const List = (props: ListProps) => {
-  const { href, title, description, coverImage, approveStatus } = props;
+  const { href, title, description, coverImage, approveStatus, className } =
+    props;
   return (
-    <li>
-      <Link href={href} className={styles["list"]}>
-        <div className={styles["list__image-container"]}>
-          <img
-            src={coverImage || BLOG_PLACEHOLDER}
-            alt={title}
-            className={styles["list__image"]}
-          />
-        </div>
+    <li className={className}>
+      <Link href={href} className="h-20 flex gap-3 overflow-hidden">
+        <img
+          src={coverImage || BLOG_PLACEHOLDER}
+          alt={title}
+          className="h-full w-20 object-cover rounded-xl"
+        />
         <div className={styles["list__content"]}>
           <div className={styles["list__header"]}>
             <span className={styles["list__date"]}>
@@ -174,13 +193,9 @@ const List = (props: ListProps) => {
                 ? format(parseISO(approveStatus?.publishedAt), "MMM d, yyyy")
                 : ""}
             </span>
-            <h2 className={styles["list__title"]}>{title}</h2>
+            <h2 className="line-clamp-1 font-semibold text-sm">{title}</h2>
           </div>
-          <p className={styles["list__description"]}>
-            {description && description.length > 80
-              ? `${description?.slice(0, 80)}...`
-              : description}
-          </p>
+          <p className="line-clamp-2 text-xs ">{description}</p>
         </div>
       </Link>
     </li>
@@ -193,14 +208,17 @@ type CardProps = BlogFragment & {
 };
 const Card = (props: CardProps) => {
   const {
-    height = "15rem",
+    height = "9.3750rem",
     title,
     description,
     coverImage,
     commentCounts,
     viewCounts,
-    approveStatus,
+    createdAt,
+    author,
   } = props;
+
+  const params = useParams<Params>();
   // const date = format(parseISO(approveStatus?.publishedAt), "MM dd, yy");
 
   return (
@@ -214,27 +232,29 @@ const Card = (props: CardProps) => {
           />
         </div>
         <div className={styles["card__content"]}>
-          <h2 className={styles["card__title"]}>
-            {title && title.length > 50 ? `${title?.slice(0, 20)}...` : title}
-          </h2>
-          <p className={styles["card__description"]}>
-            {description && description.length > 80
-              ? `${description?.slice(0, 50)}...`
-              : description}
+          <h2 className={`${styles["card__title"]} line-clamp-1`}>{title}</h2>
+          <p className={`${styles["card__description"]} line-clamp-2`}>
+            {description}
           </p>
           <div className={styles["card__footer"]}>
-            <span className={styles["card__date"]}>
-              {approveStatus?.publishedAt
-                ? format(parseISO(approveStatus?.publishedAt), "MMM d, yyyy")
-                : ""}
-            </span>
+            <div className="flex items-center gap-1">
+              <Avatar
+                src={getAvatarPath(params.tenant, author?._id!, {
+                  domain: true,
+                })}
+                size={20}
+              />
+              <span className={styles["card__date"]}>
+                {createdAt ? format(parseISO(createdAt), "MMM d, yyyy") : ""}
+              </span>
+            </div>
             <div className={styles.card__summary}>
               <span>
-                <Icon icon={faMessageLines} className="mr-5" size={16} />
+                <Icon icon={faMessageLines} className="mr-1" size={16} />
                 {commentCounts}
               </span>
               <span>
-                <Icon icon={faEye} className="mr-5" size={16} />
+                <Icon icon={faEye} className="mr-1" size={16} />
                 {viewCounts}
               </span>
             </div>

@@ -4,36 +4,36 @@
   justify-content: center;
   height: auto;
   background-color: var(--background-light);
-  padding-top: 2rem;
+  padding-top: 1.25rem;
   overflow: auto;
   &__content {
     display: flex;
     flex-direction: column;
     align-items: center;
-    max-width: 120rem;
+    max-width: 75rem;
     width: auto;
     // background-color: red;
   }
   &__logo {
-    height: 12rem;
-    width: 12rem;
+    height: 7.5rem;
+    width: 7.5rem;
   }
   header,
   footer {
-    height: 15rem;
+    height: 9.375rem;
   }
   header {
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
   }
   footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 2rem;
-    width: 60rem;
+    gap: 1.25rem;
+    width: 37.5rem;
     width: 100%;
-    max-width: 60rem;
+    max-width: 37.5rem;
     justify-content: center;
     a {
       text-align: center;

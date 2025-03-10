@@ -10,17 +10,20 @@ import styles from "../page.module.scss";
 import { GetASpaceBlogByIdQuery } from "@type/graphql";
 import { LinkEmbed } from "library/tiptap/LinkEmbed";
 import { ImageEditor } from "library/tiptap/ImageEditor";
+import { useUser } from "context/Auth.context";
 
 const Markup = (props: {
   blog: GetASpaceBlogByIdQuery["getASpaceBlogById"];
 }) => {
   const { blog } = props;
+  const { id } = useUser();
   const [markup, setMarkup] = useState("");
 
   useEffect(() => {
-    if (!blog || !blog.body) return;
-
-    const content = JSON.parse(blog.body);
+    if (!blog) return;
+    if (!blog.body && !blog.draftBody) return;
+    const isAuthor = blog.author?._id === id;
+    const content = JSON.parse(isAuthor ? blog.draftBody! : blog.body!);
     const markup = generateHTML(content, [
       StarterKit,
       Link,
@@ -30,7 +33,7 @@ const Markup = (props: {
     ]);
 
     setMarkup(markup);
-  }, [blog]);
+  }, [blog, id]);
 
   return (
     <div

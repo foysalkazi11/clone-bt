@@ -58,7 +58,7 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
 
   return (
     <div className={styles.pickedContainer}>
-      <div className="d-flex ai-center jc-center gap-10 mb-20">
+      <div className="flex items-center justify-center gap-2 mb-5">
         <IconButton icon={faEyes} variant="secondaryLight" />
         <h2 className={styles.pickedContainer__pickedTitle}>Peek</h2>
       </div>

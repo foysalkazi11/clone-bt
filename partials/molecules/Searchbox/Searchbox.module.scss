@@ -9,9 +9,9 @@ $gutter-gap: 0rem;
   transform: translateY(-50%);
   // z-index: 1;
   overflow: hidden;
-  border-radius: 2rem;
+  border-radius: 1.25rem;
   transition: all 0.3s ease-out;
-  margin-right: 1rem;
+  margin-right: 0.625rem;
   &.show {
     // box-shadow: 0 0 5px #dddddd;
     border: 1px solid var(--foreground);

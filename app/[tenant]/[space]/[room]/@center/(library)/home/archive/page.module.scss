@@ -1,9 +1,9 @@
 @import "mixins";
 
 .wrapper {
-  padding: 2rem;
+  padding: 1.25rem;
   @include respond(sm) {
-    padding: 1rem;
+    padding: 0.625rem;
   }
 }
 
@@ -11,12 +11,12 @@
   @include flex(between);
   color: var(--foreground);
 
-  margin-bottom: 3rem;
+  margin-bottom: 1.875rem;
   &__filter {
     background-color: var(--background);
     border: 1px solid
       light-dark(var(--light-border-theme), var(--dark-border-theme));
-    width: 10rem;
+    width: 6.25rem;
     padding: 8px;
     display: flex;
     justify-content: space-between;
@@ -35,4 +35,10 @@
       margin-right: 5px;
     }
   }
+}
+
+.container {
+  height: calc(100vh - var(--header) * 2);
+  overflow: auto;
+  @include autoScrollbar(5px);
 }

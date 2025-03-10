@@ -1,7 +1,7 @@
 .nameContainer {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.625rem;
 
   &__name {
     text-transform: capitalize;
@@ -9,10 +9,10 @@
     font-weight: 500;
     display: flex;
     align-items: center;
-    font-size: 1.4rem;
+    font-size: 0.875rem;
   }
   &__email {
-    font-size: 1.2rem;
+    font-size: 0.75rem;
     font-weight: normal;
   }
 }
@@ -23,10 +23,10 @@
   font-weight: 500;
   display: flex;
   align-items: center;
-  font-size: 1.4rem;
+  font-size: 0.875rem;
 
   &__email {
-    font-size: 1.2rem;
+    font-size: 0.75rem;
     font-weight: normal;
   }
 }
@@ -35,8 +35,8 @@
   border: 1px solid
     light-dark(var(--light-border-theme), var(--dark-border-theme));
   border-radius: 50%;
-  height: 2.8rem;
-  width: 2.8rem;
+  height: 1.75rem;
+  width: 1.75rem;
   display: flex;
   justify-content: center;
   align-items: center;

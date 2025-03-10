@@ -5,51 +5,51 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto;
-    column-gap: 2rem;
+    column-gap: 1.25rem;
     @include respond(xl) {
       grid-template-columns: 1fr;
     }
   }
   &__title {
-    font-size: 1.8rem;
+    font-size: 1.125rem;
     font-weight: 500;
     color: var(--foreground-dark);
   }
   &__subtitle {
-    font-size: 1.4rem;
+    font-size: 0.875rem;
     color: var(--foreground);
-    margin-top: 1rem;
-    margin-bottom: 3rem;
+    margin-top: 0.625rem;
+    margin-bottom: 1.875rem;
   }
 }
 
 .upload {
   h5 {
-    font-size: 1.4rem;
+    font-size: 0.875rem;
     color: var(--foreground-dark);
-    margin-top: 1.5rem;
+    margin-top: 0.9375rem;
   }
   p {
-    font-size: 1.2rem;
+    font-size: 0.75rem;
     color: var(--foreground);
-    margin: 1rem 0 1.5rem;
+    margin: 0.625rem 0 0.9375rem;
   }
   label {
     border: 1px dashed var(--secondary);
     background-color: var(--background-light);
     display: block;
-    border-radius: 1rem;
+    border-radius: 0.625rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3rem;
+    padding: 1.875rem;
     input {
       display: none;
     }
     p {
       text-align: center;
-      font-size: 1.4rem;
-      line-height: 2rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
       i {
         color: var(--secondary);
         cursor: pointer;
@@ -72,10 +72,10 @@
   }
 
   &__preview {
-    margin-top: 1rem;
+    margin-top: 0.625rem;
     position: relative;
     border: 1px solid #ccc;
-    border-radius: 0.5rem;
+    border-radius: 0.3125rem;
     &:hover button {
       visibility: visible;
     }
@@ -108,11 +108,11 @@
   @include respond(sm) {
     grid-template-columns: 1fr;
   }
-  gap: 2rem;
+  gap: 1.25rem;
 }
 
 .submitBtn {
-  padding-top: 4rem;
+  padding-top: 2.5rem;
   display: flex;
   align-items: center;
   justify-content: center;

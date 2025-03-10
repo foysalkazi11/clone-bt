@@ -16,6 +16,7 @@ import {
   faPencil,
 } from "@fortawesome/pro-light-svg-icons";
 import {
+  CommentIconEnum,
   ContentsQuery,
   LinkTypeEnum,
   MediaContentFragment,
@@ -51,11 +52,14 @@ import { getImage } from "@atomic/templates/contents/ContentList.component";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
 import MediaRollOverInfo from "@atomic/organism/MediaInfo/MediaInfo.organism";
+import { faComment } from "@fortawesome/pro-solid-svg-icons";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
 
 interface ContentListProps {
+  /** Archive Id from the parent component */
+  inheritArchiveId?: string;
   loading: boolean;
   contents: MediaWithVersionFragment[];
   observer: (node: any) => (() => void | undefined) | undefined;
@@ -63,37 +67,36 @@ interface ContentListProps {
   onAvatarClick?: (value: string) => void;
   onFileIconClick?: (value: string, mediaType: MediaTypeEnum) => void;
   toggleShelf?: any;
+  className?: string;
 }
 const ContentList = (props: ContentListProps) => {
   const {
+    inheritArchiveId,
     contents = [],
     loading,
     contentFrom,
     onAvatarClick = () => {},
     onFileIconClick = () => {},
     toggleShelf,
+    className = "grid grid-cols-3 gap-3",
   } = props;
-  const { id: spaceId, isHome } = useSpace();
-  const params = useParams<{
-    archiveId: string;
-    space: string;
-    spaceType: string;
-    tenant: string;
-    room: string;
-    meetup: string;
-  }>();
+  const params = useParams<
+    Params & {
+      archiveId: string;
+    }
+  >();
+  const router = useRouter();
   const navigation = useNavigation();
+  const searchParams = useSearchParams();
+
   const modal = useModal();
+  const { id: spaceId, isHome } = useSpace();
   const shelves = useShelves();
   // const toggleShelf = useShelf(shelves);
   const isMobile = useMediaQuery("sm");
-  const router = useRouter();
-  const pathname = usePathname();
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const navigate = useNavigation();
-  const searchParams: any = useSearchParams();
-  const paramsMediaId = searchParams.get("mediaId");
 
   const [deleteMedia] = useMutation(DELETE_MEDIA, {
     update: (cache, { data }) => {
@@ -135,33 +138,24 @@ const ContentList = (props: ContentListProps) => {
     [spaceId, toggleShelf],
   );
 
-  const isEmoji = (str: string) => {
-    const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
-    if (urlRegex.test(str)) {
-      return false;
-    }
-
-    const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
-    if (base64Regex.test(str)) {
-      return false;
-    }
-
-    const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
-    return emojiRegex.test(str);
-  };
+  const id =
+    inheritArchiveId || searchParams.get("archive") || params.archiveId;
 
   return (
-    <section className={styles.contentContainer}>
+    <section className={`grid ${className}`}>
       <Viewer {...modal} contentFrom={contentFrom} />
       {loading ? (
         <ImageLoading />
       ) : (
         contents.map((entity, index) => {
           const media = entity.mediaInfo!;
+          const status = entity.commentStatus;
+          //@ts-ignore
+          const archiveId = id || entity?.shelfVersion?._id;
+          console.log(archiveId);
           const {
             _id,
             name,
-            type,
             url,
             mediaType,
             senderInfo,
@@ -202,31 +196,17 @@ const ContentList = (props: ContentListProps) => {
                   size={20}
                   iconSize={14}
                   title={spaceInfo?.name!}
-                  onClick={() =>
-                    contentFrom === "archive" &&
-                    router.push(
-                      navigate.toSpace(
-                        {
-                          page: "archive",
-                          extension: [params?.archiveId, "details", entity._id],
-                          queryParams: paramsMediaId
-                            ? {
-                                [SearchParams.MEDIA_ID]: paramsMediaId,
-                              }
-                            : {},
-                        },
-                        isRoom,
-                        isMeetup,
-                      ),
-                    )
-                  }
                 />
               </TippyTooltip>
               <img
                 onClick={() =>
                   contentFrom === "archive"
                     ? router.push(
-                        `${pathname}?${SearchParams.MEDIA_ID}=${entity._id}`,
+                        navigation.toSpace({
+                          keepContext: true,
+                          page: routes.library.shelves,
+                          extension: [archiveId, "media", entity._id],
+                        }),
                       )
                     : getDetails(media, modal.onShow)
                 }
@@ -234,7 +214,7 @@ const ContentList = (props: ContentListProps) => {
                 alt=""
               />
               <figcaption>
-                <div className="flex ai-center">
+                <div className="flex items-center">
                   {mediaType === MediaTypeEnum.Link &&
                   linkMetaData?.platform?.favicon ? (
                     !isEmoji(linkMetaData?.platform?.favicon) ? (
@@ -252,7 +232,7 @@ const ContentList = (props: ContentListProps) => {
                   ) : (
                     <Icon
                       size={20}
-                      className="mr-5"
+                      className="mr-1"
                       onClick={() =>
                         onFileIconClick(
                           getFileExtension(media?.url || ""),
@@ -272,11 +252,11 @@ const ContentList = (props: ContentListProps) => {
                     styles[`image__caption--${isMobile ? "mobile" : "desktop"}`]
                   }
                 >
-                  <div className="d-flex ai-center">
+                  <div className="flex items-center">
                     <Avatar
                       src={senderInfo?.image}
-                      size="1.6rem"
-                      className="mr-10"
+                      size="1rem"
+                      className="mr-2"
                       userName={userName || ""}
                       avatarClick={() => onAvatarClick(senderInfo?._id || "")}
                     />
@@ -291,23 +271,11 @@ const ContentList = (props: ContentListProps) => {
                     <Link
                       href={
                         contentFrom === "archive"
-                          ? navigation.toSpace(
-                              {
-                                page: "archive",
-                                extension: [
-                                  params?.archiveId,
-                                  "comments",
-                                  `${linkType === LinkTypeEnum.Blog ? `blogId_${blogId}` : `mediaId_${_id}`}`,
-                                ],
-                                queryParams: paramsMediaId
-                                  ? {
-                                      [SearchParams.MEDIA_ID]: paramsMediaId,
-                                    }
-                                  : {},
-                              },
-                              isRoom,
-                              isMeetup,
-                            )
+                          ? true
+                            ? navigation.toSpace({
+                                page: routes.library.shelves,
+                              })
+                            : `?panel=comments&archiveId=${entity._id}&mediaId=${_id}`
                           : navigation.toSpace(
                               {
                                 page: routes.library.contents,
@@ -321,18 +289,20 @@ const ContentList = (props: ContentListProps) => {
                               isMeetup,
                             )
                       }
-                      // className="mr-5"
+                      // className="mr-1"
                     >
-                      <IconButton
+                      <Icon icon={getIcon(status!, contentFrom)} size={16} />
+                      {/* <IconButton
                         variant="fade"
-                        icon={
-                          contentFrom === "archive"
-                            ? faCommentLines
-                            : faBarsStaggered
-                        }
+                        icon={}
                         size={20}
                         iconSize={16}
-                      />
+                        color={
+                          status === CommentIconEnum.NotSeenComment
+                            ? "primary"
+                            : "#707070"
+                        }
+                      /> */}
                     </Link>
 
                     <Menu
@@ -391,7 +361,7 @@ const ContentList = (props: ContentListProps) => {
                               url: media?.downloadUrl || media.url || "",
                               downloadable: true,
                             },
-                        ...(params.archiveId
+                        ...(archiveId
                           ? [
                               {
                                 title: "Edit",
@@ -402,7 +372,7 @@ const ContentList = (props: ContentListProps) => {
                                       {
                                         page: "archive",
                                         extension: [
-                                          params.archiveId,
+                                          archiveId,
                                           "edit",
                                           entity._id,
                                         ],
@@ -420,7 +390,7 @@ const ContentList = (props: ContentListProps) => {
                                     variables: {
                                       input: {
                                         mediaVersionId: entity._id,
-                                        shelfVersionId: params.archiveId,
+                                        shelfVersionId: archiveId,
                                       },
                                     },
                                   });
@@ -439,9 +409,9 @@ const ContentList = (props: ContentListProps) => {
                     </Menu>
                   </span>
                 </div>
-                {isMobile && (
+                {/* {isMobile && (
                   <p className={styles.image__createDate}>{timestamp}</p>
-                )}
+                )} */}
               </figcaption>
             </figure>
           );
@@ -492,22 +462,6 @@ function MediaHeading({ name }: { name: string }) {
   );
 }
 
-// export function getImage(media: Content) {
-//   return {
-//     thumbnail: media?.customThumbnail || media?.image || "",
-//     icon:
-//       media?.linkMetaData?.platform?.favicon ||
-//       `/icons/${
-//         FILE_TYPE_ICONS[
-//           media?.mediaType === MediaTypeEnum.File
-//             ? media?.type?.replace("application/", "") ||
-//               getFileExtension(media?.url || media?.name || "unknown")
-//             : media?.mediaType
-//         ]
-//       }.svg`,
-//   };
-// }
-
 const getDetails = (content: Content, onShow: (content: Content) => void) => {
   if (content.mediaType === MediaTypeEnum.Blog) {
     return window.open(content.url, "_blank");
@@ -526,5 +480,38 @@ export const ImageSkeleton = () => {
     </div>
   );
 };
+
+const isEmoji = (str: string) => {
+  const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
+  if (urlRegex.test(str)) {
+    return false;
+  }
+
+  const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
+  if (base64Regex.test(str)) {
+    return false;
+  }
+
+  const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
+  return emojiRegex.test(str);
+};
+
+function getIcon(
+  status: CommentIconEnum,
+  contentFrom: ContentListProps["contentFrom"],
+) {
+  if (contentFrom === "pageContent") return faBarsStaggered;
+
+  switch (status) {
+    case CommentIconEnum.NoComment:
+      return faComment;
+    case CommentIconEnum.Comment:
+      return faCommentLines;
+    case CommentIconEnum.NotSeenComment:
+      return faCommentLines;
+    default:
+      return faComment;
+  }
+}
 const ImageLoading = () =>
   createNumArray(10).map((num) => <ImageSkeleton key={num} />);

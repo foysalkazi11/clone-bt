@@ -11,9 +11,9 @@
   //   position: fixed;
   z-index: 1000;
   width: 100%;
-  height: 5rem;
-  padding: 0 3rem 0 1.25rem;
-  margin-bottom: 0.2rem;
+  height: 3.125rem;
+  padding: 0 1.875rem 0 0.78125rem;
+  margin-bottom: 0.125rem;
   //   @include respond(md) {
   //     display: none;
   //   }
@@ -22,24 +22,24 @@
     align-items: center;
   }
   &__logo {
-    height: 4rem;
+    height: 2.5rem;
     object-fit: contain;
   }
   &__breadcrumbs {
-    margin-left: 4rem;
+    margin-left: 2.5rem;
     display: flex;
     align-items: center;
-    font-size: 1.6rem;
+    font-size: 1rem;
     font-weight: 350;
     color: var(--foreground);
     & > a {
       display: flex;
       align-items: center;
       &:not(:last-child) {
-        margin-right: 0.75rem;
+        margin-right: 0.46875rem;
       }
       > svg {
-        margin-right: 0.75rem;
+        margin-right: 0.46875rem;
       }
     }
   }

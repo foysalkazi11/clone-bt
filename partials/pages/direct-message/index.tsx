@@ -47,8 +47,6 @@ const ConversationPage = () => {
     },
   });
 
-  console.log(showAll);
-
   return (
     <Fragment>
       <AddGroup
@@ -60,7 +58,7 @@ const ConversationPage = () => {
         <IconButton
           variant="outline"
           icon={faUserPlus}
-          className="mr-10"
+          className="mr-2"
           onClick={() => setShowAddParticipant(true)}
         />
         <IconButton variant="outline" icon={faSearch} />

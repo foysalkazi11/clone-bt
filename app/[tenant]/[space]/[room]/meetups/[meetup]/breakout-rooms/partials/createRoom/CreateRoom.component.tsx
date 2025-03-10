@@ -44,7 +44,7 @@ const CreateBreakoutRoom = () => {
           />
           <Textarea name="description" label="Description" />
           <Textfield
-            style={{ maxWidth: "10rem" }}
+            style={{ maxWidth: "6.2500rem" }}
             type="number"
             label="Limit"
             name="limit"

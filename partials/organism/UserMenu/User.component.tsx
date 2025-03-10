@@ -28,6 +28,7 @@ import QuickNavigation from "./QuickNavigation/QuickNavigation.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import NotificationMenu from "../NotificationMenu/NotificationMenu.component";
 import { usePanel } from "context/Panel.context";
+import QuickContract from "./QuickContract/QuickContract.component";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -51,21 +52,22 @@ const UserMenu = () => {
     let initialTheme: any;
     if (typeof window !== "undefined") {
       if (localStorage.getItem("theme")) {
-        initialTheme = await localStorage.getItem("theme");
+        initialTheme = localStorage.getItem("theme");
         document.body.classList.remove(`${initialTheme}-theme`);
       }
     }
   };
 
   return (
-    <div className="d-flex ai-center">
+    <div className="flex items-center">
+      <QuickContract />
       <QuickNavigation />
       <NotificationMenu />
       {/* <IconButton
-        size={"3.5rem"}
+        size={"2.1875rem"}
         icon={faBell}
         variant="outline"
-        className="mr-20"
+        className="mr-5"
       /> */}
       <UserAvatarWithMenu />
     </div>
@@ -181,11 +183,11 @@ export const UserAvatarWithMenu = () => {
   return (
     <Menu items={menus}>
       <Avatar
-        size="3.5rem"
+        size="2.1875rem"
         src={imagePaths.profile(tenant, user, "avatar", true)}
         status={user ? "online" : "offline"}
         isUser={!!user}
-        className="pointer"
+        className="pointer font-semibold"
       />
     </Menu>
   );

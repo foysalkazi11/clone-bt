@@ -28,13 +28,13 @@
     width: 320px;
   }
   display: inline-block;
-  //   margin-right: 0.5rem;
+  //   margin-right: 0.3125rem;
   scroll-snap-align: start;
   white-space: normal;
 }
 .itemWithoutWidth {
   display: inline-block;
-  //   margin-right: 0.5rem;
+  //   margin-right: 0.3125rem;
   scroll-snap-align: start;
   white-space: normal;
 }
@@ -56,8 +56,8 @@
   //   background-color: #d6d6d6;
   background-color: rgba(0, 0, 0, 0.5);
   color: #f4f4f4;
-  padding: 1rem;
-  font-size: 1.5rem;
+  padding: 0.625rem;
+  font-size: 0.9375rem;
   //   display: flex;
   align-items: center;
   justify-content: center;
@@ -93,7 +93,7 @@
 
 .dotsContainer {
   position: absolute;
-  top: -2.5rem;
+  top: -1.5625rem;
   left: 50%;
   transform: translateX(-50%);
   display: flex;

@@ -2,6 +2,10 @@
 
 import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
+  faBooks as faBooksSolid,
+  faGear as faGearSolid,
+} from "@fortawesome/pro-solid-svg-icons";
+import {
   faCircleArrowDown,
   faCircleArrowUp,
   faGridRound,
@@ -28,14 +32,16 @@ import { TLink } from "data/menu";
 import LibraryMenu from "./menu/Library";
 import SpaceMenu from "./menu/Space";
 import SettingsMenu from "./menu/Settings";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faArrowRight } from "@fortawesome/pro-regular-svg-icons";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
 
 const PARENT_MENU_ICONS = {
-  Spaces: faSpacesSolid,
-  Library: faBooks,
-  Settings: faGear,
+  Spaces: { icon: faSpacesSolid, iconSolid: faSpacesSolid },
+  Library: { icon: faBooks, iconSolid: faBooksSolid },
+  Settings: { icon: faGear, iconSolid: faGearSolid },
 };
 
 interface SidemenuProps {
@@ -59,7 +65,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
     ...linkProps
   } = props;
   const { space } = params;
-
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const { image } = useUser();
   const { left, toggle, right, closePanel } = usePanel();
 
@@ -90,12 +96,20 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
     if (right && isTablet && !isMobile) closePanel("right");
   };
 
+  const handleNavigation = () => {
+    const route = isHome
+      ? navigation.toTenant()
+      : navigation.toSpace({ space: "home", spaceType: "space" });
+    router.push(route);
+  };
+
   return (
     <Panel
       always
       float={float}
       width="17%"
-      icon={PARENT_MENU_ICONS[active]!}
+      icon={PARENT_MENU_ICONS[active]?.icon!}
+      iconSolid={PARENT_MENU_ICONS[active]?.iconSolid!}
       open={float ? !left : left}
       onToggle={toggleMenu}
     >
@@ -107,23 +121,31 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           </h3>
           <span>
             {isMobile && (
-              <Link
-                href={
-                  isHome
-                    ? navigation.toTenant()
-                    : navigation.toSpace({ space: "home", spaceType: "space" })
-                }
-              >
-                {active === "Spaces" && params.space !== "home" ? (
-                  ""
-                ) : (
+              <>
+                {!isMeetup && (
                   <Icon
-                    className="ml-20"
+                    className="ml-5 mr-4"
                     icon={isHome ? faHome : faBtHub}
                     size={24}
+                    onClick={handleNavigation}
                   />
                 )}
-              </Link>
+
+                {/* <Icon
+                  // className="ml-5"
+                  icon={faArrowRight}
+                  size={24}
+                  onClick={() => closePanel("left")}
+                /> */}
+                <IconButton
+                  variant="fade"
+                  icon={faArrowRight}
+                  // size={30}
+                  // className="mr-2"
+                  iconColor={undefined}
+                  onClick={() => closePanel("left")}
+                />
+              </>
             )}
           </span>
         </header>

@@ -12,7 +12,7 @@ const Hub = ({ data }: { data: { handleCount: number } }) => {
   return (
     <div className={styles.hub}>
       <h2 className="nodrag">
-        <Icon icon={faBtHub} className="mr-10" color="primary" size={20} />
+        <Icon icon={faBtHub} className="mr-2" color="primary" size={20} />
         Spaces Hub
       </h2>
     </div>

@@ -68,16 +68,19 @@ const FilterByTags = ({
           <div className={styles.tagsContainer__contentContainer}>
             {tags?.length ? (
               <>
-                {activeTagLength ? (
-                  <div className={styles.tagsContainer__clearAllTags}>
-                    <span>Clear All</span>
-                    <Icon
-                      icon={faTimes}
-                      size={16}
+                <div className="w-full flex items-center justify-between">
+                  <span className="text-lg">{tags?.length} results</span>
+                  {activeTagLength ? (
+                    <div
+                      className={styles.tagsContainer__clearAllTags}
                       onClick={() => onSelectTag([])}
-                    />
-                  </div>
-                ) : null}
+                    >
+                      <span className="">Clear All</span>
+                      <Icon icon={faTimes} size={16} />
+                    </div>
+                  ) : null}
+                </div>
+
                 <GeneralTextFieldComponent
                   inputWithIcon={true}
                   type="text"
@@ -115,6 +118,7 @@ const FilterByTags = ({
           //   onClick={handleToggleShowSuggestion}
           icon={faTags}
           size={15}
+          color={activeTagLength ? "primary" : "gray"}
         />
       </div>
     </TippyPopover>

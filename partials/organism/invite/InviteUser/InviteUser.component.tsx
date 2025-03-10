@@ -131,7 +131,7 @@ const InviteUser = ({
       )}
 
       {inviteFrom === "Client" && (
-        <div className="d-flex direction-col gap-20">
+        <div className="flex flex-col gap-5">
           <SearchParticipantWithCheckbox
             selectedUsers={selectedUser}
             setSelectedUsers={setSelectedUser}
@@ -282,8 +282,8 @@ export const InviteForm = ({
     const { email, displayName, firstName, lastName, image, role } = value;
     return (
       <div className={styles.userInfo}>
-        <div className="flex ai-center">
-          <Avatar src={image} className="mr-10" size={28} />
+        <div className="flex items-center">
+          <Avatar src={image} className="mr-2" size={28} />
           <p className={styles.userInfo__name}>
             {displayName || `${firstName} ${lastName}` || email}
           </p>

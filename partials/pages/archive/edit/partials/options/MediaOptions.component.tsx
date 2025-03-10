@@ -54,7 +54,7 @@ const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
         </h4>
         <fieldset className={styles.mediaOptionsEditContainer__access}>
           <RadioButton
-            className="mb-30"
+            className="mb-7"
             options={[
               SpaceAccessEnum.Public,
               SpaceAccessEnum.Private,
@@ -78,7 +78,7 @@ const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
         </fieldset>
       </div> */}
       <fieldset className={styles.shelf__access}>
-        <div className="flex ai-center jc-between">
+        <div className="flex items-center justify-between">
           <RadioButton
             size={10}
             options={CONTENT_ACCESS}
@@ -88,9 +88,9 @@ const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
         </div>
         {accessType !== SpaceAccessEnum.Public && (
           <Fragment>
-            <p className="mt-30 mb-10">Invite People and Groups</p>
+            <p className="mt-7 mb-2">Invite People and Groups</p>
             <AddMember
-              className="mt-30"
+              className="mt-7"
               usersState={[participants, setParticipants]}
             />
           </Fragment>

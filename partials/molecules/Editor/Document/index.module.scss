@@ -15,12 +15,12 @@
   &__btns {
     display: flex;
     & > *:not(:last-child) {
-      margin-right: 1.3rem;
+      margin-right: 0.8125rem;
     }
   }
   &__btn {
-    height: 3rem;
-    width: 3rem;
+    height: 1.875rem;
+    width: 1.875rem;
     border-radius: 3px;
     transition: 0.2s background-color ease-in-out;
     border-radius: 7px;
@@ -31,7 +31,7 @@
   }
   &__folders {
     display: block;
-    width: 20rem;
+    width: 12.5rem;
     padding: 5px 10px;
     border-radius: 5px;
     border: 1px solid #c5c4c4;
@@ -50,7 +50,7 @@
     border-top: 1px solid var(--border);
     border-radius: 9px;
     background-color: var(--background-light, #f8f8f8);
-    padding: 2rem 3rem;
+    padding: 1.25rem 1.875rem;
     overflow: auto;
     & > div:focus-visible {
       outline: none;
@@ -103,7 +103,7 @@
     background-color: var(--background);
     border: 1px solid #c5c4c4;
     padding: 5px;
-    width: 25rem;
+    width: 15.625rem;
     &:focus {
       outline: none;
     }

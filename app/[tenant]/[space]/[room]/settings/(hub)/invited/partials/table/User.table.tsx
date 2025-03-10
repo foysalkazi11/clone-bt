@@ -92,7 +92,7 @@ export const columns = [
       const member = info.row.original;
       return (
         <span className={styles.name}>
-          <Avatar src={member?.image} size={30} className="mr-10" />
+          <Avatar src={member?.image} size={30} className="mr-2" />
           {formateUserName(member)}
         </span>
       );

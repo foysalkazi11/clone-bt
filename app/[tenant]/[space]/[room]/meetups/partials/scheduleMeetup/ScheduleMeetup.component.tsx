@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./ScheduleMeetup.module.scss";
 import { MeetupPanel } from "../../page";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
@@ -10,6 +10,7 @@ import {
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
   AVMeetupType,
+  DurationUnit,
   MeetingAccessLevel,
   WaitingRoomType,
 } from "@av-meetup-core/enums";
@@ -38,6 +39,7 @@ import {
   MeetupTypeEnum,
   MeetStatusEnum,
   CreateEditMeetStreamInput,
+  DurationUnitEnum,
 } from "@type/graphql";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
@@ -108,7 +110,11 @@ const meetupDetailsSchema = z
     description: z.string().optional().nullable(),
     date: z.string().trim().min(1, { message: "Start Date Required" }),
     time: z.string().trim().min(1, { message: "Time Required" }), // Required time field
-    duration: z.string().trim().min(1, { message: "Duration Required" }),
+    duration: z.coerce
+      .number()
+      .min(1, { message: "Duration Required" })
+      .int({ message: "Must be a whole number" }),
+    durationUnit: z.nativeEnum(DurationUnit),
     recurring: z.nativeEnum(ReoccurringIntervalEnum),
     //weeklyDays: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(), // Conditionally required
 
@@ -174,7 +180,8 @@ const defaultMeetupDetails: TMeetupDetails = {
   description: "",
   date: "",
   time: "",
-  duration: "",
+  duration: 0,
+  durationUnit: DurationUnit.Minutes,
   recurring: ReoccurringIntervalEnum.None,
   daysOccursOn: ["workDays"],
   daysInterval: "",
@@ -215,10 +222,7 @@ const ScheduleMeetup = ({
   updateEditMeetupId = () => {},
 }: ScheduleMeetupProps) => {
   // const [toggler, setToggler] = React.useState(true);
-  const [tabValue, setTabValue] = useLocalStorage<ScheduleMeetupTab>(
-    "createScheduleMeetingTab",
-    "Details",
-  );
+  const [tabValue, setTabValue] = useState<ScheduleMeetupTab>("Details");
   const { space, room } = useParams();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
   const methods = useForm({
@@ -263,6 +267,7 @@ const ScheduleMeetup = ({
         recurrence,
         waitingRoom,
         meetingAccess,
+        durationUnit,
       } = currentMeetup;
       // console.log({
       //   meetingAccess: meetingAccess?.level,
@@ -288,7 +293,8 @@ const ScheduleMeetup = ({
         description,
         date: startDate,
         time: startTime,
-        duration: `${duration}`,
+        duration: duration || 0,
+        durationUnit: durationUnit || DurationUnit.Minutes,
         recurring: reoccurringInterval,
         daysInterval:
           recurrence?.intervalCount === -1 || null
@@ -376,7 +382,8 @@ const ScheduleMeetup = ({
       type: AVMeetupType.ScheduledMeeting,
       //everyone: participants?.length ? false : true,
       participants: [],
-      duration: parseInt(value.duration || "0"),
+      duration: value.duration || 0,
+      durationUnit: value?.durationUnit,
       //@ts-ignore
       startTime: new Date(
         `${value.date} ${value?.time}` || new Date(),
@@ -521,10 +528,11 @@ const ScheduleMeetup = ({
           date: new Date(
             `${value.date} ${value?.time}` || new Date(),
           ).toISOString(),
-          duration: value.duration,
+          duration: `${value.duration || 0}`,
           recurring: capitalizeFirstLetter(value.recurring),
           weekdays: dataToSend.recurrence?.weeklyDays,
           time: value?.time || "",
+          durationUnit: DurationUnitEnum[value.durationUnit],
         },
       };
       const inputForCreateNewStream: MeetForStreamInput = {

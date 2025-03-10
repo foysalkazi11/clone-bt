@@ -229,7 +229,7 @@ const SingleInvitee = ({
 const SingleInviteeSkeleton = () => {
   return (
     <div className={styles.sentInviteSkeleton}>
-      <Skeleton circle width={25} height={25} className="mr-10" />
+      <Skeleton circle width={25} height={25} className="mr-2" />
       <Skeleton line={1} width={"75%"} />
     </div>
   );

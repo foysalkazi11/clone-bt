@@ -1,21 +1,39 @@
 @import "mixins";
 
-$headerHeight: 6.5rem;
+$headerHeight: 4.0625rem;
 
 .header {
   @include flex(between);
   position: relative;
-  padding: 1rem 2rem;
+  padding: 0.625rem 1.25rem;
   border-bottom: 1px solid var(--border);
   height: var(--center-panel-header);
   flex-shrink: 0;
+  @include respond(md) {
+    padding: 0.625rem 2rem;
+  }
   > h3,
   &__headline {
-    line-height: 3rem;
-    font-size: 2.1rem;
+    line-height: 1.875rem;
+    font-size: 1.3125rem;
     display: flex;
     align-items: center;
     flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    &__text {
+      @include respond(sm) {
+        // max-width: 100px; // or any specific width you want
+        // white-space: nowrap;
+        // overflow: hidden;
+        // text-overflow: ellipsis;
+      }
+      // overflow: hidden;
+      // display: -webkit-box;
+      // -webkit-box-orient: vertical;
+      // -webkit-line-clamp: 1;
+    }
+
     @include respond(md) {
       color: var(--primary);
     }

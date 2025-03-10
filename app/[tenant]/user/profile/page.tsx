@@ -203,7 +203,7 @@ const Profile = React.forwardRef(
       <div className={styles.profile}>
         <TabMenu
           fluid
-          className="mt-20 ml-20 mr-20"
+          className="mt-5 ml-5 mr-5"
           variant="outlined"
           size="large"
           menus={Menu}

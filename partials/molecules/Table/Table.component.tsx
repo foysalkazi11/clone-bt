@@ -47,7 +47,7 @@ const Table = (props: TableProps) => {
                         )}
                     {sortable && (
                       <Icon
-                        className="ml-10"
+                        className="ml-2"
                         icon={
                           sortType
                             ? sortType === "asc"

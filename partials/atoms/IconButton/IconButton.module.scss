@@ -16,8 +16,12 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  @include respond(md) {
+    height: 24px;
+    width: 24px;
+  }
   i {
-    margin-right: 1rem;
+    margin-right: 0.625rem;
     &::before {
       font-weight: 400 !important;
     }
@@ -68,18 +72,18 @@
 
 .btn-icon-small {
   @extend .btn-icon;
-  min-width: 3rem;
-  width: 3rem;
-  height: 3rem;
-  font-size: 1.4rem;
+  min-width: 1.875rem;
+  width: 1.875rem;
+  height: 1.875rem;
+  font-size: 0.875rem;
 }
 
 .btn-icon-medium {
   @extend .btn-icon;
-  // min-width: 3rem;
-  width: 4rem;
-  height: 4rem;
-  font-size: 1.6rem;
+  // min-width: 1.875rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1rem;
 }
 
 .btn-icon-fade {
@@ -114,8 +118,12 @@
   color: var(--foreground-dark);
   background-color: var(--background-light);
   box-shadow: 1px 2px 4px var(--background-dark);
+  opacity: 0.8;
   &:hover {
-    background-color: var(--background-dark);
+    opacity: 1;
+    svg {
+      color: var(--primary);
+    }
   }
 }
 

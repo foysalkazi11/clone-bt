@@ -6,13 +6,13 @@ const useDelete = () => {
   const { slug: roomId } = useRoom();
 
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG);
-  const onDeleteBlog = (blogId: string, blogSlug: string, space: string) => {
+  const onDeleteBlog = (blogId: string, space: string) => {
     deleteBlog({
       variables: {
         input: {
           spaceId: space,
           roomSlug: roomId,
-          spaceBlogId: blogSlug,
+          spaceBlogId: blogId,
         },
       },
       update(cache) {

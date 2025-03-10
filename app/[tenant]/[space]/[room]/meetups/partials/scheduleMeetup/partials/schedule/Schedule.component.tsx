@@ -6,6 +6,7 @@ import Button from "@atomic/atoms/Button/Button.component";
 import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
+  DurationUnit,
 } from "@av-meetup-core/enums/meetup-type";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
@@ -132,16 +133,34 @@ const Schedule = ({
             name="time"
             // placeholder="hh:mm AM/PM"
           />
-          <div className={`d-flex ai-center gap-10`}>
+          <div
+            className={`${styles.meetups__dateTimeContainer__item} flex items-center justify-between gap-2`}
+          >
             <Textfield
-              className={styles.meetups__dateTimeContainer__item}
+              className={"!w-1/2"}
               type="number"
               label="Duration"
               name="duration"
+              min={1}
+              onKeyDown={(e) => {
+                if (e.key === "-" || e.key === "e" || e.key === "E") {
+                  e.preventDefault();
+                }
+              }}
             />
-            <span className={styles.meetups__dateTimeContainer__span}>
+            <Dropdown
+              className={"!w-1/2"}
+              // label="Recurring"
+              name="durationUnit"
+              options={Object.values(DurationUnit).map((value) => ({
+                id: value === DurationUnit.Minutes ? "Min" : "Hrs",
+                value: value,
+              }))}
+              showPlaceholderLabel={false}
+            />
+            {/* <span className={styles.meetups__dateTimeContainer__span}>
               Mins
-            </span>
+            </span> */}
           </div>
         </div>
         <div className={styles.meetups__reoccurringContainer}>
@@ -157,7 +176,7 @@ const Schedule = ({
           />
           {recurringWatch !== ReoccurringIntervalEnum.None && (
             <div
-              className={`${styles.meetups__reoccurringContainer__item} d-flex ai-center jc-center gap-10`}
+              className={`${styles.meetups__reoccurringContainer__item} flex items-center justify-center gap-2`}
             >
               {recurringWatch === ReoccurringIntervalEnum.Daily && (
                 <Textfield
@@ -225,7 +244,7 @@ const Schedule = ({
               }
             >
               <div
-                className={`${styles.meetups__monthlyOccursOnContainer__leftSide} d-flex ai-center jc-center gap-10`}
+                className={`${styles.meetups__monthlyOccursOnContainer__leftSide} flex items-center justify-center gap-2`}
               >
                 <label
                   htmlFor={MonthlyOccurOnPreferenceEnum.ByDay}
@@ -251,7 +270,7 @@ const Schedule = ({
                 />
               </div>
               <div
-                className={`${styles.meetups__monthlyOccursOnContainer__rightSide} d-flex ai-center jc-center gap-10`}
+                className={`${styles.meetups__monthlyOccursOnContainer__rightSide} flex items-center justify-center gap-2`}
               >
                 <label
                   htmlFor={MonthlyOccurOnPreferenceEnum.ByWeek}
@@ -293,7 +312,7 @@ const Schedule = ({
           <div className={styles.meetups__endContainer}>
             <label htmlFor="ends">Ends</label>
             <div className={styles.meetups__endContainer__endBox}>
-              <div className="d-flex ai-center gap-10">
+              <div className="flex items-center gap-2">
                 <label
                   htmlFor={MeetupEndPreferenceEnum.ByDate}
                   className={`${styles.custom_radio}`}
@@ -315,7 +334,7 @@ const Schedule = ({
                   name="endByDate"
                 />
               </div>
-              <div className="d-flex ai-center gap-10">
+              <div className="flex items-center gap-2">
                 {/* <RadioButton options={[""]} /> */}
                 <label
                   htmlFor={MeetupEndPreferenceEnum.ByOccurrence}
@@ -355,7 +374,7 @@ const Schedule = ({
           />
         )} */}
         <div className={styles.meetups__dateTimeContainer}></div>
-        {/* <fieldset className=" flex jc-center">
+        {/* <fieldset className=" flex justify-center">
           <Button
             type="submit"
             align="center"

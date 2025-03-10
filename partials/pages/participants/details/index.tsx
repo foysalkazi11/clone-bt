@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQuery, useReactiveVar } from "@apollo/client";
+import { useQuery, useReactiveVar } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Status from "@atomic/atoms/Status/Status.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
@@ -15,12 +15,13 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faCommentLines,
   faCameraWeb,
-  faPhone,
   faPersonCircleCheck,
   faEllipsisV,
   faCommentSlash,
   faIdBadge,
+  faHeadphones,
 } from "@fortawesome/pro-light-svg-icons";
+import { faStar } from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 import Post from "@atomic/molecules/Post/Post.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -32,10 +33,7 @@ import { GET_CONTENTS } from "@graphql/contents.graphql";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import Tabs from "@atomic/atoms/Tabs/Tabs.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
-import { GET_USER_MUTE_STATUS, MUTE_A_USER } from "@graphql/mute.graphql";
-import { useMuteStatus } from "context/Mute.context";
-import notification from "library/notification";
+import Menu from "@atomic/atoms/Menu/Menu.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -43,6 +41,9 @@ import { useUser } from "context/Auth.context";
 import { LocationAndTime } from "@atomic/pages/participants/partials/Timezone.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import TippyTooltip from "library/tippy";
+import { useUserMuteFavorite } from "hooks/api/user/useUserMuteFavorite";
+import { faEnvelope, faPhone } from "@fortawesome/pro-solid-svg-icons";
+import { formatPhoneNumber } from "utils/string/formatePhoneNumber";
 
 export interface PageProps {
   params: { profile: string; space: string; room: string };
@@ -58,12 +59,9 @@ const ProfileFeed = ({ params }: PageProps) => {
   const { startConversation, loading: startConversationLoading } =
     useStartConversation();
   const status = useReactiveVar(userStatus);
-  const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
-    variables: { userId: params.profile },
-  });
-
-  const [toggleMuteUser] = useMutation(MUTE_A_USER);
-  const { updateMuteStatus } = useMuteStatus();
+  // const { data: userMuteStatus } = useQuery(GET_USER_MUTE_STATUS, {
+  //   variables: { userId: params.profile },
+  // });
 
   const { data: user } = useQuery(GET_USER, {
     variables: { userId: params.profile },
@@ -75,6 +73,8 @@ const ProfileFeed = ({ params }: PageProps) => {
       variables: { nextToken: "", space: params.space, user: params.profile },
     },
   );
+  const { userMuteFavoriteStatus: userCurrentStatus, menus } =
+    useUserMuteFavorite(params.profile);
 
   const {
     data: contents,
@@ -91,57 +91,6 @@ const ProfileFeed = ({ params }: PageProps) => {
   });
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
-
-  //handle mute media
-  const handleToggleMuteUser = useCallback(
-    async (userId: string) => {
-      try {
-        await toggleMuteUser({
-          variables: { userId },
-
-          update: (cache, result) => {
-            if (result.data?.muteAUser === undefined) return;
-            cache.writeQuery({
-              query: GET_USER_MUTE_STATUS,
-              variables: { userId },
-              data: {
-                getUserMuteStatus: result.data.muteAUser,
-              },
-            });
-            updateMuteStatus("muteUserList", userId, result.data?.muteAUser);
-          },
-        });
-        notification(
-          "success",
-          ` ${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} successfully`,
-        );
-      } catch (error: any) {
-        console.log(error);
-        notification(
-          "error",
-          `${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} failed. ${error?.message}`,
-        );
-      }
-    },
-    [toggleMuteUser, userMuteStatus?.getUserMuteStatus, updateMuteStatus],
-  );
-
-  // mute menu
-  const menus: TMenu[] = React.useMemo(() => {
-    return [
-      {
-        title: `${userMuteStatus?.getUserMuteStatus ? "UnMute" : "Mute"} User`,
-        icon: faCommentSlash,
-        handler: () => handleToggleMuteUser(params.profile),
-        isSelected: userMuteStatus?.getUserMuteStatus,
-      },
-    ];
-  }, [
-    userMuteStatus?.getUserMuteStatus,
-    handleToggleMuteUser,
-    params.profile,
-    // handleLeaveSpace,
-  ]);
 
   const onFetchMorePost = useCallback(async () => {
     if (posts?.listSingleUserMessages?.nextToken !== "") {
@@ -176,11 +125,18 @@ const ProfileFeed = ({ params }: PageProps) => {
           onBack={() =>
             navigation.toSpace({ page: routes.library.participants })
           }
+          titleSuffix={
+            <div className="flex items-center ">
+              {userCurrentStatus?.isMuted && (
+                <Icon icon={faCommentSlash} size={20} className="ml-2" />
+              )}
+              {userCurrentStatus?.isFavorite && (
+                <Icon icon={faStar} size={20} className="ml-2" />
+              )}
+            </div>
+          }
         >
-          <div className="flex ai-center gap-10">
-            {userMuteStatus?.getUserMuteStatus && (
-              <Icon icon={faCommentSlash} size={20} />
-            )}
+          <div className="flex items-center gap-2">
             <Menu placement="bottom" items={menus}>
               <IconButton
                 variant="fade"
@@ -192,24 +148,37 @@ const ProfileFeed = ({ params }: PageProps) => {
           </div>
         </Actionbar>
         <div className={styles.summary}>
-          <Avatar size={200} src={member?.image} />
+          <Avatar
+            size={200}
+            src={member?.image}
+            status={status[member?._id!] ? "online" : "offline"}
+            statusPosition="top-right"
+            indicatorSize="regular"
+          />
+          <div className="-m-5 z-10 flex justify-center flex-col items-center pb-6">
+            <h3 className="px-5 py-[2px] bg-primary rounded-[4px] text-[21px] text-white">{`${getUserName(member)}`}</h3>
+            <span className="text-[18px] text-[var(--foreground-dark)]">
+              {member?.title}
+            </span>
+          </div>
           <div className={styles.summary__info}>
-            <h3>
-              <Status className="mr-10" online={status[member?._id!]} />
-              {`${getUserName(member)}`}
-            </h3>
             <div>
               <LocationAndTime
                 location={member?.location || ""}
                 timeZone={member?.timeZone || ""}
-                containerStyle={{ fontSize: "1.4rem", marginRight: "1rem" }}
+                containerStyle={{
+                  fontSize: "0.8750rem",
+                  marginRight: "0.6250rem",
+                }}
               />
               {/* <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
                 <IconButton icon={faEllipsisV} size={28} />
               </Menu> */}
             </div>
-          </div>
-          <div className={styles.summary__details}>
+            {/* <h3>
+              <Status className="mr-2" online={status[member?._id!]} />
+              {`${getUserName(member)}`}
+            </h3> */}
             <menu className={styles.summary__menu}>
               {directMessage &&
                 (startConversationLoading ? (
@@ -248,37 +217,49 @@ const ProfileFeed = ({ params }: PageProps) => {
                     />
                   </TippyTooltip>
                 ))}
-              {/* {latestPostAndContent && (
-                <Link
-                  className={styles.summary__menu_badge}
-                  href={navigation.toSpace({
-                    page: routes.library.participants,
-                    queryParams: { user: member?._id! },
-                  })}
-                >
-                  {member?.postCount}
-                </Link>
-              )} */}
+              {directMeet && params?.profile !== userId && (
+                <TippyTooltip content="DM Call">
+                  <IconButton
+                    // onClick={() => handleCreateOneToOneMeetup(member)}
+                    size={20}
+                    icon={faHeadphones}
+                  />
+                </TippyTooltip>
+              )}
             </menu>
-            <div className="d-flex ai-center gap-20">
-              {member?.phoneNumber && (
-                <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faPhone} className="mr-5" />
-                  {`${member?.phoneNumber}`}
-                </p>
-              )}
-              {member?.title && (
-                <p className={styles.summary__details__text}>
-                  <FontAwesomeIcon icon={faIdBadge} className="mr-5" />
-                  {`${capitalizeFirstLetter(member?.title?.toLowerCase() || "")}`}
-                </p>
-              )}
-            </div>
+          </div>
+          <div className={styles.summary__details}>
+            {member?.phoneNumber && (
+              <p className={styles.summary__details__text}>
+                <span className="mr-2 p-1 bg-[var(--background)] rounded-md">
+                  <FontAwesomeIcon icon={faPhone} />
+                </span>
+                <a
+                  href={`tel:${member.phoneNumber}`}
+                  className="hover:text-[var(--primary)] transition-colors"
+                >
+                  {formatPhoneNumber(member.phoneNumber)}
+                </a>
+              </p>
+            )}
+
+            {member?.email && (
+              <p className={styles.summary__details__text}>
+                <span className="mr-2 p-1 bg-[var(--background)] rounded-md">
+                  <FontAwesomeIcon icon={faEnvelope} />
+                </span>
+                <a
+                  href={`mailto:${member.email}`}
+                  className="hover:text-[var(--primary)] transition-colors"
+                >
+                  {member.email}
+                </a>
+              </p>
+            )}
           </div>
         </div>
-        <hr className={styles.divider}>
+        <div className={styles.divider}>
           <Tabs
-            centered
             ariaLabel="Latest Data from Participants"
             tabs={[
               {
@@ -315,9 +296,17 @@ const ProfileFeed = ({ params }: PageProps) => {
                   />
                 ),
               },
+              {
+                label: "Bio",
+                content: (
+                  <div className="p-4">
+                    <p className="text-left">{member?.description}</p>
+                  </div>
+                ),
+              },
             ]}
           />
-        </hr>
+        </div>
         <div className={styles.latestPostContainer}></div>
       </Fragment>
     </SpaceWrapper>

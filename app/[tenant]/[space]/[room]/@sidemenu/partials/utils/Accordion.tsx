@@ -15,6 +15,7 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import { useRouter } from "next-nprogress-bar";
 import Link from "./Link";
+import useNavigation from "hooks/useNavigation";
 
 interface AccordionProps extends TLink {
   /** To distinguish if it is a submenu */
@@ -25,6 +26,8 @@ interface AccordionProps extends TLink {
   loadingSubmenu?: boolean;
   /** Submenu count */
   count?: number;
+  /** To distinguish if it is active */
+  active?: boolean;
   onExpand?: () => void;
 }
 const Accordion = (props: AccordionProps) => {
@@ -40,7 +43,7 @@ const Accordion = (props: AccordionProps) => {
     onExpand,
   } = props;
   const [isExpanded, setIsExpanded] = useState(false);
-  const router = useRouter();
+  const navigate = useRouter();
   const onToggle = (
     e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>,
   ) => {
@@ -56,7 +59,7 @@ const Accordion = (props: AccordionProps) => {
       <Anchor
         panel="right"
         href={link}
-        className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-8" : ""}`}
+        className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-2" : ""}`}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("button")) {
             e.preventDefault(); // Prevent navigation if clicking inside a button
@@ -64,18 +67,18 @@ const Accordion = (props: AccordionProps) => {
             return;
           }
           if (isSubmenu) return;
-          router.push(link);
+          navigate.push(link);
         }}
       >
         <Icon className={styles.link__icon} icon={icon} size={20} />
         <h4>{title}</h4>
         {!isSubmenu && (hasSubmenu || (submenu && submenu.length > 0)) && (
           <button
-            className={`rounded-full p-2 ${styles.link__submenu}`}
+            className={`rounded-full p-1 ${styles.link__submenu}`}
             onClick={onToggle}
           >
             <svg
-              className={`w-7 h-7 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+              className={`w-5 h-5 transition-transform ${isExpanded ? "rotate-180" : ""}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

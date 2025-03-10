@@ -18,6 +18,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import NotionEmbed from "@atomic/templates/notionCenter/page";
+import GoogleDrive from "@atomic/templates/googleDriveCenter/page";
 import { useParams, usePathname } from "next/navigation";
 import AppsView from "./partials/appsView/AppsView.component";
 
@@ -54,9 +55,29 @@ const MeetupLayout = (props: PageProps) => {
       <IdleReminder />
       <EdnReminder />
       <AcceptOrRejectGuestRequestReminder />
-      <AppsView pageProps={props} pathName={pathName} />
+
+      <AppsView
+        pageProps={props}
+        pathName={pathName}
+        // NotionEmbed={NotionEmbed}
+        // GoogleDrive={GoogleDrive}
+      />
     </main>
   );
 };
 
 export default MeetupLayout;
+
+// import NotionEmbed from "@atomic/templates/notionCenter/page";
+// import GoogleDrive from "@atomic/templates/googleDriveCenter/page";
+// import MeetupLayout from "./partials/meetupLayout/MeetupLayout.component";
+
+// export default function Page(props: PageProps) {
+//   return (
+//     <MeetupLayout
+//       pageProps={props}
+//       // NotionEmbed={NotionEmbed}
+//       GoogleDrive={GoogleDrive}
+//     />
+//   );
+// }

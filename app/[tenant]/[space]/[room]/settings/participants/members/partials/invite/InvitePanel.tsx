@@ -28,6 +28,8 @@ import {
   GET_ALL_GROUPS_FOR_A_SPACE,
   VIEW_ITEMS_IN_A_USER_GROUP,
 } from "@graphql/collection.graphql";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faTimes } from "@fortawesome/pro-light-svg-icons";
 
 interface InvitePanelProps {
   // Default panel open
@@ -171,6 +173,16 @@ const InvitePanel = (props: InvitePanelProps) => {
     });
   };
 
+  //remove from selected user
+  const removeUser = (user: User) => {
+    setSelectedUsers(selectedUsers.filter((u) => u._id !== user._id));
+  };
+
+  //remove from selected group
+  const removeGroup = (group: Group) => {
+    setSelectedGroups(selectedGroups.filter((g) => g.slug !== group.slug));
+  };
+
   const onInviteSubmit = async () => {
     if (onSubmit) return onSubmit(selectedUsers, message);
     const inviteUserPromises = selectedUsers.map((user) => {
@@ -210,7 +222,7 @@ const InvitePanel = (props: InvitePanelProps) => {
     >
       <section className={styles.invite__wrapper}>
         <h2 className={styles.invite__title}>
-          <Icon icon={faPaperPlane} color="primary" className="mr-10" />
+          <Icon icon={faPaperPlane} color="primary" className="mr-2" />
           Invite Participants
         </h2>
         {usersOnly ? null : (
@@ -260,7 +272,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                             }
                           />
                           <Avatar
-                            size="2.5rem"
+                            size="1.5625rem"
                             src={imagePaths.profile(
                               tenant,
                               user?._id,
@@ -338,10 +350,22 @@ const InvitePanel = (props: InvitePanelProps) => {
                 {selectedUsers.map((user) => (
                   <li key={user._id + user.email}>
                     <h6>
-                      <Avatar size={25} src={""} className="mr-10" />{" "}
+                      <Avatar size={25} src={""} className="mr-2" />
                       {getUserName(user)}
                     </h6>
-                    <span>{user.role?.toLowerCase()}</span>
+                    <div className="flex items-center gap-2">
+                      <span>{user.role?.toLowerCase()}</span>
+                      <div className={styles.removeIcon}>
+                        <IconButton
+                          onClick={() => removeUser(user)}
+                          icon={faTimes}
+                          size={16}
+                          variant="primary"
+                          iconSize={12}
+                          type="button"
+                        />
+                      </div>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -385,7 +409,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                               })
                             }
                           />
-                          <Avatar size="2.5rem" src={""} />
+                          <Avatar size="1.5625rem" src={""} />
                           <span className={styles["user-list__displayName"]}>
                             {group.groupName}
                           </span>
@@ -455,10 +479,23 @@ const InvitePanel = (props: InvitePanelProps) => {
                 {selectedGroups.map((group) => (
                   <li key={group._id}>
                     <h6>
-                      <Avatar size={25} src={""} className="mr-10" />{" "}
+                      <Avatar size={25} src={""} className="mr-2" />{" "}
                       {group.groupName}
                     </h6>
-                    <span>{group.role?.toLowerCase()}</span>
+
+                    <div className="flex items-center gap-2">
+                      <span>{group.role?.toLowerCase()}</span>
+                      <div className={styles.removeIcon}>
+                        <IconButton
+                          onClick={() => removeGroup(group)}
+                          icon={faTimes}
+                          size={16}
+                          variant="primary"
+                          iconSize={12}
+                          type="button"
+                        />
+                      </div>
+                    </div>
                   </li>
                 ))}
               </ul>

@@ -31,7 +31,7 @@ const useGetAllSpaceMembers = (
       roomId,
       searchTerm,
       sortBy,
-      chatId: (profile as string) || chatId,
+      chatId: chatId,
       meetId: scheduleMeetId,
       status:
         (queryParams.get("status")?.toUpperCase() as OnlineStatusEnum) ||

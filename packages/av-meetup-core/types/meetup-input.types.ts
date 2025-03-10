@@ -3,7 +3,7 @@ import {
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
-  AVMeetupType,
+  AVMeetupType, DurationUnit,
   MeetingAccessLevel,
   WaitingRoomType,
 } from "../enums";
@@ -31,6 +31,7 @@ export interface FilterOptionsInput {
   description?: string;
   type?: AVMeetupType[];
   duration?: number;
+  durationUnit?: DurationUnit;
   tenantId?: string;
   metadata?: Record<string, string>;
 }
@@ -62,6 +63,7 @@ export interface CreateMeetupInput {
   recurrence?: MeetupRecurrenceDto;
   startTime?: Date;
   duration?: number;
+  durationUnit?: DurationUnit;
   waitingRoom?: WaitingRoomDto;
   meetingAccess?: MeetingAccessDto;
 }
@@ -75,6 +77,7 @@ export interface MeetupUpdateInput {
   startTime?: Date;
   endTime?: Date;
   duration?: number;
+  durationUnit?: DurationUnit;
   spaceId?: string;
   recurrence?: MeetupRecurrenceDto;
   waitingRoom?: WaitingRoomDto;

@@ -23,28 +23,24 @@ import addContentToStream from "utils/storage/addContentToStream";
 import { TSingleBlog } from "../types";
 
 const useBlogFunctionality = (props: TSingleBlog) => {
-  const { __typename, _id, slug, spaceId } = props;
-  const { name, slug: tenantSlug } = useTenant();
-  const { isHome, space } = useSpace();
+  const { __typename, _id, spaceId } = props;
+  const { name } = useTenant();
+  const { isHome } = useSpace();
   const { slug: roomId, isRoom } = useRoom();
-  const { isMeetup, meetupId } = useMeetupContext();
-  const [getShelves, addToShelf] = useShelfSuggestions();
+  const { isMeetup } = useMeetupContext();
   const router = useRouter();
   const { toSpace } = useNavigation();
-  const blogRoute = toSpace(
-    {
-      spaceType: spaceId.spaceType,
-      space: spaceId.slug,
-      page: routes.library.blogs,
-      extension: [slug],
-    },
-    isRoom,
-    isMeetup,
-  );
+  const blogRoute = toSpace({
+    spaceType: spaceId.spaceType,
+    space: spaceId.slug,
+    page: routes.library.blogs,
+    extension: [_id, "comments"],
+    keepContext: true,
+  });
   const blogCommentsRoute = toSpace(
     {
       page: routes.library.blogs,
-      extension: [`comments/${_id}`],
+      extension: [`${_id}/comments`],
     },
     isRoom,
     isMeetup,
@@ -79,7 +75,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
         variables: {
           input: {
             spaceId: spaceId.slug,
-            spaceBlogId: slug,
+            spaceBlogId: _id,
           },
         },
       });
@@ -107,34 +103,6 @@ const useBlogFunctionality = (props: TSingleBlog) => {
     }
 
     return [
-      // ...(shelves?.length
-      //   ? [
-      //       {
-      //         title: "Add to Shelf",
-      //         icon: faFolders,
-      //         submenu: getShelves(_id).then((res) => {
-      //           return res.data?.checkExistenceOfAMediaInShelves?.map(
-      //             (shelf) => ({
-      //               title: shelf.name,
-      //               icon: faFolders,
-      //               url: `${blogRoute}/add-to-shelf/${shelf._id}`,
-      //             }),
-      //           );
-      //         }),
-      //       },
-      //     ]
-      //   : []),
-      // {
-      //   title: "Add to Shelf",
-      //   icon: faFolders,
-      //   submenu: getShelves(_id).then((res) => {
-      //     return res.data?.checkExistenceOfAMediaInShelves?.map((shelf) => ({
-      //       title: shelf.name,
-      //       icon: faFolders,
-      //       url: `${blogRoute}/add-to-shelf/${shelf._id}`,
-      //     }));
-      //   }),
-      // },
       ...(isHome
         ? []
         : [
@@ -176,7 +144,6 @@ const useBlogFunctionality = (props: TSingleBlog) => {
     blogRoute,
     deleteBlog,
     spaceId.slug,
-    slug,
     props.title,
     props.description,
     props.coverImage,

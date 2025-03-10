@@ -9,13 +9,23 @@ import {
   faLayerGroup,
   faThumbTack,
 } from "@fortawesome/pro-regular-svg-icons";
-import React, { Fragment } from "react";
+import {
+  faAt as faAtSolid,
+  faCommentLines as faCommentLinesSolid,
+  faLayerGroup as faLayerGroupSolid,
+  faThumbTack as faThumbTackSolid,
+} from "@fortawesome/pro-solid-svg-icons";
+import React, { act, Fragment } from "react";
 
 import styles from "./page.module.scss";
 import { useRouter, useSearchParams } from "next/navigation";
 import { HubMessageFilterTypeEnum } from "@type/graphql";
 import Link from "next/link";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import ContentList from "@atomic/templates/contents/ContentList.component";
+import { useQuery } from "@apollo/client";
+import { GET_CONTENTS } from "@graphql/contents.graphql";
+import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 
 const Stream = () => {
   const searchParams = useSearchParams();
@@ -23,40 +33,92 @@ const Stream = () => {
   return (
     <Fragment>
       <ThreadHeader memberName="Stream" />
-      <div className="px-64 py-8 flex gap-8 justify-between border-b border-slate-300">
-        {CATEGORIES.map((category) => (
-          <Link
-            key={category.title}
-            href={`?type=${encodeURIComponent(category.type)}`}
-            className={`flex flex-col items-center justify-center border text-gray-400 border-gray-300 w-64 h-24 rounded-lg ${type === category.type && styles.button__active} ${styles.button}`}
-          >
-            <Icon icon={category.icon} size={20} />
-            <span className="text-14 font-medium">{category.title}</span>
-          </Link>
-        ))}
+      <div className="flex justify-center shadow-md sticky top-0 z-10">
+        <menu className="flex gap-4 lg:gap-6 overflow-x-auto">
+          {CATEGORIES.map((category) => {
+            const isActive = type === category.type;
+            return (
+              <Link
+                key={category.title}
+                href={
+                  isActive ? `?` : `?type=${encodeURIComponent(category.type)}`
+                }
+                className={`flex items-center justify-center p-2 sm:p-2 ${isActive && styles.button__active} ${styles.button}`}
+              >
+                <Icon
+                  icon={isActive ? category.active : category.icon}
+                  size={20}
+                  className="mr-1"
+                />
+                <span className="text-14 font-medium text-nowrap">
+                  {category.title}
+                </span>
+              </Link>
+            );
+          })}
+        </menu>
       </div>
-      <SpaceThread />
+      {type === "CONTENTS" ? <Contents /> : <SpaceThread />}
+      {/* <Contents /> */}
+      {/* <SpaceThread /> */}
     </Fragment>
   );
 };
 
+const Contents = () => {
+  const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
+    variables: {
+      limit: 10,
+      space: "home",
+      room: "",
+      searchTerm: "",
+      nextToken: null,
+    },
+  });
+
+  const onFetchMore = () => {
+    if (loading || !data) return;
+    const hasMoreData = data.listUserFileBundle.nextToken !== "";
+    if (data.listUserFileBundle && hasMoreData) {
+      fetchMore({
+        variables: {
+          nextToken: data.listUserFileBundle.nextToken,
+        },
+      });
+    }
+  };
+  const observer = useIntersectionObserver(onFetchMore);
+  return (
+    <div className={styles.contents}>
+      <ContentList
+        loading={loading}
+        observer={observer}
+        contents={data?.listUserFileBundle.mediaData ?? []}
+        contentFrom="pageContent"
+      />
+    </div>
+  );
+};
 export default Stream;
 
 const CATEGORIES = [
   {
     title: "Saved Items",
     icon: faThumbTack,
+    active: faThumbTackSolid,
     type: "SAVED_ITEMS",
   },
-  { title: "Mentions", icon: faAt, type: "MENTIONS" },
+  { title: "Mentions", icon: faAt, active: faAtSolid, type: "MENTIONS" },
   {
     title: "Contents",
     icon: faLayerGroup,
+    active: faLayerGroupSolid,
     type: "CONTENTS",
   },
   {
     title: "Comments",
     icon: faCommentLines,
+    active: faCommentLinesSolid,
     type: "COMMENTS",
   },
 ];

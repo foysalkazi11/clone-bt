@@ -29,7 +29,7 @@ const NotificationMenu = () => {
         <IconButton
           icon={faBell}
           variant="outline"
-          className="mr-20"
+          className="mr-4"
           active={opened}
           onClick={() => {
             newCountReset();
@@ -56,7 +56,7 @@ const Drawer = ({
     <section className={styles.drawer}>
       <header className={styles.drawer__header}>
         <h2>
-          <Icon icon={faBell} size={21} className="mr-10" />
+          <Icon icon={faBell} size={21} className="mr-2" />
           Notifications
           <span>{newCount} New</span>
         </h2>

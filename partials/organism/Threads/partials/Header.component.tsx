@@ -12,7 +12,6 @@ import {
   faBarsStaggered,
   faHexagonXmark,
   faCameraWeb,
-  faStar,
 } from "@fortawesome/pro-regular-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
@@ -61,7 +60,6 @@ import {
   GET_FAVOURITE_STATUS,
   TOGGLE_FAVOURITE,
 } from "@graphql/component/Favourite.graphql";
-import { ca } from "date-fns/locale";
 import { GetFavouriteStatusQueryVariables } from "../../../../types/server/graphql";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 import { useUser } from "context/Auth.context";
@@ -72,6 +70,7 @@ import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { theme } from "configs/themes";
+import { faStar } from "@fortawesome/pro-light-svg-icons";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -265,7 +264,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   );
 
   React.useEffect(() => {
-    if (isMount) {
+    if (isMount && debounceValue) {
       handleSearchMessage(debounceValue);
     }
   }, [debounceValue, handleSearchMessage, isMount]);
@@ -390,9 +389,9 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
 
     return (
       <div className={styles.userInfo}>
-        <div className="flex ai-center">
-          <Avatar src={senderInfo?.image || ""} className="mr-10" size={28} />
-          <div className="flex direction-col gap-5">
+        <div className="flex items-center">
+          <Avatar src={senderInfo?.image || ""} className="mr-2" size={28} />
+          <div className="flex flex-col gap-1">
             <p
               className={`${styles.userInfo__description} truncate line-clamp-one`}
               dangerouslySetInnerHTML={{ __html: html }}
@@ -473,25 +472,25 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     handleLeaveSpace,
   ]);
 
-  const createOneToOneMeetup = (
-    users: ChatFragment["userList"],
-    memberName: string,
-  ) => {
-    if (!users || !users?.length)
-      return notification("error", "Participant not found!!!");
-    const filterUser = users?.filter((user) => user?._id !== userId);
-    if (!filterUser?.length)
-      return notification("error", "Participant not found!!!");
-    console.log("Call filterUser", filterUser);
-    // We can emit the socket event here
-    handleCreateOneToOneMeetup(
-      { displayName: memberName },
-      filterUser?.map((user) => ({
-        id: user?._id || "",
-        email: user?.email || "",
-      })),
-    );
-  };
+  // const createOneToOneMeetup = (
+  //   users: ChatFragment["userList"],
+  //   memberName: string,
+  // ) => {
+  //   if (!users || !users?.length)
+  //     return notification("error", "Participant not found!!!");
+  //   const filterUser = users?.filter((user) => user?._id !== userId);
+  //   if (!filterUser?.length)
+  //     return notification("error", "Participant not found!!!");
+  //   console.log("Call filterUser", filterUser);
+  //   // We can emit the socket event here
+  //   handleCreateOneToOneMeetup(
+  //     { displayName: memberName },
+  //     filterUser?.map((user) => ({
+  //       id: user?._id || "",
+  //       email: user?.email || "",
+  //     })),
+  //   );
+  // };
 
   return (
     <>
@@ -503,28 +502,37 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
                 icon={faArrowLeft}
                 variant="fade"
                 onClick={onGoBack}
-                className="mr-20"
+                className="mr-5"
               />
             )}
             {users ? (
-              <span className="flex ai-center mr-10">
+              <span className="flex items-center mr-2">
                 <AvatarGrid participants={users} size={45} />
                 {users.length > 4 && (
                   <i className={styles.participantCount}>+{users.length - 4}</i>
                 )}
               </span>
             ) : (
-              <Icon icon={icon} size={20} color="var(--primary)" />
+              <Icon
+                icon={icon}
+                size={20}
+                color="var(--primary)"
+                className="mr-2"
+              />
             )}
             {headline || <Skeleton width={300} />}
             {isPrivate && (
               <Icon
                 icon={faLock}
                 size={12}
-                className="ml-10"
+                className="ml-2"
                 color={iconColor}
               />
             )}
+            {spaceMuteStatus?.getSpaceMuteStatus && (
+              <Icon icon={faCommentSlash} size={20} className="ml-2" />
+            )}
+            {isFavourite && <Icon icon={faStar} size={20} className="ml-2" />}
           </h3>
 
           {isSearchEnabled && (
@@ -543,27 +551,25 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           )}
         </div>
 
-        {profile &&
+        {/* {profile &&
           profile !== userId &&
           (crateMeetupLoading ? (
-            <Spinner size={32} variant="primary" className="mr-10" />
+            <Spinner size={32} variant="primary" className="mr-2" />
           ) : (
             <IconButton
               onClick={() => createOneToOneMeetup(users, memberName)}
               icon={faCameraWeb}
               size={32}
-              className="mr-10"
+              className="mr-2"
               variant="outline"
             />
-          ))}
+          ))} */}
         {!isHome && (
-          <div className="flex ai-center gap-10">
-            {spaceMuteStatus?.getSpaceMuteStatus && (
+          <div className="flex items-center gap-2">
+            {/* {spaceMuteStatus?.getSpaceMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
             )}
-            {favouriteStatus?.checkIfItemAddedToFavoriteList && (
-              <Icon icon={faStar} size={20} />
-            )}
+            {isFavourite && <Icon icon={faStar} size={20} />} */}
             <Menu placement="bottom-end" items={menus}>
               <IconButton
                 size={32}

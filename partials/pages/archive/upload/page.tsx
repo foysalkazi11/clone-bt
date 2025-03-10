@@ -13,6 +13,7 @@ import FileUpload, {
 } from "@atomic/organism/Upload/FileUpload/FileUpload.component";
 import useCreateNewMediaData from "hooks/api/useCreateNewMediaData";
 import {
+  ArchiveTypeEnum,
   LinkTypeEnum,
   MediaFileInput,
   MediaTypeEnum,
@@ -22,10 +23,17 @@ import LinkUpload, {
   TLinkInfo,
 } from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faFolders } from "@fortawesome/pro-regular-svg-icons";
+import { useQuery } from "@apollo/client";
+import { GET_ARCHIVE } from "@graphql/shelf.graphql";
+import {
+  faSharedShelf,
+  faSourceShelf,
+} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
-  //   const { data } = useQuery(GET_ARCHIVE, { variables: { archiveId } });
-  const { space, room, meetup } = useParams<Params & { archiveId: string }>();
+  const { room, meetup } = useParams<Params & { archiveId: string }>();
   const navigate = useNavigation();
   const [toggler, setToggler] = React.useState(true);
   const router = useRouter();
@@ -36,6 +44,10 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const paramsMediaId = searchParams?.mediaId;
+
+  const { data: shelfdata } = useQuery(GET_ARCHIVE, {
+    variables: { archiveId },
+  });
 
   const backRoute = toSpace(
     {
@@ -165,22 +177,24 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
     <SpaceWrapper>
       <Fragment>
         <Actionbar onBack={() => backRoute} title="Add Content">
-          {/* <IconButton
-            variant="outline"
-            icon={faTimes}
-            onClick={() =>
-              router.push(
-                navigate.toSpace(
-                  {
-                    page: "archive",
-                    extension: [archiveId],
-                  },
-                  isRoom,
-                  isMeetup,
-                ),
-              )
-            }
-          /> */}
+          <div className="flex items-center w-full">
+            <Icon
+              className="mr-2"
+              color="primary"
+              icon={
+                shelfdata?.getASpaceArchiveById.archiveInfo.archiveType ===
+                ArchiveTypeEnum.NoFlow
+                  ? faFolders
+                  : shelfdata?.getASpaceArchiveById.isSourceVersion
+                    ? faSourceShelf
+                    : faSharedShelf
+              }
+              size={20}
+            />
+            <h4 className="grow">
+              {shelfdata?.getASpaceArchiveById.archiveInfo.archiveName}
+            </h4>
+          </div>
         </Actionbar>
         <div className={styles.addContentContainer__toggle}>
           <ToggleCard

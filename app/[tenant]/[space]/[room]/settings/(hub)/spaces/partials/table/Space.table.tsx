@@ -5,7 +5,7 @@ import styles from "./Space.module.scss";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import routes from "routes";
-import Options from "@atomic/molecules/Options.component";
+import Options from "@atomic/molecules/options/Options.component";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@apollo/client";
 import {

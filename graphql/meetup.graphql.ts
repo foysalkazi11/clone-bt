@@ -155,6 +155,7 @@ export const GET_A_SCHEDULE_MEETUP_DETAILS_VIEW = gql(`
       duration
       recurring
       weekdays
+      durationUnit
     }
 		scheduleMeetMembers{
 			userId{
@@ -226,6 +227,7 @@ query GetAMeetInfoGlobal($input: MeetInfoGlobalInput!) {
       date
       time
       duration
+      durationUnit
     }
   }
 }
@@ -303,4 +305,9 @@ export const ADD_NEW_PARTICIPANT_TO_DIRECT_MEET = gql(`
   mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {
   addNewParticipantsToDirectMeet(input: $input)
 }
-  `);
+`);
+export const ADD_NEW_PARTICIPANT_TO_MEET = gql(`
+mutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {
+  addNewParticipantsToMeet(input: $input)
+}
+`);

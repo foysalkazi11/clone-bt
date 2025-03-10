@@ -57,8 +57,8 @@ const NotificationTab = (props: NotificationProps) => {
 
   const ringtones = ringtoneData?.getAllNotificationsSounds!;
   return (
-    <TabContent id="Notification" value={tabValue} className="mt-50">
-      <section className="mt-50">
+    <TabContent id="Notification" value={tabValue} className="mt-12">
+      <section className="mt-12">
         <h3 className={styles.notification__title}>
           <Icon icon={faBell} size={20} /> Notification Center
         </h3>
@@ -85,7 +85,7 @@ const NotificationTab = (props: NotificationProps) => {
           />
         </ul>
       </section>
-      <section className="mt-50">
+      <section className="mt-12">
         <h3 className={styles.notification__title}>
           <Icon icon={faPaperPlane} size={20} /> Post Settings
         </h3>
@@ -115,7 +115,7 @@ const NotificationTab = (props: NotificationProps) => {
           </tbody>
         </table>
       </section>
-      <section className="mt-50">
+      <section className="mt-12">
         <h3 className={styles.notification__title}>
           <Icon icon={faMusic} size={20} /> Sound Settings
         </h3>
@@ -325,7 +325,7 @@ const SoundControl = (props: SoundControlProps) => {
       <div className={styles.volumes__sound}>
         <header>
           <h6>
-            <Icon icon={faVolume} size={16} className="mr-10" />
+            <Icon icon={faVolume} size={16} className="mr-2" />
             {title}
           </h6>
           <Togglebutton

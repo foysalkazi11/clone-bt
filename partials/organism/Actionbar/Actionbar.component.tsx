@@ -1,8 +1,13 @@
-import { faArrowLeft } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faArrowLeft,
+  IconDefinition,
+} from "@fortawesome/pro-regular-svg-icons";
 import React, { useMemo, useRef } from "react";
 
 import styles from "./Actionbar.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton, {
+  IconButtonProps,
+} from "@atomic/atoms/IconButton/IconButton.component";
 import { SPACE_SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 import { usePathname, useRouter } from "next/navigation";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -12,9 +17,8 @@ import Searchbox, {
   SearchboxProps,
 } from "@atomic/molecules/Searchbox/Searchbox.component";
 import { useSpace } from "context/Space.context";
-import { faLock } from "@fortawesome/pro-solid-svg-icons";
 
-type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
+export type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
   /** To control the header for formview */
   isForm?: boolean;
   /** To show the private indicator */
@@ -35,6 +39,7 @@ type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
   onCustomBack?: (() => void) | null;
   children?: React.ReactNode;
   searchboxProps?: SearchboxProps;
+  backIconProps?: IconButtonProps;
 };
 
 const Actionbar = (props: ActionbarProps) => {
@@ -49,6 +54,7 @@ const Actionbar = (props: ActionbarProps) => {
     titleSuffix,
     titlePrefix,
     className,
+    backIconProps = {},
     ...rest
   } = props;
 
@@ -81,7 +87,7 @@ const Actionbar = (props: ActionbarProps) => {
               variant="fade"
               icon={faArrowLeft}
               // size={30}
-              className="mr-10"
+              className="mr-2"
               iconColor={isMobile ? undefined : "primary"}
               onClick={() => {
                 //Custom back button
@@ -89,20 +95,22 @@ const Actionbar = (props: ActionbarProps) => {
                 else if (onCustomBack) onCustomBack();
                 else toggle("right");
               }}
+              {...backIconProps}
             />
           )}
           {isMobile &&
             icon &&
             (typeof icon === "string" ? (
-              <Icon className="mr-10" color="primary" size={24}>
+              <Icon className="mr-2" color="primary" size={24}>
                 {icon}
               </Icon>
             ) : (
-              <Icon icon={icon} className="mr-10" color="primary" size={24} />
+              <Icon icon={icon} className="mr-2" color="primary" size={24} />
             ))}
-          {image && <img src={image} alt="logo" width={32} className="mr-10" />}
+          {image && <img src={image} alt="logo" width={32} className="mr-2" />}
           {titlePrefix}
-          {title}
+          <span className={styles.header__headline__text}>{title}</span>
+
           {titleSuffix}
         </h2>
         {hasSearch && <Searchbox {...props?.searchboxProps} />}

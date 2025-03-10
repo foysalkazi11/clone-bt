@@ -44,6 +44,7 @@ const Image = (content: ContentFragment) => {
           style={{
             transform: `scale(${zoom}) translate(${position.x}px, ${position.y}px)`,
             maxWidth: isFullScreen ? "100%" : "fit-content",
+            width: "100%",
           }}
         />
       </div>
@@ -81,7 +82,7 @@ const ImageToolBar = ({
     <GeneralViewerFooter
       content={content}
       middlePortion={
-        <div className="flex ai-center gap-20">
+        <div className="flex items-center gap-5">
           <Icon
             className="pointer"
             onClick={handleFullScreen}

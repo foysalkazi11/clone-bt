@@ -24,11 +24,10 @@ import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 import notification from "library/notification";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
-import { AVMeetupType } from "@av-meetup-core/enums";
+import { AVMeetupType, DurationUnit } from "@av-meetup-core/enums";
 import { AVMeetupSession } from "@av-meetup-core/types";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
-
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
@@ -42,6 +41,7 @@ const MeetupLanding = () => {
   //   () => currentMeetups?.findMeetup(meetupId),
   //   [meetupId, currentMeetups],
   // );
+
   const { currentMeetup: meetup } = currentMeetups;
 
   const { handleJoinMeet, loading } = useJoinMeetup();
@@ -62,8 +62,14 @@ const MeetupLanding = () => {
         meetup?.startTime?.toString() as string,
         meetup?.endTime?.toString() as string,
         meetup?.duration as number,
+        meetup?.durationUnit || DurationUnit.Minutes, // Default to "Minutes"
       ),
-    [meetup?.duration, meetup?.endTime, meetup?.startTime],
+    [
+      meetup?.startTime,
+      meetup?.endTime,
+      meetup?.duration,
+      meetup?.durationUnit,
+    ],
   );
 
   const meetupStatus = React.useCallback(
@@ -92,12 +98,11 @@ const MeetupLanding = () => {
       );
     }
   };
-  console.log({ meetup });
 
   return (
     <div className={styles.meetupLandingContainer}>
       <span className={styles.meetupLandingContainer__todayDate}>
-        <Icon color="primary" icon={faCalendarDays} className="mr-10" />
+        <Icon color="primary" icon={faCalendarDays} className="mr-1" />
         {meetupStatus(
           meetup?.type as AVMeetupType,
           meetup?.session as AVMeetupSession,
@@ -119,7 +124,7 @@ const MeetupLanding = () => {
           {loading ? (
             <Spinner variant="white" size={20} />
           ) : (
-            <div className="d-flex ai-center gap-20">
+            <div className="flex items-center gap-2">
               <span>Enter Meetup</span>
 
               <Icon icon={faCircleChevronRight} size={20} />
@@ -136,7 +141,7 @@ const MeetupLanding = () => {
       /> */}
       <div className={styles.meetupLandingContainer__contentContainer}>
         <div className={styles.meetupLandingContainer__previewContainer}>
-          <div className="d-flex ai-center jc-center gap-10 pb-20">
+          <div className="flex items-center justify-center gap-1 pb-2">
             <IconButton icon={faMagnifyingGlass} variant="secondaryLight" />
             <h2 className={styles.meetupLandingContainer__previewTitle}>
               Mirror

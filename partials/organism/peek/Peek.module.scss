@@ -1,6 +1,6 @@
 .pickedContainer {
   width: 100%;
-  max-width: 50rem;
+  max-width: 31.25rem;
   height: auto;
   display: flex;
   //   align-items: center;
@@ -8,27 +8,27 @@
   flex-direction: column;
 
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  padding: 2rem;
+  border-radius: 0.3125rem;
+  padding: 1.25rem;
 
   &__pickedTitle {
-    font-size: 2.1rem;
+    font-size: 1.3125rem;
     color: var(--foreground-dark);
-    // padding-bottom: 2rem;
+    // padding-bottom: 1.25rem;
     text-align: center;
     font-weight: 600;
   }
   &__participantsGridContainer {
     display: flex;
     flex-direction: column;
-    gap: 1.6rem;
+    gap: 1rem;
 
     &__row {
       display: grid;
-      gap: 1.6rem;
+      gap: 1rem;
       // Add negative margin starting from the second item
       &:nth-child(n + 2) {
-        margin-top: -3rem;
+        margin-top: -1.875rem;
       }
     }
 
@@ -51,8 +51,8 @@
     }
 
     &__videoPreview {
-      width: 12rem;
-      height: 12rem;
+      width: 7.5rem;
+      height: 7.5rem;
       object-fit: cover;
       border-radius: 50%;
       background-color: var(--background-light);
@@ -64,7 +64,7 @@
       }
     }
     &__userInfoBar {
-      margin-top: -2rem;
+      margin-top: -1.25rem;
       width: 100%;
       text-align: center;
       justify-content: center;
@@ -75,7 +75,7 @@
     align-items: center;
     justify-content: center;
     flex-wrap: wrap; // to allow items to wrap to the next row
-    gap: 1.6rem; // adjust spacing between items
+    gap: 1rem; // adjust spacing between items
 
     &__item {
       height: auto;
@@ -87,13 +87,13 @@
 
       // Add negative margin starting from the second item
       &:nth-child(n + 2) {
-        margin-top: -2rem;
+        margin-top: -1.25rem;
       }
 
       // Odd rows (1,3,5...) - two columns
       &:nth-child(6n + 1),
       &:nth-child(6n + 2) {
-        flex: 0 1 calc(50% - 0.8rem);
+        flex: 0 1 calc(50% - 0.5rem);
       }
 
       // Even rows (2,4,6...) - one column
@@ -105,14 +105,14 @@
       }
     }
     &__videoPreview {
-      width: 12rem;
-      height: 12rem;
+      width: 7.5rem;
+      height: 7.5rem;
       object-fit: cover;
       border-radius: 50%;
       background-color: var(--background-light);
     }
     &__userInfoBar {
-      margin-top: -2rem;
+      margin-top: -1.25rem;
       width: 100%;
       text-align: center;
       justify-content: center;

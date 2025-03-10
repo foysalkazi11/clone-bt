@@ -14,6 +14,7 @@ import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import { RoleType } from "@type/graphql";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faPaperPlane } from "@fortawesome/pro-light-svg-icons";
+import Status from "@atomic/atoms/Status/Status.component";
 
 type TUser = {
   _id: string;
@@ -23,6 +24,7 @@ type TUser = {
   email?: string | null;
   image?: string | null;
   role?: RoleType | null;
+  isInMeet?: boolean | null;
 };
 
 interface MentionInputProps {
@@ -167,7 +169,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                       onChange={(e) => handleChange(e, user)}
                     />
                     <Avatar
-                      size="2.5rem"
+                      size="1.5625rem"
                       src={imagePaths.profile(
                         tenant as string,
                         user?._id,
@@ -178,7 +180,12 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                     <span className={styles["user-list__displayName"]}>
                       {user.displayName}
                     </span>
-                    <span>-</span>
+                    {/* <span>-</span> */}
+                    <Status
+                      online={user?.isInMeet || false}
+                      size="small"
+                      className="ml-1 mr-1"
+                    />
                     <span>{getUserName(user)}</span>
                   </li>
                 ))
@@ -196,12 +203,12 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
               {selectedUsers.map((user, index) => (
                 <Tag
                   key={user?._id || user?.displayName || user?.email}
-                  style={{ padding: "1.6rem .6rem" }}
+                  style={{ padding: "1.0000rem .3.7500rem" }}
                   tagName={
-                    <div className="d-flex ai-center gap-10">
+                    <div className="flex items-center gap-1">
                       {user?.image ? (
                         <Avatar
-                          size="2.5rem"
+                          size="1.5625rem"
                           src={imagePaths.profile(
                             tenant as string,
                             user?._id,
@@ -237,7 +244,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                 // label={inputLabel || "Select User"}
                 className={styles["tagsAndInputContainer__inputField"]}
                 style={{
-                  width: "20rem",
+                  width: "12.5000rem",
                   border: "none",
                   padding: 0,
                   background: "transparent",
@@ -264,11 +271,11 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
         {selectedUsers.map((user, index) => (
           <Tag
             key={user?._id}
-            style={{ padding: "1.6rem .6rem" }}
+            style={{ padding: "1.0000rem .3.7500rem" }}
             tagName={
-              <div className="d-flex ai-center gap-10">
+              <div className="flex items-center gap-2">
                 <Avatar
-                  size="2.5rem"
+                  size="1.5625rem"
                   src={imagePaths.profile(
                     tenant as string,
                     user?._id,
@@ -306,7 +313,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                     onChange={(e) => handleChange(e, user)}
                   />
                   <Avatar
-                    size="2.5rem"
+                    size="1.5625rem"
                     src={imagePaths.profile(
                       tenant as string,
                       user?._id,

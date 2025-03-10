@@ -38,8 +38,6 @@ import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import CurvedEdge from "./partials/Edge";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MAP } from "@graphql/tenant.graphql";
-import { debounce } from "lodash";
-import { GetSpaceMapQuery } from "@type/graphql";
 import Link from "next/link";
 import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 import InfoPanel, { InfoPanelContext } from "./partials/InfoPanel";
@@ -98,8 +96,10 @@ function SpaceNavigator() {
   }
 
   return (
-    <div className={styles.page} style={{ gap: showPanel ? "5rem" : "0" }}>
-      <main style={{ width: showPanel ? "calc(100% - (33% + 2rem))" : "100%" }}>
+    <div className={styles.page} style={{ gap: showPanel ? "3.1250rem" : "0" }}>
+      <main
+        style={{ width: showPanel ? "calc(100% - (33% + 1.2500rem))" : "100%" }}
+      >
         <AdminHeader
           middleText="Spaces Map"
           middleIcon={faChartTreeMap}
@@ -111,20 +111,18 @@ function SpaceNavigator() {
             />
           }
         />
-        <div className="flex jc-center ai-center mt-50 mb-30 ml-20">
-          <div className={styles.space}>
-            <h3 className={styles.space__title}>
-              <span className={styles.space__type}>
-                <Icon icon={faBtHub} color="primary" />
-              </span>
-              Space Hub
-            </h3>
+        <div className="flex justify-center items-center mt-12 mb-7 ml-5">
+          <div className="min-w-60 bg-white py-3 relative rounded-2xl hover:drop-shadow-xl">
+            <span className={styles.space__type}>
+              <Icon icon={faBtHub} color="primary" />
+            </span>
+            <h3 className={styles.space__title}>Space Hub</h3>
           </div>
         </div>
         <DndContext onDragEnd={handleDragEnd}>
-          <div
+          <ul
             className={styles.page__flow}
-            style={{ maxWidth: showPanel ? "100rem" : "125rem" }}
+            style={{ maxWidth: showPanel ? "62.5rem" : "78.125rem" }}
           >
             {tree?.map((tree) => (
               <Space
@@ -134,7 +132,7 @@ function SpaceNavigator() {
                 onSelect={onSelect}
               />
             ))}
-          </div>
+          </ul>
         </DndContext>
       </main>
       <InfoPanel

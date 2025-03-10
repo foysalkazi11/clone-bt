@@ -157,7 +157,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
       >
         {spaceId !== "home" && (
           <IconButton
-            className="mr-10"
+            className="mr-2"
             icon={faPlus}
             variant="outline"
             onClick={showForm}
@@ -272,7 +272,7 @@ const Room = (props: RoomProps & TRoom) => {
                   icon={faLock}
                   size={12}
                   color={theme.status[accessStatus || "default"]}
-                  className="ml-5"
+                  className="ml-1"
                   style={{ transform: "translateY(-2px)" }}
                 />
               )}

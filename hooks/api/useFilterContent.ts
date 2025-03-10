@@ -1,6 +1,6 @@
 import { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import {
   faCircleUser,
   faFile,
@@ -41,67 +41,70 @@ const useFilterContent = () => {
   type MediaFilterCriteriaValue<K extends keyof MediaFilterCriteria> =
     MediaFilterCriteria[K];
 
-  const updateFilterCriteria = <K extends keyof MediaFilterCriteria>(
-    key: K,
-    value: MediaFilterCriteriaValue<K>,
-  ) => {
-    if (!key || !value) return;
+  const updateFilterCriteria = useCallback(
+    <K extends keyof MediaFilterCriteria>(
+      key: K,
+      value: MediaFilterCriteriaValue<K>,
+    ) => {
+      if (!key || !value) return;
 
-    let copyMediaFilterCriteria = mediaFilterCriteria;
-    if (key === "sortBy") {
-      copyMediaFilterCriteria = {
-        ...copyMediaFilterCriteria,
-        fileType: "",
-        userId: "",
-        [key]: value,
-      };
-    } else if (key === "mediaType") {
-      copyMediaFilterCriteria = {
-        ...copyMediaFilterCriteria,
-        fileType: "",
-        userId: "",
-        mediaSelectedType: value,
-        [key]: value,
-      };
-    } else if (key === "fileType") {
-      copyMediaFilterCriteria = {
-        ...copyMediaFilterCriteria,
-        mediaType: MediaTypeEnum.File,
-        mediaSelectedType: value.toUpperCase(),
-        userId: "",
-        [key]: value,
-      };
-      const fileIcon = FILE_TYPE_ICONS[value] || "unknown";
-      setFileIcon(fileIcon);
-    } else if (key === "tags") {
-      let currentTags = copyMediaFilterCriteria.tags;
-      if (Array.isArray(value)) {
-        currentTags = value;
-      } else {
-        if (Array.isArray(currentTags)) {
-          if (currentTags.includes(value)) {
-            currentTags = currentTags.filter((tag) => tag !== value);
-          } else {
-            currentTags.push(value);
+      let copyMediaFilterCriteria = mediaFilterCriteria;
+      if (key === "sortBy") {
+        copyMediaFilterCriteria = {
+          ...copyMediaFilterCriteria,
+          fileType: "",
+          userId: "",
+          [key]: value,
+        };
+      } else if (key === "mediaType") {
+        copyMediaFilterCriteria = {
+          ...copyMediaFilterCriteria,
+          fileType: "",
+          userId: "",
+          mediaSelectedType: value,
+          [key]: value,
+        };
+      } else if (key === "fileType") {
+        copyMediaFilterCriteria = {
+          ...copyMediaFilterCriteria,
+          mediaType: MediaTypeEnum.File,
+          mediaSelectedType: value.toUpperCase(),
+          userId: "",
+          [key]: value,
+        };
+        const fileIcon = FILE_TYPE_ICONS[value] || "unknown";
+        setFileIcon(fileIcon);
+      } else if (key === "tags") {
+        let currentTags = copyMediaFilterCriteria.tags;
+        if (Array.isArray(value)) {
+          currentTags = value;
+        } else {
+          if (Array.isArray(currentTags)) {
+            if (currentTags.includes(value)) {
+              currentTags = currentTags.filter((tag) => tag !== value);
+            } else {
+              currentTags = [...currentTags, value]; // Create new array
+            }
           }
         }
+        copyMediaFilterCriteria = {
+          ...copyMediaFilterCriteria,
+          fileType: "",
+          userId: "",
+          [key]: currentTags,
+        };
+      } else {
+        copyMediaFilterCriteria = {
+          ...copyMediaFilterCriteria,
+          mediaSelectedType: "PEOPLE",
+          [key]: value,
+        };
       }
-      copyMediaFilterCriteria = {
-        ...copyMediaFilterCriteria,
-        fileType: "",
-        userId: "",
-        [key]: currentTags,
-      };
-    } else {
-      copyMediaFilterCriteria = {
-        ...copyMediaFilterCriteria,
-        mediaSelectedType: "PEOPLE",
-        [key]: value,
-      };
-    }
 
-    setAMediaFilterCriteria(copyMediaFilterCriteria);
-  };
+      setAMediaFilterCriteria(copyMediaFilterCriteria);
+    },
+    [mediaFilterCriteria],
+  );
 
   const menuItems: TMenu[] = useMemo(() => {
     let menu = [
@@ -110,6 +113,7 @@ const useFilterContent = () => {
         icon: faSquareList,
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.All),
         isSelected: mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.All,
+        value: MediaTypeEnum.All,
       },
       {
         title: "Image",
@@ -117,6 +121,7 @@ const useFilterContent = () => {
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.Image),
         isSelected:
           mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.Image,
+        value: MediaTypeEnum.Image,
       },
       {
         title: "File",
@@ -124,6 +129,7 @@ const useFilterContent = () => {
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.File),
         isSelected:
           mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.File,
+        value: MediaTypeEnum.File,
       },
       {
         title: "Links",
@@ -131,6 +137,7 @@ const useFilterContent = () => {
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.Link),
         isSelected:
           mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.Link,
+        value: MediaTypeEnum.Link,
       },
       {
         title: "Blogs",
@@ -138,6 +145,7 @@ const useFilterContent = () => {
         handler: () => updateFilterCriteria("mediaType", MediaTypeEnum.Blog),
         isSelected:
           mediaFilterCriteria.mediaSelectedType === MediaTypeEnum.Blog,
+        value: MediaTypeEnum.Blog,
       },
     ];
 
@@ -147,6 +155,8 @@ const useFilterContent = () => {
         icon: faCircleUser,
         handler: () => {},
         isSelected: true,
+        //@ts-ignore
+        value: "People",
       });
     } else {
       menu = menu.filter((item) => item.title !== "People");
@@ -158,6 +168,8 @@ const useFilterContent = () => {
         icon: fileIcon || faFileCircleCheck,
         handler: () => {},
         isSelected: true,
+        //@ts-ignore
+        value: "Type",
       });
     } else {
       menu = menu.filter((item) => item.title !== "Type");
@@ -165,9 +177,10 @@ const useFilterContent = () => {
 
     return menu;
   }, [
-    mediaFilterCriteria?.userId,
-    mediaFilterCriteria?.fileType,
-    mediaFilterCriteria?.mediaSelectedType,
+    mediaFilterCriteria.mediaSelectedType,
+    mediaFilterCriteria.userId,
+    mediaFilterCriteria.fileType,
+    updateFilterCriteria,
     fileIcon,
   ]);
 

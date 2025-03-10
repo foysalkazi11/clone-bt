@@ -11,7 +11,7 @@ $tooltip-arrow-width-before: -4px;
 
 .react-datepicker {
   font-family: inherit !important;
-  font-size: 1.3rem !important;
+  font-size: 0.8125rem !important;
   box-shadow:
     0 6px 16px 0 rgba(0, 0, 0, 0.08),
     0 3px 6px -4px rgba(0, 0, 0, 0.12),
@@ -28,7 +28,7 @@ $tooltip-arrow-width-before: -4px;
   }
   // MONTH TITLE IN THE HEADER
   &__current-month {
-    font-size: 1.5rem !important;
+    font-size: 0.9375rem !important;
     color: $color1 !important;
     margin: 0 !important;
     padding: 6px 0 12px !important;
@@ -48,8 +48,8 @@ $tooltip-arrow-width-before: -4px;
   }
   &__day-name,
   &__day {
-    padding: 0.5rem !important;
-    margin: 0.5rem !important;
+    padding: 0.3125rem !important;
+    margin: 0.3125rem !important;
     min-width: 24px;
     min-height: 24px;
     line-height: 13px !important; // According to fontsize
@@ -95,7 +95,7 @@ $tooltip-arrow-width-before: -4px;
   }
   &__day-name,
   &__day {
-    padding: 0.5rem !important;
+    padding: 0.3125rem !important;
     margin: 0rem !important;
     border-radius: 0px !important;
     min-width: 32px;
@@ -177,23 +177,24 @@ div[data-html2canvas-ignore] {
   // font-size: 13px;
   // border-radius: 4px;
   // display: block;
-  // font-size: 1.2rem;
+  // font-size: 0.75rem;
   // color: var(--foreground);
   // border: 1px solid #e5e5e5;
   // background-color: #ffffff;
   // box-shadow: 0px 4px 4px 0px #55555540;
-  // border-radius: 0.6rem;
-  // padding: 0.8rem 1rem;
+  // border-radius: 0.375rem;
+  // padding: 0.5rem 0.625rem;
 }
 
 .tooltip_design_system {
-  font-size: 1.2rem;
+  font-size: 0.75rem;
   color: var(--foreground);
   border: 1px solid var(--border);
   background-color: var(--background-light);
   // box-shadow: 0px 4px 4px 0px #55555540;
-  border-radius: 0.6rem;
-  padding: 0.8rem 1rem;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.625rem;
+  max-width: 18.75rem;
 }
 #tooltip[data-popper-placement^="top"] {
   box-shadow: 0 4px 4px 0px $tooltip-shadow; /* Bottom shadow for top placement */
@@ -286,4 +287,21 @@ div[data-html2canvas-ignore] {
 
 .rc-tree-switcher {
   background-image: none !important;
+}
+
+/* 
+  ************************
+  * REACT EMBLA 
+  ************************
+*/
+
+.embla {
+  overflow: hidden;
+}
+.embla__container {
+  display: flex;
+}
+.embla__slide {
+  flex: 0 0 50%; /* Slide covers 50% of the viewport */
+  min-width: 0;
 }

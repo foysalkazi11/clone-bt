@@ -3,14 +3,57 @@
 .viewer {
   // position: relative;
   background-color: var(--background-light);
-  // width: calc(100% - 10rem) !important;
-  // height: calc(100vh - 10rem) !important;
+  // width: calc(100% - 6.25rem) !important;
+  // height: calc(100vh - 6.25rem) !important;
   width: 97vw;
   height: 97vh;
   overflow: hidden;
   padding: 0;
   margin: 0;
-
+  &__body:hover &__navigate_left {
+    left: -6rem;
+  }
+  &__body:hover &__navigate_right {
+    right: -6rem;
+  }
+  &__body:hover &__thumbnails {
+    display: block;
+  }
+  &__navigate_left {
+    height: 8rem;
+    width: 8rem;
+    left: -8rem;
+    clip-path: inset(0 0 0 75%);
+    &:hover {
+      clip-path: inset(0 0 0 60%);
+      left: -4.8rem !important;
+    }
+  }
+  &__navigate_right {
+    height: 8rem;
+    width: 8rem;
+    right: -8rem;
+    clip-path: inset(0 75% 0 0);
+    &:hover {
+      clip-path: inset(0 60% 0 0);
+      right: -4.8rem !important;
+    }
+  }
+  &__navigate_bottom {
+    position: absolute;
+    z-index: -1;
+    // clip-path: inset(0 0 75% 0);
+    top: -2rem;
+    height: 8rem;
+    width: 8rem;
+    // &:hover {
+    //   clip-path: inset(0 0 60% 0);
+    //   bottom: -4.8rem;
+    // }
+  }
+  &__thumbnails {
+    display: none;
+  }
   @include respond(md) {
     min-width: 100%;
     min-height: 100%;
@@ -22,10 +65,11 @@
     justify-content: space-between;
     align-items: center;
     height: var(--header);
-    padding: 0 2rem;
-    background-color: var(--background);
+    padding: 0 1.25rem;
+    background-color: var(--background-light);
     width: 100%;
     box-sizing: border-box;
+    border-bottom: 1px solid var(--border);
 
     > h3 {
       // display: flex;
@@ -41,7 +85,7 @@
       // }
       color: var(--foreground-dark);
       flex-grow: 1;
-      font-size: 1.8rem;
+      font-size: 1.125rem;
     }
 
     > span {
@@ -50,7 +94,7 @@
     }
 
     @include respond(md) {
-      padding: 0 0.5rem;
+      padding: 0 2rem;
 
       > h3 {
         font-size: 20px; /* Reduce font size on smaller screens */
@@ -58,7 +102,7 @@
     }
 
     @include respond(sm) {
-      padding: 0 0.5rem;
+      // padding: 0 0.3125rem;
 
       > h3 {
         font-size: 18px; /* Further reduce font size on smaller screens */
@@ -67,6 +111,7 @@
   }
 
   &__body {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -97,7 +142,7 @@
   justify-content: center;
   align-items: center;
   height: 100vh;
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   color: #555;
   animation: pulse 1.5s infinite;
 }
@@ -115,18 +160,18 @@
   background-color: var(--background);
   // border: 1px solid var(--border);
   width: 100%;
-  max-width: 100rem;
+  max-width: 62.5rem;
   height: auto;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  padding: 5rem;
+  padding: 3.125rem;
   overflow-y: auto;
   @include autoScrollbar(5px);
   @include respond(md) {
     flex-direction: column;
-    padding: 2rem;
+    padding: 1.25rem;
   }
 
   & > * {
@@ -139,27 +184,27 @@
 
   &__art {
     height: 100%;
-    padding-right: 5rem;
+    padding-right: 3.125rem;
 
     @include respond(md) {
       height: auto;
 
       padding-right: 0;
-      margin-bottom: 2rem;
+      margin-bottom: 1.25rem;
     }
   }
 
   &__main {
     height: 100%;
-    padding: 2rem;
+    padding: 1.25rem;
 
     @include respond(md) {
-      padding: 1rem;
+      padding: 0.625rem;
     }
   }
 
   &__header {
-    margin-bottom: 4rem;
+    margin-bottom: 2.5rem;
 
     h2 {
       font-size: 35px;
@@ -194,13 +239,13 @@
   }
 
   &__menu {
-    margin: 4rem 0;
+    margin: 2.5rem 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
 
     @include respond(md) {
-      margin: 2rem 0;
+      margin: 1.25rem 0;
     }
 
     svg {
@@ -212,10 +257,10 @@
     align-self: start;
     background-color: var(--primary) !important;
     border-radius: 20px;
-    margin: 0 4rem;
+    margin: 0 2.5rem;
 
     @include respond(md) {
-      margin: 0 2rem;
+      margin: 0 1.25rem;
       width: 60px;
       height: 60px;
     }
@@ -241,8 +286,8 @@
 }
 
 .video {
-  height: calc(100% - 12rem);
-  width: calc(100% - 12rem);
+  height: calc(100% - 7.5rem);
+  width: calc(100% - 7.5rem);
   background-color: var(--background-dark);
   position: relative;
   overflow: hidden;
@@ -271,12 +316,12 @@
     justify-content: space-between;
     align-items: center;
     background-color: var(--background-dark);
-    height: 6rem;
-    padding: 1rem;
+    height: 3.75rem;
+    padding: 0.625rem;
 
     @include respond(md) {
-      padding: 1rem;
-      height: 15rem;
+      padding: 0.625rem;
+      height: 9.375rem;
     }
   }
 
@@ -329,10 +374,10 @@
 
     > * {
       &:not(:last-child) {
-        margin-right: 1rem;
+        margin-right: 0.625rem;
 
         @include respond(md) {
-          margin-right: 0.5rem;
+          margin-right: 0.3125rem;
         }
       }
     }
@@ -403,8 +448,8 @@
 /* Responsive adjustments */
 @include respond(lg) {
   .video {
-    height: calc(100% - 8rem);
-    width: calc(100% - 12rem);
+    height: calc(100% - 5rem);
+    width: calc(100% - 7.5rem);
 
     video {
       height: auto;
@@ -425,18 +470,18 @@
 
     &__menu {
       flex-direction: column;
-      padding: 1rem;
+      padding: 0.625rem;
     }
 
     &__control {
       width: 100%;
       justify-content: space-around;
-      margin-bottom: 1rem;
+      margin-bottom: 0.625rem;
     }
 
     &__progress {
       width: 100%;
-      margin-top: 1rem;
+      margin-top: 0.625rem;
     }
   }
 }
@@ -469,7 +514,7 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  padding: 1rem;
+  padding: 0.625rem;
 }
 
 .image {
@@ -483,10 +528,10 @@
 }
 
 .imageZoomPercent {
-  font-size: 1.4rem;
-  padding: 0.5rem;
+  font-size: 0.875rem;
+  padding: 0.3125rem;
   background-color: var(--background-dark);
-  border-radius: 0.5rem;
+  border-radius: 0.3125rem;
 }
 
 .toolbar {
@@ -495,7 +540,7 @@
   justify-content: space-between;
   align-items: center;
   height: var(--header);
-  padding: 0 2rem;
+  padding: 0 1.25rem;
   background-color: var(--background);
   width: 100%;
   box-sizing: border-box;
@@ -504,7 +549,7 @@
     background: none;
     border: none;
     color: var(--foreground);
-    font-size: 1.2rem;
+    font-size: 0.75rem;
     cursor: pointer;
 
     &:hover {
@@ -520,14 +565,14 @@
     align-items: center;
     justify-content: center;
     img {
-      height: 25rem;
-      width: 25rem;
-      margin-bottom: 1rem;
+      height: 15.625rem;
+      width: 15.625rem;
+      margin-bottom: 0.625rem;
     }
     h4 {
-      margin: 1rem 0;
+      margin: 0.625rem 0;
       font-weight: 700;
-      font-size: 2.4rem;
+      font-size: 1.5rem;
       color: var(--foreground-dark);
     }
     p {
@@ -555,12 +600,59 @@
 
 .errorTitle {
   margin: 20px 0 10px; /* Add margin above and below the title */
-  font-size: 2rem; /* Adjust font size as needed */
+  font-size: 1.25rem; /* Adjust font size as needed */
   color: #333; /* Change color for better visibility */
 }
 
 .errorMessage {
   margin: 10px 0; /* Add margin above and below the message */
-  font-size: 1.2rem; /* Adjust font size as needed */
+  font-size: 0.75rem; /* Adjust font size as needed */
   color: #666; /* Change color for better visibility */
+}
+
+.navigate {
+  &__left {
+    height: 8rem;
+    width: 8rem;
+    left: -6rem;
+    clip-path: inset(0 0 0 75%);
+    &:hover {
+      clip-path: inset(0 0 0 60%);
+      left: -4.8rem;
+    }
+  }
+  &__right {
+    height: 8rem;
+    width: 8rem;
+    right: -6rem;
+    clip-path: inset(0 75% 0 0);
+    &:hover {
+      clip-path: inset(0 60% 0 0);
+      right: -4.8rem;
+    }
+  }
+  &__bottom {
+    clip-path: inset(0 0 75% 0);
+    bottom: -6rem;
+    height: 8rem;
+    width: 8rem;
+    &:hover {
+      clip-path: inset(0 0 60% 0);
+      bottom: -4.8rem;
+    }
+  }
+}
+
+.thumbnails {
+  width: calc(100% - 3rem);
+  overflow: hidden;
+  &__container {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  &__item {
+    flex: 0 0 20%;
+    min-width: 0;
+  }
 }

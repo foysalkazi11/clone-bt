@@ -8,7 +8,7 @@
 .actions {
   @include flex(between);
   color: var(--foreground);
-  margin-bottom: 3rem;
+  margin-bottom: 1.875rem;
   & > button {
     color: var(--foreground);
     > svg {
@@ -23,11 +23,15 @@
   li {
     transition: 0.3s color;
     &:not(:last-child) {
-      margin-right: 1rem;
+      margin-right: 0.625rem;
     }
     &.active svg,
     &:hover svg {
       color: var(--primary, #fe5d1f);
     }
   }
+}
+
+.container {
+  @include autoScrollbar(5px);
 }

@@ -156,7 +156,7 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
         />
 
         <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
-          <div style={{ width: "3.6rem" }}></div>
+          <div style={{ width: "2.2500rem" }}></div>
         </div>
       </div>
 
@@ -329,7 +329,7 @@ export const MeetupButton = ({
       {...props}
       className={`${styles.meetupButton} ${styles[`meetupButton--${variant}`]}  ${props?.className}`}
     >
-      <div className="d-flex ai-center gap-10">
+      <div className="flex items-center gap-2">
         <span>{butText}</span>
         {loading ? (
           <Spinner variant="gray" size={20} />
@@ -356,7 +356,7 @@ export const StreamButton = ({
       {loading ? (
         <Spinner variant="primary" size={20} />
       ) : (
-        <div className="d-flex ai-center gap-10">
+        <div className="flex items-center gap-2">
           <Icon icon={icon} color="primary" size={16} />
           <span>{butText}</span>
         </div>

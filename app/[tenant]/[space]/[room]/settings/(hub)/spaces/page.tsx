@@ -203,7 +203,7 @@ const AdminParticipant = ({ params }: PageProps) => {
             className={styles.settings__button}
             onClick={() => setInviteModal(true)}
           >
-            <Icon icon={faPlus} className="mr-10" />
+            <Icon icon={faPlus} className="mr-2" />
             Add Space
           </Link>
         </div> */}

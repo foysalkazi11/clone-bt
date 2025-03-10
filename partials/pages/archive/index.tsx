@@ -1,7 +1,9 @@
 "use client";
 import { useMutation, useQuery } from "@apollo/client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Options from "@atomic/molecules/Options.component";
+import IconButton, {
+  IconButtonProps,
+} from "@atomic/atoms/IconButton/IconButton.component";
+import Options from "@atomic/molecules/options/Options.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faChevronDown,
@@ -19,7 +21,6 @@ import React, { Fragment, useState } from "react";
 import useNavigation from "hooks/useNavigation";
 import ShelfForm from "./partials/editForm/ShelfForm";
 import routes from "routes";
-import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
@@ -28,16 +29,24 @@ import useDebounce from "hooks/useDebounce";
 import useFilterContent from "hooks/api/useFilterContent";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import FilterByTags from "./partials/filterByTags/FilterByTags.component";
-import { SpaceAccessEnum } from "@type/graphql";
+import { ArchiveTypeEnum, SpaceAccessEnum } from "@type/graphql";
 import useShelf from "./hooks/useShelf";
 import ContentList from "./partials/contents/ContentList.component";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import { theme } from "configs/themes";
 import { FlowDict } from "data/shelf";
-import { faEye } from "@fortawesome/pro-light-svg-icons";
+import { faEye, faFilter } from "@fortawesome/pro-light-svg-icons";
+import {
+  faSharedShelf,
+  faSourceShelf,
+} from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { faFolders } from "@fortawesome/pro-solid-svg-icons";
 
 const ArchiveList = (
-  props: PageProps & { contentFrom?: "archive" | "pageContent" },
+  props: PageProps & {
+    contentFrom?: "archive" | "pageContent";
+    backIconProps?: IconButtonProps;
+  },
 ) => {
   const { archiveId, space } = props.params;
   const router = useRouter();
@@ -71,15 +80,14 @@ const ArchiveList = (
 
   const { data, loading, fetchMore } = useQuery(GET_SHELF_CONTENT, {
     variables,
-    // fetchPolicy: "no-cache",  // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
+    //fetchPolicy: "cache-and-network", // NOTE: This is a change from the original code, Wahid please take care of this cache policy. With cache, data is not being fetched properly.
   });
-
   const shelf = shelfdata?.getASpaceArchiveById.archiveInfo || null;
   const toggleShelf = useShelf({});
 
   const [deleteShelf] = useMutation(DELETE_SHELF, {
     update: (cache) => {
-      cache.evict({ id: `${shelf?.__typename}:${archiveId}` });
+      cache.evict({ id: `ShelfVersion:${archiveId}` });
     },
     onCompleted: () => {
       router.push(
@@ -107,9 +115,33 @@ const ArchiveList = (
   return (
     <Fragment>
       <Actionbar
-        onCustomBack={isEdit ? () => setIsEdit(false) : null}
+        onCustomBack={
+          isEdit
+            ? () => setIsEdit(false)
+            : () =>
+                router.push(
+                  toSpace({
+                    page: routes.library.participants,
+                    keepContext: true,
+                  }),
+                )
+        }
         hasSearch={!isEdit}
         title={isEdit ? "Edit Shelf" : shelf?.archiveName}
+        titlePrefix={
+          <Icon
+            className="mr-2"
+            icon={
+              shelf?.archiveType === ArchiveTypeEnum.NoFlow
+                ? faFolders
+                : shelfdata?.getASpaceArchiveById.isSourceVersion
+                  ? faSourceShelf
+                  : faSharedShelf
+            }
+            color="primary"
+            size={32}
+          />
+        }
         titleSuffix={
           <Fragment>
             {shelfdata?.getASpaceArchiveById.settings.archiveAccess ===
@@ -117,7 +149,7 @@ const ArchiveList = (
               <Icon
                 icon={faLock}
                 size={12}
-                className="ml-10"
+                className="ml-2"
                 color={
                   theme.status[
                     shelfdata?.getASpaceArchiveById.accessStatus || "default"
@@ -125,10 +157,10 @@ const ArchiveList = (
                 }
               />
             ) : null}
-            <span className="ml-30">
+            <span className="ml-4  lg:ml-7">
               {flowIcon && <Icon icon={flowIcon} size={18} />}
               {shelf?.viewOnly && (
-                <Icon icon={faEye} size={18} className="ml-10" />
+                <Icon icon={faEye} size={18} className="ml-2" />
               )}
             </span>
           </Fragment>
@@ -138,11 +170,12 @@ const ArchiveList = (
           onChange: (e) => setSearchTerm(e.target.value.trim()),
           onReset: () => setSearchTerm(""),
         }}
+        backIconProps={props?.backIconProps || {}}
       >
         {!isEdit && (
           <Fragment>
             <IconButton
-              className="mr-10"
+              className="mr-2"
               variant="outline"
               icon={faPlus}
               onClick={() => router.push(`${archiveId}/upload`)}
@@ -163,7 +196,8 @@ const ArchiveList = (
                 });
                 router.push(
                   toSpace({
-                    page: routes.library.meetups,
+                    keepContext: true,
+                    page: routes.library.shelves,
                   }),
                 );
               }}
@@ -173,7 +207,7 @@ const ArchiveList = (
       </Actionbar>
       <div
         style={{ display: isEdit ? "none" : "block" }}
-        className="ml-20 mr-20 mt-20 mb-20"
+        className={`pl-5 pr-5 pt-5 pb-5 ${styles.container}`}
       >
         <header className={styles.actions}>
           <span>
@@ -181,16 +215,28 @@ const ArchiveList = (
           </span>
           <Menu placement="bottom-end" items={menuItems}>
             <button className={styles.actions__filter}>
-              {capitalizeFirstLetter(
-                mediaFilterCriteria.mediaSelectedType.toLowerCase(),
-              ) ||
-                capitalizeFirstLetter(
-                  mediaFilterCriteria.mediaType.toLowerCase(),
-                )}
+              <div>
+                <Icon
+                  icon={
+                    menuItems.find(
+                      (menu) => menu.value === mediaFilterCriteria.mediaType,
+                    )?.icon || faFilter
+                  }
+                  size={15}
+                  className="mr-2"
+                  color="primary"
+                />
+                {capitalizeFirstLetter(
+                  mediaFilterCriteria.mediaSelectedType.toLowerCase(),
+                ) ||
+                  capitalizeFirstLetter(
+                    mediaFilterCriteria.mediaType.toLowerCase(),
+                  )}
+              </div>
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
-          <div className="flex ai-center gap-10">
+          <div className="flex items-center gap-2">
             <FilterByTags
               archiveId={archiveId}
               onSelectTag={(value) => updateFilterCriteria("tags", value)}
@@ -205,6 +251,7 @@ const ArchiveList = (
         </header>
 
         <ContentList
+          className="grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3"
           loading={loading}
           contents={data?.getAllMediaDataByArchiveId.mediaData || []}
           observer={observer}
@@ -221,7 +268,7 @@ const ArchiveList = (
         />
       </div>
       {isEdit && (
-        <div className="ml-40 mr-40">
+        <div className="ml-10 mr-10">
           <ShelfForm
             isEdit
             spaceId={space}

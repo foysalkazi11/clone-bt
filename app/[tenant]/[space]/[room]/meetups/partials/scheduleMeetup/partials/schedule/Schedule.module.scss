@@ -1,5 +1,5 @@
 @import "mixins";
-$radioButtonSize: 2.5rem;
+$radioButtonSize: 1.5625rem;
 
 .meetups {
   background-color: var(--background-light);
@@ -12,17 +12,17 @@ $radioButtonSize: 2.5rem;
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.25rem;
   }
 
   &__meetingType {
     display: flex;
     // align-items: center;
-    row-gap: 2rem;
+    row-gap: 1.25rem;
     flex-direction: column;
-    // margin: 4rem 0 4rem;
+    // margin: 2.5rem 0 2.5rem;
     label {
-      // margin-right: 2rem;
+      // margin-right: 1.25rem;
       font-weight: 600;
       color: var(--foreground);
     }
@@ -33,22 +33,22 @@ $radioButtonSize: 2.5rem;
     display: flex; // Use flexbox
     align-items: center;
     //flex-wrap: wrap; // Allow wrapping
-    gap: 2rem;
+    gap: 1.25rem;
 
     &__item {
-      flex: 1 1 calc(33.33% - 2rem); // Default to three columns
-      //width: calc(33.33% - 1rem);
+      flex: 1 1 calc(33.33% - 1.25rem); // Default to three columns
+      //width: calc(33.33% - 0.625rem);
     }
 
-    @include respond(xl) {
+    @include respond(xxl) {
       flex-wrap: wrap;
       &__item {
-        flex: 1 1 calc(50% - 2rem); // Two columns for xl
-        //width: calc(50% - 1rem);
+        flex: 1 1 calc(50% - 1.25rem); // Two columns for xl
+        //width: calc(50% - 0.625rem);
       }
     }
 
-    @include respond(lg) {
+    @include respond(xl) {
       flex-wrap: wrap;
       &__item {
         flex: 1 1 100%; // One column for lg
@@ -56,7 +56,7 @@ $radioButtonSize: 2.5rem;
       }
     }
     &__span {
-      font-size: 1.2rem;
+      font-size: 0.75rem;
       color: gray;
     }
   }
@@ -67,14 +67,14 @@ $radioButtonSize: 2.5rem;
     //flex-wrap: wrap; // Allow wrapping
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 2rem;
+    gap: 1.25rem;
 
     &__item {
-      //flex: 1 1 calc(50% - 2rem); // Default to two columns
-      //width: calc(33.33% - 1rem);
+      //flex: 1 1 calc(50% - 1.25rem); // Default to two columns
+      //width: calc(33.33% - 0.625rem);
     }
     &__span {
-      font-size: 1.2rem;
+      font-size: 0.75rem;
       color: gray;
     }
 
@@ -92,10 +92,10 @@ $radioButtonSize: 2.5rem;
     width: 100%;
     display: flex; // Use flexbox
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.25rem;
 
     span {
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       color: gray;
     }
 
@@ -103,12 +103,12 @@ $radioButtonSize: 2.5rem;
       display: flex;
       align-items: center;
       // justify-content: space-between;
-      gap: 2rem;
+      gap: 1.25rem;
       flex-wrap: wrap;
     }
     &__weekDaysSingleBox {
-      width: 4rem;
-      height: 4rem;
+      width: 2.5rem;
+      height: 2.5rem;
       flex-shrink: 0;
       border: 1px solid var(--border);
       display: flex;
@@ -130,10 +130,10 @@ $radioButtonSize: 2.5rem;
     width: 100%;
     display: flex; // Use flexbox
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.25rem;
 
     span {
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       color: gray;
     }
 
@@ -141,9 +141,9 @@ $radioButtonSize: 2.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 2rem;
+      gap: 1.25rem;
       label {
-        margin-bottom: 2.5rem;
+        margin-bottom: 1.5625rem;
       }
       //   flex-wrap: wrap;
     }
@@ -152,10 +152,10 @@ $radioButtonSize: 2.5rem;
     width: 100%;
     display: flex; // Use flexbox
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.25rem;
 
     span {
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       color: gray;
     }
 
@@ -163,21 +163,21 @@ $radioButtonSize: 2.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 2rem;
+      gap: 1.25rem;
 
       //   flex-wrap: wrap;
     }
 
     &__leftSide {
-      flex: 1 1 calc(33.33% - 2rem);
+      flex: 1 1 calc(33.33% - 1.25rem);
       label {
-        margin-bottom: 2.5rem;
+        margin-bottom: 1.5625rem;
       }
     }
     &__rightSide {
-      // flex: 1 1 calc(66.66% - 2rem);
+      // flex: 1 1 calc(66.66% - 1.25rem);
       label {
-        margin-bottom: 2.5rem;
+        margin-bottom: 1.5625rem;
       }
     }
   }
@@ -196,7 +196,7 @@ $radioButtonSize: 2.5rem;
   }
 
   &_content {
-    padding-left: 3rem;
+    padding-left: 1.875rem;
     position: relative;
     line-height: $radioButtonSize;
     //margin-bottom: $radioButtonSize;

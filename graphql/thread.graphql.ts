@@ -304,6 +304,7 @@ gql(`
           date
           duration
           time
+          durationUnit
         }
   }
 `);

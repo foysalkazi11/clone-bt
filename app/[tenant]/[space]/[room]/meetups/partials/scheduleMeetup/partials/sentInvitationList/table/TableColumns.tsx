@@ -54,13 +54,15 @@ export const columns = (
 
     cell: (info) => {
       // const member = info.getValue();
-      const member = info.row.original.userId;
+      const member = info.row.original?.userId;
       return (
         <div className={styles.nameContainer}>
           <Avatar src={member?.image} size={30} />
           <p>
             <span className={styles.nameContainer__name}>
-              {getUserName(member)}
+              {member?.displayName
+                ? getUserName(member)
+                : info.row.original?.email}
             </span>
             <span className={styles.nameContainer__email}>{member?.email}</span>
           </p>

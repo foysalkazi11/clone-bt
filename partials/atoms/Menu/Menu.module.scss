@@ -1,3 +1,4 @@
+@import "mixins";
 .menu {
   //position: relative;
   // display: inline-block;
@@ -7,11 +8,11 @@
     right: 0;
     top: 100%;
     background-color: var(--background-light);
-    border-radius: 0.8rem;
+    border-radius: 0.5rem;
     // box-shadow: 1px 2px 4px var(--background-dark);
     border: 1px solid var(--border);
     padding: 5px;
-    min-width: 15rem;
+    min-width: 9.375rem;
     z-index: 9;
     transform: scale(0);
     transform-origin: right top;
@@ -21,13 +22,13 @@
       display: flex;
       align-items: center;
       color: var(--foreground);
-      padding: 1rem;
-      border-radius: 0.8rem;
+      padding: 0.625rem;
+      border-radius: 0.5rem;
       text-wrap: nowrap;
       cursor: pointer;
-      font-size: 1.4rem;
+      font-size: 0.875rem;
       font-weight: 400;
-      gap: 1rem;
+      gap: 0.625rem;
       // letter-spacing: 1px;
       &--active {
         color: var(--primary, var(--primary));
@@ -41,7 +42,7 @@
       }
 
       i {
-        margin-right: 1rem;
+        margin-right: 0.625rem;
       }
     }
 
@@ -52,6 +53,67 @@
 
     &--show {
       transform: scale(1);
+    }
+  }
+}
+
+.drawer {
+  display: none;
+  @include respond(md) {
+    display: block;
+  }
+  position: fixed;
+  z-index: 10000;
+  right: 0px;
+  left: 0px;
+  bottom: 0px;
+  background-color: var(--background);
+  border-radius: 40px 40px 0px 0px;
+  font-size: 16px;
+  font-weight: 300;
+  color: #000000;
+  &__handle {
+    margin-top: 0.625rem;
+    height: 4px;
+    width: 32px;
+    background-color: #79747e;
+  }
+  &__menu {
+    padding: 0.625rem 1.25rem;
+    li {
+      cursor: pointer;
+      &:not(:last-child) {
+        margin-bottom: 5px;
+      }
+      svg {
+        color: var(--primary);
+        margin-right: 0.625rem;
+        height: 16px;
+        width: 16px;
+      }
+    }
+    &--active {
+      color: var(--primary, var(--primary));
+    }
+    button {
+      font: inherit;
+      width: 100%;
+      height: 100%;
+      text-align: left;
+      line-height: 35px;
+    }
+  }
+  &__divider {
+    background-color: #d1cece;
+    border: 1px;
+    height: 1px;
+  }
+  &__info {
+    color: var(--foreground-dark);
+    padding: 1.25rem;
+    h3 {
+      margin-bottom: 0.625rem;
+      font-weight: 500;
     }
   }
 }
