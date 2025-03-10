@@ -36,6 +36,9 @@ import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetu
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { MeetupJoinStatusComponent } from "@av-meetup-react/components";
+import useAuth from "../../../../../../../hooks/api/useAuth";
+import { useUser } from "../../../../../../../context/Auth.context";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -210,6 +213,8 @@ const SingleMeetup = ({
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
   const { updateUserMeetupStatus } = useMeetupContext();
+  const user = useUser();
+
   // const duration = "";
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(
@@ -377,6 +382,19 @@ const SingleMeetup = ({
         <Icon size={16} icon={meetIcon(meetup.type)} color="primary" />{" "}
         {meetupStatus(meetup?.type, meetup?.session as AVMeetupSession)}{" "}
       </span>
+
+      {meetup.type === AVMeetupType.ScheduledMeeting && (
+        <MeetupJoinStatusComponent
+          participants={meetup?.participants}
+          userId={user.id}
+          email={user.email}
+          style={{ color: "blue" }}
+        >
+          {(state) => {
+            return <>{state}</>;
+          }}
+        </MeetupJoinStatusComponent>
+      )}
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
         meetup?.session ? (
           <MeetupButton
