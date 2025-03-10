@@ -26,6 +26,7 @@ export function useMuteControl(participants: RemoteParticipant[]) {
 
   useEffect(() => {
     const observer = state.dataChannel.on("audio-control");
+    console.log("muteAll useEffect");
     const subscription = observer.subscribe({
       next: onAudioControlEvent,
     });
@@ -35,6 +36,7 @@ export function useMuteControl(participants: RemoteParticipant[]) {
   }, [state.dataChannel, onAudioControlEvent]);
 
   const muteAll = () => {
+    console.log("muteAll emitDataMessage ");
     actions.emitDataMessage("audio-control", {
       action: AudioControlActions.Mute,
     });
@@ -70,13 +72,14 @@ export function useMuteControl(participants: RemoteParticipant[]) {
   };
 
   const unmuteAll = () => {
+    console.log("unmuteAll emitDataMessage ");
     actions.emitDataMessage("audio-control", {
       action: AudioControlActions.Unmute,
     });
   };
 
   const mute = (participantId: string) => {
-    console.log("mute");
+    console.log("mute emitDataMessage");
     const participant = participants.find((p) => p.sid === participantId);
     if (participant) {
       actions.emitDataMessage(
@@ -89,17 +92,7 @@ export function useMuteControl(participants: RemoteParticipant[]) {
           destinationIdentities: [participant.identity],
         },
       );
-      console.log("mute", actions.emitDataMessage(
-        "audio-control",
-        {
-          action: AudioControlActions.Mute,
-        },
-        {
-          reliable: true,
-          destinationIdentities: [participant.identity],
-        },
-      ));
-    }
+       }
   };
 
   const unmute = (participantId: string) => {
