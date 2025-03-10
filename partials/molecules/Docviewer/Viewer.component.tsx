@@ -131,8 +131,8 @@ export const EmbedViewer = (props: ViewerProps) => {
       <header className={styles.viewer__header}>
         <IconButton
           icon={faArrowLeft}
-          variant="gray"
-          iconColor="gray"
+          variant="outline"
+          iconColor={undefined}
           onClick={onHide}
           className="mr-2"
         />
