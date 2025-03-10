@@ -10,16 +10,16 @@ import {
   faEllipsisVertical,
   faGear,
   faMagnifyingGlass,
-  faMapPin,
   faMicrophoneSlash,
   faPlus,
-  faUserXmark,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCircleCheck as faCircleCheckBold,
   faCircleXmark as faCircleXmarkBold,
+  faMapPin,
+  faUserXmark,
 } from "@fortawesome/pro-solid-svg-icons";
-import React from "react";
+import React, { useRef } from "react";
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
@@ -45,6 +45,8 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
+//import { useWhisperControl } from "hooks/useWhisperControl";
+import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -60,24 +62,8 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
 
-  const participants = (currentMeetup?.session?.participants ||
-    []) as unknown as RemoteParticipant[];
-  const { muteAll, unmuteAll, muteAllExceptSpeaker } = useMuteControl(
-    state.remoteParticipant,
-  );
-
-  const { state: participantState } = useMeetupParticipant();
-  // console.log({
-  //   participantState,
-  //   mute: participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
-  //   remoteParticipant: state.remoteParticipant,
-  //   LocalParticipant: state.localParticipant,
-  // });
-
-  const isUserPermitted = React.useMemo(
-    () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
-    [participantState?.userInfo?.role],
-  );
+  const participants = (currentMeetup?.session?.participants || []) as unknown as RemoteParticipant[];
+  const { muteAll, muteAllExceptSpeaker, unmuteAll } = useMuteControl(participants);
 
   const handleGuestRequestAction = React.useCallback(
     async (data: GuestRequestActionTypes) => {
@@ -97,7 +83,22 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
       {
         title: "Settings",
         icon: faGear,
-        // handler: () => changePanel("participants"),
+      },
+      {
+        title: "Mute All",
+        icon: faMicrophoneSlash,
+        handler: muteAll,
+      },
+
+      {
+        title: "Mute All Except Speaker",
+        icon: faMicrophoneSlash,
+        handler: muteAllExceptSpeaker,
+      },
+      {
+        title: "Unmute All",
+        icon: faCommentLines,
+        handler: unmuteAll,
       },
     ];
     if (currentMeetup?.session?.requests?.length) {
@@ -135,8 +136,9 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
     currentMeetup?.session?._id,
     currentMeetup?.session?.requests?.length,
     handleGuestRequestAction,
+    muteAll,
     muteAllExceptSpeaker,
-    isUserPermitted,
+    unmuteAll,
   ]);
 
   return (
@@ -328,8 +330,36 @@ type ParticipantProps = {
   participant: RemoteParticipant;
 };
 
-const CurrentParticipant = () => {
-  const { state } = useMeetup();
+const CurrentParticipant = withMeetupParticipantProvider(() => {
+  //const { state } = useMeetup();
+  const { state, actions } = useMeetup();
+
+  const participants = state?.remoteParticipant || [];
+  const { state: participantState, actions: participantActions } = useMeetupParticipant();
+
+  const { mute, unmute } = useMuteControl(participants);
+  const handleStartWhisperTest = (participantId: string) => {
+    console.log("🔹 Initiating Whisper for:", participants);
+    if (!actions.startWhisper) {
+      console.error("🚨 startWhisper function not available in context!");
+      return;
+    }
+    //actions.startWhisperTest(participantId);
+
+    actions.startWhisper(participantId);
+  };
+
+  // 🔹 Stop Whisper for a Participant via Context
+  const handleStopWhisperTest = (participantId: string) => {
+    console.log("🛑 Stopping Whisper for:", participantId);
+    if (!actions.stopWhisper) {
+      console.error("🚨 stopWhisper function not available in context!");
+      return;
+    }
+    actions.stopWhisper(participantId);
+  };
+  const localAudioRef = useRef<HTMLAudioElement | null>(null);
+  const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const { room, meetup, space } = useParams();
   const navigate = useNavigation();
@@ -337,13 +367,12 @@ const CurrentParticipant = () => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   //console.log({ participant });
-  const { state: participantState } = useMeetupParticipant();
-  const { mute } = useMuteControl(state.remoteParticipant);
 
   const isUserPermitted = React.useMemo(
     () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
     [participantState?.userInfo?.role],
   );
+
   const redirectStream = (userId: string, userName: string) => {
     if (!userId || !userName) return;
 
@@ -380,6 +409,8 @@ const CurrentParticipant = () => {
                   iconSize={18}
                   onClick={() => mute(participant.sid)}
                 />
+              <TippyTooltip content="Mute">
+                <IconButton icon={faMicrophoneSlash} size={32} iconSize={18} onClick={() => mute(participant.sid)} />
               </TippyTooltip>
               <TippyTooltip content="Unmute">
                 <IconButton
@@ -388,25 +419,13 @@ const CurrentParticipant = () => {
                   iconSize={18}
                   onClick={() => unmute(participant.sid)}
                 />
-              </TippyTooltip> */}
+              </TippyTooltip> 
               <TippyTooltip content="Whisper">
                 <IconButton icon={faEar} size={32} iconSize={18} />
-              </TippyTooltip>
-              <TippyTooltip content="Private Message">
-                <IconButton
-                  icon={faCommentLines}
-                  size={32}
-                  iconSize={18}
-                  onClick={() =>
-                    redirectStream(
-                      participant?.name || userInfo?.displayName,
-                      userInfo?.userId,
-                    )
-                  }
-                />
-              </TippyTooltip>
+              </TippyTooltip> */}
+              
 
-              <Menu
+              {/* <Menu
                 items={
                   isUserPermitted
                     ? [
@@ -429,15 +448,61 @@ const CurrentParticipant = () => {
               >
                 <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
               </Menu>
-            </div>
-          </div>
+            </div > */}
+
+              <TippyTooltip content="startWhisper">
+                <IconButton icon={faEar} size={32} iconSize={18} onClick={() => handleStartWhisperTest(participant.identity)} />
+              </TippyTooltip><TippyTooltip content="EndWhisper">
+                <IconButton icon={faEar} size={32} iconSize={18} onClick={() => handleStopWhisperTest(participant.identity)} />
+              </TippyTooltip>
+
+              <IconButton
+                icon={faCommentLines}
+                size={32}
+                iconSize={18}
+                onClick={() =>
+                  redirectStream(userInfo?.userId, userInfo?.displayName)
+                }
+              />
+              <Menu
+                items={
+                  isUserPermitted
+                    ? [
+                      {
+                        title: "Pin Speaker",
+                        icon: faMapPin,
+                        handler: () => participantActions?.pinParticipant(),
+                      },
+                      {
+                        title: "Unpin Speaker",
+                        icon: faMapPin,
+                        handler: () => participantActions?.unpinParticipant(),
+                      },
+                      {
+                        title: "Mute",
+                        icon: faMicrophoneSlash,
+                        handler: () => mute(participant.sid),
+                      },
+                      {
+                        title: "Remove",
+                        icon: faUserXmark,
+                      },
+                    ]
+                    : []
+                }
+              >
+                <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
+              </Menu>
+            </div><audio ref={localAudioRef} autoPlay muted />
+            <audio ref={remoteAudioRef} autoPlay />
+          </div >
         );
       })}
-    </div>
+    </div >
   );
-};
+});
 
-export default Participants;
+export default withMeetupParticipantProvider(Participants);
 
 export const sessionRequests: AVSessionRequests[] = [
   {
