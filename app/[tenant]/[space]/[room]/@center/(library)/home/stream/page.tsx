@@ -34,7 +34,7 @@ const Stream = () => {
     <Fragment>
       <ThreadHeader memberName="Stream" />
       <div className="flex justify-center shadow-md sticky top-0 z-10">
-        <menu className="flex gap-2 lg:gap-6">
+        <menu className="flex gap-4 lg:gap-6 overflow-x-auto">
           {CATEGORIES.map((category) => {
             const isActive = type === category.type;
             return (
@@ -50,7 +50,9 @@ const Stream = () => {
                   size={20}
                   className="mr-1"
                 />
-                <span className="text-14 font-medium">{category.title}</span>
+                <span className="text-14 font-medium text-nowrap">
+                  {category.title}
+                </span>
               </Link>
             );
           })}

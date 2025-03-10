@@ -144,7 +144,7 @@ const ContentList = (props: ContentListProps) => {
   );
 
   return (
-    <section className="grid grid-cols-4 gap-4">
+    <section className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
       <Viewer {...modal} contentFrom={contentFrom} />
       {loading ? (
         <ImageLoading />

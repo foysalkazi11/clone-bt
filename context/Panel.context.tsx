@@ -83,7 +83,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   /** Handling mobile panel navigation */
   const navigatePanel = useCallback(
     (panel: TPanel) => {
-      console.log("navigatePanel", panel);
+      // console.log("navigatePanel", panel);
       if (isHome && isPathExist(pathname)) {
         let panelToClose: TPanel = panel;
         if (panel === "left") {
@@ -108,7 +108,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   );
 
   const toggle = (panel: TPanel) => {
-    console.log("togglePanel", panel);
+    // console.log("togglePanel", panel);
     setState({
       ...state,
       [panel]: !state[panel],
@@ -116,7 +116,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   };
 
   const openPanel = useCallback((panel: TPanel) => {
-    console.log("openPanel", panel);
+    // console.log("openPanel", panel);
 
     setState((prev) => ({
       ...prev,
@@ -125,7 +125,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   }, []);
 
   const closePanel = useCallback((panel: TPanel) => {
-    console.log("closePanel", panel);
+    // console.log("closePanel", panel);
     setState((prev) => ({
       ...prev,
       [panel]: false,
@@ -140,7 +140,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   }, [isTablet, navigatePanel, pathname]);
 
   const navigate = (panel: TPanel, link?: string) => {
-    console.log({ panel, link, pathname });
+    // console.log({ panel, link, pathname });
 
     /** Skipping navigation handling on desktop */
     if (!isTablet) return;
