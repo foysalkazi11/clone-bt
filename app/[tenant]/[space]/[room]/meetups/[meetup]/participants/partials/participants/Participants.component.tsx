@@ -335,55 +335,35 @@ type ParticipantProps = {
   participant: RemoteParticipant;
 };
 
-const CurrentParticipant = withMeetupParticipantProvider(() => {
-  const { state } = useMeetup();
+const CurrentParticipant = () => {
+  //const { state } = useMeetup();
+  const { state, actions } = useMeetup(); 
+  
   const participants = state?.remoteParticipant || [];
-  const { state: participantState } = useMeetupParticipant();
-  const { unmute, mute } = useMuteControl(participants);
-  // console.log({
-  //   remoteParticipants: participants,
-  //   localParticipant: state.localParticipant,
-  //   participants: participantState,
-  // });
-
-  const isUserPermitted =
-    participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host;
-
-  const {
-    startWhisper,
-    createOffer,
-    acceptOffer,
-    submitAnswer,
-    addIceCandidate,
-    endWhisper,
-    localStream,
-    remoteStream,
-    isWhisperActive,
-  } = useWhisperControl();
-  const toggleWhisper = () => {
-    if (isWhisperActive) {
-      endWhisper();
-    } else {
-      startWhisper();
-      createOffer();
+  const { mute, unmute } = useMuteControl(participants);
+  const handleStartWhisperTest = (participantId: string) => {
+    console.log("🔹 Initiating Whisper for:", participants);
+    if (!actions.startWhisper) {
+      console.error("🚨 startWhisper function not available in context!");
+      return;
     }
+    //actions.startWhisperTest(participantId);
+    
+    actions.startWhisper(participantId);
   };
 
+  // 🔹 Stop Whisper for a Participant via Context
+  const handleStopWhisperTest = (participantId: string) => {
+    console.log("🛑 Stopping Whisper for:", participantId);
+    if (!actions.stopWhisper) {
+      console.error("🚨 stopWhisper function not available in context!");
+      return;
+    }
+    actions.stopWhisper(participantId);
+  };
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    if (localAudioRef.current && localStream) {
-      (localAudioRef.current as HTMLAudioElement).srcObject = localStream;
-    }
-  }, [localStream]);
-
-  useEffect(() => {
-    if (remoteAudioRef.current && remoteStream) {
-      (remoteAudioRef.current as HTMLAudioElement).srcObject = remoteStream;
-    }
-  }, [remoteStream]);
-
+  
   const { room, meetup, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
@@ -436,34 +416,18 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
                   onClick={() => unmute(participant.sid)}
                 />
               </TippyTooltip>
-              <TippyTooltip content="Whisper">
-                <IconButton
-                  icon={faEar}
-                  size={32}
-                  iconSize={18}
-                  onClick={toggleWhisper}
-                />
+              <TippyTooltip content="startWhisper">
+                <IconButton icon={faEar} size={32} iconSize={18}  onClick={() => handleStartWhisperTest(participant.identity)}  />
+              </TippyTooltip><TippyTooltip content="EndWhisper">
+                <IconButton icon={faEar} size={32} iconSize={18}  onClick={() => handleStopWhisperTest(participant.identity)}  />
               </TippyTooltip>
-
-              <Menu
-                items={
-                  isUserPermitted
-                    ? [
-                        {
-                          title: "Pin Speaker",
-                          icon: faMapPin,
-                        },
-                        {
-                          title: "Mute",
-                          icon: faMicrophoneSlash,
-                          handler: () => mute(participant.sid),
-                        },
-                        {
-                          title: "Remove",
-                          icon: faUserXmark,
-                        },
-                      ]
-                    : []
+          
+              <IconButton
+                icon={faCommentLines}
+                size={32}
+                iconSize={18}
+                onClick={() =>
+                  redirectStream(userInfo?.userId, userInfo?.displayName)
                 }
               >
                 <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
