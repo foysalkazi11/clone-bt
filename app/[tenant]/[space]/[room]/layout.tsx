@@ -45,6 +45,7 @@ async function SpaceLayout(props: SpaceLayoutProps) {
     });
     data = spaceData?.data?.getSpaceById;
   } else if (!user?.id && !isHome) {
+    if(!tenant || tenant == "_next" || tenant == "favicon.ico") return <></>;
     const globalSpaceData = await client.query({
       query: GET_A_SPACE_GLOBAL,
       variables: {

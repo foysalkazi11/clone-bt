@@ -24,11 +24,10 @@ import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 import notification from "library/notification";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
-import { AVMeetupType } from "@av-meetup-core/enums";
+import { AVMeetupType, DurationUnit } from "@av-meetup-core/enums";
 import { AVMeetupSession } from "@av-meetup-core/types";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
-
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
@@ -42,6 +41,7 @@ const MeetupLanding = () => {
   //   () => currentMeetups?.findMeetup(meetupId),
   //   [meetupId, currentMeetups],
   // );
+
   const { currentMeetup: meetup } = currentMeetups;
 
   const { handleJoinMeet, loading } = useJoinMeetup();
@@ -56,17 +56,21 @@ const MeetupLanding = () => {
       new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
     );
 
-    const meetEvent = React.useMemo(
-      () =>
-        formatEventTime(
-          meetup?.startTime?.toString() as string,
-          meetup?.endTime?.toString() as string,
-          meetup?.duration as number,
-          meetup?.durationUnit || "Minutes" // Default to "Minutes"
-        ),
-      [meetup?.startTime, meetup?.endTime, meetup?.duration, meetup?.durationUnit]
-    );
-    
+  const meetEvent = React.useMemo(
+    () =>
+      formatEventTime(
+        meetup?.startTime?.toString() as string,
+        meetup?.endTime?.toString() as string,
+        meetup?.duration as number,
+        meetup?.durationUnit || DurationUnit.Minutes, // Default to "Minutes"
+      ),
+    [
+      meetup?.startTime,
+      meetup?.endTime,
+      meetup?.duration,
+      meetup?.durationUnit,
+    ],
+  );
 
   const meetupStatus = React.useCallback(
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
@@ -94,7 +98,6 @@ const MeetupLanding = () => {
       );
     }
   };
-  console.log({ meetup });
 
   return (
     <div className={styles.meetupLandingContainer}>

@@ -13,6 +13,9 @@ import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
 import routes from "routes";
 
+const gridRowHeight = 10;
+const spaceHeight = 60;
+const roomHeight = 50;
 interface SpaceDropProps {
   isEdit: boolean;
   data: Tree;
@@ -26,27 +29,32 @@ const Space = (props: SpaceDropProps) => {
     disabled: !isEdit,
     id: data.slug,
   });
-  const totalSpaceHeight = 7;
-  const totalRoomHeight = data.children.length * 5;
-  const marginBottom = 4;
+  const spaceSpan = spaceHeight / gridRowHeight;
+  const roomsSpan = data.children.length * (roomHeight / gridRowHeight);
+  const marginBottom = 6;
 
   function onSelectSpace(e: React.MouseEvent<HTMLButtonElement>) {
     onSelect({ room: "", space: data.slug });
     e.stopPropagation();
   }
   return (
-    <div
+    <li
+      ref={setNodeRef}
       style={{
-        gridRowEnd: `span ${totalSpaceHeight + totalRoomHeight + marginBottom}`,
+        gridRowEnd: `span ${spaceSpan + roomsSpan + marginBottom}`,
       }}
     >
-      <div
-        ref={setNodeRef}
-        className={styles.space}
-        style={{ height: `calc(100% - ${marginBottom * 10}px)` }}
-      >
+      <div className="min-w-60 bg-white py-3 relative rounded-2xl hover:drop-shadow-xl">
+        <span className={styles.space__type}>
+          <Icon icon={SPACE_ICON[data.spaceType]} color="primary" />
+        </span>
         <h3
-          className={styles.space__title}
+          className={`${styles.space__title}`}
+          style={
+            data.children.length > 0
+              ? { borderBottom: "1px solid var(--border)" }
+              : {}
+          }
           onClick={() => {
             router.push(
               navigate.toSpace({
@@ -56,10 +64,12 @@ const Space = (props: SpaceDropProps) => {
             );
           }}
         >
-          <span className={styles.space__type}>
-            <Icon icon={SPACE_ICON[data.spaceType]} color="primary" />
+          <span className="flex items-center">
+            <i className="inline-flex items-center justify-center h-5 w-5 rounded text-xs bg-slate-200 mr-2">
+              {data.membersCount}
+            </i>
+            {data.name}
           </span>
-          {data.name}
           <button onClick={onSelectSpace}>
             <Icon
               icon={faInfoCircle}
@@ -69,8 +79,8 @@ const Space = (props: SpaceDropProps) => {
             />
           </button>
         </h3>
-        <ul className={styles.space__list}>
-          {data.children.map((room: any) => (
+        <ul>
+          {data.children.map((room) => (
             <Room
               key={room.slug}
               isEdit={isEdit}
@@ -81,7 +91,7 @@ const Space = (props: SpaceDropProps) => {
           ))}
         </ul>
       </div>
-    </div>
+    </li>
   );
 };
 

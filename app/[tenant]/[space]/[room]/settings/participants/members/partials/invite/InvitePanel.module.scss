@@ -106,11 +106,17 @@
     padding: 0.625rem 5px;
     font-size: 0.75rem;
   }
+
   li {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 5px 15px;
+    &:hover .removeIcon {
+      visibility: visible; // Show on hover
+      opacity: 1;
+    }
+
     h6 {
       display: flex;
       align-items: center;
@@ -125,6 +131,13 @@
       padding: 5px 1.25rem;
       border-radius: 15px;
       text-transform: capitalize;
+    }
+    .removeIcon {
+      visibility: hidden; // Hide by default
+      opacity: 0;
+      transition:
+        visibility 0.2s,
+        opacity 0.2s;
     }
   }
 }

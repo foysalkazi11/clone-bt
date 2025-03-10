@@ -23,9 +23,10 @@
     align-items: center;
     height: var(--header);
     padding: 0 1.25rem;
-    background-color: var(--background);
+    background-color: var(--background-light);
     width: 100%;
     box-sizing: border-box;
+    border-bottom: 1px solid var(--border);
 
     > h3 {
       // display: flex;

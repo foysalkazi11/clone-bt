@@ -225,7 +225,7 @@ const BlogPage = () => {
                   <fieldset className={styles.settings__publish}>
                     <label>Publish to Hub</label>
                     <StatusTracker
-                      {...data?.getASpaceBlogById.approveStatus}
+                      {...data?.getASpaceBlogById?.approveStatus}
                       onPublish={onPublish}
                     />
                   </fieldset>

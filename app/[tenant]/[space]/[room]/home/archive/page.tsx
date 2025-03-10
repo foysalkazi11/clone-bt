@@ -17,15 +17,26 @@ import {
 import { FlowDict } from "data/shelf";
 import { getAvatarPath } from "configs/images";
 import { useTenant } from "context/Tenant.context";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter, useParams } from "next/navigation";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import MediaDetails from "@atomic/pages/archive/details/page";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+
+const HomeArchive = (props: PageProps) => {
+  const searchparams = useSearchParams();
+  const panelType = searchparams.get("panel");
+  const mediaId = searchparams.get("media");
+
+  if (panelType === "comments") return <MediaDetails {...props} />;
+  return <ArchiveFilters />;
+};
 
 const ArchiveFilters = () => {
   const { slug } = useTenant();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const activeArchiveId = searchParams.get("archiveId");
-  const shelveType = searchParams.get("shelveType") || "Hub";
+  const navigate = useNavigation();
+  const params = useParams<{ archiveId: string }>();
+  const activeArchiveId = params.archiveId;
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       input: {
@@ -38,8 +49,8 @@ const ArchiveFilters = () => {
       <Actionbar title="Shelves">
         <IconButton icon={faPlus} variant="outline" />
       </Actionbar>
-      <section className="px-20 py-10">
-        <RadioButton
+      <section className="py-10 px-8">
+        {/* <RadioButton
           options={SHELVE_TYPE}
           selected={shelveType}
           onChange={(e) => {
@@ -48,7 +59,7 @@ const ArchiveFilters = () => {
             );
           }}
           className="mb-5"
-        />
+        /> */}
         <table className={styles.table}>
           <thead>
             <th>
@@ -72,8 +83,12 @@ const ArchiveFilters = () => {
                   shelf._id === activeArchiveId ? styles.row_active : ""
                 }
                 onClick={() => {
-                  router.push(
-                    `?shelveType=${shelveType}&archiveId=${shelf._id}`,
+                  navigate.push(
+                    navigate.toSpace({
+                      keepContext: true,
+                      page: routes.library.shelves,
+                      extension: [shelf._id],
+                    }),
                   );
                 }}
               >
@@ -125,7 +140,7 @@ const ArchiveFilters = () => {
   );
 };
 
-export default ArchiveFilters;
+export default HomeArchive;
 
 const SHELVE_TYPE = [
   {

@@ -2,7 +2,6 @@
 
 import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
-  faArrowRight,
   faBooks as faBooksSolid,
   faGear as faGearSolid,
 } from "@fortawesome/pro-solid-svg-icons";
@@ -33,6 +32,8 @@ import { TLink } from "data/menu";
 import LibraryMenu from "./menu/Library";
 import SpaceMenu from "./menu/Space";
 import SettingsMenu from "./menu/Settings";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { faArrowRight } from "@fortawesome/pro-regular-svg-icons";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -64,7 +65,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
     ...linkProps
   } = props;
   const { space } = params;
-
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const { image } = useUser();
   const { left, toggle, right, closePanel } = usePanel();
 
@@ -121,7 +122,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
           <span>
             {isMobile && (
               <>
-                {params.space !== "home" && (
+                {!isMeetup && (
                   <Icon
                     className="ml-5 mr-4"
                     icon={isHome ? faHome : faBtHub}
@@ -130,20 +131,20 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
                   />
                 )}
 
-                <Icon
+                {/* <Icon
                   // className="ml-5"
                   icon={faArrowRight}
                   size={24}
                   onClick={() => closePanel("left")}
+                /> */}
+                <IconButton
+                  variant="fade"
+                  icon={faArrowRight}
+                  // size={30}
+                  // className="mr-2"
+                  iconColor={undefined}
+                  onClick={() => closePanel("left")}
                 />
-
-                {/* <IconButton
-                      variant="fade"
-                      icon={faArrowRight}
-                      // size={30}
-                      className="mr-2"
-                      iconColor={isMobile ? undefined : "primary"}
-                    /> */}
               </>
             )}
           </span>

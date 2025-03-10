@@ -18,13 +18,9 @@
 }
 
 .table {
-  margin-top: 3.125rem;
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  border: 1px solid var(--background-dark);
-  border-radius: 8px;
-  position: relative;
   thead {
     height: 16px;
     th {
@@ -48,7 +44,7 @@
     }
     span {
       position: absolute;
-      top: -12px;
+      top: -20px;
     }
   }
 

@@ -47,7 +47,7 @@ const ArchiveHub = (props: PageProps) => {
   const query = useDebounce(searchTerm, 500);
   const { data, loading, fetchMore } = useQuery(GET_SHELF_HUB_CONTENT, {
     variables: {
-      limit: 10,
+      limit: 20,
       mediaType: mediaFilterCriteria.mediaType,
       searchTerm: query,
       sortBy: mediaFilterCriteria.sortBy,
@@ -95,15 +95,20 @@ const ArchiveHub = (props: PageProps) => {
   return (
     <Fragment>
       <Actionbar
-        title="Shelf"
+        title="All Shelf Content"
         hasSearch
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
         titlePrefix={
           <Icon icon={faFolders} color="primary" className="mr-2" size={32} />
         }
       >
         <IconButton icon={faEllipsisV} variant="outline" />
       </Actionbar>
-      <section className="ml-5 mr-5 mt-5 mb-5">
+      <section className={`pl-5 pr-5 pt-5 pb-5 ${styles.container}`}>
         <header className={styles.actions}>
           <span>
             {data?.getAllMediaDataByArchiveIdsForHub?.mediaData?.length} Results
@@ -133,6 +138,8 @@ const ArchiveHub = (props: PageProps) => {
           </div>
         </header>
         <ContentList
+          className="grid-cols-4 gap-3"
+          inheritArchiveId={archiveId}
           loading={loading}
           contents={data?.getAllMediaDataByArchiveIdsForHub.mediaData! || []}
           observer={observer}

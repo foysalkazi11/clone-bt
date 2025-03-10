@@ -33,8 +33,8 @@ const Spacelist = () => {
   }, [data?.getMySpaces, spaceTypes]);
 
   return (
-    <Fragment>
-      <h5>Space</h5>
+    <div className="px-4 pt-2 pb-4 relative border border-gray-200 rounded-lg">
+      {/* <h5>Space</h5>
       <div className={styles.filter__type}>
         {TYPES.map((type) => (
           <Checkbox
@@ -50,7 +50,7 @@ const Spacelist = () => {
             }}
           />
         ))}
-      </div>
+      </div> */}
       <table className={styles.table}>
         <thead>
           <th>
@@ -79,12 +79,14 @@ const Spacelist = () => {
                 </span>
                 {space.name}
               </td>
-              <td>{space.participantCount || 0}</td>
+              <td>
+                <span className="px-4">{space.participantCount || 0}</span>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </Fragment>
+    </div>
   );
 };
 

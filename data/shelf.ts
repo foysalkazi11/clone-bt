@@ -4,7 +4,7 @@ import {
   faSpacesSolid,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import {
-  faFolders,
+  faTimesCircle,
   faArrowCircleUp,
   faArrowCircleDown,
   faDoorOpen,
@@ -20,7 +20,7 @@ export const ARCHIVE_TYPE = [
 ];
 
 export const FlowDict: { [key: string]: TFontawesomeIcon | null } = {
-  [ArchiveTypeEnum.NoFlow]: null,
+  [ArchiveTypeEnum.NoFlow]: faTimesCircle,
   [ArchiveTypeEnum.FlowUp]: faArrowCircleUp,
   [ArchiveTypeEnum.FlowDown]: faArrowCircleDown,
   [ArchiveTypeEnum.FullFlow]: faFullFlow,

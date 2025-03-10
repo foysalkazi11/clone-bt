@@ -55,6 +55,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
+import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 
 const toolBoxMenus: {
   name: string;
@@ -88,24 +89,6 @@ const toolBoxMenus: {
   },
 ];
 
-const withMeetupParticipantProvider = (
-  WrappedComponent: React.ComponentType, // Specify the props type here
-) => {
-  const WrappedComponentWithDisplayName = (props: any) => {
-    // Use ToolbarProps for props
-    const { state } = useMeetup();
-
-    if (!state.localParticipant) return <WrappedComponent {...props} />;
-    return (
-      <MeetupParticipantProvider participant={state.localParticipant}>
-        <WrappedComponent {...props} />
-      </MeetupParticipantProvider>
-    );
-  };
-  WrappedComponentWithDisplayName.displayName = `WithMeetupParticipantProvider(${WrappedComponent.displayName || WrappedComponent.name || "Component"})`;
-  return WrappedComponentWithDisplayName;
-};
-
 const Toolbar = () => {
   const { handleRedirect } = useJoinMeetup();
   const navigation = useNavigation();
@@ -113,6 +96,8 @@ const Toolbar = () => {
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
+  //console.log({ tootipParticipants: participantState });
+
   // console.log({ participantState: participantState });
   //console.log({ isPushedToolbar: participantState.isPaused });
   const pathname = usePathname();
@@ -122,11 +107,11 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-  const { toggle } = usePanel();
+  //const { toggle } = usePanel();
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
-  const { currentMeetups } = useMeetupContext();
+  //const { currentMeetups } = useMeetupContext();
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  const { currentMeetup } = currentMeetups;
+  //const { currentMeetup } = currentMeetups;
   // const currentMeetup = React.useMemo(
   //   () => currentMeetups?.findMeetup(meetupId),
   //   [currentMeetups, meetupId],
@@ -138,7 +123,7 @@ const Toolbar = () => {
   //   toolBarIsPreview: state.isPreviewActive,
   // });
   //console.log({  });
-  console.log({ currentMeetup });
+  //console.log({ currentMeetup });
   //console.log({ stateMeetup: state });
 
   const leaveMeetup = React.useCallback(async () => {

@@ -2,7 +2,7 @@
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import useNavigation from "hooks/useNavigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./page.module.scss";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import Button from "@atomic/atoms/Button/Button.component";
@@ -24,6 +24,8 @@ import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { useRouter } from "next/navigation";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import MediaDetailsHeader from "../partials/header/MediaDetailsHeader.component";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import routes from "routes";
 
 const mediaEditSchema = z.object({
   name: z.string().optional(), // Make optional
@@ -55,10 +57,11 @@ const mediaEditDefault: TMediaEdit = {
   },
 };
 
-const ContentEdit = ({ params, searchParams }: PageProps) => {
+const ContentEdit = ({ params }: PageProps) => {
   const { archiveId, mediaId } = params;
-  const { toSpace } = useNavigation();
-
+  const navigate = useNavigation();
+  const isRoom = params?.room !== "room";
+  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const [toggleTab, setToggleTab] = useState(true);
   const [accessType, setAccessType] = useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
@@ -111,25 +114,7 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
     }
   };
 
-  const isRoom = params?.room !== "room";
-  const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
-  const paramsMediaId = searchParams?.mediaId;
-
-  const backRoute = toSpace(
-    {
-      page: "archive",
-      extension: [archiveId, "details", mediaId],
-      queryParams: paramsMediaId
-        ? {
-            [SearchParams.MEDIA_ID]: paramsMediaId,
-          }
-        : {},
-    },
-    isRoom,
-    isMeetup,
-  );
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (media) {
       methods.reset({
         name:
@@ -149,17 +134,20 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
 
   return (
     <div>
-      <Actionbar onBack={() => backRoute} title="Edit Info">
-        {/* <IconButton
-          variant="outline"
-          icon={faTimes}
-          onClick={() =>
-            router.push(
-              `${toSpace({ page: "archive", extension: [archiveId, "details", mediaId] })}`,
-            )
-          }
-        /> */}
-      </Actionbar>
+      <Actionbar
+        onBack={() =>
+          navigate.toSpace(
+            {
+              keepContext: true,
+              page: routes.library.shelves,
+              extension: [archiveId, "media", mediaId],
+            },
+            isRoom,
+            isMeetup,
+          )
+        }
+        title="Edit Media"
+      />
       <MediaDetailsHeader
         icon={icon}
         thumbnail={thumbnail}
@@ -192,7 +180,7 @@ const ContentEdit = ({ params, searchParams }: PageProps) => {
           )}
         </FormProvider>
 
-        <div className={styles.submitBtn}>
+        <div className="pt-2 text-center">
           <Button
             type="submit"
             align="center"

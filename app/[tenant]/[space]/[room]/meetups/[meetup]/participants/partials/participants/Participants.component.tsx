@@ -10,20 +10,23 @@ import {
   faEllipsisVertical,
   faGear,
   faMagnifyingGlass,
+  faMapPin,
   faMicrophoneSlash,
   faPlus,
+  faUserXmark,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCircleCheck as faCircleCheckBold,
   faCircleXmark as faCircleXmarkBold,
+  faUserSlash,
 } from "@fortawesome/pro-solid-svg-icons";
-import React, { useEffect, useRef } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
-import { useMeetup } from "@av-meetup-react/contexts";
-import { RemoteParticipant } from "livekit-client";
+import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
+import { LocalParticipant, RemoteParticipant } from "livekit-client";
 import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
 import routes from "routes";
 import { useParams } from "next/navigation";
@@ -43,7 +46,10 @@ import {
 } from "@av-meetup-core/enums";
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { useMuteControl,useWhisperControl } from "@av-meetup-react/hooks";
+import { useMuteControl, useWhisperControl } from "@av-meetup-react/hooks";
+
+import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
+
 //import { useWhisperControl } from "hooks/useWhisperControl";
 
 const numberArr = createNumArray(10);
@@ -55,12 +61,27 @@ type ParticipantsPageProps = {
 };
 
 const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
-  const { service } = useMeetup();
+  const { service, state } = useMeetup();
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
-  const participants = (currentMeetup?.session?.participants || []) as unknown as RemoteParticipant[];
-  const { muteAll, unmuteAll } = useMuteControl(participants);
-  
+  const participants = (currentMeetup?.session?.participants ||
+    []) as unknown as RemoteParticipant[];
+  const { muteAll, unmuteAll, muteAllExceptSpeaker } =
+    useMuteControl(participants);
+
+  const { state: participantState } = useMeetupParticipant();
+  // console.log({
+  //   participantState,
+  //   mute: participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
+  //   remoteParticipant: state.remoteParticipant,
+  //   LocalParticipant: state.localParticipant,
+  // });
+
+  const isUserPermitted = React.useMemo(
+    () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
+    [participantState?.userInfo?.role],
+  );
+
   const handleGuestRequestAction = React.useCallback(
     async (data: GuestRequestActionTypes) => {
       if (!service) return;
@@ -71,7 +92,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         notification("error", `Failed to request ${data.action}`);
       }
     },
-    [service]
+    [service],
   );
 
   const menus: TMenu[] = React.useMemo(() => {
@@ -80,19 +101,22 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         title: "Settings",
         icon: faGear,
       },
-      {
+
+      // {
+      //   title: "Unmute All",
+      //   icon: faCommentLines,
+      //   handler: unmuteAll,
+      // },
+    ];
+    if (isUserPermitted) {
+      menu.push({
         title: "Mute All",
         icon: faMicrophoneSlash,
         handler: muteAll,
-      },
-      {
-        title: "Unmute All",
-        icon: faCommentLines,
-        handler: unmuteAll,
-      },
-    ];
+      });
+    }
 
-    if (currentMeetup?.session?.requests?.length) {
+    if (currentMeetup?.session?.requests?.length && isUserPermitted) {
       menu.push(
         {
           title: "Accept All",
@@ -113,7 +137,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
               meetup: currentMeetup.id || "",
               session: currentMeetup.session?._id || "",
             }),
-        }
+        },
       );
     }
 
@@ -124,7 +148,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
     currentMeetup?.session?.requests?.length,
     handleGuestRequestAction,
     muteAll,
-    unmuteAll,
+    isUserPermitted,
   ]);
 
   return (
@@ -151,12 +175,12 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         </Menu>
       </Actionbar>
       <div className={styles.wrapper}>
+        <WaitingRoomParticipants />
         {chatId ? <ParticipantList searchTerm={""} /> : <CurrentParticipant />}
       </div>
     </React.Fragment>
   );
 };
-
 
 type WaitingRoomParticipantsProps = {
   waitingParticipants: AVSessionRequests[];
@@ -172,7 +196,7 @@ const WaitingRoomParticipants = () => {
   const userInfo = JSON.parse(state?.localParticipant?.metadata || "");
   if (!currentMeetup) return null;
   const { id: meetupId, session } = currentMeetup;
-  console.log({ waitingParticipant: session?.requests });
+  // console.log({ waitingParticipant: session?.requests });
   if (!session?.requests?.length) return null;
   if (userInfo?.role !== AVMeetupParticipantRoleType.Host) return null;
 
@@ -250,7 +274,7 @@ const WaitingRoomParticipants = () => {
             <div className={styles.singleParticipantContainer__leftSide}>
               <Avatar src={image || ""} size={38} />
               <p className={styles.singleParticipantContainer__participantName}>
-                {getUserName(participant)}
+                {`${getUserName(participant)}(Guest)`}
               </p>
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>
@@ -359,6 +383,7 @@ const CurrentParticipant = () => {
     );
     router.push(streamRoute);
   };
+
   return (
     <div className={styles.participantContainer}>
       {state?.remoteParticipant?.map((participant, index) => {
@@ -375,11 +400,21 @@ const CurrentParticipant = () => {
               </p>
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>
-            <TippyTooltip content="Mute">
-                <IconButton icon={faMicrophoneSlash} size={32} iconSize={18} onClick={() => mute(participant.sid)} />
+              <TippyTooltip content="Mute">
+                <IconButton
+                  icon={faMicrophoneSlash}
+                  size={32}
+                  iconSize={18}
+                  onClick={() => mute(participant.sid)}
+                />
               </TippyTooltip>
               <TippyTooltip content="Unmute">
-                <IconButton icon={faCommentLines} size={32} iconSize={18} onClick={() => unmute(participant.sid)} />
+                <IconButton
+                  icon={faCommentLines}
+                  size={32}
+                  iconSize={18}
+                  onClick={() => unmute(participant.sid)}
+                />
               </TippyTooltip>
               <TippyTooltip content="startWhisper">
                 <IconButton icon={faEar} size={32} iconSize={18}  onClick={() => handleStartWhisperTest(participant.identity)}  />
@@ -394,18 +429,20 @@ const CurrentParticipant = () => {
                 onClick={() =>
                   redirectStream(userInfo?.userId, userInfo?.displayName)
                 }
-              />
-              <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
-            </div><audio ref={localAudioRef} autoPlay muted />
+              >
+                <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
+              </Menu>
+            </div>
+            <audio ref={localAudioRef} autoPlay muted />
             <audio ref={remoteAudioRef} autoPlay />
           </div>
         );
       })}
     </div>
   );
-};
+});
 
-export default Participants;
+export default withMeetupParticipantProvider(Participants);
 
 export const sessionRequests: AVSessionRequests[] = [
   {

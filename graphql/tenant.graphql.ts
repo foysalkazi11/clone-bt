@@ -147,14 +147,29 @@ export const EDIT_TENANT_THEME = gql(`
 `);
 
 export const GET_SPACE_MAP = gql(`
-  query GetSpaceMap {
+  query SpaceTree {
     getSpaceTree {
+      _id
       name
       slug
       spaceType
+      membersCount
+      hubSettingInfo {
+        settings {
+          spaceAccess
+        }
+      }
       children {
+        _id
         name
         slug
+        membersCount
+        hubSettingInfo {
+          _id
+          settings{
+            spaceAccess
+          }
+        }
       }
     }
   }

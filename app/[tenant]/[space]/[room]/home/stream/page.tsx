@@ -11,7 +11,9 @@ const StreamFilter = () => {
       <Actionbar title="Streams">
         <IconButton icon={faGear} variant="outline" />
       </Actionbar>
-      <Spacelist />
+      <div className="p-8">
+        <Spacelist />
+      </div>
     </Fragment>
   );
 };

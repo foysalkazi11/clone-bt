@@ -28,6 +28,7 @@ import QuickNavigation from "./QuickNavigation/QuickNavigation.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import NotificationMenu from "../NotificationMenu/NotificationMenu.component";
 import { usePanel } from "context/Panel.context";
+import QuickContract from "./QuickContract/QuickContract.component";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -51,7 +52,7 @@ const UserMenu = () => {
     let initialTheme: any;
     if (typeof window !== "undefined") {
       if (localStorage.getItem("theme")) {
-        initialTheme = await localStorage.getItem("theme");
+        initialTheme = localStorage.getItem("theme");
         document.body.classList.remove(`${initialTheme}-theme`);
       }
     }
@@ -59,6 +60,7 @@ const UserMenu = () => {
 
   return (
     <div className="flex items-center">
+      <QuickContract />
       <QuickNavigation />
       <NotificationMenu />
       {/* <IconButton

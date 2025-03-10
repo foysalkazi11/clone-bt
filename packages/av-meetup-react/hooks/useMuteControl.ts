@@ -42,6 +42,35 @@ export function useMuteControl(participants: RemoteParticipant[]) {
     });
   };
 
+  const muteAllExceptSpeaker = () => {
+    console.log("muteAllExceptSpeaker() called")
+    // Identify the speaker (participant with the highest audio level)
+    const speaker = participants.reduce((prev, curr) => {
+      return prev.audioLevel > curr.audioLevel ? prev : curr;
+    }, participants[0]);
+
+    // Filter out the speaker
+    const participantsToMute = participants.filter((p) => p.sid !== speaker.sid);
+
+    // Mute all except the speaker
+    participantsToMute.forEach((participant) => {
+      actions.emitDataMessage(
+        "audio-control",
+        {
+          action: AudioControlActions.Mute,
+        },
+        {
+          reliable: true,
+          destinationIdentities: [participant.identity],
+        }
+      );
+    });
+
+    console.log("Muted all except",
+      speaker.name,
+      speaker.identity);
+  };
+
   const unmuteAll = () => {
     console.log("unmuteAll emitDataMessage ");
     actions.emitDataMessage("audio-control", {
@@ -84,5 +113,5 @@ export function useMuteControl(participants: RemoteParticipant[]) {
     }
   };
 
-  return { muteAll, unmuteAll, mute, unmute };
+  return { muteAll, unmuteAll, muteAllExceptSpeaker, mute, unmute };
 }

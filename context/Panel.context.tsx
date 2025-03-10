@@ -16,11 +16,13 @@ interface IPanelState {
   left: boolean;
   center: boolean;
   right: boolean;
+  rightIcon: TFontawesomeIcon | null;
 }
 const DEFAULT_PANEL_STATE = {
   left: true,
   center: true,
   right: true,
+  rightIcon: null,
 };
 
 interface IPanelContext extends IPanelState {
@@ -64,25 +66,29 @@ const PanelProvider = (prop: PropsWithChildren) => {
 
   useLayoutEffect(() => {
     if (isTablet) {
-      setState({
+      setState((prev) => ({
+        ...prev,
         left: false,
         center: true,
         right: false,
-      });
+      }));
     }
   }, [isTablet]);
 
   /** Handling mobile panel navigation */
   const navigatePanel = useCallback((panel: TPanel) => {
-    setState({
+    console.log("navigatePanel", panel);
+    setState((prev) => ({
+      ...prev,
       left: false,
       center: false,
       right: false,
       [panel]: true,
-    });
+    }));
   }, []);
 
   const toggle = (panel: TPanel) => {
+    console.log("togglePanel", panel);
     setState({
       ...state,
       [panel]: !state[panel],
@@ -90,6 +96,8 @@ const PanelProvider = (prop: PropsWithChildren) => {
   };
 
   const openPanel = useCallback((panel: TPanel) => {
+    console.log("openPanel", panel);
+
     setState((prev) => ({
       ...prev,
       [panel]: true,
@@ -97,6 +105,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
   }, []);
 
   const closePanel = useCallback((panel: TPanel) => {
+    console.log("closePanel", panel);
     setState((prev) => ({
       ...prev,
       [panel]: false,
