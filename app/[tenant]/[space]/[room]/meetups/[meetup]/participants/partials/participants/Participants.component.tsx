@@ -10,8 +10,10 @@ import {
   faEllipsisVertical,
   faGear,
   faMagnifyingGlass,
+  faMapPin,
   faMicrophoneSlash,
   faPlus,
+  faUserXmark,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCircleCheck as faCircleCheckBold,
@@ -21,7 +23,7 @@ import React from "react";
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
-import { useMeetup } from "@av-meetup-react/contexts";
+import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
 import { RemoteParticipant } from "livekit-client";
 import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
 import routes from "routes";
@@ -42,6 +44,7 @@ import {
 } from "@av-meetup-core/enums";
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useMuteControl } from "@av-meetup-react/hooks";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -53,7 +56,7 @@ type ParticipantsPageProps = {
 
 const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   //const chatId = searchParams?.["chatId"];
-  const { service } = useMeetup();
+  const { service, state } = useMeetup();
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
 
@@ -334,6 +337,13 @@ const CurrentParticipant = () => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   //console.log({ participant });
+  const { state: participantState } = useMeetupParticipant();
+  const { mute } = useMuteControl(state.remoteParticipant);
+
+  const isUserPermitted = React.useMemo(
+    () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
+    [participantState?.userInfo?.role],
+  );
   const redirectStream = (userId: string, userName: string) => {
     if (!userId || !userName) return;
 
@@ -363,7 +373,6 @@ const CurrentParticipant = () => {
               </p>
             </div>
             <div className={styles.singleParticipantContainer__rightSide}>
-
               {/* <TippyTooltip content="Mute">
                 <IconButton
                   icon={faMicrophoneSlash}
@@ -417,8 +426,9 @@ const CurrentParticipant = () => {
                       ]
                     : []
                 }
-              />
-              <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
+              >
+                <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
+              </Menu>
             </div>
           </div>
         );
