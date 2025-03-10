@@ -74,35 +74,26 @@ const ArchiveFilters = () => {
                     shelf._id === activeArchiveId ? styles.row_active : ""
                   }
                   onClick={() => {
-                    console.log(activeArchiveId);
-
-                    router.push(
-                      navigate.toSpace({
-                        page: routes.library.shelves,
-                        extension: [shelf._id],
-                        keepContext: true,
-                      }),
-                    );
                     if (isMobile) {
                       closePanel("right");
                     }
-                    // if (activeArchiveId) {
-                    //   router.push(
-                    //     navigate.toSpace({
-                    //       page: routes.library.shelves,
-                    //       extension: [""],
-                    //       keepContext: true,
-                    //     }),
-                    //   );
-                    // } else {
-                    //   router.push(
-                    //     navigate.toSpace({
-                    //       page: routes.library.shelves,
-                    //       extension: [shelf._id],
-                    //       keepContext: true,
-                    //     }),
-                    //   );
-                    // }
+                    if (activeArchiveId) {
+                      router.push(
+                        navigate.toSpace({
+                          page: routes.library.shelves,
+                          extension: [""],
+                          keepContext: true,
+                        }),
+                      );
+                    } else {
+                      router.push(
+                        navigate.toSpace({
+                          page: routes.library.shelves,
+                          extension: [shelf._id],
+                          keepContext: true,
+                        }),
+                      );
+                    }
                   }}
                 >
                   <td>
