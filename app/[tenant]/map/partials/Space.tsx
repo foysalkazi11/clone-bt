@@ -80,9 +80,10 @@ const Space = (props: SpaceDropProps) => {
           </button>
         </h3>
         <ul>
-          {data.children.map((room) => (
+          {data.children.map((room, index) => (
             <Room
               key={room.slug}
+              index={index}
               isEdit={isEdit}
               room={room}
               data={data}
