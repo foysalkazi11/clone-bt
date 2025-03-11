@@ -40,7 +40,7 @@ const Stream = () => {
     <Fragment>
       <ThreadHeader memberName="Stream" />
       <div className="flex justify-center shadow-md sticky top-0 z-10">
-        <menu className="flex gap-4 lg:gap-6 overflow-x-auto">
+        <menu className="flex gap-4 lg:gap-6 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {CATEGORIES.map((category) => {
             const isActive = type === category.type;
             return (

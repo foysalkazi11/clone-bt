@@ -13,6 +13,7 @@ const MediaPreview = (props: MediaPreviewProps) => {
   const { params } = props;
   const navigate = useNavigation();
   const { data } = useGetAMediaData(params.mediaId);
+
   return (
     <EmbedViewer
       content={{
@@ -30,6 +31,7 @@ const MediaPreview = (props: MediaPreviewProps) => {
           navigate.toSpace({
             keepContext: true,
             page: routes.library.shelves,
+            extension: [params?.archiveId],
           }),
         )
       }
