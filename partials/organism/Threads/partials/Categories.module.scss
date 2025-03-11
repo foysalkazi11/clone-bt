@@ -1,0 +1,13 @@
+.button {
+  color: var(--foreground-light);
+  &__active {
+    border-bottom: 2px solid var(--primary, #fe5d1f);
+    color: var(--foreground-light) !important;
+    svg {
+      color: var(--primary, #fe5d1f);
+    }
+  }
+  &:hover {
+    color: var(--primary, #fe5d1f);
+  }
+}
