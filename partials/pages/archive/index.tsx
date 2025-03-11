@@ -139,7 +139,7 @@ const ArchiveList = (
                   : faSharedShelf
             }
             color="primary"
-            size={32}
+            size={28}
           />
         }
         titleSuffix={

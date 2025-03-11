@@ -8,6 +8,12 @@
       color: var(--primary, #fe5d1f);
     }
   }
+  @include respond(md) {
+    &:hover {
+      color: var(--foreground-light) !important;
+    }
+  }
+
   &:hover {
     color: var(--primary, #fe5d1f);
   }

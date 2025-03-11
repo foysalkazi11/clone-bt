@@ -383,7 +383,7 @@ const SingleMeetup = ({
         {meetupStatus(meetup?.type, meetup?.session as AVMeetupSession)}{" "}
       </span>
 
-      {meetup.type === AVMeetupType.ScheduledMeeting && (
+      {/* {meetup.type === AVMeetupType.ScheduledMeeting && (
         <MeetupJoinStatusComponent
           participants={meetup?.participants}
           userId={user.id}
@@ -394,7 +394,7 @@ const SingleMeetup = ({
             return <>{state}</>;
           }}
         </MeetupJoinStatusComponent>
-      )}
+      )} */}
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
         meetup?.session ? (
           <MeetupButton
