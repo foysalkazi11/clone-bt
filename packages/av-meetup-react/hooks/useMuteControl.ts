@@ -52,6 +52,8 @@ export function useMuteControl(participants: RemoteParticipant[]) {
       : null;
 
       if (!speaker) return; // Avoid unnecessary operations
+
+
     // Filter out the speaker
     const participantsToMute = participants.filter((p) => p.sid !== speaker.sid);
 
@@ -73,6 +75,7 @@ export function useMuteControl(participants: RemoteParticipant[]) {
       speaker.name,
       speaker.identity);
   };
+
 
   const unmuteAll = () => {
     console.log("unmuteAll emitDataMessage ");

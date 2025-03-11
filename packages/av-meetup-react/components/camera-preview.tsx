@@ -31,7 +31,7 @@ export function CameraPreview(props: Props) {
     if(!state.isCameraEnabled) return undefined;
     return localTracks.find((item) => item.kind === Track.Kind.Video);
   }, [localTracks, state.isCameraEnabled]);
-
+  
   return (
     <>
       {state.isCameraEnabled && !!cameraTrack && (
