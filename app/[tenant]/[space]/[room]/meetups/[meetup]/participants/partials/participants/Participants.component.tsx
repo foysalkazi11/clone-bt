@@ -17,13 +17,14 @@ import {
   faCircleCheck as faCircleCheckBold,
   faCircleXmark as faCircleXmarkBold,
   faMapPin,
+  faThumbTack,
   faUserXmark,
 } from "@fortawesome/pro-solid-svg-icons";
-import React, { useRef } from "react";
+import React, { useContext, useRef } from "react";
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
-import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
+import { MeetupProvider, useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
 import { RemoteParticipant } from "livekit-client";
 import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
 import routes from "routes";
@@ -47,6 +48,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
 //import { useWhisperControl } from "hooks/useWhisperControl";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
+import { MeetupContext } from "@av-meetup-react/contexts/meetup/meetup.context";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -100,7 +102,24 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         icon: faCommentLines,
         handler: unmuteAll,
       },
+      {
+        title: "Mute All",
+        icon: faMicrophoneSlash,
+        handler: muteAll,
+      },
+
+      {
+        title: "Mute All Except Speaker",
+        icon: faMicrophoneSlash,
+        handler: muteAllExceptSpeaker,
+      },
+      {
+        title: "Unmute All",
+        icon: faCommentLines,
+        handler: unmuteAll,
+      },
     ];
+
     if (currentMeetup?.session?.requests?.length) {
       menu.push({
         title: "Accept All",
@@ -123,19 +142,13 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           }),
       });
     }
-    menu.push({
-      title: "Mute All",
-      icon: faMicrophoneSlash,
-      handler: () => {
-        // TODO: handle leave room
-      },
-    });
     return menu;
   }, [
     currentMeetup?.id,
     currentMeetup?.session?._id,
     currentMeetup?.session?.requests?.length,
     handleGuestRequestAction,
+    muteAll,
     muteAll,
     muteAllExceptSpeaker,
     unmuteAll,
@@ -150,6 +163,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           variant="outline"
           icon={faPlus}
         />
+
         <IconButton
           variant="outline"
           className="mr-2"
@@ -367,6 +381,9 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
   //console.log({ participant });
+  const { state: pinState } = useContext(MeetupContext);
+
+  const isPinned = pinState?.isPinned ?? false;
 
   const isUserPermitted = React.useMemo(
     () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
@@ -423,26 +440,27 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
               <TippyTooltip content="Whisper">
                 <IconButton icon={faEar} size={32} iconSize={18} />
               </TippyTooltip> */}
-              
+
 
               {/* <Menu
                 items={
                   isUserPermitted
                     ? [
-                        {
-                          title: "Pin Speaker",
-                          icon: faMapPin,
-                        },
-                        {
-                          title: "Mute",
-                          icon: faMicrophoneSlash,
-                          handler: () => mute(participant.sid),
-                        },
-                        {
-                          title: "Remove",
-                          icon: faUserXmark,
-                        },
-                      ]
+                      {
+                        title: isPinned ? "Unpin Speaker" : "Pin Speaker",
+                        icon: isPinned ? faThumbTack : faMapPin, 
+                        handler: isPinned ? () => participantActions?.pinParticipant() : () => participantActions?.unpinParticipant(),
+                      },
+                      {
+                        title: "Mute",
+                        icon: faMicrophoneSlash,
+                        handler: () => mute(participant.sid),
+                      },
+                      {
+                        title: "Remove",
+                        icon: faUserXmark,
+                      },
+                    ]
                     : []
                 }
               >
@@ -469,15 +487,12 @@ const CurrentParticipant = withMeetupParticipantProvider(() => {
                   isUserPermitted
                     ? [
                       {
-                        title: "Pin Speaker",
-                        icon: faMapPin,
-                        handler: () => participantActions?.pinParticipant(),
-                      },
-                      {
-                        title: "Unpin Speaker",
-                        icon: faMapPin,
-                        handler: () => participantActions?.unpinParticipant(),
-                      },
+                        title: isPinned ? "Unpin Speaker" : "Pin Speaker",
+                        icon: isPinned ? faThumbTack : faMapPin,
+                        handler: isPinned 
+                          ? () => participantActions?.unpinParticipant()  // Unpin if pinned
+                          : () => participantActions?.pinParticipant(),  // Pin if not pinned
+                      },                      
                       {
                         title: "Mute",
                         icon: faMicrophoneSlash,
