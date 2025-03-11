@@ -1,6 +1,7 @@
 import {
   ContentFragment,
   DirectMessageFragment,
+  DurationUnitEnum,
   InviteCategoryEnum,
   InviteStatusType,
   InviteType,
@@ -182,21 +183,22 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
   const { profile } = useParams<MessageParams>();
   const { email } = useUser();
   const { slug: tenant } = useTenant();
+
   const meetupDateAndTime = React.useMemo(
     () =>
       formatEventTime(
         meetInfo?.scheduleMessageSetting?.date || "",
         "",
         parseInt(meetInfo?.scheduleMessageSetting?.duration || "0"),
-        meetInfo?.scheduleMessageSetting?.durationUnit || "Minutes" // Default to "Minutes"
+        meetInfo?.scheduleMessageSetting?.durationUnit ||
+          DurationUnitEnum.Minutes, // Default to "Minutes"
       ),
     [
       meetInfo?.scheduleMessageSetting?.date,
       meetInfo?.scheduleMessageSetting?.duration,
       meetInfo?.scheduleMessageSetting?.durationUnit,
-    ]
+    ],
   );
-  
 
   const { room, space } = useParams();
   const { toSpace } = useNavigation();
@@ -426,7 +428,7 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
             viewFrom === "client" &&
             meetInfo?.meetStatus !== MeetStatusEnum.Started &&
             meetInfo?.meetStatus !== MeetStatusEnum.Closed ? (
-              <div className="flex items-center gap-7 mt-5">
+              <div className="flex flex-col items-start gap-7 mt-5 sm:flex-row">
                 <div className={styles.meetupInvitePost__responseBox}>
                   <button
                     className={`${styles.meetupInvitePost__responseBox__button} ${meetupJoinStatus === MeetingJoinStatusEnum.Yes ? styles["meetupInvitePost__responseBox--buttonActive"] : ""}`}

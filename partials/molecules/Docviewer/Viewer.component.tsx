@@ -106,7 +106,6 @@ export const EmbedViewer = (props: ViewerProps) => {
 
   const { name, url, linkMetaData, mediaType } = content;
   const { icon } = getImage(content);
-  console.log({ url });
 
   function addToStream() {
     if (!content) return;
@@ -386,7 +385,6 @@ const Frame = (props: ContentFragment) => {
     return <ExternalLink {...props} />;
   }
 
-  console.log(mediaType);
   // Render appropriate component based on mediaType
   switch (mediaType) {
     case MediaTypeEnum.Video:
