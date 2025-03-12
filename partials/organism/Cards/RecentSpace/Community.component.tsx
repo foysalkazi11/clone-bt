@@ -1,12 +1,21 @@
 "use client";
 
-import { faInfo, faShareNodes } from "@fortawesome/pro-light-svg-icons";
+import {
+  faDoorOpen,
+  faInfo,
+  faShareNodes,
+} from "@fortawesome/pro-light-svg-icons";
 import React from "react";
 
 import styles from "./Community.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import routes from "routes";
-import { EntityEnum, GetAllRecentSpacesQuery, SpaceType } from "@type/graphql";
+import {
+  EntityEnum,
+  GetAllRecentSpacesQuery,
+  GetSharedSpacesQuery,
+  SpaceType,
+} from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import Tippy from "library/tippy";
@@ -14,6 +23,8 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import getSpaceImage from "utils/image/getSpaceImage";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import useHover from "hooks/interface/useHover";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faSpaceNofill } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 interface CommunityProps {
   entity: GetAllRecentSpacesQuery["getAllRecentEntities"]["spaces"][number];
@@ -81,3 +92,60 @@ const CommunityCardSkeleton = () => {
 };
 
 CommunityCard.Skeleton = CommunityCardSkeleton;
+
+type SpaceCardSmallProps = {
+  entity: GetSharedSpacesQuery["getSharedSpaces"]["spaces"][number];
+};
+export const SpaceCardSmall = (props: SpaceCardSmallProps) => {
+  const { entity } = props;
+  const { slug, name, spaceImage, _id, spaceType, description } = entity;
+  const navigation = useNavigation();
+  const [ref, hover] = useHover();
+  const cardRoute = React.useMemo(() => {
+    let route = "";
+    // if (props.entity.entityType === EntityEnum.Room) {
+    //   route = navigation.toSpace({
+    //     space: space?.slug,
+    //     page: routes.library.rooms,
+    //     extension: [slug, routes.library.participants],
+    //   });
+    // }
+
+    route = navigation.toSpace({
+      space: slug,
+      page: routes.library.participants,
+    });
+
+    return route;
+  }, [navigation, slug]);
+  return (
+    <Link href={cardRoute} className={styles.community} ref={ref}>
+      <article className={styles.community__heroSmallCard}>
+        <Tippy content={`${name} `}>
+          <img
+            src={spaceImage?.url || getSpaceImage(SpaceType.Community)}
+            alt="Card"
+          />
+        </Tippy>
+        {hover && (
+          <Tippy content={description}>
+            <IconButton
+              variant="white"
+              icon={faInfo}
+              className={"absolute top-2 right-2"}
+              size={20}
+              iconSize={14}
+            />
+          </Tippy>
+        )}
+      </article>
+
+      <footer className={styles.community__contentSmallCard}>
+        {/* <span>{memberCount} Members</span> */}
+        <p className="flex items-center gap-2">
+          <Icon icon={faSpaceNofill} /> {name}
+        </p>
+      </footer>
+    </Link>
+  );
+};
