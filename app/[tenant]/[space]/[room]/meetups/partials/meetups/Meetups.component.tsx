@@ -1,7 +1,7 @@
 "use client";
 
 import { faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
@@ -25,6 +25,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   AVMeetup,
   AVMeetupSession,
+  CreateMeetupInput,
   AVMeetup as MeetupType,
 } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
@@ -37,20 +38,60 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import { MeetupJoinStatusComponent } from "@av-meetup-react/components";
-import useAuth from "../../../../../../../hooks/api/useAuth";
 import { useUser } from "../../../../../../../context/Auth.context";
+import { faLink } from "@fortawesome/pro-solid-svg-icons";
+import { gql, useMutation } from "@apollo/client";
+import { CREATE_PERMALINK_MEETUP } from "@graphql/meetup.graphql";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
   updateEditMeetupId: (meetupId: string) => void;
 };
 const Meetups = ({
-  changePanel = () => {},
-  updateEditMeetupId = () => {},
+  changePanel = () => { },
+  updateEditMeetupId = () => { },
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
+  const [dataToSend, setDataToSend] = useState<CreateMeetupInput | null>(null);
+  const CREATE_PERMALINK_MEETUP = gql(`
+  mutation CreatePermaLinkMeetup(
+    $data: CreateMeetupDto!
+    $authorization: String!
+    $tenantId: String!
+  ) {
+    createPermaLinkMeetup(data: $data, authorization: $authorization, tenantId: $tenantId) {
+      id
+      spaceId
+      type
+      everyone
+      meetingAccess {
+        level
+      }
+    }
+  }
+`);
+  const [createPermaLink] = useMutation(CREATE_PERMALINK_MEETUP);
+  // const { authorization, tenantId } = useAuth();
+
+  const handleCreatePermaLink = async (dataToSend: CreateMeetupInput) => {
+    console.log("Permalink called successfully:");
+    try {
+      const { data } = await createPermaLink({
+        variables: {
+          data: dataToSend,
+        },
+      });
+
+      if (data?.createPermaLinkMeetup) {
+        console.log("Permalink created successfully:", data.createPermaLinkMeetup);
+        return data.createPermaLinkMeetup;
+      }
+    } catch (error) {
+      console.error("Error creating permalink:", error);
+    }
+  };
 
   const menu: TMenu[] = useMemo(
     () => [
@@ -64,8 +105,19 @@ const Meetups = ({
         icon: faCalendarDaysLight,
         handler: () => changePanel("scheduleMeetup"),
       },
+      {
+        title: "Permalink",
+        icon: faLink,
+        handler: () => {
+          if (dataToSend) {
+            handleCreatePermaLink(dataToSend);
+          } else {
+            console.error("No data available for permalink creation");
+          }
+        },
+      },
     ],
-    [changePanel],
+    [changePanel, dataToSend],
   );
 
   return (
@@ -204,8 +256,8 @@ type SingleMeetupProps = MeetupProps & { meetup: MeetupType };
 
 const SingleMeetup = ({
   meetup,
-  updateEditMeetupId = () => {},
-  changePanel = () => {},
+  updateEditMeetupId = () => { },
+  changePanel = () => { },
 }: SingleMeetupProps) => {
   const { room, space } = useParams();
   const { toSpace } = useNavigation();
@@ -272,8 +324,8 @@ const SingleMeetup = ({
             `/${meetup.id}/stream`;
           navigator.clipboard
             .writeText(meetupLink)
-            .then(() => {})
-            .catch(() => {});
+            .then(() => { })
+            .catch(() => { });
         },
       },
     ];

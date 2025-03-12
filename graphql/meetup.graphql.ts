@@ -134,6 +134,25 @@ export const GET_A_SCHEDULE_MEETUP_INVITE_LIST = gql(`
 }
 `);
 
+export const CREATE_PERMALINK_MEETUP = gql(`
+  mutation CreatePermaLinkMeetup(
+    $data: CreateMeetupDto!
+    $authorization: String!
+    $tenantId: String!
+  ) {
+    createPermaLinkMeetup(data: $data, authorization: $authorization, tenantId: $tenantId) {
+      id
+      spaceId
+      type
+      everyone
+      meetingAccess {
+        level
+      }
+    }
+  }
+`);
+
+
 export const GET_A_SCHEDULE_MEETUP_DETAILS_VIEW = gql(`
  query GetAScheduleMeetupDetailsView($meetId: String!) {
   getAMeetInfo(meetId: $meetId) {
