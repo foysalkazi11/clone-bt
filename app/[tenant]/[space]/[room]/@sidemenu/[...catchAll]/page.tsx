@@ -50,50 +50,46 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       isHome={isHome}
       params={params}
       libraries={[
-        ...(isHome
-          ? [
-              {
-                link: routes.library.stream,
-                title: "Stream",
-                icon: faMessages,
-                iconSolid: faMessagesSolid,
-                submenu: [
-                  {
-                    link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                      "SAVED",
-                    )}`,
-                    title: "Saved Items",
-                    icon: faThumbTack,
-                    iconSolid: faThumbTackSolid,
-                  },
-                  {
-                    link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                      "MENTIONS",
-                    )}`,
-                    title: "Mentions",
-                    icon: faAt,
-                    iconSolid: faAtSolid,
-                  },
-                  {
-                    link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                      "CONTENTS",
-                    )}`,
-                    title: "Content",
-                    icon: faLayerGroup,
-                    iconSolid: faLayerGroupSolid,
-                  },
-                  {
-                    link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                      "COMMENTS",
-                    )}`,
-                    title: "Comments",
-                    icon: faCommentLines,
-                    iconSolid: faCommentLinesSolid,
-                  },
-                ],
-              },
-            ]
-          : []),
+        {
+          link: routes.library.stream,
+          title: "Stream",
+          icon: faMessages,
+          iconSolid: faMessagesSolid,
+          submenu: [
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "SAVED",
+              )}`,
+              title: "Saved Items",
+              icon: faThumbTack,
+              iconSolid: faThumbTackSolid,
+            },
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "MENTIONS",
+              )}`,
+              title: "Mentions",
+              icon: faAt,
+              iconSolid: faAtSolid,
+            },
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "CONTENTS",
+              )}`,
+              title: "Content",
+              icon: faLayerGroup,
+              iconSolid: faLayerGroupSolid,
+            },
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "COMMENTS",
+              )}`,
+              title: "Comments",
+              icon: faCommentLines,
+              iconSolid: faCommentLinesSolid,
+            },
+          ],
+        },
         {
           link: routes.library.shelves,
           title: "Shelves",
