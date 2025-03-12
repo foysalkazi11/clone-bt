@@ -30,9 +30,10 @@ const DirectMessage = () => {
     },
   });
   useEffect(() => {
-    closePanel("left");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (isMd) {
+      closePanel("left");
+    }
+  }, [closePanel, isMd]);
 
   return (
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
