@@ -21,7 +21,12 @@ import {
   faIdBadge,
   faHeadphones,
 } from "@fortawesome/pro-light-svg-icons";
-import { faStar } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faBookUser,
+  faLayerGroup,
+  faMessages,
+  faStar,
+} from "@fortawesome/pro-regular-svg-icons";
 import Link from "next/link";
 import Post from "@atomic/molecules/Post/Post.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -42,12 +47,22 @@ import { LocationAndTime } from "@atomic/pages/participants/partials/Timezone.co
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import TippyTooltip from "library/tippy";
 import { useUserMuteFavorite } from "hooks/api/user/useUserMuteFavorite";
-import { faEnvelope, faPhone } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faEnvelope,
+  faPhone,
+  faLayerGroup as faLayerGroupSolid,
+  faMessages as faMessagesSolid,
+  faBookUser as faBookUserSolid,
+} from "@fortawesome/pro-solid-svg-icons";
 import { formatPhoneNumber } from "utils/string/formatePhoneNumber";
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { SpaceCardSmall } from "@atomic/organism/Cards/RecentSpace/Community.component";
+import { useParams } from "next/navigation";
+import { GET_SHARED_SPACES } from "@graphql/space.graphql";
 
-export interface PageProps {
-  params: { profile: string; space: string; room: string };
-}
+// export interface PageProps {
+//   params: { profile: string; space: string; room: string };
+// }
 
 const ProfileFeed = ({ params }: PageProps) => {
   const { space } = useSpace();
@@ -264,6 +279,8 @@ const ProfileFeed = ({ params }: PageProps) => {
             tabs={[
               {
                 label: "Posts",
+                icon: faMessages,
+                activeIcon: faMessagesSolid,
                 content: (
                   <div className={styles.latestPostContainer}>
                     {posts?.listSingleUserMessages.items.map((post) => (
@@ -287,6 +304,8 @@ const ProfileFeed = ({ params }: PageProps) => {
               },
               {
                 label: "Content",
+                icon: faLayerGroup,
+                activeIcon: faLayerGroupSolid,
                 content: (
                   <ContentList
                     loading={loading}
@@ -298,9 +317,20 @@ const ProfileFeed = ({ params }: PageProps) => {
               },
               {
                 label: "Bio",
+                icon: faBookUser,
+                activeIcon: faBookUserSolid,
                 content: (
                   <div className="p-4">
                     <p className="text-left">{member?.description}</p>
+                  </div>
+                ),
+              },
+              {
+                label: "Spaces",
+                icon: faBtHub,
+                content: (
+                  <div className="p-4">
+                    <SharedSpaces />
                   </div>
                 ),
               },
@@ -314,3 +344,33 @@ const ProfileFeed = ({ params }: PageProps) => {
 };
 
 export default ProfileFeed;
+// Create a proper entity object
+const mockEntity = {
+  _id: "1",
+  name: "Shared Space",
+  slug: "shared-space",
+  // Add other required properties if needed
+};
+
+const SharedSpaces = () => {
+  const params = useParams();
+  const profileUserId = params?.profile || "";
+  const { data } = useQuery(GET_SHARED_SPACES, {
+    variables: { input: { userId: profileUserId as string } },
+  });
+  // console.log({ data });
+  // const sharedSpace = data?.getSharedSpaces;
+
+  return (
+    <div className="w-full flex flex-col justify-start">
+      <span className="w-full text-left">
+        {data?.getSharedSpaces.total} Shared Space
+      </span>
+      <div className="pt-4 grid grid-cols-2 lg:grid-cols-3 gap-4">
+        {data?.getSharedSpaces?.spaces?.map((space) => {
+          return <SpaceCardSmall key={space?._id} entity={space} />;
+        })}
+      </div>
+    </div>
+  );
+};

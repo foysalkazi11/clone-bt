@@ -351,3 +351,21 @@ export const GET_GLOBAL_SPACE_LIST = gql(`
     }
   }
 `);
+export const GET_SHARED_SPACES = gql(`
+  query GetSharedSpaces($input: GetSpaceInput!) {
+  getSharedSpaces(input: $input) {
+    total
+    spaces {
+      _id
+        name
+        description
+        slug
+        spaceType
+      spaceImage {
+        hash
+        url
+      }
+    }
+  }
+}
+`);
