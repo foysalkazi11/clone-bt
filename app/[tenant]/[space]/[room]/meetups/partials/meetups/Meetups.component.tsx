@@ -41,12 +41,24 @@ import { MeetupJoinStatusComponent } from "@av-meetup-react/components";
 import { useUser } from "../../../../../../../context/Auth.context";
 import { faLink } from "@fortawesome/pro-solid-svg-icons";
 import { gql, useMutation } from "@apollo/client";
-import { CREATE_PERMALINK_MEETUP } from "@graphql/meetup.graphql";
+import useAuth from "hooks/api/useAuth";
+import { CREATE_PERMALINK_MEETUP } from "@av-meetup-core/schemas/mutations/create-permalink-meetup.graphql";
+import { MeetupService } from "@av-meetup-core/services";
+import { MeetupNowInvitesType } from "data/spaces";
+import { z } from "zod";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
   updateEditMeetupId: (meetupId: string) => void;
 };
+const meetupDetailsSchema = z.object({
+  meetupName: z.string().trim().min(1, { message: "Meetup name required" }),
+  description: z.string().nullable(),
+  invites: z.nativeEnum(MeetupNowInvitesType),
+  // participants: z.array(UserProfile),
+});
+type TMeetupDetails = z.infer<typeof meetupDetailsSchema>;
+
 const Meetups = ({
   changePanel = () => { },
   updateEditMeetupId = () => { },
@@ -54,44 +66,32 @@ const Meetups = ({
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
-  const [dataToSend, setDataToSend] = useState<CreateMeetupInput | null>(null);
-  const CREATE_PERMALINK_MEETUP = gql(`
-  mutation CreatePermaLinkMeetup(
-    $data: CreateMeetupDto!
-    $authorization: String!
-    $tenantId: String!
-  ) {
-    createPermaLinkMeetup(data: $data, authorization: $authorization, tenantId: $tenantId) {
-      id
-      spaceId
-      type
-      everyone
-      meetingAccess {
-        level
-      }
+  const meetupService = new MeetupService();
+  const [permalink, setPermalink] = useState<string | null>(null);
+  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]); // Selected users
+
+  const createPermalink = async (value: TMeetupDetails) => {
+    try {
+      const isRoom = room !== "room";
+      const dataToSend: CreateMeetupInput = {
+        spaceId: (space as string) || "",
+        roomId: isRoom ? (room as string) : "",
+        title: value.meetupName,
+        description: value.description || "",
+        type: AVMeetupType.Meeting,
+        everyone: value.invites === MeetupNowInvitesType.Everyone,
+        participants: selectedUsers?.map((user) => ({
+          email: user?.email || "",
+          id: user?._id,
+        })),
+
+      };
+      const result = await meetupService.handleCreatePermaLink(dataToSend);
+      setPermalink(result);
+    } catch (error) {
+      console.error("Failed to create permalink:", error);
     }
   }
-`);
-  const [createPermaLink] = useMutation(CREATE_PERMALINK_MEETUP);
-  // const { authorization, tenantId } = useAuth();
-
-  const handleCreatePermaLink = async (dataToSend: CreateMeetupInput) => {
-    console.log("Permalink called successfully:");
-    try {
-      const { data } = await createPermaLink({
-        variables: {
-          data: dataToSend,
-        },
-      });
-
-      if (data?.createPermaLinkMeetup) {
-        console.log("Permalink created successfully:", data.createPermaLinkMeetup);
-        return data.createPermaLinkMeetup;
-      }
-    } catch (error) {
-      console.error("Error creating permalink:", error);
-    }
-  };
 
   const menu: TMenu[] = useMemo(
     () => [
@@ -109,15 +109,15 @@ const Meetups = ({
         title: "Permalink",
         icon: faLink,
         handler: () => {
-          if (dataToSend) {
-            handleCreatePermaLink(dataToSend);
-          } else {
-            console.error("No data available for permalink creation");
-          }
+          createPermalink({
+            meetupName: "Default Meetup", // Provide a default value
+            description: null,
+            invites: MeetupNowInvitesType.Everyone,
+          });
         },
-      },
+      },      
     ],
-    [changePanel, dataToSend],
+    [changePanel],
   );
 
   return (
