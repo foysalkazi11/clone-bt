@@ -12,9 +12,9 @@ const useGetAllSpaceMembers = (
   searchTerm: string = "",
   sortBy: FileBundleSortEnum = FileBundleSortEnum.Ascending,
 ) => {
-  const { profile } = useParams();
   const queryParams = useSearchParams();
-  const chatId = queryParams.get("chatId");
+  const { profile, chat } = useParams<Params>();
+
   const [page, setPage] = React.useState(1);
   const { scheduleMeetId } = useMeetupContext();
   // const [{ pageIndex, pageSize }, setPagination] = React.useState<PaginationState>({
@@ -23,7 +23,10 @@ const useGetAllSpaceMembers = (
   // });
   const { id } = useSpace();
   const { slug: roomId } = useRoom();
+
   const spaceId = profile ? "home" : id;
+  const chatId = chat || queryParams.get("chatId");
+
   const { data, loading, fetchMore } = useQuery(GET_SPACE_MEMBERS, {
     variables: {
       page: searchTerm ? 1 : page,

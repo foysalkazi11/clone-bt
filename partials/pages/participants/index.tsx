@@ -86,14 +86,8 @@ const ParticipantsPage = ({
           onChange: (e) => setSearchTerm(e.target.value.trim()),
           onReset: () => setSearchTerm(""),
         }}
-        // titlePrefix={
-        //   icon && (
-        //     <Icon icon={icon} size={32} color="primary" className="mr-2" />
-        //   )
-        // }
         {...actionBarProps}
       >
-        {/* {panel === "ParticipantList" && inviteUserBtn} */}
         {!profile &&
           panel === "ParticipantList" &&
           (!roomId ? inviteUserBtn : isPrivateRoom ? inviteUserBtn : null)}

@@ -14,17 +14,17 @@ import routes from "routes";
 import Sidemenu from "../../../../partials/Sidemenu";
 
 interface SpaceSidemenuProps {
-  params: Params & { profile: string };
+  params: Params & { chat: string };
 }
 const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
-  const { space, profile } = params;
+  const { chat } = params;
 
   return (
     <Sidemenu
       float={false}
       isHome={false}
       params={params}
-      basePath={getRoute(profile, "")}
+      basePath={getRoute(chat, "")}
       libraries={[
         {
           link: routes.library.shelves,
@@ -32,12 +32,12 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
           icon: faFolders,
         },
         {
-          link: getRoute(profile, routes.library.participants),
+          link: getRoute(chat, routes.library.participants),
           title: "Participants",
           icon: faCircleUser,
         },
         {
-          link: getRoute(profile, routes.library.apps),
+          link: getRoute(chat, routes.library.apps),
           title: "Apps",
           icon: faRocket,
         },
