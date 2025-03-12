@@ -100,7 +100,14 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         // handler: () => changePanel("participants"),
       },
     ];
-    if (currentMeetup?.session?.requests?.length) {
+    if (isUserPermitted) {
+      menu.push({
+        title: "Mute All",
+        icon: faMicrophoneSlash,
+        handler: muteAllExceptSpeaker,
+      });
+    }
+    if (isUserPermitted && currentMeetup?.session?.requests?.length) {
       menu.push({
         title: "Accept All",
         icon: faCircleCheck,
@@ -122,13 +129,6 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           }),
       });
     }
-    menu.push({
-      title: "Mute All",
-      icon: faMicrophoneSlash,
-      handler: () => {
-        // TODO: handle leave room
-      },
-    });
     return menu;
   }, [
     currentMeetup?.id,

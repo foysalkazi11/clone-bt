@@ -280,6 +280,13 @@ export const EmbedViewer = (props: ViewerProps) => {
         }}
       />
       {/* {content.mediaType !== MediaTypeEnum.Image && (
+        <Footer
+          content={{
+            ...content,
+            contentFrom: props?.contentFrom,
+            versionId: content?.versionId,
+          }}
+        />
       )} */}
     </Fragment>
   );
