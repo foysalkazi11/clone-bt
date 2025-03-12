@@ -21,4 +21,5 @@ const withMeetupParticipantProvider = <P extends object = {}>(
   return WrappedComponentWithDisplayName;
 };
 
-export default withMeetupParticipantProvider;
+export default  withMeetupParticipantProvider;
+  
