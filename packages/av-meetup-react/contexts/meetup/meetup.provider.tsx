@@ -89,6 +89,7 @@ export class MeetupProvider extends Component<
       isSpeakerEnabled: true,
       isMicrophoneEnabled: false,
       isScreenShared: false,
+      isPinned: false,
       isCanvasStarted: false,
       remoteParticipant: [],
       localParticipant: undefined,

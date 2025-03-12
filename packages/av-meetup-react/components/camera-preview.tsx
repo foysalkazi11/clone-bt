@@ -28,12 +28,13 @@ export function CameraPreview(props: Props) {
   }, [state.localTracks]);
 
   const cameraTrack = useMemo(() => {
+    if(!state.isCameraEnabled) return undefined;
     return localTracks.find((item) => item.kind === Track.Kind.Video);
-  }, [localTracks]);
-
+  }, [localTracks, state.isCameraEnabled]);
+  
   return (
     <>
-      {state.isCameraEnabled && (
+      {state.isCameraEnabled && !!cameraTrack && (
         <VideoTrackView {...props} videoTrack={cameraTrack} />
       )}
     </>

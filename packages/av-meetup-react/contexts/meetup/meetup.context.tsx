@@ -32,6 +32,7 @@ import { DataPublishOptions } from "livekit-client";
 const defaultState: MeetupState = {
   isAuthenticated: false,
   isConnected: false,
+  isPinned: false,
   isActive: false,
   isMicrophoneEnabled: false,
   isCameraEnabled: false,

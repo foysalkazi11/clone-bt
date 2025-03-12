@@ -9,7 +9,8 @@ import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
-  AVMeetupType, DurationUnit,
+  AVMeetupType,
+  DurationUnit,
   MeetingAccessLevel,
   WaitingRoomType,
 } from "@av-meetup-core/enums";
@@ -38,6 +39,7 @@ import {
   MeetupTypeEnum,
   MeetStatusEnum,
   CreateEditMeetStreamInput,
+  DurationUnitEnum,
 } from "@type/graphql";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
@@ -101,10 +103,6 @@ export enum ReoccurringIntervalEnum {
   Monthly = "monthly",
   Yearly = "yearly",
 }
-export enum MeetingDurationEntityEnum {
-  Min = "Min",
-  Hrs = "Hrs",
-}
 
 const meetupDetailsSchema = z
   .object({
@@ -116,7 +114,7 @@ const meetupDetailsSchema = z
       .number()
       .min(1, { message: "Duration Required" })
       .int({ message: "Must be a whole number" }),
-    durationEntity: z.nativeEnum(MeetingDurationEntityEnum),
+    durationUnit: z.nativeEnum(DurationUnit),
     recurring: z.nativeEnum(ReoccurringIntervalEnum),
     //weeklyDays: z.array(z.nativeEnum(AVMeetupDaysEnum)).optional(), // Conditionally required
 
@@ -183,7 +181,7 @@ const defaultMeetupDetails: TMeetupDetails = {
   date: "",
   time: "",
   duration: 0,
-  durationEntity: MeetingDurationEntityEnum.Min,
+  durationUnit: DurationUnit.Minutes,
   recurring: ReoccurringIntervalEnum.None,
   daysOccursOn: ["workDays"],
   daysInterval: "",
@@ -269,6 +267,7 @@ const ScheduleMeetup = ({
         recurrence,
         waitingRoom,
         meetingAccess,
+        durationUnit,
       } = currentMeetup;
       // console.log({
       //   meetingAccess: meetingAccess?.level,
@@ -295,6 +294,7 @@ const ScheduleMeetup = ({
         date: startDate,
         time: startTime,
         duration: duration || 0,
+        durationUnit: durationUnit || DurationUnit.Minutes,
         recurring: reoccurringInterval,
         daysInterval:
           recurrence?.intervalCount === -1 || null
@@ -383,15 +383,7 @@ const ScheduleMeetup = ({
       //everyone: participants?.length ? false : true,
       participants: [],
       duration: value.duration || 0,
-      durationUnit:(()=>{
-        switch (value.durationEntity) {
-          case "Hrs":
-            return DurationUnit.Hours;
-          case "Min":
-            return DurationUnit.Minutes
-        }
-        return undefined
-      })(),
+      durationUnit: value?.durationUnit,
       //@ts-ignore
       startTime: new Date(
         `${value.date} ${value?.time}` || new Date(),
@@ -540,6 +532,7 @@ const ScheduleMeetup = ({
           recurring: capitalizeFirstLetter(value.recurring),
           weekdays: dataToSend.recurrence?.weeklyDays,
           time: value?.time || "",
+          durationUnit: DurationUnitEnum[value.durationUnit],
         },
       };
       const inputForCreateNewStream: MeetForStreamInput = {

@@ -7,6 +7,7 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import FilterByTags from "@atomic/pages/archive/partials/filterByTags/FilterByTags.component";
 import {
   faChevronDown,
+  faClose,
   faEllipsisV,
   faFolders,
   faSearch,
@@ -30,12 +31,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const ArchiveHub = (props: PageProps) => {
   const { searchParams } = props;
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
   const archiveId = searchParams["archiveId"] || "";
-
+  const navigation = useNavigation();
   const router = useRouter();
   const pathname = usePathname();
   const [searchTerm, setSearchTerm] = useState("");
@@ -47,7 +50,7 @@ const ArchiveHub = (props: PageProps) => {
   const query = useDebounce(searchTerm, 500);
   const { data, loading, fetchMore } = useQuery(GET_SHELF_HUB_CONTENT, {
     variables: {
-      limit: 10,
+      limit: 20,
       mediaType: mediaFilterCriteria.mediaType,
       searchTerm: query,
       sortBy: mediaFilterCriteria.sortBy,
@@ -95,15 +98,34 @@ const ArchiveHub = (props: PageProps) => {
   return (
     <Fragment>
       <Actionbar
-        title="Shelf"
+        // backIcon={faClose}
+        onCustomBack={() =>
+          router.push(
+            navigation.toSpace({
+              page: routes.library.stream,
+              keepContext: true,
+            }),
+          )
+        }
+        backIconProps={{
+          icon: faClose,
+          variant: "outline",
+          iconColor: undefined,
+        }}
+        title="All Shelf Content"
         hasSearch
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
         titlePrefix={
           <Icon icon={faFolders} color="primary" className="mr-2" size={32} />
         }
       >
         <IconButton icon={faEllipsisV} variant="outline" />
       </Actionbar>
-      <section className="ml-5 mr-5 mt-5 mb-5">
+      <section className={`pl-5 pr-5 pt-5 pb-5 ${styles.container}`}>
         <header className={styles.actions}>
           <span>
             {data?.getAllMediaDataByArchiveIdsForHub?.mediaData?.length} Results
@@ -133,6 +155,8 @@ const ArchiveHub = (props: PageProps) => {
           </div>
         </header>
         <ContentList
+          className="grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3"
+          inheritArchiveId={archiveId}
           loading={loading}
           contents={data?.getAllMediaDataByArchiveIdsForHub.mediaData! || []}
           observer={observer}

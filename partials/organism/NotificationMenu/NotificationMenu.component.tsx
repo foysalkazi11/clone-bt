@@ -29,7 +29,7 @@ const NotificationMenu = () => {
         <IconButton
           icon={faBell}
           variant="outline"
-          className="mr-5"
+          className="mr-4"
           active={opened}
           onClick={() => {
             newCountReset();

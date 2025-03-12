@@ -105,6 +105,7 @@ gql(`
       groupName
       slug
     }
+    commentStatus
     mediaInfo {
       ...MediaContent
     }
@@ -178,6 +179,9 @@ export const GET_SHELF_HUB_CONTENT = gql(`
     ) {
       mediaData {
         ...MediaWithVersion
+        shelfVersion {
+          _id
+        }
       }
       nextToken
       total
@@ -392,6 +396,23 @@ export const GET_ADD_SHELF_SUGGESTION = gql(`
       isExists
       name
       _id: shelfId
+    }
+  }
+`);
+
+export const GET_SHELF_THUMBNAILS = gql(`
+  query ShelfThumbnails($input: PointerMediaInput!) {
+    getAllMediaWithPointer(input: $input) {
+      medias {
+        _id
+        mediaInfo {
+          name
+          image
+        }
+        shelfVersion {
+          _id
+        }
+      }
     }
   }
 `);

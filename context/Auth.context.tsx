@@ -109,6 +109,8 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   });
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     const getDeviceId = (): string => {
       let deviceId = localStorage.getItem("appDeviceId");
       if (!deviceId) {

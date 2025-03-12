@@ -42,6 +42,7 @@ import useUpdateMediaRating from "hooks/api/useUpdateMediaRating";
 import { Streams } from "@atomic/organism/Streams/Streams.component";
 
 export type CommentsProps = {
+  height?: string;
   // streamsProps: StreamsProps & { variables: TSpaceMessageQuery };
   dataFetchingProps: {
     variables: TSpaceMessageQuery;
@@ -63,13 +64,9 @@ export type CommentsProps = {
 };
 
 const Comments = ({
-  // streamsProps,
-  // mediaInfoProps,
-  // userRatingProps,
+  height,
   editorProps,
-  headerProps,
   dataFetchingProps,
-  muteProps,
 }: CommentsProps) => {
   const { variables } = dataFetchingProps;
 
@@ -239,18 +236,8 @@ const Comments = ({
 
   return (
     <div>
-      <Viewer {...modal} />
+      {/* <Viewer {...modal} />
       <Actionbar onBack={() => headerProps.backString || ""} title="Comments">
-        {/* <IconButton
-          className="mr-5"
-          variant="outline"
-          icon={faTimes}
-          onClick={() =>
-            headerProps.backString
-              ? router.push(headerProps.backString)
-              : router.back()
-          }
-        /> */}
         <div className="flex items-center gap-2">
           {muteProps?.muteStatus && <Icon icon={faCommentSlash} size={20} />}
           <Menu placement="bottom" items={muteProps?.muteMenu}>
@@ -264,9 +251,9 @@ const Comments = ({
         </div>
       </Actionbar>
 
-      <Header {...info.mediaInfoProps} />
+      <Header {...info.mediaInfoProps} /> */}
       <MediaRating {...info.userRatingProps} />
-      <div className={styles.messagePanelContainer}>
+      <div style={{ height }} className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
           {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
           <div id="bottom" ref={bottomRef} />
@@ -308,31 +295,6 @@ const Comments = ({
   );
 };
 
-// const SingleMessage = () => {
-//   const [ref, hover] = useHover();
-//   return (
-//     <div className={styles.singleMessageContainer} ref={ref}>
-//       <div className={styles.singleMessageContainer__messageHeader}>
-//         <div className="flex items-center gap-5">
-//           <Avatar size="1.8750rem" src={""} />
-//           <p className={styles.singleMessageContainer__username}>
-//             Gabriel Braun
-//           </p>
-//         </div>
-//         <p className={styles.singleMessageContainer__timestamp}>
-//           {" "}
-//           {hover ? <MessageAction /> : "30 day ago"}
-//         </p>
-//       </div>
-//       <p className={styles.singleMessageContainer__message}>
-//         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed posuere,
-//         lectus vel elementum suscipit, justo eros commodo lectus, in consectetur
-//         enim mi vel neque.
-//       </p>
-//     </div>
-//   );
-// };
-
 type UserRatingProps = {
   userName?: string;
   useRating?: number;
@@ -347,8 +309,6 @@ const MediaRating = ({
   updateRating = async () => {},
 }: UserRatingProps) => {
   const [rating, setRating] = React.useState(0);
-  //   const [updateMediaRation] = useMutation(ADD_MEDIA_RATING);
-
   const handleChangeUserRating = async (newRating: number) => {
     const prevRating = rating;
     setRating(newRating);

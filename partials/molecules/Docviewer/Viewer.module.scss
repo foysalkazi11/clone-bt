@@ -10,7 +10,48 @@
   overflow: hidden;
   padding: 0;
   margin: 0;
-
+  &__body:hover &__navigate_left {
+    left: -6rem;
+  }
+  &__body:hover &__navigate_right {
+    right: -6rem;
+  }
+  &__body:hover &__previews {
+    transform: translateY(14rem);
+  }
+  &__body:hover &__thumbnails {
+    display: block;
+  }
+  &__navigate_left {
+    height: 8rem;
+    width: 8rem;
+    left: -8rem;
+    clip-path: inset(0 0 0 75%);
+    &:hover {
+      clip-path: inset(0 0 0 50%);
+      left: -4rem !important;
+    }
+  }
+  &__navigate_right {
+    height: 8rem;
+    width: 8rem;
+    right: -8rem;
+    clip-path: inset(0 75% 0 0);
+    &:hover {
+      clip-path: inset(0 50% 0 0);
+      right: -4rem !important;
+    }
+  }
+  &__previews {
+    bottom: 0;
+    transform: translateY(16rem);
+    // &:hover {
+    //   transform: translateY(12rem) !important;
+    // }
+  }
+  &__thumbnails {
+    display: none;
+  }
   @include respond(md) {
     min-width: 100%;
     min-height: 100%;
@@ -23,9 +64,10 @@
     align-items: center;
     height: var(--header);
     padding: 0 1.25rem;
-    background-color: var(--background);
+    background-color: var(--background-light);
     width: 100%;
     box-sizing: border-box;
+    border-bottom: 1px solid var(--border);
 
     > h3 {
       // display: flex;
@@ -50,7 +92,7 @@
     }
 
     @include respond(md) {
-      padding: 0 0.3125rem;
+      padding: 0 2rem;
 
       > h3 {
         font-size: 20px; /* Reduce font size on smaller screens */
@@ -58,7 +100,7 @@
     }
 
     @include respond(sm) {
-      padding: 0 0.3125rem;
+      // padding: 0 0.3125rem;
 
       > h3 {
         font-size: 18px; /* Further reduce font size on smaller screens */
@@ -67,6 +109,7 @@
   }
 
   &__body {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -499,7 +542,8 @@
   background-color: var(--background);
   width: 100%;
   box-sizing: border-box;
-
+  z-index: 1000000;
+  position: relative;
   button {
     background: none;
     border: none;
@@ -563,4 +607,51 @@
   margin: 10px 0; /* Add margin above and below the message */
   font-size: 0.75rem; /* Adjust font size as needed */
   color: #666; /* Change color for better visibility */
+}
+
+// .navigate {
+//   &__left {
+//     height: 8rem;
+//     width: 8rem;
+//     // left: -6rem;
+//     // clip-path: inset(0 0 0 75%);
+//     &:hover {
+//       clip-path: inset(0 0 0 60%);
+//       left: -4.8rem;
+//     }
+//   }
+//   &__right {
+//     height: 8rem;
+//     width: 8rem;
+//     right: -6rem;
+//     clip-path: inset(0 75% 0 0);
+//     &:hover {
+//       clip-path: inset(0 60% 0 0);
+//       right: -4.8rem;
+//     }
+//   }
+//   &__bottom {
+//     clip-path: inset(0 0 75% 0);
+//     bottom: -6rem;
+//     height: 8rem;
+//     width: 8rem;
+//     &:hover {
+//       clip-path: inset(0 0 60% 0);
+//       bottom: -4.8rem;
+//     }
+//   }
+// }
+
+.thumbnails {
+  width: calc(100% - 3rem);
+  overflow: hidden;
+  &__container {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  &__item {
+    flex: 0 0 20%;
+    min-width: 0;
+  }
 }

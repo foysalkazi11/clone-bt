@@ -50,12 +50,15 @@ const BlogDetailsPage = (props: BlogDetailsProps) => {
     fetchPolicy: "network-only",
   });
 
-  const isAuthor = id === data?.getASpaceBlogById.author?._id;
   const blog = data?.getASpaceBlogById ?? null;
+  const isAuthor = id === data?.getASpaceBlogById?.author?._id;
+
 
   const [editBlog] = useMutation(EDIT_SPACE_BLOG);
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
+      if(!blog) return;
+
       cache.evict({ id: `${blog?.__typename}:${blog?._id}` });
       cache.updateQuery(
         {

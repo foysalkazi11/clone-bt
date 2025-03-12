@@ -36,6 +36,10 @@ import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetu
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { MeetupJoinStatusComponent } from "@av-meetup-react/components";
+import useAuth from "../../../../../../../hooks/api/useAuth";
+import { useUser } from "../../../../../../../context/Auth.context";
+import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -97,7 +101,7 @@ const Meetups = ({
               {currentMeetups?.loading ? (
                 <MeetupSkeleton />
               ) : (
-                currentMeetups?.meetups?.map((meetup) => {
+                [...(currentMeetups?.meetups || [])].reverse().map((meetup) => {
                   return (
                     meetup?.status !== AVMeetupModeStatus.Closed &&
                     meetup.type !== AVMeetupType.DMMeet &&
@@ -210,6 +214,8 @@ const SingleMeetup = ({
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
   const { updateUserMeetupStatus } = useMeetupContext();
+  const user = useUser();
+
   // const duration = "";
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(
@@ -328,9 +334,9 @@ const SingleMeetup = ({
         meetup.startTime?.toString() as string,
         meetup.endTime?.toString() as string,
         meetup.duration as number,
-        meetup.durationUnit as string
+        meetup.durationUnit as string,
       ),
-    [meetup.startTime, meetup.endTime, meetup.duration, meetup.durationUnit]
+    [meetup.startTime, meetup.endTime, meetup.duration, meetup.durationUnit],
   );
 
   const meetupStatus = React.useCallback(
@@ -366,9 +372,24 @@ const SingleMeetup = ({
         >
           {meetup?.title}
         </h3>
-        <Menu items={menu} placement="bottom-start">
-          <IconButton size={32} icon={faEllipsisV} />
-        </Menu>
+        <div className="flex items-center gap-2">
+          {meetup.type === AVMeetupType.ScheduledMeeting && (
+            <MeetupJoinStatusComponent
+              participants={meetup?.participants}
+              userId={user.id}
+              email={user.email}
+              style={{ color: "blue" }}
+            >
+              {(status) => {
+                const { icon, color } = meetingJoinStatus(status);
+                return <Icon icon={icon} size={18} color={color} />;
+              }}
+            </MeetupJoinStatusComponent>
+          )}
+          <Menu items={menu} placement="bottom-start">
+            <IconButton size={32} icon={faEllipsisV} />
+          </Menu>
+        </div>
       </div>
 
       <p>{meetup?.description || ""}</p>
@@ -377,6 +398,7 @@ const SingleMeetup = ({
         <Icon size={16} icon={meetIcon(meetup.type)} color="primary" />{" "}
         {meetupStatus(meetup?.type, meetup?.session as AVMeetupSession)}{" "}
       </span>
+
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
         meetup?.session ? (
           <MeetupButton

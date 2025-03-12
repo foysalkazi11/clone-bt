@@ -20,18 +20,13 @@ import { MessageOrderType } from "@type/graphql";
 import { useMuteStatus } from "context/Mute.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import useNavigation from "hooks/useNavigation";
-import React from "react";
+import React, { Fragment } from "react";
 import routes from "routes";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 
 const BlogComments = ({ params }: PageProps) => {
-  const { tenant, space, blogId } = params;
+  const { space, blogId } = params;
   const editorRef = React.useRef<EditorRef>(null);
-
-  // const { data: mediaData, loading: mediaLoading } = useGetBlogDetails(
-  //   space || "",
-  //   blogId || "",
-  // );
-  const mediaLoading = false;
   const { toSpace } = useNavigation();
   const blogsRoute = toSpace({
     page: routes.library.blogs,
@@ -157,7 +152,17 @@ const BlogComments = ({ params }: PageProps) => {
     menus,
   ]);
 
-  return <Comments {...commentsProps} />;
+  return (
+    <Fragment>
+      <Actionbar
+        title="Comments"
+        // onBack={() =>
+        //   toSpace({ page: routes.library.blogs, extension: [blogId] })
+        // }
+      />
+      <Comments {...commentsProps} height="calc(100vh - 12.5rem)" />
+    </Fragment>
+  );
 };
 
 export default BlogComments;

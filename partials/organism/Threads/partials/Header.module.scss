@@ -29,9 +29,9 @@
     @include respond(md) {
       font-size: 1.25rem;
     }
-    > svg {
-      margin-right: 0.625rem;
-    }
+    // > svg {
+    //   margin-right: 0.625rem;
+    // }
   }
 
   &__leftSide {

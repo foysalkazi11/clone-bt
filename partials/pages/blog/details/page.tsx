@@ -12,6 +12,9 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageLines, faEye } from "@fortawesome/pro-regular-svg-icons";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+import Link from "next/link";
 
 interface BlogDetailsProps {
   params: Params & {
@@ -32,6 +35,7 @@ const BlogDetails = (props: BlogDetailsProps) => {
     },
     fetchPolicy: "network-only",
   });
+  const navigate = useNavigation();
 
   const blog = data?.getASpaceBlogById ?? null;
 
@@ -56,16 +60,25 @@ const BlogDetails = (props: BlogDetailsProps) => {
                 {getUserName(blog?.author)}
               </h4>
               <div className={styles.blog__summary}>
-                <span>
+                <Link
+                  className="mr-2"
+                  href={navigate.toSpace({
+                    keepContext: true,
+                    page: routes.library.blogs,
+                    extension: [blogId, "comments"],
+                  })}
+                >
                   <Icon icon={faMessageLines} className="mr-1" size={16} />
                   {blog?.commentCounts || 0}
-                </span>
+                </Link>
                 <span>
                   <Icon icon={faEye} className="mr-1" size={16} />
                   {blog?.viewCounts || 0}
                 </span>
               </div>
-              <i>{getDateAgo(parseISO(blog?.createdAt))}</i>
+              {blog?.createdAt && (
+                <i>{getDateAgo(parseISO(blog?.createdAt))}</i>
+              )}
             </div>
           </header>
           <Markup blog={blog!} />

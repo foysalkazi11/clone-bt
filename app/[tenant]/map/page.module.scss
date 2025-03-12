@@ -4,8 +4,8 @@ $background-1: #eaeef3;
 $border: #e7e7e7;
 $border-1: #d9d9d9;
 
-$spaceHeight: 5rem;
-$roomHeight: 3.125rem;
+$spaceHeight: 60px;
+$roomHeight: 50px;
 
 .page {
   width: 100vw;
@@ -40,26 +40,27 @@ $roomHeight: 3.125rem;
   align-items: center;
 }
 .space {
-  @extend %container;
-  min-width: 15rem;
-  // position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  h3 {
+  // @extend %container;
+  // min-width: 15rem;
+  // // position: relative;
+  // display: flex;
+  // flex-direction: column;
+  // justify-content: center;
+  &__title {
     @extend %space;
     justify-content: space-between;
     color: var(--primary);
     height: $spaceHeight;
-    padding: 0.3125rem 1.25rem;
+    padding: 0 9px;
     transition: visibility 0.3s ease-in-out;
     position: relative;
     cursor: pointer;
+    font-size: 1rem;
   }
-  h3:hover {
+  &__title:hover {
     color: var(--primary);
   }
-  h3:hover &__info {
+  &__title:hover &__info {
     visibility: visible;
   }
   &__type {
@@ -86,22 +87,24 @@ $roomHeight: 3.125rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   height: $roomHeight;
-  font-size: 0.875rem;
-  padding: 0 1.25rem;
+  font-size: 14px;
   cursor: grab;
-  background-color: var(--background-light);
   transition: visibility 0.3s ease-in-out;
   svg {
     visibility: hidden;
     cursor: pointer;
+    color: var(--primary);
   }
   &:hover {
-    color: var(--primary);
+    border-bottom: none;
     svg {
       visibility: visible;
     }
+  }
+  &:last-child {
+    padding: 0 8px;
   }
 }
 

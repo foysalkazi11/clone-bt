@@ -12,7 +12,6 @@ import {
   faBarsStaggered,
   faHexagonXmark,
   faCameraWeb,
-  faStar,
 } from "@fortawesome/pro-regular-svg-icons";
 import { useSpace } from "context/Space.context";
 import { SPACE_ICON } from "data/spaces";
@@ -61,7 +60,6 @@ import {
   GET_FAVOURITE_STATUS,
   TOGGLE_FAVOURITE,
 } from "@graphql/component/Favourite.graphql";
-import { ca } from "date-fns/locale";
 import { GetFavouriteStatusQueryVariables } from "../../../../types/server/graphql";
 import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 import { useUser } from "context/Auth.context";
@@ -72,6 +70,7 @@ import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { theme } from "configs/themes";
+import { faStar } from "@fortawesome/pro-light-svg-icons";
 
 type TList = SearchMessageQuery["listMessagesForSpace"]["items"][number];
 interface ThreadHeaderProps {
@@ -265,7 +264,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
   );
 
   React.useEffect(() => {
-    if (isMount) {
+    if (isMount && debounceValue) {
       handleSearchMessage(debounceValue);
     }
   }, [debounceValue, handleSearchMessage, isMount]);
@@ -473,25 +472,25 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
     handleLeaveSpace,
   ]);
 
-  const createOneToOneMeetup = (
-    users: ChatFragment["userList"],
-    memberName: string,
-  ) => {
-    if (!users || !users?.length)
-      return notification("error", "Participant not found!!!");
-    const filterUser = users?.filter((user) => user?._id !== userId);
-    if (!filterUser?.length)
-      return notification("error", "Participant not found!!!");
-    console.log("Call filterUser", filterUser);
-    // We can emit the socket event here
-    handleCreateOneToOneMeetup(
-      { displayName: memberName },
-      filterUser?.map((user) => ({
-        id: user?._id || "",
-        email: user?.email || "",
-      })),
-    );
-  };
+  // const createOneToOneMeetup = (
+  //   users: ChatFragment["userList"],
+  //   memberName: string,
+  // ) => {
+  //   if (!users || !users?.length)
+  //     return notification("error", "Participant not found!!!");
+  //   const filterUser = users?.filter((user) => user?._id !== userId);
+  //   if (!filterUser?.length)
+  //     return notification("error", "Participant not found!!!");
+  //   console.log("Call filterUser", filterUser);
+  //   // We can emit the socket event here
+  //   handleCreateOneToOneMeetup(
+  //     { displayName: memberName },
+  //     filterUser?.map((user) => ({
+  //       id: user?._id || "",
+  //       email: user?.email || "",
+  //     })),
+  //   );
+  // };
 
   return (
     <>
@@ -514,7 +513,12 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
                 )}
               </span>
             ) : (
-              <Icon icon={icon} size={20} color="var(--primary)" />
+              <Icon
+                icon={icon}
+                size={20}
+                color="var(--primary)"
+                className="mr-2"
+              />
             )}
             {headline || <Skeleton width={300} />}
             {isPrivate && (
@@ -525,6 +529,10 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
                 color={iconColor}
               />
             )}
+            {spaceMuteStatus?.getSpaceMuteStatus && (
+              <Icon icon={faCommentSlash} size={20} className="ml-2" />
+            )}
+            {isFavourite && <Icon icon={faStar} size={20} className="ml-2" />}
           </h3>
 
           {isSearchEnabled && (
@@ -543,7 +551,7 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
           )}
         </div>
 
-        {profile &&
+        {/* {profile &&
           profile !== userId &&
           (crateMeetupLoading ? (
             <Spinner size={32} variant="primary" className="mr-2" />
@@ -555,15 +563,13 @@ const ThreadHeader = (props: ThreadHeaderProps) => {
               className="mr-2"
               variant="outline"
             />
-          ))}
+          ))} */}
         {!isHome && (
           <div className="flex items-center gap-2">
-            {spaceMuteStatus?.getSpaceMuteStatus && (
+            {/* {spaceMuteStatus?.getSpaceMuteStatus && (
               <Icon icon={faCommentSlash} size={20} />
             )}
-            {favouriteStatus?.checkIfItemAddedToFavoriteList && (
-              <Icon icon={faStar} size={20} />
-            )}
+            {isFavourite && <Icon icon={faStar} size={20} />} */}
             <Menu placement="bottom-end" items={menus}>
               <IconButton
                 size={32}

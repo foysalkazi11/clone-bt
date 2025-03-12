@@ -144,7 +144,7 @@ const ContentList = (props: ContentListProps) => {
   );
 
   return (
-    <section className={styles.contentContainer}>
+    <section className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
       <Viewer {...modal} contentFrom={contentFrom} />
       {loading ? (
         <ImageLoading />
@@ -436,9 +436,6 @@ const ContentList = (props: ContentListProps) => {
                     </Menu>
                   </span>
                 </div>
-                {isMobile && (
-                  <p className={styles.image__createDate}>{timestamp}</p>
-                )}
               </figcaption>
             </figure>
           );

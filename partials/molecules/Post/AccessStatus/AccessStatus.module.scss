@@ -130,6 +130,10 @@
     font-style: normal;
     font-weight: 400;
     line-height: normal;
+    @include respond(sm) {
+      flex-direction: column;
+      align-items: start;
+    }
   }
 
   &__responseBox {
@@ -137,9 +141,9 @@
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    @include respond(sm) {
-      flex-direction: column;
-    }
+    // @include respond(sm) {
+    //   flex-direction: column;
+    // }
 
     &__title {
       font-size: 0.875rem;

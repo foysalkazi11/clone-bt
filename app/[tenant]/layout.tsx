@@ -34,8 +34,10 @@ const TenantLayout = async ({
     : MeetupContextProvider;
   let result = null;
 
-  try {
-    if (tenant) {
+  console.log("Loading Tenant", tenant);
+  if (tenant && tenant !== "_next" && tenant !== "favicon.ico") {
+    console.log("Found Tenant", tenant);
+    try {
       const { data } = await client.query({
         query: GET_TENANT_INFO,
         variables: {
@@ -43,11 +45,11 @@ const TenantLayout = async ({
         },
       });
       result = data.getATenantByTenantIdGlobal;
+    } catch (error) {
+      console.error("Error fetching tenant data:");
+      redirect("/"); // Redirect to an error page
+      // return;
     }
-  } catch (error) {
-    console.error("Error fetching tenant data:", error);
-    redirect("/"); // Redirect to an error page
-    return;
   }
 
   if (!result) {
@@ -88,8 +90,10 @@ export async function generateMetadata(
 
   let metaData = null;
 
-  try {
-    if (tenant) {
+  console.log("Loading Tenant 2", tenant);
+  if (tenant && tenant !== "_next" && tenant !== "favicon.ico") {
+    console.log("Found Tenant 2", tenant);
+    try {
       const { data } = await client.query({
         query: GET_TENANT_META_INFO,
         variables: {
@@ -98,8 +102,9 @@ export async function generateMetadata(
       });
       metaData = data.getATenantByTenantIdGlobal;
     }
-  } catch (error) {
-    console.error("Error fetching tenant data:", error);
+    catch (error) {
+      console.error("Error fetching tenant data:");
+    }
   }
 
   if (!metaData) {

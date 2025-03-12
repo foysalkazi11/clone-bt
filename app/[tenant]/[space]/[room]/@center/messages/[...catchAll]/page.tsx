@@ -11,11 +11,13 @@ import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
 import { useParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import { GET_CHAT_INFO } from "@graphql/direct-message.graphql";
+import UserMessageHeader from "@atomic/organism/Threads/partials/UserMessageHeader.component";
 
 const DirectMessage = () => {
   const isMd = useMediaQuery("md");
   const { left, right, toggle, closePanel } = usePanel();
   const { profile, tenant } = useParams<{ profile: string; tenant: string }>();
+  console.log({ profile });
 
   const centerPanel = useSwipe({
     onSwipedLeft: () => toggle("right"),
@@ -36,7 +38,7 @@ const DirectMessage = () => {
     <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
       <div className={styles.thread}>
         <div className={styles.thread__container}>
-          <ThreadHeader
+          <UserMessageHeader
             users={data?.getAChatInfo.userList || []}
             memberName={data?.getAChatInfo.chatUserName!}
           />

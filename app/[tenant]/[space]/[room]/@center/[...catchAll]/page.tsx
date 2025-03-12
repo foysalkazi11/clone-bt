@@ -16,13 +16,14 @@ import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
 import { useSpace } from "context/Space.context";
 import Picture from "@atomic/atoms/Picture.component";
 import { useRoom } from "context/Room.context";
+import Categories from "@atomic/organism/Threads/partials/Categories.component";
+import Contents from "@atomic/organism/Threads/partials/Contents.component";
 
 const ThreadView = ({ params, searchParams }: PageProps) => {
   const isMd = useMediaQuery("md");
   const isLg = useMediaQuery("lg");
   const { left, right, toggle, closePanel, openPanel } = usePanel();
-  const pathname = usePathname();
-  const router = useRouter();
+
   const { space } = useSpace();
   const { isRoom, discoveryImage } = useRoom();
   const centerPanel = useSwipe({
@@ -30,16 +31,16 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
     onSwipedRight: () => toggle("left"),
   });
 
+  const type = searchParams[SearchParams.MESSAGE_TYPE];
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
-  const { data } = useGetAMediaData(mediaId);
 
   useEffect(() => {
     if (mediaId) {
       closePanel("left");
+      return () => {
+        openPanel("left");
+      };
     }
-    return () => {
-      openPanel("left");
-    };
   }, [closePanel, mediaId, openPanel]);
 
   const banner = React.useMemo(() => {
@@ -56,23 +57,12 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
     <div style={getCenterWidth(left, right, isMd, isLg)} {...centerPanel}>
       <div className={styles.thread}>
         <div className={styles.thread__container}>
-          {mediaId ? (
-            <EmbedViewer
-              content={{
-                ...data?.getAMediaVersionData.mediaInfo!,
-                contentFrom: "archive",
-                versionId: data?.getAMediaVersionData._id!,
-                // mediaId: mediaId // Commented out to avoid error
-              }}
-              contentFrom="archive"
-              // mediaId={mediaId} // Commented out to avoid error
-              show={false}
-              onShow={() => {}}
-              onHide={() => router.replace(pathname)}
-            />
+          <ThreadHeader memberName="" />
+          <Categories />
+          {type === "CONTENTS" ? (
+            <Contents />
           ) : (
             <Fragment>
-              <ThreadHeader memberName="" />
               <div className={styles.feed__imageBox}>
                 <div
                   className={styles.feed__imageBlurBox}
@@ -80,7 +70,6 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
                     backgroundImage: `url(${banner})`,
                   }}
                 />
-
                 <Picture
                   src={banner}
                   alt="Hero Image"
@@ -98,7 +87,6 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
                   }}
                 />
               </div>
-
               <SpaceThread key="Thread" />
             </Fragment>
           )}

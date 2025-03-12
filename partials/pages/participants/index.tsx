@@ -2,7 +2,9 @@
 import React, { Fragment, useState } from "react";
 import styles from "./index.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import Actionbar, {
+  ActionbarProps,
+} from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faTimes,
   faUserGear,
@@ -23,7 +25,12 @@ const ParticipantsPage = ({
   params,
   searchParams,
   icon,
-}: PageProps & { children?: React.ReactNode; icon?: TFontawesomeIcon }) => {
+  actionBarProps = {},
+}: PageProps & {
+  children?: React.ReactNode;
+  actionBarProps?: ActionbarProps;
+  icon?: TFontawesomeIcon;
+}) => {
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddParticipant, setShowAddParticipant] = useState(false);
@@ -73,11 +80,18 @@ const ParticipantsPage = ({
         title={
           panel === "InviteParticipant" ? "Invite Participants" : "Participants"
         }
-        titlePrefix={
-          icon && (
-            <Icon icon={icon} size={32} color="primary" className="mr-2" />
-          )
-        }
+        hasSearch
+        searchboxProps={{
+          value: searchTerm,
+          onChange: (e) => setSearchTerm(e.target.value.trim()),
+          onReset: () => setSearchTerm(""),
+        }}
+        // titlePrefix={
+        //   icon && (
+        //     <Icon icon={icon} size={32} color="primary" className="mr-2" />
+        //   )
+        // }
+        {...actionBarProps}
       >
         {/* {panel === "ParticipantList" && inviteUserBtn} */}
         {!profile &&

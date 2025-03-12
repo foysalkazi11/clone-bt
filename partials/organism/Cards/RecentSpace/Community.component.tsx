@@ -13,6 +13,7 @@ import Tippy from "library/tippy";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import getSpaceImage from "utils/image/getSpaceImage";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
+import useHover from "hooks/interface/useHover";
 
 interface CommunityProps {
   entity: GetAllRecentSpacesQuery["getAllRecentEntities"]["spaces"][number];
@@ -23,6 +24,7 @@ const CommunityCard = (props: CommunityProps) => {
   const { entity } = props;
   const { slug, name, image, memberCount, entityType, space } = entity;
   const navigation = useNavigation();
+  const [ref, hover] = useHover();
   const cardRoute = React.useMemo(() => {
     let route = "";
     if (props.entity.entityType === EntityEnum.Room) {
@@ -41,7 +43,7 @@ const CommunityCard = (props: CommunityProps) => {
     return route;
   }, [navigation, props.entity.entityType, slug, space?.slug]);
   return (
-    <Link href={cardRoute} className={styles.community}>
+    <Link href={cardRoute} className={styles.community} ref={ref}>
       <article className={styles.community__hero}>
         <Tippy
           content={`${name} (${capitalizeFirstLetter(entityType?.toLowerCase() || "")})`}
@@ -51,16 +53,17 @@ const CommunityCard = (props: CommunityProps) => {
             alt="Card"
           />
         </Tippy>
-
-        <Tippy content={space?.description}>
-          <IconButton
-            variant="white"
-            icon={faInfo}
-            className={"absolute top-2 right-2"}
-            size={20}
-            iconSize={14}
-          />
-        </Tippy>
+        {hover && (
+          <Tippy content={space?.description}>
+            <IconButton
+              variant="white"
+              icon={faInfo}
+              className={"absolute top-2 right-2"}
+              size={20}
+              iconSize={14}
+            />
+          </Tippy>
+        )}
       </article>
 
       <footer className={styles.community__content}>

@@ -5,9 +5,10 @@ import React, { Fragment, useEffect, useState } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faArrowDownToLine,
+  faArrowLeft,
   faBarsStaggered,
+  faChevronDown,
   faEllipsisV,
-  faShareNodes,
   faTimes,
 } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -28,7 +29,11 @@ import { useParams } from "next/navigation";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useShelf, { useShelves } from "hooks/api/useShelf";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { faFolders, faWindow } from "@fortawesome/pro-light-svg-icons";
+import {
+  faFolders,
+  faShareNodes,
+  faWindow,
+} from "@fortawesome/pro-light-svg-icons";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { GeneralViewerFooter as Footer } from "./partials/ViewerFooter";
 import { NotionPreview } from "./partials/NotionPreview";
@@ -41,6 +46,12 @@ import addContentToStream from "utils/storage/addContentToStream";
 import { useRoom } from "context/Room.context";
 import { useSpace } from "context/Space.context";
 import routes from "routes";
+import {
+  faChevronLeft,
+  faChevronRight,
+} from "@fortawesome/pro-solid-svg-icons";
+import Thumbnails from "./partials/Previews";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 export type ContentFragment = MediaContentFragment & {
   contentFrom?: "archive" | "pageContent";
@@ -74,6 +85,7 @@ export const EmbedViewer = (props: ViewerProps) => {
   const isRoom = params?.room !== "room";
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const toggleShelf = useShelf(shelves);
+  const isMobile = useMediaQuery("md");
 
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
@@ -94,7 +106,6 @@ export const EmbedViewer = (props: ViewerProps) => {
 
   const { name, url, linkMetaData, mediaType } = content;
   const { icon } = getImage(content);
-  console.log({ url });
 
   function addToStream() {
     if (!content) return;
@@ -118,9 +129,9 @@ export const EmbedViewer = (props: ViewerProps) => {
     <Fragment>
       <header className={styles.viewer__header}>
         <IconButton
-          icon={faTimes}
-          variant="gray"
-          iconColor="gray"
+          icon={faArrowLeft}
+          variant="outline"
+          iconColor={undefined}
           onClick={onHide}
           className="mr-2"
         />
@@ -128,8 +139,11 @@ export const EmbedViewer = (props: ViewerProps) => {
         {mediaType === MediaTypeEnum.Link && linkMetaData?.platform?.favicon ? (
           !isEmoji(linkMetaData?.platform?.favicon) ? (
             <img
-              src={linkMetaData?.platform?.favicon}
-              alt={linkMetaData?.platform?.name!}
+              src={
+                linkMetaData?.platform?.favicon ||
+                "/assets/images/placeholder/view.png"
+              }
+              alt={"img"}
               height={32}
               width={32}
               className="mr-2"
@@ -145,18 +159,23 @@ export const EmbedViewer = (props: ViewerProps) => {
             {icon}
           </Icon>
         )}
-        <h3 className={`truncate line-clamp-two`}>{name}</h3>
+        <h3 className="line-clamp-1">{name}</h3>
         <div className="flex items-center">
-          <IconButton
-            style={{ marginRight: "0.3125rem" }}
-            iconSize={20}
-            icon={faShareNodes}
-            onClick={() => {
-              navigator.share({
-                text: url || "",
-              });
-            }}
-          />
+          {!isMobile && (
+            <>
+              <IconButton
+                style={{ marginRight: "0.3125rem" }}
+                iconSize={20}
+                icon={faShareNodes}
+                onClick={() => {
+                  navigator.share({
+                    text: url || "",
+                  });
+                }}
+              />
+            </>
+          )}
+
           {props?.contentFrom !== "archive" && (
             <IconButton
               style={{ marginRight: "0.3125rem" }}
@@ -179,6 +198,19 @@ export const EmbedViewer = (props: ViewerProps) => {
 
           <Menu
             items={[
+              ...(isMobile
+                ? [
+                    {
+                      title: "Share",
+                      icon: faShareNodes,
+                      handler: () => {
+                        navigator.share({
+                          text: url || "",
+                        });
+                      },
+                    },
+                  ]
+                : []),
               ...(shelves?.length
                 ? [
                     {
@@ -238,8 +270,16 @@ export const EmbedViewer = (props: ViewerProps) => {
         }}
       >
         <Frame {...content} contentFrom={props?.contentFrom} />
+        <Thumbnails />
       </div>
-      {content.mediaType !== MediaTypeEnum.Image && (
+      <Footer
+        content={{
+          ...content,
+          contentFrom: props?.contentFrom,
+          versionId: content?.versionId,
+        }}
+      />
+      {/* {content.mediaType !== MediaTypeEnum.Image && (
         <Footer
           content={{
             ...content,
@@ -247,7 +287,7 @@ export const EmbedViewer = (props: ViewerProps) => {
             versionId: content?.versionId,
           }}
         />
-      )}
+      )} */}
     </Fragment>
   );
 };
@@ -352,7 +392,6 @@ const Frame = (props: ContentFragment) => {
     return <ExternalLink {...props} />;
   }
 
-  console.log(mediaType);
   // Render appropriate component based on mediaType
   switch (mediaType) {
     case MediaTypeEnum.Video:

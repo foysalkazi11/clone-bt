@@ -21,28 +21,31 @@ const MediaDetailsHeader = ({
   isPrivate,
 }: MediaDetailsHeaderProps) => {
   return (
-    <div className={styles.headerContainer}>
-      <div className={styles.headerContainer__left}>
+    <div className="flex items-center justify-between h-20 w-full border-b-2 px-4">
+      <div className={`${styles.headerContainer__left} w-[80%]`}>
         <div className={styles.headerContainer__mediaHeader}>
-          <Icon size={30}>{icon}</Icon>
+          <Icon size={28}>{icon}</Icon>
           <h6
-            className={`${styles.headerContainer__mediaHeaderTitle} truncate line-clamp-two`}
+            className={`${styles.headerContainer__mediaHeaderTitle} line-clamp-1`}
           >
-            {name || "The Title of media"}
+            {name}
             {isPrivate && (
               <Icon icon={faLock} size={12} className="ml-2" color="gray" />
             )}
           </h6>
         </div>
         <div className={styles.headerContainer__mediaHeader}>
-          <Avatar size="1.8750rem" src={userImage} />
+          <Avatar size="1.5rem" src={userImage} />
           <p className={styles.headerContainer__username}>{userName}</p>
         </div>
       </div>
-      <div className={styles.headerContainer__right}>
-        {" "}
-        <img src={thumbnail} alt="thump" />
-      </div>
+      {thumbnail && (
+        <img
+          src={thumbnail}
+          alt="thumbnail"
+          className="h-full w-[20%] object-contain text-right"
+        />
+      )}
     </div>
   );
 };

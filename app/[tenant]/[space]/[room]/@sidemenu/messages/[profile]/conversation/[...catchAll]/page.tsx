@@ -3,7 +3,12 @@ import {
   faCircleUser,
   faThumbTack,
   faRocket,
-  faLayerGroup,
+  faToolbox,
+  faFolders,
+  faPenToSquare,
+  faListCheck,
+  faChalkboard,
+  faNotes,
 } from "@fortawesome/pro-light-svg-icons";
 import routes from "routes";
 import Sidemenu from "../../../../partials/Sidemenu";
@@ -22,14 +27,14 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       basePath={getRoute(profile, "")}
       libraries={[
         {
+          link: routes.library.shelves,
+          title: "Shelves",
+          icon: faFolders,
+        },
+        {
           link: getRoute(profile, routes.library.participants),
           title: "Participants",
           icon: faCircleUser,
-        },
-        {
-          link: getRoute(profile, routes.library.saved),
-          title: "Saved Items",
-          icon: faThumbTack,
         },
         {
           link: getRoute(profile, routes.library.apps),
@@ -37,9 +42,31 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
           icon: faRocket,
         },
         {
-          link: getRoute(profile, routes.library.contents),
-          title: "Contents",
-          icon: faLayerGroup,
+          link: ``,
+          title: "Toolbox",
+          icon: faToolbox,
+          submenu: [
+            {
+              link: ``,
+              title: "Posts",
+              icon: faPenToSquare,
+            },
+            {
+              link: ``,
+              title: "Notes",
+              icon: faNotes,
+            },
+            {
+              link: ``,
+              title: "Canvas",
+              icon: faChalkboard,
+            },
+            {
+              link: ``,
+              title: "Task",
+              icon: faListCheck,
+            },
+          ],
         },
       ]}
       settings={[]}

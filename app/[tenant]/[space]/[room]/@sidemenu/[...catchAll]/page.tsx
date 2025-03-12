@@ -8,10 +8,14 @@ import {
   faMessageDots,
   faRocket,
   faLayerGroup,
-  faMessagePen,
+  faPenToSquare,
+  faListCheck,
+  faChalkboard,
+  faNotes,
   faFolders,
   faMessages,
   faCommentLines,
+  faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCameraWeb as faCameraWebSolid,
@@ -46,50 +50,46 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       isHome={isHome}
       params={params}
       libraries={[
-        ...(isHome
-          ? [
-              {
-                link: routes.library.stream,
-                title: "Stream",
-                icon: faMessages,
-                iconSolid: faMessagesSolid,
-                submenu: [
-                  {
-                    link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                      "SAVED",
-                    )}`,
-                    title: "Saved Items",
-                    icon: faThumbTack,
-                    iconSolid: faThumbTackSolid,
-                  },
-                  {
-                    link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                      "MENTIONS",
-                    )}`,
-                    title: "Mentions",
-                    icon: faAt,
-                    iconSolid: faAtSolid,
-                  },
-                  {
-                    link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                      "CONTENTS",
-                    )}`,
-                    title: "Content",
-                    icon: faLayerGroup,
-                    iconSolid: faLayerGroupSolid,
-                  },
-                  {
-                    link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                      "COMMENTS",
-                    )}`,
-                    title: "Comments",
-                    icon: faCommentLines,
-                    iconSolid: faCommentLinesSolid,
-                  },
-                ],
-              },
-            ]
-          : []),
+        {
+          link: routes.library.stream,
+          title: "Stream",
+          icon: faMessages,
+          iconSolid: faMessagesSolid,
+          submenu: [
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "SAVED",
+              )}`,
+              title: "Saved Items",
+              icon: faThumbTack,
+              iconSolid: faThumbTackSolid,
+            },
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "MENTIONS",
+              )}`,
+              title: "Mentions",
+              icon: faAt,
+              iconSolid: faAtSolid,
+            },
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "CONTENTS",
+              )}`,
+              title: "Content",
+              icon: faLayerGroup,
+              iconSolid: faLayerGroupSolid,
+            },
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "COMMENTS",
+              )}`,
+              title: "Comments",
+              icon: faCommentLines,
+              iconSolid: faCommentLinesSolid,
+            },
+          ],
+        },
         {
           link: routes.library.shelves,
           title: "Shelves",
@@ -131,10 +131,31 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
           iconSolid: faRocketSolid,
         },
         {
-          link: routes.library.blogs,
-          title: "Blogs",
-          icon: faMessagePen,
-          iconSolid: faMessagePenSolid,
+          link: routes.library.stream,
+          title: "Toolbox",
+          icon: faToolbox,
+          submenu: [
+            {
+              link: routes.library.blogs,
+              title: "Posts",
+              icon: faPenToSquare,
+            },
+            {
+              link: ``,
+              title: "Notes",
+              icon: faNotes,
+            },
+            {
+              link: ``,
+              title: "Canvas",
+              icon: faChalkboard,
+            },
+            {
+              link: ``,
+              title: "Task",
+              icon: faListCheck,
+            },
+          ],
         },
       ]}
       settings={
