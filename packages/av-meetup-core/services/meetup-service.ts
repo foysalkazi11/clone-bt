@@ -54,6 +54,7 @@ import {
   ExitForAllVariables,
   GET_GUEST_MEETUP,
   GET_MEETUP,
+  GET_MEETUP_BY_PASSCODE,
   GET_MEETUPS,
   GET_UPCOMING_MEETUP_SCHEDULE,
   GetGuestMeetupResponse,
@@ -646,6 +647,21 @@ export class MeetupService {
           console.error("Subscription error:", err);
         },
       });
+  }
+
+  async getMeetupByPasscode(passcode: string): Promise<AVMeetup | null> {
+    try {
+      const { data } = await this.client.query({
+        query: GET_MEETUP_BY_PASSCODE,
+        variables: { passcode },
+        fetchPolicy: "network-only", // Ensure fresh data
+      });
+
+      return data?.getMeetupByPasscode || null;
+    } catch (error) {
+      console.error("Error fetching meetup by passcode:", error);
+      return null;
+    }
   }
 
   async handleCreatePermaLink(dataToSend: CreateMeetupInput): Promise<any> {
