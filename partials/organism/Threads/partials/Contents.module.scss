@@ -1,0 +1,7 @@
+@import "mixins";
+
+.contents {
+  padding: 16px;
+  overflow: auto;
+  @include autoScrollbar(5px);
+}

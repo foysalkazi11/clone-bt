@@ -5,7 +5,7 @@ import styles from "./page.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faGear } from "@fortawesome/pro-regular-svg-icons";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import Spacelist from "../partials/Spacelist";
+import Spacelist from "../../stream/partials/Spacelist";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const ParticipantFilter = () => {

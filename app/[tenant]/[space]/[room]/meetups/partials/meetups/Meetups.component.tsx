@@ -39,6 +39,7 @@ import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import { MeetupJoinStatusComponent } from "@av-meetup-react/components";
 import useAuth from "../../../../../../../hooks/api/useAuth";
 import { useUser } from "../../../../../../../context/Auth.context";
+import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -371,9 +372,24 @@ const SingleMeetup = ({
         >
           {meetup?.title}
         </h3>
-        <Menu items={menu} placement="bottom-start">
-          <IconButton size={32} icon={faEllipsisV} />
-        </Menu>
+        <div className="flex items-center gap-2">
+          {meetup.type === AVMeetupType.ScheduledMeeting && (
+            <MeetupJoinStatusComponent
+              participants={meetup?.participants}
+              userId={user.id}
+              email={user.email}
+              style={{ color: "blue" }}
+            >
+              {(status) => {
+                const { icon, color } = meetingJoinStatus(status);
+                return <Icon icon={icon} size={18} color={color} />;
+              }}
+            </MeetupJoinStatusComponent>
+          )}
+          <Menu items={menu} placement="bottom-start">
+            <IconButton size={32} icon={faEllipsisV} />
+          </Menu>
+        </div>
       </div>
 
       <p>{meetup?.description || ""}</p>
@@ -383,18 +399,6 @@ const SingleMeetup = ({
         {meetupStatus(meetup?.type, meetup?.session as AVMeetupSession)}{" "}
       </span>
 
-      {meetup.type === AVMeetupType.ScheduledMeeting && (
-        <MeetupJoinStatusComponent
-          participants={meetup?.participants}
-          userId={user.id}
-          email={user.email}
-          style={{ color: "blue" }}
-        >
-          {(state) => {
-            return <>{state}</>;
-          }}
-        </MeetupJoinStatusComponent>
-      )}
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
         meetup?.session ? (
           <MeetupButton

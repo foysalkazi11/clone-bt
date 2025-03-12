@@ -120,7 +120,14 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
       },
     ];
 
-    if (currentMeetup?.session?.requests?.length) {
+    if (isUserPermitted) {
+      menu.push({
+        title: "Mute All",
+        icon: faMicrophoneSlash,
+        handler: muteAllExceptSpeaker,
+      });
+    }
+    if (isUserPermitted && currentMeetup?.session?.requests?.length) {
       menu.push({
         title: "Accept All",
         icon: faCircleCheck,

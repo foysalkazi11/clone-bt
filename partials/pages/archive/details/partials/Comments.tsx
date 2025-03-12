@@ -20,9 +20,10 @@ import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 
 interface CommentsProps {
   version: string;
+  mediaName: string;
 }
 const Comments = (props: CommentsProps) => {
-  const { version } = props;
+  const { version, mediaName } = props;
   const {
     space,
     archiveId = "",
@@ -97,7 +98,6 @@ const Comments = (props: CommentsProps) => {
     variables,
   );
 
-  const mediaName = "Product Guide.pdf";
   return (
     <div className={styles.messagePanelContainer}>
       <div className={styles.messagePanelContainer__messagesContainer}>

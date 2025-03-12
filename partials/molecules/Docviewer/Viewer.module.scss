@@ -16,9 +16,8 @@
   &__body:hover &__navigate_right {
     right: -6rem;
   }
-  &__body:hover &__navigate_bottom {
-    bottom: -6rem;
-    z-index: 1;
+  &__body:hover &__previews {
+    transform: translateY(14rem);
   }
   &__body:hover &__thumbnails {
     display: block;
@@ -43,16 +42,12 @@
       right: -4rem !important;
     }
   }
-  &__navigate_bottom {
-    height: 8rem;
-    width: 8rem;
-    bottom: -8rem;
-    z-index: -1;
-    clip-path: inset(0 0 75% 0);
-    &:hover {
-      clip-path: inset(0 0 50% 0);
-      bottom: -4rem;
-    }
+  &__previews {
+    bottom: 0;
+    transform: translateY(16rem);
+    // &:hover {
+    //   transform: translateY(12rem) !important;
+    // }
   }
   &__thumbnails {
     display: none;
@@ -547,7 +542,8 @@
   background-color: var(--background);
   width: 100%;
   box-sizing: border-box;
-
+  z-index: 1000000;
+  position: relative;
   button {
     background: none;
     border: none;
