@@ -8,10 +8,14 @@ import {
   faMessageDots,
   faRocket,
   faLayerGroup,
-  faMessagePen,
+  faPenToSquare,
+  faListCheck,
+  faChalkboard,
+  faNotes,
   faFolders,
   faMessages,
   faCommentLines,
+  faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCameraWeb as faCameraWebSolid,
@@ -131,10 +135,31 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
           iconSolid: faRocketSolid,
         },
         {
-          link: routes.library.blogs,
-          title: "Blogs",
-          icon: faMessagePen,
-          iconSolid: faMessagePenSolid,
+          link: routes.library.stream,
+          title: "Toolbox",
+          icon: faToolbox,
+          submenu: [
+            {
+              link: routes.library.blogs,
+              title: "Posts",
+              icon: faPenToSquare,
+            },
+            {
+              link: ``,
+              title: "Notes",
+              icon: faNotes,
+            },
+            {
+              link: ``,
+              title: "Canvas",
+              icon: faChalkboard,
+            },
+            {
+              link: ``,
+              title: "Task",
+              icon: faListCheck,
+            },
+          ],
         },
       ]}
       settings={
