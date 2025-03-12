@@ -59,10 +59,12 @@ import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { SpaceCardSmall } from "@atomic/organism/Cards/RecentSpace/Community.component";
 import { useParams } from "next/navigation";
 import { GET_SHARED_SPACES } from "@graphql/space.graphql";
+import createNumArray from "utils/arrar/createNumArray";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
-// export interface PageProps {
-//   params: { profile: string; space: string; room: string };
-// }
+export interface PageProps {
+  params: { profile: string; space: string; room: string };
+}
 
 const ProfileFeed = ({ params }: PageProps) => {
   const { space } = useSpace();
@@ -355,7 +357,7 @@ const mockEntity = {
 const SharedSpaces = () => {
   const params = useParams();
   const profileUserId = params?.profile || "";
-  const { data } = useQuery(GET_SHARED_SPACES, {
+  const { data, loading } = useQuery(GET_SHARED_SPACES, {
     variables: { input: { userId: profileUserId as string } },
   });
   // console.log({ data });
@@ -367,6 +369,8 @@ const SharedSpaces = () => {
         {data?.getSharedSpaces.total} Shared Space
       </span>
       <div className="pt-4 grid grid-cols-2 lg:grid-cols-3 gap-4">
+        {loading &&
+          createNumArray(6).map((arr) => <Skeleton key={arr} height={80} />)}
         {data?.getSharedSpaces?.spaces?.map((space) => {
           return <SpaceCardSmall key={space?._id} entity={space} />;
         })}
