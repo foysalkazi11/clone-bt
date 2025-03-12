@@ -93,21 +93,27 @@ const defaultActions: MeetupActions = {
   stopScreenShare: () => console.log("screen share stopped"),
   enableCanvas: () => console.log("canvas enabled"),
   disableCanvas: () => console.log("canvas disabled"),
-  switchCameraDevice: (deviceId: string) => console.log("Switched camera:", deviceId),
-  switchMicrophoneDevice: (deviceId: string) => console.log("Switched mic:", deviceId),
-  switchSpeakerDevice: (deviceId: string) => console.log("Switched speaker:", deviceId),
+  switchCameraDevice: (deviceId: string) =>
+    console.log("Switched camera:", deviceId),
+  switchMicrophoneDevice: (deviceId: string) =>
+    console.log("Switched mic:", deviceId),
+  switchSpeakerDevice: (deviceId: string) =>
+    console.log("Switched speaker:", deviceId),
   stay: (time: number) => console.log("stay time:", time),
   leave: (meetupId: string) => console.log("leaving meetup", meetupId),
-  pause: (disableSpeaker: boolean) => console.log("media stream paused", disableSpeaker),
+  pause: (disableSpeaker: boolean) =>
+    console.log("media stream paused", disableSpeaker),
   resume: () => console.log("media stream resumed"),
   applyPreviewChanges: () => console.log("preview changes applied"),
   emitDataMessage: async <EventType extends keyof MeetupDataChannelEvents>(
     event: EventType,
     data: MeetupDataChannelEvents[EventType],
-    options?: DataPublishOptions
-  ) => console.log("emitDataMessage:", event, data, options), startWhisper: (participantId: string) => console.log("Start whispering with:", participantId),
-  stopWhisper: (participantId: string) => console.log("Stop whispering with:", participantId),
-
+    options?: DataPublishOptions,
+  ) => console.log("emitDataMessage:", event, data, options),
+  startWhisper: (participantId: string) =>
+    console.log("Start whispering with:", participantId),
+  stopWhisper: (participantId: string) =>
+    console.log("Stop whispering with:", participantId),
 };
 
 // ✅ Default Permissions
