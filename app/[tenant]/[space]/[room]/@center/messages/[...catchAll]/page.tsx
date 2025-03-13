@@ -16,8 +16,7 @@ import UserMessageHeader from "@atomic/organism/Threads/partials/UserMessageHead
 const DirectMessage = () => {
   const isMd = useMediaQuery("md");
   const { left, right, toggle, closePanel } = usePanel();
-  const { profile, tenant } = useParams<{ profile: string; tenant: string }>();
-  console.log({ profile });
+  const { chat } = useParams<Params>();
 
   const centerPanel = useSwipe({
     onSwipedLeft: () => toggle("right"),
@@ -26,7 +25,7 @@ const DirectMessage = () => {
 
   const { data } = useQuery(GET_CHAT_INFO, {
     variables: {
-      chatId: profile,
+      chatId: chat,
     },
   });
   useEffect(() => {

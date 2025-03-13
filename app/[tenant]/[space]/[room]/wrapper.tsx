@@ -165,11 +165,11 @@ function getIcon(pathname: string, params: Params, spaceType: SpaceType) {
     };
   }
   // Direct Message Panel
-  else if (params.profile) {
+  else if (params.chat) {
     const item = findMenu({
       menus: LIBRARY_MENU,
       pathname,
-      splitter: `${params.profile}/conversation`,
+      splitter: `${params.chat}/conversation`,
     });
     return {
       icon: item?.icon || faFileCircleCheckLight,

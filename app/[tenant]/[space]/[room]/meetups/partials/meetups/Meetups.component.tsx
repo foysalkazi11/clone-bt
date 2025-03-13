@@ -1,7 +1,7 @@
 "use client";
 
 import { faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
@@ -37,7 +37,6 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import { MeetupJoinStatusComponent } from "@av-meetup-react/components";
-import useAuth from "../../../../../../../hooks/api/useAuth";
 import { useUser } from "../../../../../../../context/Auth.context";
 import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
 

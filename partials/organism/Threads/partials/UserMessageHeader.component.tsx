@@ -87,7 +87,7 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
   console.log(users);
 
   const router = useRouter();
-  const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
+  const { chat } = useParams<Params>();
   const { id: userId } = useUser();
   const pathName = usePathname();
   const { isHome, space, id: spaceId } = useSpace();
@@ -135,7 +135,7 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
 
   const { headline, icon, isPrivate, iconColor, onGoBack } = useMemo(() => {
     // Direct Message
-    if (profile && memberName) {
+    if (chat && memberName) {
       return {
         headline: memberName,
         icon: faUser,
@@ -198,7 +198,21 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
     else {
       return { headline: "", icon: null, onGoBack: null };
     }
-  }, [isHome, isRoom, memberName, name, navigation, profile, router, space]);
+  }, [
+    accessStatus,
+    chat,
+    hubSettingInfo?.settings.spaceAccess,
+    isHome,
+    isRoom,
+    memberName,
+    name,
+    navigation,
+    router,
+    space.accessStatus,
+    space.hubSettingInfo?.settings.spaceAccess,
+    space.name,
+    space.spaceType,
+  ]);
 
   const closeSuggestion = () => {
     setShowSuggestionBox(false);
@@ -253,6 +267,8 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
       html = content;
     }
 
+    const profile = "";
+
     return (
       <div className={styles.userInfo}>
         <div className="flex items-center">
@@ -296,6 +312,8 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
       })),
     );
   };
+
+  const profile = "";
 
   return (
     <>
