@@ -23,6 +23,17 @@
       object-fit: cover;
     }
   }
+  &__heroSmallCard {
+    position: relative;
+    width: 100%;
+    height: auto;
+
+    img {
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+    }
+  }
   &__content {
     // height: 7.5rem;
     height: auto;
@@ -31,6 +42,25 @@
     justify-content: center;
     gap: 0.4375rem;
     padding: 1.6875rem 1.125rem 2.5rem;
+    color: var(--foreground);
+    span {
+      font-size: 0.875rem;
+    }
+    h5 {
+      font-weight: 500;
+      font-size: 1rem;
+      text-transform: capitalize;
+      color: var(--foreground-dark);
+    }
+  }
+  &__contentSmallCard {
+    // height: 7.5rem;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.4375rem;
+    padding: 0.5rem 0;
     color: var(--foreground);
     span {
       font-size: 0.875rem;

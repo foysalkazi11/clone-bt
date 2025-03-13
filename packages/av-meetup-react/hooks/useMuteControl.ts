@@ -45,9 +45,14 @@ export function useMuteControl(participants: RemoteParticipant[]) {
   const muteAllExceptSpeaker = () => {
     console.log("muteAllExceptSpeaker() called")
     // Identify the speaker (participant with the highest audio level)
-    const speaker = participants.reduce((prev, curr) => {
-      return prev.audioLevel > curr.audioLevel ? prev : curr;
-    }, participants[0]);
+    const speaker = participants.length
+      ? participants.reduce((prev, curr) =>
+        prev.audioLevel > curr.audioLevel ? prev : curr
+        , participants[0])
+      : null;
+
+      if (!speaker) return; // Avoid unnecessary operations
+
 
     // Filter out the speaker
     const participantsToMute = participants.filter((p) => p.sid !== speaker.sid);
@@ -71,6 +76,7 @@ export function useMuteControl(participants: RemoteParticipant[]) {
       speaker.identity);
   };
 
+
   const unmuteAll = () => {
     console.log("unmuteAll emitDataMessage ");
     actions.emitDataMessage("audio-control", {
@@ -92,7 +98,7 @@ export function useMuteControl(participants: RemoteParticipant[]) {
           destinationIdentities: [participant.identity],
         },
       );
-       }
+    }
   };
 
   const unmute = (participantId: string) => {
@@ -112,6 +118,6 @@ export function useMuteControl(participants: RemoteParticipant[]) {
       );
     }
   };
-
-  return { muteAll, unmuteAll, muteAllExceptSpeaker, mute, unmute };
+  
+  return { muteAll, muteAllExceptSpeaker, unmuteAll, mute, unmute };
 }

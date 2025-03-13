@@ -52,6 +52,8 @@ const Mirror = ({
       <div className={styles.mirrorContainer__imageContainer}>
         {state.isCameraEnabled ? (
           <CameraPreview
+            autoPlay
+            playsInline
             // width={"100%"}
             // height={"20.0000rem"}
             className={`${styles.mirrorContainer__imageContainer__preview}`}

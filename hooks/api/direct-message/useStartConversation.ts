@@ -3,6 +3,7 @@ import { START_CONVERSATION } from "@graphql/direct-message.graphql";
 import { ChatHistoryEnum } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { usePanel } from "context/Panel.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
 import { useRouter } from "next/navigation";
 import routes from "routes";
@@ -10,6 +11,7 @@ import routes from "routes";
 const useStartConversation = () => {
   const router = useRouter();
   const navigation = useNavigation();
+  const isMd = useMediaQuery("sm");
   const { id } = useUser();
   const [createChat, { loading }] = useMutation(START_CONVERSATION);
   const { closePanel } = usePanel();
@@ -42,7 +44,9 @@ const useStartConversation = () => {
         ],
       }),
     );
-    closePanel("right");
+    if (isMd) {
+      closePanel("right");
+    }
   }
   return { startConversation, loading };
 };

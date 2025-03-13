@@ -25,13 +25,12 @@ export function VideoTrackView(props: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    if (ref.current) {
-      if (props.videoTrack) {
-        // ref.current.srcObject = props.mediaStream; // not showing video using this appraoch
-        props.videoTrack?.attach(ref.current); // changed to this approach to display the video
-      } else {
-        ref.current.srcObject = null;
-      }
+    if (!ref.current) return;
+    if (props.videoTrack) {
+      // ref.current.srcObject = props.mediaStream; // not showing video using this appraoch
+      props.videoTrack?.attach(ref.current); // changed to this approach to display the video
+    } else {
+      ref.current.srcObject = null;
     }
   }, [props.videoTrack, ref]);
 
