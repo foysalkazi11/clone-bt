@@ -70,24 +70,6 @@ const Meetups = ({
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
-  const [permalink, setPermalink] = useState<AVMeetup | undefined>();
-  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
-  const meetupService = useMeetupService()
-
-  const createPermalink = async (value: TMeetupDetails) => {
-    try {
-      const isRoom = room !== "room";
-      const dataToSend: CreatePermaLinkDto = {
-        spaceId: (space as string) || "",
-        roomId: isRoom ? (room as string) : "",
-      };
-      const result = await meetupService?.getOrCreatePermanentMeeting(dataToSend);
-      setPermalink(result);
-    } catch (error) {
-      console.error("Failed to create permalink:", error);
-    }
-  }
-
   const menu: TMenu[] = useMemo(
     () => [
       {
@@ -99,17 +81,6 @@ const Meetups = ({
         title: "Schedule",
         icon: faCalendarDaysLight,
         handler: () => changePanel("scheduleMeetup"),
-      },
-      {
-        title: "Permalink",
-        icon: faLink,
-        handler: () => {
-          createPermalink({
-            meetupName: "Default Meetup", // Provide a default value
-            description: null,
-            invites: MeetupNowInvitesType.Everyone,
-          });
-        },
       },
     ],
     [changePanel],
