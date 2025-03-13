@@ -94,30 +94,50 @@ const CommunityCardSkeleton = () => {
 CommunityCard.Skeleton = CommunityCardSkeleton;
 
 type SpaceCardSmallProps = {
-  entity: GetSharedSpacesQuery["getSharedSpaces"]["spaces"][number];
+  entity:
+    | GetSharedSpacesQuery["getSharedSpaces"]["spaces"][number]
+    | GetAllRecentSpacesQuery["getAllRecentEntities"]["spaces"][number];
 };
 export const SpaceCardSmall = (props: SpaceCardSmallProps) => {
   const { entity } = props;
-  const { slug, name, spaceImage, _id, spaceType, description } = entity;
+  const { slug, name, _id, spaceType } = entity;
   const navigation = useNavigation();
   const [ref, hover] = useHover();
   const cardRoute = React.useMemo(() => {
     let route = "";
-    // if (props.entity.entityType === EntityEnum.Room) {
-    //   route = navigation.toSpace({
-    //     space: space?.slug,
-    //     page: routes.library.rooms,
-    //     extension: [slug, routes.library.participants],
-    //   });
-    // }
-
-    route = navigation.toSpace({
-      space: slug,
-      page: routes.library.participants,
-    });
+    //@ts-ignore
+    if (entity?.entityType) {
+      //@ts-ignore
+      if (entity?.entityType === EntityEnum.Room) {
+        route = navigation.toSpace({
+          space: slug,
+          page: routes.library.rooms,
+          extension: [slug, routes.library.participants],
+          keepContext: true,
+        });
+      }
+      //@ts-ignore
+      if (entity.entityType === EntityEnum.Space) {
+        route = navigation.toSpace({
+          space: slug,
+          page: routes.library.participants,
+          keepContext: true,
+        });
+      }
+    } else {
+      route = navigation.toSpace({
+        space: slug,
+        page: routes.library.participants,
+      });
+    }
 
     return route;
-  }, [navigation, slug]);
+    //@ts-ignore
+  }, [entity?.entityType, navigation, slug]);
+  //@ts-ignore
+  const spaceImage = entity?.spaceImage || entity?.image;
+  //@ts-ignore
+  const description = entity?.description || entity?.space?.description;
   return (
     <Link href={cardRoute} className={styles.community} ref={ref}>
       <article className={styles.community__heroSmallCard}>
@@ -142,9 +162,20 @@ export const SpaceCardSmall = (props: SpaceCardSmallProps) => {
 
       <footer className={styles.community__contentSmallCard}>
         {/* <span>{memberCount} Members</span> */}
-        <p className="flex items-center gap-2">
-          <Icon icon={faSpaceNofill} /> {name}
-        </p>
+        <div className="flex items-center gap-2">
+          <Icon
+            icon={
+              //@ts-ignore
+              entity?.entityType
+                ? //@ts-ignore
+                  entity.entityType === EntityEnum.Room
+                  ? faDoorOpen
+                  : faSpaceNofill
+                : faSpaceNofill
+            }
+          />{" "}
+          <span className="text-[12px]">{name}</span>
+        </div>
       </footer>
     </Link>
   );

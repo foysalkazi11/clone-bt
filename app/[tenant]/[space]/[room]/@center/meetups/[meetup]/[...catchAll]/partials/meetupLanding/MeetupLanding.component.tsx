@@ -55,7 +55,7 @@ const MeetupLanding = () => {
     useTimeTracker(
       new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
     );
-    const RecurringMeetDate = useRecurringMeetupDate(meetup);
+  const RecurringMeetDate = useRecurringMeetupDate(meetup);
 
   const meetEvent = React.useMemo(
     () =>
@@ -85,7 +85,7 @@ const MeetupLanding = () => {
       }
       return sessionStatus;
     },
-    [formattedDate, meetEvent],
+    [RecurringMeetDate, formattedDate, meetEvent],
   );
 
   const handleJoinMeetup = () => {
