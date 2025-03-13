@@ -48,6 +48,7 @@ import { MeetupNowInvitesType } from "data/spaces";
 import { z } from "zod";
 import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
 import { useTenant } from "context/Tenant.context";
+import { useMeetupService } from "@av-meetup-react/contexts";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -70,9 +71,8 @@ const Meetups = ({
   const { room, meetup, space } = useParams();
   const [permalink, setPermalink] = useState<AVMeetup | undefined>();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
-  const tenant = useTenant();
-  const tenantId = tenant.id
-  const meetupService = new MeetupService(tenantId);
+  const meetupService = useMeetupService()
+
   const createPermalink = async (value: TMeetupDetails) => {
     try {
       const isRoom = room !== "room";
@@ -89,7 +89,7 @@ const Meetups = ({
         })),
 
       };
-      const result = await meetupService.handleCreatePermaLink(dataToSend);
+      const result = await meetupService?.handleCreatePermaLink(dataToSend);
       setPermalink(result);
     } catch (error) {
       console.error("Failed to create permalink:", error);
