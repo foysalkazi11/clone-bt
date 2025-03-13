@@ -52,7 +52,8 @@ export async function uploadImageByPath(
   file: File,
   path: string = "tenant",
   config?: Options,
-) {
+  brand?: boolean,
+): Promise<any> {
   const options: Options = {
     maxSizeMB: 1,
     maxWidthOrHeight: 1200,
@@ -60,14 +61,25 @@ export async function uploadImageByPath(
     initialQuality: 0.8,
     ...config,
   };
-  return imageCompression(file, options).then((file) =>
-    axios({
+
+  let queryParams = `path=${path}`;
+  if (brand) queryParams += `&brand=${brand}`;
+
+  try {
+    const compressedFile = await imageCompression(file, options);
+    const response = await axios({
       method: "post",
       headers: {
         "content-type": "image/png",
       },
-      url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}/api/v1/space/upload_image?path=${path}`,
-      data: file,
-    }),
-  );
+      url: `${process.env.NEXT_PUBLIC_FILE_UPLOAD_API}/api/v1/space/upload_image?${queryParams}`,
+      data: compressedFile,
+    });
+    console.log("Image uploaded successfully");
+    console.log(response);
+    return response.data;
+  } catch (error) {
+    console.error("Error uploading image:", error);
+    throw error;
+  }
 }
