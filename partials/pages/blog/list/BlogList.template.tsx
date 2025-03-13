@@ -15,7 +15,7 @@ import { useRoom } from "context/Room.context";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import useDebounce from "hooks/useDebounce";
 import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { TBlogView, TSingleBlog } from "./types";
 import BlogModalView from "./partials/Modal";
 import BlogView from "./partials/Blog";
@@ -26,6 +26,8 @@ const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
   const { id } = useSpace();
   const { slug: roomId } = useRoom();
   const { id: userId } = useUser();
+
+  const params = useParams<Params>();
   const router = useRouter();
   const navigation = useNavigation();
 
@@ -56,6 +58,7 @@ const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
       input: {
         spaceId: id,
         roomSlug: roomId,
+        personalMessageId: params.chat ? userId : "",
         filter: { searchTerm: query },
         sortBy,
       },
@@ -70,6 +73,7 @@ const BlogList = ({ view = "pageView" }: { view?: TBlogView }) => {
           roomSlug: roomId,
           title: "Untitled" + Math.random(),
           author: userId,
+          personalMessageId: params.chat ? userId : "",
         },
       },
       onCompleted: (data) => {

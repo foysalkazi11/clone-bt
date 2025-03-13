@@ -42,7 +42,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
           icon: faRocket,
         },
         {
-          link: ``,
+          link: getRoute(chat, routes.library.blogs),
           title: "Toolbox",
           icon: faToolbox,
           submenu: [

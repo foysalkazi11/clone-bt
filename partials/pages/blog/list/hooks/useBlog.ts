@@ -31,8 +31,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
   const router = useRouter();
   const { toSpace } = useNavigation();
   const blogRoute = toSpace({
-    spaceType: spaceId.spaceType,
-    space: spaceId.slug,
+    space: spaceId?.slug || "home",
     page: routes.library.blogs,
     extension: [_id, "comments"],
     keepContext: true,
@@ -143,7 +142,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
     isHome,
     blogRoute,
     deleteBlog,
-    spaceId.slug,
+    spaceId?.slug,
     props.title,
     props.description,
     props.coverImage,

@@ -14,6 +14,7 @@ interface NavigationParams {
   extension?: string[];
   queryParams?: QueryParams;
   keepContext?: boolean;
+  keepDMContext?: boolean;
 }
 
 // Internal state for URL construction
@@ -94,6 +95,7 @@ const useNavigation = () => {
     // Navigate to space-level pages with optional room and meeting context
     toSpace: (url: NavigationParams, inRoom = false, inMeet = false) => {
       const context = getNavigationContext(url, inRoom, inMeet);
+      const path = buildPath(context);
       return buildPath(context);
     },
 

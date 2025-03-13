@@ -52,7 +52,7 @@ interface BlogDetailsProps {
   } & Params;
 }
 
-const BlogEdit = (props: BlogDetailsProps) => {
+const BlogCenterForm = (props: BlogDetailsProps) => {
   const { space, blogId, actionType } = props.params;
 
   const { slug: roomId } = useRoom();
@@ -243,4 +243,4 @@ const BlogEdit = (props: BlogDetailsProps) => {
   );
 };
 
-export default BlogEdit;
+export default BlogCenterForm;
