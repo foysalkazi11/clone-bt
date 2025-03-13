@@ -16,6 +16,7 @@ import {
   AVMeetupWithSession,
   ChangeLayoutInput,
   CreateMeetupInput,
+  CreatePermaLinkDto,
   DenyGuestRequestTypes,
   FilterOptionsInput,
   GetGuestMeetupInput,
@@ -664,7 +665,7 @@ export class MeetupService {
     }
   }
 
-  async handleCreatePermaLink(data: CreateMeetupInput): Promise<AVMeetup> {
+  async getOrCreatePermanentMeeting(data: CreatePermaLinkDto): Promise<AVMeetup> {
     console.log("Permalink called successfully:");
     try {
       const response = await this.client.mutate<CreatePermaLinkMeetupResponse, CreatePermaLinkMeetupVariables>({

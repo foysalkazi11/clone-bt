@@ -51,6 +51,12 @@ export interface MeetingAccessDto {
   level: MeetingAccessLevel;
 }
 
+export interface CreatePermaLinkDto {
+  metadata?: JSON
+  roomId: String
+  spaceId: String
+}
+
 // Updated interface using enums
 export interface CreateMeetupInput {
   spaceId: string | undefined;

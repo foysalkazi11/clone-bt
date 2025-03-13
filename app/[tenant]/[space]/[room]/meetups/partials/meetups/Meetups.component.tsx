@@ -26,6 +26,7 @@ import {
   AVMeetup,
   AVMeetupSession,
   CreateMeetupInput,
+  CreatePermaLinkDto,
   AVMeetup as MeetupType,
 } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
@@ -76,20 +77,11 @@ const Meetups = ({
   const createPermalink = async (value: TMeetupDetails) => {
     try {
       const isRoom = room !== "room";
-      const dataToSend: CreateMeetupInput = {
+      const dataToSend: CreatePermaLinkDto = {
         spaceId: (space as string) || "",
         roomId: isRoom ? (room as string) : "",
-        title: value.meetupName,
-        description: value.description || "",
-        type: AVMeetupType.Meeting,
-        everyone: value.invites === MeetupNowInvitesType.Everyone,
-        participants: selectedUsers?.map((user) => ({
-          email: user?.email || "",
-          id: user?._id,
-        })),
-
       };
-      const result = await meetupService?.handleCreatePermaLink(dataToSend);
+      const result = await meetupService?.getOrCreatePermanentMeeting(dataToSend);
       setPermalink(result);
     } catch (error) {
       console.error("Failed to create permalink:", error);

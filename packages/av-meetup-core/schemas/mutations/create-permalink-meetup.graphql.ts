@@ -1,9 +1,9 @@
 import { gql } from "@apollo/client";
 import { AV_MEETUP_GQL_SCHEMA } from "../general";
-import { AVMeetup, CreateMeetupInput } from "@av-meetup-core/types";
+import { AVMeetup, CreatePermaLinkDto } from "@av-meetup-core/types";
 
 export const CREATE_PERMALINK_MEETUP = gql`
-  mutation CreatePermaLinkMeetup($data: CreateMeetupDto!) {
+  mutation CreatePermaLinkMeetup($data: CreatePermaLinkDto!) {
     createPermaLinkMeetup(data: $data) {
       ${AV_MEETUP_GQL_SCHEMA}
     }
@@ -15,5 +15,5 @@ export interface CreatePermaLinkMeetupResponse {
 }
 
 export interface CreatePermaLinkMeetupVariables {
-  data: CreateMeetupInput;
+  data: CreatePermaLinkDto;
 }
