@@ -1,10 +1,16 @@
-import { useMemo } from "react";
+import React, { useMemo, HTMLProps } from "react";
 import { AVMeetup } from "@av-meetup-core/types";
 import dayjs from "dayjs";
 import { AVMeetupType } from "@av-meetup-core/enums";
 
-export const useRecurringMeetupDate = (meetup: AVMeetup | undefined) => {
-    return useMemo(() => {
+interface Props extends Omit<HTMLProps<HTMLSpanElement>, "children"> {
+    meetup: AVMeetup | undefined;
+}
+
+export const RecurringMeetupDate = (props: Props) => {
+    const { meetup, ...restProps } = props;
+
+    const date = useMemo(() => {
         if (meetup?.type === AVMeetupType.ScheduledMeeting) {
             if (meetup.recurring) {
                 const occurrences = meetup.occurences ?? [];
@@ -24,4 +30,10 @@ export const useRecurringMeetupDate = (meetup: AVMeetup | undefined) => {
         }
         return null;
     }, [meetup]);
+
+    if (!date) {
+        return null;
+    }
+
+    return <span {...restProps}>{date}</span>;
 };
