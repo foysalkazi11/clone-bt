@@ -45,13 +45,37 @@ type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
   updateEditMeetupId: (meetupId: string) => void;
 };
+
+export const isMeetupToday = (meetup: AVMeetup): boolean => {
+  if (!meetup.startTime) return false;
+  const today = new Date().toISOString().split("T")[0];
+  const meetupDate = meetup.startTime
+    ? new Date(meetup.startTime).toISOString().split("T")[0]
+    : "";
+
+  // console.log({ today, meetupDate });
+
+  return meetupDate === today;
+};
+
+export const meetsDisplayCriteria = (
+  meetup: AVMeetup,
+  space: string | string[],
+): boolean => {
+  return (
+    meetup?.status !== AVMeetupModeStatus.Closed &&
+    meetup.type !== AVMeetupType.DMMeet &&
+    meetup.spaceId === space
+  );
+};
+
 const Meetups = ({
   changePanel = () => {},
   updateEditMeetupId = () => {},
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
-  const { room, meetup, space } = useParams();
+  const { space } = useParams();
 
   const menu: TMenu[] = useMemo(
     () => [
@@ -101,20 +125,21 @@ const Meetups = ({
               {currentMeetups?.loading ? (
                 <MeetupSkeleton />
               ) : (
-                [...(currentMeetups?.meetups || [])].reverse().map((meetup) => {
-                  return (
-                    meetup?.status !== AVMeetupModeStatus.Closed &&
-                    meetup.type !== AVMeetupType.DMMeet &&
-                    meetup.spaceId === space && (
-                      <SingleMeetup
-                        key={meetup.id}
-                        meetup={meetup}
-                        changePanel={changePanel}
-                        updateEditMeetupId={updateEditMeetupId}
-                      />
-                    )
-                  );
-                })
+                [...(currentMeetups?.meetups || [])]
+                  .reverse()
+                  // .filter(isMeetupToday)
+                  .map((meetup) => {
+                    return (
+                      meetsDisplayCriteria(meetup, space) && (
+                        <SingleMeetup
+                          key={meetup.id}
+                          meetup={meetup}
+                          changePanel={changePanel}
+                          updateEditMeetupId={updateEditMeetupId}
+                        />
+                      )
+                    );
+                  })
               )}
             </>
           ) : (
@@ -126,7 +151,7 @@ const Meetups = ({
   );
 };
 
-const meetIcon = (meetupType: AVMeetupType) => {
+export const meetIcon = (meetupType: AVMeetupType) => {
   let icon = faCirclePlay;
   switch (meetupType) {
     case AVMeetupType.DMMeet:
@@ -278,7 +303,6 @@ const SingleMeetup = ({
         },
       },
     ];
-    //http://localhost:3000/blending/kazi's-space/meetups/67604c64e81dd966d2b397d5/stream
     if (meetup.type === AVMeetupType.ScheduledMeeting) {
       menuArray.push({
         title: "View",

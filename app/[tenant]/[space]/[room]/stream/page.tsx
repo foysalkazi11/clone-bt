@@ -16,7 +16,7 @@ const Stream = ({ params }: StreamProps) => {
       <Actionbar title={isHub ? "Streams" : "Dashboard"}>
         <IconButton icon={faGear} variant="outline" />
       </Actionbar>
-      <div className="p-8">{isHub ? <Spacelist /> : <Dashboard />}</div>
+      {isHub ? <Spacelist /> : <Dashboard />}
     </Fragment>
   );
 };
