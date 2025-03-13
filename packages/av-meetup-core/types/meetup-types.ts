@@ -7,6 +7,7 @@ import {
   AVMeetupType,
   DurationUnit,
   MeetingJoinStatusEnum,
+  MeetupOccurrenceStatusEnum,
   MeetupSessionStateEnum,
 } from "../enums";
 import {
@@ -26,6 +27,15 @@ export interface MeetupRecurrence {
   monthlyWeek?: number;
   monthlyDay?: AVMeetupDaysEnum;
 }
+export interface MeetupOccurrenceResponse {
+  date: Date
+  didOccur: Boolean
+  duration: number
+  endedAt: Date
+  oid: String
+  startedAt: Date
+  status: MeetupOccurrenceStatusEnum
+  }
 export interface AVMeetup {
   id?: string;
   uid?: string;
@@ -43,6 +53,7 @@ export interface AVMeetup {
   tenantId: string;
   roomId: string;
   recurring: boolean;
+  occurences?: MeetupOccurrenceResponse,
   recurrence?: MeetupRecurrence;
   waitingRoom?: WaitingRoomDto;
   meetingAccess?: MeetingAccessDto;

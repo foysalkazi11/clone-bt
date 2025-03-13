@@ -664,17 +664,17 @@ export class MeetupService {
     }
   }
 
-  async handleCreatePermaLink(dataToSend: CreateMeetupInput): Promise<AVMeetup|undefined> {
+  async handleCreatePermaLink(data: CreateMeetupInput): Promise<AVMeetup> {
     console.log("Permalink called successfully:");
     try {
-      const { data } = await this.client.mutate<CreatePermaLinkMeetupResponse, CreatePermaLinkMeetupVariables>({
-        mutation: CREATE_PERMALINK_MEETUP, // Ensure this mutation is defined and imported
+      const response = await this.client.mutate<CreatePermaLinkMeetupResponse, CreatePermaLinkMeetupVariables>({
+        mutation: CREATE_PERMALINK_MEETUP, 
         variables: {
-          data: dataToSend,
+          data
         },
       });
   
-      return data?.createPermaLinkMeetup; // Return null if no data was received
+      return response.data!.createPermaLinkMeetup; // Return null if no data was received
     } catch (error) {
       throw new ApolloError(error as ApolloError)
     }

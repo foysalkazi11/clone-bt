@@ -47,6 +47,7 @@ import { MeetupService } from "@av-meetup-core/services";
 import { MeetupNowInvitesType } from "data/spaces";
 import { z } from "zod";
 import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
+import { useTenant } from "context/Tenant.context";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -67,10 +68,11 @@ const Meetups = ({
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
-  const meetupService = new MeetupService();
-  const [permalink, setPermalink] = useState<AVMeetup|undefined>();
-  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]); // Selected users
-
+  const [permalink, setPermalink] = useState<AVMeetup | undefined>();
+  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
+  const tenant = useTenant();
+  const tenantId = tenant.id
+  const meetupService = new MeetupService(tenantId);
   const createPermalink = async (value: TMeetupDetails) => {
     try {
       const isRoom = room !== "room";
@@ -116,7 +118,7 @@ const Meetups = ({
             invites: MeetupNowInvitesType.Everyone,
           });
         },
-      },      
+      },
     ],
     [changePanel],
   );
