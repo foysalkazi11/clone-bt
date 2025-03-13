@@ -940,6 +940,7 @@ export type CreateNewSpaceArchive = {
   icon?: InputMaybe<Scalars["String"]["input"]>;
   link?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
+  personalMessageId?: InputMaybe<Scalars["ID"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogs?: InputMaybe<Array<Scalars["ID"]["input"]>>;
@@ -973,6 +974,7 @@ export type CreateNewSpaceBlog = {
   mediaLength?: InputMaybe<Scalars["Float"]["input"]>;
   mediaUrl?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["ID"]["input"]>;
+  personalMessageId?: InputMaybe<Scalars["String"]["input"]>;
   publishDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
@@ -1513,6 +1515,7 @@ export type GetAllSpaceBlogInput = {
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
+  personalMessageId?: InputMaybe<Scalars["ID"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
@@ -2510,6 +2513,7 @@ export type Message = ICommonMessage & {
   mediaInfo?: Maybe<BasicMediaDataType>;
   meetInfo?: Maybe<BasicMeetup>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
+  messageType?: Maybe<Scalars["String"]["output"]>;
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
   pinnedBy?: Maybe<Array<Scalars["String"]["output"]>>;
@@ -2578,6 +2582,7 @@ export type MessageInput = {
   /**   images: [ImageInput] */
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
+  personalMessageId?: InputMaybe<Scalars["ID"]["input"]>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
   privateMessageReceivers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   receiverId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -3762,6 +3767,7 @@ export type Query = {
   listMessagesForSpace: MessageConnection;
   listNotification: Notification;
   listPinMessages: PinMessageList;
+  listRecentContacts: RecentContacts;
   listSingleUserMessages: MessageConnection;
   listUserFileBundle: MediaTypesWithNextToken;
   listUserFileBundleForDirectMessage: MediaTypesWithNextToken;
@@ -4158,6 +4164,10 @@ export type QueryListPinMessagesArgs = {
   input: PinQueryInput;
 };
 
+export type QueryListRecentContactsArgs = {
+  input: RecentContactsInput;
+};
+
 export type QueryListSingleUserMessagesArgs = {
   input: SingleUserMessagesInput;
 };
@@ -4213,6 +4223,17 @@ export type QuietHoursInputData = {
   hours: Scalars["Int"]["input"];
   minutes: Scalars["Int"]["input"];
   shift: ShiftEnum;
+};
+
+export type RecentContacts = {
+  __typename?: "RecentContacts";
+  items: Array<Message>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type RecentContactsInput = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export enum Recording {

@@ -25,6 +25,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useParams } from "next/navigation";
 import { CONTENT_ACCESS } from "data/access";
 import { ARCHIVE_TYPE } from "data/shelf";
+import { useUser } from "context/Auth.context";
 
 const archiveSchema = z.object({
   name: z.string(),
@@ -58,8 +59,10 @@ const ShelfForm = (props: ArchiveFormProps) => {
   } = props;
 
   const isEdit = (id && id !== "") || false;
-  const { space: spaceId } = useParams<Params>();
+
+  const { id: userId } = useUser();
   const { slug: roomSlug } = useRoom();
+
   const [shelfType, setShelfType] = useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
   );
@@ -68,6 +71,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
   );
   const [viewOnly, setViewOnly] = useState<boolean>(false);
 
+  const { space: spaceId } = useParams<Params>();
   const methods = useForm<TArchive>({
     resolver: zodResolver(archiveSchema),
     defaultValues: archiveDefault,
@@ -142,6 +146,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
               access: shelfType,
               users: [],
               groupIds: [],
+              personalMessageId: userId,
               meetId,
               viewOnly,
             },

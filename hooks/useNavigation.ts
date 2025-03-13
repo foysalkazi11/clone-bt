@@ -96,6 +96,13 @@ const useNavigation = () => {
       const context = getNavigationContext(url, inRoom, inMeet);
       return buildPath(context);
     },
+
+    // Navigate to dm panel
+    toConversation: (url: NavigationParams, inRoom = false, inMeet = false) => {
+      const properties = {};
+      const context = getNavigationContext(url, inRoom, inMeet);
+      return buildPath(context);
+    },
   };
 };
 

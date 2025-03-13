@@ -30,6 +30,8 @@ export type ActionbarProps = React.ComponentPropsWithRef<"header"> & {
   titlePrefix?: React.ReactNode;
   image?: string;
   hasSearch?: boolean;
+  /* To use browser native back operation */
+  goBack?: boolean;
   onAdd?: () => void;
   onSearch?: () => void;
   onClose?: () => void;
@@ -55,6 +57,7 @@ const Actionbar = (props: ActionbarProps) => {
     titlePrefix,
     className,
     backIconProps = {},
+    goBack,
     ...rest
   } = props;
 
@@ -82,7 +85,7 @@ const Actionbar = (props: ActionbarProps) => {
     <header className={`${styles.header} ${className}`} {...rest}>
       <div className={styles.header__leftSide}>
         <h2 ref={ref} className={styles.header__headline}>
-          {(isMobile || onBack || onCustomBack) && (
+          {(isMobile || onBack || onCustomBack || goBack) && (
             <IconButton
               variant="fade"
               icon={faArrowLeft}
@@ -90,7 +93,7 @@ const Actionbar = (props: ActionbarProps) => {
               className="mr-2"
               iconColor={isMobile ? undefined : "primary"}
               onClick={() => {
-                //Custom back button
+                if (goBack) return router.back();
                 if (onBack) router.push(onBack());
                 else if (onCustomBack) onCustomBack();
                 else toggle("right");
