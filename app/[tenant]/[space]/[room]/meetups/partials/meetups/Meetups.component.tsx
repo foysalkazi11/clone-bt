@@ -46,6 +46,7 @@ import { CREATE_PERMALINK_MEETUP } from "@av-meetup-core/schemas/mutations/creat
 import { MeetupService } from "@av-meetup-core/services";
 import { MeetupNowInvitesType } from "data/spaces";
 import { z } from "zod";
+import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -67,7 +68,7 @@ const Meetups = ({
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
   const meetupService = new MeetupService();
-  const [permalink, setPermalink] = useState<string | null>(null);
+  const [permalink, setPermalink] = useState<AVMeetup|undefined>();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]); // Selected users
 
   const createPermalink = async (value: TMeetupDetails) => {
@@ -423,9 +424,24 @@ const SingleMeetup = ({
         >
           {meetup?.title}
         </h3>
-        <Menu items={menu} placement="bottom-start">
-          <IconButton size={32} icon={faEllipsisV} />
-        </Menu>
+        <div className="flex items-center gap-2">
+          {meetup.type === AVMeetupType.ScheduledMeeting && (
+            <MeetupJoinStatusComponent
+              participants={meetup?.participants}
+              userId={user.id}
+              email={user.email}
+              style={{ color: "blue" }}
+            >
+              {(status) => {
+                const { icon, color } = meetingJoinStatus(status);
+                return <Icon icon={icon} size={18} color={color} />;
+              }}
+            </MeetupJoinStatusComponent>
+          )}
+          <Menu items={menu} placement="bottom-start">
+            <IconButton size={32} icon={faEllipsisV} />
+          </Menu>
+        </div>
       </div>
 
       <p>{meetup?.description || ""}</p>
@@ -435,18 +451,6 @@ const SingleMeetup = ({
         {meetupStatus(meetup?.type, meetup?.session as AVMeetupSession)}{" "}
       </span>
 
-      {meetup.type === AVMeetupType.ScheduledMeeting && (
-        <MeetupJoinStatusComponent
-          participants={meetup?.participants}
-          userId={user.id}
-          email={user.email}
-          style={{ color: "blue" }}
-        >
-          {(state) => {
-            return <>{state}</>;
-          }}
-        </MeetupJoinStatusComponent>
-      )}
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
         meetup?.session ? (
           <MeetupButton

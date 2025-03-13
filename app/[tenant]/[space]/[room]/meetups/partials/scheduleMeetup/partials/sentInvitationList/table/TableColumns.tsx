@@ -19,6 +19,7 @@ import {
   faHourglassStart,
 } from "@fortawesome/pro-solid-svg-icons";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { MeetingJoinStatusEnum as MeetingJoinStatusEnumMeetup } from "@av-meetup-core/enums";
 
 const columnHelper = createColumnHelper<TRequestList>();
 export const columns = (
@@ -74,32 +75,16 @@ export const columns = (
   }),
   columnHelper.accessor("userId.role", {
     cell: (info) =>
-      capitalizeFirstLetter(info.getValue()?.toLocaleLowerCase() || ""),
+      capitalizeFirstLetter(info.getValue()?.toLocaleLowerCase() || "Guest"),
     header: () => "ROLE",
     size: 100,
   }),
   columnHelper.accessor("meetingJoinStatus", {
     cell: (info) => {
       const status = info.getValue() || "";
-      const { icon, color } = (() => {
-        let data = { icon: faCircleCheck, color: "#22C55E" };
-        switch (status) {
-          case MeetingJoinStatusEnum.Yes:
-            break;
-          case MeetingJoinStatusEnum.Waiting:
-            data = { icon: faHourglassStart, color: "#707070" };
-            break;
-          case MeetingJoinStatusEnum.No:
-            data = { icon: faCircleMinus, color: "#EF4444" };
-            break;
-          case MeetingJoinStatusEnum.Maybe:
-            data = { icon: faCircleQuestion, color: "#EBB611" };
-            break;
-          default:
-            break;
-        }
-        return data;
-      })();
+      const { icon, color } = meetingJoinStatus(
+        status as MeetingJoinStatusEnum,
+      );
       return <Icon icon={icon} size={18} color={color} />;
     },
     header: () => "STATUS",
@@ -228,3 +213,26 @@ function IndeterminateCheckbox({
     />
   );
 }
+
+export const meetingJoinStatus = (
+  status: MeetingJoinStatusEnum | MeetingJoinStatusEnumMeetup,
+) => {
+  let data = { icon: faCircleCheck, color: "#22C55E" };
+  switch (status) {
+    case MeetingJoinStatusEnum.Yes || MeetingJoinStatusEnumMeetup.Yes:
+      break;
+    case MeetingJoinStatusEnum.Waiting || MeetingJoinStatusEnumMeetup.Waiting:
+      data = { icon: faHourglassStart, color: "#707070" };
+      break;
+    case MeetingJoinStatusEnum.No || MeetingJoinStatusEnumMeetup.No:
+      data = { icon: faCircleMinus, color: "#EF4444" };
+      break;
+    case MeetingJoinStatusEnum.Maybe || MeetingJoinStatusEnumMeetup.Maybe:
+      data = { icon: faCircleQuestion, color: "#EBB611" };
+      break;
+    default:
+      data = { icon: faHourglassStart, color: "#707070" };
+      break;
+  }
+  return data;
+};

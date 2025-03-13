@@ -23,10 +23,10 @@ $headerHeight: 4.0625rem;
     overflow: hidden;
     &__text {
       @include respond(sm) {
-        // max-width: 100px; // or any specific width you want
-        // white-space: nowrap;
-        // overflow: hidden;
-        // text-overflow: ellipsis;
+        max-width: 120px; // or any specific width you want
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       // overflow: hidden;
       // display: -webkit-box;

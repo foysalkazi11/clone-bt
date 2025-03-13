@@ -65,6 +65,7 @@ export interface MeetupState {
   localTracks: LocalTrack<Track.Kind>[];
   layout: string;
   pinnedSpeakers: string[];
+  isPinned: boolean;
   presenters: Participant[];
   participantsInfo: MeetupParticipantMetadata[];
   isPreviewActive: boolean;

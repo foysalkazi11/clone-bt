@@ -8,16 +8,18 @@ import {
   faCommentLines,
   faLayerGroup,
   faThumbTack,
+  faMessages,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
   faAt as faAtSolid,
   faCommentLines as faCommentLinesSolid,
   faLayerGroup as faLayerGroupSolid,
   faThumbTack as faThumbTackSolid,
+  faMessages as faMessagesSolid,
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { act, Fragment } from "react";
 
-import styles from "./page.module.scss";
+import styles from "./index.module.scss";
 import { useRouter, useSearchParams } from "next/navigation";
 import { HubMessageFilterTypeEnum } from "@type/graphql";
 import Link from "next/link";
@@ -113,7 +115,7 @@ const Contents = () => {
 export default Stream;
 
 const CATEGORIES = [
-  { title: "All", icon: faLayerGroup, active: faLayerGroupSolid, type: "" },
+  { title: "All", icon: faMessages, active: faMessagesSolid, type: "" },
   {
     title: "Saved Items",
     icon: faThumbTack,

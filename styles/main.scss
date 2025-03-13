@@ -45,3 +45,9 @@
     height: 100%;
   }
 }
+
+@media (pointer: coarse) {
+  a:hover {
+    all: revert-layer;
+  }
+}

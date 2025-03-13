@@ -121,7 +121,7 @@ import {
   ReScheduleMeetupResponse,
   ReScheduleMeetupVariables,
 } from "@av-meetup-core/schemas/mutations/re-schedule-meetup.graphql";
-import { CREATE_PERMALINK_MEETUP } from "@av-meetup-core/schemas/mutations/create-permalink-meetup.graphql"; 
+import { CREATE_PERMALINK_MEETUP, CreatePermaLinkMeetupResponse, CreatePermaLinkMeetupVariables } from "@av-meetup-core/schemas/mutations/create-permalink-meetup.graphql"; 
 import {
   GET_NEXT_UPCOMING_MEETUP_SCHEDULE,
   GetNextMeetupScheduleResponse,
@@ -204,12 +204,12 @@ export class MeetupService {
 
   constructor(tenantId?: string) {
     if (tenantId) {
-      this.tenantId = tenantId;
+      this.tenantId = tenantId??this.tenantId;
     }
   }
 
   update(tenantId: string) {
-    this.tenantId = tenantId;
+    this.tenantId = tenantId??this.tenantId;
   }
 
   async joinMeetup(
@@ -664,25 +664,19 @@ export class MeetupService {
     }
   }
 
-  async handleCreatePermaLink(dataToSend: CreateMeetupInput): Promise<any> {
+  async handleCreatePermaLink(dataToSend: CreateMeetupInput): Promise<AVMeetup|undefined> {
     console.log("Permalink called successfully:");
     try {
-      const { data } = await this.client.mutate({
+      const { data } = await this.client.mutate<CreatePermaLinkMeetupResponse, CreatePermaLinkMeetupVariables>({
         mutation: CREATE_PERMALINK_MEETUP, // Ensure this mutation is defined and imported
         variables: {
           data: dataToSend,
         },
       });
   
-      if (data?.createPermaLinkMeetup) {
-        console.log("Permalink created successfully:", data.createPermaLinkMeetup);
-        return data.createPermaLinkMeetup;
-      }
-  
-      return null; // Return null if no data was received
+      return data?.createPermaLinkMeetup; // Return null if no data was received
     } catch (error) {
-      console.error("Error creating permalink:", error);
-      throw error; // Rethrow the error for better error handling
+      throw new ApolloError(error as ApolloError)
     }
   }
   

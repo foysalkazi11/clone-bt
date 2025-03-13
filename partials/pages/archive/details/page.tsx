@@ -125,7 +125,12 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
           },
           {
             label: "Comments",
-            content: <Comments version={mediaId?._id!} />,
+            content: (
+              <Comments
+                version={media?._id || ""}
+                mediaName={media?.name || ""}
+              />
+            ),
           },
         ]}
       />

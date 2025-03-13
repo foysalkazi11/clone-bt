@@ -65,12 +65,11 @@ export class PreviewManager {
   }
 
   private async createTracks(): Promise<CreateLocalTracksOptions> {
-    // const devices = await this.getDevices();
+    const devices = await this.getDevices();
     const activeDeviceMap = this.activeDeviceMap.value;
 
-    const mediaDevices = await navigator.mediaDevices.enumerateDevices();
-    const audio = mediaDevices.filter((device) => device.kind === "audioinput");
-    const video = mediaDevices.filter((device) => device.kind === "videoinput");
+    const audio = devices.audioInput
+    const video = devices.videoInput
     const videoDevice = video[0];
     const audioDevice = audio[0];
 

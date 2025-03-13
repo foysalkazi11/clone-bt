@@ -10,10 +10,10 @@ export const CREATE_PERMALINK_MEETUP = gql`
   }
 `;
 
-export interface createPermaLinkMeetupResponse {
+export interface CreatePermaLinkMeetupResponse {
   createPermaLinkMeetup: AVMeetup;
 }
 
-export interface createPermaLinkMeetupVariables {
+export interface CreatePermaLinkMeetupVariables {
   data: CreateMeetupInput;
 }
