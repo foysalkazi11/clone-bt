@@ -17,3 +17,4 @@ export * from "./join-peek-guest.graphql";
 export * from "./accept-guest-request";
 export * from "./deny-guest-request";
 export * from "./guest-request-action";
+export * from "./create-permalink-meetup.graphql"

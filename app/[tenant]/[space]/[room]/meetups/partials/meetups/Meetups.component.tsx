@@ -1,7 +1,7 @@
 "use client";
 
 import { faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
@@ -25,6 +25,8 @@ import { useParams, useRouter } from "next/navigation";
 import {
   AVMeetup,
   AVMeetupSession,
+  CreateMeetupInput,
+  CreatePermaLinkDto,
   AVMeetup as MeetupType,
 } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
@@ -37,22 +39,37 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import { MeetupJoinStatusComponent } from "@av-meetup-react/components";
-import useAuth from "../../../../../../../hooks/api/useAuth";
 import { useUser } from "../../../../../../../context/Auth.context";
+import { faLink } from "@fortawesome/pro-solid-svg-icons";
+import { gql, useMutation } from "@apollo/client";
+import useAuth from "hooks/api/useAuth";
+import { CREATE_PERMALINK_MEETUP } from "@av-meetup-core/schemas/mutations/create-permalink-meetup.graphql";
+import { MeetupService } from "@av-meetup-core/services";
+import { MeetupNowInvitesType } from "data/spaces";
+import { z } from "zod";
 import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
+import { useTenant } from "context/Tenant.context";
+import { useMeetupService } from "@av-meetup-react/contexts";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
   updateEditMeetupId: (meetupId: string) => void;
 };
+const meetupDetailsSchema = z.object({
+  meetupName: z.string().trim().min(1, { message: "Meetup name required" }),
+  description: z.string().nullable(),
+  invites: z.nativeEnum(MeetupNowInvitesType),
+  // participants: z.array(UserProfile),
+});
+type TMeetupDetails = z.infer<typeof meetupDetailsSchema>;
+
 const Meetups = ({
-  changePanel = () => {},
-  updateEditMeetupId = () => {},
+  changePanel = () => { },
+  updateEditMeetupId = () => { },
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
-
   const menu: TMenu[] = useMemo(
     () => [
       {
@@ -205,8 +222,8 @@ type SingleMeetupProps = MeetupProps & { meetup: MeetupType };
 
 const SingleMeetup = ({
   meetup,
-  updateEditMeetupId = () => {},
-  changePanel = () => {},
+  updateEditMeetupId = () => { },
+  changePanel = () => { },
 }: SingleMeetupProps) => {
   const { room, space } = useParams();
   const { toSpace } = useNavigation();
@@ -273,8 +290,8 @@ const SingleMeetup = ({
             `/${meetup.id}/stream`;
           navigator.clipboard
             .writeText(meetupLink)
-            .then(() => {})
-            .catch(() => {});
+            .then(() => { })
+            .catch(() => { });
         },
       },
     ];
