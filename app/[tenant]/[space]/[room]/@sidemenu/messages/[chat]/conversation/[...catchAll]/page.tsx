@@ -27,7 +27,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       basePath={getRoute(chat, "")}
       libraries={[
         {
-          link: routes.library.shelves,
+          link: getRoute(chat, routes.library.shelves),
           title: "Shelves",
           icon: faFolders,
         },
