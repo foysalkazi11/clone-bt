@@ -4447,6 +4447,7 @@ export type ShelfVersion = {
   _id: Scalars["ID"]["output"];
   accessStatus?: Maybe<InviteStatusType>;
   archiveInfo: SimpleSpaceArchive;
+  createAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<Scalars["ID"]["output"]>;
   files?: Maybe<Array<Scalars["String"]["output"]>>;
   groupIds?: Maybe<Array<BasicGroup>>;
@@ -4641,7 +4642,7 @@ export type SpaceBlog = {
   ratingsCount?: Maybe<Scalars["Float"]["output"]>;
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceBlogType?: Maybe<SpaceBlogTypeEnum>;
-  spaceId: BasicSpace;
+  spaceId?: Maybe<BasicSpace>;
   title: Scalars["String"]["output"];
   totalRatings?: Maybe<Scalars["Float"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
@@ -4720,6 +4721,7 @@ export type SpaceMessageInput = {
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<MessageOrderType>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
+  personalMessageId?: InputMaybe<Scalars["String"]["input"]>;
   prevToken?: InputMaybe<Scalars["String"]["input"]>;
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
@@ -5722,12 +5724,12 @@ export type BlogFragment = {
     lastName?: string | null;
     displayName: string;
   } | null;
-  spaceId: {
+  spaceId?: {
     __typename?: "BasicSpace";
     name: string;
     slug: string;
     spaceType: string;
-  };
+  } | null;
 };
 
 export type CreateBlogMutationVariables = Exact<{
@@ -5763,12 +5765,12 @@ export type CreateBlogMutation = {
       lastName?: string | null;
       displayName: string;
     } | null;
-    spaceId: {
+    spaceId?: {
       __typename?: "BasicSpace";
       name: string;
       slug: string;
       spaceType: string;
-    };
+    } | null;
   };
 };
 
@@ -5805,12 +5807,12 @@ export type EditBlogMutation = {
       lastName?: string | null;
       displayName: string;
     } | null;
-    spaceId: {
+    spaceId?: {
       __typename?: "BasicSpace";
       name: string;
       slug: string;
       spaceType: string;
-    };
+    } | null;
   };
 };
 
@@ -5859,12 +5861,12 @@ export type BlogsQuery = {
         lastName?: string | null;
         displayName: string;
       } | null;
-      spaceId: {
+      spaceId?: {
         __typename?: "BasicSpace";
         name: string;
         slug: string;
         spaceType: string;
-      };
+      } | null;
     }>;
   };
 };
@@ -5902,12 +5904,12 @@ export type GetASpaceBlogByIdQuery = {
       lastName?: string | null;
       displayName: string;
     } | null;
-    spaceId: {
+    spaceId?: {
       __typename?: "BasicSpace";
       name: string;
       slug: string;
       spaceType: string;
-    };
+    } | null;
   };
 };
 
@@ -5959,12 +5961,12 @@ export type GetAllPopularBlogsQuery = {
         lastName?: string | null;
         displayName: string;
       } | null;
-      spaceId: {
+      spaceId?: {
         __typename?: "BasicSpace";
         name: string;
         slug: string;
         spaceType: string;
-      };
+      } | null;
     }>;
   };
 };
@@ -6008,12 +6010,12 @@ export type GetAllFeaturedBlogsQuery = {
         lastName?: string | null;
         displayName: string;
       } | null;
-      spaceId: {
+      spaceId?: {
         __typename?: "BasicSpace";
         name: string;
         slug: string;
         spaceType: string;
-      };
+      } | null;
     }>;
   };
 };
@@ -6057,12 +6059,12 @@ export type GetAllRecentBlogsQuery = {
         lastName?: string | null;
         displayName: string;
       } | null;
-      spaceId: {
+      spaceId?: {
         __typename?: "BasicSpace";
         name: string;
         slug: string;
         spaceType: string;
-      };
+      } | null;
     }>;
   };
 };
@@ -6123,12 +6125,12 @@ export type BlogForApprovalQuery = {
         lastName?: string | null;
         displayName: string;
       } | null;
-      spaceId: {
+      spaceId?: {
         __typename?: "BasicSpace";
         name: string;
         slug: string;
         spaceType: string;
-      };
+      } | null;
     }>;
   };
 };
@@ -15180,6 +15182,49 @@ export type GetAllRecentAndFavoriteUsersQuery = {
       image?: string | null;
       isInMeet?: boolean | null;
       lastName?: string | null;
+    }>;
+  };
+};
+
+export type ListRecentContactsQueryVariables = Exact<{
+  input: RecentContactsInput;
+}>;
+
+export type ListRecentContactsQuery = {
+  __typename?: "Query";
+  listRecentContacts: {
+    __typename?: "RecentContacts";
+    nextToken?: string | null;
+    items: Array<{
+      __typename?: "Message";
+      messageType?: string | null;
+      createdAt?: any | null;
+      space?: string | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        image?: string | null;
+      } | null;
+      spaceInfo?: {
+        __typename?: "BasicSpace";
+        _id: string;
+        slug: string;
+      } | null;
+      chatInfo?: { __typename?: "ChatInfo"; _id: string } | null;
+      meetInfo?: {
+        __typename?: "BasicMeetup";
+        _id?: string | null;
+        meetId?: string | null;
+        meetupType?: MeetupTypeEnum | null;
+      } | null;
+      roomInfo?: {
+        __typename?: "BasicRoom";
+        _id?: string | null;
+        slug: string;
+      } | null;
     }>;
   };
 };
@@ -40124,4 +40169,173 @@ export const GetAllRecentAndFavoriteUsersDocument = {
 } as unknown as DocumentNode<
   GetAllRecentAndFavoriteUsersQuery,
   GetAllRecentAndFavoriteUsersQueryVariables
+>;
+export const ListRecentContactsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ListRecentContacts" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "RecentContactsInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "listRecentContacts" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "messageType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "senderInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "displayName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "firstName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "lastName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "chatInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "meetId" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "meetupType" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "roomInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "space" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ListRecentContactsQuery,
+  ListRecentContactsQueryVariables
 >;
