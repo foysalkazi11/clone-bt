@@ -14,11 +14,12 @@ interface NavigationParams {
   extension?: string[];
   queryParams?: QueryParams;
   keepContext?: boolean;
-  keepDMContext?: boolean;
+  keepConversationContext?: boolean;
 }
 
 // Internal state for URL construction
 interface NavigationContext {
+  isDM: boolean;
   isRoom: boolean;
   isMeet: boolean;
   tenant: string;
@@ -53,8 +54,9 @@ const useNavigation = () => {
     inMeet: boolean,
   ): NavigationContext => {
     const keepContext = url.keepContext ?? false;
-
+    const keepConversationContext = url.keepConversationContext ?? false;
     return {
+      isDM: keepConversationContext && Boolean(params.chat),
       isRoom: keepContext ? params.room !== "room" : inRoom,
       isMeet: keepContext ? (meetup ? meetup !== "meetup" : false) : inMeet,
       tenant: url.tenant ?? params.tenant,
@@ -82,6 +84,12 @@ const useNavigation = () => {
       segments.push("meetups", context.meetup);
     }
 
+    // Add direct message segment if needed
+    if (context.isDM) {
+      segments.push(`messages/${params.chat}/conversation`);
+    }
+
+    // Add page and extension segments
     segments.push(page, extension);
 
     return `/${segments.filter(Boolean).join("/")}${searchParamsString}`;
@@ -96,7 +104,7 @@ const useNavigation = () => {
     toSpace: (url: NavigationParams, inRoom = false, inMeet = false) => {
       const context = getNavigationContext(url, inRoom, inMeet);
       const path = buildPath(context);
-      return buildPath(context);
+      return path;
     },
 
     // Navigate to dm panel

@@ -143,6 +143,8 @@ const BlogDetailsPage = (props: BlogDetailsProps) => {
                   url: navigate.toSpace({
                     page: routes.library.blogs,
                     extension: [blogId, "edit"],
+                    keepContext: true,
+                    keepConversationContext: true,
                   }),
                 },
                 { title: "Delete", icon: faTrash, handler: onDeleteBlog },

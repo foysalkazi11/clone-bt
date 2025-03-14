@@ -12,6 +12,7 @@ import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import useUpdateCacheMessage from "./useUpdateCacheMessage";
 import { uniqueId } from "lodash";
 import isEmpty from "@atomic/templates/messages/thread/utils/isEmpty";
+import { useParams } from "next/navigation";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -37,6 +38,7 @@ const usePostMessage = (
     meetId = "",
     room = "",
   } = data;
+  const { chat } = useParams();
   const { id, name } = useUser();
   const { space, id: spaceId } = useSpace();
   const { roomSlug } = useRoom();
@@ -117,6 +119,7 @@ const usePostMessage = (
               mediaId: mediaId || "",
               blogId: blogId || "",
               meetId: meetId || "",
+              personalMessageId: chat ? id : "",
               ...content,
             },
           },
@@ -143,6 +146,7 @@ const usePostMessage = (
       roomSlug,
       archiveId,
       meetId,
+      chat,
     ],
   );
   return handlePost;

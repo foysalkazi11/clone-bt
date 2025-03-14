@@ -33,8 +33,9 @@ const useBlogFunctionality = (props: TSingleBlog) => {
   const blogRoute = toSpace({
     space: spaceId?.slug || "home",
     page: routes.library.blogs,
-    extension: [_id, "comments"],
+    extension: [_id],
     keepContext: true,
+    keepConversationContext: true,
   });
   const blogCommentsRoute = toSpace(
     {
