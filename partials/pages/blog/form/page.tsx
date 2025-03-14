@@ -203,6 +203,8 @@ const BlogCenterForm = (props: BlogDetailsProps) => {
         onClose={() => {
           router.push(
             navigate.toSpace({
+              keepContext: true,
+              keepConversationContext: true,
               page: routes.library.blogs,
               ...(actionType ? { extension: [blogId] } : {}),
             }),

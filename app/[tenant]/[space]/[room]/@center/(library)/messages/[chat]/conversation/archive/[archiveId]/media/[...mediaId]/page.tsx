@@ -30,6 +30,7 @@ const MediaPreview = (props: MediaPreviewProps) => {
         navigate.push(
           navigate.toSpace({
             keepContext: true,
+            keepConversationContext: true,
             page: routes.library.shelves,
             extension: [params?.archiveId],
           }),

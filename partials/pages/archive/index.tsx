@@ -123,6 +123,7 @@ const ArchiveList = (
                   toSpace({
                     page: routes.library.participants,
                     keepContext: true,
+                    keepConversationContext: true,
                   }),
                 )
         }

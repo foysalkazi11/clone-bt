@@ -71,7 +71,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
   );
   const [viewOnly, setViewOnly] = useState<boolean>(false);
 
-  const { space: spaceId } = useParams<Params>();
+  const { space: spaceId, chat } = useParams<Params>();
   const methods = useForm<TArchive>({
     resolver: zodResolver(archiveSchema),
     defaultValues: archiveDefault,
@@ -104,7 +104,6 @@ const ShelfForm = (props: ArchiveFormProps) => {
 
   useEffect(() => {
     if (isEdit) {
-      console.log(form);
       methods.reset(form);
       setShelfType(defaultShelfType!);
       setFlowType(defaultFlowType!);
@@ -141,9 +140,9 @@ const ShelfForm = (props: ArchiveFormProps) => {
               spaceSlug: spaceId,
               roomSlug,
               archiveName: data.name,
-              archiveType: flowType,
+              archiveType: chat ? ArchiveTypeEnum.FlowDown : flowType,
               description: data.description,
-              access: shelfType,
+              access: chat ? SpaceAccessEnum.Private : shelfType,
               users: [],
               groupIds: [],
               personalMessageId: userId,
@@ -183,17 +182,19 @@ const ShelfForm = (props: ArchiveFormProps) => {
       </div>
 
       <FormProvider {...methods}>
-        <fieldset className={styles.shelf__access}>
-          <p>Flow</p>
-          <div className="flex items-center justify-between">
-            <RadioButton
-              disabled={isEdit}
-              options={ARCHIVE_TYPE}
-              selected={flowType}
-              onChange={(e) => setFlowType(e.target.value as ArchiveTypeEnum)}
-            />
-          </div>
-        </fieldset>
+        {!chat && (
+          <fieldset className={styles.shelf__access}>
+            <p>Flow</p>
+            <div className="flex items-center justify-between">
+              <RadioButton
+                disabled={isEdit}
+                options={ARCHIVE_TYPE}
+                selected={flowType}
+                onChange={(e) => setFlowType(e.target.value as ArchiveTypeEnum)}
+              />
+            </div>
+          </fieldset>
+        )}
         <Textfield
           label="Name"
           name="name"
@@ -206,22 +207,26 @@ const ShelfForm = (props: ArchiveFormProps) => {
           className="mb-5"
           disabled={isEdit}
         />
-        <fieldset className={styles.shelf__access}>
-          <p>Access</p>
-          <div className="flex items-center justify-between">
-            <RadioButton
-              size={10}
-              options={CONTENT_ACCESS}
-              selected={shelfType}
-              onChange={(e) => setShelfType(e.target.value as SpaceAccessEnum)}
-            />
-            <Checkbox
-              label="View Only"
-              checked={viewOnly}
-              onChange={(e) => setViewOnly(e.target.checked)}
-            />
-          </div>
-        </fieldset>
+        {!chat && (
+          <fieldset className={styles.shelf__access}>
+            <p>Access</p>
+            <div className="flex items-center justify-between">
+              <RadioButton
+                size={10}
+                options={CONTENT_ACCESS}
+                selected={shelfType}
+                onChange={(e) =>
+                  setShelfType(e.target.value as SpaceAccessEnum)
+                }
+              />
+              <Checkbox
+                label="View Only"
+                checked={viewOnly}
+                onChange={(e) => setViewOnly(e.target.checked)}
+              />
+            </div>
+          </fieldset>
+        )}
         <button
           className={styles.shelf__btn}
           onClick={methods.handleSubmit(onCreate)}
