@@ -47,9 +47,7 @@ export const Grid = (props: IParticipants) => {
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
         <TippyTooltip
-          content={
-            member?._id === userId ? null : <UserPopupMenu userInfo={member} />
-          }
+          content={<UserPopupMenu userInfo={member} />}
           interactive={true}
         >
           <Link

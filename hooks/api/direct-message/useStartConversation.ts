@@ -24,7 +24,7 @@ const useStartConversation = () => {
     const { data } = await createChat({
       variables: {
         input: {
-          userIds: [id, ...userIds],
+          userIds: [...new Set([id, ...userIds])],
           chatHistory: chatHistory || ChatHistoryEnum.None,
           chatUserName: conversationName,
           previousChatId: prevChatId,
