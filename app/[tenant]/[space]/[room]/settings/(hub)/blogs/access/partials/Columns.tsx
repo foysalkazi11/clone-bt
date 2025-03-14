@@ -114,12 +114,12 @@ const getColumns = (
         <TippyTooltip content={""}>
           <Link
             href={navigate.toSpace({
-              space: space.slug,
+              space: space?.slug!,
               page: routes.library.participants,
             })}
             className={styles.table__link}
           >
-            {space.name}
+            {space?.name}
           </Link>
         </TippyTooltip>
       );

@@ -51,7 +51,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
       cache.updateQuery(
         {
           query: GET_SPACE_BLOGS,
-          variables: { input: { spaceId: spaceId.slug, roomSlug: roomId } },
+          variables: { input: { spaceId: spaceId?.slug!, roomSlug: roomId } },
         },
         (prevCache) => {
           if (!prevCache) return;
@@ -74,7 +74,7 @@ const useBlogFunctionality = (props: TSingleBlog) => {
       deleteBlog({
         variables: {
           input: {
-            spaceId: spaceId.slug,
+            spaceId: spaceId?.slug,
             spaceBlogId: _id,
           },
         },

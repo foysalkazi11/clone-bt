@@ -210,7 +210,7 @@ const BlogView = (props: Blog) => {
               {
                 icon: faTrash,
                 title: "Delete",
-                handler: () => onDeleteBlog(_id!, spaceId.slug!),
+                handler: () => onDeleteBlog(_id!, spaceId?.slug!),
               },
             ]}
           >
