@@ -76,14 +76,10 @@ const MeetupLanding = () => {
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
       let sessionStatus: string | JSX.Element = formattedDate;
       if (meetingType === AVMeetupType.ScheduledMeeting) {
-        sessionStatus = meetEvent ? (
-          <>
-            <RecurringMeetupDate meetup={meetup} />, {meetEvent?.duration}
-          </>
-        ) : (
-          formattedDate
-        );
-      }
+        sessionStatus = meetEvent
+            ? `${formatEventTime} , ${meetEvent?.duration}`
+            : formattedDate;
+    }    
       else {
         sessionStatus = `${formattedDate} ,  ${"Now Today"}`;
       }

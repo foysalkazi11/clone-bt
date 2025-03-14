@@ -4,16 +4,16 @@ import dayjs from "dayjs";
 import { AVMeetupType } from "@av-meetup-core/enums";
 
 interface Props extends Omit<HTMLProps<HTMLSpanElement>, "children"> {
-    meetup: AVMeetup | undefined;
+    meetup: AVMeetup;
 }
 
 export const RecurringMeetupDate = (props: Props) => {
     const { meetup, ...restProps } = props;
 
     const date = useMemo(() => {
-        if (meetup?.type === AVMeetupType.ScheduledMeeting) {
+        if (meetup.type === AVMeetupType.ScheduledMeeting) {
             if (meetup.recurring) {
-                const occurrences = meetup.occurences ?? [];
+                const occurrences = meetup.occurrences ?? [];
 
                 // Sort occurrences by date in descending order
                 const sortedOccurrences = occurrences.toSorted(
@@ -23,9 +23,13 @@ export const RecurringMeetupDate = (props: Props) => {
                 // Get the latest occurrence
                 const latestOccurrence = sortedOccurrences[0];
 
-                return latestOccurrence?.date ? dayjs(latestOccurrence.date).format("YYYY-MM-DD") : null;
+                return latestOccurrence?.date 
+                    ? dayjs(latestOccurrence.date).format(", dddd, MMM DD, YYYY") 
+                    : null;
             } else {
-                return meetup.startTime ? dayjs(meetup.startTime).format("YYYY-MM-DD") : null;
+                return meetup.startTime 
+                    ? dayjs(meetup.startTime).format(", dddd, MMM DD, YYYY")
+                    : null;
             }
         }
         return null;
