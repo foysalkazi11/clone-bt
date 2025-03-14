@@ -54,7 +54,7 @@ export interface AVMeetup {
   tenantId: string;
   roomId: string;
   recurring: boolean;
-  occurences?: MeetupOccurrence[],
+  occurrences?: MeetupOccurrence[],
   recurrence?: MeetupRecurrence;
   waitingRoom?: WaitingRoomDto;
   meetingAccess?: MeetingAccessDto;
