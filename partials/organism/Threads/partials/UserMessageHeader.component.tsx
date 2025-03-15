@@ -84,7 +84,6 @@ interface ThreadHeaderProps {
 const UserMessageHeader = (props: ThreadHeaderProps) => {
   const { users, memberName, isSearchEnabled = true } = props;
   // console.log({ users, memberName });
-  console.log(users);
 
   const router = useRouter();
   const { chat } = useParams<Params>();
@@ -267,8 +266,6 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
       html = content;
     }
 
-    const profile = "";
-
     return (
       <div className={styles.userInfo}>
         <div className="flex items-center">
@@ -293,6 +290,16 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
     closeSuggestion(); // Close suggestion box when suggestion is clicked
   };
 
+  const filterUser = React.useMemo(() => {
+    let user: ChatFragment["userList"] = [];
+    if (!users || !users?.length) {
+      user = [];
+    } else {
+      user = users?.filter((user) => user?._id !== userId);
+    }
+    return user;
+  }, [userId, users]);
+
   const createOneToOneMeetup = (
     users: ChatFragment["userList"],
     memberName: string,
@@ -302,6 +309,8 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
     const filterUser = users?.filter((user) => user?._id !== userId);
     if (!filterUser?.length)
       return notification("error", "Participant not found!!!");
+    if (filterUser?.length > 1)
+      return notification("error", "Now able to join multiple participants");
     console.log("Call filterUser", filterUser);
     // We can emit the socket event here
     handleCreateOneToOneMeetup(
@@ -312,8 +321,6 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
       })),
     );
   };
-
-  const profile = "";
 
   return (
     <>
@@ -376,8 +383,8 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
           )} */}
         </div>
 
-        {profile &&
-          profile !== userId &&
+        {filterUser[0]?._id &&
+          filterUser[0]?._id !== userId &&
           (crateMeetupLoading ? (
             <Spinner size={32} variant="primary" className="mr-2" />
           ) : (

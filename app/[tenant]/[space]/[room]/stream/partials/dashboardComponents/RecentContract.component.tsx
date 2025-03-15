@@ -19,6 +19,8 @@ import { format, parseISO } from "date-fns";
 import getDateAgo from "utils/date/getDateAgo";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
+import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
+import TippyTooltip from "library/tippy";
 
 const RecentContract = () => {
   const { data, loading } = useQuery(LIST_RECENT_CONTRACTS, {
@@ -46,11 +48,16 @@ const RecentContract = () => {
               <Skeleton width={"30%"} key={arr} />
             </div>
           ))}
-        {data?.listRecentContacts?.items?.map((contact) => {
-          return (
-            <SingleContract key={contact.senderInfo?._id} contract={contact} />
-          );
-        })}
+        {[...(data?.listRecentContacts?.items || [])]
+          ?.reverse()
+          ?.map((contact) => {
+            return (
+              <SingleContract
+                key={contact.senderInfo?._id}
+                contract={contact}
+              />
+            );
+          })}
       </div>
     </AccordionGeneral>
   );
@@ -66,7 +73,16 @@ const SingleContract = ({ contract }: SingleContractProps) => {
   return (
     <div className="w-full flex gap-4 items-center justify-between">
       <div className="flex items-center gap-4">
-        <Avatar src={senderInfo?.image} size={36} />
+        <TippyTooltip
+          key={senderInfo?._id}
+          content={<UserPopupMenu userInfo={senderInfo} />}
+          interactive={true}
+        >
+          <div>
+            <Avatar src={senderInfo?.image} size={36} />
+          </div>
+        </TippyTooltip>
+
         <div className="flex flex-col font-medium">
           <span className="text-[14px]  text-[var(--foreground-dark)]">
             {getUserName(senderInfo)}
