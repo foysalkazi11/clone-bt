@@ -17,6 +17,7 @@ export const GET_USER = gql(`
       postCount
       phoneNumber
       title
+      isInMeet
     }
   }
 `);

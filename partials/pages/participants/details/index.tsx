@@ -20,6 +20,7 @@ import {
   faCommentSlash,
   faIdBadge,
   faHeadphones,
+  faWifi,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faBookUser,
@@ -179,7 +180,7 @@ const ProfileFeed = ({ params }: PageProps) => {
             </span>
           </div>
           <div className={styles.summary__info}>
-            <div>
+            <div className="flex items-center ">
               <LocationAndTime
                 location={member?.location || ""}
                 timeZone={member?.timeZone || ""}
@@ -187,6 +188,11 @@ const ProfileFeed = ({ params }: PageProps) => {
                   fontSize: "0.8750rem",
                   marginRight: "0.6250rem",
                 }}
+              />
+              <Icon
+                icon={faWifi}
+                color={member?.isInMeet ? "var(--color-accepted)" : undefined}
+                className="rotate-45"
               />
               {/* <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
                 <IconButton icon={faEllipsisV} size={28} />
@@ -314,6 +320,7 @@ const ProfileFeed = ({ params }: PageProps) => {
                     observer={observer}
                     contents={contents?.listUserFileBundle.mediaData ?? []}
                     contentFrom="pageContent"
+                    containerClassName="grid grid-cols-2 2xl:grid-cols-3 gap-4 p-4"
                   />
                 ),
               },
