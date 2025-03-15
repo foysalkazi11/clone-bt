@@ -18,6 +18,7 @@ import {
   faPenRuler,
   faCalendarCircleMinus,
   faEye,
+  faLink,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
@@ -25,6 +26,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   AVMeetup,
   AVMeetupSession,
+  CreatePermaLinkDto,
   AVMeetup as MeetupType,
 } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
@@ -36,9 +38,14 @@ import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetu
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
-import { MeetupJoinStatusComponent, RecurringMeetupDate } from "@av-meetup-react/components";
+import {
+  MeetupJoinStatusComponent,
+  RecurringMeetupDate,
+} from "@av-meetup-react/components";
 import { useUser } from "../../../../../../../context/Auth.context";
 import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
+import { useMeetupService } from "@av-meetup-react/contexts";
+import { MeetupNowInvitesType } from "data/spaces";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -77,20 +84,25 @@ const Meetups = ({
   const { room, meetup, space } = useParams();
   const [permalink, setPermalink] = useState<AVMeetup | undefined>();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
-  const meetupService = useMeetupService()
-  const createPermalink = async (value: TMeetupDetails) => {
-    try {
-      const isRoom = room !== "room";
-      const dataToSend: CreatePermaLinkDto = {
-        spaceId: (space as string) || "",
-        roomId: isRoom ? (room as string) : "",
-      };
-      const result = await meetupService?.getOrCreatePermanentMeeting(dataToSend);
-      setPermalink(result);
-    } catch (error) {
-      console.error("Failed to create permalink:", error);
-    }
-  }
+  const meetupService = useMeetupService();
+  // ... existing code ...
+  const createPermalink = React.useCallback(
+    async (value: any) => {
+      try {
+        const isRoom = room !== "room";
+        const dataToSend: CreatePermaLinkDto = {
+          spaceId: (space as string) || "",
+          roomId: isRoom ? (room as string) : "",
+        };
+        const result =
+          await meetupService?.getOrCreatePermanentMeeting(dataToSend);
+        setPermalink(result);
+      } catch (error) {
+        console.error("Failed to create permalink:", error);
+      }
+    },
+    [room, space, meetupService],
+  ); // Add dependencies
   const menu: TMenu[] = useMemo(
     () => [
       {
@@ -103,17 +115,17 @@ const Meetups = ({
         icon: faCalendarDaysLight,
         handler: () => changePanel("scheduleMeetup"),
       },
-      {
-        title: "Permalink",
-        icon: faLink,
-        handler: () => {
-          createPermalink({
-            meetupName: "Default Meetup", // Provide a default value
-            description: null,
-            invites: MeetupNowInvitesType.Everyone,
-          });
-        },
-      },
+      // {
+      //   title: "Permalink",
+      //   icon: faLink,
+      //   handler: () => {
+      //     createPermalink({
+      //       meetupName: "Default Meetup", // Provide a default value
+      //       description: null,
+      //       invites: MeetupNowInvitesType.Everyone,
+      //     });
+      //   },
+      // },
     ],
     [changePanel],
   );
@@ -397,16 +409,15 @@ const SingleMeetup = ({
           sessionStatus = duration;
         } else if (session && !session.startedAt) {
           sessionStatus = meetEvent ? `${meetEvent?.duration}` : "";
-        } 
-        else (session && meetup.recurrence && !session.startedAt)
-          sessionStatus = meetEvent ? (
-            <span>
-              {meetEvent?.duration} <RecurringMeetupDate meetup={meetup} />
-              {/* , {meetEvent?.time} */}
-            </span>
-          ) : (
-            ""
-          );
+        } else session && meetup.recurrence && !session.startedAt;
+        sessionStatus = meetEvent ? (
+          <span>
+            {meetEvent?.duration} <RecurringMeetupDate meetup={meetup} />
+            {/* , {meetEvent?.time} */}
+          </span>
+        ) : (
+          ""
+        );
         //  else {
         //   sessionStatus = meetEvent
         //     ? `${meetEvent?.duration} , ${meetEvent?.time}`
@@ -418,7 +429,7 @@ const SingleMeetup = ({
 
       return sessionStatus;
     },
-    [duration, meetEvent, meetup] // Dependency array
+    [duration, meetEvent, meetup], // Dependency array
   );
 
   return (

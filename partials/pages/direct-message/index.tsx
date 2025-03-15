@@ -31,7 +31,6 @@ const ConversationPage = () => {
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
-
   const { data, loading } = useQuery(GET_CONVERSATION, {
     variables: {
       input: {

@@ -14885,6 +14885,7 @@ export type UserQuery = {
     postCount?: number | null;
     phoneNumber?: string | null;
     title?: string | null;
+    isInMeet?: boolean | null;
   };
 };
 
@@ -39119,6 +39120,7 @@ export const UserDocument = {
                 { kind: "Field", name: { kind: "Name", value: "postCount" } },
                 { kind: "Field", name: { kind: "Name", value: "phoneNumber" } },
                 { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },

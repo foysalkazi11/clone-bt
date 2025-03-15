@@ -56,8 +56,6 @@ const MeetupLanding = () => {
       new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
     );
 
-  const RecurringMeetDate = useRecurringMeetupDate(meetup);
-
   const meetEvent = React.useMemo(
     () =>
       formatEventTime(
@@ -78,16 +76,13 @@ const MeetupLanding = () => {
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
       let sessionStatus: string | JSX.Element = formattedDate;
       if (meetingType === AVMeetupType.ScheduledMeeting) {
-        sessionStatus = meetEvent
-            ? `${formatEventTime} , ${meetEvent?.duration}`
-            : formattedDate;
-    }    
-      else {
+        sessionStatus = `${formattedDate} , ${meetEvent?.duration}`;
+      } else {
         sessionStatus = `${formattedDate} ,  ${"Now Today"}`;
       }
       return sessionStatus;
     },
-    [RecurringMeetDate, formattedDate, meetEvent],
+    [, formattedDate, meetEvent],
   );
 
   const handleJoinMeetup = () => {
