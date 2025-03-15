@@ -18,6 +18,7 @@ import routes from "routes";
 import useDebounce from "hooks/useDebounce";
 import AddGroup from "@atomic/organism/AddGroup/AddGroup.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import useNavigation from "hooks/useNavigation";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
@@ -38,7 +39,8 @@ const ParticipantsPage = ({
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   const router = useRouter();
-  const pathname = usePathname();
+  const navigate = useNavigation();
+
   const { slug: roomId = "", isPrivate } = useRoom();
   const profile = params?.profile ?? searchParams?.profile;
 
@@ -86,15 +88,10 @@ const ParticipantsPage = ({
           onChange: (e) => setSearchTerm(e.target.value.trim()),
           onReset: () => setSearchTerm(""),
         }}
-        // titlePrefix={
-        //   icon && (
-        //     <Icon icon={icon} size={32} color="primary" className="mr-2" />
-        //   )
-        // }
         {...actionBarProps}
       >
-        {/* {panel === "ParticipantList" && inviteUserBtn} */}
         {!profile &&
+          !params.chat &&
           panel === "ParticipantList" &&
           (!roomId ? inviteUserBtn : isPrivateRoom ? inviteUserBtn : null)}
         {!profile && panel === "InviteParticipant" && (
@@ -104,7 +101,7 @@ const ParticipantsPage = ({
             icon={faTimes}
           />
         )}
-        {profile && (
+        {params.chat && (
           <IconButton
             icon={faUserPlus}
             variant="outline"

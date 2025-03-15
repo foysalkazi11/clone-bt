@@ -65,6 +65,7 @@ export interface MeetupState {
   localTracks: LocalTrack<Track.Kind>[];
   layout: string;
   pinnedSpeakers: string[];
+  isPinned: boolean;
   presenters: Participant[];
   participantsInfo: MeetupParticipantMetadata[];
   isPreviewActive: boolean;
@@ -133,6 +134,8 @@ export interface MeetupActions {
     data: MeetupDataChannelEvents[EventType],
     options?: DataPublishOptions,
   ): Promise<void>;
+  startWhisper(participantId: string): void; // ✅ Added Whisper function
+  stopWhisper(participantId: string): void; 
 }
 
 export type Identifier = {

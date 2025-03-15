@@ -123,6 +123,7 @@ const ArchiveList = (
                   toSpace({
                     page: routes.library.participants,
                     keepContext: true,
+                    keepConversationContext: true,
                   }),
                 )
         }
@@ -139,7 +140,7 @@ const ArchiveList = (
                   : faSharedShelf
             }
             color="primary"
-            size={32}
+            size={28}
           />
         }
         titleSuffix={

@@ -16,10 +16,10 @@ import { useMeetupContext } from "context/Meetup.context";
 const numberArray = createNumArray(5);
 
 type SavedPageProps = Params & {
-  profile: string;
+  chat: string;
 };
 const SavedPage = (props: SavedPageProps) => {
-  const { profile } = props;
+  const { chat } = props;
   const queryParams = useSearchParams();
   const chatId = queryParams.get("chatId");
   const { id: space } = useSpace();
@@ -32,7 +32,7 @@ const SavedPage = (props: SavedPageProps) => {
         limit: 10,
         space,
         room,
-        chatId: profile || chatId,
+        chatId: chat,
         meetId: scheduleMeetId,
       },
     },

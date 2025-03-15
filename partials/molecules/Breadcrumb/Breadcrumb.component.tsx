@@ -20,7 +20,7 @@ import { useQuery } from "@apollo/client";
 const Breadcrumb = (props: Params) => {
   const { tenant, space, room, breakoutRoom, meetup } = props;
 
-  const { profile } = useParams<{ profile: string }>();
+  const { chat } = useParams<{ chat: string }>();
 
   const isHome = space === "home";
   const isRoom = room !== "room";
@@ -31,7 +31,7 @@ const Breadcrumb = (props: Params) => {
       room: isRoom ? room : "",
       meetup,
       bRoom: breakoutRoom,
-      chatId: profile,
+      chatId: chat,
     },
   });
 

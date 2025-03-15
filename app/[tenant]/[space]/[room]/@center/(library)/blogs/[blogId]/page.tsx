@@ -53,11 +53,10 @@ const BlogDetailsPage = (props: BlogDetailsProps) => {
   const blog = data?.getASpaceBlogById ?? null;
   const isAuthor = id === data?.getASpaceBlogById?.author?._id;
 
-
   const [editBlog] = useMutation(EDIT_SPACE_BLOG);
   const [deleteBlog] = useMutation(DELETE_SPACE_BLOG, {
     update(cache) {
-      if(!blog) return;
+      if (!blog) return;
 
       cache.evict({ id: `${blog?.__typename}:${blog?._id}` });
       cache.updateQuery(
@@ -107,6 +106,7 @@ const BlogDetailsPage = (props: BlogDetailsProps) => {
       await editBlog({
         variables: {
           input: {
+            //@ts-ignore
             spaceId: blog?.spaceId.slug!,
             editId: blogId,
             editableObject: {

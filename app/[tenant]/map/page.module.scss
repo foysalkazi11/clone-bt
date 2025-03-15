@@ -90,9 +90,7 @@ $roomHeight: 50px;
   border-bottom: 1px solid var(--border);
   height: $roomHeight;
   font-size: 14px;
-  padding: 0 9px;
   cursor: grab;
-  background-color: var(--background-light);
   transition: visibility 0.3s ease-in-out;
   svg {
     visibility: hidden;
@@ -100,14 +98,13 @@ $roomHeight: 50px;
     color: var(--primary);
   }
   &:hover {
-    background-color: var(--background);
+    border-bottom: none;
     svg {
       visibility: visible;
     }
   }
   &:last-child {
-    margin: 0;
-    padding: 0 9px;
+    padding: 0 8px;
   }
 }
 

@@ -14,8 +14,10 @@ import ArchiveForm from "@atomic/organism/Shelf/ShelfForm.organism";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import ShareShelf from "@atomic/organism/Shelf/ShareShelf.organism";
 import { useMeetupContext } from "context/Meetup.context";
+import { useParams } from "next/navigation";
 
 const AddToArchive = () => {
+  const { chat } = useParams();
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showSharedForm, setShowSharedForm] = useState(false);
   const { scheduleMeetId } = useMeetupContext();
@@ -38,32 +40,40 @@ const AddToArchive = () => {
       >
         <ShareShelf hideModal={() => setShowSharedForm(false)} />
       </Modal>
-      <Menu
-        items={
-          scheduleMeetId
-            ? [
-                {
-                  title: "Shared Shelf",
-                  icon: faFolders as IconDefinition,
-                  handler: () => setShowSharedForm(true),
-                },
-              ]
-            : [
-                {
-                  title: "New Shelf",
-                  icon: faFolders,
-                  handler: () => setShowCreateForm(true),
-                },
-                {
-                  title: "Shared Shelf",
-                  icon: faFolders as IconDefinition,
-                  handler: () => setShowSharedForm(true),
-                },
-              ]
-        }
-      >
-        <IconButton icon={faPlus} variant="outline" />
-      </Menu>
+      {chat ? (
+        <IconButton
+          icon={faPlus}
+          variant="outline"
+          onClick={() => setShowCreateForm(true)}
+        />
+      ) : (
+        <Menu
+          items={
+            scheduleMeetId
+              ? [
+                  {
+                    title: "Shared Shelf",
+                    icon: faFolders as IconDefinition,
+                    handler: () => setShowSharedForm(true),
+                  },
+                ]
+              : [
+                  {
+                    title: "New Shelf",
+                    icon: faFolders,
+                    handler: () => setShowCreateForm(true),
+                  },
+                  {
+                    title: "Shared Shelf",
+                    icon: faFolders as IconDefinition,
+                    handler: () => setShowSharedForm(true),
+                  },
+                ]
+          }
+        >
+          <IconButton icon={faPlus} variant="outline" />
+        </Menu>
+      )}
     </Fragment>
   );
 };

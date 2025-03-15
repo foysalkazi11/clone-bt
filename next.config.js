@@ -74,13 +74,7 @@ function rewriteTenantPages() {
 
 // We are maintaining different sets of file only for the hub
 function rewriteHubPages() {
-  const pages = [
-    "stream",
-    "participants",
-    "participants/:profile",
-    "blogs",
-    "archive",
-  ];
+  const pages = ["participants", "participants/:profile", "blogs", "archive"];
   return pages.map((page) => ({
     source: `/:tenant/home/${page}`,
     destination: `/:tenant/home/room/home/${page}`,

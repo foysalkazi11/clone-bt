@@ -16,6 +16,7 @@ import {
   AVMeetupWithSession,
   ChangeLayoutInput,
   CreateMeetupInput,
+  CreatePermaLinkDto,
   DenyGuestRequestTypes,
   FilterOptionsInput,
   GetGuestMeetupInput,
@@ -54,6 +55,7 @@ import {
   ExitForAllVariables,
   GET_GUEST_MEETUP,
   GET_MEETUP,
+  GET_MEETUP_BY_PASSCODE,
   GET_MEETUPS,
   GET_UPCOMING_MEETUP_SCHEDULE,
   GetGuestMeetupResponse,
@@ -120,6 +122,7 @@ import {
   ReScheduleMeetupResponse,
   ReScheduleMeetupVariables,
 } from "@av-meetup-core/schemas/mutations/re-schedule-meetup.graphql";
+import { CREATE_PERMALINK_MEETUP, CreatePermaLinkMeetupResponse, CreatePermaLinkMeetupVariables } from "@av-meetup-core/schemas/mutations/create-permalink-meetup.graphql"; 
 import {
   GET_NEXT_UPCOMING_MEETUP_SCHEDULE,
   GetNextMeetupScheduleResponse,
@@ -202,12 +205,12 @@ export class MeetupService {
 
   constructor(tenantId?: string) {
     if (tenantId) {
-      this.tenantId = tenantId;
+      this.tenantId = tenantId??this.tenantId;
     }
   }
 
   update(tenantId: string) {
-    this.tenantId = tenantId;
+    this.tenantId = tenantId??this.tenantId;
   }
 
   async joinMeetup(
@@ -352,6 +355,21 @@ export class MeetupService {
   }
 
   async createMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        CreateMeetupResponse,
+        CreateMeetupVariables
+      >({
+        mutation: CREATE_MEETUP,
+        variables: { data },
+      });
+      return response.data!.createMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async createDirectCallMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
         CreateMeetupResponse,
@@ -636,7 +654,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
-          console.log("Subscription received data:", response);
+         // console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupCreated);
           }
@@ -646,6 +664,38 @@ export class MeetupService {
         },
       });
   }
+
+  async getMeetupByPasscode(passcode: string): Promise<AVMeetup | null> {
+    try {
+      const { data } = await this.client.query({
+        query: GET_MEETUP_BY_PASSCODE,
+        variables: { passcode },
+        fetchPolicy: "network-only", // Ensure fresh data
+      });
+
+      return data?.getMeetupByPasscode || null;
+    } catch (error) {
+      console.error("Error fetching meetup by passcode:", error);
+      return null;
+    }
+  }
+
+  async getOrCreatePermanentMeeting(data: CreatePermaLinkDto): Promise<AVMeetup> {
+    console.log("Permalink called successfully:");
+    try {
+      const response = await this.client.mutate<CreatePermaLinkMeetupResponse, CreatePermaLinkMeetupVariables>({
+        mutation: CREATE_PERMALINK_MEETUP, 
+        variables: {
+          data
+        },
+      });
+  
+      return response.data!.createPermaLinkMeetup; // Return null if no data was received
+    } catch (error) {
+      throw new ApolloError(error as ApolloError)
+    }
+  }
+  
 
   async onMeetupUpdated(
     callback: (meetup: AVMeetup) => void,
@@ -658,7 +708,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
-          console.log("Subscription received data:", response);
+        //  console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupUpdated);
           }
@@ -680,7 +730,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
-          console.log("Subscription received data:", response);
+        //  console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupDeleted);
           }
@@ -702,7 +752,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
-          console.log("Subscription received data:", response);
+         // console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupReminder);
           }

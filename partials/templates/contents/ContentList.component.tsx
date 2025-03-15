@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
@@ -16,12 +16,7 @@ import {
   faArrowDownToLine,
   faPencil,
 } from "@fortawesome/pro-light-svg-icons";
-import {
-  ContentsQuery,
-  LinkTypeEnum,
-  MediaContentFragment,
-  MediaTypeEnum,
-} from "@type/graphql";
+import { MediaContentFragment, MediaTypeEnum } from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";
@@ -46,9 +41,6 @@ import Viewer, { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { getPlaceholderImage } from "utils/image/getImage";
 import notification from "library/notification";
 import getLocaleDateString from "utils/date/getLocaleDateString";
-import { AVMeetupType } from "@av-meetup-core/enums";
-import { useMeetupContext } from "context/Meetup.context";
-import { uniqueId } from "lodash";
 import addContentToStream from "utils/storage/addContentToStream";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
@@ -64,6 +56,7 @@ interface ContentListProps {
   onAvatarClick?: (value: string) => void;
   onFileIconClick?: (value: string, mediaType: MediaTypeEnum) => void;
   toggleShelf?: any;
+  containerClassName?: string;
 }
 const ContentList = (props: ContentListProps) => {
   const {
@@ -72,6 +65,7 @@ const ContentList = (props: ContentListProps) => {
     contentFrom,
     onAvatarClick = () => {},
     onFileIconClick = () => {},
+    containerClassName = "grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4",
   } = props;
   const { id: spaceId, isHome } = useSpace();
   const params = useParams<{
@@ -144,7 +138,7 @@ const ContentList = (props: ContentListProps) => {
   );
 
   return (
-    <section className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
+    <section className={`${containerClassName}`}>
       <Viewer {...modal} contentFrom={contentFrom} />
       {loading ? (
         <ImageLoading />
@@ -436,9 +430,6 @@ const ContentList = (props: ContentListProps) => {
                     </Menu>
                   </span>
                 </div>
-                {isMobile && (
-                  <p className={styles.image__createDate}>{timestamp}</p>
-                )}
               </figcaption>
             </figure>
           );

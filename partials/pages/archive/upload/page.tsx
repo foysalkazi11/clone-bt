@@ -176,7 +176,7 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
   return (
     <SpaceWrapper>
       <Fragment>
-        <Actionbar onBack={() => backRoute} title="Add Content">
+        <Actionbar goBack title="Add Content">
           <div className="flex items-center w-full">
             <Icon
               className="mr-2"

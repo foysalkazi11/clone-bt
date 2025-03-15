@@ -24,7 +24,7 @@ type AddGroupProps = {
 };
 const AddGroup = (props: ModalProps & AddGroupProps) => {
   const { skipUserSearch } = props;
-  const { profile } = useParams<{ profile: string }>();
+  const { chat } = useParams<Params>();
 
   const [users, setUsers] = useState<any[]>([]);
   const [name, setName] = useState("");
@@ -33,7 +33,7 @@ const AddGroup = (props: ModalProps & AddGroupProps) => {
   );
   useQuery(GET_CHAT_USERS, {
     variables: {
-      chatId: profile,
+      chatId: chat,
     },
     skip: skipUserSearch,
     onCompleted(data) {
@@ -124,7 +124,7 @@ const AddGroup = (props: ModalProps & AddGroupProps) => {
               startConversation(
                 users.map((user) => user._id),
                 keepHistory,
-                profile,
+                chat,
                 name,
               )
             }

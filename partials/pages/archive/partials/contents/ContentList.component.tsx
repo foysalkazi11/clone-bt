@@ -204,6 +204,7 @@ const ContentList = (props: ContentListProps) => {
                     ? router.push(
                         navigation.toSpace({
                           keepContext: true,
+                          keepConversationContext: true,
                           page: routes.library.shelves,
                           extension: [archiveId, "media", entity._id],
                         }),

@@ -1,7 +1,7 @@
 "use client";
 
 import { faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
@@ -18,6 +18,7 @@ import {
   faPenRuler,
   faCalendarCircleMinus,
   faEye,
+  faLink,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
@@ -25,6 +26,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   AVMeetup,
   AVMeetupSession,
+  CreatePermaLinkDto,
   AVMeetup as MeetupType,
 } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
@@ -36,11 +38,43 @@ import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetu
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import {
+  MeetupJoinStatusComponent,
+  RecurringMeetupDate,
+} from "@av-meetup-react/components";
+import { useUser } from "../../../../../../../context/Auth.context";
+import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
+import { useMeetupService } from "@av-meetup-react/contexts";
+import { MeetupNowInvitesType } from "data/spaces";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
   updateEditMeetupId: (meetupId: string) => void;
 };
+
+export const isMeetupToday = (meetup: AVMeetup): boolean => {
+  if (!meetup.startTime) return false;
+  const today = new Date().toISOString().split("T")[0];
+  const meetupDate = meetup.startTime
+    ? new Date(meetup.startTime).toISOString().split("T")[0]
+    : "";
+
+  // console.log({ today, meetupDate });
+
+  return meetupDate === today;
+};
+
+export const meetsDisplayCriteria = (
+  meetup: AVMeetup,
+  space: string | string[],
+): boolean => {
+  return (
+    meetup?.status !== AVMeetupModeStatus.Closed &&
+    meetup.type !== AVMeetupType.DMMeet &&
+    meetup.spaceId === space
+  );
+};
+
 const Meetups = ({
   changePanel = () => {},
   updateEditMeetupId = () => {},
@@ -48,7 +82,27 @@ const Meetups = ({
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
-
+  const [permalink, setPermalink] = useState<AVMeetup | undefined>();
+  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
+  const meetupService = useMeetupService();
+  // ... existing code ...
+  const createPermalink = React.useCallback(
+    async (value: any) => {
+      try {
+        const isRoom = room !== "room";
+        const dataToSend: CreatePermaLinkDto = {
+          spaceId: (space as string) || "",
+          roomId: isRoom ? (room as string) : "",
+        };
+        const result =
+          await meetupService?.getOrCreatePermanentMeeting(dataToSend);
+        setPermalink(result);
+      } catch (error) {
+        console.error("Failed to create permalink:", error);
+      }
+    },
+    [room, space, meetupService],
+  ); // Add dependencies
   const menu: TMenu[] = useMemo(
     () => [
       {
@@ -61,6 +115,17 @@ const Meetups = ({
         icon: faCalendarDaysLight,
         handler: () => changePanel("scheduleMeetup"),
       },
+      // {
+      //   title: "Permalink",
+      //   icon: faLink,
+      //   handler: () => {
+      //     createPermalink({
+      //       meetupName: "Default Meetup", // Provide a default value
+      //       description: null,
+      //       invites: MeetupNowInvitesType.Everyone,
+      //     });
+      //   },
+      // },
     ],
     [changePanel],
   );
@@ -97,20 +162,21 @@ const Meetups = ({
               {currentMeetups?.loading ? (
                 <MeetupSkeleton />
               ) : (
-                [...(currentMeetups?.meetups || [])].reverse().map((meetup) => {
-                  return (
-                    meetup?.status !== AVMeetupModeStatus.Closed &&
-                    meetup.type !== AVMeetupType.DMMeet &&
-                    meetup.spaceId === space && (
-                      <SingleMeetup
-                        key={meetup.id}
-                        meetup={meetup}
-                        changePanel={changePanel}
-                        updateEditMeetupId={updateEditMeetupId}
-                      />
-                    )
-                  );
-                })
+                [...(currentMeetups?.meetups || [])]
+                  .reverse()
+                  // .filter(isMeetupToday)
+                  .map((meetup) => {
+                    return (
+                      meetsDisplayCriteria(meetup, space) && (
+                        <SingleMeetup
+                          key={meetup.id}
+                          meetup={meetup}
+                          changePanel={changePanel}
+                          updateEditMeetupId={updateEditMeetupId}
+                        />
+                      )
+                    );
+                  })
               )}
             </>
           ) : (
@@ -122,7 +188,7 @@ const Meetups = ({
   );
 };
 
-const meetIcon = (meetupType: AVMeetupType) => {
+export const meetIcon = (meetupType: AVMeetupType) => {
   let icon = faCirclePlay;
   switch (meetupType) {
     case AVMeetupType.DMMeet:
@@ -210,6 +276,8 @@ const SingleMeetup = ({
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
   const { updateUserMeetupStatus } = useMeetupContext();
+  const user = useUser();
+
   // const duration = "";
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(
@@ -272,7 +340,6 @@ const SingleMeetup = ({
         },
       },
     ];
-    //http://localhost:3000/blending/kazi's-space/meetups/67604c64e81dd966d2b397d5/stream
     if (meetup.type === AVMeetupType.ScheduledMeeting) {
       menuArray.push({
         title: "View",
@@ -335,24 +402,34 @@ const SingleMeetup = ({
 
   const meetupStatus = React.useCallback(
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
-      let sessionStatus = "";
+      let sessionStatus: string | JSX.Element = "";
+
       if (meetingType === AVMeetupType.ScheduledMeeting) {
         if (session && session?.startedAt) {
           sessionStatus = duration;
-        } else if (session && !session?.startedAt) {
-          sessionStatus = meetEvent ? `${meetEvent?.duration} ` : "";
-        } else {
-          sessionStatus = meetEvent
-            ? `${meetEvent?.duration} , ${meetEvent?.time}`
-            : "";
-        }
+        } else if (session && !session.startedAt) {
+          sessionStatus = meetEvent ? `${meetEvent?.duration}` : "";
+        } else session && meetup.recurrence && !session.startedAt;
+        sessionStatus = meetEvent ? (
+          <span>
+            {meetEvent?.duration} <RecurringMeetupDate meetup={meetup} />
+            {/* , {meetEvent?.time} */}
+          </span>
+        ) : (
+          ""
+        );
+        //  else {
+        //   sessionStatus = meetEvent
+        //     ? `${meetEvent?.duration} , ${meetEvent?.time}`
+        //     : "";
+        // }
       } else {
         sessionStatus = session?.startedAt ? duration : "Now Today";
       }
 
       return sessionStatus;
     },
-    [duration, meetEvent],
+    [duration, meetEvent, meetup], // Dependency array
   );
 
   return (
@@ -366,9 +443,24 @@ const SingleMeetup = ({
         >
           {meetup?.title}
         </h3>
-        <Menu items={menu} placement="bottom-start">
-          <IconButton size={32} icon={faEllipsisV} />
-        </Menu>
+        <div className="flex items-center gap-2">
+          {meetup.type === AVMeetupType.ScheduledMeeting && (
+            <MeetupJoinStatusComponent
+              participants={meetup?.participants}
+              userId={user.id}
+              email={user.email}
+              style={{ color: "blue" }}
+            >
+              {(status) => {
+                const { icon, color } = meetingJoinStatus(status);
+                return <Icon icon={icon} size={18} color={color} />;
+              }}
+            </MeetupJoinStatusComponent>
+          )}
+          <Menu items={menu} placement="bottom-start">
+            <IconButton size={32} icon={faEllipsisV} />
+          </Menu>
+        </div>
       </div>
 
       <p>{meetup?.description || ""}</p>
@@ -377,6 +469,7 @@ const SingleMeetup = ({
         <Icon size={16} icon={meetIcon(meetup.type)} color="primary" />{" "}
         {meetupStatus(meetup?.type, meetup?.session as AVMeetupSession)}{" "}
       </span>
+
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
         meetup?.session ? (
           <MeetupButton

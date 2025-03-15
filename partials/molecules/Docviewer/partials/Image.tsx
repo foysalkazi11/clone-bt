@@ -48,14 +48,14 @@ const Image = (content: ContentFragment) => {
           }}
         />
       </div>
-      <ImageToolBar
+      {/* <ImageToolBar
         handleFullScreen={handleFullScreen}
         handleNormalView={handleNormalView}
         handleZoomIn={handleZoomIn}
         handleZoomOut={handleZoomOut}
         content={content}
         zoomPercentage={zoomPercentage}
-      />
+      /> */}
     </Fragment>
   );
 };

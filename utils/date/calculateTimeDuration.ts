@@ -1,4 +1,5 @@
 import { DurationUnit } from "@av-meetup-core/enums";
+import { DurationUnitEnum } from "@type/graphql";
 import { addMinutes, format } from "date-fns";
 
 export function calculateTimeDuration(
@@ -39,10 +40,14 @@ export function formatEventTime(
 
   // Convert duration based on unit
   const durationInMinutes =
-    durationUnit === DurationUnit.Hours ? duration * 60 : duration;
+    durationUnit === DurationUnit.Hours ||
+    durationUnit === DurationUnitEnum.Hours
+      ? duration * 60
+      : duration;
 
   const formattedStartTime = format(startDate, "h:mma");
-  const formattedEndTime = format(addMinutes(startDate, durationInMinutes), "h:mma") || endTime;
+  const formattedEndTime =
+    format(addMinutes(startDate, durationInMinutes), "h:mma") || endTime;
 
   const formattedDate = format(startDate, "EEEE, MMM d, yyyy");
 

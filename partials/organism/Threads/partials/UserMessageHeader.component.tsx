@@ -84,10 +84,9 @@ interface ThreadHeaderProps {
 const UserMessageHeader = (props: ThreadHeaderProps) => {
   const { users, memberName, isSearchEnabled = true } = props;
   // console.log({ users, memberName });
-  console.log(users);
 
   const router = useRouter();
-  const { profile, space: spaceSlug } = useParams<Params & MessageParams>();
+  const { chat } = useParams<Params>();
   const { id: userId } = useUser();
   const pathName = usePathname();
   const { isHome, space, id: spaceId } = useSpace();
@@ -135,7 +134,7 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
 
   const { headline, icon, isPrivate, iconColor, onGoBack } = useMemo(() => {
     // Direct Message
-    if (profile && memberName) {
+    if (chat && memberName) {
       return {
         headline: memberName,
         icon: faUser,
@@ -198,7 +197,21 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
     else {
       return { headline: "", icon: null, onGoBack: null };
     }
-  }, [isHome, isRoom, memberName, name, navigation, profile, router, space]);
+  }, [
+    accessStatus,
+    chat,
+    hubSettingInfo?.settings.spaceAccess,
+    isHome,
+    isRoom,
+    memberName,
+    name,
+    navigation,
+    router,
+    space.accessStatus,
+    space.hubSettingInfo?.settings.spaceAccess,
+    space.name,
+    space.spaceType,
+  ]);
 
   const closeSuggestion = () => {
     setShowSuggestionBox(false);
@@ -277,6 +290,16 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
     closeSuggestion(); // Close suggestion box when suggestion is clicked
   };
 
+  const filterUser = React.useMemo(() => {
+    let user: ChatFragment["userList"] = [];
+    if (!users || !users?.length) {
+      user = [];
+    } else {
+      user = users?.filter((user) => user?._id !== userId);
+    }
+    return user;
+  }, [userId, users]);
+
   const createOneToOneMeetup = (
     users: ChatFragment["userList"],
     memberName: string,
@@ -286,6 +309,8 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
     const filterUser = users?.filter((user) => user?._id !== userId);
     if (!filterUser?.length)
       return notification("error", "Participant not found!!!");
+    if (filterUser?.length > 1)
+      return notification("error", "Now able to join multiple participants");
     console.log("Call filterUser", filterUser);
     // We can emit the socket event here
     handleCreateOneToOneMeetup(
@@ -358,8 +383,8 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
           )} */}
         </div>
 
-        {profile &&
-          profile !== userId &&
+        {filterUser[0]?._id &&
+          filterUser[0]?._id !== userId &&
           (crateMeetupLoading ? (
             <Spinner size={32} variant="primary" className="mr-2" />
           ) : (

@@ -87,8 +87,10 @@ const TenantProfile = ({ params }: PageProps) => {
         logo,
         getTenantImage("logo", tenant, { version: false }),
         { maxWidthOrHeight: 200 },
+        true,
       );
       logoUrl = data?.data?.image;
+     
     } else logoUrl = logo;
 
     if (banner instanceof File) {

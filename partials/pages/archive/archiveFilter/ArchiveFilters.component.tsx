@@ -25,22 +25,27 @@ import { useSpace } from "context/Space.context";
 import AddToArchive from "app/[tenant]/[space]/[room]/@sidemenu/partials/utils/Archive";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { usePanel } from "context/Panel.context";
+import { useUser } from "context/Auth.context";
 
 const ArchiveFilters = () => {
-  const params = useParams<{ archiveId: string }>();
   const { slug } = useTenant();
   const { id: spaceId } = useSpace();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const navigate = useNavigation();
-  const activeArchiveId = params.archiveId || searchParams.get("archiveId");
-  const isMobile = useMediaQuery("md");
+  const { id: userId } = useUser();
+
   const { closePanel } = usePanel();
+  const isMobile = useMediaQuery("md");
+
+  const router = useRouter();
+  const navigate = useNavigation();
+  const params = useParams<Params & { archiveId: string }>();
+  const searchParams = useSearchParams();
+  const activeArchiveId = params.archiveId || searchParams.get("archiveId");
 
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       input: {
         spaceId,
+        personalMessageId: params.chat ? userId : "",
       },
     },
   });
@@ -74,35 +79,50 @@ const ArchiveFilters = () => {
                     shelf._id === activeArchiveId ? styles.row_active : ""
                   }
                   onClick={() => {
-                    console.log(activeArchiveId);
-
-                    router.push(
-                      navigate.toSpace({
-                        page: routes.library.shelves,
-                        extension: [shelf._id],
-                        keepContext: true,
-                      }),
-                    );
                     if (isMobile) {
                       closePanel("right");
                     }
-                    // if (activeArchiveId) {
-                    //   router.push(
-                    //     navigate.toSpace({
-                    //       page: routes.library.shelves,
-                    //       extension: [""],
-                    //       keepContext: true,
-                    //     }),
-                    //   );
-                    // } else {
-                    //   router.push(
-                    //     navigate.toSpace({
-                    //       page: routes.library.shelves,
-                    //       extension: [shelf._id],
-                    //       keepContext: true,
-                    //     }),
-                    //   );
-                    // }
+                    let selectPath = "";
+                    let unselectPath = "";
+                    // For handle direct message
+                    if (params.chat) {
+                      selectPath = navigate.toSpace({
+                        page: routes.library.messages,
+                        extension: [
+                          params.chat,
+                          "conversation",
+                          routes.library.shelves,
+                          shelf._id,
+                        ],
+                        keepContext: true,
+                      });
+                      unselectPath = navigate.toSpace({
+                        page: routes.library.messages,
+                        extension: [
+                          params.chat,
+                          "conversation",
+                          routes.library.shelves,
+                        ],
+                        keepContext: true,
+                      });
+                    } else {
+                      selectPath = navigate.toSpace({
+                        page: routes.library.shelves,
+                        extension: [shelf._id],
+                        keepContext: true,
+                      });
+                      unselectPath = navigate.toSpace({
+                        page: routes.library.shelves,
+                        extension: [""],
+                        keepContext: true,
+                      });
+                    }
+
+                    if (activeArchiveId) {
+                      router.push(unselectPath);
+                    } else {
+                      router.push(selectPath);
+                    }
                   }}
                 >
                   <td>
