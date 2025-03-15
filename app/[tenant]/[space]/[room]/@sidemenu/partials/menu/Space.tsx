@@ -1,7 +1,7 @@
 "use client";
 
 import { useSpace } from "context/Space.context";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import {
   useApolloClient,
   useLazyQuery,
@@ -13,6 +13,7 @@ import { faDoorOpen } from "@fortawesome/pro-light-svg-icons";
 import {
   AccessStatus,
   ArchiveTypeEnum,
+  ChatHistoryEnum,
   GetArchivesQuery,
   InviteStatusType,
   InviteType,
@@ -43,6 +44,10 @@ import RequestStatus from "@atomic/organism/Alert/RequestStatus.component";
 import { theme } from "configs/themes";
 import Accordion from "../utils/Accordion";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
+import { faUserCircle } from "@fortawesome/pro-light-svg-icons";
+import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import { useUser } from "context/Auth.context";
+import { START_CONVERSATION } from "@graphql/direct-message.graphql";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 type MySpace = MySpaceListQuery["getMySpaces"][number];
@@ -55,14 +60,32 @@ const globalVariables: RecommendedSpaceListQueryVariables = {
 export const SpaceMenu = () => {
   const navigate = useNavigation();
   const router = useRouter();
-  const { id, isHome } = useSpace();
+  const { isHome } = useSpace();
+  const { id: userId } = useUser();
 
   const [requestingSpace, setRequestingSpace] = useState<GlobalSpace | null>(
     null,
   );
+  const [mySpaceId, setMySpaceId] = useState("");
 
-  const { data: myspaces, loading: myspacesloading } =
-    useQuery(GET_MY_SPACE_LIST);
+  const [createChat, { loading }] = useMutation(START_CONVERSATION);
+  const { data: myspaces, loading: myspacesloading } = useQuery(
+    GET_MY_SPACE_LIST,
+    {
+      onCompleted: async () => {
+        const response = await createChat({
+          variables: {
+            input: {
+              userIds: [userId],
+              chatHistory: ChatHistoryEnum.None,
+            },
+          },
+        });
+        const id = response.data?.createNewChat;
+        if (!id) return;
+      },
+    },
+  );
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
     GET_GLOBAL_SPACE_LIST,
     { variables: globalVariables },
@@ -73,6 +96,21 @@ export const SpaceMenu = () => {
     refetchQueries: [GET_GLOBAL_SPACE_LIST],
   });
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST, {});
+
+  useEffect(() => {
+    createChat({
+      variables: {
+        input: {
+          userIds: [userId],
+          chatHistory: ChatHistoryEnum.None,
+        },
+      },
+    }).then((response) => {
+      const id = response.data?.createNewChat;
+      if (!id) return;
+      setMySpaceId(id);
+    });
+  }, [createChat, userId]);
 
   const onJoinPublicSpace = async () => {
     if (
@@ -195,6 +233,16 @@ export const SpaceMenu = () => {
         })}
         icon={SPACE_ICON["SPACE"]}
         active={isHome}
+      />
+      <Link
+        title="My Space"
+        link={navigate.toSpace({
+          keepContext: true,
+          page: routes.library.messages,
+          extension: [mySpaceId, "conversation", routes.library.participants],
+        })}
+        icon={faUserCircle}
+        active={false}
       />
       {myspaces?.getMySpaces?.map((space) => (
         <RoomAccordion key={space._id} {...space} />
