@@ -350,7 +350,9 @@ const UserMessageHeader = (props: ThreadHeaderProps) => {
                 className="mr-2"
               />
             )}
-            {headline || <Skeleton width={300} />}
+            <span className="capitalize">
+              {headline || <Skeleton width={300} />}
+            </span>
             {isPrivate && (
               <Icon
                 icon={faLock}

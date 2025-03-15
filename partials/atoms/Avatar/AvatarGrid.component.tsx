@@ -25,12 +25,12 @@ const AvatarGrid = (props: AvatarGridProps) => {
     if (!participants) return [];
     const grids: TUser = [];
     participants.forEach((participant) => {
-      if (grids.length < 4 && id !== participant._id) {
+      if (grids.length < 4) {
         grids.push(participant);
       }
     });
     return grids;
-  }, [id, participants]);
+  }, [participants]);
 
   const calculatedSize = useMemo(() => {
     const length = displayParticipants.length;
