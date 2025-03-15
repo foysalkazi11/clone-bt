@@ -23,6 +23,7 @@ import {
 import MeetupsToday from "./dashboardComponents/MeetupToday.component";
 import RecentSpaces from "./dashboardComponents/RecentSpaces.component";
 import { format } from "date-fns";
+import RecentContract from "./dashboardComponents/RecentContract.component";
 
 const Dashboard = () => {
   return (
@@ -31,6 +32,7 @@ const Dashboard = () => {
       <div className="p-4 md:p-8 flex flex-col gap-8">
         <ActionButtons />
         <MeetupsToday />
+        <RecentContract />
         <RecentSpaces />
       </div>
     </div>
@@ -55,7 +57,7 @@ export const AccordionHeader = ({
     onClick={() => setExpanded(expanded)}
   >
     <div className="flex items-center gap-2">
-      <Icon icon={icon} color="primary" />
+      <Icon icon={icon} color="primary" size={18} />
       <p className="text-[var(--foreground-dark)]">{label}</p>
     </div>
     <AccordionArrow isExpanded={expanded} />

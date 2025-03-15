@@ -71,6 +71,15 @@ export const AV_MEETUP_GQL_SCHEMA = `
     monthlyWeek
     monthlyDay
   }
+  occurrences {
+    date
+    endedAt
+    startedAt
+    oid
+    didOccur
+    status
+    duration
+  }
   meetingAccess {
     level
   }

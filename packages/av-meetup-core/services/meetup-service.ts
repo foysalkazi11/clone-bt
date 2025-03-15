@@ -369,6 +369,21 @@ export class MeetupService {
     }
   }
 
+  async createDirectCallMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        CreateMeetupResponse,
+        CreateMeetupVariables
+      >({
+        mutation: CREATE_MEETUP,
+        variables: { data },
+      });
+      return response.data!.createMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
   async deleteMeetup(id: string): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<

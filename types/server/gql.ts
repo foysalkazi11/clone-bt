@@ -196,7 +196,7 @@ type Documents = {
   "\n  fragment MessageFragment on Message {\n    _id\n    space\n    content\n    createdAt\n    mediaId\n    blogId\n    senderId\n    chatId\n    isPrivate\n    privateMessageReceivers{\n      _id\n    }\n    senderInfo {\n      _id\n      displayName\n      firstName\n      lastName\n      isInMeet\n    }\n    receiverId\n    receiverInfo {\n      _id\n      displayName\n      lastName\n      firstName\n    }\n    files {\n      ...Content\n    }\n    parentId\n    isPinned\n    totalReplies\n    links {\n      ...Content\n    }\n    spaceInfo {\n      slug\n      name\n      spaceType\n    }\n    roomInfo {\n      name\n      slug\n    }\n    meetInfo {\n     ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        firstName\n        lastName\n        isInMeet\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    blogInfo {\n      _id\n      title\n    }\n    archiveInfo {\n      _id\n      archiveName\n    }\n    mediaInfo {\n      _id\n      name\n    }\n    chatInfo {\n      _id\n      chatUserName\n    }\n    tenantId\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment Message on Message {\n    ...MessageFragment\n    replies {\n      ...MessageFragment\n    }\n  }\n": typeof types.MessageFragmentFragmentDoc;
   "\n  fragment EmojiFragment on Emoji {\n    name\n    emoji\n    emojiCode\n    image\n    skinTone\n    userList {\n      userId {\n        _id\n        displayName\n        firstName\n      lastName\n      }\n    }\n  }\n": typeof types.EmojiFragmentFragmentDoc;
   "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n  }\n": typeof types.MeetupFragmentFragmentDoc;
-  "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n    }\n  }\n": typeof types.UserDocument;
+  "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n      isInMeet\n    }\n  }\n": typeof types.UserDocument;
   "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n": typeof types.IdentifyUserDocument;
   "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n": typeof types.UpdateUserDocument;
   "\n  mutation CreateInvite($input: [NewInviteInput!]!) {\n    createNewInvite(input: $input)\n  }\n": typeof types.CreateInviteDocument;
@@ -212,6 +212,7 @@ type Documents = {
   "\n  mutation SetSoundSettings($input: EditASoundControlSetting) {\n    editASoundControlSetting(input: $input) {\n      __typename\n    }\n  }\n": typeof types.SetSoundSettingsDocument;
   "\n  query GetAllUsers($input: GetAllMembersOfASpaceInput!) {\n    getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          displayName\n          firstName\n          lastName\n        }\n      }\n    }\n  }\n": typeof types.GetAllUsersDocument;
   "\nquery GetAllRecentAndFavoriteUsers($limit: Int) {\n  getAllRecentAndFavoriteUsers(limit: $limit) {\n    favoriteUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n    recentUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n  }\n}\n": typeof types.GetAllRecentAndFavoriteUsersDocument;
+  "\nquery ListRecentContacts($input: RecentContactsInput!) {\n  listRecentContacts(input: $input) {\n    nextToken\n    items {\n      messageType\n      createdAt\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n      spaceInfo {\n        _id\n        slug\n      }\n      chatInfo {\n        _id\n      }\n      meetInfo {\n        _id\n        meetId\n        meetupType\n      }\n      roomInfo {\n        _id\n        slug\n      }\n      space\n    }\n  }\n}\n": typeof types.ListRecentContactsDocument;
 };
 const documents: Documents = {
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID, $chatId: String) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom, chatId: $chatId }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n      chatUserName\n    }\n  }\n":
@@ -578,7 +579,7 @@ const documents: Documents = {
     types.EmojiFragmentFragmentDoc,
   "\n  fragment MeetupFragment on BasicMeetup {\n     meetId\n     startedTime\n      participants {\n        _id\n        displayName\n        firstName\n        image\n        lastName\n      }\n      description\n      name\n      meetupType\n      meetStatus\n      meetNowEndTime\n      slug\n      createdAt\n      _id\n      scheduleMeetMembers {\n          meetingJoinStatus\n        }\n        scheduleMessageSetting {\n          date\n          duration\n          time\n          durationUnit\n        }\n  }\n":
     types.MeetupFragmentFragmentDoc,
-  "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n    }\n  }\n":
+  "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n      isInMeet\n    }\n  }\n":
     types.UserDocument,
   "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n":
     types.IdentifyUserDocument,
@@ -610,6 +611,8 @@ const documents: Documents = {
     types.GetAllUsersDocument,
   "\nquery GetAllRecentAndFavoriteUsers($limit: Int) {\n  getAllRecentAndFavoriteUsers(limit: $limit) {\n    favoriteUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n    recentUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n  }\n}\n":
     types.GetAllRecentAndFavoriteUsersDocument,
+  "\nquery ListRecentContacts($input: RecentContactsInput!) {\n  listRecentContacts(input: $input) {\n    nextToken\n    items {\n      messageType\n      createdAt\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n      spaceInfo {\n        _id\n        slug\n      }\n      chatInfo {\n        _id\n      }\n      meetInfo {\n        _id\n        meetId\n        meetupType\n      }\n      roomInfo {\n        _id\n        slug\n      }\n      space\n    }\n  }\n}\n":
+    types.ListRecentContactsDocument,
 };
 
 /**
@@ -1722,8 +1725,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n    }\n  }\n",
-): (typeof documents)["\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n    }\n  }\n"];
+  source: "\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n      isInMeet\n    }\n  }\n",
+): (typeof documents)["\n  query User($userId: String) {\n    getUserInfo(userId: $userId) {\n      _id\n      displayName\n      email\n      firstName\n      image\n      lastName\n      role\n      location\n      description\n      timeZone\n      postCount\n      phoneNumber\n      title\n      isInMeet\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1814,6 +1817,12 @@ export function gql(
 export function gql(
   source: "\nquery GetAllRecentAndFavoriteUsers($limit: Int) {\n  getAllRecentAndFavoriteUsers(limit: $limit) {\n    favoriteUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n    recentUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n  }\n}\n",
 ): (typeof documents)["\nquery GetAllRecentAndFavoriteUsers($limit: Int) {\n  getAllRecentAndFavoriteUsers(limit: $limit) {\n    favoriteUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n    recentUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery ListRecentContacts($input: RecentContactsInput!) {\n  listRecentContacts(input: $input) {\n    nextToken\n    items {\n      messageType\n      createdAt\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n      spaceInfo {\n        _id\n        slug\n      }\n      chatInfo {\n        _id\n      }\n      meetInfo {\n        _id\n        meetId\n        meetupType\n      }\n      roomInfo {\n        _id\n        slug\n      }\n      space\n    }\n  }\n}\n",
+): (typeof documents)["\nquery ListRecentContacts($input: RecentContactsInput!) {\n  listRecentContacts(input: $input) {\n    nextToken\n    items {\n      messageType\n      createdAt\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n      spaceInfo {\n        _id\n        slug\n      }\n      chatInfo {\n        _id\n      }\n      meetInfo {\n        _id\n        meetId\n        meetupType\n      }\n      roomInfo {\n        _id\n        slug\n      }\n      space\n    }\n  }\n}\n"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};

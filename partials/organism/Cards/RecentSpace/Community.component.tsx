@@ -42,13 +42,13 @@ const CommunityCard = (props: CommunityProps) => {
       route = navigation.toSpace({
         space: space?.slug,
         page: routes.library.rooms,
-        extension: [slug, routes.library.participants],
+        extension: [slug, routes.library.stream],
       });
     }
     if (props.entity.entityType === EntityEnum.Space) {
       route = navigation.toSpace({
         space: slug,
-        page: routes.library.participants,
+        page: routes.library.stream,
       });
     }
     return route;

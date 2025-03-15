@@ -3,6 +3,7 @@ import { Client } from "@notionhq/client";
 import { NotionCompatAPI } from "notion-compat";
 // import NodeCache from "node-cache";
 
+
 import Preview from "./partials/Preview";
 
 // core styles shared by all of react-notion-x (required)
@@ -45,6 +46,8 @@ const NotionEmbed = async ({ searchParams }: PageProps) => {
   // Create a unique cache key using tenant, workspace, and page
   const cacheKey = `${tenant}-${workspace}-${page}`;
   recordMap = null;
+  recordMap = null;
+
 
   if (!recordMap) {
     try {

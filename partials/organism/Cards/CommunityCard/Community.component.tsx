@@ -92,7 +92,7 @@ const CommunityCard = (props: CommunityProps) => {
           spaceId: slug,
         },
       });
-      router.push(`/${tenant}/${slug}/${routes.library.participants}`);
+      router.push(`/${tenant}/${slug}/${routes.library.stream}`);
     } catch (error: any) {
       setJoining(false);
       toastError(error.message || "Error joining space: ", error.message);
@@ -102,7 +102,7 @@ const CommunityCard = (props: CommunityProps) => {
   if (spaceCardType === "recent") {
     return (
       <Link
-        href={`/${tenant}/${slug}/${routes.library.participants}`}
+        href={`/${tenant}/${slug}/${routes.library.stream}`}
         className={styles.community}
         ref={ref}
       >

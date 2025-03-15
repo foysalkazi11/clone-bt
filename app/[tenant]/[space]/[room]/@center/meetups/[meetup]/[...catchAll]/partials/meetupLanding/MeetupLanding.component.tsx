@@ -28,7 +28,7 @@ import { AVMeetupType, DurationUnit } from "@av-meetup-core/enums";
 import { AVMeetupSession } from "@av-meetup-core/types";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
-import { useRecurringMeetupDate } from "@av-meetup-react/hooks";
+import { RecurringMeetupDate } from "@av-meetup-react/components";
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
@@ -55,7 +55,6 @@ const MeetupLanding = () => {
     useTimeTracker(
       new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
     );
-  const RecurringMeetDate = useRecurringMeetupDate(meetup);
 
   const meetEvent = React.useMemo(
     () =>
@@ -75,17 +74,15 @@ const MeetupLanding = () => {
 
   const meetupStatus = React.useCallback(
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
-      let sessionStatus = "";
+      let sessionStatus: string | JSX.Element = formattedDate;
       if (meetingType === AVMeetupType.ScheduledMeeting) {
-        sessionStatus = meetEvent
-          ? `${RecurringMeetDate} , ${meetEvent?.duration}`
-          : formattedDate;
+        sessionStatus = `${formattedDate} , ${meetEvent?.duration}`;
       } else {
         sessionStatus = `${formattedDate} ,  ${"Now Today"}`;
       }
       return sessionStatus;
     },
-    [RecurringMeetDate, formattedDate, meetEvent],
+    [, formattedDate, meetEvent],
   );
 
   const handleJoinMeetup = () => {

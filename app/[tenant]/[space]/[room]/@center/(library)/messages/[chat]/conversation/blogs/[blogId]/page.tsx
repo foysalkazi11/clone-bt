@@ -104,6 +104,7 @@ const BlogDetailsPage = (props: BlogDetailsProps) => {
       await editBlog({
         variables: {
           input: {
+            //@ts-ignore
             spaceId: blog?.spaceId.slug!,
             editId: blogId,
             editableObject: {
