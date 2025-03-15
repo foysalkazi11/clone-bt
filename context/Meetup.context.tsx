@@ -256,7 +256,7 @@ const MeetupContextProvider: React.FC<{
         ),
       );
     }
-   // console.log({ updateMeetup: meetup });
+    // console.log({ updateMeetup: meetup });
 
     // if (meetup?.status === AVMeetupModeStatus.Closed) {
     //   removeMeetup(meetup);
@@ -348,10 +348,10 @@ const MeetupContextProvider: React.FC<{
   });
 
   React.useEffect(() => {
-    if (isMeetupPath && userId) {
+    if (space && userId) {
       handleGetMeetups();
     }
-  }, [handleGetMeetups, isMeetupPath, userId]);
+  }, [handleGetMeetups, space, userId]);
 
   //  React.useEffect(() => {
   //    if (!currentMeetup && isMeetup && meetupId) {

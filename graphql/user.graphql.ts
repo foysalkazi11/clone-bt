@@ -233,3 +233,38 @@ query GetAllRecentAndFavoriteUsers($limit: Int) {
   }
 }
 `);
+export const LIST_RECENT_CONTRACTS = gql(`
+query ListRecentContacts($input: RecentContactsInput!) {
+  listRecentContacts(input: $input) {
+    nextToken
+    items {
+      messageType
+      createdAt
+      senderInfo {
+        _id
+        displayName
+        firstName
+        lastName
+        image
+      }
+      spaceInfo {
+        _id
+        slug
+      }
+      chatInfo {
+        _id
+      }
+      meetInfo {
+        _id
+        meetId
+        meetupType
+      }
+      roomInfo {
+        _id
+        slug
+      }
+      space
+    }
+  }
+}
+`);

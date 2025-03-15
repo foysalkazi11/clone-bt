@@ -44,7 +44,7 @@ const Comments = (props: CommentsProps) => {
     setSelected(DEFAULT_SELECTED);
   };
 
-  const variables: TSpaceMessageQuery = React.useMemo(
+  const variables = React.useMemo<TSpaceMessageQuery>(
     () => ({
       order: MessageOrderType.Ascending,
       nextToken: "",

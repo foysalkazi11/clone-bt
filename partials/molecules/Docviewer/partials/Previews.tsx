@@ -51,7 +51,7 @@ const Thumbnails = () => {
   return (
     <Fragment>
       <button
-        className={`absolute top-1/2 -translate-y-1/2  bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.viewer__navigate_left} z-10`}
+        className={`absolute top-1/2 -translate-y-1/2  bg-gray-200 rounded-full overflow-hidden transition-all duration-300 ${styles.viewer__navigate_left} z-10`}
         onClick={goPrev}
       >
         <Icon
@@ -61,7 +61,7 @@ const Thumbnails = () => {
         />
       </button>
       <button
-        className={`absolute top-1/2 -translate-y-1/2 bg-gray-300 rounded-full overflow-hidden transition-all duration-300 ${styles.viewer__navigate_right} z-10`}
+        className={`absolute top-1/2 -translate-y-1/2 bg-gray-200 rounded-full overflow-hidden transition-all duration-300 ${styles.viewer__navigate_right} z-10`}
         onClick={goNext}
       >
         <Icon
@@ -75,13 +75,13 @@ const Thumbnails = () => {
           transform: showPreviews
             ? "translateY(0)"
             : isRolling
-              ? "translateY(12rem)"
+              ? "translateY(8rem)"
               : "",
         }}
-        className={`absolute h-48 w-full z-30 ${styles.viewer__previews} transition-all`}
+        className={`absolute h-32 w-full z-30 ${styles.viewer__previews} transition-all`}
       >
         <button
-          className={`absolute -top-16 left-1/2 -translate-x-1/2 bg-gray-300 rounded-full overflow-hidden transition-all duration-300 h-32 w-32`}
+          className={`absolute ${showPreviews ? "-top-5 hover:-top-16" : "-top-16"} left-1/2 -translate-x-1/2 bg-gray-200 rounded-full overflow-hidden transition-all duration-300 h-32 w-32`}
           onClick={() => {
             setShowPreviews((prev) => !prev);
           }}
@@ -109,6 +109,7 @@ const Thumbnails = () => {
             <div className={styles.thumbnails__container}>
               {data?.getAllMediaWithPointer.medias?.map((media) => (
                 <Link
+                  shallow
                   href={navigate.toSpace({
                     keepContext: true,
                     page: routes.library.shelves,

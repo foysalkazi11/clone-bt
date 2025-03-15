@@ -1,11 +1,15 @@
 import React, { useState, ReactNode, useEffect } from "react";
 import styles from "./Tabs.module.scss";
+import { IconDefinition } from "@fortawesome/pro-solid-svg-icons";
+import Icon from "../Icon/Icon.component";
 
 interface TabProps {
   label: string;
   isActive: boolean;
   isDisabled?: boolean;
   onClick: () => void;
+  icon?: IconDefinition;
+  activeIcon?: IconDefinition;
 }
 
 const Tab: React.FC<TabProps> = ({
@@ -13,6 +17,8 @@ const Tab: React.FC<TabProps> = ({
   isActive,
   isDisabled = false,
   onClick,
+  icon,
+  activeIcon,
 }) => (
   <button
     className={`${styles.tabs__tab} ${isActive ? styles["tabs__tab--active"] : ""} ${isDisabled ? styles["tabs__tab--disabled"] : ""}`}
@@ -23,6 +29,9 @@ const Tab: React.FC<TabProps> = ({
     tabIndex={isActive ? 0 : -1}
     disabled={isDisabled}
   >
+    {icon && (
+      <Icon className={"mr-1"} icon={isActive ? activeIcon || icon : icon} />
+    )}
     {label}
   </button>
 );
@@ -31,6 +40,8 @@ interface TabData {
   label: string;
   content: ReactNode;
   disabled?: boolean;
+  icon?: IconDefinition;
+  activeIcon?: IconDefinition;
 }
 
 interface TabsProps {
@@ -67,6 +78,8 @@ const Tabs: React.FC<TabsProps> = (props) => {
           {tabs.map((tab, index) => (
             <Tab
               key={index}
+              icon={tab.icon}
+              activeIcon={tab.activeIcon}
               label={tab.label}
               isActive={activeTab === index}
               isDisabled={tab.disabled}

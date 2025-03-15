@@ -1,8 +1,9 @@
 @import "mixins";
 
 .wrapper {
-  // overflow: auto;
+  overflow: auto;
   @include sidePanelPaddingWrapper;
+  @include autoScrollbar(5px);
 }
 
 .actions {

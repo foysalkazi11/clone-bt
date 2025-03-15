@@ -54,7 +54,7 @@ interface MessageThreadProps {
 const MessageThread = (props: MessageThreadProps) => {
   const { context, conversation, defaultSelected, filter } = props;
   const searchParams = useSearchParams();
-  const { meetup = "", profile = "" } = useParams();
+  const { chat } = useParams<Params>();
 
   const memberId = searchParams.get(SearchParams.MEMBER_ID) ?? "";
   const messagePointer = searchParams.get(SearchParams.MESSAGE_POINTER) ?? "";
@@ -76,7 +76,7 @@ const MessageThread = (props: MessageThreadProps) => {
   const [selected, setSelected] = useState(DEFAULT_SELECTED);
 
   const conversationId =
-    conversation || searchParams.get("chatId") || (profile as string) || "";
+    conversation || searchParams.get("chatId") || (chat as string) || "";
 
   const variables = useMemo(() => {
     const variables: AdminMessageQueryVariables = {

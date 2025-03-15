@@ -41,6 +41,7 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
             navigate.push(
               navigate.toSpace({
                 keepContext: true,
+                keepConversationContext: true,
                 page: routes.library.shelves,
                 extension: [archiveId, "media", mediaId, "edit"],
               }),

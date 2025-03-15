@@ -1,7 +1,7 @@
 "use client";
 
 import { faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
@@ -25,8 +25,6 @@ import { useParams, useRouter } from "next/navigation";
 import {
   AVMeetup,
   AVMeetupSession,
-  CreateMeetupInput,
-  CreatePermaLinkDto,
   AVMeetup as MeetupType,
 } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
@@ -40,32 +38,39 @@ import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import { MeetupJoinStatusComponent, RecurringMeetupDate } from "@av-meetup-react/components";
 import { useUser } from "../../../../../../../context/Auth.context";
-import { faLink } from "@fortawesome/pro-solid-svg-icons";
-import { gql, useMutation } from "@apollo/client";
-import useAuth from "hooks/api/useAuth";
-import { CREATE_PERMALINK_MEETUP } from "@av-meetup-core/schemas/mutations/create-permalink-meetup.graphql";
-import { MeetupService } from "@av-meetup-core/services";
-import { MeetupNowInvitesType } from "data/spaces";
-import { z } from "zod";
 import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
-import { useTenant } from "context/Tenant.context";
-import { useMeetupService } from "@av-meetup-react/contexts";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
   updateEditMeetupId: (meetupId: string) => void;
 };
-const meetupDetailsSchema = z.object({
-  meetupName: z.string().trim().min(1, { message: "Meetup name required" }),
-  description: z.string().nullable(),
-  invites: z.nativeEnum(MeetupNowInvitesType),
-  // participants: z.array(UserProfile),
-});
-type TMeetupDetails = z.infer<typeof meetupDetailsSchema>;
+
+export const isMeetupToday = (meetup: AVMeetup): boolean => {
+  if (!meetup.startTime) return false;
+  const today = new Date().toISOString().split("T")[0];
+  const meetupDate = meetup.startTime
+    ? new Date(meetup.startTime).toISOString().split("T")[0]
+    : "";
+
+  // console.log({ today, meetupDate });
+
+  return meetupDate === today;
+};
+
+export const meetsDisplayCriteria = (
+  meetup: AVMeetup,
+  space: string | string[],
+): boolean => {
+  return (
+    meetup?.status !== AVMeetupModeStatus.Closed &&
+    meetup.type !== AVMeetupType.DMMeet &&
+    meetup.spaceId === space
+  );
+};
 
 const Meetups = ({
-  changePanel = () => { },
-  updateEditMeetupId = () => { },
+  changePanel = () => {},
+  updateEditMeetupId = () => {},
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
@@ -145,20 +150,21 @@ const Meetups = ({
               {currentMeetups?.loading ? (
                 <MeetupSkeleton />
               ) : (
-                [...(currentMeetups?.meetups || [])].reverse().map((meetup) => {
-                  return (
-                    meetup?.status !== AVMeetupModeStatus.Closed &&
-                    meetup.type !== AVMeetupType.DMMeet &&
-                    meetup.spaceId === space && (
-                      <SingleMeetup
-                        key={meetup.id}
-                        meetup={meetup}
-                        changePanel={changePanel}
-                        updateEditMeetupId={updateEditMeetupId}
-                      />
-                    )
-                  );
-                })
+                [...(currentMeetups?.meetups || [])]
+                  .reverse()
+                  // .filter(isMeetupToday)
+                  .map((meetup) => {
+                    return (
+                      meetsDisplayCriteria(meetup, space) && (
+                        <SingleMeetup
+                          key={meetup.id}
+                          meetup={meetup}
+                          changePanel={changePanel}
+                          updateEditMeetupId={updateEditMeetupId}
+                        />
+                      )
+                    );
+                  })
               )}
             </>
           ) : (
@@ -170,7 +176,7 @@ const Meetups = ({
   );
 };
 
-const meetIcon = (meetupType: AVMeetupType) => {
+export const meetIcon = (meetupType: AVMeetupType) => {
   let icon = faCirclePlay;
   switch (meetupType) {
     case AVMeetupType.DMMeet:
@@ -249,8 +255,8 @@ type SingleMeetupProps = MeetupProps & { meetup: MeetupType };
 
 const SingleMeetup = ({
   meetup,
-  updateEditMeetupId = () => { },
-  changePanel = () => { },
+  updateEditMeetupId = () => {},
+  changePanel = () => {},
 }: SingleMeetupProps) => {
   const { room, space } = useParams();
   const { toSpace } = useNavigation();
@@ -317,12 +323,11 @@ const SingleMeetup = ({
             `/${meetup.id}/stream`;
           navigator.clipboard
             .writeText(meetupLink)
-            .then(() => { })
-            .catch(() => { });
+            .then(() => {})
+            .catch(() => {});
         },
       },
     ];
-    //http://localhost:3000/blending/kazi's-space/meetups/67604c64e81dd966d2b397d5/stream
     if (meetup.type === AVMeetupType.ScheduledMeeting) {
       menuArray.push({
         title: "View",

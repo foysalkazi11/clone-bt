@@ -1,0 +1,13 @@
+@import "mixins";
+
+.addContentContainer {
+  &__toggle {
+    padding: 0 1.25rem;
+    @include respond(400px) {
+      padding: 0 0.625rem;
+    }
+  }
+  &__content {
+    @include sidePanelPaddingWrapper;
+  }
+}

@@ -16,11 +16,14 @@ import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import styles from "./index.module.scss";
 import AddGroup from "@atomic/organism/AddGroup/AddGroup.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const ConversationPage = () => {
   const params = useParams<Params & { profile?: string }>();
   const pathname = usePathname();
   const router = useRouter();
+  const navigate = useNavigation();
 
   const [showAll, setShowAll] = useState(false);
   const [showUnread, setShowUnread] = useState(false);
@@ -43,7 +46,15 @@ const ConversationPage = () => {
       if (params.profile) return;
 
       const { chatId } = data.listChatData.participants[0];
-      router.push(`${pathname}/${chatId}`);
+      if (!chatId) return;
+
+      navigate.replace(
+        navigate.toSpace({
+          keepContext: true,
+          page: routes.library.messages,
+          extension: [chatId],
+        }),
+      );
     },
   });
 
