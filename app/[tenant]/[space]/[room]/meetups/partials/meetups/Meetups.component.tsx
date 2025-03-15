@@ -36,7 +36,7 @@ import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetu
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
-import { MeetupJoinStatusComponent } from "@av-meetup-react/components";
+import { MeetupJoinStatusComponent, RecurringMeetupDate } from "@av-meetup-react/components";
 import { useUser } from "../../../../../../../context/Auth.context";
 import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
 
@@ -74,8 +74,23 @@ const Meetups = ({
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
   const { currentMeetups } = useMeetupContext();
-  const { space } = useParams();
-
+  const { room, meetup, space } = useParams();
+  const [permalink, setPermalink] = useState<AVMeetup | undefined>();
+  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
+  const meetupService = useMeetupService()
+  const createPermalink = async (value: TMeetupDetails) => {
+    try {
+      const isRoom = room !== "room";
+      const dataToSend: CreatePermaLinkDto = {
+        spaceId: (space as string) || "",
+        roomId: isRoom ? (room as string) : "",
+      };
+      const result = await meetupService?.getOrCreatePermanentMeeting(dataToSend);
+      setPermalink(result);
+    } catch (error) {
+      console.error("Failed to create permalink:", error);
+    }
+  }
   const menu: TMenu[] = useMemo(
     () => [
       {
@@ -87,6 +102,17 @@ const Meetups = ({
         title: "Schedule",
         icon: faCalendarDaysLight,
         handler: () => changePanel("scheduleMeetup"),
+      },
+      {
+        title: "Permalink",
+        icon: faLink,
+        handler: () => {
+          createPermalink({
+            meetupName: "Default Meetup", // Provide a default value
+            description: null,
+            invites: MeetupNowInvitesType.Everyone,
+          });
+        },
       },
     ],
     [changePanel],
@@ -364,24 +390,35 @@ const SingleMeetup = ({
 
   const meetupStatus = React.useCallback(
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
-      let sessionStatus = "";
+      let sessionStatus: string | JSX.Element = "";
+
       if (meetingType === AVMeetupType.ScheduledMeeting) {
         if (session && session?.startedAt) {
           sessionStatus = duration;
-        } else if (session && !session?.startedAt) {
-          sessionStatus = meetEvent ? `${meetEvent?.duration} ` : "";
-        } else {
-          sessionStatus = meetEvent
-            ? `${meetEvent?.duration} , ${meetEvent?.time}`
-            : "";
-        }
+        } else if (session && !session.startedAt) {
+          sessionStatus = meetEvent ? `${meetEvent?.duration}` : "";
+        } 
+        else (session && meetup.recurrence && !session.startedAt)
+          sessionStatus = meetEvent ? (
+            <span>
+              {meetEvent?.duration} <RecurringMeetupDate meetup={meetup} />
+              {/* , {meetEvent?.time} */}
+            </span>
+          ) : (
+            ""
+          );
+        //  else {
+        //   sessionStatus = meetEvent
+        //     ? `${meetEvent?.duration} , ${meetEvent?.time}`
+        //     : "";
+        // }
       } else {
         sessionStatus = session?.startedAt ? duration : "Now Today";
       }
 
       return sessionStatus;
     },
-    [duration, meetEvent],
+    [duration, meetEvent, meetup] // Dependency array
   );
 
   return (
