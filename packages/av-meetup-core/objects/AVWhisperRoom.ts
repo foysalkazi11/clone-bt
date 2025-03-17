@@ -46,10 +46,12 @@ export interface IWhisperDataMessage {
 
 export class AVWhisperRoom {
   private participants: Map<string, AVWhisperParticipant> = new Map();
-  private dataChannel = new RxTypedEmitter<MeetupDataChannelwhisperEvents>();
-  //private actions = useMeetupActions();
+  private eventEmitter = new RxTypedEmitter<MeetupDataChannelwhisperEvents>();
+  //private actions = useMeetupActions();\
+  private dataChannel: RTCDataChannel | null = null; // WebRTC DataChannel
   private currentWhisperTarget: string | null = null; // ✅ Track active whisper target
   private peerConnections: Map<string, RTCPeerConnection> = new Map();
+  private receivedWhisperOffers: Set<string> = new Set();
 
   private actions!: ReturnType<typeof useMeetupActions>; // ✅ Define actions property
 
@@ -70,41 +72,62 @@ export class AVWhisperRoom {
     });
   }
 
-  /** Start Whisper: Mute Self, Disable Target's Audio Tracks, Unsubscribe Others */
-  // startWhisper(id: string) {
-  //   console.log(
-  //     "🔊 Starting Whisper with:",
-  //     id,
-  //     "participants",
-  //     this.participants,
-  //   );
+  // async startWhisper(id: string) {
+  //   console.log("🔊 Starting Whisper with:", id);
+
   //   const selfId = this.room.localParticipant.identity;
-  //   console.log("🆔startWhisper Self Participant ID:", selfId);
+  //   console.log("🆔 Self Participant ID:", selfId);
+
+  //   let participant = this.participants.get(id);
 
   //   // ✅ Stop previous whisper if it's active
   //   if (this.currentWhisperTarget && this.currentWhisperTarget !== id) {
   //     console.log(
   //       `🛑 Stopping previous whisper with: ${this.currentWhisperTarget}`,
   //     );
-  //     this.stopWhisper(this.currentWhisperTarget); // ✅ Stop the previous whisper
+  //     this.stopWhisper(this.currentWhisperTarget);
   //   }
 
   //   this.actions.disableMicrophone(); // ✅ Mute self
 
-  //   // ✅ Unsubscribe from all except the new whisper target
-  //   for (const participant of this.room.remoteParticipants.values()) {
-  //     for (const publication of participant.audioTrackPublications.values()) {
-  //       publication.setSubscribed(false);
-  //       console.log(
-  //         `🎙 ${participant.identity === id ? "Subscribed" : "Unsubscribed"} from ${participant.identity}`,
-  //       );
-  //     }
+  //   // ✅ Retrieve existing PeerConnection
+  //   let peerConnection = this.peerConnections.get(id);
+  //   if (!peerConnection) {
+  //     console.error(
+  //       `❌ No existing PeerConnection found for whisper target: ${id}`,
+  //     );
+  //     // return;
+  //   }
+  //   // let audioElement = document.getElementById(
+  //   //   `whisper-audio-${id}`,
+  //   // ) as HTMLAudioElement;
+  //   // console.log(`🔄 whisper-audio`, audioElement);
+  //   // if (audioElement) {
+  //   //   audioElement.muted = false; // 🔊 Unmute the audio
+  //   //   console.log(`🔊 Unmuted Whisper Audio for ${id}`);
+  //   // }
+  //   // console.log(`🔄 Using existing PeerConnection for whisper target: ${id}`);
+
+  //   // ✅ Ensure DataChannel is open before sending messages
+  //   if (participant?.dataChannel?.readyState === "open") {
+  //     participant.sendMessage(`📢 Whisper started sendMessage with ${id}`);
+  //   } else if (participant?.dataChannel) {
+  //     console.warn("⚠️ DataChannel not open, waiting for it to establish...");
+  //     participant.dataChannel.onopen = () => {
+  //       console.log("✅ DataChannel is now open. Sending message...");
+  //       participant.sendMessage(`📢 Whisper sendMessage started with ${id}`);
+  //     };
+  //   } else {
+  //     console.error(
+  //       "❌ Participant or DataChannel is undefined. Cannot send message.",
+  //     );
   //   }
 
-  //   // ✅ Set the new active whisper target
+  //   // ✅ Store the new whisper target
   //   this.currentWhisperTarget = id;
-
-  //   // ✅ Emit Whisper Start Signal ONLY for the target participant
+  //   participant?.unmute();
+  //   // ✅ Emit Whisper Start Signal
+  //   console.log("📡 Sending whisper-start signal to:", id);
   //   this.emitDataMessage(
   //     "whisper-start",
   //     { action: WhisperControlActions.Start, targetId: id },
@@ -112,130 +135,61 @@ export class AVWhisperRoom {
   //   );
   // }
 
-  // async startWhisper(participantSid: string) {
-  //   console.log("🔊 Starting Whisper with SID:", participantSid);
+  // stopWhisper(id: string) {
+  //   console.log("🛑 Stopping Whisper with:", id);
 
-  //   this.actions.enableMicrophone(); // ✅ Unmute self
-
-  //   // ✅ Find participant using `sid`
-  //   const participant = Array.from(this.room.remoteParticipants.values()).find(
-  //     (p) => p.sid === participantSid,
-  //   );
-
-  //   if (!participant) {
-  //     console.error(
-  //       `❌ No participant found with SID: ${participantSid}`,
-  //       Array.from(this.room.remoteParticipants.values()),
+  //   if (this.currentWhisperTarget !== id) {
+  //     console.log(
+  //       `🚫 Not stopping whisper. Active whisper is with ${this.currentWhisperTarget}`,
   //     );
-  //     return;
+  //     return; // ✅ Only stop if it's the active whisper
   //   }
 
-  //   console.log("✅ Found Participant Identity:", participant.identity);
+  //   // ✅ Enable local microphone
+  //   this.actions.enableMicrophone();
+  //   console.log("🔊 Microphone enabled after stopping whisper");
 
-  //   // ✅ Use `participant.identity` to get the existing peer connection
-  //   let peerConnection = this.peerConnections.get(participant.identity);
-  //   if (!peerConnection) {
-  //     console.error(
-  //       `❌ No existing peer connection for ${participant.identity}`,
-  //     );
-  //     return;
-  //   }
+  //   // ✅ Retrieve participant and mute their remote audio track
+  //   let participant = this.participants.get(id);
 
-  //   try {
-  //     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  //     const audioTrack = stream.getAudioTracks()[0];
-
-  //     if (!audioTrack) {
-  //       console.error("❌ No audio track found!");
-  //       return;
+  //   participant?.mute();
+  //   // ✅ Resubscribe to the participant’s normal audio stream
+  //   for (const remoteParticipant of this.room.remoteParticipants.values()) {
+  //     if (remoteParticipant.identity === id) {
+  //       for (const publication of remoteParticipant.audioTrackPublications.values()) {
+  //         publication.setSubscribed(true);
+  //         console.log(
+  //           `✅ Resubscribed to normal audio for ${remoteParticipant.identity}`,
+  //         );
+  //       }
   //     }
-
-  //     const senders = peerConnection.getSenders();
-  //     const audioSender = senders.find((s) => s.track?.kind === "audio");
-
-  //     if (audioSender) {
-  //       console.log("🔄 Replacing existing audio track...");
-  //       await audioSender.replaceTrack(audioTrack);
-  //     } else {
-  //       console.log("🎤 Adding new audio track to WebRTC connection...");
-  //       peerConnection.addTrack(audioTrack, stream);
-  //     }
-
-  //     console.log("✅ Audio track added successfully:", audioTrack);
-  //   } catch (error) {
-  //     console.error("🚨 Error getting user audio:", error);
-  //     return;
   //   }
 
-  //   this.currentWhisperTarget = participant.identity;
+  //   // ✅ Clear active whisper target
+  //   this.currentWhisperTarget = null;
 
-  //   // ✅ Send Whisper Start Signal using `identity`
-  //   console.log("📡 Sending whisper-start signal to:", participant.identity);
+  //   // ✅ Emit Whisper Stop Signal only to the target participant
+  //   console.log("📡 Sending whisper-stop signal to:", id);
   //   this.emitDataMessage(
-  //     "whisper-start",
-  //     { action: WhisperControlActions.Start, targetId: participant.identity },
-  //     { reliable: true, destinationIdentities: [participant.identity] },
+  //     "whisper-stop",
+  //     { action: WhisperControlActions.Stop },
+  //     { reliable: true, destinationIdentities: [id] },
   //   );
   // }
   async startWhisper(id: string) {
     console.log("🔊 Starting Whisper with:", id);
-    const selfId = this.room.localParticipant.identity;
-    console.log("🆔 Self Participant ID:", selfId);
 
-    // ✅ Stop previous whisper if it's active
-    if (this.currentWhisperTarget && this.currentWhisperTarget !== id) {
-      console.log(
-        `🛑 Stopping previous whisper with: ${this.currentWhisperTarget}`,
-      );
-      this.stopWhisper(this.currentWhisperTarget);
-    }
+    let participant = this.participants.get(id);
 
-    this.actions.disableMicrophone(); // ✅ Mute self
-
-    // ✅ Retrieve or create a new PeerConnection
-    let peerConnection = this.peerConnections.get(id);
-    if (!peerConnection) {
-      console.log(`🔧 Creating new PeerConnection for whisper target: ${id}`);
-      peerConnection = new RTCPeerConnection({
-        iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-      });
-    } else {
-      console.log(`🔄 Using existing PeerConnection for whisper target: ${id}`);
-    }
-
-    try {
-      // ✅ Request Audio Stream from User
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const audioTrack = stream.getAudioTracks()[0];
-
-      if (!audioTrack) {
-        console.error("❌ No audio track found!");
-        return;
-      }
-
-      // ✅ Ensure we replace an existing track instead of duplicating
-      const senders = peerConnection.getSenders();
-      let audioSender = senders.find((s) => s.track?.kind === "audio");
-
-      if (audioSender) {
-        console.log("🔄 Replacing existing audio track...");
-        await audioSender.replaceTrack(audioTrack);
-      } else {
-        console.log("🎤 Adding new audio track to WebRTC connection...");
-        peerConnection.addTrack(audioTrack, stream);
-      }
-
-      console.log("✅ Audio track added successfully:", audioTrack);
-    } catch (error) {
-      console.error("🚨 Error in startWhisper:", error);
+    if (!participant) {
+      console.error(`❌ No participant found with ID: ${id}`);
       return;
     }
 
-    // ✅ Store the new whisper target
-    this.currentWhisperTarget = id;
+    // ✅ Unmute participant when whisper starts
+    participant.unmute();
 
-    // ✅ Emit Whisper Start Signal
-    console.log("📡 Sending whisper-start signal to:", id);
+    console.log(`📡 Sending whisper-start signal to: ${id}`);
     this.emitDataMessage(
       "whisper-start",
       { action: WhisperControlActions.Start, targetId: id },
@@ -246,29 +200,17 @@ export class AVWhisperRoom {
   stopWhisper(id: string) {
     console.log("🛑 Stopping Whisper with:", id);
 
-    if (this.currentWhisperTarget !== id) {
-      console.log(
-        `🚫 Not stopping whisper. Active whisper is with ${this.currentWhisperTarget}`,
-      );
-      return; // ✅ Only stop if it's the active whisper
+    let participant = this.participants.get(id);
+
+    if (!participant) {
+      console.error(`❌ No participant found with ID: ${id}`);
+      return;
     }
 
-    this.actions.enableMicrophone(); // ✅ Unmute self
+    // ✅ Mute participant when whisper stops
+    participant.mute();
 
-    // ✅ Resubscribe only to the whisper target
-    for (const participant of this.room.remoteParticipants.values()) {
-      if (participant.identity === id) {
-        for (const publication of participant.audioTrackPublications.values()) {
-          publication.setSubscribed(true);
-          console.log(`✅ Resubscribed to ${participant.identity}`);
-        }
-      }
-    }
-
-    // ✅ Clear active whisper target
-    this.currentWhisperTarget = null;
-
-    // ✅ Emit Whisper Stop Signal only to the target participant
+    console.log(`📡 Sending whisper-stop signal to: ${id}`);
     this.emitDataMessage(
       "whisper-stop",
       { action: WhisperControlActions.Stop },
@@ -276,6 +218,93 @@ export class AVWhisperRoom {
     );
   }
 
+  // startWhisperreciver(id: string) {
+  //   console.log("🔊 Starting Whisper Receiver for:", id);
+
+  //   this.actions.disableMicrophone(); // ✅ Mute self
+  //   console.log("🔇 Microphone disabled for whisper.");
+
+  //   // ✅ Retrieve existing PeerConnection
+  //   let peerConnection = this.peerConnections.get(id);
+  //   if (!peerConnection) {
+  //     console.error(`❌ No existing peer connection for whisper target: ${id}`);
+  //     return;
+  //   }
+
+  //   console.log(
+  //     "🔄 Using existing PeerConnection for whisper target:",
+  //     peerConnection,
+  //   );
+  //   let participant = this.participants.get(id);
+  //   console.log(
+  //     "🔄 Using existing participant for whisper target:",
+  //     participant,
+  //   );
+  //   if (!participant) {
+  //     console.error(`❌ No participant found with ID: ${id}`);
+  //     return;
+  //   }
+
+  //   // ✅ Listen for track events
+  //   peerConnection.ontrack = (event) => {
+  //     console.log("🔊 Remote audio track received:", event.track);
+
+  //     if (event.track.kind === "audio") {
+  //       console.log("📢 Received audio track details", event.track);
+
+  //       let participant = this.participants.get(id);
+  //       if (!participant) {
+  //         console.error(`❌ No participant found with ID: ${id}`);
+  //         return;
+  //       }
+  //       participant?.unmute();
+  //       console.log(
+  //         "🔇 Muted remote audio track on arrival.participant.remoteAudioTrack  startWhisperreciver",
+  //         participant.remoteAudioTrack,
+  //       );
+
+  //       console.log("🎧 Playing whisper audio from:", id);
+  //     } else {
+  //       console.warn("⚠️ Received non-audio track:", event.track.kind);
+  //     }
+  //   };
+  //   participant.unmute();
+
+  //   console.log("🔊 Remote audio track setup completed.");
+  //   this.currentWhisperTarget = id;
+  // }
+
+  // stopWhisperreciver() {
+  //   console.log("🛑 Stopping Whisper Receiver, restoring normal audio");
+
+  //   // ✅ Enable local microphone
+  //   this.actions.enableMicrophone();
+  //   console.log("🔊 Microphone enabled after whisper");
+
+  //   // ✅ Resubscribe to all remote participants' normal audio
+  //   for (const participant of this.room.remoteParticipants.values()) {
+  //     for (const publication of participant.audioTrackPublications.values()) {
+  //       publication.setSubscribed(true);
+  //       console.log(
+  //         `✅ Resubscribed to normal audio for ${participant.identity}`,
+  //       );
+  //     }
+  //   }
+
+  //   // ✅ Mute all whisper remote audio tracks
+  //   for (const participant of this.participants.values()) {
+  //     if (participant.remoteAudioTrack) {
+  //       participant.remoteAudioTrack.enabled = false;
+  //       participant.mute();
+  //       console.log(
+  //         `🔇 Muted whisper audio for participant: ${participant.identity}`,
+  //       );
+  //     }
+  //   }
+
+  //   // ✅ Clear active whisper target
+  //   this.currentWhisperTarget = null;
+  // }
   startWhisperreciver(id: string) {
     console.log("🔊 Starting Whisper Receiver for:", id);
 
@@ -289,145 +318,97 @@ export class AVWhisperRoom {
       return;
     }
 
-    console.log("🔄 Using existing PeerConnection for whisper target:", id);
+    console.log(
+      "🔄 Using existing PeerConnection for whisper target:",
+      peerConnection,
+    );
+    let participant = this.participants.get(id);
+
+    if (!participant) {
+      console.error(`❌ No participant found with ID: ${id}`);
+      return;
+    }
 
     // ✅ Listen for track events
-    peerConnection.ontrack = (event) => {
-      console.log("🔊 Remote audio track received:", event.track);
+    // peerConnection.ontrack = (event) => {
+    //   console.log("🔊 Remote audio track received:", event.track);
 
-      if (event.track.kind === "audio") {
-        console.log("📢 Received audio track details", event.track);
+    //   if (event.track.kind === "audio") {
+    //     console.log("📢 Received audio track details", event.track);
 
-        let audioElement = document.getElementById(
-          `whisper-audio-${id}`,
-        ) as HTMLAudioElement;
+    //     let participant = this.participants.get(id);
+    //     if (!participant) {
+    //       console.error(`❌ No participant found with ID: ${id}`);
+    //       return;
+    //     }
 
-        if (!audioElement) {
-          audioElement = document.createElement("audio");
-          audioElement.id = `whisper-audio-${id}`;
-          document.body.appendChild(audioElement);
-        }
+    //     // ✅ Store remote track reference for mute/unmute control
+    //     participant.remoteAudioTrack = event.track;
+    //     event.track.enabled = true; // ✅ Unmute the track
 
-        if (event.streams.length > 0) {
-          console.log(`🔗 Attaching received audio stream from ${id}`);
-          audioElement.srcObject = event.streams[0];
-        } else {
-          console.warn("⚠️ No streams found in event.");
-        }
+    //     console.log("🔊 Unmuted remote audio track on arrival.");
 
-        audioElement.autoplay = true;
-        audioElement.muted = false;
+    //     // ✅ Unmute the audio element in the container
+    //     const audioElement = this.container.querySelector(
+    //       "audio",
+    //     ) as HTMLAudioElement;
+    //     if (audioElement) {
+    //       audioElement.muted = false;
+    //       console.log("🔊 Audio element unmuted.");
+    //     } else {
+    //       console.warn("⚠️ No audio element found in container.");
+    //     }
+    //   } else {
+    //     console.warn("⚠️ Received non-audio track:", event.track.kind);
+    //   }
+    // };
 
-        console.log("🎧 Playing whisper audio from:", id);
-      } else {
-        console.warn("⚠️ Received non-audio track:", event.track.kind);
-      }
-
-      // Debug ICE connection state
-      console.log(
-        "🔄 ICE Connection State:",
-        peerConnection.iceConnectionState,
-      );
-    };
+    // ✅ Ensure participant is unmuted
+    participant.unmute();
 
     console.log("🔊 Remote audio track setup completed.");
     this.currentWhisperTarget = id;
   }
-
-  /** Helper Function to Attach Audio Tracks */
-  private attachAudioTrack(
-    id: string,
-    track: MediaStreamTrack,
-    stream: MediaStream,
-  ) {
-    console.log(`🔊 Attaching audio track for ${id}`);
-
-    let audioElement = document.getElementById(
-      `whisper-audio-${id}`,
-    ) as HTMLAudioElement;
-    if (!audioElement) {
-      audioElement = document.createElement("audio");
-      audioElement.id = `whisper-audio-${id}`;
-      document.body.appendChild(audioElement);
-    }
-
-    // ✅ Attach the received stream to the audio element
-    audioElement.srcObject = stream;
-    audioElement.autoplay = true;
-    audioElement.muted = false;
-
-    console.log(`🎧 Audio track attached and playing for ${id}`);
-  }
-
-  // startWhisperreciver(participantId: string) {
-  //   console.log(
-  //     `🔊 Starting Whisper Receiver for Participant ID: ${participantId}`,
-  //   );
-
-  //   // ✅ Find participant by sid
-  //   // const participant = Array.from(this.room.remoteParticipants.values()).find(
-  //   //   (p) => p.sid === participantId,
-  //   // );
-
-  //   // if (!participant) {
-  //   {
-  //     const whisperParticipant = this.participants.get(participantId);
-  //     if (!whisperParticipant) {
-  //       console.log(
-  //         `❌ No WhisperParticipant found for: ${participantId}`,
-  //         this.participants,
-  //       );
-  //       //return;
-  //     }
-
-  //     console.log(
-  //       `❌ No participant found with ID: ${participantId}`,
-  //       Array.from(this.room.remoteParticipants.values()),
-  //     );
-  //     return;
-  //   }
-
-  //   // ✅ Get the correct identity
-  //   const participantIdentity = participant.identity.trim().toLowerCase();
-  //   console.log(`✅ Found participant: ${participantIdentity}`);
-
-  //   // ✅ Retrieve existing PeerConnection
-  //   let peerConnection = this.peerConnections.get(participantIdentity);
-  //   if (!peerConnection) {
-  //     console.error(
-  //       `❌ No existing peer connection found for whisper target: ${participantIdentity}`,
-  //     );
-  //     console.log("📌 Available peer connections:", this.peerConnections);
-  //     return;
-  //   }
-
-  //   console.log(
-  //     `✅ Found existing peer connection for ${participantIdentity}, setting up tracks...`,
-  //   );
-
-  //   // 🔹 (Proceed with handling tracks, audio, etc.)
-  // }
-
-  /** Stop Whisper: Unmute Self, Enable Target's Audio, Resubscribe Others */
   stopWhisperreciver() {
-    console.log("🛑 Stopping Whisper, restoring normal audio");
-    //   this.actions.enableMicrophone();
-    // ✅ Unmute self
-    // this.room.localParticipant.audioTrackPublications.forEach((publication) => {
-    //   publication.track?.unmute();
-    //   console.log("🔊 Unmuted self");
-    // });
+    console.log("🛑 Stopping Whisper Receiver, restoring normal audio");
 
-    // ✅ Resubscribe to all participants
+    // ✅ Enable local microphone
+    this.actions.enableMicrophone();
+    console.log("🔊 Microphone enabled after whisper");
+
+    // ✅ Resubscribe to all remote participants' normal audio
     for (const participant of this.room.remoteParticipants.values()) {
       for (const publication of participant.audioTrackPublications.values()) {
         publication.setSubscribed(true);
-        console.log(`✅ Resubscribed to ${participant.identity}`);
+        console.log(
+          `✅ Resubscribed to normal audio for ${participant.identity}`,
+        );
       }
     }
 
-    // ✅ Emit Whisper Stop Signal
-    //this.emitDataMessage("whisper-stop", { action: WhisperControlActions.Stop });
+    // ✅ Mute all whisper remote audio tracks
+    for (const participant of this.participants.values()) {
+      if (participant.remoteAudioTrack) {
+        participant.remoteAudioTrack.enabled = false;
+        console.log(
+          `🔇 Muted whisper audio for participant: ${participant.identity}`,
+        );
+      }
+    }
+
+    // ✅ Mute the audio element in the container
+    const audioElement = this.container.querySelector(
+      "audio",
+    ) as HTMLAudioElement;
+    if (audioElement) {
+      audioElement.muted = true;
+      console.log("🔇 Audio element muted.", audioElement);
+    } else {
+      console.warn("⚠️ No audio element found in container.");
+    }
+
+    // ✅ Clear active whisper target
+    this.currentWhisperTarget = null;
   }
 
   /** Handles Room Connection Events */
@@ -499,7 +480,10 @@ export class AVWhisperRoom {
 
   private onOfferGenerate = (id: string, offer: RTCSessionDescriptionInit) => {
     console.log("onOfferGenerate Triggered for:", id, "Offer:", offer);
-
+    if (this.receivedWhisperOffers.has(id)) {
+      console.warn(`⚠️ Whisper Offer already received for ${id}, skipping.`);
+      return;
+    }
     if (!offer || typeof offer !== "object" || !offer.sdp || !offer.type) {
       console.error("Invalid SDP Offer structure:", offer);
       return;
@@ -544,170 +528,6 @@ export class AVWhisperRoom {
       this.participants.delete(id);
     }
   };
-
-  // private onDataReceived = async (
-  //   payload: Uint8Array,
-  //   participant?: RemoteParticipant, // The sender of the data
-  //   kind?: DataPacket_Kind,
-  //   topic?: string,
-  // ) => {
-  //   console.log("onDataReceived Triggered - Topic:", topic);
-
-  //   if (topic === AvRoomDataChannelTopics.WhisperEvents) {
-  //     try {
-  //       const decodedMessage = new TextDecoder().decode(payload);
-  //       const message: DataMessagewhisperInterface<any> =
-  //         JSON.parse(decodedMessage);
-  //       console.log("Received Whisper Data:", message);
-
-  //       if (!participant) {
-  //         console.error("No participant found for the whisper event.");
-  //         return;
-  //       }
-  //       if (!this.room.localParticipant) {
-  //         console.error("DataChannel is not initialized! Cannot send message.");
-  //         return;
-  //       }
-
-  //       // Retrieve or create peer connection
-  //       let peerConnection = this.peerConnections.get(participant.identity);
-  //       if (!peerConnection) {
-  //         console.log("Creating new PeerConnection for:", participant.identity);
-  //         peerConnection = new RTCPeerConnection();
-  //         this.peerConnections.set(participant.identity, peerConnection);
-  //       }
-  //       if (message.event === "whisper-offer") {
-  //         console.log("Processing Whisper Offer...");
-
-  //         let { offer } = message.data;
-
-  //         // ✅ Ensure offer is parsed properly
-  //         if (typeof offer === "string") {
-  //           try {
-  //             offer = JSON.parse(offer);
-  //           } catch (error) {
-  //             console.error("Invalid JSON SDP Offer:", offer);
-  //             return;
-  //           }
-  //         }
-
-  //         // ✅ Validate offer structure
-  //         if (
-  //           !offer ||
-  //           typeof offer !== "object" ||
-  //           !offer.sdp ||
-  //           !offer.type
-  //         ) {
-  //           console.error("Invalid SDP Offer structure:", offer);
-  //           return;
-  //         }
-
-  //         try {
-  //           console.log("Setting Remote Description with SDP Offer:", offer);
-  //           const remoteDescription = new RTCSessionDescription(offer);
-  //           await peerConnection.setRemoteDescription(remoteDescription);
-  //           console.log("Remote Description Set Successfully");
-  //           console.log("Creating SDP Answer...");
-  //           const answer = await peerConnection.createAnswer();
-  //           console.log("SDP Answer Created:", answer.sdp);
-
-  //           await peerConnection.setLocalDescription(answer);
-  //           console.log("Local SDP Answer Set Successfully");
-
-  //           console.log("Sending Whisper Answer to:", participant.identity);
-  //           this.emitDataMessage(
-  //             "whisper-answer",
-  //             {
-  //               action: WhisperControlActions.Answer,
-  //               answer: JSON.stringify(answer),
-  //             },
-  //             { reliable: true, destinationIdentities: [participant.identity] },
-  //           );
-  //         } catch (error) {
-  //           console.error("Error setting Remote Description:", error, offer);
-  //         }
-  //       }
-
-  //       // Handle Answer
-  //       else if (message.event === "whisper-answer") {
-  //         console.log("Processing Whisper Answer...");
-  //         const { answer } = message.data;
-
-  //         try {
-  //           if (peerConnection.signalingState !== "stable") {
-  //             await peerConnection.setRemoteDescription(
-  //               new RTCSessionDescription(answer),
-  //             );
-  //           } else {
-  //             console.warn(
-  //               "🚨 Ignoring duplicate setRemoteDescription call: Connection is already stable.",
-  //             );
-  //           }
-  //           console.log("Remote SDP Answer Set Successfully.", answer);
-  //         } catch (error) {
-  //           console.error("Error setting remote answer:", error);
-  //         }
-  //       }
-
-  //       // Handle ICE Candidates
-  //       else if (message.event === "whisper-ice") {
-  //         const { candidate } = message.data;
-  //         console.log("📥 Received ICE Candidate:", candidate);
-
-  //         if (!peerConnection) {
-  //           console.warn("⚠️ No peer connection found for ICE Candidate.");
-  //           return;
-  //         }
-  //         if (!candidate) {
-  //           console.warn("❌ No ICE Candidate received.");
-  //           return;
-  //         }
-
-  //         try {
-  //           await peerConnection.addIceCandidate(
-  //             new RTCIceCandidate(candidate),
-  //           );
-  //           console.log("✅ ICE Candidate added successfully.");
-  //         } catch (error) {
-  //           console.error("🚨 Error adding ICE Candidate:", error);
-  //         }
-  //       } else if (message.event === "whisper-start") {
-  //         console.log(`🎤 Whisper Start received for ${message.data.targetId}`);
-
-  //         if (
-  //           this.currentWhisperTarget &&
-  //           this.currentWhisperTarget !== message.data.targetId
-  //         ) {
-  //           console.warn(
-  //             `🚫 Ignoring whisper-start. Already whispering with ${this.currentWhisperTarget}`,
-  //           );
-  //           return;
-  //         }
-
-  //         // ✅ Start whisper with received target ID
-  //         this.startWhisperreciver(message.data.targetId);
-  //       } else if (message.event === "whisper-stop") {
-  //         console.log(`🔇 Whisper Stop received`);
-  //         this.stopWhisperreciver();
-  //       }
-
-  //       // Emit event to data channel
-  //       if (this.dataChannel) {
-  //         console.log("Emitting Data to DataChannel...");
-  //         this.dataChannel.emit(message.event, {
-  //           payload: message.data,
-  //           participant,
-  //           kind,
-  //           topic,
-  //         });
-  //       }
-  //     } catch (error) {
-  //       console.error("Error decoding DataChannel message:", error);
-  //     }
-  //   }
-  // };
-
-  // Store ICE candidates if the remote description is not set
   private pendingIceCandidates: Map<string, RTCIceCandidateInit[]> = new Map(); // Store ICE candidates before remote description is set
 
   private onDataReceived = async (
@@ -735,7 +555,7 @@ export class AVWhisperRoom {
         console.log(`🔹 Whisper Sender Identity: ${senderIdentity}`);
         if (!this.room.localParticipant) {
           console.error(
-            "❌ DataChannel is not initialized! Cannot send message.",
+            "❌ eventEmitter is not initialized! Cannot send message.",
           );
           return;
         }
@@ -775,7 +595,7 @@ export class AVWhisperRoom {
               const mediaStream = new MediaStream([event.track]);
               audioElement.srcObject = mediaStream;
               audioElement.autoplay = true;
-              audioElement.muted = false;
+              audioElement.muted = true;
 
               console.log(
                 "🎧 Playing whisper audio from:",
@@ -833,6 +653,11 @@ export class AVWhisperRoom {
             await peerConnection.setRemoteDescription(
               new RTCSessionDescription(offer),
             );
+            this.receivedWhisperOffers.add(participant.identity);
+            console.log(
+              `📌 Marked ${participant.identity} as having received a whisper offer.`,
+            );
+
             console.log("✅ Remote Description Set Successfully");
 
             // ✅ Process pending ICE candidates after setting remote description
@@ -873,9 +698,31 @@ export class AVWhisperRoom {
         // ✅ Handle SDP Answer
         else if (message.event === "whisper-answer") {
           console.log("📡 Processing Whisper Answer...");
-          const { answer } = message.data;
+          let { answer } = message.data;
 
           try {
+            // ✅ Ensure the answer is correctly parsed
+            if (typeof answer === "string") {
+              try {
+                answer = JSON.parse(answer);
+              } catch (error) {
+                console.error("❌ Invalid JSON SDP Answer:", answer);
+                return;
+              }
+            }
+
+            // ✅ Validate SDP structure before applying
+            if (
+              !answer ||
+              typeof answer !== "object" ||
+              !answer.sdp ||
+              !answer.type
+            ) {
+              console.error("❌ Invalid SDP Answer structure:", answer);
+              return;
+            }
+
+            // ✅ Only set Remote SDP if not already stable
             if (peerConnection.signalingState !== "stable") {
               await peerConnection.setRemoteDescription(
                 new RTCSessionDescription(answer),
@@ -885,6 +732,23 @@ export class AVWhisperRoom {
               console.warn(
                 "🚨 Ignoring duplicate setRemoteDescription call: Connection is already stable.",
               );
+            }
+
+            // ✅ Apply stored ICE candidates after setting remote description
+            if (this.pendingIceCandidates.has(participant.identity)) {
+              for (const candidate of this.pendingIceCandidates.get(
+                participant.identity,
+              ) || []) {
+                try {
+                  await peerConnection.addIceCandidate(
+                    new RTCIceCandidate(candidate),
+                  );
+                  console.log("✅ ICE Candidate added from queue:", candidate);
+                } catch (error) {
+                  console.error("🚨 Error adding queued ICE Candidate:", error);
+                }
+              }
+              this.pendingIceCandidates.delete(participant.identity); // ✅ Clear stored candidates
             }
           } catch (error) {
             console.error("🚨 Error setting remote answer:", error);
@@ -940,7 +804,7 @@ export class AVWhisperRoom {
 
           console.log(`✅ Found PeerConnection for sender: ${senderIdentity}`);
 
-          // ✅ Start listening for audio from the whisper sender
+          // ✅ Start listening for audio from the whisper sender working ayes
           this.startWhisperreciver(senderIdentity);
         }
 
@@ -955,9 +819,9 @@ export class AVWhisperRoom {
           console.log("📩 Whisper Message Received:", message.data.text);
         }
 
-        // ✅ Emit event to DataChannel
-        if (this.dataChannel) {
-          this.dataChannel.emit(message.event, {
+        // ✅ Emit event to eventEmitter
+        if (this.eventEmitter) {
+          this.eventEmitter.emit(message.event, {
             payload: message.data,
             participant,
             kind,
@@ -965,7 +829,7 @@ export class AVWhisperRoom {
           });
         }
       } catch (error) {
-        console.error("🚨 Error decoding DataChannel message:", error);
+        console.error("🚨 Error decoding eventEmitter message:", error);
       }
     }
   };
@@ -981,7 +845,7 @@ export class AVWhisperRoom {
   ) {
     if (!this.room || this.room.state !== "connected") {
       console.error(
-        "Cannot send DataChannel message: Room is not connected.",
+        "Cannot send eventEmitter message: Room is not connected.",
         this.room,
         this.room.state,
       );
@@ -997,7 +861,7 @@ export class AVWhisperRoom {
           options,
         );
       } catch (error) {
-        console.error("Error sending DataChannel message:", error);
+        console.error("Error sending eventEmitter message:", error);
       }
     }
   }
