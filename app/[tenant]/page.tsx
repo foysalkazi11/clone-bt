@@ -54,6 +54,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import pushNotification from "utils/ui/pushNotification";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
+import { useMeetupService } from "@av-meetup-react/contexts";
 
 const menu = [
   { menu: "Recent Spaces", disable: false },
@@ -317,34 +318,57 @@ export default Space;
 const LinkButtons = () => {
   const { existInTenant } = useUser();
   const router = useRouter();
-
+  const meetupService = useMeetupService();
+  const navigation = useNavigation();
+  const isMd = useMediaQuery("md");
+  const [showBtn, setShowBtn] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
   // const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
   //   skip: !existInTenant,
   // });
   const [meetCode, setMeetCode] = React.useState("");
-  const [getAMeetInfoByCode, { loading }] = useLazyQuery(
-    GET_A_MEET_INFO_BY_CODE,
-  );
+  // const [getAMeetInfoByCode, { loading }] = useLazyQuery(
+  //   GET_A_MEET_INFO_BY_CODE,
+  // );
 
   const handleVerifyCodeAndRedirect = async () => {
-    if (!meetCode) return;
+    if (!meetCode) {
+      notification("error", "Please enter meetup code");
+      return;
+    }
+    setLoading(true);
     try {
-      const { data } = await getAMeetInfoByCode({
-        variables: { code: meetCode },
-      });
-      setMeetCode("");
-      // console.log({ data });
-      if (data?.getAMeetInfoByCode.url) {
-        router.push(data?.getAMeetInfoByCode.url);
+      // const { data } = await getAMeetInfoByCode({
+      //   variables: { code: meetCode },
+      // });
+      const meetup = await meetupService?.getMeetupByPasscode(meetCode);
+      console.log(meetup);
+
+      if (meetup) {
+        router.push(
+          navigation.toSpace({
+            page: routes.library.meetups,
+            keepContext: true,
+            //@ts-ignore
+            extension: ["mirror", meetup?.id || meetup?._id],
+          }),
+        );
+      } else {
+        notification("error", "Not meetup found!!!");
       }
+      // console.log({ data });
+      // if (data?.getAMeetInfoByCode.url) {
+      //   router.push(data?.getAMeetInfoByCode.url);
+      // }
+      setLoading(false);
+      setMeetCode("");
     } catch (error: any) {
       console.log(error);
       notification("error", error?.message || "Not meetup found!!!");
+      setLoading(false);
     }
   };
-  const navigation = useNavigation();
-  const isMd = useMediaQuery("md");
-  const [showBtn, setShowBtn] = React.useState(false);
+
   const btnStyle: React.CSSProperties = {
     borderRight: "none",
     borderTopRightRadius: "0px",
@@ -374,8 +398,8 @@ const LinkButtons = () => {
               variant="contained"
               color="primary"
               style={{
-                width: "2.6250rem",
-                height: "2.6250rem",
+                width: "46px",
+                height: "46px",
                 borderTopLeftRadius: "0px",
                 borderBottomLeftRadius: "0px",
               }}
@@ -385,7 +409,7 @@ const LinkButtons = () => {
               // className={styles.suggestionInputContainer__submitBtn}
               disabled={loading}
             >
-              {loading ? <Spinner variant="white" size={16} /> : "Go"}
+              <span>{loading ? <Spinner variant="white" /> : "Go"}</span>
             </Button>
           )}
         </div>
@@ -415,8 +439,8 @@ const LinkButtons = () => {
             variant="contained"
             color="primary"
             style={{
-              width: "2.6250rem",
-              height: "2.6250rem",
+              width: "46px",
+              height: "46px",
               borderTopLeftRadius: "0px",
               borderBottomLeftRadius: "0px",
             }}
@@ -426,7 +450,7 @@ const LinkButtons = () => {
             // className={styles.suggestionInputContainer__submitBtn}
             disabled={loading}
           >
-            {loading ? <Spinner variant="white" size={16} /> : "Go"}
+            <span>{loading ? <Spinner variant="white" /> : "Go"}</span>
           </Button>
         )}
       </div>
