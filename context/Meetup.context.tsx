@@ -148,7 +148,11 @@ const MeetupContextProvider: React.FC<{
         setCurrentMeetupsLoading(true);
         const response = await service.getMeetups({
           spaceId: space as string,
-          type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
+          type: [
+            AVMeetupType.Meeting,
+            AVMeetupType.ScheduledMeeting,
+            AVMeetupType.Permalink,
+          ],
           roomId: isRoom ? (room as string) : "",
           status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
         });
@@ -292,22 +296,34 @@ const MeetupContextProvider: React.FC<{
     [findMeetup],
   );
 
-  const subScriptionVariableMeetNow: MeetupSubscriptionInput = useMemo(
+  const subScriptionVariableMeetup: MeetupSubscriptionInput = useMemo(
     () => ({
       spaceId: space as string,
       roomId: isRoom ? (room as string) : "",
-      type: [AVMeetupType.Meeting],
+      type: [
+        AVMeetupType.Meeting,
+        AVMeetupType.ScheduledMeeting,
+        AVMeetupType.Permalink,
+      ],
     }),
     [isRoom, room, space],
   );
-  const subScriptionVariableSchedule: MeetupSubscriptionInput = useMemo(
-    () => ({
-      spaceId: space as string,
-      roomId: isRoom ? (room as string) : "",
-      type: [AVMeetupType.ScheduledMeeting],
-    }),
-    [isRoom, room, space],
-  );
+  // const subScriptionVariableMeetNow: MeetupSubscriptionInput = useMemo(
+  //   () => ({
+  //     spaceId: space as string,
+  //     roomId: isRoom ? (room as string) : "",
+  //     type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
+  //   }),
+  //   [isRoom, room, space],
+  // );
+  // const subScriptionVariableSchedule: MeetupSubscriptionInput = useMemo(
+  //   () => ({
+  //     spaceId: space as string,
+  //     roomId: isRoom ? (room as string) : "",
+  //     type: [AVMeetupType.ScheduledMeeting],
+  //   }),
+  //   [isRoom, room, space],
+  // );
 
   const currentMeetup = useMemo(
     () => findMeetup(meetupId),
@@ -362,32 +378,33 @@ const MeetupContextProvider: React.FC<{
 
   React.useEffect(() => {
     if (service) {
+      // service?.onMeetupDeleted(removeMeetup, {
+      //   data: subScriptionVariableMeetNow,
+      // });
+      // service?.onMeetupCreated(createMeetup, {
+      //   data: subScriptionVariableMeetNow,
+      // });
+      // service?.onMeetupUpdated(updateMeetup, {
+      //   data: subScriptionVariableMeetNow,
+      // });
       service?.onMeetupDeleted(removeMeetup, {
-        data: subScriptionVariableMeetNow,
+        data: subScriptionVariableMeetup,
       });
       service?.onMeetupCreated(createMeetup, {
-        data: subScriptionVariableMeetNow,
+        data: subScriptionVariableMeetup,
       });
       service?.onMeetupUpdated(updateMeetup, {
-        data: subScriptionVariableMeetNow,
-      });
-      service?.onMeetupDeleted(removeMeetup, {
-        data: subScriptionVariableSchedule,
-      });
-      service?.onMeetupCreated(createMeetup, {
-        data: subScriptionVariableSchedule,
-      });
-      service?.onMeetupUpdated(updateMeetup, {
-        data: subScriptionVariableSchedule,
+        data: subScriptionVariableMeetup,
       });
       service?.onMeetupReminder(reminderMeetup, {
-        data: subScriptionVariableSchedule,
+        data: subScriptionVariableMeetup,
       });
     }
   }, [
     service,
-    subScriptionVariableSchedule,
-    subScriptionVariableMeetNow,
+    // subScriptionVariableSchedule,
+    // subScriptionVariableMeetNow,
+    subScriptionVariableMeetup,
     updateMeetup,
     removeMeetup,
     reminderMeetup,

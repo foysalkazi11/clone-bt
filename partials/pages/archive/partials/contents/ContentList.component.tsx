@@ -152,7 +152,7 @@ const ContentList = (props: ContentListProps) => {
           const status = entity.commentStatus;
           //@ts-ignore
           const archiveId = id || entity?.shelfVersion?._id;
-          console.log(archiveId);
+          // console.log(archiveId);
           const {
             _id,
             name,

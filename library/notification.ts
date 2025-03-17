@@ -1,7 +1,12 @@
 import { Id, TypeOptions, toast } from "react-toastify";
 
 type TTostType = "success" | "error" | "info" | "warning";
-type TTostPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left" | "bottom-center";
+type TTostPosition =
+  | "top-right"
+  | "top-left"
+  | "bottom-right"
+  | "bottom-left"
+  | "bottom-center";
 
 type notificationProps = (
   type?: TTostType,
@@ -51,7 +56,14 @@ export const notificationLoading = (content: string = "Loading...") => {
   });
   return id;
 };
+export const notificationDismiss = (id: Id) => {
+  toast.dismiss(id);
+};
 
-export const notificationUpdate = (id: Id, render: string, type: TypeOptions = "success") => {
+export const notificationUpdate = (
+  id: Id,
+  render: string,
+  type: TypeOptions = "success",
+) => {
   toast.update(id, { render, type, isLoading: false, autoClose: 3000 });
 };
