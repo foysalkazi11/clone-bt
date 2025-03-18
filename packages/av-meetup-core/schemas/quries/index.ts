@@ -5,3 +5,4 @@ export * from "./get-meetup.graphql";
 export * from "./get-meetup-guest.graphql";
 export * from "./get-upcoming-meetup-schedule.graphql";
 export * from './get-meetup-by-passcode.graphql';
+export * from './get-today-meetups.graphql';

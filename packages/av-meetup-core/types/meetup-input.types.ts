@@ -24,6 +24,7 @@ export interface MeetupRecurrenceDto {
 export interface FilterOptionsInput {
   spaceId?: string;
   roomId?: string;
+  date?: Date;
   status?: AVMeetupModeStatus[];
   startTime?: Date;
   endTime?: Date;
