@@ -1,6 +1,6 @@
 "use client";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faChevronDown } from "@fortawesome/pro-light-svg-icons";
+import { faChevronDown, faFilter } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment, useMemo, useState } from "react";
 import { useQuery } from "@apollo/client";
 
@@ -21,8 +21,20 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import { useParams, useSearchParams } from "next/navigation";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
+import FilterByTags from "../archive/partials/filterByTags/FilterByTags.component";
 
-const Contents = () => {
+interface ContentProps {
+  // loading: boolean;
+  // contents: Content[];
+  // observer: (node: any) => (() => void | undefined) | undefined;
+  // contentFrom?: "archive" | "pageContent";
+  // onAvatarClick?: (value: string) => void;
+  // onFileIconClick?: (value: string, mediaType: MediaTypeEnum) => void;
+  // toggleShelf?: any;
+  contentListContainerClassName?: string;
+}
+const Contents = (props: ContentProps) => {
+  const { contentListContainerClassName = "" } = props;
   const { id } = useSpace();
   const { slug: room } = useRoom();
   const { profile } = useParams<{ profile: string }>();
@@ -30,10 +42,10 @@ const Contents = () => {
   const chatId = queryParams.get("chatId");
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
-  const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
-    FileBundleSortEnum.NewFirst,
-  );
+  // const [mediaType, setMediaType] = useState<MediaTypeEnum>(MediaTypeEnum.All);
+  // const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
+  //   FileBundleSortEnum.NewFirst,
+  // );
 
   const { menuItems, mediaFilterCriteria, updateFilterCriteria } =
     useFilterContent();
@@ -43,15 +55,15 @@ const Contents = () => {
 
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
-      limit: 30,
+      limit: 20,
       space: id,
       room,
       searchTerm: query,
-      mediaType,
+      mediaType: mediaFilterCriteria.mediaType,
       chatId: profile || chatId,
       nextToken: null,
       meetId: scheduleMeetId,
-      sortBy: sortBy,
+      sortBy: mediaFilterCriteria.sortBy,
     },
   });
 
@@ -90,16 +102,39 @@ const Contents = () => {
           <span>{data?.listUserFileBundle.mediaData.length} Results</span>
           <Menu placement="bottom-end" items={menuItems}>
             <button className={styles.actions__filter}>
-              {capitalizeFirstLetter(
-                mediaFilterCriteria.mediaSelectedType.toLowerCase(),
-              ) ||
-                capitalizeFirstLetter(
-                  mediaFilterCriteria.mediaType.toLowerCase(),
-                )}
+              <div>
+                <Icon
+                  icon={
+                    menuItems.find(
+                      (menu) => menu.value === mediaFilterCriteria.mediaType,
+                    )?.icon || faFilter
+                  }
+                  size={15}
+                  className="mr-2"
+                  color="primary"
+                />
+                {capitalizeFirstLetter(
+                  mediaFilterCriteria.mediaSelectedType.toLowerCase(),
+                ) ||
+                  capitalizeFirstLetter(
+                    mediaFilterCriteria.mediaType.toLowerCase(),
+                  )}
+              </div>
               <Icon icon={faChevronDown} size={15} />
             </button>
           </Menu>
-          <SortBy onChange={(sortBy) => setSortBy(sortBy)} sortBy={sortBy} />
+          <div className="flex items-center gap-2">
+            {/* <FilterByTags
+              archiveId={archiveId}
+              onSelectTag={(value) => updateFilterCriteria("tags", value)}
+              isActiveTag={(value) => mediaFilterCriteria.tags.includes(value)}
+              activeTagLength={mediaFilterCriteria.tags.length}
+            /> */}
+            <SortBy
+              sortBy={mediaFilterCriteria.sortBy}
+              onChange={(sortBy) => updateFilterCriteria("sortBy", sortBy)}
+            />
+          </div>
         </header>
         <ContentList
           loading={loading}
@@ -114,6 +149,7 @@ const Contents = () => {
             }
           }}
           contentFrom="pageContent"
+          containerClassName={contentListContainerClassName}
         />
       </div>
     </Fragment>

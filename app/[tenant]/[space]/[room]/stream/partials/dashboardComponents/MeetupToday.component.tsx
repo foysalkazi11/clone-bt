@@ -166,7 +166,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
 
 const MeetupSkeleton = () => {
   return (
-    <div className="w-full p-4 flex flex-col gap-6">
+    <div className="w-full py-4 flex flex-col gap-6">
       {[...new Array(2)].map((_, index) => (
         <div key={index} className="flex flex-col gap-2">
           <Skeleton line={1} width={"50%"} />
