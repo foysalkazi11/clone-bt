@@ -238,12 +238,12 @@ const SentInvite = ({
           // if (!showMessages) onHubStream();
         }}
       >
-        <Actionbar title="Admin Stream">
-          <IconButton
+        <Actionbar onCustomBack={toggleAdminMessagePanel} title="Admin Stream">
+          {/* <IconButton
             variant="outline"
             icon={faTimes}
             onClick={toggleAdminMessagePanel}
-          />
+          /> */}
         </Actionbar>
         <Conversation invites={invites} filter={filter} />
       </Panel>

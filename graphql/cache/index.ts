@@ -78,7 +78,7 @@ const cache: InMemoryCacheConfig = {
           merge(existing, incoming) {
             const existingMediaData = existing?.mediaData || [];
             const incomingMediaData = incoming?.mediaData || [];
-            console.log({ existingMediaData, incomingMediaData });
+            // console.log({ existingMediaData, incomingMediaData });
 
             // Create a Set of existing media references for quick lookup
             const existingRefs = new Set(

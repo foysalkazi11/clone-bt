@@ -2810,6 +2810,7 @@ export type Mutation = {
   removeUsers: Scalars["String"]["output"];
   requestSpaceAccess: Scalars["String"]["output"];
   scheduledBlogPublishForHub: Scalars["String"]["output"];
+  sendMeetAdminMessage: Scalars["String"]["output"];
   sendMessagesToMeetParticipants: Scalars["String"]["output"];
   toggleMuteStatusForABlog: Scalars["Boolean"]["output"];
   toggleMuteStatusForAMedia: Scalars["Boolean"]["output"];
@@ -3225,6 +3226,10 @@ export type MutationRequestSpaceAccessArgs = {
 
 export type MutationScheduledBlogPublishForHubArgs = {
   input: ApproveBlogForHub;
+};
+
+export type MutationSendMeetAdminMessageArgs = {
+  input: SendAdminMessageInput;
 };
 
 export type MutationSendMessagesToMeetParticipantsArgs = {
@@ -4419,6 +4424,12 @@ export type SearchContextInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SendAdminMessageInput = {
+  content?: InputMaybe<Scalars["String"]["input"]>;
+  meetId: Scalars["String"]["input"];
+  plainContent?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ShelfAndFileExtendedInfo = {
@@ -9506,6 +9517,15 @@ export type AddNewParticipantsToMeetMutationVariables = Exact<{
 export type AddNewParticipantsToMeetMutation = {
   __typename?: "Mutation";
   addNewParticipantsToMeet: string;
+};
+
+export type SendMeetAdminMessageMutationVariables = Exact<{
+  input: SendAdminMessageInput;
+}>;
+
+export type SendMeetAdminMessageMutation = {
+  __typename?: "Mutation";
+  sendMeetAdminMessage: string;
 };
 
 export type MentionFragment = {
@@ -26850,6 +26870,54 @@ export const AddNewParticipantsToMeetDocument = {
 } as unknown as DocumentNode<
   AddNewParticipantsToMeetMutation,
   AddNewParticipantsToMeetMutationVariables
+>;
+export const SendMeetAdminMessageDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SendMeetAdminMessage" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "SendAdminMessageInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sendMeetAdminMessage" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SendMeetAdminMessageMutation,
+  SendMeetAdminMessageMutationVariables
 >;
 export const MentionsDocument = {
   kind: "Document",

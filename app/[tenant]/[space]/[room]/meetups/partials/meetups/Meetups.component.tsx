@@ -352,7 +352,10 @@ const SingleMeetup = ({
 
   const menu: TMenu[] = useMemo(() => {
     let menuArray: TMenu[] = [];
-    if (meetup.type === AVMeetupType.Meeting) {
+    if (
+      meetup.type === AVMeetupType.Meeting ||
+      meetup.type === AVMeetupType.ScheduledMeeting
+    ) {
       menuArray = [
         {
           title: "Edit",
@@ -498,7 +501,6 @@ const SingleMeetup = ({
               participants={meetup?.participants}
               userId={user.id}
               email={user.email}
-              style={{ color: "blue" }}
             >
               {(status) => {
                 const { icon, color } = meetingJoinStatus(status);
