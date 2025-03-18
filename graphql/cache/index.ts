@@ -9,7 +9,6 @@ import {
 import { SPACE_POLICIES } from "./_space";
 import { CONTENT_POLICIES } from "./_content";
 import { HubShelfContentQuery } from "@type/graphql";
-
 type HubShelfContent =
   HubShelfContentQuery["getAllMediaDataByArchiveIdsForHub"];
 const cache: InMemoryCacheConfig = {
@@ -77,12 +76,23 @@ const cache: InMemoryCacheConfig = {
             "$tags",
           ],
           merge(existing, incoming) {
+            const existingMediaData = existing?.mediaData || [];
+            const incomingMediaData = incoming?.mediaData || [];
+            console.log({ existingMediaData, incomingMediaData });
+
+            // Create a Set of existing media references for quick lookup
+            const existingRefs = new Set(
+              existingMediaData.map((item: any) => item.__ref),
+            );
+
+            // Filter incoming mediaData to exclude duplicates
+            const uniqueIncomingMediaData = incomingMediaData.filter(
+              (item: any) => !existingRefs.has(item.__ref),
+            );
+
             return {
               ...incoming,
-              mediaData: [
-                ...(existing?.mediaData || []),
-                ...(incoming?.mediaData || []),
-              ],
+              mediaData: [...existingMediaData, ...uniqueIncomingMediaData],
             };
           },
         },
@@ -101,21 +111,21 @@ const cache: InMemoryCacheConfig = {
         //     const newMedia: any[] = [];
         //     console.log({ existing, incoming });
 
-        //     // const existingMedia = [
-        //     //   ...(existing?.mediaData || []),
-        //     //   ...(incoming?.mediaData || []),
-        //     // ];
-        //     // console.log({ existing, incoming });
+        // const existingMedia = [
+        //   ...(existing?.mediaData || []),
+        //   ...(incoming?.mediaData || []),
+        // ];
+        // console.log({ existing, incoming });
 
-        //     // incoming?.mediaData.forEach((iMedia: any) => {
-        //     //   const isExisting = existingMedia.some(
-        //     //     (eMedia: any) => eMedia.__ref === iMedia.__ref,
-        //     //   );
+        // incoming?.mediaData.forEach((iMedia: any) => {
+        //   const isExisting = existingMedia.some(
+        //     (eMedia: any) => eMedia.__ref === iMedia.__ref,
+        //   );
 
-        //     //   //! need to change logic add to to the end of data array
-        //     //   if (!isExisting) newMedia.push(iMedia);
-        //     // });
-        //     // // console.log({ newMedia });
+        //   //! need to change logic add to to the end of data array
+        //   if (!isExisting) newMedia.push(iMedia);
+        // });
+        // // console.log({ newMedia });
 
         //     return { ...incoming, mediaData: existingMedia };
         //   },

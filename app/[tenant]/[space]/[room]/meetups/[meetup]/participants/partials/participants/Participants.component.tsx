@@ -10,20 +10,19 @@ import {
   faEllipsisVertical,
   faGear,
   faMagnifyingGlass,
-  faMapPin,
   faMicrophoneSlash,
   faPlus,
-  faUserXmark,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCircleCheck as faCircleCheckBold,
   faCircleXmark as faCircleXmarkBold,
 } from "@fortawesome/pro-solid-svg-icons";
-import React from "react";
+import React, { useEffect, useRef } from "react";
+
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
-import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
+import { useMeetup } from "@av-meetup-react/contexts";
 import { RemoteParticipant } from "livekit-client";
 import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
 import routes from "routes";
@@ -45,6 +44,7 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
+//import { useWhisperControl } from "hooks/useWhisperControl";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -55,29 +55,12 @@ type ParticipantsPageProps = {
 };
 
 const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
-  //const chatId = searchParams?.["chatId"];
-  const { service, state } = useMeetup();
+  const { service } = useMeetup();
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
-
   const participants = (currentMeetup?.session?.participants ||
     []) as unknown as RemoteParticipant[];
-  const { muteAll, unmuteAll, muteAllExceptSpeaker } = useMuteControl(
-    state.remoteParticipant,
-  );
-
-  const { state: participantState } = useMeetupParticipant();
-  // console.log({
-  //   participantState,
-  //   mute: participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
-  //   remoteParticipant: state.remoteParticipant,
-  //   LocalParticipant: state.localParticipant,
-  // });
-
-  const isUserPermitted = React.useMemo(
-    () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
-    [participantState?.userInfo?.role],
-  );
+  const { muteAll, unmuteAll } = useMuteControl(participants);
 
   const handleGuestRequestAction = React.useCallback(
     async (data: GuestRequestActionTypes) => {
@@ -93,50 +76,56 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   );
 
   const menus: TMenu[] = React.useMemo(() => {
-    let menu: TMenu[] = [
+    const menu: TMenu[] = [
       {
         title: "Settings",
         icon: faGear,
-        // handler: () => changePanel("participants"),
       },
-    ];
-    if (isUserPermitted) {
-      menu.push({
+      {
         title: "Mute All",
         icon: faMicrophoneSlash,
-        handler: muteAllExceptSpeaker,
-      });
+        handler: muteAll,
+      },
+      {
+        title: "Unmute All",
+        icon: faCommentLines,
+        handler: unmuteAll,
+      },
+    ];
+
+    if (currentMeetup?.session?.requests?.length) {
+      menu.push(
+        {
+          title: "Accept All",
+          icon: faCircleCheck,
+          handler: () =>
+            handleGuestRequestAction({
+              action: MeetupGuestRequestActionEnum.AcceptAll,
+              meetup: currentMeetup.id || "",
+              session: currentMeetup.session?._id || "",
+            }),
+        },
+        {
+          title: "Deny All",
+          icon: faCircleXmark,
+          handler: () =>
+            handleGuestRequestAction({
+              action: MeetupGuestRequestActionEnum.DenyAll,
+              meetup: currentMeetup.id || "",
+              session: currentMeetup.session?._id || "",
+            }),
+        },
+      );
     }
-    if (isUserPermitted && currentMeetup?.session?.requests?.length) {
-      menu.push({
-        title: "Accept All",
-        icon: faCircleCheck,
-        handler: () =>
-          handleGuestRequestAction({
-            action: "AcceptAll" as MeetupGuestRequestActionEnum.AcceptAll,
-            meetup: currentMeetup.id || "",
-            session: currentMeetup.session?._id || "",
-          }),
-      });
-      menu.push({
-        title: "Deny All",
-        icon: faCircleXmark,
-        handler: () =>
-          handleGuestRequestAction({
-            action: "DenyAll" as MeetupGuestRequestActionEnum.DenyAll,
-            meetup: currentMeetup.id || "",
-            session: currentMeetup.session?._id || "",
-          }),
-      });
-    }
+
     return menu;
   }, [
     currentMeetup?.id,
     currentMeetup?.session?._id,
     currentMeetup?.session?.requests?.length,
     handleGuestRequestAction,
-    muteAllExceptSpeaker,
-    isUserPermitted,
+    muteAll,
+    unmuteAll,
   ]);
 
   return (
@@ -148,6 +137,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           variant="outline"
           icon={faPlus}
         />
+
         <IconButton
           variant="outline"
           className="mr-2"
@@ -162,14 +152,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         </Menu>
       </Actionbar>
       <div className={styles.wrapper}>
-        {chatId ? (
-          <ParticipantList searchTerm={""} />
-        ) : (
-          <>
-            <WaitingRoomParticipants />
-            <CurrentParticipant />
-          </>
-        )}
+        {chatId ? <ParticipantList searchTerm={""} /> : <CurrentParticipant />}
       </div>
     </React.Fragment>
   );
@@ -329,21 +312,37 @@ type ParticipantProps = {
 };
 
 const CurrentParticipant = () => {
-  const { state } = useMeetup();
+  const { state, actions } = useMeetup();
+  const participants = state?.remoteParticipant || [];
+  const { mute, unmute } = useMuteControl(participants);
+
+  const handleStartWhisperTest = (participantId: string) => {
+    console.log("🔹 Initiating Whisper for:", participants);
+    if (!actions.startWhisper) {
+      console.error("🚨 startWhisper function not available in context!");
+      return;
+    }
+    actions.startWhisper(participantId);
+  };
+
+  const handleStopWhisperTest = (participantId: string) => {
+    console.log("🛑 Stopping Whisper for:", participantId);
+    if (!actions.stopWhisper) {
+      console.error("🚨 stopWhisper function not available in context!");
+      return;
+    }
+    actions.stopWhisper(participantId);
+  };
+
+  const localAudioRef = useRef<HTMLAudioElement | null>(null);
+  const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const { room, meetup, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
-  //console.log({ participant });
-  const { state: participantState } = useMeetupParticipant();
-  const { mute } = useMuteControl(state.remoteParticipant);
 
-  const isUserPermitted = React.useMemo(
-    () => participantState?.userInfo?.role === AVMeetupParticipantRoleType.Host,
-    [participantState?.userInfo?.role],
-  );
   const redirectStream = (userId: string, userName: string) => {
     if (!userId || !userName) return;
 
@@ -357,23 +356,29 @@ const CurrentParticipant = () => {
     );
     router.push(streamRoute);
   };
+
   return (
-    <div className={styles.participantContainer}>
+    <section className={styles.participantContainer}>
       {state?.remoteParticipant?.map((participant, index) => {
         const userInfo = participant?.metadata
           ? JSON.parse((participant?.metadata as string) || "")
           : {};
 
         return (
-          <div key={index} className={styles.singleParticipantContainer}>
-            <div className={styles.singleParticipantContainer__leftSide}>
-              <Avatar src={userInfo?.image} size={38} />
-              <p className={styles.singleParticipantContainer__participantName}>
-                {participant?.name || userInfo?.displayName}
-              </p>
-            </div>
+          <article key={index} className={styles.singleParticipantContainer}>
+            <header className={styles.singleParticipantContainer__header}>
+              <div className={styles.singleParticipantContainer__leftSide}>
+                <Avatar src={userInfo?.image} size={38} />
+                <p
+                  className={styles.singleParticipantContainer__participantName}
+                >
+                  {participant?.name || userInfo?.name}
+                </p>
+              </div>
+            </header>
+
             <div className={styles.singleParticipantContainer__rightSide}>
-              {/* <TippyTooltip content="Mute">
+              <TippyTooltip content="Mute">
                 <IconButton
                   icon={faMicrophoneSlash}
                   size={32}
@@ -381,6 +386,7 @@ const CurrentParticipant = () => {
                   onClick={() => mute(participant.sid)}
                 />
               </TippyTooltip>
+
               <TippyTooltip content="Unmute">
                 <IconButton
                   icon={faCommentLines}
@@ -388,52 +394,48 @@ const CurrentParticipant = () => {
                   iconSize={18}
                   onClick={() => unmute(participant.sid)}
                 />
-              </TippyTooltip> */}
-              <TippyTooltip content="Whisper">
-                <IconButton icon={faEar} size={32} iconSize={18} />
               </TippyTooltip>
-              <TippyTooltip content="Private Message">
+
+              <TippyTooltip content="Start Whisper">
+                <IconButton
+                  icon={faEar}
+                  size={32}
+                  iconSize={18}
+                  onClick={() => handleStartWhisperTest(participant.identity)}
+                />
+              </TippyTooltip>
+
+              <TippyTooltip content="End Whisper">
+                <IconButton
+                  icon={faEar}
+                  size={32}
+                  iconSize={18}
+                  onClick={() => handleStopWhisperTest(participant.identity)}
+                />
+              </TippyTooltip>
+
+              <TippyTooltip content="Open Chat">
                 <IconButton
                   icon={faCommentLines}
                   size={32}
                   iconSize={18}
                   onClick={() =>
-                    redirectStream(
-                      participant?.name || userInfo?.displayName,
-                      userInfo?.userId,
-                    )
+                    redirectStream(userInfo?.userId, userInfo?.displayName)
                   }
                 />
               </TippyTooltip>
 
-              <Menu
-                items={
-                  isUserPermitted
-                    ? [
-                        {
-                          title: "Pin Speaker",
-                          icon: faMapPin,
-                        },
-                        {
-                          title: "Mute",
-                          icon: faMicrophoneSlash,
-                          handler: () => mute(participant.sid),
-                        },
-                        {
-                          title: "Remove",
-                          icon: faUserXmark,
-                        },
-                      ]
-                    : []
-                }
-              >
-                <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
-              </Menu>
+              <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
             </div>
-          </div>
+
+            <footer className={styles.singleParticipantContainer__footer}>
+              <audio ref={localAudioRef} autoPlay muted />
+              <audio ref={remoteAudioRef} autoPlay />
+            </footer>
+          </article>
         );
       })}
-    </div>
+    </section>
   );
 };
 

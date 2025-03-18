@@ -19,6 +19,7 @@ import {
   faCalendarCircleMinus,
   faEye,
   faLink,
+  faLinkSimple,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import { MeetupPanel } from "../../page";
@@ -34,7 +35,10 @@ import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import PastMeetups from "./partials/past/PastMeetups.component";
 import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
-import { useToRemoveMeetupAndStream } from "hooks/api/meetup/useToCreateNewMeetup";
+import {
+  useToCreateNewMeetupForStream,
+  useToRemoveMeetupAndStream,
+} from "hooks/api/meetup/useToCreateNewMeetup";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
@@ -46,6 +50,18 @@ import { useUser } from "../../../../../../../context/Auth.context";
 import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
 import { useMeetupService } from "@av-meetup-react/contexts";
 import { MeetupNowInvitesType } from "data/spaces";
+import copyToClipboard from "utils/string/copyToClipboard";
+import notification, {
+  notificationDismiss,
+  notificationLoading,
+} from "library/notification";
+import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
+import {
+  MeetForStreamInput,
+  MeetStatusEnum,
+  MeetupTypeEnum,
+  MeetUsersTypeEnum,
+} from "@type/graphql";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -71,7 +87,10 @@ export const meetsDisplayCriteria = (
   return (
     meetup?.status !== AVMeetupModeStatus.Closed &&
     meetup.type !== AVMeetupType.DMMeet &&
-    meetup.spaceId === space
+    meetup.spaceId === space &&
+    (meetup.type === AVMeetupType.ScheduledMeeting ||
+      meetup.type === AVMeetupType.Meeting ||
+      meetup.type === AVMeetupType.Permalink)
   );
 };
 
@@ -83,28 +102,63 @@ const Meetups = ({
   const { currentMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
   const [permalink, setPermalink] = useState<AVMeetup | undefined>();
-  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
+  // const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
   const meetupService = useMeetupService();
-  // ... existing code ...
+  const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
+  const handleToUpdateCacheMessage = useUpdateCacheMessage();
+
+  // create Permalink
   const createPermalink = React.useCallback(
-    async (value: any) => {
+    async (value?: CreatePermaLinkDto) => {
+      const toastLoading = notificationLoading("Create PermaLink");
       try {
         const isRoom = room !== "room";
         const dataToSend: CreatePermaLinkDto = {
           spaceId: (space as string) || "",
           roomId: isRoom ? (room as string) : "",
         };
+
         const result =
           await meetupService?.getOrCreatePermanentMeeting(dataToSend);
         setPermalink(result);
+        const meetupLink =
+          window.location.origin +
+          window.location.pathname +
+          `/${result?.id}/stream`;
+        notificationDismiss(toastLoading);
+        notification("success", "Copied  Permalink");
+        copyToClipboard(meetupLink);
+        // for create persistent link for stream
+        const input: MeetForStreamInput = {
+          meetId: result?.id || "",
+          name: result?.title || "",
+          description: result?.description || "",
+          // tenant: tenant as string,
+          space: space as string,
+          room: isRoom ? (room as string) : null,
+          // createdBy: userId,
+          meetUsersType: MeetUsersTypeEnum.EntityType,
+          meetupType: MeetupTypeEnum.MeetNow,
+          users: [],
+          meetStatus: MeetStatusEnum.Created,
+        };
+        await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
       } catch (error) {
+        notificationDismiss(toastLoading);
+        notification("error", "Failed to create permalink");
         console.error("Failed to create permalink:", error);
       }
     },
-    [room, space, meetupService],
+    [
+      room,
+      space,
+      meetupService,
+      handleCreateMeetupForStream,
+      handleToUpdateCacheMessage,
+    ],
   ); // Add dependencies
-  const menu: TMenu[] = useMemo(
-    () => [
+  const menu: TMenu[] = useMemo(() => {
+    return [
       {
         title: "Meetup Now",
         icon: faCirclePlay,
@@ -115,20 +169,15 @@ const Meetups = ({
         icon: faCalendarDaysLight,
         handler: () => changePanel("scheduleMeetup"),
       },
-      // {
-      //   title: "Permalink",
-      //   icon: faLink,
-      //   handler: () => {
-      //     createPermalink({
-      //       meetupName: "Default Meetup", // Provide a default value
-      //       description: null,
-      //       invites: MeetupNowInvitesType.Everyone,
-      //     });
-      //   },
-      // },
-    ],
-    [changePanel],
-  );
+      {
+        title: "Copy Permalink",
+        icon: faLinkSimple,
+        handler: () => {
+          createPermalink();
+        },
+      },
+    ];
+  }, [changePanel, createPermalink]);
 
   return (
     <>
@@ -303,43 +352,43 @@ const SingleMeetup = ({
 
   const menu: TMenu[] = useMemo(() => {
     let menuArray: TMenu[] = [];
-    menuArray = [
-      {
-        title: "Edit",
-        icon: faCalendarLinesPen,
-        handler: () => {
-          updateEditMeetupId(meetup?.id || "");
-          if (meetup.type === AVMeetupType.Meeting) {
-            changePanel("createMeetupNow");
-          }
-          if (meetup.type === AVMeetupType.ScheduledMeeting) {
-            changePanel("scheduleMeetup");
-          }
+    if (meetup.type === AVMeetupType.Meeting) {
+      menuArray = [
+        {
+          title: "Edit",
+          icon: faCalendarLinesPen,
+          handler: () => {
+            updateEditMeetupId(meetup?.id || "");
+            if (meetup.type === AVMeetupType.Meeting) {
+              changePanel("createMeetupNow");
+            }
+            if (meetup.type === AVMeetupType.ScheduledMeeting) {
+              changePanel("scheduleMeetup");
+            }
+          },
         },
-      },
 
-      {
-        title: "Delete",
-        icon: faCalendarCircleMinus,
-        handler: () => {
-          handleRemoveMeetup((meetup?.id as string) || "");
+        {
+          title: "Delete",
+          icon: faCalendarCircleMinus,
+          handler: () => {
+            handleRemoveMeetup((meetup?.id as string) || "");
+          },
         },
-      },
-      {
-        title: "Copy Link",
-        icon: faCopy,
-        handler: () => {
-          const meetupLink =
-            window.location.origin +
-            window.location.pathname +
-            `/${meetup.id}/stream`;
-          navigator.clipboard
-            .writeText(meetupLink)
-            .then(() => {})
-            .catch(() => {});
+        {
+          title: "Copy Link",
+          icon: faCopy,
+          handler: () => {
+            const meetupLink =
+              window.location.origin +
+              window.location.pathname +
+              `/${meetup.id}/stream`;
+            copyToClipboard(meetupLink);
+          },
         },
-      },
-    ];
+      ];
+    }
+
     if (meetup.type === AVMeetupType.ScheduledMeeting) {
       menuArray.push({
         title: "View",

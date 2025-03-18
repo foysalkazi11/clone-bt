@@ -5,6 +5,7 @@ export enum AVMeetupType {
   ScheduledMeeting = "ScheduledMeeting",
   ProviderMeet = "ProviderMeet",
   DMMeet = "DMMeet",
+  Permalink = "PERMA_LINK",
 }
 
 export enum AVMeetupModeStatus {
