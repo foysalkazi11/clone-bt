@@ -2,7 +2,6 @@ import AccordionGeneral from "@atomic/atoms/Accordion/AccordionGeneral.Component
 import { useMeetupContext } from "context/Meetup.context";
 import { useParams, useRouter } from "next/navigation";
 import {
-  MeetupSkeleton,
   isMeetupToday,
   meetIcon,
   meetsDisplayCriteria,
@@ -18,6 +17,7 @@ import useNavigation from "hooks/useNavigation";
 import React from "react";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import { faCalendarDay } from "@fortawesome/pro-light-svg-icons";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
 const MeetupsToday = () => {
   const { currentMeetups } = useMeetupContext();
@@ -38,7 +38,7 @@ const MeetupsToday = () => {
         <div className={styles.meetups__items__messagesContainer}>
           {
             <>
-              {currentMeetups?.loading ? (
+              {currentMeetups.loading ? (
                 <MeetupSkeleton />
               ) : (
                 [...(currentMeetups?.meetups || [])]
@@ -160,6 +160,20 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
           }
         />
       )}
+    </div>
+  );
+};
+
+const MeetupSkeleton = () => {
+  return (
+    <div className="w-full p-4 flex flex-col gap-6">
+      {[...new Array(2)].map((_, index) => (
+        <div key={index} className="flex flex-col gap-2">
+          <Skeleton line={1} width={"50%"} />
+          <Skeleton line={1} width={"100%"} />
+          <Skeleton line={1} width={"75%"} />
+        </div>
+      ))}
     </div>
   );
 };

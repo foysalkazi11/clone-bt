@@ -121,8 +121,9 @@ export const columns = (
       // const [show, setShow] = useState(false);
       return (
         <Fragment>
-          <IconButton
+          <Icon
             // className={styles.menu}
+            className="cursor-pointer"
             onClick={() => {
               toggleAdminMessagePanel(
                 //@ts-ignore
@@ -131,8 +132,8 @@ export const columns = (
               );
             }}
             icon={faCommentLines}
-            // size={18}
-            variant={isMessageSeen ? "primary" : "fade"}
+            size={18}
+            color={isMessageSeen ? undefined : "primary"}
           />
 
           {/* <UserProfile
@@ -145,13 +146,13 @@ export const columns = (
       );
     },
     header: () => (
-      <IconButton
+      <Icon
         // className={styles.menu}
         onClick={() => {
           toggleAdminMessagePanel("", "");
         }}
         icon={faCommentLines}
-        // size={18}
+        size={18}
       />
     ),
     size: 50,

@@ -91,6 +91,7 @@ type Documents = {
   "\n  query GetChatIdForAdminMessage($input: GetChatIdForAdminMessageInput!) {\n    getChatIdForAdminMessage(input: $input) {\n      chatId\n      inviteId\n    }\n  }\n  ": typeof types.GetChatIdForAdminMessageDocument;
   "\n  mutation AddNewParticipantsToDirectMeet($input: AddNewParticipantsToDirectMeet!) {\n  addNewParticipantsToDirectMeet(input: $input)\n}\n": typeof types.AddNewParticipantsToDirectMeetDocument;
   "\nmutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {\n  addNewParticipantsToMeet(input: $input)\n}\n": typeof types.AddNewParticipantsToMeetDocument;
+  "\nmutation SendMeetAdminMessage($input: SendAdminMessageInput!) {\n  sendMeetAdminMessage(input: $input)\n}\n": typeof types.SendMeetAdminMessageDocument;
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n": typeof types.MentionFragmentDoc;
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n": typeof types.MentionsDocument;
   "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n      isInMeet\n    }\n  }\n": typeof types.GetUserMentionListDocument;
@@ -369,6 +370,8 @@ const documents: Documents = {
     types.AddNewParticipantsToDirectMeetDocument,
   "\nmutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {\n  addNewParticipantsToMeet(input: $input)\n}\n":
     types.AddNewParticipantsToMeetDocument,
+  "\nmutation SendMeetAdminMessage($input: SendAdminMessageInput!) {\n  sendMeetAdminMessage(input: $input)\n}\n":
+    types.SendMeetAdminMessageDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -1091,6 +1094,12 @@ export function gql(
 export function gql(
   source: "\nmutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {\n  addNewParticipantsToMeet(input: $input)\n}\n",
 ): (typeof documents)["\nmutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {\n  addNewParticipantsToMeet(input: $input)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nmutation SendMeetAdminMessage($input: SendAdminMessageInput!) {\n  sendMeetAdminMessage(input: $input)\n}\n",
+): (typeof documents)["\nmutation SendMeetAdminMessage($input: SendAdminMessageInput!) {\n  sendMeetAdminMessage(input: $input)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

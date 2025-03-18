@@ -311,3 +311,8 @@ mutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {
   addNewParticipantsToMeet(input: $input)
 }
 `);
+export const SENT_MEET_ADMIN_MESSAGE = gql(`
+mutation SendMeetAdminMessage($input: SendAdminMessageInput!) {
+  sendMeetAdminMessage(input: $input)
+}
+`);
