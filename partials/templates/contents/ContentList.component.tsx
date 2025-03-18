@@ -48,7 +48,7 @@ import { parseISO } from "date-fns";
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
 
-interface ContentListProps {
+export interface ContentListProps {
   loading: boolean;
   contents: Content[];
   observer: (node: any) => (() => void | undefined) | undefined;
