@@ -57,6 +57,7 @@ import {
   GET_MEETUP,
   GET_MEETUP_BY_PASSCODE,
   GET_MEETUPS,
+  GET_TODAY_MEETUPS,
   GET_UPCOMING_MEETUP_SCHEDULE,
   GetGuestMeetupResponse,
   GetGuestMeetupVariables,
@@ -66,6 +67,7 @@ import {
   GetMeetupsResponse,
   GetMeetupsVariables,
   GetMeetupVariables,
+  GetTodayMeetupsResponse,
   GUEST_REQUEST_ACTION,
   GuestJoinMeetupInput,
   GuestJoinPeekInput,
@@ -457,6 +459,19 @@ export class MeetupService {
         variables: { filter },
       });
       return response.data.getMeetups;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getTodayMeetups(): Promise<AVMeetup[]> {
+    try {
+      const response = await this.client.query<GetTodayMeetupsResponse>({
+        query: GET_TODAY_MEETUPS, 
+        fetchPolicy: 'network-only', // Ensures fresh data from the server
+      });
+
+      return response.data.getTodayMeetups;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
