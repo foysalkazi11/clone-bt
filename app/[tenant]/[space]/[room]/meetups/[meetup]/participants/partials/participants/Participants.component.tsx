@@ -44,7 +44,6 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
-//import { useWhisperControl } from "hooks/useWhisperControl";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -316,27 +315,7 @@ const CurrentParticipant = () => {
   const participants = state?.remoteParticipant || [];
   const { mute, unmute } = useMuteControl(participants);
 
-  const handleStartWhisperTest = (participantId: string) => {
-    console.log("🔹 Initiating Whisper for:", participants);
-    if (!actions.startWhisper) {
-      console.error("🚨 startWhisper function not available in context!");
-      return;
-    }
-    actions.startWhisper(participantId);
-  };
-
-  const handleStopWhisperTest = (participantId: string) => {
-    console.log("🛑 Stopping Whisper for:", participantId);
-    if (!actions.stopWhisper) {
-      console.error("🚨 stopWhisper function not available in context!");
-      return;
-    }
-    actions.stopWhisper(participantId);
-  };
-
-  const localAudioRef = useRef<HTMLAudioElement | null>(null);
-  const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
-
+  
   const { room, meetup, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
@@ -396,23 +375,6 @@ const CurrentParticipant = () => {
                 />
               </TippyTooltip>
 
-              <TippyTooltip content="Start Whisper">
-                <IconButton
-                  icon={faEar}
-                  size={32}
-                  iconSize={18}
-                  onClick={() => handleStartWhisperTest(participant.identity)}
-                />
-              </TippyTooltip>
-
-              <TippyTooltip content="End Whisper">
-                <IconButton
-                  icon={faEar}
-                  size={32}
-                  iconSize={18}
-                  onClick={() => handleStopWhisperTest(participant.identity)}
-                />
-              </TippyTooltip>
 
               <TippyTooltip content="Open Chat">
                 <IconButton
@@ -429,8 +391,7 @@ const CurrentParticipant = () => {
             </div>
 
             <footer className={styles.singleParticipantContainer__footer}>
-              <audio ref={localAudioRef} autoPlay muted />
-              <audio ref={remoteAudioRef} autoPlay />
+              
             </footer>
           </article>
         );
