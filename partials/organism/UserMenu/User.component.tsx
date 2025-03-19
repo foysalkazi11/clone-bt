@@ -10,7 +10,7 @@ import imagePaths from "configs/images";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useMemo } from "react";
 import routes from "routes";
 import styles from "./UserMenu.module.scss";
@@ -91,6 +91,31 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
     useStartConversation();
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
+  const params = useParams();
+  const isMd = useMediaQuery("md");
+  const { closePanel } = usePanel();
+
+  const handleRedirectUserProfile = () => {
+    let route = navigation.toSpace({
+      page: routes.library.stream,
+      extension: [userInfo!._id],
+    });
+    if (params?.chat) {
+      route = navigation.toSpace({
+        page: routes.library.messages,
+        extension: [
+          params.chat,
+          "conversation",
+          routes.library.participants,
+          userInfo?._id,
+        ],
+      });
+    }
+    router.push(route);
+    if (isMd) {
+      closePanel("right");
+    }
+  };
   // console.log({ userInfo, userId });
 
   // if (userInfo?._id === userId) {
@@ -134,14 +159,7 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
         ))}
 
       <IconButton
-        onClick={() =>
-          router.push(
-            navigation.toSpace({
-              page: routes.library.participants,
-              extension: [userInfo!._id],
-            }),
-          )
-        }
+        onClick={handleRedirectUserProfile}
         icon={faCircleUser}
         size={25}
         iconSize={15}
