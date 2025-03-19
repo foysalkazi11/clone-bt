@@ -1,5 +1,5 @@
 "use client";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import Avatar, { AvatarProps } from "@atomic/atoms/Avatar/Avatar.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import {
   faUser,
@@ -60,9 +60,14 @@ const UserMenu = () => {
 
   return (
     <div className="flex items-center">
-      <QuickContract />
-      <QuickNavigation />
-      <NotificationMenu />
+      {isMd ? null : (
+        <>
+          <QuickContract />
+          <QuickNavigation />
+          <NotificationMenu />
+        </>
+      )}
+
       {/* <IconButton
         size={"2.1875rem"}
         icon={faBell}
@@ -147,7 +152,12 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
 
 export default UserMenu;
 
-export const UserAvatarWithMenu = () => {
+type UserAvatarWithMenuProps = {
+  avatarProps?: AvatarProps;
+};
+export const UserAvatarWithMenu = ({
+  avatarProps,
+}: UserAvatarWithMenuProps) => {
   const { id: tenant } = useTenant();
   const { id: user, existInTenant } = useUser();
   const { signOut } = useAuthMethod();
@@ -188,7 +198,24 @@ export const UserAvatarWithMenu = () => {
         status={user ? "online" : "offline"}
         isUser={!!user}
         className="pointer font-semibold"
+        {...avatarProps}
       />
     </Menu>
+  );
+};
+
+export const MobileSidePanelMenu = () => {
+  return (
+    <div className="py-4 w-full flex items-center justify-center">
+      <UserAvatarWithMenu
+        avatarProps={{
+          className: "pointer font-semibold mr-4",
+          statusPosition: "bottom-right",
+        }}
+      />
+      <NotificationMenu />
+      <QuickNavigation />
+      <QuickContract />
+    </div>
   );
 };

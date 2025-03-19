@@ -1,11 +1,6 @@
 import AccordionGeneral from "@atomic/atoms/Accordion/AccordionGeneral.Component";
 import { useMeetupContext } from "context/Meetup.context";
 import { useParams, useRouter } from "next/navigation";
-import {
-  isMeetupToday,
-  meetIcon,
-  meetsDisplayCriteria,
-} from "../../../meetups/partials/meetups/Meetups.component";
 import { AccordionHeader } from "../Dashboard";
 import styles from "../dashboard.module.scss";
 import { AVMeetup, AVMeetupSession } from "@av-meetup-core/types";
@@ -18,6 +13,11 @@ import React from "react";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import { faCalendarDay } from "@fortawesome/pro-light-svg-icons";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import {
+  isMeetupToday,
+  meetIcon,
+  meetsDisplayCriteria,
+} from "utils/meetup/meetupFilter";
 
 const MeetupsToday = () => {
   const { currentMeetups } = useMeetupContext();

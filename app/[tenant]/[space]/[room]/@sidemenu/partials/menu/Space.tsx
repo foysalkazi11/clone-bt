@@ -229,7 +229,7 @@ export const SpaceMenu = () => {
         link={navigate.toSpace({
           spaceType: "space",
           space: "home",
-          page: routes.library.participants,
+          page: routes.library.stream,
         })}
         icon={SPACE_ICON["SPACE"]}
         active={isHome}
