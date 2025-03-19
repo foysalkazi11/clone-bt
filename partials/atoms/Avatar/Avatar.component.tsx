@@ -3,8 +3,8 @@ import styles from "./Avatar.module.scss";
 import { useUser } from "context/Auth.context";
 import TippyTooltip from "library/tippy";
 
-interface AvatarProps {
-  src: string | null | undefined;
+export interface AvatarProps {
+  src?: string | null | undefined;
   size?: Size;
   className?: string;
   status?: "hidden" | "online" | "offline";

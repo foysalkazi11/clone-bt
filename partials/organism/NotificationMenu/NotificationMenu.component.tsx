@@ -17,27 +17,25 @@ const NotificationMenu = () => {
 
   const [opened, setOpened] = useState(false);
   return (
-    <div>
-      <Tippy
-        content={<Drawer notifications={notifications} newCount={newCount} />}
-        trigger="click"
-        inlinePositioning
-        maxWidth={450}
-        interactive
-        onHide={() => setOpened(false)}
-      >
-        <IconButton
-          icon={faBell}
-          variant="outline"
-          className="mr-4"
-          active={opened}
-          onClick={() => {
-            newCountReset();
-            setOpened((prev) => !prev);
-          }}
-        />
-      </Tippy>
-    </div>
+    <Tippy
+      content={<Drawer notifications={notifications} newCount={newCount} />}
+      trigger="click"
+      inlinePositioning
+      maxWidth={450}
+      interactive
+      onHide={() => setOpened(false)}
+    >
+      <IconButton
+        icon={faBell}
+        variant="outline"
+        className="mr-4"
+        active={opened}
+        onClick={() => {
+          newCountReset();
+          setOpened((prev) => !prev);
+        }}
+      />
+    </Tippy>
   );
 };
 
