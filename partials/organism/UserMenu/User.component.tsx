@@ -5,13 +5,14 @@ import {
   faUser,
   faRightFromBracket,
   faRightToBracket,
+  faHeadset,
 } from "@fortawesome/pro-regular-svg-icons";
 import imagePaths from "configs/images";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useParams, useRouter } from "next/navigation";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import routes from "routes";
 import styles from "./UserMenu.module.scss";
 import Link from "next/link";
@@ -20,6 +21,7 @@ import {
   faCommentLines,
   faCameraWeb,
   faCircleUser,
+  faHeadphones,
 } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
@@ -29,6 +31,8 @@ import useStartConversation from "hooks/api/direct-message/useStartConversation"
 import NotificationMenu from "../NotificationMenu/NotificationMenu.component";
 import { usePanel } from "context/Panel.context";
 import QuickContract from "./QuickContract/QuickContract.component";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faComments, faWebcam } from "@fortawesome/pro-solid-svg-icons";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -124,6 +128,15 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
 
   return (
     <div className={styles.userPopupMenu}>
+      {userInfo?._id !== userId && (
+        <IconButton
+          // onClick={() => handleCreateOneToOneMeetup(userInfo)}
+          icon={faHeadphones}
+          size={25}
+          iconSize={15}
+        />
+      )}
+
       {startConversationLoading ? (
         <Spinner size={15} variant="primary" />
       ) : (
@@ -234,6 +247,42 @@ export const MobileSidePanelMenu = () => {
       <NotificationMenu />
       <QuickNavigation />
       <QuickContract />
+    </div>
+  );
+};
+
+const menuItems = [
+  { icon: <FontAwesomeIcon icon={faHeadset} />, label: "Audio" },
+  { icon: <FontAwesomeIcon icon={faComments} />, label: "Chat" },
+  { icon: <FontAwesomeIcon icon={faUser} />, label: "Profile" },
+  { icon: <FontAwesomeIcon icon={faWebcam} />, label: "Video" },
+];
+
+export const CircularMenu = () => {
+  const radius = 60;
+  const centerX = 80;
+  const centerY = 80;
+  const angleStep = Math.PI / (menuItems.length - 1);
+
+  return (
+    <div className="relative w-48 h-24 flex justify-center items-end">
+      <div className="absolute w-48 h-24 bg-white rounded-t-full shadow-lg"></div>
+      {menuItems.map((item, index) => {
+        const angle = Math.PI + index * angleStep;
+        const x = centerX + Math.cos(angle) * radius;
+        const y = centerY + Math.sin(angle) * radius;
+
+        return (
+          <div
+            key={index}
+            className="absolute flex flex-col items-center justify-center"
+            style={{ left: `${x}px`, top: `${y}px` }}
+          >
+            {item.icon}
+            <span className="text-xs">{item.label}</span>
+          </div>
+        );
+      })}
     </div>
   );
 };
