@@ -171,6 +171,8 @@ type Documents = {
   "\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n      roomCount\n    }\n  }\n": typeof types.MySpaceListDocument;
   "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        accessStatus\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n": typeof types.RecommendedSpaceListDocument;
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n": typeof types.GetSharedSpacesDocument;
+  "\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n": typeof types.GetAllProjectsDocument;
+  "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n": typeof types.CreateNewProjectDocument;
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n": typeof types.CreateTenantDocument;
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n": typeof types.CreateNewTenantUserDocument;
   "\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      description\n    }\n  }\n": typeof types.TenantGlobalInfoDocument;
@@ -529,6 +531,10 @@ const documents: Documents = {
     types.RecommendedSpaceListDocument,
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n":
     types.GetSharedSpacesDocument,
+  "\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n":
+    types.GetAllProjectsDocument,
+  "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n":
+    types.CreateNewProjectDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
@@ -1571,6 +1577,18 @@ export function gql(
 export function gql(
   source: "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n",
 ): (typeof documents)["\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

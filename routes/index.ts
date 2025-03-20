@@ -25,6 +25,7 @@ const routes = Object.freeze({
     apps: "apps",
     contents: "contents",
     blogs: "blogs",
+    tasks: "toolbox/tasks",
   },
   library_meetup: {
     shelves: "archive",

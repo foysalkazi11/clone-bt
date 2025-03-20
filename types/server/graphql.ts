@@ -708,6 +708,14 @@ export type CreateEditMeetup = {
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
 };
 
+export type CreateEditProject = {
+  access?: InputMaybe<SpaceAccessEnum>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  projectKey?: InputMaybe<ProjectKeyInput>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type CreateEditSpace = {
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -868,6 +876,21 @@ export type CreateNewMeetupInput = {
   meetupType: MeetupTypeEnum;
   name: Scalars["String"]["input"];
   recording?: InputMaybe<Recording>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
+  space: Scalars["String"]["input"];
+  spaceId?: InputMaybe<Scalars["ID"]["input"]>;
+  tenantId?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
+export type CreateNewProjectInput = {
+  access?: InputMaybe<SpaceAccessEnum>;
+  createdBy?: InputMaybe<Scalars["ID"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  name: Scalars["String"]["input"];
+  participants?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  projectKey: ProjectKeyInput;
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
@@ -1175,6 +1198,11 @@ export type EditMessageInput = {
   linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type EditProjectInput = {
+  createEditProject: CreateEditProject;
+  editId: Scalars["String"]["input"];
 };
 
 export type EditSpace = {
@@ -2740,6 +2768,8 @@ export type Mutation = {
    */
   createNewMeetup: Meetup;
   createNewOpenChatNotification?: Maybe<NewChatOpenNotification>;
+  /**   Project */
+  createNewProject: Project;
   createNewShelfVersion: ShelfVersion;
   /**   Space */
   createNewSpace: Space;
@@ -2782,6 +2812,7 @@ export type Mutation = {
   editAMeetForStream?: Maybe<Message>;
   editAMeetup: Meetup;
   editAMessage: Message;
+  editAProject: Project;
   editASoundControlSetting: ControlSetting;
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
@@ -2810,6 +2841,7 @@ export type Mutation = {
   removeUsers: Scalars["String"]["output"];
   requestSpaceAccess: Scalars["String"]["output"];
   scheduledBlogPublishForHub: Scalars["String"]["output"];
+  sendMeetAdminMessage: Scalars["String"]["output"];
   sendMessagesToMeetParticipants: Scalars["String"]["output"];
   toggleMuteStatusForABlog: Scalars["Boolean"]["output"];
   toggleMuteStatusForAMedia: Scalars["Boolean"]["output"];
@@ -2999,6 +3031,10 @@ export type MutationCreateNewOpenChatNotificationArgs = {
   userId: Scalars["String"]["input"];
 };
 
+export type MutationCreateNewProjectArgs = {
+  input: CreateNewProjectInput;
+};
+
 export type MutationCreateNewShelfVersionArgs = {
   input: CreateNewShelfVersionInput;
 };
@@ -3123,6 +3159,10 @@ export type MutationEditAMessageArgs = {
   input: EditMessageInput;
 };
 
+export type MutationEditAProjectArgs = {
+  input: EditProjectInput;
+};
+
 export type MutationEditASoundControlSettingArgs = {
   input?: InputMaybe<EditASoundControlSetting>;
 };
@@ -3225,6 +3265,10 @@ export type MutationRequestSpaceAccessArgs = {
 
 export type MutationScheduledBlogPublishForHubArgs = {
   input: ApproveBlogForHub;
+};
+
+export type MutationSendMeetAdminMessageArgs = {
+  input: SendAdminMessageInput;
 };
 
 export type MutationSendMessagesToMeetParticipantsArgs = {
@@ -3605,6 +3649,37 @@ export type ProfileVisibilityInput = {
   location: Scalars["Boolean"]["input"];
 };
 
+export type Project = {
+  __typename?: "Project";
+  _id: Scalars["ID"]["output"];
+  access?: Maybe<SpaceAccessEnum>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<UserProfile>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  name: Scalars["String"]["output"];
+  participants: Array<UserProfile>;
+  projectKey?: Maybe<ProjectKeyType>;
+  slug: Scalars["String"]["output"];
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type ProjectKeyInput = {
+  key: Scalars["String"]["input"];
+  startFrom: Scalars["Int"]["input"];
+};
+
+export type ProjectKeyType = {
+  __typename?: "ProjectKeyType";
+  key: Scalars["String"]["output"];
+  startFrom: Scalars["Int"]["output"];
+};
+
+export type ProjectsWithTotal = {
+  __typename?: "ProjectsWithTotal";
+  projects: Array<Project>;
+  total: Scalars["Int"]["output"];
+};
+
 export type Query = {
   __typename?: "Query";
   checkAuthExample: Scalars["String"]["output"];
@@ -3622,6 +3697,8 @@ export type Query = {
   getAMeetInfoByCode: BasicMeetup;
   getAMeetInfoGlobal: BasicMeetup;
   getAMeetup: Meetup;
+  /**   Project */
+  getAProject: Project;
   getASingleUserByEmail: UserProfile;
   /**   getASpaceArchiveById(spaceArchiveId: ID!): SimpleSpaceArchive! */
   getASpaceArchiveById: ShelfVersion;
@@ -3663,6 +3740,7 @@ export type Query = {
   /**   Sound */
   getAllNotificationsSounds: Array<NotificationSound>;
   getAllPopularBlogs: SpaceBlogsWithTotal;
+  getAllProjects: ProjectsWithTotal;
   getAllRecentAndFavoriteUsers: GetAllRecentAndFavoriteUsers;
   getAllRecentBlogs: SpaceBlogsWithTotal;
   getAllRecentEntities: EntitiesWithPagination;
@@ -3832,6 +3910,10 @@ export type QueryGetAMeetupArgs = {
   meetupId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type QueryGetAProjectArgs = {
+  projectId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type QueryGetASingleUserByEmailArgs = {
   email: Scalars["String"]["input"];
 };
@@ -3930,6 +4012,10 @@ export type QueryGetAllNotificationsSoundsArgs = {
 
 export type QueryGetAllPopularBlogsArgs = {
   input: GetSpaceInput;
+};
+
+export type QueryGetAllProjectsArgs = {
+  input: GetAllProjectInput;
 };
 
 export type QueryGetAllRecentAndFavoriteUsersArgs = {
@@ -4384,6 +4470,7 @@ export type ScheduleMessageMemberType = {
   firstName?: Maybe<Scalars["String"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   meetingJoinStatus?: Maybe<MeetingJoinStatusEnum>;
+  messageId?: Maybe<Scalars["ID"]["output"]>;
   messageSeen?: Maybe<Scalars["Boolean"]["output"]>;
   userId?: Maybe<UserProfile>;
 };
@@ -4419,6 +4506,12 @@ export type SearchContextInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SendAdminMessageInput = {
+  content?: InputMaybe<Scalars["String"]["input"]>;
+  meetId: Scalars["String"]["input"];
+  plainContent?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type ShelfAndFileExtendedInfo = {
@@ -5519,6 +5612,13 @@ export type WithdrawInviteInput = {
   roomId?: InputMaybe<Scalars["Boolean"]["input"]>;
   shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllProjectInput = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  space?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export enum InviteCategoryEnum {
@@ -12173,6 +12273,33 @@ export type GetSharedSpacesQuery = {
       } | null;
     }>;
   };
+};
+
+export type GetAllProjectsQueryVariables = Exact<{
+  input: GetAllProjectInput;
+}>;
+
+export type GetAllProjectsQuery = {
+  __typename?: "Query";
+  getAllProjects: {
+    __typename?: "ProjectsWithTotal";
+    projects: Array<{
+      __typename?: "Project";
+      _id: string;
+      name: string;
+      slug: string;
+      projectKey?: { __typename?: "ProjectKeyType"; key: string } | null;
+    }>;
+  };
+};
+
+export type CreateNewProjectMutationVariables = Exact<{
+  input: CreateNewProjectInput;
+}>;
+
+export type CreateNewProjectMutation = {
+  __typename?: "Mutation";
+  createNewProject: { __typename?: "Project"; _id: string };
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -35018,6 +35145,135 @@ export const GetSharedSpacesDocument = {
 } as unknown as DocumentNode<
   GetSharedSpacesQuery,
   GetSharedSpacesQueryVariables
+>;
+export const GetAllProjectsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllProjects" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "getAllProjectInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllProjects" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projects" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "projectKey" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "key" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllProjectsQuery, GetAllProjectsQueryVariables>;
+export const CreateNewProjectDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateNewProject" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateNewProjectInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewProject" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateNewProjectMutation,
+  CreateNewProjectMutationVariables
 >;
 export const CreateTenantDocument = {
   kind: "Document",
