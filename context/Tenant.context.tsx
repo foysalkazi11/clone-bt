@@ -30,7 +30,7 @@ interface TenantProviderProps {
 const TenantProvider: React.FC<TenantProviderProps> = (props) => {
   const { slug, tenant, children } = props;
   const [homepageView, setHomePageView] =
-    useState<TypeHomePageView>("Dashboard");
+    useState<TypeHomePageView>("Discovery");
   const toggleHomePageView = () => {
     setHomePageView(homepageView === "Discovery" ? "Dashboard" : "Discovery");
   };
