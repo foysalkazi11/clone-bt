@@ -710,10 +710,14 @@ export type CreateEditMeetup = {
 
 export type CreateEditProject = {
   access?: InputMaybe<SpaceAccessEnum>;
+  cover?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   projectKey?: InputMaybe<ProjectKeyInput>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
+  type?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateEditSpace = {
@@ -826,6 +830,29 @@ export type CreateEditSpaceRoom = {
   userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
 };
 
+export type CreateEditSprint = {
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  duration?: InputMaybe<Scalars["String"]["input"]>;
+  endDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+};
+
+export type CreateEditTask = {
+  access?: InputMaybe<SpaceAccessEnum>;
+  assignee?: InputMaybe<Scalars["ID"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  dueDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  effort?: InputMaybe<Scalars["String"]["input"]>;
+  name: Scalars["String"]["input"];
+  order?: InputMaybe<Scalars["Int"]["input"]>;
+  priority?: InputMaybe<Scalars["String"]["input"]>;
+  reporter?: InputMaybe<Scalars["ID"]["input"]>;
+  startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  task?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type CreateEditTenant = {
   banner?: InputMaybe<Scalars["String"]["input"]>;
   colorMood?: InputMaybe<ColorMoodEnum>;
@@ -886,6 +913,7 @@ export type CreateNewMeetupInput = {
 
 export type CreateNewProjectInput = {
   access?: InputMaybe<SpaceAccessEnum>;
+  cover?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
@@ -896,7 +924,10 @@ export type CreateNewProjectInput = {
   slug?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
+  type?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateNewShelfVersionInput = {
@@ -1041,6 +1072,29 @@ export type CreateNewSpaceRoom = {
   userIds?: InputMaybe<Array<InviteUserWhileCreatingSpaceInput>>;
 };
 
+export type CreateNewSprintInput = {
+  createdBy?: InputMaybe<Scalars["ID"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  name: Scalars["String"]["input"];
+  projectId: Scalars["ID"]["input"];
+};
+
+export type CreateNewTaskInput = {
+  access?: InputMaybe<SpaceAccessEnum>;
+  assignee?: InputMaybe<Scalars["ID"]["input"]>;
+  createdBy?: InputMaybe<Scalars["ID"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  dueDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  effort?: InputMaybe<Scalars["String"]["input"]>;
+  name: Scalars["String"]["input"];
+  order?: InputMaybe<Scalars["Int"]["input"]>;
+  priority?: InputMaybe<Scalars["String"]["input"]>;
+  reporter?: InputMaybe<Scalars["ID"]["input"]>;
+  sprintId: Scalars["ID"]["input"];
+  startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  task?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type CreateNewTenantInput = {
   appClientId?: InputMaybe<Scalars["String"]["input"]>;
   banner?: InputMaybe<Scalars["String"]["input"]>;
@@ -1157,6 +1211,11 @@ export type EditAStreamControlSetting = {
   streamControlType: StreamControlTypeEnum;
 };
 
+export type EditATask = {
+  createEditTask: CreateEditTask;
+  editId: Scalars["ID"]["input"];
+};
+
 export type EditApplicationSetting = {
   appSettingId: Scalars["String"]["input"];
   data: ApplicationSettingForUser;
@@ -1247,6 +1306,11 @@ export type EditSpaceRoom = {
   editId: Scalars["String"]["input"];
   editableObject: CreateEditSpaceRoom;
   spaceId: Scalars["String"]["input"];
+};
+
+export type EditSprint = {
+  createEditSprint: CreateEditSprint;
+  editId: Scalars["String"]["input"];
 };
 
 export type EditTenant = {
@@ -2782,6 +2846,10 @@ export type Mutation = {
   createNewSpaceBlog: SpaceBlog;
   /**   SpaceRoom */
   createNewSpaceRoom: SpaceRoomPopulated;
+  /**   Sprint */
+  createNewSprint: Sprint;
+  /**   Task */
+  createNewTask: Task;
   /**   Tenant User */
   createNewTenant: Tenant;
   createNewTenantUser: Scalars["String"]["output"];
@@ -2818,8 +2886,10 @@ export type Mutation = {
   editASpaceBlog: SpaceBlog;
   editASpaceEvent: SimpleSpaceEvent;
   editASpaceRoom: SpaceRoomPopulated;
+  editASprint: Sprint;
   /**   Stream Control */
   editAStreamControlSetting: ControlSetting;
+  editATask: Task;
   editATenant: Tenant;
   /**  editSpaceArchive(input: EditSpaceArchive!): SimpleSpaceArchive! */
   editSpaceArchive: ShelfVersion;
@@ -2831,6 +2901,8 @@ export type Mutation = {
   publishBlogForHub: Scalars["String"]["output"];
   removeAMeetForStream: Scalars["String"]["output"];
   removeASpace: Scalars["String"]["output"];
+  removeASprint: Scalars["String"]["output"];
+  removeATask: Scalars["String"]["output"];
   removeAVersionFromShelf: Scalars["String"]["output"];
   removeAllInternalEntity: Scalars["String"]["output"];
   removeAllTenantMedias: Scalars["String"]["output"];
@@ -3055,6 +3127,14 @@ export type MutationCreateNewSpaceRoomArgs = {
   input: CreateNewSpaceRoom;
 };
 
+export type MutationCreateNewSprintArgs = {
+  input: CreateNewSprintInput;
+};
+
+export type MutationCreateNewTaskArgs = {
+  input: CreateNewTaskInput;
+};
+
 export type MutationCreateNewTenantArgs = {
   input: CreateNewTenantInput;
 };
@@ -3183,8 +3263,16 @@ export type MutationEditASpaceRoomArgs = {
   input: EditSpaceRoom;
 };
 
+export type MutationEditASprintArgs = {
+  input: EditSprint;
+};
+
 export type MutationEditAStreamControlSettingArgs = {
   input: EditAStreamControlSetting;
+};
+
+export type MutationEditATaskArgs = {
+  input: EditATask;
 };
 
 export type MutationEditATenantArgs = {
@@ -3225,6 +3313,14 @@ export type MutationRemoveAMeetForStreamArgs = {
 
 export type MutationRemoveASpaceArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveASprintArgs = {
+  sprintId: Scalars["ID"]["input"];
+};
+
+export type MutationRemoveATaskArgs = {
+  taskId: Scalars["ID"]["input"];
 };
 
 export type MutationRemoveAVersionFromShelfArgs = {
@@ -3653,6 +3749,7 @@ export type Project = {
   __typename?: "Project";
   _id: Scalars["ID"]["output"];
   access?: Maybe<SpaceAccessEnum>;
+  cover?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<UserProfile>;
   description?: Maybe<Scalars["String"]["output"]>;
@@ -3660,6 +3757,9 @@ export type Project = {
   participants: Array<UserProfile>;
   projectKey?: Maybe<ProjectKeyType>;
   slug: Scalars["String"]["output"];
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
+  type?: Maybe<Scalars["String"]["output"]>;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
 
@@ -3708,8 +3808,11 @@ export type Query = {
   getASpaceGlobal: Space;
   /**   space settings */
   getASpaceHubSetting: HubSettingPopulated;
+  /**   Sprint */
+  getASprint: Sprint;
   /**   Stream Control */
   getAStreamControlSetting: StreamControlSetting;
+  getATask: Task;
   /**   Tenant */
   getATenantByTenantId: Tenant;
   getATenantByTenantIdGlobal: TenantGlobal;
@@ -3766,7 +3869,11 @@ export type Query = {
   getAllSpacesForAdmin: SpacesWithPagination;
   /**   Space */
   getAllSpacesGlobal: SpacesWithPagination;
+  getAllSprintForAProject: SprintsWithTotal;
   getAllSubmittedBlogsToHub: SpaceBlogsWithTotal;
+  getAllTasksForAProject: Array<SprintTask>;
+  /**   task */
+  getAllTasksForASprint: Array<Task>;
   /**   User Chat */
   getAllUsersFromAChatId: Array<Member>;
   getApplicationBySlugForAdmin: Application;
@@ -3942,8 +4049,16 @@ export type QueryGetASpaceHubSettingArgs = {
   input: SpaceHubSettingInput;
 };
 
+export type QueryGetASprintArgs = {
+  sprintId: Scalars["String"]["input"];
+};
+
 export type QueryGetAStreamControlSettingArgs = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetATaskArgs = {
+  taskId: Scalars["ID"]["input"];
 };
 
 export type QueryGetATenantByTenantIdArgs = {
@@ -4078,8 +4193,20 @@ export type QueryGetAllSpacesGlobalArgs = {
   input: GetSpaceInput;
 };
 
+export type QueryGetAllSprintForAProjectArgs = {
+  input: GetAllSprintsInput;
+};
+
 export type QueryGetAllSubmittedBlogsToHubArgs = {
   input: GetAllSubmittedToHubBlogInput;
+};
+
+export type QueryGetAllTasksForAProjectArgs = {
+  projectId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllTasksForASprintArgs = {
+  sprintId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type QueryGetAllUsersFromAChatIdArgs = {
@@ -4933,6 +5060,30 @@ export type SpacesWithPublishedBlogsInput = {
   spaceTypes?: InputMaybe<Array<SpaceTypeForPublishedBlogEnum>>;
 };
 
+export type Sprint = {
+  __typename?: "Sprint";
+  _id: Scalars["ID"]["output"];
+  description?: Maybe<Scalars["String"]["output"]>;
+  duration?: Maybe<Scalars["String"]["output"]>;
+  endDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  isActive?: Maybe<Scalars["Boolean"]["output"]>;
+  name: Scalars["String"]["output"];
+  projectId: Project;
+  startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type SprintTask = {
+  __typename?: "SprintTask";
+  sprint?: Maybe<Sprint>;
+  tasks: Array<Task>;
+};
+
+export type SprintsWithTotal = {
+  __typename?: "SprintsWithTotal";
+  sprints: Array<Sprint>;
+  total: Scalars["Int"]["output"];
+};
+
 export enum StatusType {
   CurrentTenantExist = "CURRENT_TENANT_EXIST",
   DifferentTenantExist = "DIFFERENT_TENANT_EXIST",
@@ -5071,6 +5222,26 @@ export type SubscriptionOnUpdateUserStatusArgs = {
 export type SubscriptionOnUserMessageCreatedByParticipantArgs = {
   chatId: Scalars["String"]["input"];
   tenantId: Scalars["String"]["input"];
+};
+
+export type Task = {
+  __typename?: "Task";
+  _id: Scalars["ID"]["output"];
+  access?: Maybe<SpaceAccessEnum>;
+  assignee?: Maybe<UserProfile>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<UserProfile>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  dueDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  effort?: Maybe<Scalars["String"]["output"]>;
+  name: Scalars["String"]["output"];
+  order?: Maybe<Scalars["Int"]["output"]>;
+  priority?: Maybe<Scalars["String"]["output"]>;
+  reporter?: Maybe<UserProfile>;
+  sprintId?: Maybe<Sprint>;
+  startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  type?: Maybe<Scalars["String"]["output"]>;
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
 
 export type Tenant = {
@@ -5619,6 +5790,12 @@ export type GetAllProjectInput = {
   page?: InputMaybe<Scalars["Int"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type GetAllSprintsInput = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  projectId: Scalars["ID"]["input"];
 };
 
 export enum InviteCategoryEnum {
@@ -12300,6 +12477,34 @@ export type CreateNewProjectMutationVariables = Exact<{
 export type CreateNewProjectMutation = {
   __typename?: "Mutation";
   createNewProject: { __typename?: "Project"; _id: string };
+};
+
+export type SprintsQueryVariables = Exact<{
+  input: GetAllSprintsInput;
+}>;
+
+export type SprintsQuery = {
+  __typename?: "Query";
+  getAllSprintForAProject: {
+    __typename?: "SprintsWithTotal";
+    sprints: Array<{
+      __typename?: "Sprint";
+      _id: string;
+      name: string;
+      startDate?: any | null;
+      endDate?: any | null;
+      isActive?: boolean | null;
+    }>;
+  };
+};
+
+export type CreateSprintMutationVariables = Exact<{
+  input: CreateNewSprintInput;
+}>;
+
+export type CreateSprintMutation = {
+  __typename?: "Mutation";
+  createNewSprint: { __typename?: "Sprint"; _id: string };
 };
 
 export type CreateTenantMutationVariables = Exact<{
@@ -35274,6 +35479,133 @@ export const CreateNewProjectDocument = {
 } as unknown as DocumentNode<
   CreateNewProjectMutation,
   CreateNewProjectMutationVariables
+>;
+export const SprintsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Sprints" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "getAllSprintsInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllSprintForAProject" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "sprints" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "startDate" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "endDate" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isActive" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SprintsQuery, SprintsQueryVariables>;
+export const CreateSprintDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateSprint" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateNewSprintInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewSprint" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateSprintMutation,
+  CreateSprintMutationVariables
 >;
 export const CreateTenantDocument = {
   kind: "Document",
