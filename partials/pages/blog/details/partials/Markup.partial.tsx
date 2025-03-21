@@ -24,6 +24,7 @@ const Markup = (props: {
     if (!blog.body && !blog.draftBody) return;
     const isAuthor = blog.author?._id === id;
     const content = JSON.parse(isAuthor ? blog.draftBody! : blog.body!);
+    if (!content) return;
     const markup = generateHTML(content, [
       StarterKit,
       Link,
