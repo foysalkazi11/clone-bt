@@ -8,9 +8,8 @@ export enum WhisperControlActions {
   Answer = "answer",
   IceCandidate = "ice-candidate",
   End = "end",
-  Start = "whisper-start",  // ✅ New Whisper Start Event
-  Stop = "whisper-stop"     // ✅ New Whisper Stop Event
-}
+  Start = "whisper-start",  
+  Stop = "whisper-stop"     }
 
 /**
  * 🔹 Whisper Control Events Interfaces (Updated with participantId)
@@ -64,8 +63,8 @@ export interface MeetupDataChannelwhisperEvents {
   "whisper-answer": WhisperAnswerEvent;
   "whisper-ice": WhisperIceCandidateEvent;
   "whisper-end": WhisperEndEvent;
-  "whisper-start": WhisperStartEvent;  // ✅ Added Whisper Start Event
-  "whisper-stop": WhisperStopEvent;    // ✅ Added Whisper Stop Event
+  "whisper-start": WhisperStartEvent; 
+  "whisper-stop": WhisperStopEvent;   
 }
 
 export type MeetupDataChannelEventswhisperMessage = {

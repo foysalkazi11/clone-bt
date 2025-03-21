@@ -18268,6 +18268,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"pusher-js@npm:^8.4.0":
+  version: 8.4.0
+  resolution: "pusher-js@npm:8.4.0"
+  dependencies:
+    tweetnacl: ^1.0.3
+  checksum: 14ee41d56c62e9a8fe5d804dc91cad18d26808a364d29934738fc1c16bb3c8c7e95b0eea883ad12a5b3032af6fa3d4b7fcbbde1fe4b20ac6e33c5b6d6c2aa55a
+  languageName: node
+  linkType: hard
+
 "qs@npm:6.13.0":
   version: 6.13.0
   resolution: "qs@npm:6.13.0"
@@ -20312,6 +20321,7 @@ __metadata:
     notion-compat: ^6.16.0
     postcss: ^8.5.2
     prettier: ^3.2.5
+    pusher-js: ^8.4.0
     rc-tree: ^5.8.2
     react: ^18
     react-datepicker: ^4.25.0
@@ -21544,6 +21554,13 @@ __metadata:
   version: 1.2.0
   resolution: "tween-functions@npm:1.2.0"
   checksum: 880708d680eff5c347ddcb9f922ad121703a91c78ce308ed309073e73a794b633eb0b80589a839365803f150515ad34c9646809ae8a0e90f09e62686eefb1ab6
+  languageName: node
+  linkType: hard
+
+"tweetnacl@npm:^1.0.3":
+  version: 1.0.3
+  resolution: "tweetnacl@npm:1.0.3"
+  checksum: e4a57cac188f0c53f24c7a33279e223618a2bfb5fea426231991652a13247bea06b081fd745d71291fcae0f4428d29beba1b984b1f1ce6f66b06a6d1ab90645c
   languageName: node
   linkType: hard
 
