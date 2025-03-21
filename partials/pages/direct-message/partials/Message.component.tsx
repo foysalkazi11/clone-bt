@@ -25,6 +25,7 @@ export type Conversation =
 const Message = (message: Conversation & { isAdmin?: boolean }) => {
   const { chatId, chatInfo, createdAt, senderId, plainContent, isAdmin } =
     message;
+
   const { userList, chatUserName } = chatInfo!;
   const router = useRouter();
   const { id } = useUser();
@@ -38,7 +39,7 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
   const date = getDateAgo(parseISO(createdAt));
   const count = (userList && userList?.length) || 2;
 
-  const navigationToStream = () => {
+  const navigationToStream = (chatId: string) => {
     const route = isAdmin
       ? `${pathname}/?chatId=${chatId}`
       : navigation.toSpace({
@@ -61,7 +62,7 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
       //         extension: [chatId!],
       //       })
       // }
-      onClick={navigationToStream}
+      onClick={() => navigationToStream(chatId as string)}
     >
       <article
         className={`${styles.message} ${profile === chatId ? styles["message--active"] : ""}`}
