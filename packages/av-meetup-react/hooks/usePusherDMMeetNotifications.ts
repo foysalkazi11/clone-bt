@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import Pusher, { Channel } from "pusher-js";
+import { useEffect } from "react";
+import { MeetupService } from "@av-meetup-core/services";
 
 /** 🔹 DMMeet Actions */
 export enum DMMeetActions {
@@ -20,7 +20,6 @@ export interface DMMeetEvent {
   timestamp?: number;
 }
 
-/** 🔹 Typed DMMeet Events */
 export interface DMMeetPusherEvents {
   "dmmeet.start": DMMeetEvent;
   "dmmeet.join": DMMeetEvent;
@@ -39,19 +38,7 @@ interface UseDMMeetProps {
 }
 
 export function usePusherDMMeetNotifications({ channelName, callbacks }: UseDMMeetProps) {
-  const pusherRef = useRef<Pusher>();
-  const channelRef = useRef<Channel>();
-
   useEffect(() => {
-    const pusher = new Pusher(process.env.REACT_APP_PUSHER_KEY!, {
-      cluster: process.env.REACT_APP_PUSHER_CLUSTER!,
-     // encrypted: true,
-    });
-
-    const channel = pusher.subscribe(channelName);
-    pusherRef.current = pusher;
-    channelRef.current = channel;
-
     const events: DMMeetEventName[] = [
       "dmmeet.start",
       "dmmeet.join",
@@ -63,16 +50,18 @@ export function usePusherDMMeetNotifications({ channelName, callbacks }: UseDMMe
     events.forEach((event) => {
       const handler = callbacks[event];
       if (handler) {
-        channel.bind(event, handler);
+        MeetupService.subscribeToPusherEvent(channelName, event, handler);
       }
     });
 
     return () => {
       events.forEach((event) => {
-        channel.unbind(event);
+        const handler = callbacks[event];
+        if (handler) {
+          MeetupService.unsubscribeFromPusherEvent(channelName, event, handler);
+        }
       });
-      pusher.unsubscribe(channelName);
-      pusher.disconnect();
+      MeetupService.unsubscribeFromChannel(channelName);
     };
   }, [channelName, callbacks]);
 

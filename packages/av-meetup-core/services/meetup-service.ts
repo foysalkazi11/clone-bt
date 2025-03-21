@@ -131,7 +131,7 @@ import {
   GetNextMeetupScheduleVariables,
 } from "@av-meetup-core/schemas/quries/get-next-upcoming-meetup-schedule.graphql";
 import { th } from "date-fns/locale";
-
+import Pusher, { Channel } from "pusher-js";
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
 const wsServiceURL = new URL(
@@ -147,6 +147,8 @@ console.log("wsServiceURL => ", wsServiceURL)
 export class MeetupService {
   private token?: string;
   private tenantId?: string;
+   private static pusherInstance: Pusher | null = null;
+
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
   private readonly authLink = setContext(async (_, con) => {
     if (!this.token) {
@@ -215,6 +217,52 @@ export class MeetupService {
     this.tenantId = tenantId??this.tenantId;
   }
 
+ private static getPusherInstance(): Pusher {
+    if (!this.pusherInstance) {
+      this.pusherInstance = new Pusher(process.env.PUSHER_KEY!, {
+        cluster: process.env.PUSHER_CLUSTER!,
+      });
+    }
+    return this.pusherInstance;
+  }
+
+  static getChannel(channelName: string): Channel {
+    const pusher = this.getPusherInstance();
+    return pusher.channel(channelName) || pusher.subscribe(channelName);
+  }
+
+  static subscribeToChannel(channelName: string): Channel {
+    return this.getPusherInstance().subscribe(channelName);
+  }
+
+  static unsubscribeFromChannel(channelName: string): void {
+    this.getPusherInstance().unsubscribe(channelName);
+  }
+
+  static subscribeToPusherEvent<T = any>(
+    channelName: string,
+    eventName: string,
+    callback: (data: T) => void,
+  ): void {
+    const channel = this.getChannel(channelName);
+    channel.bind(eventName, callback);
+  }
+
+  static unsubscribeFromPusherEvent<T = any>(
+    channelName: string,
+    eventName: string,
+    callback: (data: T) => void,
+  ): void {
+    const channel = this.getChannel(channelName);
+    channel.unbind(eventName, callback);
+  }
+
+  static disconnectPusher(): void {
+    if (this.pusherInstance) {
+      this.pusherInstance.disconnect();
+      this.pusherInstance = null;
+    }
+  }
   async joinMeetup(
     id: string,
     spaceId: string,

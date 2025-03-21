@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import Pusher, { Channel } from "pusher-js";
+import { useEffect } from "react";
+import { MeetupService } from "@av-meetup-core/services";
 
 /** 🔹 Direct Call Actions */
 export enum DirectCallActions {
@@ -23,7 +23,6 @@ export interface DirectCallEvent {
   timestamp?: number;
 }
 
-/** 🔹 Typed Direct Call Events */
 export interface DirectCallPusherEvents {
   "call.initiated": DirectCallEvent;
   "call.accepted": DirectCallEvent;
@@ -45,18 +44,7 @@ interface UseDirectCallProps {
 }
 
 export function usePusherDirectCallNotifications({ channelName, callbacks }: UseDirectCallProps) {
-  const pusherRef = useRef<Pusher>();
-  const channelRef = useRef<Channel>();
-
   useEffect(() => {
-    const pusher = new Pusher(process.env.REACT_APP_PUSHER_KEY!, {
-      cluster: process.env.REACT_APP_PUSHER_CLUSTER!,
-    });
-
-    const channel = pusher.subscribe(channelName);
-    pusherRef.current = pusher;
-    channelRef.current = channel;
-
     const events: DirectCallEventName[] = [
       "call.initiated",
       "call.accepted",
@@ -71,16 +59,18 @@ export function usePusherDirectCallNotifications({ channelName, callbacks }: Use
     events.forEach((event) => {
       const handler = callbacks[event];
       if (handler) {
-        channel.bind(event, handler);
+        MeetupService.subscribeToPusherEvent(channelName, event, handler);
       }
     });
 
     return () => {
       events.forEach((event) => {
-        channel.unbind(event);
+        const handler = callbacks[event];
+        if (handler) {
+          MeetupService.unsubscribeFromPusherEvent(channelName, event, handler);
+        }
       });
-      pusher.unsubscribe(channelName);
-      pusher.disconnect();
+      MeetupService.unsubscribeFromChannel(channelName);
     };
   }, [channelName, callbacks]);
 
