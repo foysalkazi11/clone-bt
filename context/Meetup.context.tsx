@@ -22,6 +22,7 @@ import { useUser } from "./Auth.context";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Call, { ICall } from "@atomic/organism/Alert/Call.component";
+import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 
 interface IMeetupContext {
   userMeetupStatus: {
@@ -96,8 +97,9 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const { slug } = useTenant();
 
+  const user = useUser()
   return (
-    <MeetupProvider tenantId={(slug as string) || ""}>
+    <MeetupProvider tenantId={(slug as string) || ""} userId={user.id}>
       <MeetupGuestSocketProvider>
         <MeetupContextProvider>{children}</MeetupContextProvider>
       </MeetupGuestSocketProvider>
@@ -137,6 +139,15 @@ const MeetupContextProvider: React.FC<{
     () => (meetup as string) || (searchParams.get("meetupId") as string),
     [meetup, searchParams],
   );
+  const handleMeetInitiated = (data: any) => {
+    alert(`Meeting Initiated: ${JSON.stringify(data)}`);
+    console.log("Events received from Direct Call Notification", data);
+  };
+  useDirectCallNotifications({
+    callbacks: {
+      onMeetInitiated: handleMeetInitiated,
+    },
+  });
   // const meetupId = useMemo(
   //   () => (isMeetup ? (meetup as string) : ""),
   //   [isMeetup, meetup],
