@@ -46,8 +46,13 @@ const ArchiveList = (
   props: PageProps & {
     contentFrom?: "archive" | "pageContent";
     backIconProps?: IconButtonProps;
+    contentListContainerClassName?: string;
   },
 ) => {
+  const {
+    contentFrom,
+    contentListContainerClassName = "grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3",
+  } = props;
   const { archiveId, space } = props.params;
   const router = useRouter();
   const { toSpace } = useNavigation();
@@ -252,7 +257,7 @@ const ArchiveList = (
         </header>
 
         <ContentList
-          className="grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3"
+          className={contentListContainerClassName}
           loading={loading}
           contents={data?.getAllMediaDataByArchiveId.mediaData || []}
           observer={observer}

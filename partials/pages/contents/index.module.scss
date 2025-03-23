@@ -12,11 +12,13 @@
   color: var(--foreground);
   margin-bottom: 1.875rem;
   &__filter {
+    background-color: var(--background);
     border: 1px solid
       light-dark(var(--light-border-theme), var(--dark-border-theme));
-    width: 6.25rem;
+    width: 7.5rem;
     padding: 8px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
     border-radius: 6px;
     text-transform: capitalize;

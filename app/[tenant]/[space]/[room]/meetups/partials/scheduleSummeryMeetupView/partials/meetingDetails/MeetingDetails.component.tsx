@@ -14,8 +14,11 @@ import {
 import Button from "@atomic/atoms/Button/Button.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { useMutation } from "@apollo/client";
-import { UPDATE_USER_MEETING_JOIN_STATUS } from "@graphql/meetup.graphql";
+import { useMutation, useQuery } from "@apollo/client";
+import {
+  SENT_MEET_ADMIN_MESSAGE,
+  UPDATE_USER_MEETING_JOIN_STATUS,
+} from "@graphql/meetup.graphql";
 import notification from "library/notification";
 import { useUser } from "context/Auth.context";
 import { useParams } from "next/navigation";
@@ -23,6 +26,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { faCalendarCirclePlus } from "@fortawesome/pro-regular-svg-icons";
+import generateTextMessage from "@atomic/molecules/Editor/Message/utils/generateTextMessage";
 type meetupDetailsViewProps = {
   meeting: GetAScheduleMeetupDetailsViewQuery["getAMeetInfo"];
 };
@@ -30,11 +34,35 @@ type meetupDetailsViewProps = {
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
   const [isAddNote, setIsAddNote] = useState(false);
+  const [note, setNote] = useState("");
   //   const meetingJoinStatus = meeting?.scheduleMeetMembers?.[0].meetingJoinStatus;
   const [meetupJoinStatus, setMeetupJoinStatus] =
     useState<MeetingJoinStatusEnum>(MeetingJoinStatusEnum.Waiting);
   const { email } = useUser();
   const params = useParams();
+  const [sentMeetNoteToAdmin, { loading }] = useMutation(
+    SENT_MEET_ADMIN_MESSAGE,
+  );
+
+  const handleSentNoteToAdmin = async (note: string) => {
+    try {
+      await sentMeetNoteToAdmin({
+        variables: {
+          input: {
+            meetId: meeting?.meetId || "",
+            content: JSON.stringify(generateTextMessage(note)),
+            plainContent: note,
+          },
+        },
+      });
+
+      notification("success", "Sent Meeting Note to Admin");
+      setNote("");
+      setIsAddNote(false);
+    } catch (error) {
+      notification("error", "Failed to Send Meeting Note to Admin");
+    }
+  };
   //   const {
   //     _id,
   //     meetId,
@@ -53,16 +81,15 @@ const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
             `${meeting?.scheduleMessageSetting?.date}`,
             "",
             parseInt(meeting?.scheduleMessageSetting?.duration || "0"),
-            meeting?.scheduleMessageSetting?.durationUnit || "Minutes" // Default to "Minutes"
+            meeting?.scheduleMessageSetting?.durationUnit || "Minutes", // Default to "Minutes"
           )
         : { time: "", duration: "" },
     [
       meeting?.scheduleMessageSetting?.date,
       meeting?.scheduleMessageSetting?.duration,
       meeting?.scheduleMessageSetting?.durationUnit,
-    ]
+    ],
   );
-  
 
   const [updateScheduleMeetingStatus, { loading: updateStatusLoading }] =
     useMutation(UPDATE_USER_MEETING_JOIN_STATUS);
@@ -179,7 +206,11 @@ const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
 
       {isAddNote ? (
         <div className={styles.meetingDetailsViewContainer__noteContainer}>
-          <Textarea label="Add Note" />
+          <Textarea
+            label="Add Note"
+            value={note}
+            onChange={(e) => setNote(e?.target?.value)}
+          />
 
           <div className="flex items-center justify-center gap-5 mt-5">
             <Button
@@ -193,15 +224,10 @@ const MeetingDetails = ({ meeting }: meetupDetailsViewProps) => {
             <Button
               variant="contained"
               butSize="sm"
-              onClick={() =>
-                handleUpdateScheduleMeetingStatus(
-                  meeting?.meetId || "",
-                  meetupJoinStatus,
-                )
-              }
-              disabled={updateStatusLoading}
+              onClick={() => handleSentNoteToAdmin(note)}
+              disabled={loading}
             >
-              {updateStatusLoading ? <Spinner /> : "Send"}
+              <span>{loading ? <Spinner /> : "Send"}</span>
             </Button>
           </div>
         </div>

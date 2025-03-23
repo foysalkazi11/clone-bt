@@ -25,18 +25,27 @@ type TBanner = {
   onAction?: () => void;
   onClose?: () => void;
 };
-
+type TypeHomePageView = "Discovery" | "Dashboard";
 interface IBannerContext {
   addBanner: (banner: TBanner) => void;
   removeBanner: (id: string) => void;
+  homepageView: TypeHomePageView;
+  toggleHomePageView: () => void;
 }
 const BannerContext = createContext<IBannerContext>({
   addBanner: () => {},
   removeBanner: () => {},
+  homepageView: "Discovery",
+  toggleHomePageView: () => {},
 });
 
 export const BannerProvider = ({ children }: React.PropsWithChildren) => {
   const [banners, setBanners] = useState<TBanner[]>([]);
+  const [homepageView, setHomePageView] =
+    useState<TypeHomePageView>("Dashboard");
+  const toggleHomePageView = () => {
+    setHomePageView(homepageView === "Discovery" ? "Dashboard" : "Discovery");
+  };
 
   const addBanner = useCallback(
     (banner: TBanner) => {
@@ -52,7 +61,9 @@ export const BannerProvider = ({ children }: React.PropsWithChildren) => {
     setBanners(banners.filter((banner) => banner.id !== id));
   };
   return (
-    <BannerContext.Provider value={{ addBanner, removeBanner }}>
+    <BannerContext.Provider
+      value={{ addBanner, removeBanner, homepageView, toggleHomePageView }}
+    >
       <BannerPortal banners={banners} removeBanner={removeBanner} />
       {children}
     </BannerContext.Provider>

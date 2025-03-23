@@ -135,7 +135,7 @@ export const SpaceMenu = () => {
         router.push(
           navigate.toSpace({
             space: requestingSpace.slug,
-            page: routes.library.participants,
+            page: routes.library.stream,
           }),
         );
       },
@@ -229,7 +229,7 @@ export const SpaceMenu = () => {
         link={navigate.toSpace({
           spaceType: "space",
           space: "home",
-          page: routes.library.participants,
+          page: routes.library.stream,
         })}
         icon={SPACE_ICON["SPACE"]}
         active={isHome}
@@ -239,7 +239,7 @@ export const SpaceMenu = () => {
         link={navigate.toSpace({
           keepContext: true,
           page: routes.library.messages,
-          extension: [mySpaceId, "conversation", routes.library.participants],
+          extension: [mySpaceId, "conversation", routes.library.stream],
         })}
         icon={faUserCircle}
         active={false}
@@ -318,7 +318,7 @@ const RoomAccordion = (space: MySpace) => {
       title={space.name}
       link={navigate.toSpace({
         space: space.slug,
-        page: routes.library.participants,
+        page: routes.library.stream,
       })}
       icon={SPACE_ICON[space.spaceType]}
       hasSubmenu={hasSubmenu}
@@ -332,7 +332,7 @@ const RoomAccordion = (space: MySpace) => {
               link: navigate.toSpace({
                 space: space.slug,
                 page: routes.library.rooms,
-                extension: [room.slug, routes.library.participants],
+                extension: [room.slug, routes.library.stream],
               }),
             }))
           : []

@@ -16,6 +16,7 @@ import {
 import { useRouter } from "next-nprogress-bar";
 import Link from "./Link";
 import useNavigation from "hooks/useNavigation";
+import { usePanel } from "context/Panel.context";
 
 interface AccordionProps extends TLink {
   /** To distinguish if it is a submenu */
@@ -44,6 +45,7 @@ const Accordion = (props: AccordionProps) => {
   } = props;
   const [isExpanded, setIsExpanded] = useState(false);
   const navigate = useRouter();
+  const { openPanel } = usePanel();
   const onToggle = (
     e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>,
   ) => {
@@ -61,6 +63,7 @@ const Accordion = (props: AccordionProps) => {
         href={link}
         className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-2" : ""}`}
         onClick={(e) => {
+          openPanel("right");
           if ((e.target as HTMLElement).closest("button")) {
             e.preventDefault(); // Prevent navigation if clicking inside a button
             e.stopPropagation();

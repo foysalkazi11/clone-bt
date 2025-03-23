@@ -6,6 +6,7 @@ import { useSearchParams, useParams } from "next/navigation";
 import { useState, Fragment } from "react";
 import Accordion from "../utils/Accordion";
 import Link from "../utils/Link";
+import { usePanel } from "context/Panel.context";
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
 type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
@@ -17,6 +18,7 @@ interface LibraryMenuProps {
 }
 const LibraryMenu = (props: LibraryMenuProps) => {
   const { libraries, activeMenu } = props;
+  const { openPanel } = usePanel();
 
   const navigate = useNavigation();
   const { notification, onResetNotification } = useNotification();
@@ -46,7 +48,10 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             rightPanel
             active={activeMenu.includes(menu.link)}
             notification={notification[menu.link as TMenuKey]!}
-            onClick={() => onResetNotification(menu.link as TMenuKey)}
+            onClick={() => {
+              onResetNotification(menu.link as TMenuKey);
+              openPanel("right");
+            }}
           />
         ),
       )}

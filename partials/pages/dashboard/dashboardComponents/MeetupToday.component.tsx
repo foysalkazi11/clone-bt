@@ -1,12 +1,6 @@
 import AccordionGeneral from "@atomic/atoms/Accordion/AccordionGeneral.Component";
 import { useMeetupContext } from "context/Meetup.context";
 import { useParams, useRouter } from "next/navigation";
-import {
-  MeetupSkeleton,
-  isMeetupToday,
-  meetIcon,
-  meetsDisplayCriteria,
-} from "../../../meetups/partials/meetups/Meetups.component";
 import { AccordionHeader } from "../Dashboard";
 import styles from "../dashboard.module.scss";
 import { AVMeetup, AVMeetupSession } from "@av-meetup-core/types";
@@ -15,13 +9,43 @@ import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import useNavigation from "hooks/useNavigation";
-import React from "react";
+import React, { useState } from "react";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import { faCalendarDay } from "@fortawesome/pro-light-svg-icons";
+import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import {
+  isMeetupToday,
+  meetIcon,
+  meetsDisplayCriteria,
+} from "utils/meetup/meetupFilter";
+import { useMeetup } from "@av-meetup-react/contexts";
 
 const MeetupsToday = () => {
-  const { currentMeetups } = useMeetupContext();
+  // const { currentMeetups } = useMeetupContext();
   const { space } = useParams();
+  const { service } = useMeetup();
+  // const todayMeetups = service?.getTodayMeetups()
+  const [todayMeetupsLoading, setTodayMeetupsLoading] = useState(false);
+  const [todayMeetups, setTodayMeetups] = useState<AVMeetup[]>([]);
+
+  const handleGetTodayMeetupsMeetups = React.useCallback(async () => {
+    if (service) {
+      try {
+        setTodayMeetupsLoading(true);
+        const response = await service.getTodayMeetups();
+        setTodayMeetups(response);
+        setTodayMeetupsLoading(false);
+      } catch (error: any) {
+        console.log(error);
+        setTodayMeetupsLoading(false);
+      }
+    }
+  }, [service]);
+
+  React.useEffect(() => {
+    handleGetTodayMeetupsMeetups();
+  }, [handleGetTodayMeetupsMeetups]);
+
   return (
     <AccordionGeneral
       customHeader={(expanded, setExpanded) => (
@@ -38,12 +62,12 @@ const MeetupsToday = () => {
         <div className={styles.meetups__items__messagesContainer}>
           {
             <>
-              {currentMeetups?.loading ? (
+              {todayMeetupsLoading ? (
                 <MeetupSkeleton />
               ) : (
-                [...(currentMeetups?.meetups || [])]
+                [...(todayMeetups || [])]
                   .reverse()
-                  .filter(isMeetupToday)
+                  // .filter(isMeetupToday)
                   .map((meetup) => {
                     return (
                       meetsDisplayCriteria(meetup, space) && (
@@ -160,6 +184,20 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
           }
         />
       )}
+    </div>
+  );
+};
+
+const MeetupSkeleton = () => {
+  return (
+    <div className="w-full py-4 flex flex-col gap-6">
+      {[...new Array(2)].map((_, index) => (
+        <div key={index} className="flex flex-col gap-2">
+          <Skeleton line={1} width={"50%"} />
+          <Skeleton line={1} width={"100%"} />
+          <Skeleton line={1} width={"75%"} />
+        </div>
+      ))}
     </div>
   );
 };

@@ -1,10 +1,6 @@
-import AccordionMenu from "@atomic/atoms/Accordion/Accordion.component";
-import AccordionGeneral, {
-  AccordionArrow,
-} from "@atomic/atoms/Accordion/AccordionGeneral.Component";
+import { AccordionArrow } from "@atomic/atoms/Accordion/AccordionGeneral.Component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
-  faCalendarDay,
   faCalendarDays,
   faClockThree,
   faEdit,
@@ -13,21 +9,18 @@ import {
   faTemperatureThreeQuarters,
 } from "@fortawesome/pro-light-svg-icons";
 import { IconDefinition } from "@fortawesome/pro-solid-svg-icons";
-import { useMeetupContext } from "context/Meetup.context";
 import React, { useEffect, useState } from "react";
-import {
-  isMeetupToday,
-  meetsDisplayCriteria,
-  MeetupSkeleton,
-} from "../../meetups/partials/meetups/Meetups.component";
 import MeetupsToday from "./dashboardComponents/MeetupToday.component";
 import RecentSpaces from "./dashboardComponents/RecentSpaces.component";
 import { format } from "date-fns";
 import RecentContract from "./dashboardComponents/RecentContract.component";
 
-const Dashboard = () => {
+type DashboardProps = {
+  dashboardContainerClassName?: string;
+};
+const Dashboard = ({ dashboardContainerClassName = "" }: DashboardProps) => {
   return (
-    <div>
+    <div className={dashboardContainerClassName}>
       <Header />
       <div className="p-4 md:p-8 flex flex-col gap-8">
         <ActionButtons />
@@ -53,7 +46,7 @@ export const AccordionHeader = ({
   label: string;
 }) => (
   <div
-    className="flex items-center justify-between gap-2 cursor-pointer  rounded"
+    className="flex items-center justify-between gap-4 cursor-pointer  rounded"
     onClick={() => setExpanded(expanded)}
   >
     <div className="flex items-center gap-2">
@@ -66,7 +59,7 @@ export const AccordionHeader = ({
 
 const ActionButtons = () => {
   return (
-    <div className="flex gap-4 md:gap-8">
+    <div className="flex gap-4 md:gap-8 overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
       <ActionButton icon={faNotes} label="Add Note" />
       <ActionButton icon={faTasks} label="Add Task" />
       <ActionButton icon={faEdit} label="Create post" />
@@ -100,7 +93,7 @@ const Header = () => {
     return () => clearInterval(timer);
   }, []);
   return (
-    <div className="bg-[var(--background)] py-4 px-4 md:px-8 flex items-center justify-between">
+    <div className="bg-[var(--background)] py-4 px-4 md:px-8 flex items-center justify-between gap-4 overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
       <IconWithText icon={faClockThree} label={format(time, "h:mm a")} />
       <IconWithText
         icon={faCalendarDays}
