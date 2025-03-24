@@ -2,6 +2,7 @@ export enum AVMeetupType {
   Webinar = "Webinar",
   Broadcast = "Broadcast",
   Meeting = "Meeting",
+  DirectCall = "DirectCall",
   ScheduledMeeting = "ScheduledMeeting",
   ProviderMeet = "ProviderMeet",
   DMMeet = "DMMeet",
