@@ -1,5 +1,7 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton, {
+  IconButtonProps,
+} from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faLocationDot,
   faStar,
@@ -19,7 +21,11 @@ import routes from "routes";
 import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
-const QuickNavigation = () => {
+const QuickNavigation = ({
+  iconButtonProps,
+}: {
+  iconButtonProps?: IconButtonProps;
+}) => {
   const [opened, setOpened] = useState(false);
   return (
     <Tippy
@@ -35,6 +41,7 @@ const QuickNavigation = () => {
         className="mr-4"
         active={opened}
         onClick={() => setOpened((prev) => !prev)}
+        {...iconButtonProps}
       />
     </Tippy>
   );

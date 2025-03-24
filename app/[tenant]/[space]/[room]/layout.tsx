@@ -45,7 +45,7 @@ async function SpaceLayout(props: SpaceLayoutProps) {
     });
     data = spaceData?.data?.getSpaceById;
   } else if (!user?.id && !isHome) {
-    if(!tenant || tenant == "_next" || tenant == "favicon.ico") return <></>;
+    if (!tenant || tenant == "_next" || tenant == "favicon.ico") return <></>;
     const globalSpaceData = await client.query({
       query: GET_A_SPACE_GLOBAL,
       variables: {
@@ -57,7 +57,14 @@ async function SpaceLayout(props: SpaceLayoutProps) {
     });
     data = globalSpaceData?.data?.getASpaceGlobal;
   } else {
-    data = DEFAULT_SPACE.data?.getSpaceById as TSpaceData;
+    // data = DEFAULT_SPACE.data?.getSpaceById as TSpaceData;
+    const spaceData = await client.query({
+      query: GET_SPACE_BY_ID,
+      variables: {
+        spaceId: space,
+      },
+    });
+    data = spaceData?.data?.getSpaceById;
   }
 
   // const { data } = DEFAULT_SPACE

@@ -27,6 +27,23 @@ const Categories = () => {
   const searchParams = useSearchParams();
   const type = searchParams.get(SearchParams.MESSAGE_TYPE) || "";
 
+  // const handleCategoryRoute = (type: string) => {
+  //   let route = "";
+  //   if (type) {
+  //     route = navigate.toSpace({
+  //       keepContext: true,
+  //       page: routes.library.stream,
+
+  //       queryParams: { type },
+  //     });
+  //   } else {
+  //     route = navigate.toSpace({
+  //       keepContext: true,
+  //       page: routes.library.stream,
+  //     });
+  //   }
+  // };
+
   return (
     <div className="flex justify-center shadow-md sticky top-0 z-10">
       <menu className="flex gap-4 lg:gap-6 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">

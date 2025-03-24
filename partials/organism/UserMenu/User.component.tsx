@@ -101,8 +101,9 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
 
   const handleRedirectUserProfile = () => {
     let route = navigation.toSpace({
-      page: routes.library.stream,
+      page: routes.library.participants,
       extension: [userInfo!._id],
+      keepContext: true,
     });
     if (params?.chat) {
       route = navigation.toSpace({
@@ -236,6 +237,12 @@ export const UserAvatarWithMenu = ({
 };
 
 export const MobileSidePanelMenu = () => {
+  const iconStyle = {
+    height: 35,
+    width: 35,
+    border: "1px solid var(--border-light)",
+  };
+
   return (
     <div className="py-4 w-full flex items-center justify-center">
       <UserAvatarWithMenu
@@ -244,9 +251,21 @@ export const MobileSidePanelMenu = () => {
           statusPosition: "bottom-right",
         }}
       />
-      <NotificationMenu />
-      <QuickNavigation />
-      <QuickContract />
+      <NotificationMenu
+        iconButtonProps={{
+          style: iconStyle,
+        }}
+      />
+      <QuickNavigation
+        iconButtonProps={{
+          style: iconStyle,
+        }}
+      />
+      <QuickContract
+        iconButtonProps={{
+          style: iconStyle,
+        }}
+      />
     </div>
   );
 };

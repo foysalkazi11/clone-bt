@@ -1,5 +1,7 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton, {
+  IconButtonProps,
+} from "@atomic/atoms/IconButton/IconButton.component";
 import { faBell } from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
 import React, { useState } from "react";
@@ -12,7 +14,11 @@ import { INotification, useNotifications } from "context/Notifications.Context";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
 
-const NotificationMenu = () => {
+const NotificationMenu = ({
+  iconButtonProps,
+}: {
+  iconButtonProps?: IconButtonProps;
+}) => {
   const { notifications, newCount, newCountReset } = useNotifications();
 
   const [opened, setOpened] = useState(false);
@@ -34,6 +40,7 @@ const NotificationMenu = () => {
           newCountReset();
           setOpened((prev) => !prev);
         }}
+        {...iconButtonProps}
       />
     </Tippy>
   );
