@@ -242,6 +242,7 @@ export const MobileSidePanelMenu = () => {
     width: 35,
     border: "1px solid var(--border-light)",
   };
+
   return (
     <div className="py-4 w-full flex items-center justify-center">
       <UserAvatarWithMenu

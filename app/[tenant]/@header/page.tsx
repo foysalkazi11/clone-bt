@@ -26,6 +26,7 @@ const TenantHeader = (props: HeaderProps) => {
         </Link>
       </div>
       {/* <HomepageToggleMenu /> */}
+
       <UserMenu />
     </header>
   );
