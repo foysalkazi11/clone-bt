@@ -1,5 +1,7 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton, {
+  IconButtonProps,
+} from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faLocationDot,
   faStar,
@@ -23,7 +25,11 @@ import { UserPopupMenu } from "../User.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
-const QuickContract = () => {
+const QuickContract = ({
+  iconButtonProps,
+}: {
+  iconButtonProps?: IconButtonProps;
+}) => {
   const [opened, setOpened] = useState(false);
   return (
     <Tippy
@@ -39,6 +45,7 @@ const QuickContract = () => {
         className="mr-4"
         active={opened}
         onClick={() => setOpened((prev) => !prev)}
+        {...iconButtonProps}
       />
     </Tippy>
   );
