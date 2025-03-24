@@ -20,7 +20,7 @@ export interface IconButtonProps {
   /** Different icon style for different variant */
   variant?: (typeof IconButtonVariants)[number];
   /** Background color for the button; Must be in hexa code. i.e #eee | #333 */
-  color?: "primary" | "secondary" | "white" | `#${string}`;
+  color?: "primary" | "secondary" | "white" | `#${string}` | string;
   /** Type of button i.e "button" | "submit" | "reset" */
   type?: "button" | "submit" | "reset";
   /** Size for the button. i.e "1.2500rem"|"20px"|20 */
@@ -30,7 +30,7 @@ export interface IconButtonProps {
   /** Size for the icon*/
   iconSize?: Size;
   /** Color for the icon; Must be in hexa code. i.e #eee | #333 */
-  iconColor?: "primary" | "secondary" | "white" | "gray" | `#${string}`;
+  iconColor?: "primary" | "secondary" | "white" | "gray" | string;
   /** For accessibility and testing */
   title?: string;
   active?: boolean;
