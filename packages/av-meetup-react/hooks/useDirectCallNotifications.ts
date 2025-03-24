@@ -26,7 +26,6 @@ export function useDirectCallNotifications({
   }, [service]);
 
   useEffect(() => {
-    alert(userId);
     const currentChannel = service?.pusherInstance.subscribe(`user-${userId}`);
     console.log("pusherInstance ==> ", service?.pusherInstance);
     console.log(
