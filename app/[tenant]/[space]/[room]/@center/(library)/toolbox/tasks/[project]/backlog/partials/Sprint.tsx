@@ -1,10 +1,16 @@
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faEllipsisV, faPlus } from "@fortawesome/pro-regular-svg-icons";
-import React from "react";
+import React, { useState } from "react";
 import Tickets from "./Tickets";
+import { SprintsQuery } from "@type/graphql";
+import { format, parseISO } from "date-fns";
 
-const Sprint = () => {
-  const [isExpanded, setIsExpanded] = React.useState(false);
+type Sprint = SprintsQuery["getAllSprintForAProject"]["sprints"][number];
+
+const Sprint = (props: Sprint) => {
+  const { _id, name, startDate, endDate, isActive } = props;
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [showAddTask, setShowAddTask] = useState(false);
   const onToggle = () => setIsExpanded((prev) => !prev);
   return (
     <article className="bg-gray-100 px-2 py-4 rounded-lg mb-4">
@@ -26,18 +32,27 @@ const Sprint = () => {
               />
             </svg>
           </button>
-          <h2 className="text-lg ml-1">Final Alpha Launch 5</h2>
+          <h2 className="text-lg ml-1">{name}</h2>
           <i className="bg-gray-300 px-1 text-sm ml-2 rounded-sm">12</i>
         </div>
-        <p className="flex-1 text-center">Mar 2 - Mar 9</p>
+        <p className="flex-1 text-center">
+          {/* {format(parseISO(startDate), "MM dd")} - Mar 9 */}
+        </p>
         <div className="flex-1 text-right flex items-center justify-end">
-          <span className="bg-gray-200 px-4 py-1 mr-8 rounded-sm">Active</span>
-          <IconButton
-            icon={faPlus}
-            variant="outline"
-            className="mr-1"
-            color="transparent"
-          />
+          {isActive && (
+            <span className="bg-gray-200 px-4 py-1 mr-8 rounded-sm">
+              Active
+            </span>
+          )}
+          {!showAddTask && (
+            <IconButton
+              icon={faPlus}
+              variant="outline"
+              className="mr-1"
+              color="transparent"
+              onClick={() => setShowAddTask(true)}
+            />
+          )}
           <IconButton
             icon={faEllipsisV}
             variant="outline"
@@ -45,7 +60,14 @@ const Sprint = () => {
           />
         </div>
       </header>
-      <Tickets expanded={isExpanded} />
+      <Tickets
+        sprintId={_id}
+        expanded={isExpanded}
+        showForm={showAddTask}
+        onHideForm={() => {
+          setShowAddTask(false);
+        }}
+      />
     </article>
   );
 };

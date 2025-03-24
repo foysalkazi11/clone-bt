@@ -44,3 +44,33 @@ export const CREATE_SPRINT = gql(`
     }
   }
 `);
+
+gql(`
+  fragment Task on Task {
+    _id
+    name
+    type
+    assignee {
+      _id
+    }
+    order
+    priority
+    effort
+  }
+`);
+
+export const GET_TASKS_BY_SPRINT = gql(`
+  query Tasks($sprintId: ID) {
+    getAllTasksForASprint(sprintId: $sprintId) {
+      ...Task
+    }
+  }
+`);
+
+export const CREATE_TASK = gql(`
+  mutation CreateTask($input: CreateNewTaskInput!) {
+    createNewTask(input: $input) {
+      ...Task
+    }
+  }
+`);

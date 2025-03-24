@@ -1,5 +1,7 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
+import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
+import { CustomSelect } from "@atomic/atoms/Forms/Select.atoms";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import {
@@ -9,49 +11,73 @@ import {
   faInfoCircle,
   faWarning,
 } from "@fortawesome/pro-light-svg-icons";
-import { faBug } from "@fortawesome/pro-solid-svg-icons";
+import { faBookmark } from "@fortawesome/pro-regular-svg-icons";
+import { faBug, faCheckCircle } from "@fortawesome/pro-solid-svg-icons";
 import React from "react";
+import TaskTypeSelect from "./TaskTypeSelect";
+import { useQuery } from "@apollo/client";
+import { GET_TASKS_BY_SPRINT } from "@graphql/tasks.graphql";
+import AddTicket from "./tickets/AddTicket";
+import Link from "next/link";
 
 interface Tickets {
   expanded: boolean;
+  sprintId: string;
+  showForm: boolean;
+  onHideForm: () => void;
 }
 const Tickets = (props: Tickets) => {
-  const { expanded } = props;
+  const { expanded, sprintId, showForm, onHideForm } = props;
+  const { data } = useQuery(GET_TASKS_BY_SPRINT, {
+    variables: {
+      sprintId,
+    },
+  });
   return (
     <ul
-      className={`mt-4  transition-all duration-300 ${
+      className={`mt-4 transition-all duration-300 ${
         expanded && "border border-gray-300 h-0 overflow-hidden"
       }`}
     >
-      {TASKS.map((task) => (
-        <li
-          key={task.id}
-          className="border-b last:border-0 border-gray-300 bg-white p-2 flex items-center"
-        >
-          <Checkbox size={12} />
-          <Icon icon={faBug} className="mr-2" />
-          <h5 className="mr-2 text-sm font-medium">BIG-1596</h5>
-          <p className="flex-1">{task.description}</p>
-          <select className="w-26 mr-4 py-1 text-sm hover:bg-gray-200">
-            <option>To Do</option>
-            <option>In Progress</option>
-            <option>Completed</option>
-          </select>
-          <div className="flex items-center gap-4 mr-4">
-            <Icon icon={faInfoCircle} />
-            <Icon icon={faCommentLines} />
-            <Icon icon={faCircleExclamation} />
-            <Icon icon={faWarning} />
-          </div>
-          <Avatar src={""} size={21} className="mr-1" />
-          <IconButton icon={faEllipsisV} size={21} iconSize={12} />
+      {data?.getAllTasksForASprint.map((task) => (
+        <li key={task._id}>
+          <Link
+            href={`?ticket=${task._id}`}
+            className="border-b last:border-0 h-10 border-gray-300 bg-white p-2 flex items-center hover:bg-gray-200"
+          >
+            {/* <Checkbox size={12} /> */}
+            <div className="w-6">&nbsp;</div>
+            <Icon icon={faBug} className="mr-2" />
+            <h5 className="mr-2 text-sm font-medium">BIG-1596</h5>
+            <p className="flex-1 text-base">{task.name}</p>
+            <select className="mr-4 py-1 text-sm bg-transparent hover:bg-gray-200">
+              <option>To Do</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+            </select>
+            <div className="flex items-center gap-4 mr-4">
+              <Icon icon={faInfoCircle} />
+              <Icon icon={faCommentLines} />
+              <Icon icon={faCircleExclamation} />
+              <Icon icon={faWarning} />
+            </div>
+            <Avatar src={""} size={21} className="mr-1" />
+            <IconButton icon={faEllipsisV} size={21} iconSize={12} />
+          </Link>
         </li>
       ))}
+      {showForm && <AddTicket sprintId={sprintId} />}
     </ul>
   );
 };
 
 export default Tickets;
+
+const options: any[] = [
+  { value: "bug", label: <Icon icon={faBug} /> },
+  { value: "task", label: <Icon icon={faCheckCircle} /> },
+  { value: "story", label: <Icon icon={faBookmark} /> },
+];
 
 const TASKS = [
   {

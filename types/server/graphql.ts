@@ -720,6 +720,11 @@ export type CreateEditProject = {
   type?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type CreateEditProjectState = {
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
 export type CreateEditSpace = {
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -844,13 +849,13 @@ export type CreateEditTask = {
   assignee?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   dueDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
-  effort?: InputMaybe<Scalars["String"]["input"]>;
+  effort?: InputMaybe<TaskLevelEnum>;
   name: Scalars["String"]["input"];
   order?: InputMaybe<Scalars["Int"]["input"]>;
-  priority?: InputMaybe<Scalars["String"]["input"]>;
+  priority?: InputMaybe<TaskLevelEnum>;
   reporter?: InputMaybe<Scalars["ID"]["input"]>;
   startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
-  task?: InputMaybe<Scalars["String"]["input"]>;
+  type?: InputMaybe<IssueEnum>;
 };
 
 export type CreateEditTenant = {
@@ -1085,14 +1090,14 @@ export type CreateNewTaskInput = {
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   dueDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
-  effort?: InputMaybe<Scalars["String"]["input"]>;
+  effort?: InputMaybe<TaskLevelEnum>;
   name: Scalars["String"]["input"];
   order?: InputMaybe<Scalars["Int"]["input"]>;
-  priority?: InputMaybe<Scalars["String"]["input"]>;
+  priority?: InputMaybe<TaskLevelEnum>;
   reporter?: InputMaybe<Scalars["ID"]["input"]>;
   sprintId: Scalars["ID"]["input"];
   startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
-  task?: InputMaybe<Scalars["String"]["input"]>;
+  type?: InputMaybe<IssueEnum>;
 };
 
 export type CreateNewTenantInput = {
@@ -1262,6 +1267,11 @@ export type EditMessageInput = {
 export type EditProjectInput = {
   createEditProject: CreateEditProject;
   editId: Scalars["String"]["input"];
+};
+
+export type EditProjectState = {
+  editId: Scalars["ID"]["input"];
+  editProjectState: CreateEditProjectState;
 };
 
 export type EditSpace = {
@@ -1978,6 +1988,14 @@ export type InviteUserWhileCreatingSpaceInput = {
   role: RoleType;
   userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
+
+export enum IssueEnum {
+  Bug = "BUG",
+  Epic = "EPIC",
+  Story = "STORY",
+  Subtask = "SUBTASK",
+  Task = "TASK",
+}
 
 export type JoinDateFilterObject = {
   after?: InputMaybe<Scalars["String"]["input"]>;
@@ -2834,6 +2852,8 @@ export type Mutation = {
   createNewOpenChatNotification?: Maybe<NewChatOpenNotification>;
   /**   Project */
   createNewProject: Project;
+  /**   projectState */
+  createNewProjectState: ProjectState;
   createNewShelfVersion: ShelfVersion;
   /**   Space */
   createNewSpace: Space;
@@ -2881,6 +2901,7 @@ export type Mutation = {
   editAMeetup: Meetup;
   editAMessage: Message;
   editAProject: Project;
+  editAProjectState: ProjectState;
   editASoundControlSetting: ControlSetting;
   editASpace: Space;
   editASpaceBlog: SpaceBlog;
@@ -2900,6 +2921,7 @@ export type Mutation = {
   muteAUser: Scalars["Boolean"]["output"];
   publishBlogForHub: Scalars["String"]["output"];
   removeAMeetForStream: Scalars["String"]["output"];
+  removeAProjectState: Scalars["String"]["output"];
   removeASpace: Scalars["String"]["output"];
   removeASprint: Scalars["String"]["output"];
   removeATask: Scalars["String"]["output"];
@@ -3107,6 +3129,10 @@ export type MutationCreateNewProjectArgs = {
   input: CreateNewProjectInput;
 };
 
+export type MutationCreateNewProjectStateArgs = {
+  input: ProjectStateInput;
+};
+
 export type MutationCreateNewShelfVersionArgs = {
   input: CreateNewShelfVersionInput;
 };
@@ -3243,6 +3269,10 @@ export type MutationEditAProjectArgs = {
   input: EditProjectInput;
 };
 
+export type MutationEditAProjectStateArgs = {
+  input: EditProjectState;
+};
+
 export type MutationEditASoundControlSettingArgs = {
   input?: InputMaybe<EditASoundControlSetting>;
 };
@@ -3309,6 +3339,10 @@ export type MutationPublishBlogForHubArgs = {
 
 export type MutationRemoveAMeetForStreamArgs = {
   meetId: Scalars["String"]["input"];
+};
+
+export type MutationRemoveAProjectStateArgs = {
+  projectStateId: Scalars["String"]["input"];
 };
 
 export type MutationRemoveASpaceArgs = {
@@ -3774,6 +3808,20 @@ export type ProjectKeyType = {
   startFrom: Scalars["Int"]["output"];
 };
 
+export type ProjectState = {
+  __typename?: "ProjectState";
+  createdBy?: Maybe<UserProfile>;
+  order?: Maybe<Scalars["Int"]["output"]>;
+  projectId: Project;
+  stateName: Scalars["String"]["output"];
+};
+
+export type ProjectStateInput = {
+  createdBy?: InputMaybe<Scalars["ID"]["input"]>;
+  projectId: Scalars["ID"]["input"];
+  stateName: Scalars["String"]["input"];
+};
+
 export type ProjectsWithTotal = {
   __typename?: "ProjectsWithTotal";
   projects: Array<Project>;
@@ -3799,6 +3847,8 @@ export type Query = {
   getAMeetup: Meetup;
   /**   Project */
   getAProject: Project;
+  /**   projectState */
+  getAProjectState: ProjectState;
   getASingleUserByEmail: UserProfile;
   /**   getASpaceArchiveById(spaceArchiveId: ID!): SimpleSpaceArchive! */
   getASpaceArchiveById: ShelfVersion;
@@ -3843,6 +3893,7 @@ export type Query = {
   /**   Sound */
   getAllNotificationsSounds: Array<NotificationSound>;
   getAllPopularBlogs: SpaceBlogsWithTotal;
+  getAllProjectState: Array<ProjectState>;
   getAllProjects: ProjectsWithTotal;
   getAllRecentAndFavoriteUsers: GetAllRecentAndFavoriteUsers;
   getAllRecentBlogs: SpaceBlogsWithTotal;
@@ -4021,6 +4072,10 @@ export type QueryGetAProjectArgs = {
   projectId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type QueryGetAProjectStateArgs = {
+  projectStateId: Scalars["ID"]["input"];
+};
+
 export type QueryGetASingleUserByEmailArgs = {
   email: Scalars["String"]["input"];
 };
@@ -4127,6 +4182,10 @@ export type QueryGetAllNotificationsSoundsArgs = {
 
 export type QueryGetAllPopularBlogsArgs = {
   input: GetSpaceInput;
+};
+
+export type QueryGetAllProjectStateArgs = {
+  projectId: Scalars["ID"]["input"];
 };
 
 export type QueryGetAllProjectsArgs = {
@@ -5233,16 +5292,22 @@ export type Task = {
   createdBy?: Maybe<UserProfile>;
   description?: Maybe<Scalars["String"]["output"]>;
   dueDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
-  effort?: Maybe<Scalars["String"]["output"]>;
+  effort?: Maybe<TaskLevelEnum>;
   name: Scalars["String"]["output"];
   order?: Maybe<Scalars["Int"]["output"]>;
-  priority?: Maybe<Scalars["String"]["output"]>;
+  priority?: Maybe<TaskLevelEnum>;
   reporter?: Maybe<UserProfile>;
   sprintId?: Maybe<Sprint>;
   startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
-  type?: Maybe<Scalars["String"]["output"]>;
+  type?: Maybe<IssueEnum>;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
+
+export enum TaskLevelEnum {
+  High = "HIGH",
+  Low = "LOW",
+  Medium = "MEDIUM",
+}
 
 export type Tenant = {
   __typename?: "Tenant";
@@ -12507,6 +12572,53 @@ export type CreateSprintMutation = {
   createNewSprint: { __typename?: "Sprint"; _id: string };
 };
 
+export type TaskFragment = {
+  __typename?: "Task";
+  _id: string;
+  name: string;
+  type?: IssueEnum | null;
+  order?: number | null;
+  priority?: TaskLevelEnum | null;
+  effort?: TaskLevelEnum | null;
+  assignee?: { __typename?: "UserProfile"; _id: string } | null;
+};
+
+export type TasksQueryVariables = Exact<{
+  sprintId?: InputMaybe<Scalars["ID"]["input"]>;
+}>;
+
+export type TasksQuery = {
+  __typename?: "Query";
+  getAllTasksForASprint: Array<{
+    __typename?: "Task";
+    _id: string;
+    name: string;
+    type?: IssueEnum | null;
+    order?: number | null;
+    priority?: TaskLevelEnum | null;
+    effort?: TaskLevelEnum | null;
+    assignee?: { __typename?: "UserProfile"; _id: string } | null;
+  }>;
+};
+
+export type CreateTaskMutationVariables = Exact<{
+  input: CreateNewTaskInput;
+}>;
+
+export type CreateTaskMutation = {
+  __typename?: "Mutation";
+  createNewTask: {
+    __typename?: "Task";
+    _id: string;
+    name: string;
+    type?: IssueEnum | null;
+    order?: number | null;
+    priority?: TaskLevelEnum | null;
+    effort?: TaskLevelEnum | null;
+    assignee?: { __typename?: "UserProfile"; _id: string } | null;
+  };
+};
+
 export type CreateTenantMutationVariables = Exact<{
   input: CreateNewTenantInput;
 }>;
@@ -17806,6 +17918,40 @@ export const SpaceListFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<SpaceListFragment, unknown>;
+export const TaskFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "effort" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TaskFragment, unknown>;
 export const MessageFragmentFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -35607,6 +35753,166 @@ export const CreateSprintDocument = {
   CreateSprintMutation,
   CreateSprintMutationVariables
 >;
+export const TasksDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Tasks" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "sprintId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllTasksForASprint" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "sprintId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "sprintId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Task" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "effort" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TasksQuery, TasksQueryVariables>;
+export const CreateTaskDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateTask" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateNewTaskInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewTask" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Task" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "effort" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<CreateTaskMutation, CreateTaskMutationVariables>;
 export const CreateTenantDocument = {
   kind: "Document",
   definitions: [
