@@ -1,23 +1,23 @@
-'use client';
+"use client";
 
 import { useMeetup, usePreview } from "../contexts";
-import { type HTMLProps, useMemo } from 'react';
-import { Track } from 'livekit-client';
-import { VideoTrackView } from './video-track-view';
+import { type HTMLProps, useMemo } from "react";
+import { Track } from "livekit-client";
+import { VideoTrackView } from "./video-track-view";
 
 type VideoProps = HTMLProps<HTMLVideoElement>;
 
 type Props = Pick<
   VideoProps,
-  | 'id'
-  | 'className'
-  | 'style'
-  | 'autoPlay'
-  | 'playsInline'
-  | 'muted'
-  | 'width'
-  | 'height'
-  | 'onLoad'
+  | "id"
+  | "className"
+  | "style"
+  | "autoPlay"
+  | "playsInline"
+  | "muted"
+  | "width"
+  | "height"
+  | "onLoad"
 >;
 
 export function CameraPreview(props: Props) {
@@ -28,15 +28,15 @@ export function CameraPreview(props: Props) {
   }, [state.localTracks]);
 
   const cameraTrack = useMemo(() => {
-    if(!state.isCameraEnabled) return undefined;
+    if (!state.isCameraEnabled) return undefined;
     return localTracks.find((item) => item.kind === Track.Kind.Video);
   }, [localTracks, state.isCameraEnabled]);
-  
-  return (
-    <>
-      {state.isCameraEnabled && !!cameraTrack && (
-        <VideoTrackView {...props} videoTrack={cameraTrack} />
-      )}
-    </>
-  );
+
+  return <VideoTrackView {...props} videoTrack={cameraTrack} />;
 }
+
+//  {
+//    state.isCameraEnabled && !!cameraTrack && (
+//      <VideoTrackView {...props} videoTrack={cameraTrack} />
+//    );
+//  }
