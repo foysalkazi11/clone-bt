@@ -17,40 +17,43 @@ type UseDirectCallNotificationsProps = {
 export function useDirectCallNotifications({
   callbacks,
 }: UseDirectCallNotificationsProps) {
-  const { userId } = usePusher();
-  const channel = usePusherChannel(`user-${userId}`);
+  const { userId, instance } = usePusher();
+  const Channel = usePusherChannel(`user-${userId}`);
 
   const subscribe = useCallback(
     (eventName: string, callback: Function, context?: any) => {
-      channel?.bind(eventName, callback, context);
+      Channel?.bind(eventName, callback, context);
       return () => {
-        channel?.unbind(eventName, callback, context);
+        Channel?.unbind(eventName, callback, context);
       };
     },
-    [channel],
+    [Channel],
   );
-
+  const event_name = DirectCallEventEnum.Message;
+  const data = "Triggered Message";
+  const channel = `user=${userId}`;
+  instance?.send_event(event_name, data, channel);
   useEffect(() => {
     // Bind events using MeetupService static methods
     if (callbacks.onMeetInitiated) {
       console.log("callbacks ==> ", callbacks);
-      channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
+      Channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
     }
     if (callbacks.onMeetAccepted) {
       console.log("callbacks ==> ", callbacks);
-      channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
+      Channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
     }
     if (callbacks.onMeetRejected) {
-      channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
+      Channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
     }
     if (callbacks.onMeetJoined) {
-      channel?.bind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
+      Channel?.bind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
     }
     if (callbacks.onMeetOnHold) {
-      channel?.bind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
+      Channel?.bind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
     }
     if (callbacks.onMeetResumeRequired) {
-      channel?.bind(
+      Channel?.bind(
         DirectCallEventEnum.ResumeRequired,
         callbacks.onMeetResumeRequired,
       );
@@ -58,25 +61,25 @@ export function useDirectCallNotifications({
 
     return () => {
       if (callbacks.onMeetInitiated)
-        channel?.unbind(
+        Channel?.unbind(
           DirectCallEventEnum.Initiated,
           callbacks.onMeetInitiated,
         );
       if (callbacks.onMeetAccepted)
-        channel?.unbind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
+        Channel?.unbind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
       if (callbacks.onMeetRejected)
-        channel?.unbind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
+        Channel?.unbind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
       if (callbacks.onMeetJoined)
-        channel?.unbind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
+        Channel?.unbind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
       if (callbacks.onMeetOnHold)
-        channel?.unbind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
+        Channel?.unbind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
       if (callbacks.onMeetResumeRequired)
-        channel?.unbind(
+        Channel?.unbind(
           DirectCallEventEnum.ResumeRequired,
           callbacks.onMeetResumeRequired,
         );
     };
-  }, [callbacks, channel]);
+  }, [callbacks, Channel]);
 
   return {
     subscribe,
