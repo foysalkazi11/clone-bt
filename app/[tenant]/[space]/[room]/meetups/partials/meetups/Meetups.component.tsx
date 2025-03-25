@@ -108,17 +108,6 @@ const Meetups = ({
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
 
-  const { sendMessage } = useDirectCallNotifications({ callbacks: {} });
-
-  // Function to test message sending
-  const testMessageSending = () => {
-    console.log("Attempting to send a message...");
-    sendMessage("Hello, this is a test message via console!");
-  };
-  
-  // Call the function directly for testing
-  testMessageSending();
-
   // create Permalink
   const createPermalink = React.useCallback(
     async (value?: CreatePermaLinkDto) => {
