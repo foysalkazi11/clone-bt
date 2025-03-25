@@ -62,7 +62,9 @@ import {
   MeetupTypeEnum,
   MeetUsersTypeEnum,
 } from "@type/graphql";
+import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { meetIcon, meetsDisplayCriteria } from "utils/meetup/meetupFilter";
+
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;

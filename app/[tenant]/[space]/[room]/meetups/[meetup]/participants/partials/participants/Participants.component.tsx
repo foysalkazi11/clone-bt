@@ -46,7 +46,6 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
-//import { useWhisperControl } from "hooks/useWhisperControl";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -317,6 +316,7 @@ const CurrentParticipant = () => {
   const { state, actions } = useMeetup();
   const participants = state?.remoteParticipant || [];
   const { mute, unmute } = useMuteControl(participants);
+
   const handleStartWhisperTest = (participantId: string) => {
     console.log("🔹 Initiating Whisper for:", participants);
     if (!actions.startWhisper) {
@@ -439,6 +439,7 @@ const CurrentParticipant = () => {
                   onClick={() => unmute(participant.sid)}
                 />
               </TippyTooltip> */}
+
 
               {/* <TippyTooltip content="Start Whisper">
                 <IconButton
