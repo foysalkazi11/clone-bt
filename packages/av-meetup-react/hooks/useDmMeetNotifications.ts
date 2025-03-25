@@ -16,7 +16,9 @@ type UseDMMeetNotificationsProps = {
   };
 };
 
-export function useDmMeetNotifications({ callbacks }: UseDMMeetNotificationsProps) {
+export function useDmMeetNotifications({
+  callbacks,
+}: UseDMMeetNotificationsProps) {
   const [channel, setChannel] = useState<Channel | undefined>(undefined);
   const service = useMeetupService();
 
@@ -24,7 +26,7 @@ export function useDmMeetNotifications({ callbacks }: UseDMMeetNotificationsProp
 
   useEffect(() => {
     if (!userId) return;
-    
+
     const currentChannel = service?.pusherInstance.subscribe(`user-${userId}`);
     setChannel(currentChannel);
 
@@ -44,24 +46,58 @@ export function useDmMeetNotifications({ callbacks }: UseDMMeetNotificationsProp
   useEffect(() => {
     if (!channel) return;
 
-    Object.entries(callbacks).forEach(([eventKey, callback]) => {
-      if (callback) {
-        const eventName = DMMeetEventEnum[eventKey as keyof typeof DMMeetEventEnum];
-        if (eventName) {
-          channel.bind(`dm-meet.${eventName}`, callback);
-        }
-      }
-    });
+    // Binding specific events and logging them
+    if (callbacks.onMeetInitiated) {
+      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Initiated);
+      channel?.bind(`dm-meet${DMMeetEventEnum.Initiated}`, callbacks.onMeetInitiated);
+    }
+    if (callbacks.onMeetAccepted) {
+      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Accepted);
+      channel?.bind(`dm-meet${DMMeetEventEnum.Accepted}`, callbacks.onMeetAccepted);
+    }
+    if (callbacks.onMeetRejected) {
+      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Rejected);
+      channel?.bind(`dm-meet${DMMeetEventEnum.Rejected}`, callbacks.onMeetRejected);
+    }
+    if (callbacks.onMeetJoined) {
+      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Joined);
+      channel?.bind(`dm-meet${DMMeetEventEnum.Joined}`, callbacks.onMeetJoined);
+    }
+    if (callbacks.onMeetOnHold) {
+      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Hold);
+      channel?.bind(`dm-meet${DMMeetEventEnum.Hold}`, callbacks.onMeetOnHold);
+    }
+    if (callbacks.onMeetResumeRequired) {
+      console.log("Binding to event: dm-meet" + DMMeetEventEnum.ResumeRequired);
+      channel?.bind(`dm-meet${DMMeetEventEnum.ResumeRequired}`, callbacks.onMeetResumeRequired);
+    }
+    if (callbacks.onMessageSent) {
+      console.log("Binding to event: dm-meet" + DMMeetEventEnum.MessageSent);
+      channel?.bind(`dm-meet${DMMeetEventEnum.MessageSent}`, callbacks.onMessageSent);
+    }
+    if (callbacks.onMessageReceived) {
+      console.log("Binding to event: dm-meet" + DMMeetEventEnum.MessageReceived);
+      channel?.bind(`dm-meet${DMMeetEventEnum.MessageReceived}`, callbacks.onMessageReceived);
+    }
 
+    // Cleanup unbinding on component unmount or callback changes
     return () => {
-      Object.entries(callbacks).forEach(([eventKey, callback]) => {
-        if (callback) {
-          const eventName = DMMeetEventEnum[eventKey as keyof typeof DMMeetEventEnum];
-          if (eventName) {
-            channel.unbind(`dm-meet.${eventName}`, callback);
-          }
-        }
-      });
+      if (callbacks.onMeetInitiated)
+        channel?.unbind(`dm-meet${DMMeetEventEnum.Initiated}`, callbacks.onMeetInitiated);
+      if (callbacks.onMeetAccepted)
+        channel?.unbind(`dm-meet${DMMeetEventEnum.Accepted}`, callbacks.onMeetAccepted);
+      if (callbacks.onMeetRejected)
+        channel?.unbind(`dm-meet${DMMeetEventEnum.Rejected}`, callbacks.onMeetRejected);
+      if (callbacks.onMeetJoined)
+        channel?.unbind(`dm-meet${DMMeetEventEnum.Joined}`, callbacks.onMeetJoined);
+      if (callbacks.onMeetOnHold)
+        channel?.unbind(`dm-meet${DMMeetEventEnum.Hold}`, callbacks.onMeetOnHold);
+      if (callbacks.onMeetResumeRequired)
+        channel?.unbind(`dm-meet${DMMeetEventEnum.ResumeRequired}`, callbacks.onMeetResumeRequired);
+      if (callbacks.onMessageSent)
+        channel?.unbind(`dm-meet${DMMeetEventEnum.MessageSent}`, callbacks.onMessageSent);
+      if (callbacks.onMessageReceived)
+        channel?.unbind(`dm-meet${DMMeetEventEnum.MessageReceived}`, callbacks.onMessageReceived);
     };
   }, [callbacks, channel]);
 
