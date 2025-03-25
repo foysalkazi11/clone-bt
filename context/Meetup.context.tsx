@@ -23,6 +23,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
+import { useDmMeetNotifications } from "@av-meetup-react/hooks";
 
 interface IMeetupContext {
   userMeetupStatus: {
@@ -148,6 +149,12 @@ const MeetupContextProvider: React.FC<{
       onMeetInitiated: handleMeetInitiated,
     },
   });
+  useDmMeetNotifications({
+  callbacks: {
+    onMeetInitiated: handleMeetInitiated,
+  },
+});
+
   // const meetupId = useMemo(
   //   () => (isMeetup ? (meetup as string) : ""),
   //   [isMeetup, meetup],
