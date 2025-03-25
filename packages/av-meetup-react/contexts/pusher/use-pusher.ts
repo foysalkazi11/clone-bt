@@ -1,5 +1,6 @@
-import { useContext } from "react";
-import { PusherContext } from "@av-meetup-react/contexts/pusher/pusher-context";
+import { Channel } from "pusher-js";
+import { useContext, useEffect, useState } from "react";
+import { PusherContext } from "./pusher-context";
 
 export function usePusher() {
   const state = useContext(PusherContext);
@@ -9,4 +10,36 @@ export function usePusher() {
   }
 
   return state;
+}
+
+export function usePusherChannel(channel_name: string) {
+  const [channel, setChannel] = useState<Channel | undefined>(undefined);
+  const pusher = usePusher();
+
+  useEffect(() => {
+    const currentChannel = pusher?.instance?.subscribe(channel_name);
+    setChannel(currentChannel);
+    return () => {
+      currentChannel?.unsubscribe();
+    };
+  }, [pusher, channel_name, setChannel]);
+
+  return channel;
+}
+
+export function usePusherChannelBinding(data: {
+  channel?: Channel;
+  eventName: string;
+  callback: Function;
+  context?: any;
+}) {
+  useEffect(() => {
+    if (!data.channel) return;
+
+    data.channel.bind(data.eventName, data.callback, data.context);
+
+    return () => {
+      data.channel?.unbind(data.eventName, data.callback, data.context);
+    };
+  }, [data]);
 }
