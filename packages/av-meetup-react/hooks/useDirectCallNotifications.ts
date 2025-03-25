@@ -1,4 +1,4 @@
-// hooks/usePusherDMMeetNotifications.ts
+// hooks/usePusherDirectCallNotifications.ts
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMeetupService } from "@av-meetup-react/contexts";
 import { Channel } from "pusher-js";

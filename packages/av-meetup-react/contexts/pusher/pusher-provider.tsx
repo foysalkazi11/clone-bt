@@ -1,13 +1,13 @@
 import {
-  PropsWithChildren,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import Pusher from "pusher-js";
-import { fetchAuthSession } from "aws-amplify/auth";
-import { PusherContext } from "@av-meetup-react/contexts/pusher/pusher-context";
+    PropsWithChildren,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+  } from "react";
+  import Pusher from "pusher-js";
+  import { fetchAuthSession } from "aws-amplify/auth";
+  import { PusherContext } from "@av-meetup-react/contexts/pusher/pusher-context";  
 
 const pusherAuthenticationURL = new URL(
   "/meetup/pusher-authentication",
