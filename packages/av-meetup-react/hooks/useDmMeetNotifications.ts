@@ -28,6 +28,8 @@ export function useDmMeetNotifications({
     if (!userId) return;
 
     const currentChannel = service?.pusherInstance.subscribe(`user-${userId}`);
+     console.log(`Subscribed to private-user-${userId}`);
+     
     setChannel(currentChannel);
 
     return () => {
@@ -48,7 +50,7 @@ export function useDmMeetNotifications({
 
     // Binding specific events and logging them
     if (callbacks.onMeetInitiated) {
-      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Initiated);
+     console.log("Binding to event: dm-meet" + DMMeetEventEnum.Initiated,callbacks.onMeetInitiated);
       channel?.bind(`dm-meet${DMMeetEventEnum.Initiated}`, callbacks.onMeetInitiated);
     }
     if (callbacks.onMeetAccepted) {
@@ -100,7 +102,16 @@ export function useDmMeetNotifications({
         channel?.unbind(`dm-meet${DMMeetEventEnum.MessageReceived}`, callbacks.onMessageReceived);
     };
   }, [callbacks, channel]);
+  const triggerEvent = (eventName: string, data: any) => {
+  if (!channel) {
+    console.error("Channel not available");
+    return;
+  }
+   const triggered = channel.trigger(`client-user.${userId}`, data);
+    console.log("Event Triggered:", triggered, "Event Name:", eventName, "Data:", data);
+};
 
-  return { subscribe };
+  return { subscribe ,triggerEvent};
+
 }
 //final

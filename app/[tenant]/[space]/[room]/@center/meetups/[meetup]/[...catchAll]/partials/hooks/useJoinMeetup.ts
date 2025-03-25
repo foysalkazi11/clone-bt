@@ -69,20 +69,25 @@ const useJoinMeetup = () => {
   // });
   // const handleMeetInitiated = (data: any) => {
   //   alert(`Meeting Initiated: ${JSON.stringify(data)}`);
-  //   console.log("Events received from Direct Call Notification", data);
+  //   console.log("Events received from Direct Call dm meet Notification", data);
   // };
 
-  useDirectCallNotifications({
-    callbacks: {
-      onMeetInitiated: handleMeetInitiated,
-    },
-  });
-    useDmMeetNotifications({
-    callbacks: {
-      onMeetInitiated: handleMeetInitiated,
-    },
-  });
+  // useDirectCallNotifications({
+  //   callbacks: {
+  //     onMeetInitiated: handleMeetInitiated,
+  //   },
+  // });
+//     useDmMeetNotifications({
+//     callbacks: {
+//        onMeetInitiated: (data) => console.log("Meet Initiated with ID:", data.id),
 
+//     },
+//   });
+// const { triggerEvent } = useDmMeetNotifications({
+//     callbacks: {
+//       onMeetInitiated: (data) => console.log("Meet Initiated:", data),
+//     },
+//   });
   const handleRedirect = React.useCallback(() => {
     if (chatId) {
       if (meetupCalling?.calling) {
