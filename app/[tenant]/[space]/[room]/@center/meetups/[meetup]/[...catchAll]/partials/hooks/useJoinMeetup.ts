@@ -67,16 +67,16 @@ const useJoinMeetup = () => {
   //     console.log(error);
   //   }
   // });
-  const handleMeetInitiated = (data: any) => {
-    alert(`Meeting Initiated: ${JSON.stringify(data)}`);
-    console.log("Events received from Direct Call Notification", data);
-  };
+  // const handleMeetInitiated = (data: any) => {
+  //   alert(`Meeting Initiated: ${JSON.stringify(data)}`);
+  //   console.log("Events received from Direct Call Notification", data);
+  // };
 
-  useDirectCallNotifications({
-    callbacks: {
-      onMeetInitiated: handleMeetInitiated,
-    },
-  });
+  // useDirectCallNotifications({
+  //   callbacks: {
+  //     onMeetInitiated: handleMeetInitiated,
+  //   },
+  // });
 
   const handleRedirect = React.useCallback(() => {
     if (chatId) {

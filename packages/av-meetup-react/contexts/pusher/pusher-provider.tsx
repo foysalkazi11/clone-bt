@@ -1,13 +1,11 @@
 import {
     PropsWithChildren,
-    useCallback,
     useEffect,
     useRef,
     useState,
   } from "react";
   import Pusher from "pusher-js";
-  import { fetchAuthSession } from "aws-amplify/auth";
-  import { PusherContext } from "@av-meetup-react/contexts/pusher/pusher-context";  
+  import { PusherContext } from "./pusher-context";  
 
 const pusherAuthenticationURL = new URL(
   "/meetup/pusher-authentication",
@@ -17,7 +15,7 @@ const pusherAuthenticationURL = new URL(
 interface Props {
   tenantId?: string;
   userId?: string;
-  idToken: string;
+  idToken?: string;
 }
 
 const PusherProvider = (props: PropsWithChildren<Props>) => {
@@ -66,6 +64,7 @@ const PusherProvider = (props: PropsWithChildren<Props>) => {
       value={{
         instance: pusher,
         update: initPusher.current,
+        userId: props.userId
       }}
     >
       {children}
