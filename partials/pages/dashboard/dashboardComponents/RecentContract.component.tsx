@@ -10,7 +10,10 @@ import getUserName from "utils/string/userName";
 import {
   faAt,
   faCommentLines,
+  faComments,
   faHeadphones,
+  faHeadset,
+  faUser,
   faUserCircle,
   faWebcam,
 } from "@fortawesome/pro-light-svg-icons";
@@ -19,8 +22,12 @@ import { format, parseISO } from "date-fns";
 import getDateAgo from "utils/date/getDateAgo";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
-import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
+import {
+  CircularMenu,
+  UserPopupMenu,
+} from "@atomic/organism/UserMenu/User.component";
 import TippyTooltip from "library/tippy";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 const RecentContract = () => {
   const { data, loading } = useQuery(LIST_RECENT_CONTRACTS, {
@@ -62,6 +69,12 @@ const RecentContract = () => {
     </AccordionGeneral>
   );
 };
+const circleMenuIcon = [
+  <IconButton key={1} size={25} iconSize={15} icon={faHeadset} />,
+  <IconButton key={2} size={25} iconSize={15} icon={faComments} />,
+  <IconButton key={3} size={25} iconSize={15} icon={faUser} />,
+  <IconButton key={4} size={25} iconSize={15} icon={faWebcam} />,
+];
 
 type SingleContractProps = {
   contract: ListRecentContactsQuery["listRecentContacts"]["items"][number];

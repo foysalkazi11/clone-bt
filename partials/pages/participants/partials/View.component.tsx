@@ -25,6 +25,7 @@ import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
 import { faWifi } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { useParams } from "next/navigation";
 
 interface IParticipants extends Member {
   onlineStatus: {
@@ -42,6 +43,7 @@ export const Grid = (props: IParticipants) => {
   const { latestPostAndContent, directMessage, directMeet } =
     space.hubSettingInfo!?.settings.profileVisibility;
   const isMobile = useMediaQuery("md");
+  const params = useParams();
 
   return (
     <article ref={ref} className={styles.member}>
@@ -51,10 +53,22 @@ export const Grid = (props: IParticipants) => {
           interactive={true}
         >
           <Link
-            href={navigation.toSpace({
-              page: routes.library.participants,
-              extension: [member._id],
-            })}
+            href={navigation.toSpace(
+              params?.chat
+                ? {
+                    page: routes.library.messages,
+                    extension: [
+                      params.chat as string,
+                      "conversation",
+                      routes.library.participants,
+                      member._id,
+                    ],
+                  }
+                : {
+                    page: routes.library.participants,
+                    extension: [member._id],
+                  },
+            )}
           >
             <img src={member.image!} alt={member.displayName!} />
           </Link>

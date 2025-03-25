@@ -11,6 +11,16 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        bg: {
+          regular: "var(--background)",
+          light: "var(--background-light)",
+          dark: "var(--background-dark)",
+        },
+        fg: {
+          regular: "var(--foreground)",
+          light: "var(--foreground-light)",
+          dark: "var(--foreground-dark)",
+        },
         primary: "var(--primary)",
         "primary-dark": {
           1: "var(--primary-dark-1)",

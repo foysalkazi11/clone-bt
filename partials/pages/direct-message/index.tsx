@@ -43,17 +43,17 @@ const ConversationPage = () => {
     },
     onCompleted(data) {
       if (params.profile) return;
-
       const { chatId } = data.listChatData.participants[0];
       if (!chatId) return;
-
-      navigate.replace(
-        navigate.toSpace({
-          keepContext: true,
-          page: routes.library.messages,
-          extension: [chatId],
-        }),
-      );
+      if (!params?.chat) {
+        navigate.replace(
+          navigate.toSpace({
+            keepContext: true,
+            page: routes.library.messages,
+            extension: [chatId],
+          }),
+        );
+      }
     },
   });
 

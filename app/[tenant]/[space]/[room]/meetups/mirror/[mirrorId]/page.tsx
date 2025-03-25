@@ -21,6 +21,7 @@ import { useMediaDevicesPermissions } from "@av-meetup-react/hooks/useMediaDevic
 import Permission from "@atomic/organism/Alert/Permission.component";
 import { useBanner } from "context/Banner.context";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -61,6 +62,7 @@ const MeetupMirror = ({ params }: PageProps) => {
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
   });
+  const isMd = useMediaQuery("md");
 
   const handleJoinMeet = async () => {
     if (!mirrorId) return notification("error", "No meetup found !!!");
@@ -75,7 +77,7 @@ const MeetupMirror = ({ params }: PageProps) => {
     );
     updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
     router.push(streamRoute);
-    closePanel("right");
+    if (isMd) closePanel("right");
   };
 
   const backRoute = navigate.toSpace(

@@ -1,6 +1,10 @@
 "use client";
 import { useMutation } from "@apollo/client";
-import { faInfo, faShareNodes } from "@fortawesome/pro-light-svg-icons";
+import {
+  faDoorOpen,
+  faInfo,
+  faShareNodes,
+} from "@fortawesome/pro-light-svg-icons";
 import { useUser } from "context/Auth.context";
 import React, { useState } from "react";
 import styles from "./Community.module.scss";
@@ -23,6 +27,8 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import getSpaceImage from "utils/image/getSpaceImage";
 import { useTenant } from "context/Tenant.context";
 import useHover from "hooks/interface/useHover";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faSpaceNofill } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 interface CommunityProps {
   space: SpaceFragment & {
@@ -131,7 +137,20 @@ const CommunityCard = (props: CommunityProps) => {
 
         <div className={styles.community__content}>
           <span className="text-small">{members.length ?? 0} Members</span>
-          <h5 className="headingFive">{name}</h5>
+          <div className="flex items-center gap-2">
+            <Icon
+              icon={
+                //@ts-ignore
+                space?.entityType
+                  ? //@ts-ignore
+                    space.entityType === EntityEnum.Room
+                    ? faDoorOpen
+                    : faSpaceNofill
+                  : faSpaceNofill
+              }
+            />{" "}
+            <h5 className="headingFive">{name}</h5>
+          </div>
         </div>
       </Link>
     );
@@ -166,7 +185,20 @@ const CommunityCard = (props: CommunityProps) => {
       </div>
       <div className={styles.community__content}>
         <span className="text-small">{members.length ?? 0} Members</span>
-        <h5 className="headingFive">{name}</h5>
+        <div className="flex items-center gap-2">
+          <Icon
+            icon={
+              //@ts-ignore
+              space?.entityType
+                ? //@ts-ignore
+                  space.entityType === EntityEnum.Room
+                  ? faDoorOpen
+                  : faSpaceNofill
+                : faSpaceNofill
+            }
+          />{" "}
+          <h5 className="headingFive">{name}</h5>
+        </div>
       </div>
     </article>
   );

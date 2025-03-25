@@ -63,36 +63,12 @@ import {
   MeetUsersTypeEnum,
 } from "@type/graphql";
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
+import { meetIcon, meetsDisplayCriteria } from "utils/meetup/meetupFilter";
+
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
   updateEditMeetupId: (meetupId: string) => void;
-};
-
-export const isMeetupToday = (meetup: AVMeetup): boolean => {
-  if (!meetup.startTime) return false;
-  const today = new Date().toISOString().split("T")[0];
-  const meetupDate = meetup.startTime
-    ? new Date(meetup.startTime).toISOString().split("T")[0]
-    : "";
-
-  // console.log({ today, meetupDate });
-
-  return meetupDate === today;
-};
-
-export const meetsDisplayCriteria = (
-  meetup: AVMeetup,
-  space: string | string[],
-): boolean => {
-  return (
-    meetup?.status !== AVMeetupModeStatus.Closed &&
-    meetup.type !== AVMeetupType.DMMeet &&
-    meetup.spaceId === space &&
-    (meetup.type === AVMeetupType.ScheduledMeeting ||
-      meetup.type === AVMeetupType.Meeting ||
-      meetup.type === AVMeetupType.Permalink)
-  );
 };
 
 const Meetups = ({
@@ -236,22 +212,6 @@ const Meetups = ({
       </div>
     </>
   );
-};
-
-export const meetIcon = (meetupType: AVMeetupType) => {
-  let icon = faCirclePlay;
-  switch (meetupType) {
-    case AVMeetupType.DMMeet:
-      icon = faCameraWeb;
-      break;
-    case AVMeetupType.ScheduledMeeting:
-      icon = faCalendarClock;
-      break;
-
-    default:
-      break;
-  }
-  return icon;
 };
 
 type MeetUpStatusProps = React.ComponentPropsWithoutRef<"span"> & {

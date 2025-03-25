@@ -7,7 +7,7 @@ const routes = Object.freeze({
     verification: "/account/verification",
     completeProfile: "/account/complete-profile",
   },
-  hub: `home/meetups`,
+  hub: `home/stream`,
   auth: {
     login: "/login",
     signup: "/signup",
@@ -25,6 +25,7 @@ const routes = Object.freeze({
     apps: "apps",
     contents: "contents",
     blogs: "blogs",
+    tasks: "toolbox/tasks",
   },
   library_meetup: {
     shelves: "archive",

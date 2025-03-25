@@ -159,6 +159,7 @@ const LoginPage = ({ params }: PageProps) => {
           src={getTenantImage("logo", slug, { domain: true })}
           alt="Tenant Logo"
         />
+        <p className={styles.auth__description}>{description}</p>
         <h1 className={styles.auth__title}>Log In</h1>
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
           <input
