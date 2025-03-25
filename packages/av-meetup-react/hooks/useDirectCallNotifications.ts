@@ -1,4 +1,3 @@
-// hooks/usePusherDirectCallNotifications.ts
 import { useCallback, useEffect } from "react";
 import { usePusher, usePusherChannel } from "@av-meetup-react/contexts";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
@@ -8,6 +7,8 @@ type UseDirectCallNotificationsProps = {
     onMeetInitiated?: (data: any) => void;
     onMeetAccepted?: (data: any) => void;
     onMeetRejected?: (data: any) => void;
+    onMeetJoinSoon?: (data: any) => void;
+    onMeetEnded?: (data: any) => void;
     onMeetJoined?: (data: any) => void;
     onMeetOnHold?: (data: any) => void;
     onMeetResumeRequired?: (data: any) => void;
@@ -18,70 +19,87 @@ export function useDirectCallNotifications({
   callbacks,
 }: UseDirectCallNotificationsProps) {
   const { userId, instance } = usePusher();
-  const Channel = usePusherChannel(`user-${userId}`);
+  const channel = usePusherChannel(`user-${userId}`);
+
+  const sendMessage = useCallback(
+    (message: string) => {
+      const event_name = DirectCallEventEnum.Message;
+      const channelName = `user-${userId}`;
+
+      // Create a structured message object
+      const data = {
+        senderId: userId, // Include sender info
+        message, // Actual message content
+        timestamp: new Date().toISOString(), // Add timestamp for logging
+      };
+
+      if (instance) {
+        instance.send_event(event_name, data, channelName);
+        console.log(`Message sent to ${channelName}:`, data);
+      } else {
+        console.error("Pusher instance is not initialized.");
+      }
+    },
+    [instance, userId],
+  );
 
   const subscribe = useCallback(
     (eventName: string, callback: Function, context?: any) => {
-      Channel?.bind(eventName, callback, context);
+      channel?.bind(eventName, callback, context);
       return () => {
-        Channel?.unbind(eventName, callback, context);
+        channel?.unbind(eventName, callback, context);
       };
     },
-    [Channel],
+    [channel],
   );
-  const event_name = DirectCallEventEnum.Message;
-  const data = "Triggered Message";
-  const channel = `user=${userId}`;
-  instance?.send_event(event_name, data, channel);
+
   useEffect(() => {
-    // Bind events using MeetupService static methods
-    if (callbacks.onMeetInitiated) {
-      console.log("callbacks ==> ", callbacks);
-      Channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
-    }
-    if (callbacks.onMeetAccepted) {
-      console.log("callbacks ==> ", callbacks);
-      Channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
-    }
-    if (callbacks.onMeetRejected) {
-      Channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
-    }
-    if (callbacks.onMeetJoined) {
-      Channel?.bind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
-    }
-    if (callbacks.onMeetOnHold) {
-      Channel?.bind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
-    }
-    if (callbacks.onMeetResumeRequired) {
-      Channel?.bind(
+    if (callbacks.onMeetInitiated)
+      channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
+    console.log("On meet initiated triggered:", callbacks);
+    if (callbacks.onMeetAccepted)
+      channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
+    console.log("On meet accepted triggered:", callbacks);
+    if (callbacks.onMeetRejected)
+      channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
+    if (callbacks.onMeetEnded)
+      channel?.bind(DirectCallEventEnum.Ended, callbacks.onMeetEnded);
+    if (callbacks.onMeetJoined)
+      channel?.bind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
+    if (callbacks.onMeetJoinSoon)
+      channel?.bind(DirectCallEventEnum.JoinSoon, callbacks.onMeetJoinSoon);
+    if (callbacks.onMeetOnHold)
+      channel?.bind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
+    if (callbacks.onMeetResumeRequired)
+      channel?.bind(
         DirectCallEventEnum.ResumeRequired,
         callbacks.onMeetResumeRequired,
       );
-    }
 
     return () => {
       if (callbacks.onMeetInitiated)
-        Channel?.unbind(
+        channel?.unbind(
           DirectCallEventEnum.Initiated,
           callbacks.onMeetInitiated,
         );
       if (callbacks.onMeetAccepted)
-        Channel?.unbind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
+        channel?.unbind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
       if (callbacks.onMeetRejected)
-        Channel?.unbind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
+        channel?.unbind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
       if (callbacks.onMeetJoined)
-        Channel?.unbind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
+        channel?.unbind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
       if (callbacks.onMeetOnHold)
-        Channel?.unbind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
+        channel?.unbind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
       if (callbacks.onMeetResumeRequired)
-        Channel?.unbind(
+        channel?.unbind(
           DirectCallEventEnum.ResumeRequired,
           callbacks.onMeetResumeRequired,
         );
     };
-  }, [callbacks, Channel]);
+  }, [callbacks, channel]);
 
   return {
     subscribe,
+    sendMessage,
   };
 }

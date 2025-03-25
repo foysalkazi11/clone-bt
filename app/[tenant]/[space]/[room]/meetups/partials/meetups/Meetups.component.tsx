@@ -62,6 +62,7 @@ import {
   MeetupTypeEnum,
   MeetUsersTypeEnum,
 } from "@type/graphql";
+import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -106,6 +107,17 @@ const Meetups = ({
   const meetupService = useMeetupService();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
+
+  const { sendMessage } = useDirectCallNotifications({ callbacks: {} });
+
+  // Function to test message sending
+  const testMessageSending = () => {
+    console.log("Attempting to send a message...");
+    sendMessage("Hello, this is a test message via console!");
+  };
+  
+  // Call the function directly for testing
+  testMessageSending();
 
   // create Permalink
   const createPermalink = React.useCallback(
