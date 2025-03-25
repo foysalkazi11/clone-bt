@@ -6,6 +6,7 @@
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  background-color: var(--background-light, #f8f8f8);
   @include respond(md) {
     grid-template-columns: 1fr;
   }
@@ -35,7 +36,13 @@
   &__main {
     @include flex(center);
     flex-direction: column;
-    background-color: var(--background-light);
+    background-color: var(--background-light, #f8f8f8);
+    @include respond(md) {
+      padding-top: var(--header);
+      padding-bottom: var(--header);
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
   }
   &__logo {
     width: 100%;
@@ -43,6 +50,20 @@
     height: auto;
     margin: 1.25rem 0.625rem;
     object-fit: contain;
+    display: none;
+    @include respond(md) {
+      display: block;
+      max-width: 10rem;
+    }
+  }
+  &__description {
+    // width: 25rem;
+    text-align: center;
+    color: #777;
+    // margin-top: 0.625rem;
+    margin-bottom: 0.625rem;
+    line-height: 1.25rem;
+    font-size: 14px;
     display: none;
     @include respond(md) {
       display: block;
@@ -97,6 +118,7 @@
     }
   }
   &__social {
+    background-color: var(--background-light, #f8f8f8);
     margin-bottom: 3.125rem;
     > button {
       &:not(:last-child) {

@@ -194,6 +194,7 @@ export const UserAvatarWithMenu = ({
   const { id: user, existInTenant } = useUser();
   const { signOut } = useAuthMethod();
   const isMd = useMediaQuery("md");
+  const router = useRouter();
   const menus = useMemo(() => {
     let menu: TMenu[] = [];
 
@@ -215,12 +216,22 @@ export const UserAvatarWithMenu = ({
     if (isMd && !user) {
       menu = [
         ...menu,
-        { title: "Login", icon: faRightToBracket, url: `/${tenant}/login` },
-        { title: "Sign Up", icon: faRightToBracket, url: `/${tenant}/signup` },
+        {
+          title: "Login",
+          icon: faRightToBracket,
+          // url: `/${tenant}/login`,
+          handler: () => router.push(`/${tenant}/login`),
+        },
+        {
+          title: "Sign Up",
+          icon: faRightToBracket,
+          // url: `/${tenant}/signup`,
+          handler: () => router.push(`/${tenant}/signup`),
+        },
       ];
     }
     return menu;
-  }, [isMd, signOut, tenant, user]);
+  }, [isMd, router, signOut, tenant, user]);
 
   return (
     <Menu items={menus}>

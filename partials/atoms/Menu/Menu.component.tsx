@@ -84,7 +84,7 @@ const MenuItemWrapper = ({
 
   if (item.component) {
     return (
-      <TippyPopover content={item.component}>
+      <TippyPopover content={item.component} interactive={true}>
         <div
           className={`${styles.menu__list__item} ${item.isSelected && styles["menu__list__item--active"]}`}
           onClick={handleClick}

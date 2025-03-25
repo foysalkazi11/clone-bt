@@ -14,12 +14,14 @@ import { useQuery } from "@apollo/client";
 import { GET_ALL_RECENT_SPACES } from "@graphql/space.graphql";
 import { SPACE_ICON } from "data/spaces";
 import { EntityEnum } from "../../../../types/server/graphql";
-import { faDoorOpen } from "@fortawesome/pro-light-svg-icons";
+import { faDoorOpen, faTimes } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import { useTenant } from "context/Tenant.context";
 import routes from "routes";
 import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const QuickNavigation = ({
   iconButtonProps,
@@ -27,6 +29,46 @@ const QuickNavigation = ({
   iconButtonProps?: IconButtonProps;
 }) => {
   const [opened, setOpened] = useState(false);
+  const isMd = useMediaQuery("md");
+  const [showNavigation, setShowNavigation] = useState(false);
+  if (isMd) {
+    return (
+      <>
+        <Modal
+          width="37.5000rem"
+          close={false}
+          show={showNavigation}
+          hideModal={() => setShowNavigation(false)}
+        >
+          <div className="flex flex-col ">
+            <div className="flex items-center justify-between p-4">
+              <div></div>
+
+              <IconButton
+                size={24}
+                iconSize={16}
+                variant="gray"
+                iconColor="gray"
+                icon={faTimes}
+                onClick={() => setShowNavigation(false)}
+              />
+            </div>
+            <Drawer containerStyle={{ boxShadow: "none" }} />
+          </div>
+        </Modal>
+        <IconButton
+          icon={faLocationDot}
+          variant="outline"
+          className="mr-4"
+          active={opened}
+          onClick={() => {
+            setShowNavigation(true);
+          }}
+          {...iconButtonProps}
+        />
+      </>
+    );
+  }
   return (
     <Tippy
       content={opened ? <Drawer /> : <></>}
@@ -49,7 +91,11 @@ const QuickNavigation = ({
 
 export default QuickNavigation;
 
-const Drawer = () => {
+const Drawer = ({
+  containerStyle = {},
+}: {
+  containerStyle?: React.CSSProperties;
+}) => {
   const { slug: tenant } = useTenant();
   const { data: recent, loading: recentsLoading } = useQuery(
     GET_ALL_RECENT_SPACES,
@@ -77,7 +123,7 @@ const Drawer = () => {
   );
   const loading = recentsLoading || favouritesLoading;
   return (
-    <section className={styles.drawer}>
+    <section className={styles.drawer} style={containerStyle}>
       <header className={styles.drawer__header}>
         <Icon icon={faLocationDot} size={21} />
         <h2>Quick Nav</h2>

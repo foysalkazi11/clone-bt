@@ -13,6 +13,9 @@ import Notification from "./partials/Meetup";
 import { INotification, useNotifications } from "context/Notifications.Context";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import { faTimes } from "@fortawesome/pro-light-svg-icons";
 
 const NotificationMenu = ({
   iconButtonProps,
@@ -22,6 +25,51 @@ const NotificationMenu = ({
   const { notifications, newCount, newCountReset } = useNotifications();
 
   const [opened, setOpened] = useState(false);
+  const isMd = useMediaQuery("md");
+  const [showNotifications, setShowNotifications] = useState(false);
+  if (isMd) {
+    return (
+      <>
+        <Modal
+          width="37.5000rem"
+          close={false}
+          show={showNotifications}
+          hideModal={() => setShowNotifications(false)}
+        >
+          <div className="flex flex-col ">
+            <div className="flex items-center justify-between p-4">
+              <div></div>
+
+              <IconButton
+                size={24}
+                iconSize={16}
+                variant="gray"
+                iconColor="gray"
+                icon={faTimes}
+                onClick={() => setShowNotifications(false)}
+              />
+            </div>
+            <Drawer
+              notifications={notifications}
+              newCount={newCount}
+              containerStyle={{ boxShadow: "none" }}
+            />
+          </div>
+        </Modal>
+        <IconButton
+          icon={faBell}
+          variant="outline"
+          className="mr-4"
+          active={opened}
+          onClick={() => {
+            newCountReset();
+            setShowNotifications(true);
+          }}
+          {...iconButtonProps}
+        />
+      </>
+    );
+  }
   return (
     <Tippy
       content={<Drawer notifications={notifications} newCount={newCount} />}
@@ -51,14 +99,16 @@ export default NotificationMenu;
 const Drawer = ({
   notifications,
   newCount,
+  containerStyle = {},
 }: {
   notifications: INotification[];
   newCount: number;
+  containerStyle?: React.CSSProperties;
 }) => {
   const [filter, setFilter] = React.useState("all");
 
   return (
-    <section className={styles.drawer}>
+    <section className={styles.drawer} style={containerStyle}>
       <header className={styles.drawer__header}>
         <h2>
           <Icon icon={faBell} size={21} className="mr-2" />
