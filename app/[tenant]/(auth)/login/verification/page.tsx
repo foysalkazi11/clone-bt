@@ -76,7 +76,12 @@ const VerificationPage = ({
         <p>{description}</p>
       </aside>
       <main className={styles.auth__main}>
-        <img className={styles.auth__logo} src="/logo.png" alt="Tenant Logo" />
+        <img
+          className={styles.auth__logo}
+          src={getTenantImage("logo", slug, { domain: true })}
+          alt="Tenant Logo"
+        />
+        <p className={styles.auth__description}>{description}</p>
         <h1 className={styles.auth__title}>Verification</h1>
         <p className={styles.auth__subtitle}>
           You are already registered in this platform.To register into this
