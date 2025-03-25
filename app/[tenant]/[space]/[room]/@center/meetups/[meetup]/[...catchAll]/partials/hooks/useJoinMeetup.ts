@@ -15,7 +15,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 import routes from "routes";
 import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
-import { useDirectCallNotifications } from "@av-meetup-react/hooks";
+import { useDirectCallNotifications ,useDmMeetNotifications} from "@av-meetup-react/hooks";
 
 const useJoinMeetup = () => {
   const { actions, service } = useMeetup();
@@ -73,6 +73,11 @@ const useJoinMeetup = () => {
   };
 
   useDirectCallNotifications({
+    callbacks: {
+      onMeetInitiated: handleMeetInitiated,
+    },
+  });
+    useDmMeetNotifications({
     callbacks: {
       onMeetInitiated: handleMeetInitiated,
     },
