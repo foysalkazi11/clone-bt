@@ -15,7 +15,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 import routes from "routes";
 import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
-import { useDirectCallNotifications } from "@av-meetup-react/hooks";
+import { useDirectCallNotifications ,useDmMeetNotifications} from "@av-meetup-react/hooks";
 
 const useJoinMeetup = () => {
   const { actions, service } = useMeetup();
@@ -69,7 +69,7 @@ const useJoinMeetup = () => {
   // });
   // const handleMeetInitiated = (data: any) => {
   //   alert(`Meeting Initiated: ${JSON.stringify(data)}`);
-  //   console.log("Events received from Direct Call Notification", data);
+  //   console.log("Events received from Direct Call dm meet Notification", data);
   // };
 
   // useDirectCallNotifications({
@@ -77,7 +77,17 @@ const useJoinMeetup = () => {
   //     onMeetInitiated: handleMeetInitiated,
   //   },
   // });
+//     useDmMeetNotifications({
+//     callbacks: {
+//        onMeetInitiated: (data) => console.log("Meet Initiated with ID:", data.id),
 
+//     },
+//   });
+// const { triggerEvent } = useDmMeetNotifications({
+//     callbacks: {
+//       onMeetInitiated: (data) => console.log("Meet Initiated:", data),
+//     },
+//   });
   const handleRedirect = React.useCallback(() => {
     if (chatId) {
       if (meetupCalling?.calling) {
