@@ -62,6 +62,7 @@ import {
   MeetupTypeEnum,
   MeetUsersTypeEnum,
 } from "@type/graphql";
+import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
