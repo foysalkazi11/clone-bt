@@ -18,7 +18,7 @@ import {
   faHorizontalRule,
 } from "@fortawesome/pro-solid-svg-icons";
 import { useMeetupLayout } from "../../layout";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useUser } from "context/Auth.context";
 import { useGridLayout } from "hooks/interface/meet/useGridLayout";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -28,6 +28,7 @@ import {
   CarouselItem,
 } from "@atomic/molecules/carousel/Carousel.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import { DEFAULT_IMAGE, getAvatarPath } from "configs/images";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
 
@@ -231,13 +232,14 @@ const ParticipantViewContainer = ({
   isActiveScreenShare,
   setActivePresenter = () => {},
 }: ParticipantViewContainerProps) => {
+  const params = useParams();
   const { state } = useMeetupParticipant();
   const { service, state: meetupState } = useMeetup();
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
-  const pathname = usePathname();
-  // console.log({ participant: state });
+  // const pathname = usePathname();
+  // console.log({ userInfo });
 
   return (
     <>
@@ -248,7 +250,18 @@ const ParticipantViewContainer = ({
         style={{ objectFit: "cover" }}
         noVideoOverlay={
           <div className={styles.meetupGridContainer__userPlaceholder}>
-            <Avatar src={userInfo?.image} size={120} />
+            <Avatar
+              src={
+                getAvatarPath(params?.tenant as string, userInfo?.userId, {
+                  domain: true,
+                }) ||
+                userInfo?.image ||
+                DEFAULT_IMAGE
+              }
+              className="mr-1"
+              size={120}
+            />
+            {/* <Avatar src={userInfo?.image} size={120} /> */}
           </div>
         }
       >

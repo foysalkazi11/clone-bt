@@ -71,3 +71,6 @@ export function getImageUrl(extension: string, typepath: IImagePaths) {
 
   return `${domain}/${tenant}${spaceSlug}/${extension}`;
 }
+
+export const DEFAULT_IMAGE =
+  "https://bigtopa-bucket.s3.amazonaws.com/default-user.jpg";
