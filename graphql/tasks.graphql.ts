@@ -50,18 +50,43 @@ gql(`
     _id
     name
     type
+    reporter {
+      _id
+    }
+    priority
+    effort
+    order
     assignee {
       _id
     }
-    order
-    priority
-    effort
+    taskId
+    energy
+    sprintId {
+      _id
+    }
+    dueDate
+    access
+    description
+    space {
+      _id
+    }
+    projectStateId {
+      stateName
+    }
   }
 `);
 
 export const GET_TASKS_BY_SPRINT = gql(`
   query Tasks($sprintId: ID) {
     getAllTasksForASprint(sprintId: $sprintId) {
+      ...Task
+    }
+  }
+`);
+
+export const GET_TASK = gql(`
+  query Task($taskId: ID!) {
+    getATask(taskId: $taskId) {
       ...Task
     }
   }
