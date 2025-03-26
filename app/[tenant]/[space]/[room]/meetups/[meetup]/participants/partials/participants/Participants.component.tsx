@@ -12,6 +12,7 @@ import {
   faEllipsisVertical,
   faGear,
   faMagnifyingGlass,
+  faMapPin,
   faMicrophoneSlash,
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
@@ -313,8 +314,9 @@ type ParticipantProps = {
 };
 
 const CurrentParticipant = () => {
-  const { state, actions } = useMeetup();
+  const { state, actions, service } = useMeetup();
   const participants = state?.remoteParticipant || [];
+  service?.pinSpeaker;
   const { mute, unmute } = useMuteControl(participants);
 
   const handleStartWhisperTest = (participantId: string) => {
@@ -364,6 +366,7 @@ const CurrentParticipant = () => {
         const userInfo = participant?.metadata
           ? JSON.parse((participant?.metadata as string) || "")
           : {};
+        console.log({ participant, index });
 
         return (
           <article key={index} className={styles.singleParticipantContainer}>
@@ -464,6 +467,11 @@ const CurrentParticipant = () => {
                     title: "Mute",
                     icon: faMicrophoneSlash,
                     handler: () => mute(participant.sid),
+                  },
+                  {
+                    title: "Pin Speaker",
+                    icon: faMapPin,
+                    // handler: () => mute(participant.sid),
                   },
                 ]}
               >

@@ -386,42 +386,40 @@ export class MeetupService {
     }
   }
 
-//   async createDirectCallMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
-//     try {
-//       const response = await this.client.mutate<
-//         CreateMeetupResponse,
-//         CreateMeetupVariables
-//       >({
-//         mutation: CREATE_DIRECT_CALL_MEETUP,
-//         variables: { data },
-//       });
-//       return response.data!.createMeetup;
-//     } catch (error) {
-//       throw new ApolloError(error as ApolloError);
-//     }
-//   }
-  
-  
-//   async createDMMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
-//   try {
-//     const response = await this.client.mutate<
-//       CreateMeetupResponse,
-//       CreateMeetupVariables
-//     >({
-//       mutation: CREATE_DIRECT_CALL_MEETUP,
-//       variables: { data },
-//     });
+  //   async createDirectCallMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
+  //     try {
+  //       const response = await this.client.mutate<
+  //         CreateMeetupResponse,
+  //         CreateMeetupVariables
+  //       >({
+  //         mutation: CREATE_DIRECT_CALL_MEETUP,
+  //         variables: { data },
+  //       });
+  //       return response.data!.createMeetup;
+  //     } catch (error) {
+  //       throw new ApolloError(error as ApolloError);
+  //     }
+  //   }
 
-//     if (!response.data || !response.data.createMeetup) {
-//       throw new Error("Failed to create DM Meetup: No data returned");
-//     }
+  //   async createDMMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
+  //   try {
+  //     const response = await this.client.mutate<
+  //       CreateMeetupResponse,
+  //       CreateMeetupVariables
+  //     >({
+  //       mutation: CREATE_DIRECT_CALL_MEETUP,
+  //       variables: { data },
+  //     });
 
-//     return response.data.createMeetup;
-//   } catch (error) {
-//       throw new ApolloError(error as ApolloError);
-//   }
-// }
+  //     if (!response.data || !response.data.createMeetup) {
+  //       throw new Error("Failed to create DM Meetup: No data returned");
+  //     }
 
+  //     return response.data.createMeetup;
+  //   } catch (error) {
+  //       throw new ApolloError(error as ApolloError);
+  //   }
+  // }
 
   async deleteMeetup(id: string): Promise<AVMeetup> {
     try {
