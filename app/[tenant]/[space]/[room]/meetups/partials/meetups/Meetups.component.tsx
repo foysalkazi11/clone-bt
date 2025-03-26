@@ -62,6 +62,7 @@ import {
   MeetupTypeEnum,
   MeetUsersTypeEnum,
 } from "@type/graphql";
+import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { meetIcon, meetsDisplayCriteria } from "utils/meetup/meetupFilter";
 
 type MeetupProps = {
@@ -311,11 +312,23 @@ const SingleMeetup = ({
 
   const menu: TMenu[] = useMemo(() => {
     let menuArray: TMenu[] = [];
+    menuArray.push({
+      title: "Copy Link",
+      icon: faCopy,
+      handler: () => {
+        const meetupLink =
+          window.location.origin +
+          window.location.pathname +
+          `/${meetup.id}/stream`;
+        copyToClipboard(meetupLink);
+      },
+    });
     if (
       meetup.type === AVMeetupType.Meeting ||
       meetup.type === AVMeetupType.ScheduledMeeting
     ) {
       menuArray = [
+        ...menuArray,
         {
           title: "Edit",
           icon: faCalendarLinesPen,
@@ -337,17 +350,17 @@ const SingleMeetup = ({
             handleRemoveMeetup((meetup?.id as string) || "");
           },
         },
-        {
-          title: "Copy Link",
-          icon: faCopy,
-          handler: () => {
-            const meetupLink =
-              window.location.origin +
-              window.location.pathname +
-              `/${meetup.id}/stream`;
-            copyToClipboard(meetupLink);
-          },
-        },
+        // {
+        //   title: "Copy Link",
+        //   icon: faCopy,
+        //   handler: () => {
+        //     const meetupLink =
+        //       window.location.origin +
+        //       window.location.pathname +
+        //       `/${meetup.id}/stream`;
+        //     copyToClipboard(meetupLink);
+        //   },
+        // },
       ];
     }
 

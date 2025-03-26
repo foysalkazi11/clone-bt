@@ -1,13 +1,7 @@
 import React, { Fragment, useMemo, useState } from "react";
 import styles from "./SentInvite.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import {
-  faCommentLines,
-  faTimes,
-  IconDefinition,
-} from "@fortawesome/pro-light-svg-icons";
-import { useLazyQuery, useQuery } from "@apollo/client";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useRoom } from "context/Room.context";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
@@ -43,13 +37,8 @@ import {
 } from "@tanstack/react-table";
 import { columns } from "./table/TableColumns";
 import Table from "@atomic/molecules/Table/Table.component";
-import {
-  GET_A_SCHEDULE_MEETUP_INVITE_LIST,
-  GET_CHAT_ID_FOR_ADMIN_MESSAGE,
-} from "@graphql/meetup.graphql";
-import Panel from "@atomic/molecules/Panel/Panel.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import Conversation from "app/[tenant]/[space]/[room]/settings/participants/access/partials/Conversation";
+import { useCreateAndViewMeetupContext } from "context/CreateAndViewMeetupList.context";
+
 const numArray = createNumArray(7);
 
 export type TInviteUser = {
@@ -102,27 +91,12 @@ const SentInvite = ({
   });
   // const [rowSelection, setRowSelection] = React.useState({});
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [filter, setFilter] = useState<AdminMessageFilter>({});
-  const [invites, setInvites] = useState<string[]>([]);
-  const [showMessages, setShowMessages] = useState(false);
-  const [getChatIdForAdmin] = useLazyQuery(GET_CHAT_ID_FOR_ADMIN_MESSAGE);
+
+  const { changePanel, updateEditMeetupId } = useCreateAndViewMeetupContext();
 
   const openAdminMessagePanel = async (meetId: string, userId: string) => {
-    try {
-      if (meetId && userId) {
-        const { data } = await getChatIdForAdmin({
-          variables: { input: { meetId, userId } },
-        });
-        setInvites([data?.getChatIdForAdminMessage?.inviteId || ""]);
-        toggleAdminMessagePanel();
-      } else {
-        setInvites([]);
-        toggleAdminMessagePanel();
-      }
-    } catch (error) {}
-  };
-  const toggleAdminMessagePanel = () => {
-    setShowMessages((pre) => !pre);
+    updateEditMeetupId(meetId, userId);
+    changePanel("adminStream");
   };
 
   const funWithdrawInvite = async (inviteId: string) => {
@@ -223,30 +197,6 @@ const SentInvite = ({
 
   return (
     <Fragment>
-      <Panel
-        float={true}
-        always={false}
-        // width="200px"
-        className={styles.panel}
-        icon={faCommentLines}
-        direction="right"
-        open={showMessages}
-        onToggle={() => {
-          toggleAdminMessagePanel();
-          // setShowHubMessages(false);
-          // setSelected(null);
-          // if (!showMessages) onHubStream();
-        }}
-      >
-        <Actionbar onCustomBack={toggleAdminMessagePanel} title="Admin Stream">
-          {/* <IconButton
-            variant="outline"
-            icon={faTimes}
-            onClick={toggleAdminMessagePanel}
-          /> */}
-        </Actionbar>
-        <Conversation invites={invites} filter={filter} />
-      </Panel>
       <div className={styles.inviteInfoBar}>
         <SmallInfoBox
           text="Invited"

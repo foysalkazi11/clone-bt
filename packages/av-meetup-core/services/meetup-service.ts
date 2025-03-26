@@ -135,7 +135,8 @@ import {
   GetNextMeetupScheduleVariables,
 } from "@av-meetup-core/schemas/quries/get-next-upcoming-meetup-schedule.graphql";
 import { th } from "date-fns/locale";
-
+import Pusher, { Channel } from "pusher-js";
+import { CREATE_DIRECT_CALL_MEETUP } from "@av-meetup-core/schemas/mutations/create-direct-call.graphql";
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
 const wsServiceURL = new URL(
@@ -151,6 +152,9 @@ console.log("wsServiceURL => ", wsServiceURL);
 export class MeetupService {
   private token?: string;
   private tenantId?: string;
+  private userId?: string;
+  readonly pusherInstance: Pusher;
+
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
   private readonly authLink = setContext(async (_, con) => {
     if (!this.token) {
@@ -209,14 +213,21 @@ export class MeetupService {
     credentials: "include",
   });
 
-  constructor(tenantId?: string) {
-    if (tenantId) {
-      this.tenantId = tenantId ?? this.tenantId;
-    }
+  constructor(tenantId?: string, userId?: string) {
+    this.tenantId = tenantId ?? this.tenantId;
+    this.userId = userId ?? this.userId;
+    this.pusherInstance = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
+      cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+    });
   }
 
-  update(tenantId: string) {
+  update(tenantId?: string, userId?: string) {
     this.tenantId = tenantId ?? this.tenantId;
+    this.userId = userId ?? this.userId;
+  }
+
+  getUserId() {
+    return this.userId;
   }
 
   async joinMeetup(
@@ -366,7 +377,7 @@ export class MeetupService {
         CreateMeetupResponse,
         CreateMeetupVariables
       >({
-        mutation: CREATE_MEETUP,
+        mutation: CREATE_DIRECT_CALL_MEETUP,
         variables: { data },
       });
       return response.data!.createMeetup;
@@ -381,10 +392,30 @@ export class MeetupService {
         CreateMeetupResponse,
         CreateMeetupVariables
       >({
-        mutation: CREATE_MEETUP,
+        mutation: CREATE_DIRECT_CALL_MEETUP,
         variables: { data },
       });
       return response.data!.createMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async createDMMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        CreateMeetupResponse,
+        CreateMeetupVariables
+      >({
+        mutation: CREATE_DIRECT_CALL_MEETUP,
+        variables: { data },
+      });
+
+      if (!response.data || !response.data.createMeetup) {
+        throw new Error("Failed to create DM Meetup: No data returned");
+      }
+
+      return response.data.createMeetup;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }

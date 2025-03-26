@@ -119,7 +119,7 @@ export const columns = (
       const member = info.row.original.userId;
       const isMessageSeen = info.getValue() || false;
       // const [show, setShow] = useState(false);
-      return (
+      return member ? (
         <Fragment>
           <Icon
             // className={styles.menu}
@@ -143,7 +143,7 @@ export const columns = (
             userFilterInput={userFilterInput}
           /> */}
         </Fragment>
-      );
+      ) : null;
     },
     header: () => (
       <Icon
