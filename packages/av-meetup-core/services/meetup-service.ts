@@ -124,7 +124,11 @@ import {
   ReScheduleMeetupResponse,
   ReScheduleMeetupVariables,
 } from "@av-meetup-core/schemas/mutations/re-schedule-meetup.graphql";
-import { CREATE_PERMALINK_MEETUP, CreatePermaLinkMeetupResponse, CreatePermaLinkMeetupVariables } from "@av-meetup-core/schemas/mutations/create-permalink-meetup.graphql"; 
+import {
+  CREATE_PERMALINK_MEETUP,
+  CreatePermaLinkMeetupResponse,
+  CreatePermaLinkMeetupVariables,
+} from "@av-meetup-core/schemas/mutations/create-permalink-meetup.graphql";
 import {
   GET_NEXT_UPCOMING_MEETUP_SCHEDULE,
   GetNextMeetupScheduleResponse,
@@ -141,8 +145,8 @@ const wsServiceURL = new URL(
   ),
 );
 
-console.log("serviceURL => ", serviceURL)
-console.log("wsServiceURL => ", wsServiceURL)
+console.log("serviceURL => ", serviceURL);
+console.log("wsServiceURL => ", wsServiceURL);
 
 export class MeetupService {
   private token?: string;
@@ -207,12 +211,12 @@ export class MeetupService {
 
   constructor(tenantId?: string) {
     if (tenantId) {
-      this.tenantId = tenantId??this.tenantId;
+      this.tenantId = tenantId ?? this.tenantId;
     }
   }
 
   update(tenantId: string) {
-    this.tenantId = tenantId??this.tenantId;
+    this.tenantId = tenantId ?? this.tenantId;
   }
 
   async joinMeetup(
@@ -467,8 +471,8 @@ export class MeetupService {
   async getTodayMeetups(): Promise<AVMeetup[]> {
     try {
       const response = await this.client.query<GetTodayMeetupsResponse>({
-        query: GET_TODAY_MEETUPS, 
-        fetchPolicy: 'network-only', // Ensures fresh data from the server
+        query: GET_TODAY_MEETUPS,
+        fetchPolicy: "network-only", // Ensures fresh data from the server
       });
 
       return response.data.getTodayMeetups;
@@ -669,7 +673,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
-         // console.log("Subscription received data:", response);
+          // console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupCreated);
           }
@@ -695,22 +699,26 @@ export class MeetupService {
     }
   }
 
-  async getOrCreatePermanentMeeting(data: CreatePermaLinkDto): Promise<AVMeetup> {
+  async getOrCreatePermanentMeeting(
+    data: CreatePermaLinkDto,
+  ): Promise<AVMeetup> {
     console.log("Permalink called successfully:");
     try {
-      const response = await this.client.mutate<CreatePermaLinkMeetupResponse, CreatePermaLinkMeetupVariables>({
-        mutation: CREATE_PERMALINK_MEETUP, 
+      const response = await this.client.mutate<
+        CreatePermaLinkMeetupResponse,
+        CreatePermaLinkMeetupVariables
+      >({
+        mutation: CREATE_PERMALINK_MEETUP,
         variables: {
-          data
+          data,
         },
       });
-  
+
       return response.data!.createPermaLinkMeetup; // Return null if no data was received
     } catch (error) {
-      throw new ApolloError(error as ApolloError)
+      throw new ApolloError(error as ApolloError);
     }
   }
-  
 
   async onMeetupUpdated(
     callback: (meetup: AVMeetup) => void,
@@ -723,7 +731,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
-        //  console.log("Subscription received data:", response);
+          //  console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupUpdated);
           }
@@ -745,7 +753,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
-        //  console.log("Subscription received data:", response);
+          //  console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupDeleted);
           }
@@ -767,7 +775,7 @@ export class MeetupService {
       })
       .subscribe({
         next(response) {
-         // console.log("Subscription received data:", response);
+          // console.log("Subscription received data:", response);
           if (response.data) {
             callback(response.data.meetupReminder);
           }
