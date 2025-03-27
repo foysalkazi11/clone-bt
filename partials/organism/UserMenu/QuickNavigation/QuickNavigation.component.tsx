@@ -40,21 +40,11 @@ const QuickNavigation = ({
           show={showNavigation}
           hideModal={() => setShowNavigation(false)}
         >
-          <div className="flex flex-col ">
-            <div className="flex items-center justify-between p-4">
-              <div></div>
-
-              <IconButton
-                size={24}
-                iconSize={16}
-                variant="gray"
-                iconColor="gray"
-                icon={faTimes}
-                onClick={() => setShowNavigation(false)}
-              />
-            </div>
-            <Drawer containerStyle={{ boxShadow: "none" }} />
-          </div>
+          <Drawer
+            containerStyle={{ boxShadow: "none" }}
+            isMobileView={true}
+            hideModal={() => setShowNavigation(false)}
+          />
         </Modal>
         <IconButton
           icon={faLocationDot}
@@ -93,8 +83,12 @@ export default QuickNavigation;
 
 const Drawer = ({
   containerStyle = {},
+  isMobileView = false,
+  hideModal = () => {},
 }: {
   containerStyle?: React.CSSProperties;
+  isMobileView?: boolean;
+  hideModal?: () => void;
 }) => {
   const { slug: tenant } = useTenant();
   const { data: recent, loading: recentsLoading } = useQuery(
@@ -125,8 +119,20 @@ const Drawer = ({
   return (
     <section className={styles.drawer} style={containerStyle}>
       <header className={styles.drawer__header}>
-        <Icon icon={faLocationDot} size={21} />
-        <h2>Quick Nav</h2>
+        <div className="flex items-center">
+          <Icon icon={faLocationDot} size={21} />
+          <h2>Quick Nav</h2>
+        </div>
+        {isMobileView && (
+          <IconButton
+            size={24}
+            iconSize={16}
+            variant="gray"
+            iconColor="gray"
+            icon={faTimes}
+            onClick={hideModal}
+          />
+        )}
       </header>
       <ul className={["mt-2", styles.drawer__menu].join(" ")}>
         <li style={{ fontWeight: 500 }}>

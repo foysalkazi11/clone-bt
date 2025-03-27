@@ -36,25 +36,13 @@ const NotificationMenu = ({
           show={showNotifications}
           hideModal={() => setShowNotifications(false)}
         >
-          <div className="flex flex-col ">
-            <div className="flex items-center justify-between p-4">
-              <div></div>
-
-              <IconButton
-                size={24}
-                iconSize={16}
-                variant="gray"
-                iconColor="gray"
-                icon={faTimes}
-                onClick={() => setShowNotifications(false)}
-              />
-            </div>
-            <Drawer
-              notifications={notifications}
-              newCount={newCount}
-              containerStyle={{ boxShadow: "none" }}
-            />
-          </div>
+          <Drawer
+            notifications={notifications}
+            newCount={newCount}
+            containerStyle={{ boxShadow: "none" }}
+            isMobileView={true}
+            hideModal={() => setShowNotifications(false)}
+          />
         </Modal>
         <IconButton
           icon={faBell}
@@ -100,39 +88,64 @@ const Drawer = ({
   notifications,
   newCount,
   containerStyle = {},
+  isMobileView = false,
+  hideModal = () => {},
 }: {
   notifications: INotification[];
   newCount: number;
   containerStyle?: React.CSSProperties;
+  isMobileView?: boolean;
+  hideModal?: () => void;
 }) => {
   const [filter, setFilter] = React.useState("all");
 
   return (
     <section className={styles.drawer} style={containerStyle}>
-      <header className={styles.drawer__header}>
-        <h2>
-          <Icon icon={faBell} size={21} className="mr-2" />
-          Notifications
-          <span>{newCount} New</span>
-        </h2>
-        <div className={styles.drawer__action}>
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="all">All</option>
-            <option value="important">Important</option>
-            <option value="unread">Unread</option>
-            <option value="read">Read</option>
-          </select>
-          <Menu
-            items={[
-              { title: "Clear All" },
-              { title: "Mark All Read" },
-              { title: "Settings" },
-            ]}
-          >
-            <IconButton icon={faEllipsisV} />
-          </Menu>
+      {isMobileView ? (
+        <div className={`${styles.drawer__headerMobile} flex flex-col `}>
+          <div className="flex items-center justify-between py-4">
+            <h2>
+              <Icon icon={faBell} size={21} className="mr-2" />
+              Notifications
+              <span>{newCount} New</span>
+            </h2>
+            <IconButton
+              size={24}
+              iconSize={16}
+              variant="gray"
+              iconColor="gray"
+              icon={faTimes}
+              onClick={hideModal}
+            />
+          </div>
+          <div className={styles.drawer__actionMobile}>
+            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+              <option value="all">All</option>
+              <option value="important">Important</option>
+              <option value="unread">Unread</option>
+              <option value="read">Read</option>
+            </select>
+            <Menu
+              items={[
+                { title: "Clear All" },
+                { title: "Mark All Read" },
+                { title: "Settings" },
+              ]}
+            >
+              <IconButton icon={faEllipsisV} />
+            </Menu>
+          </div>
         </div>
-      </header>
+      ) : (
+        <header className={styles.drawer__header}>
+          <h2>
+            <Icon icon={faBell} size={21} className="mr-2" />
+            Notifications
+            <span>{newCount} New</span>
+          </h2>
+        </header>
+      )}
+
       <h3 className={styles.notifications__title}>Today</h3>
       <ul className={styles.notifications__list}>
         {notifications.map((notification) => (

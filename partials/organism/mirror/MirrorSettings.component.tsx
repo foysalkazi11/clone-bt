@@ -313,7 +313,7 @@ const Setting = ({
 type MeetupButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   butText?: string;
   loading?: boolean;
-  variant?: "primary" | "stream";
+  variant?: "primary" | "stream" | "primaryContain";
   icon?: TFontawesomeIcon;
 };
 
