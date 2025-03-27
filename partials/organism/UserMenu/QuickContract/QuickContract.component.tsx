@@ -45,21 +45,11 @@ const QuickContract = ({
           show={showContract}
           hideModal={() => setShowContract(false)}
         >
-          <div className="flex flex-col ">
-            <div className="flex items-center justify-between p-4">
-              <div></div>
-
-              <IconButton
-                size={24}
-                iconSize={16}
-                variant="gray"
-                iconColor="gray"
-                icon={faTimes}
-                onClick={() => setShowContract(false)}
-              />
-            </div>
-            <Drawer containerStyle={{ boxShadow: "none" }} />
-          </div>
+          <Drawer
+            containerStyle={{ boxShadow: "none" }}
+            isMobileView={true}
+            hideModal={() => setShowContract(false)}
+          />
         </Modal>
         <IconButton
           icon={faAddressBook}
@@ -98,8 +88,12 @@ export default QuickContract;
 
 const Drawer = ({
   containerStyle = {},
+  isMobileView = false,
+  hideModal = () => {},
 }: {
   containerStyle?: React.CSSProperties;
+  isMobileView?: boolean;
+  hideModal?: () => void;
 }) => {
   const { id: userId } = useUser();
   const { startConversation, loading: startConversationLoading } =
@@ -118,8 +112,20 @@ const Drawer = ({
   return (
     <section className={styles.drawer} style={containerStyle}>
       <header className={styles.drawer__header}>
-        <Icon icon={faAddressBook} size={21} />
-        <h2>Quick Contact</h2>
+        <div className="flex items-center">
+          <Icon icon={faAddressBook} size={21} />
+          <h2>Quick Contact</h2>
+        </div>
+        {isMobileView && (
+          <IconButton
+            size={24}
+            iconSize={16}
+            variant="gray"
+            iconColor="gray"
+            icon={faTimes}
+            onClick={hideModal}
+          />
+        )}
       </header>
 
       <h3 className={styles.drawer__title}>

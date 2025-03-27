@@ -3,7 +3,10 @@ import { format } from "date-fns";
 import React, { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faCalendarDays } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faCalendarDays,
+  faCircleChevronRight,
+} from "@fortawesome/pro-regular-svg-icons";
 import Button from "@atomic/atoms/Button/Button.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { useMutation, useQuery } from "@apollo/client";
@@ -197,7 +200,19 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     return handleScheduleMeetingSetup({ isPreviewed: false, isJoined: false });
   }
   if (user?.email && !isCurrentUser) {
-    return renderLoggedInDifferentEmail(() => window.location.reload());
+    return renderLoggedInDifferentEmail(
+      () => window.location.reload(),
+      <strong>
+        You are signed in as:{" "}
+        <span className={"font-semibold text-[var(--foreground-dark)]"}>
+          {user?.email}
+        </span>{" "}
+        and your invite is for{" "}
+        <span className={"font-semibold text-[var(--foreground-dark)]"}>
+          {email}
+        </span>
+      </strong>,
+    );
   }
 
   return (
@@ -228,10 +243,22 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
             style={{ width: "100%", maxWidth: "12.5000rem" }}
             name="lastName"
           />
+          {/* <Button width={} butSize="lg" type="submit">
+            <div className="flex items-center gap-2">
+              <span>Enter Meetup</span>
+
+              <Icon icon={faCircleChevronRight} size={20} />
+            </div>
+          </Button> */}
           <MeetupButton
-            style={{ width: "100%", maxWidth: "10.0000rem", height: "2.6250rem" }}
+            style={{
+              width: "100%",
+              maxWidth: "10.0000rem",
+              height: "2.6250rem",
+            }}
             butText="Enter Meetup"
             type="submit"
+            variant="primaryContain"
           />
         </form>
       </FormProvider>
