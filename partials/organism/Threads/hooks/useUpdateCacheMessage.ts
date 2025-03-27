@@ -4,6 +4,7 @@ import {
   addCommentToMeetStream,
 } from "@graphql/cache/_thread";
 import {
+  HubMessageFilterTypeEnum,
   MeetStatusEnum,
   MeetupTypeEnum,
   MessageOrderType,
@@ -47,6 +48,7 @@ const useUpdateCacheMessage = () => {
         room: "",
         space: "home",
         user: "",
+        hubMessageFilterType: HubMessageFilterTypeEnum.All,
       };
       addCommentToMedia(cache, message, variablesHub);
     }
@@ -68,6 +70,7 @@ const useUpdateCacheMessage = () => {
         room: "",
         space: spaceInfo?.slug || "",
         user: "",
+        hubMessageFilterType: HubMessageFilterTypeEnum.All,
       };
       addCommentToMedia(cache, message, variablesSpace);
     }
@@ -100,6 +103,7 @@ const useUpdateCacheMessage = () => {
         room: roomInfo?.slug || "",
         space: spaceInfo?.slug || "",
         user: "",
+        hubMessageFilterType: HubMessageFilterTypeEnum.All,
       };
       addCommentToMedia(cache, message, variables);
     }
