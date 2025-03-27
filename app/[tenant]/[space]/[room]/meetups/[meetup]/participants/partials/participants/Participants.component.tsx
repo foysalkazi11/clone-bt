@@ -12,6 +12,7 @@ import {
   faEllipsisVertical,
   faGear,
   faMagnifyingGlass,
+  faMapPin,
   faMicrophoneSlash,
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
@@ -46,7 +47,6 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
-//import { useWhisperControl } from "hooks/useWhisperControl";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -314,9 +314,11 @@ type ParticipantProps = {
 };
 
 const CurrentParticipant = () => {
-  const { state, actions } = useMeetup();
+  const { state, actions, service } = useMeetup();
   const participants = state?.remoteParticipant || [];
+  service?.pinSpeaker;
   const { mute, unmute } = useMuteControl(participants);
+
   const handleStartWhisperTest = (participantId: string) => {
     console.log("🔹 Initiating Whisper for:", participants);
     if (!actions.startWhisper) {
@@ -364,6 +366,7 @@ const CurrentParticipant = () => {
         const userInfo = participant?.metadata
           ? JSON.parse((participant?.metadata as string) || "")
           : {};
+        console.log({ participant, index });
 
         return (
           <article key={index} className={styles.singleParticipantContainer}>
@@ -440,6 +443,7 @@ const CurrentParticipant = () => {
                 />
               </TippyTooltip> */}
 
+
               {/* <TippyTooltip content="Start Whisper">
                 <IconButton
                   icon={faEar}
@@ -463,6 +467,11 @@ const CurrentParticipant = () => {
                     title: "Mute",
                     icon: faMicrophoneSlash,
                     handler: () => mute(participant.sid),
+                  },
+                  {
+                    title: "Pin Speaker",
+                    icon: faMapPin,
+                    // handler: () => mute(participant.sid),
                   },
                 ]}
               >

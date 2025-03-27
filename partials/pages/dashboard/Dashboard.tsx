@@ -14,6 +14,7 @@ import MeetupsToday from "./dashboardComponents/MeetupToday.component";
 import RecentSpaces from "./dashboardComponents/RecentSpaces.component";
 import { format } from "date-fns";
 import RecentContract from "./dashboardComponents/RecentContract.component";
+import DoToday from "./dashboardComponents/DoToday.component";
 
 type DashboardProps = {
   dashboardContainerClassName?: string;
@@ -25,6 +26,7 @@ const Dashboard = ({ dashboardContainerClassName = "" }: DashboardProps) => {
       <div className="p-4 md:p-8 flex flex-col gap-8">
         <ActionButtons />
         <MeetupsToday />
+        <DoToday />
         <RecentContract />
         <RecentSpaces />
       </div>
@@ -46,7 +48,7 @@ export const AccordionHeader = ({
   label: string;
 }) => (
   <div
-    className="flex items-center justify-between gap-4 cursor-pointer  rounded"
+    className="flex items-center justify-between gap-4 cursor-pointer rounded"
     onClick={() => setExpanded(expanded)}
   >
     <div className="flex items-center gap-2">

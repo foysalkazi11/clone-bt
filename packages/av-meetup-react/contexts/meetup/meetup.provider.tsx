@@ -68,6 +68,7 @@ import { DataPacket_Kind } from "@livekit/protocol";
 
 interface MeetupProviderProps {
   tenantId?: string;
+  userId?: string;
 }
 
 interface State {
@@ -175,8 +176,8 @@ export class MeetupProvider extends Component<
     // const service = new MeetupService("my-tenant-id");
     this.meetupService = new MeetupService(props.tenantId);
 
-    if (props.tenantId) {
-      this.meetupService.update(props.tenantId);
+    if (props.tenantId || props.userId) {
+      this.meetupService.update(props.tenantId, props.userId);
     }
 
     this.actions = {
@@ -226,10 +227,14 @@ export class MeetupProvider extends Component<
     prevProps: PropsWithChildren<MeetupProviderProps>,
     prevState: State,
   ) {
-    if (prevProps.tenantId !== this.props.tenantId && this.props.tenantId) {
-      this.meetupService.update(this.props.tenantId);
+    if (
+      (prevProps.tenantId !== this.props.tenantId && this.props.tenantId) || 
+      (prevProps.userId !== this.props.userId && this.props.userId)
+    ) {
+      this.meetupService.update(this.props.tenantId, this.props.userId);
     }
   }
+  
   private async getTokenForMeetup(): Promise<{
     token: string;
     serverUri: string;
