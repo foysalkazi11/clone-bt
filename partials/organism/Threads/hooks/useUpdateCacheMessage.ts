@@ -31,6 +31,7 @@ const useUpdateCacheMessage = () => {
       space,
       receiverId,
     } = message;
+    //console.log({ cache, message, queryVariables });
 
     if (
       (!senderId || !isExist("muteUserList", senderId as string)) && // Only check if senderId exists
