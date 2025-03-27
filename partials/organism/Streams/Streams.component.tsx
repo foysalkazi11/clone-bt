@@ -57,7 +57,7 @@ export const Streams = (props: StreamsProps) => {
     const prevStream = streams[index + 1];
     if (prevStream) {
       const prevStreamDate = parseISO(prevStream?.createdAt);
-      if (!isSameDay(prevStreamDate, createdAt)) {
+      if (createdAt && !isSameDay(prevStreamDate, createdAt)) {
         if (isToday(createdAt)) date = "Today";
         else if (isYesterday(createdAt)) date = "Yesterday";
         else date = format(createdAt, "EEE, MMM d");
