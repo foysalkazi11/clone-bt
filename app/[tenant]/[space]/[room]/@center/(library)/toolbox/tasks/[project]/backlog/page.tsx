@@ -19,7 +19,7 @@ import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import routes from "routes";
-import AddQueue from "./partials/AddQueue";
+import AddQueue from "./partials/sprints/AddQueue";
 
 import styles from "./page.module.scss";
 

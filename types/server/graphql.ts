@@ -2003,10 +2003,10 @@ export type InviteUserWhileCreatingSpaceInput = {
 
 export enum IssueEnum {
   Bug = "BUG",
-  Epic = "EPIC",
   Story = "STORY",
   Subtask = "SUBTASK",
   Task = "TASK",
+  Todo = "TODO",
 }
 
 export type JoinDateFilterObject = {
@@ -3836,6 +3836,12 @@ export type ProjectStateInput = {
   stateName: Scalars["String"]["input"];
 };
 
+export type ProjectStateWithTask = {
+  __typename?: "ProjectStateWithTask";
+  state: ProjectState;
+  tasks: Array<Task>;
+};
+
 export type ProjectsWithTotal = {
   __typename?: "ProjectsWithTotal";
   projects: Array<Project>;
@@ -3851,6 +3857,8 @@ export type Query = {
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
   filterUser: UserProfileWithPagination;
+  /**  Board */
+  getABoardByProjectId: ProjectStateWithTask;
   getAChatInfo: ChatInfo;
   getAMediaData: MediaDataType;
   getAMediaVersionData: MediaVersion;
@@ -4052,6 +4060,10 @@ export type QueryCheckUserExistenceArgs = {
 
 export type QueryFilterUserArgs = {
   input: UserFilterInput;
+};
+
+export type QueryGetABoardByProjectIdArgs = {
+  projectId: Scalars["ID"]["input"];
 };
 
 export type QueryGetAChatInfoArgs = {
@@ -12600,6 +12612,15 @@ export type CreateSprintMutationVariables = Exact<{
 export type CreateSprintMutation = {
   __typename?: "Mutation";
   createNewSprint: { __typename?: "Sprint"; _id: string };
+};
+
+export type EditSprintMutationVariables = Exact<{
+  input: EditSprint;
+}>;
+
+export type EditSprintMutation = {
+  __typename?: "Mutation";
+  editASprint: { __typename?: "Sprint"; _id: string };
 };
 
 export type TaskFragment = {
@@ -35930,6 +35951,57 @@ export const CreateSprintDocument = {
   CreateSprintMutation,
   CreateSprintMutationVariables
 >;
+export const EditSprintDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditSprint" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditSprint" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editASprint" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditSprintMutation, EditSprintMutationVariables>;
 export const TasksDocument = {
   kind: "Document",
   definitions: [

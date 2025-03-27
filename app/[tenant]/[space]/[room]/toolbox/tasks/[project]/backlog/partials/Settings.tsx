@@ -1,6 +1,6 @@
 import React from "react";
 
-interface;
+interface SettingsProps {}
 const Settings = () => {
   return <div>Settings</div>;
 };

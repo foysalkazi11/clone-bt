@@ -45,6 +45,14 @@ export const CREATE_SPRINT = gql(`
   }
 `);
 
+export const EDIT_SPRINT = gql(`
+  mutation EditSprint($input: EditSprint!) {
+    editASprint(input: $input) {
+      _id
+    }
+  }
+`);
+
 gql(`
   fragment Task on Task {
     _id
