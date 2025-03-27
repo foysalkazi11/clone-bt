@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useMeetupService } from "@av-meetup-react/contexts";
-import { Channel } from "pusher-js";
+import { useCallback, useEffect } from "react";
+import { usePusher, usePusherChannel } from "@av-meetup-react/contexts";
 import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-Meet-event";
 
 type UseDMMeetNotificationsProps = {
@@ -11,36 +10,19 @@ type UseDMMeetNotificationsProps = {
     onMeetJoined?: (data: any) => void;
     onMeetOnHold?: (data: any) => void;
     onMeetResumeRequired?: (data: any) => void;
-    onMessageSent?: (data: any) => void;
-    onMessageReceived?: (data: any) => void;
   };
 };
 
-export function useDmMeetNotifications({
-  callbacks,
-}: UseDMMeetNotificationsProps) {
-  const [channel, setChannel] = useState<Channel | undefined>(undefined);
-  const service = useMeetupService();
-
-  const userId = useMemo(() => service?.getUserId() ?? "", [service]);
-
-  useEffect(() => {
-    if (!userId) return;
-
-    const currentChannel = service?.pusherInstance.subscribe(`user-${userId}`);
-     console.log(`Subscribed to private-user-${userId}`);
-     
-    setChannel(currentChannel);
-
-    return () => {
-      currentChannel?.unsubscribe();
-    };
-  }, [service, userId]);
+export function useDmMeetNotifications({ callbacks }: UseDMMeetNotificationsProps) {
+  const { userId } = usePusher();
+  const channel = usePusherChannel(`user-${userId}`);
 
   const subscribe = useCallback(
     (eventName: string, callback: Function) => {
-      channel?.bind(`dm-meet.${eventName}`, callback);
-      return () => channel?.unbind(`dm-meet.${eventName}`, callback);
+      channel?.bind(eventName, callback);
+      return () => {
+        channel?.unbind(eventName, callback);
+      };
     },
     [channel]
   );
@@ -48,41 +30,20 @@ export function useDmMeetNotifications({
   useEffect(() => {
     if (!channel) return;
 
-    // Binding specific events and logging them
-    if (callbacks.onMeetInitiated) {
-     console.log("Binding to event: dm-meet" + DMMeetEventEnum.Initiated,callbacks.onMeetInitiated);
+    if (callbacks.onMeetInitiated)
       channel?.bind(`dm-meet${DMMeetEventEnum.Initiated}`, callbacks.onMeetInitiated);
-    }
-    if (callbacks.onMeetAccepted) {
-      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Accepted);
+    console.log("On meet initiated triggered:", callbacks);
+    if (callbacks.onMeetAccepted)
       channel?.bind(`dm-meet${DMMeetEventEnum.Accepted}`, callbacks.onMeetAccepted);
-    }
-    if (callbacks.onMeetRejected) {
-      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Rejected);
+    if (callbacks.onMeetRejected)
       channel?.bind(`dm-meet${DMMeetEventEnum.Rejected}`, callbacks.onMeetRejected);
-    }
-    if (callbacks.onMeetJoined) {
-      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Joined);
+    if (callbacks.onMeetJoined)
       channel?.bind(`dm-meet${DMMeetEventEnum.Joined}`, callbacks.onMeetJoined);
-    }
-    if (callbacks.onMeetOnHold) {
-      console.log("Binding to event: dm-meet" + DMMeetEventEnum.Hold);
+    if (callbacks.onMeetOnHold)
       channel?.bind(`dm-meet${DMMeetEventEnum.Hold}`, callbacks.onMeetOnHold);
-    }
-    if (callbacks.onMeetResumeRequired) {
-      console.log("Binding to event: dm-meet" + DMMeetEventEnum.ResumeRequired);
+    if (callbacks.onMeetResumeRequired)
       channel?.bind(`dm-meet${DMMeetEventEnum.ResumeRequired}`, callbacks.onMeetResumeRequired);
-    }
-    if (callbacks.onMessageSent) {
-      console.log("Binding to event: dm-meet" + DMMeetEventEnum.MessageSent);
-      channel?.bind(`dm-meet${DMMeetEventEnum.MessageSent}`, callbacks.onMessageSent);
-    }
-    if (callbacks.onMessageReceived) {
-      console.log("Binding to event: dm-meet" + DMMeetEventEnum.MessageReceived);
-      channel?.bind(`dm-meet${DMMeetEventEnum.MessageReceived}`, callbacks.onMessageReceived);
-    }
 
-    // Cleanup unbinding on component unmount or callback changes
     return () => {
       if (callbacks.onMeetInitiated)
         channel?.unbind(`dm-meet${DMMeetEventEnum.Initiated}`, callbacks.onMeetInitiated);
@@ -96,22 +57,10 @@ export function useDmMeetNotifications({
         channel?.unbind(`dm-meet${DMMeetEventEnum.Hold}`, callbacks.onMeetOnHold);
       if (callbacks.onMeetResumeRequired)
         channel?.unbind(`dm-meet${DMMeetEventEnum.ResumeRequired}`, callbacks.onMeetResumeRequired);
-      if (callbacks.onMessageSent)
-        channel?.unbind(`dm-meet${DMMeetEventEnum.MessageSent}`, callbacks.onMessageSent);
-      if (callbacks.onMessageReceived)
-        channel?.unbind(`dm-meet${DMMeetEventEnum.MessageReceived}`, callbacks.onMessageReceived);
     };
   }, [callbacks, channel]);
-  const triggerEvent = (eventName: string, data: any) => {
-  if (!channel) {
-    console.error("Channel not available");
-    return;
-  }
-   const triggered = channel.trigger(`client-user.${userId}`, data);
-    console.log("Event Triggered:", triggered, "Event Name:", eventName, "Data:", data);
-};
 
-  return { subscribe ,triggerEvent};
-
+  return {
+    subscribe,
+  };
 }
-//final
