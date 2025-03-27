@@ -13,6 +13,7 @@ import useUpdateCacheMessage from "./useUpdateCacheMessage";
 import { uniqueId } from "lodash";
 import isEmpty from "@atomic/templates/messages/thread/utils/isEmpty";
 import { useParams } from "next/navigation";
+import { useTenant } from "context/Tenant.context";
 
 interface IUsePost {
   selected: TSelectedMessage;
@@ -41,13 +42,14 @@ const usePostMessage = (
   const { chat } = useParams();
   const { id, name } = useUser();
   const { space, id: spaceId } = useSpace();
+  const { slug } = useTenant();
   const { roomSlug } = useRoom();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const [postMessage] = useMutation(CREATE_POST, {
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
       //addMessageToThread(cache, data?.createMessage);
-      handleToUpdateCacheMessage(cache, data?.createMessage);
+      handleToUpdateCacheMessage(cache, data?.createMessage, variables);
     },
   });
   const [editMessage] = useMutation(EDIT_POST);
@@ -55,7 +57,8 @@ const usePostMessage = (
   const handlePost = useCallback(
     async (content: MessageContent, editId: string) => {
       if (isEmpty(content)) return;
-      const createdAt = getTimestamp();
+      // const createdAt = getTimestamp();
+      const createdAt = new Date().toISOString();
       const optimisticPost: Message = {
         __typename: "Message",
         _id: uniqueId(),
@@ -65,6 +68,9 @@ const usePostMessage = (
         senderInfo: {
           displayName: name,
           _id: id,
+          firstName: "",
+          lastName: "",
+          isInMeet: false,
           __typename: "UserProfile",
         },
         files: [],
@@ -96,6 +102,19 @@ const usePostMessage = (
           source: "",
           __typename: "MessageInheritance",
         },
+
+        chatId: null, // Default to null
+        isPrivate: false, // Default to false
+        privateMessageReceivers: [], // Default to an empty array
+        receiverId: null, // Default to null
+        receiverInfo: null, // Default to null
+        roomInfo: null, // Default to null
+        meetInfo: null, // Default to null
+        blogInfo: null, // Default to null
+        archiveInfo: null, // Default to null
+        mediaInfo: null, // Default to null
+        chatInfo: null, // Default to null
+        tenantId: slug || "", // Default to an empty string
       };
 
       if (editId !== "") {
@@ -103,9 +122,9 @@ const usePostMessage = (
           variables: {
             input: { _id: editId, ...content },
           },
-          optimisticResponse: {
-            editAMessage: optimisticPost,
-          },
+          // optimisticResponse: {
+          //   editAMessage: optimisticPost,
+          // },
         });
       } else {
         postMessage({
@@ -123,9 +142,9 @@ const usePostMessage = (
               ...content,
             },
           },
-          optimisticResponse: {
-            createMessage: optimisticPost,
-          },
+          // optimisticResponse: {
+          //   createMessage: optimisticPost,
+          // },
         });
       }
       onReset();
@@ -140,6 +159,7 @@ const usePostMessage = (
       blogId,
       space.name,
       space.spaceType,
+      slug,
       onReset,
       editMessage,
       postMessage,
