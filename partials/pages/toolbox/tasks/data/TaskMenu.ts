@@ -13,22 +13,16 @@ import {
 
 const CATEGORIES = [
   {
-    title: "Kanban",
-    icon: faSquareKanban,
-    active: faMessagesSolid,
-    path: "kanban",
-  },
-  {
-    title: "To Do List",
-    icon: faLineColumns,
-    active: faLineColumnsSolid,
-    path: "issues",
-  },
-  {
     title: "Backlog",
     icon: faHardDrive,
     active: faHardDriveSolid,
     path: "backlog",
+  },
+  {
+    title: "Kanban",
+    icon: faSquareKanban,
+    active: faMessagesSolid,
+    path: "kanban",
   },
   {
     title: "Reports",
