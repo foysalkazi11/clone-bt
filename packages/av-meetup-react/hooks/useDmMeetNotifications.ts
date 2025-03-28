@@ -24,7 +24,7 @@ export function useDmMeetNotifications({ callbacks }: UseDMMeetNotificationsProp
         channel?.unbind(eventName, callback);
       };
     },
-    [channel]
+    [channel],
   );
 
   useEffect(() => {
@@ -46,15 +46,30 @@ export function useDmMeetNotifications({ callbacks }: UseDMMeetNotificationsProp
 
     return () => {
       if (callbacks.onMeetInitiated)
-        channel?.unbind(`dm-meet${DMMeetEventEnum.Initiated}`, callbacks.onMeetInitiated);
+        channel?.unbind(
+          `dm-meet${DMMeetEventEnum.Initiated}`,
+          callbacks.onMeetInitiated,
+        );
       if (callbacks.onMeetAccepted)
-        channel?.unbind(`dm-meet${DMMeetEventEnum.Accepted}`, callbacks.onMeetAccepted);
+        channel?.unbind(
+          `dm-meet${DMMeetEventEnum.Accepted}`,
+          callbacks.onMeetAccepted,
+        );
       if (callbacks.onMeetRejected)
-        channel?.unbind(`dm-meet${DMMeetEventEnum.Rejected}`, callbacks.onMeetRejected);
+        channel?.unbind(
+          `dm-meet${DMMeetEventEnum.Rejected}`,
+          callbacks.onMeetRejected,
+        );
       if (callbacks.onMeetJoined)
-        channel?.unbind(`dm-meet${DMMeetEventEnum.Joined}`, callbacks.onMeetJoined);
+        channel?.unbind(
+          `dm-meet${DMMeetEventEnum.Joined}`,
+          callbacks.onMeetJoined,
+        );
       if (callbacks.onMeetOnHold)
-        channel?.unbind(`dm-meet${DMMeetEventEnum.Hold}`, callbacks.onMeetOnHold);
+        channel?.unbind(
+          `dm-meet${DMMeetEventEnum.Hold}`,
+          callbacks.onMeetOnHold,
+        );
       if (callbacks.onMeetResumeRequired)
         channel?.unbind(`dm-meet${DMMeetEventEnum.ResumeRequired}`, callbacks.onMeetResumeRequired);
     };

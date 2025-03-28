@@ -1,15 +1,37 @@
 import React from "react";
+import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
+  faCameraWeb,
   faCircleUser,
+  faDoorClosed,
   faThumbTack,
+  faAt,
+  faMessageDots,
   faRocket,
-  faToolbox,
-  faFolders,
+  faLayerGroup,
   faPenToSquare,
   faListCheck,
   faChalkboard,
   faNotes,
+  faFolders,
+  faMessages,
+  faCommentLines,
+  faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
+import {
+  faCameraWeb as faCameraWebSolid,
+  faCircleUser as faCircleUserSolid,
+  faDoorClosed as faDoorClosedSolid,
+  faThumbTack as faThumbTackSolid,
+  faAt as faAtSolid,
+  faMessageDots as faMessageDotsSolid,
+  faRocket as faRocketSolid,
+  faLayerGroup as faLayerGroupSolid,
+  faMessagePen as faMessagePenSolid,
+  faFolders as faFoldersSolid,
+  faMessages as faMessagesSolid,
+  faCommentLines as faCommentLinesSolid,
+} from "@fortawesome/pro-solid-svg-icons";
 import routes from "routes";
 import Sidemenu from "../../../../partials/Sidemenu";
 
@@ -26,6 +48,46 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
       params={params}
       basePath={getRoute(chat, "")}
       libraries={[
+        {
+          link: getRoute(chat, routes.library.stream),
+          title: "Stream",
+          icon: faMessages,
+          iconSolid: faMessagesSolid,
+          submenu: [
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "SAVED",
+              )}`,
+              title: "Saved Items",
+              icon: faThumbTack,
+              iconSolid: faThumbTackSolid,
+            },
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "MENTIONS",
+              )}`,
+              title: "Mentions",
+              icon: faAt,
+              iconSolid: faAtSolid,
+            },
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "CONTENTS",
+              )}`,
+              title: "Content",
+              icon: faLayerGroup,
+              iconSolid: faLayerGroupSolid,
+            },
+            {
+              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+                "COMMENTS",
+              )}`,
+              title: "Comments",
+              icon: faCommentLines,
+              iconSolid: faCommentLinesSolid,
+            },
+          ],
+        },
         {
           link: getRoute(chat, routes.library.shelves),
           title: "Shelves",

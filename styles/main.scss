@@ -46,8 +46,8 @@
   }
 }
 
-@media (pointer: coarse) {
-  a:hover {
-    all: revert-layer;
-  }
-}
+// @media (pointer: coarse) { // it's affect layout shifting in mobile browsers
+//   a:hover {
+//     all: revert-layer;
+//   }
+// }

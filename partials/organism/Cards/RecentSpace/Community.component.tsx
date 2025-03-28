@@ -79,7 +79,20 @@ const CommunityCard = (props: CommunityProps) => {
 
       <footer className={styles.community__content}>
         <span>{memberCount} Members</span>
-        <h5>{name}</h5>
+        <div className="flex items-center gap-2">
+          <Icon
+            icon={
+              //@ts-ignore
+              entity?.entityType
+                ? //@ts-ignore
+                  entity.entityType === EntityEnum.Room
+                  ? faDoorOpen
+                  : faSpaceNofill
+                : faSpaceNofill
+            }
+          />{" "}
+          <h5>{name}</h5>
+        </div>
       </footer>
     </Link>
   );

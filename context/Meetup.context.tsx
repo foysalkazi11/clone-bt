@@ -164,10 +164,10 @@ useDmMeetNotifications({
     },
   });
 
-  // const meetupId = useMemo(
-  //   () => (isMeetup ? (meetup as string) : ""),
-  //   [isMeetup, meetup],
-  // );
+//   const meetupId = useMemo(
+//     () => (isMeetup ? (meetup as string) : ""),
+//     [isMeetup, meetup],
+//   );
 
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {

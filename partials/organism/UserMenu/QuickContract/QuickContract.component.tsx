@@ -1,5 +1,7 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton, {
+  IconButtonProps,
+} from "@atomic/atoms/IconButton/IconButton.component";
 import {
   faLocationDot,
   faStar,
@@ -22,9 +24,56 @@ import TippyTooltip from "library/tippy";
 import { UserPopupMenu } from "../User.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { faTimes } from "@fortawesome/pro-light-svg-icons";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
-const QuickContract = () => {
+const QuickContract = ({
+  iconButtonProps,
+}: {
+  iconButtonProps?: IconButtonProps;
+}) => {
   const [opened, setOpened] = useState(false);
+  const isMd = useMediaQuery("md");
+  const [showContract, setShowContract] = useState(false);
+  if (isMd) {
+    return (
+      <>
+        <Modal
+          width="37.5000rem"
+          close={false}
+          show={showContract}
+          hideModal={() => setShowContract(false)}
+        >
+          <div className="flex flex-col ">
+            <div className="flex items-center justify-between p-4">
+              <div></div>
+
+              <IconButton
+                size={24}
+                iconSize={16}
+                variant="gray"
+                iconColor="gray"
+                icon={faTimes}
+                onClick={() => setShowContract(false)}
+              />
+            </div>
+            <Drawer containerStyle={{ boxShadow: "none" }} />
+          </div>
+        </Modal>
+        <IconButton
+          icon={faAddressBook}
+          variant="outline"
+          className="mr-4"
+          active={opened}
+          onClick={() => {
+            setShowContract(true);
+          }}
+          {...iconButtonProps}
+        />
+      </>
+    );
+  }
   return (
     <Tippy
       content={opened ? <Drawer /> : <></>}
@@ -39,6 +88,7 @@ const QuickContract = () => {
         className="mr-4"
         active={opened}
         onClick={() => setOpened((prev) => !prev)}
+        {...iconButtonProps}
       />
     </Tippy>
   );
@@ -46,7 +96,11 @@ const QuickContract = () => {
 
 export default QuickContract;
 
-const Drawer = () => {
+const Drawer = ({
+  containerStyle = {},
+}: {
+  containerStyle?: React.CSSProperties;
+}) => {
   const { id: userId } = useUser();
   const { startConversation, loading: startConversationLoading } =
     useStartConversation();
@@ -62,7 +116,7 @@ const Drawer = () => {
     recentAndFavoriteDate?.getAllRecentAndFavoriteUsers;
 
   return (
-    <section className={styles.drawer}>
+    <section className={styles.drawer} style={containerStyle}>
       <header className={styles.drawer__header}>
         <Icon icon={faAddressBook} size={21} />
         <h2>Quick Contact</h2>

@@ -55,6 +55,8 @@ import pushNotification from "utils/ui/pushNotification";
 import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
 import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
 import { useMeetupService } from "@av-meetup-react/contexts";
+import { GET_LATEST_BLOG, GET_POPULAR_BLOGS } from "@graphql/blog.graphql";
+import RecentPost from "@atomic/organism/Cards/recentPost/RecentPost.component";
 
 const menu = [
   { menu: "Recent Spaces", disable: false },
@@ -62,31 +64,56 @@ const menu = [
 ];
 // Add type for menu tabs
 type RecentTab = "Recent Spaces" | "Favorite Spaces";
-const menuFeatured = [{ menu: "Featured Spaces", disable: false }];
+const menuFeatured = [
+  { menu: "Recent Post", disable: false },
+  { menu: "Popular Post", disable: false },
+];
 // Add type for menu tabs
-type FeaturedTab = "Featured Spaces";
+type FeaturedTab = "Recent Post" | "Popular Post";
 
 const Space = ({ params }: PageProps) => {
   const { id: user, existInTenant } = useUser();
   const { theme, toggleTheme } = useTheme();
   const [tabValue, setTabValue] = useState<RecentTab>("Recent Spaces");
   const [tabValueFeatured, setTabValueFeatured] =
-    useState<FeaturedTab>("Featured Spaces");
+    useState<FeaturedTab>("Recent Post");
+  const navigate = useNavigation();
 
-  const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
-    GET_GLOBAL_SPACES,
+  const { data: latest, loading: latestPostLoading } = useQuery(
+    GET_LATEST_BLOG,
     {
-      skip: existInTenant,
-      variables: { input: { page: 1, limit: 8 } },
+      variables: {
+        input: {
+          limit: 8,
+        },
+      },
     },
   );
-  const { data: userSpaces, loading: userSpacesLoading } = useQuery(
-    GET_ALL_SPACES,
+  const { data: popular, loading: popularPostLoading } = useQuery(
+    GET_POPULAR_BLOGS,
     {
-      skip: !existInTenant,
-      variables: { input: { page: 1, limit: 8, isFeatured: true } },
+      variables: {
+        input: {
+          limit: 8,
+        },
+      },
     },
   );
+
+  // const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
+  //   GET_GLOBAL_SPACES,
+  //   {
+  //     skip: existInTenant,
+  //     variables: { input: { page: 1, limit: 8 } },
+  //   },
+  // );
+  // const { data: userSpaces, loading: userSpacesLoading } = useQuery(
+  //   GET_ALL_SPACES,
+  //   {
+  //     skip: !existInTenant,
+  //     variables: { input: { page: 1, limit: 8, isFeatured: true } },
+  //   },
+  // );
   const { data: userRecentSpaces, loading: recentSpacesLoading } = useQuery(
     GET_ALL_RECENT_SPACES,
     {
@@ -155,8 +182,7 @@ const Space = ({ params }: PageProps) => {
               <div className={styles.spinnerContainer}>
                 <Spinner variant="primary" />
               </div>
-            ) : user &&
-              userRecentSpaces?.getAllRecentEntities.spaces?.length ? (
+            ) : (
               <TabMenu
                 menus={menu}
                 value={tabValue}
@@ -216,9 +242,9 @@ const Space = ({ params }: PageProps) => {
                   </CarouselContainer>
                 </TabContent>
               </TabMenu>
-            ) : null}
+            )}
             {/* Conditionally render Featured Communities only if data is available */}
-            {recentSpacesLoading || globalSpacesLoading ? (
+            {latestPostLoading || popularPostLoading ? (
               <div
                 className={styles.spinnerContainer}
                 style={{ marginTop: "12.5000rem" }}
@@ -226,46 +252,87 @@ const Space = ({ params }: PageProps) => {
                 <Spinner variant="primary" />
               </div>
             ) : (
-              ((existInTenant && userSpaces?.getAllSpaces.spaces?.length) ||
-                (!existInTenant &&
-                  globalSpaces?.getAllSpacesGlobal.spaces?.length)) && (
-                <div>
-                  <TabMenu
-                    menus={menuFeatured}
-                    value={tabValueFeatured}
-                    setTabValue={setTabValueFeatured}
-                    variant="outlined"
-                    size="large"
-                    containerStyle={{ margin: "none" }}
-                    childrenContainerStyle={{ marginTop: "0" }}
-                    //fluid={true}
-                  >
-                    <TabContent id="Featured Spaces" value={tabValueFeatured}>
-                      <div className={styles.headline}>
-                        {/* <h3>Recent Spaces</h3> */}
-                        <div className={styles.headlineBottomBorder}> </div>
-                        <Link
-                          className={styles.headline__link}
-                          href={`${params.tenant}/viewall/${existInTenant ? "featured" : "global"}?spaceCardType=user`}
-                        >
-                          View All
-                        </Link>
-                      </div>
+              <TabMenu
+                menus={menuFeatured}
+                value={tabValueFeatured}
+                setTabValue={setTabValueFeatured}
+                variant="outlined"
+                size="large"
+                containerStyle={{ margin: "none" }}
+                childrenContainerStyle={{ marginTop: "0" }}
+                //fluid={true}
+              >
+                <TabContent id="Recent Post" value={tabValueFeatured}>
+                  <div className={styles.headline}>
+                    {/* <h3>Recent Spaces</h3> */}
+                    <div className={styles.headlineBottomBorder}> </div>
+                    <Link
+                      className={styles.headline__link}
+                      // href={`${params.tenant}/viewall/${existInTenant ? "featured" : "global"}?spaceCardType=user`}
+                      href={`#`}
+                    >
+                      View All
+                    </Link>
+                  </div>
 
-                      <CarouselContainer>
-                        <Spaces
+                  <CarouselContainer>
+                    {latest?.getAllRecentBlogs.blogs.map((blog) => (
+                      <CarouselItem key={blog._id}>
+                        <div className={styles.discovery__card}>
+                          <RecentPost
+                            key={blog._id}
+                            {...blog}
+                            href={navigate.toSpace({
+                              page: routes.library.blogs,
+                              space: blog.spaceId?.slug,
+                              extension: [blog._id],
+                            })}
+                          />
+                        </div>
+                      </CarouselItem>
+                    ))}
+                    {/* <Spaces
                           loading={userSpacesLoading || globalSpacesLoading}
                           spaces={
                             existInTenant
                               ? (userSpaces?.getAllSpaces.spaces ?? [])
                               : (globalSpaces?.getAllSpacesGlobal.spaces ?? [])
                           }
-                        />
-                      </CarouselContainer>
-                    </TabContent>
-                  </TabMenu>
-                </div>
-              )
+                        /> */}
+                  </CarouselContainer>
+                </TabContent>
+                <TabContent id="Popular Post" value={tabValueFeatured}>
+                  <div className={styles.headline}>
+                    {/* <h3>Recent Spaces</h3> */}
+                    <div className={styles.headlineBottomBorder}> </div>
+                    <Link
+                      className={styles.headline__link}
+                      // href={`${params.tenant}/viewall/${existInTenant ? "featured" : "global"}?spaceCardType=user`}
+                      href={`#`}
+                    >
+                      View All
+                    </Link>
+                  </div>
+
+                  <CarouselContainer>
+                    {popular?.getAllPopularBlogs.blogs.map((blog) => (
+                      <CarouselItem key={blog._id}>
+                        <div className={styles.discovery__card}>
+                          <RecentPost
+                            key={blog._id}
+                            {...blog}
+                            href={navigate.toSpace({
+                              page: routes.library.blogs,
+                              space: blog.spaceId?.slug,
+                              extension: [blog._id],
+                            })}
+                          />
+                        </div>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContainer>
+                </TabContent>
+              </TabMenu>
             )}
             {/* <div>
               <div className={styles.headline}>

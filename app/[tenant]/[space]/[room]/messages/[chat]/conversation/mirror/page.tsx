@@ -17,6 +17,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 import { usePanel } from "context/Panel.context";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -39,7 +40,7 @@ const defaultMeetupDetails: TMeetupDetails = {
 const MeetupMirror = ({ params, searchParams }: PageProps) => {
   // console.log({ params, searchParams });
 
-  const { profile } = params;
+  const { chat } = params;
   // const chatId = searchParams["chatId"];
   const meetup = searchParams["meetup"];
   const [tabValue, setTabValue] =
@@ -60,9 +61,10 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
   });
+  const isMd = useMediaQuery("md");
 
   const handleJoinMeet = async () => {
-    if (!profile) return notification("error", "No profile found !!!");
+    if (!chat) return notification("error", "chat not found !!!");
 
     // const streamRoute = navigate.toSpace(
     //   {
@@ -77,15 +79,15 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
       {
         page: routes.library.meetups,
         extension: [meetup, "stream"],
-        queryParams: { chatId: profile },
+        queryParams: { chatId: chat },
       },
       isRoom,
       isMeetup,
     );
 
-    updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
+    updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
     router.push(streamRoute);
-    closePanel("right");
+    if (isMd) closePanel("right");
   };
 
   // const backRoute = navigate.toSpace(

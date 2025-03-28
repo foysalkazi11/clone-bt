@@ -34,6 +34,7 @@ import SpaceMenu from "./menu/Space";
 import SettingsMenu from "./menu/Settings";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faArrowRight } from "@fortawesome/pro-regular-svg-icons";
+import { MobileSidePanelMenu } from "@atomic/organism/UserMenu/User.component";
 
 const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
 type TMenuType = (typeof PARENT_MENU)[number];
@@ -170,14 +171,15 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             </button>
           ))}
           {isMobile && (
-            <button
-              onClick={() =>
-                router.push(navigation.toTenant(routes.userProfile))
-              }
-            >
-              <Avatar size={24} src={image} />
-              Profile
-            </button>
+            <MobileSidePanelMenu />
+            // <button
+            //   onClick={() =>
+            //     router.push(navigation.toTenant(routes.userProfile))
+            //   }
+            // >
+            //   <Avatar size={24} src={image} />
+            //   Profile
+            // </button>
           )}
         </footer>
       </div>
