@@ -88,10 +88,7 @@ gql(`
     space {
       _id
     }
-    projectStateId {
-      _id
-      stateName
-    }
+    projectStateId
   }
 `);
 

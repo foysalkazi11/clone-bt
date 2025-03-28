@@ -40,6 +40,8 @@ import useTicketDetail from "@atomic/pages/toolbox/tasks/hooks/useTicketDetail";
 import { TProjectStatus, TTicket } from "./types";
 import { createPortal } from "react-dom";
 import Ticket from "./partials/Ticket";
+import { Toast } from "node_modules/react-toastify/dist/components";
+import { toastError } from "library/toast";
 
 const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
   const [columns, setColumns] = useState<TProjectStatus[]>([]);
@@ -58,13 +60,18 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
       setColumns(data.getAllProjectState || []);
     },
   });
-  const { data } = useQuery(GET_TASKS_FOR_ACTIVE_SPRINT, {
+  const { error } = useQuery(GET_TASKS_FOR_ACTIVE_SPRINT, {
     variables: {
       projectId: params.project,
     },
     onCompleted(data) {
       if (!data) return;
-      setTickets(data.getAllTasksForAnActiveSprint || []);
+      setTickets([...data.getAllTasksForAnActiveSprint]);
+    },
+    onError() {
+      toastError(
+        "You do not have any active sprint. Do it from the backlog page",
+      );
     },
   });
 
@@ -112,20 +119,7 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
 
         if (activeIdx === -1 || overIdx === -1) return tickets;
 
-        // Clone tickets array (to avoid direct state mutation)
-        const updatedTickets = [...tickets];
-
-        // Clone the active ticket to modify it safely
-        const activeTicket = { ...updatedTickets[activeIdx] };
-        const overTicket = updatedTickets[overIdx]; // Reference over ticket
-
-        // If moving between different columns, update projectStateId safely
-        if (activeTicket.projectStateId._id !== overTicket.projectStateId._id) {
-          activeTicket.projectStateId = { ...overTicket.projectStateId }; // Safe update
-        }
-
-        // Update the cloned array
-        updatedTickets[activeIdx] = activeTicket;
+        tickets[activeIdx].projectStateId = tickets[overIdx].projectStateId;
 
         return arrayMove(tickets, activeIdx, overIdx);
       });
@@ -133,6 +127,17 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
 
     const isOverAColumn = over.data.current?.type === "Column";
     if (isActiveATicket && isOverAColumn) {
+      setTickets((tickets) => {
+        const activeIdx = tickets.findIndex((col) => col._id === activeId);
+
+        if (activeIdx === -1) return tickets;
+
+        const activeTicket = { ...tickets[activeIdx] };
+        activeTicket.projectStateId = overId as string;
+        tickets[activeIdx] = activeTicket;
+
+        return arrayMove(tickets, activeIdx, activeIdx);
+      });
     }
   };
 
@@ -221,12 +226,17 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
                 status={status}
                 tickets={
                   tickets.filter(
-                    (ticket) => ticket.projectStateId._id === status._id,
+                    (ticket) => ticket.projectStateId === status._id,
                   ) || []
                 }
               />
             ))}
           </SortableContext>
+          <li>
+            <button className="h-8 w-8 bg-gray-50">
+              <Icon icon={faPlus} />
+            </button>
+          </li>
         </ul>
         {createPortal(
           <DragOverlay>

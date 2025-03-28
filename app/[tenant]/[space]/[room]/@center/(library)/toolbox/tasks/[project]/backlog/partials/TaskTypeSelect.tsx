@@ -1,4 +1,5 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import { ISSUE_TYPES } from "@atomic/pages/toolbox/tasks/data/Backlog";
 import { icon } from "@fortawesome/fontawesome-svg-core";
 import {
   faBookBookmark,
@@ -27,19 +28,18 @@ const TaskTypeSelect = (props: TaskTypeSelect) => {
   return (
     <TippyPopover
       interactive
+      trigger="click"
       placement="top-start"
       visible={show}
       content={show && <Options active={type} onChange={onChange} />}
       onClickOutside={() => setShow(false)}
     >
       <button
+        type="button"
         className="rounded-sm hover:bg-gray-100 flex justify-center items-center gap-1 w-10 py-1 mr-1"
         onClick={() => setShow(true)}
       >
-        <Icon
-          icon={TASK_DICTIONARY[type].icon}
-          color={TASK_DICTIONARY[type].color}
-        />
+        <Icon icon={ISSUE_TYPES[type].icon} color={ISSUE_TYPES[type].color} />
         <Icon icon={faChevronDown} size={10} />
       </button>
     </TippyPopover>
@@ -57,7 +57,7 @@ const Options = ({
 }) => {
   return (
     <ul className="bg-white w-28 py-2 shadow-md">
-      {Object.entries(TASK_DICTIONARY).map(([key, value]) => {
+      {Object.entries(ISSUE_TYPES).map(([key, value]) => {
         return (
           <li
             key={key}
@@ -71,40 +71,4 @@ const Options = ({
       })}
     </ul>
   );
-};
-
-type TaskDictionary = {
-  [key in IssueEnum]: {
-    label: string;
-    icon: TFontawesomeIcon;
-    color: string;
-  };
-};
-
-const TASK_DICTIONARY: TaskDictionary = {
-  [IssueEnum.Task]: {
-    label: "Task",
-    icon: faSquareCheck,
-    color: "#759CE7",
-  },
-  [IssueEnum.Bug]: {
-    label: "Bug",
-    icon: faBug,
-    color: "#EF4444",
-  },
-  [IssueEnum.Story]: {
-    label: "Story",
-    icon: faBookBookmark,
-    color: "#AA8AB8",
-  },
-  [IssueEnum.Epic]: {
-    label: "Epic",
-    icon: faMountain,
-    color: "#FB8946",
-  },
-  [IssueEnum.Subtask]: {
-    label: "Subtask",
-    icon: faCheckCircle,
-    color: "#57B3A8",
-  },
 };

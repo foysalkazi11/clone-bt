@@ -19,7 +19,15 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import { IssueEnum, TaskLevelEnum } from "@type/graphql";
 
-export const PRIORITY_LEVELS = {
+type Dictionary = {
+  [key in string]: {
+    label: string;
+    icon: TFontawesomeIcon;
+    color: string;
+  };
+};
+
+export const PRIORITY_LEVELS: Dictionary = {
   [TaskLevelEnum.High]: {
     icon: faDiamondExclamation,
     color: "#1223",
@@ -37,7 +45,7 @@ export const PRIORITY_LEVELS = {
   },
 };
 
-export const ENERGY_LEVELS = {
+export const ENERGY_LEVELS: Dictionary = {
   [TaskLevelEnum.High]: {
     icon: faBatteryFull,
     color: "#FF0000",
@@ -55,7 +63,7 @@ export const ENERGY_LEVELS = {
   },
 };
 
-export const ISSUE_TYPES = {
+export const ISSUE_TYPES: Dictionary = {
   [IssueEnum.Bug]: {
     icon: faBug,
     color: "#FF0000",
@@ -66,19 +74,14 @@ export const ISSUE_TYPES = {
     color: "#6495ED",
     label: "Task",
   },
-  [IssueEnum.Subtask]: {
+  [IssueEnum.Todo]: {
+    label: "Todo",
     icon: faCheckCircle,
-    color: "#20B2AA",
-    label: "Subtask",
+    color: "#57B3A8",
   },
-  // [IssueEnum.Todo]: {
-  //   icon: faBookmark,
-  //   color: "",
-  //   label: "To-do",
-  // },
 };
 
-export const EFFORT = {
+export const EFFORT: Dictionary = {
   [TaskLevelEnum.High]: {
     icon: faGaugeHigh,
     color: "#FF0000",
