@@ -3824,6 +3824,7 @@ export type ProjectKeyType = {
 
 export type ProjectState = {
   __typename?: "ProjectState";
+  _id: Scalars["ID"]["output"];
   createdBy?: Maybe<UserProfile>;
   order?: Maybe<Scalars["Int"]["output"]>;
   projectId: Project;
@@ -12584,6 +12585,20 @@ export type CreateNewProjectMutationVariables = Exact<{
 export type CreateNewProjectMutation = {
   __typename?: "Mutation";
   createNewProject: { __typename?: "Project"; _id: string };
+};
+
+export type ProjectStateQueryVariables = Exact<{
+  projectId: Scalars["ID"]["input"];
+}>;
+
+export type ProjectStateQuery = {
+  __typename?: "Query";
+  getAllProjectState: Array<{
+    __typename?: "ProjectState";
+    _id: string;
+    stateName: string;
+    order?: number | null;
+  }>;
 };
 
 export type SprintsQueryVariables = Exact<{
@@ -35824,6 +35839,56 @@ export const CreateNewProjectDocument = {
   CreateNewProjectMutation,
   CreateNewProjectMutationVariables
 >;
+export const ProjectStateDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ProjectState" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "projectId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllProjectState" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "projectId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "projectId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+                { kind: "Field", name: { kind: "Name", value: "order" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ProjectStateQuery, ProjectStateQueryVariables>;
 export const SprintsDocument = {
   kind: "Document",
   definitions: [

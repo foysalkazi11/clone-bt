@@ -23,6 +23,16 @@ export const CREATE_PROJECT = gql(`
   }
 `);
 
+export const GET_ALL_PROJECT_STATE = gql(`
+  query ProjectState($projectId: ID!) {
+    getAllProjectState(projectId: $projectId) {
+      _id
+      stateName
+      order
+    }
+  }
+`);
+
 export const GET_ALL_SPRINTS = gql(`
   query Sprints($input: getAllSprintsInput!) {
     getAllSprintForAProject(input: $input) {

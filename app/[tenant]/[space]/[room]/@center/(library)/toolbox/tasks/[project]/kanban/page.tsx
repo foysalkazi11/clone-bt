@@ -11,18 +11,39 @@ import {
   faSliders,
   faTasks,
 } from "@fortawesome/pro-regular-svg-icons";
-import React, { Fragment } from "react";
+import React, { Fragment, useMemo, useState } from "react";
 import {
   DndContext,
   PointerSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import Columns from "./partials/Column";
 import TaskMenu from "@atomic/pages/toolbox/tasks/partials/Menu";
 import Menu from "@atomic/atoms/Menu/Menu.component";
+import { useQuery } from "@apollo/client";
+import { GET_ALL_PROJECT_STATE } from "@graphql/tasks.graphql";
+import useTicketDetail from "@atomic/pages/toolbox/tasks/hooks/useTicketDetail";
+import { TProjectStatus } from "./types";
 
 const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
+  const ticket = useTicketDetail();
+  const [columns, setColumns] = useState<TProjectStatus[]>([]);
+  const { data } = useQuery(GET_ALL_PROJECT_STATE, {
+    variables: {
+      projectId: params.project,
+    },
+    onCompleted(data) {
+      if (!data) return;
+      setColumns(data.getAllProjectState || []);
+    },
+  });
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -30,6 +51,11 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
       },
     }),
   );
+  const columnIds = useMemo(
+    () => columns.map((column) => column._id),
+    [columns],
+  );
+
   return (
     <Fragment>
       <Actionbar
@@ -78,9 +104,11 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
       <TaskMenu project={params.project} />
       <DndContext sensors={sensors}>
         <ul className="flex gap-4 p-4 pt-6 min-h-full overflow-auto">
-          {Categories.map((category) => (
-            <Columns key={category.title} {...category} />
-          ))}
+          <SortableContext items={columnIds}>
+            {data?.getAllProjectState.map((state) => (
+              <Columns key={state.stateName} {...state} />
+            ))}
+          </SortableContext>
         </ul>
       </DndContext>
     </Fragment>
@@ -88,9 +116,3 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
 };
 
 export default TasksCenter;
-
-const Categories = [
-  { title: "To Do", icon: faTasks, type: "todo" },
-  { title: "In Progress", icon: faTasks, type: "inprogress" },
-  { title: "Done", icon: faTasks, type: "done" },
-];

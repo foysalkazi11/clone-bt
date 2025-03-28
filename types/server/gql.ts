@@ -174,6 +174,7 @@ type Documents = {
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n": typeof types.GetSharedSpacesDocument;
   "\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n": typeof types.GetAllProjectsDocument;
   "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n": typeof types.CreateNewProjectDocument;
+  "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n": typeof types.ProjectStateDocument;
   "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        _id\n        name\n        startDate\n        endDate\n        isActive\n      }\n    }\n  }\n": typeof types.SprintsDocument;
   "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      _id\n    }\n  }\n": typeof types.CreateSprintDocument;
   "\n  mutation EditSprint($input: EditSprint!) {\n    editASprint(input: $input) {\n      _id\n    }\n  }\n": typeof types.EditSprintDocument;
@@ -545,6 +546,8 @@ const documents: Documents = {
     types.GetAllProjectsDocument,
   "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n":
     types.CreateNewProjectDocument,
+  "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n":
+    types.ProjectStateDocument,
   "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        _id\n        name\n        startDate\n        endDate\n        isActive\n      }\n    }\n  }\n":
     types.SprintsDocument,
   "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      _id\n    }\n  }\n":
@@ -1619,6 +1622,12 @@ export function gql(
 export function gql(
   source: "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n",
 ): (typeof documents)["\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n",
+): (typeof documents)["\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

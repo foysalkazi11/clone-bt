@@ -21,12 +21,10 @@ import Settings from "./partials/Settings";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { defaultTicket, ticketSchema } from "./schema";
+import useTicketDetail from "@atomic/pages/toolbox/tasks/hooks/useTicketDetail";
 
 const KanbanDetail = () => {
-  const searchParams = useSearchParams();
-  const ticket = searchParams.get("ticket");
-
-  const { openPanel, closePanel } = usePanel();
+  const ticket = useTicketDetail();
   const methods = useForm({
     resolver: zodResolver(ticketSchema),
     defaultValues: defaultTicket,
@@ -38,14 +36,6 @@ const KanbanDetail = () => {
     },
     skip: !ticket,
   });
-
-  useEffect(() => {
-    if (ticket) {
-      openPanel("right");
-    } else {
-      closePanel("right");
-    }
-  }, [closePanel, openPanel, ticket]);
 
   const details = data?.getATask;
   if (!details) return <p>Loading</p>;

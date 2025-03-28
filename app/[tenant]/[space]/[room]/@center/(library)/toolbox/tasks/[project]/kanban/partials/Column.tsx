@@ -10,32 +10,20 @@ import {
   faInfo,
   faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Task from "./Task";
-import { ca } from "date-fns/locale";
+import { TProjectStatus } from "../types";
 
-interface ColumnProps {
-  title: string;
-  icon: any;
-  type: string;
-}
-
-const Column = (category: ColumnProps) => {
+const Column = (status: TProjectStatus) => {
   const { isOver, setNodeRef } = useDroppable({
-    id: category.type,
+    id: status._id,
   });
   const style = {
     color: isOver ? "green" : undefined,
   };
   return (
-    <li
-      key={category.title}
-      ref={setNodeRef}
-      style={style}
-      className="w-1/3 bg-gray-100"
-    >
+    <li ref={setNodeRef} style={style} className="w-[300px] bg-gray-100">
       <h4 className="flex justify-between items-center p-2 text-lg">
-        {category.title}
+        {status.stateName}
         <div className="flex">
           <IconButton
             icon={faPlus}
@@ -47,7 +35,7 @@ const Column = (category: ColumnProps) => {
         </div>
       </h4>
       <ul>
-        {Issues.filter((issue) => issue.type === category.type).map((issue) => (
+        {Issues.filter((issue) => issue.type === status._id).map((issue) => (
           <Task key={issue.title} {...issue} />
         ))}
       </ul>
