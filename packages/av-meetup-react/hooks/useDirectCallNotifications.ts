@@ -54,25 +54,24 @@ export function useDirectCallNotifications({
   );
 
   useEffect(() => {
-    if (callbacks.onMeetInitiated)
-      channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
+    if (callbacks.onMeetRejected)
+      channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
     console.log("On meet initiated triggered:", callbacks);
     if (callbacks.onMeetAccepted)
       channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
-    console.log("On meet accepted triggered:", callbacks);
-    if (callbacks.onMeetRejected)
-      channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
+    if (callbacks.onMeetInitiated)
+      channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
     if (callbacks.onMeetEnded)
       channel?.bind(DirectCallEventEnum.Ended, callbacks.onMeetEnded);
     if (callbacks.onMeetJoined)
       channel?.bind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
-    if (callbacks.onMeetJoinSoon)
-      channel?.bind(DirectCallEventEnum.JoinSoon, callbacks.onMeetJoinSoon);
+    // if (callbacks.onMeetJoinSoon)
+    //   channel?.bind(DirectCallEventEnum.JoinSoon, callbacks.onMeetJoinSoon);
     if (callbacks.onMeetOnHold)
-      channel?.bind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
+      channel?.bind(DirectCallEventEnum.OnHold, callbacks.onMeetOnHold);
     if (callbacks.onMeetResumeRequired)
       channel?.bind(
-        DirectCallEventEnum.ResumeRequired,
+        DirectCallEventEnum.Resumed,
         callbacks.onMeetResumeRequired,
       );
 
@@ -88,11 +87,13 @@ export function useDirectCallNotifications({
         channel?.unbind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
       if (callbacks.onMeetJoined)
         channel?.unbind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
+      if (callbacks.onMeetEnded)
+        channel?.unbind(DirectCallEventEnum.Ended, callbacks.onMeetEnded);
       if (callbacks.onMeetOnHold)
-        channel?.unbind(DirectCallEventEnum.Hold, callbacks.onMeetOnHold);
+        channel?.unbind(DirectCallEventEnum.OnHold, callbacks.onMeetOnHold);
       if (callbacks.onMeetResumeRequired)
         channel?.unbind(
-          DirectCallEventEnum.ResumeRequired,
+          DirectCallEventEnum.Resumed,
           callbacks.onMeetResumeRequired,
         );
     };
