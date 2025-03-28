@@ -1,7 +1,5 @@
-import React from "react";
-
 const Reports = () => {
-  return <div>Reports</div>;
+  return null;
 };
 
 export default Reports;
