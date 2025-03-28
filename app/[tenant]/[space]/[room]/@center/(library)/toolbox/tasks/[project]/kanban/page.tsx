@@ -14,6 +14,10 @@ import {
 import React, { Fragment, useMemo, useState } from "react";
 import {
   DndContext,
+  DragEndEvent,
+  DragOverEvent,
+  DragOverlay,
+  DragStartEvent,
   PointerSensor,
   useSensor,
   useSensors,
@@ -24,18 +28,28 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import Columns from "./partials/Column";
+import Column from "./partials/Column";
 import TaskMenu from "@atomic/pages/toolbox/tasks/partials/Menu";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import { useQuery } from "@apollo/client";
-import { GET_ALL_PROJECT_STATE } from "@graphql/tasks.graphql";
+import {
+  GET_ALL_PROJECT_STATE,
+  GET_TASKS_FOR_ACTIVE_SPRINT,
+} from "@graphql/tasks.graphql";
 import useTicketDetail from "@atomic/pages/toolbox/tasks/hooks/useTicketDetail";
-import { TProjectStatus } from "./types";
+import { TProjectStatus, TTicket } from "./types";
+import { createPortal } from "react-dom";
+import Ticket from "./partials/Ticket";
 
 const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
-  const ticket = useTicketDetail();
   const [columns, setColumns] = useState<TProjectStatus[]>([]);
-  const { data } = useQuery(GET_ALL_PROJECT_STATE, {
+  const [tickets, setTickets] = useState<TTicket[]>([]);
+  const [draggingColumn, setDraggingColumn] = useState<TProjectStatus | null>(
+    null,
+  );
+  const [draggingTicket, setDraggingTicket] = useState<TTicket | null>(null);
+
+  useQuery(GET_ALL_PROJECT_STATE, {
     variables: {
       projectId: params.project,
     },
@@ -44,6 +58,16 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
       setColumns(data.getAllProjectState || []);
     },
   });
+  const { data } = useQuery(GET_TASKS_FOR_ACTIVE_SPRINT, {
+    variables: {
+      projectId: params.project,
+    },
+    onCompleted(data) {
+      if (!data) return;
+      setTickets(data.getAllTasksForAnActiveSprint || []);
+    },
+  });
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -56,6 +80,87 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
     [columns],
   );
 
+  const onDragStart = (event: DragStartEvent) => {
+    if (!event.active.data.current) return;
+    const { type, column, ticket } = event.active.data.current;
+    if (type === "Column") return setDraggingColumn(column);
+    if (type === "Ticket") return setDraggingTicket(ticket);
+  };
+
+  const onDragOver = (event: DragOverEvent) => {
+    const { active, over } = event;
+
+    // If the dragEnd was not under a valid droppable element we skip
+    if (!over) return;
+
+    const activeId = active.id;
+    const overId = over.id;
+
+    // If we drag and drop at the same thing
+    if (activeId === overId) return;
+
+    const isActiveATicket = active.data.current?.type === "Ticket";
+    const isOverATask = over.data.current?.type === "Ticket";
+
+    if (!isActiveATicket) return;
+
+    // If one task was dragged and dropped into another task. It could be within the same column or on the different column
+    if (isActiveATicket && isOverATask) {
+      setTickets((tickets) => {
+        const activeIdx = tickets.findIndex((col) => col._id === activeId);
+        const overIdx = tickets.findIndex((col) => col._id === overId);
+
+        if (activeIdx === -1 || overIdx === -1) return tickets;
+
+        // Clone tickets array (to avoid direct state mutation)
+        const updatedTickets = [...tickets];
+
+        // Clone the active ticket to modify it safely
+        const activeTicket = { ...updatedTickets[activeIdx] };
+        const overTicket = updatedTickets[overIdx]; // Reference over ticket
+
+        // If moving between different columns, update projectStateId safely
+        if (activeTicket.projectStateId._id !== overTicket.projectStateId._id) {
+          activeTicket.projectStateId = { ...overTicket.projectStateId }; // Safe update
+        }
+
+        // Update the cloned array
+        updatedTickets[activeIdx] = activeTicket;
+
+        return arrayMove(tickets, activeIdx, overIdx);
+      });
+    }
+
+    const isOverAColumn = over.data.current?.type === "Column";
+    if (isActiveATicket && isOverAColumn) {
+    }
+  };
+
+  const onDragEnd = (event: DragEndEvent) => {
+    setDraggingColumn(null);
+    setDraggingTicket(null);
+
+    const { active, over } = event;
+
+    // If the dragEnd was not under a valid droppable element we skip
+    if (!over) return;
+
+    const activeColumnId = active.id;
+    const overColumnId = over.id;
+
+    // If we drag and drop at the same column position
+    if (activeColumnId === overColumnId) return;
+
+    setColumns((columns) => {
+      const activeColumnIdx = columns.findIndex(
+        (col) => col._id === activeColumnId,
+      );
+      const overColumnIdx = columns.findIndex(
+        (col) => col._id === overColumnId,
+      );
+      return arrayMove(columns, activeColumnIdx, overColumnIdx);
+    });
+  };
   return (
     <Fragment>
       <Actionbar
@@ -102,14 +207,40 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
         </Menu>
       </Actionbar>
       <TaskMenu project={params.project} />
-      <DndContext sensors={sensors}>
-        <ul className="flex gap-4 p-4 pt-6 min-h-full overflow-auto">
+      <DndContext
+        sensors={sensors}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+      >
+        <ul className="flex gap-4 p-4 pt-6 overflow-auto">
           <SortableContext items={columnIds}>
-            {data?.getAllProjectState.map((state) => (
-              <Columns key={state.stateName} {...state} />
+            {columns.map((status) => (
+              <Column
+                key={status.stateName}
+                status={status}
+                tickets={
+                  tickets.filter(
+                    (ticket) => ticket.projectStateId._id === status._id,
+                  ) || []
+                }
+              />
             ))}
           </SortableContext>
         </ul>
+        {createPortal(
+          <DragOverlay>
+            {draggingColumn && (
+              <div className="bg-white border border-gray-300 p-2 opacity-80">
+                <h4 className="text-black text-lg">
+                  {draggingColumn.stateName}
+                </h4>
+              </div>
+            )}
+            {draggingTicket && <Ticket {...draggingTicket} />}
+          </DragOverlay>,
+          document.body,
+        )}
       </DndContext>
     </Fragment>
   );

@@ -89,6 +89,7 @@ gql(`
       _id
     }
     projectStateId {
+      _id
       stateName
     }
   }
@@ -97,6 +98,14 @@ gql(`
 export const GET_TASKS_BY_SPRINT = gql(`
   query Tasks($sprintId: ID) {
     getAllTasksForASprint(sprintId: $sprintId) {
+      ...Task
+    }
+  }
+`);
+
+export const GET_TASKS_FOR_ACTIVE_SPRINT = gql(`
+  query ActiveTasks($projectId: ID!) {
+    getAllTasksForAnActiveSprint(projectId: $projectId) {
       ...Task
     }
   }

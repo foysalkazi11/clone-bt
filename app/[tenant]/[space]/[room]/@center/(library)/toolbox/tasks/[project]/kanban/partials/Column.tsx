@@ -2,78 +2,75 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
-import { useDroppable } from "@dnd-kit/core";
-import React from "react";
+import { CSS } from "@dnd-kit/utilities";
+import React, { useMemo } from "react";
 
 import {
   faEllipsisV,
   faInfo,
   faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
-import Task from "./Task";
-import { TProjectStatus } from "../types";
+import Task from "./Ticket";
+import { TProjectStatus, TTicket } from "../types";
+import { SortableContext, useSortable } from "@dnd-kit/sortable";
 
-const Column = (status: TProjectStatus) => {
-  const { isOver, setNodeRef } = useDroppable({
+interface ColumnProps {
+  status: TProjectStatus;
+  tickets: TTicket[];
+}
+const Column = (props: ColumnProps) => {
+  const { status, tickets } = props;
+  const {
+    setNodeRef,
+    attributes,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: status._id,
+    data: {
+      type: "Column",
+      column: status,
+    },
   });
-  const style = {
-    color: isOver ? "green" : undefined,
-  };
+  const ticketIds = useMemo(
+    () => tickets.map((ticket) => ticket._id),
+    [tickets],
+  );
   return (
-    <li ref={setNodeRef} style={style} className="w-[300px] bg-gray-100">
-      <h4 className="flex justify-between items-center p-2 text-lg">
-        {status.stateName}
+    <li ref={setNodeRef} className="w-[300px] bg-gray-50">
+      <header
+        {...attributes}
+        {...listeners}
+        className="flex justify-between items-center p-2 "
+      >
+        <h4 className="flex items-center text-black text-lg">
+          {status.stateName}
+          <i className="ml-4 text-xs bg-gray-300 py-1 px-2 rounded">
+            {tickets.length}
+          </i>
+        </h4>
         <div className="flex">
           <IconButton
             icon={faPlus}
             size={24}
+            color="transparent"
             variant="outline"
             className="mr-1"
           />
-          <IconButton icon={faEllipsisV} size={24} variant="outline" />
+          <IconButton icon={faEllipsisV} size={24} />
         </div>
-      </h4>
-      <ul>
-        {Issues.filter((issue) => issue.type === status._id).map((issue) => (
-          <Task key={issue.title} {...issue} />
-        ))}
+      </header>
+      <ul className="min-h-[30rem]">
+        <SortableContext items={ticketIds}>
+          {tickets.map((issue) => (
+            <Task key={issue._id} {...issue} />
+          ))}
+        </SortableContext>
       </ul>
     </li>
   );
 };
 
 export default Column;
-
-const Issues = [
-  { title: "Enter meetup by pascode and flow", type: "todo" },
-  { title: "Issue 2", type: "inprogress" },
-  { title: "Issue 3", type: "done" },
-  { title: "Issue 4", type: "todo" },
-  { title: "Issue 5", type: "inprogress" },
-  { title: "Issue 6", type: "done" },
-  { title: "Issue 7", type: "todo" },
-  { title: "Issue 8", type: "inprogress" },
-  { title: "Issue 9", type: "done" },
-  { title: "Issue 10", type: "todo" },
-  { title: "Issue 11", type: "inprogress" },
-  { title: "Issue 12", type: "done" },
-  { title: "Issue 13", type: "todo" },
-  { title: "Issue 14", type: "inprogress" },
-  // { title: "Issue 15", type: "done" },
-  // { title: "Issue 16", type: "todo" },
-  // { title: "Issue 17", type: "inprogress" },
-  // { title: "Issue 18", type: "done" },
-  // { title: "Issue 19", type: "todo" },
-  // { title: "Issue 20", type: "inprogress" },
-  // { title: "Issue 21", type: "done" },
-  // { title: "Issue 22", type: "todo" },
-  // { title: "Issue 23", type: "inprogress" },
-  // { title: "Issue 24", type: "done" },
-  // { title: "Issue 25", type: "todo" },
-  // { title: "Issue 26", type: "inprogress" },
-  // { title: "Issue 27", type: "done" },
-  // { title: "Issue 28", type: "todo" },
-  // { title: "Issue 29", type: "inprogress" },
-  // { title: "Issue 30", type: "done" },
-];
