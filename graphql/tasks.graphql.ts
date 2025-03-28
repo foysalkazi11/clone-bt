@@ -33,6 +33,14 @@ export const GET_ALL_PROJECT_STATE = gql(`
   }
 `);
 
+export const EDIT_PROJECT_STATE = gql(`
+  mutation EditAProjectState($input: EditProjectState!) {
+    editAProjectState(input: $input) {
+      _id
+    }
+  }
+`);
+
 export const GET_ALL_SPRINTS = gql(`
   query Sprints($input: getAllSprintsInput!) {
     getAllSprintForAProject(input: $input) {
@@ -119,6 +127,14 @@ export const GET_TASK = gql(`
 export const CREATE_TASK = gql(`
   mutation CreateTask($input: CreateNewTaskInput!) {
     createNewTask(input: $input) {
+      ...Task
+    }
+  }
+`);
+
+export const EDIT_TAKS = gql(`
+  mutation EditATask($input: EditATask!) {
+    editATask(input: $input) {
       ...Task
     }
   }

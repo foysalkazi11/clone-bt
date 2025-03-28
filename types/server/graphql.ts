@@ -842,6 +842,7 @@ export type CreateEditSprint = {
   endDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<Scalars["Int"]["input"]>;
   startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
 };
 
@@ -12607,6 +12608,15 @@ export type ProjectStateQuery = {
   }>;
 };
 
+export type EditAProjectStateMutationVariables = Exact<{
+  input: EditProjectState;
+}>;
+
+export type EditAProjectStateMutation = {
+  __typename?: "Mutation";
+  editAProjectState: { __typename?: "ProjectState"; _id: string };
+};
+
 export type SprintsQueryVariables = Exact<{
   input: GetAllSprintsInput;
 }>;
@@ -12752,6 +12762,33 @@ export type CreateTaskMutationVariables = Exact<{
 export type CreateTaskMutation = {
   __typename?: "Mutation";
   createNewTask: {
+    __typename?: "Task";
+    _id: string;
+    name: string;
+    type: IssueEnum;
+    priority?: TaskLevelEnum | null;
+    effort?: TaskLevelEnum | null;
+    order?: number | null;
+    taskId: string;
+    energy?: TaskLevelEnum | null;
+    dueDate?: any | null;
+    access: SpaceAccessEnum;
+    description?: string | null;
+    projectStateId: string;
+    reporter: { __typename?: "UserProfile"; _id: string };
+    assignee: { __typename?: "UserProfile"; _id: string };
+    sprintId: { __typename?: "Sprint"; _id: string };
+    space?: { __typename?: "BasicSpace"; _id: string } | null;
+  };
+};
+
+export type EditATaskMutationVariables = Exact<{
+  input: EditATask;
+}>;
+
+export type EditATaskMutation = {
+  __typename?: "Mutation";
+  editATask: {
     __typename?: "Task";
     _id: string;
     name: string;
@@ -35913,6 +35950,60 @@ export const ProjectStateDocument = {
     },
   ],
 } as unknown as DocumentNode<ProjectStateQuery, ProjectStateQueryVariables>;
+export const EditAProjectStateDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditAProjectState" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditProjectState" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAProjectState" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EditAProjectStateMutation,
+  EditAProjectStateMutationVariables
+>;
 export const SprintsDocument = {
   kind: "Document",
   definitions: [
@@ -36555,6 +36646,125 @@ export const CreateTaskDocument = {
     },
   ],
 } as unknown as DocumentNode<CreateTaskMutation, CreateTaskMutationVariables>;
+export const EditATaskDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditATask" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditATask" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editATask" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Task" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "reporter" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "effort" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
+          { kind: "Field", name: { kind: "Name", value: "energy" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "space" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditATaskMutation, EditATaskMutationVariables>;
 export const CreateTenantDocument = {
   kind: "Document",
   definitions: [

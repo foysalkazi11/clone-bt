@@ -31,8 +31,9 @@ import {
 import Column from "./partials/Column";
 import TaskMenu from "@atomic/pages/toolbox/tasks/partials/Menu";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import {
+  EDIT_PROJECT_STATE,
   GET_ALL_PROJECT_STATE,
   GET_TASKS_FOR_ACTIVE_SPRINT,
 } from "@graphql/tasks.graphql";
@@ -74,6 +75,7 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
       );
     },
   });
+  const [editProjectState] = useMutation(EDIT_PROJECT_STATE);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -114,29 +116,40 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
     // If one task was dragged and dropped into another task. It could be within the same column or on the different column
     if (isActiveATicket && isOverATask) {
       setTickets((tickets) => {
-        const activeIdx = tickets.findIndex((col) => col._id === activeId);
-        const overIdx = tickets.findIndex((col) => col._id === overId);
+        const newTickets = [...tickets];
 
-        if (activeIdx === -1 || overIdx === -1) return tickets;
+        const activeIdx = newTickets.findIndex((col) => col._id === activeId);
+        const overIdx = newTickets.findIndex((col) => col._id === overId);
 
-        tickets[activeIdx].projectStateId = tickets[overIdx].projectStateId;
+        if (activeIdx === -1 || overIdx === -1) return newTickets;
 
-        return arrayMove(tickets, activeIdx, overIdx);
+        newTickets[activeIdx] = {
+          ...newTickets[activeIdx],
+          projectStateId: overId as string,
+        };
+
+        return arrayMove(newTickets, activeIdx, overIdx);
       });
     }
 
     const isOverAColumn = over.data.current?.type === "Column";
     if (isActiveATicket && isOverAColumn) {
       setTickets((tickets) => {
-        const activeIdx = tickets.findIndex((col) => col._id === activeId);
+        const newTickets = [...tickets];
+        const activeIdx = newTickets.findIndex((col) => col._id === activeId);
 
-        if (activeIdx === -1) return tickets;
+        if (activeIdx === -1) return newTickets;
 
-        const activeTicket = { ...tickets[activeIdx] };
-        activeTicket.projectStateId = overId as string;
-        tickets[activeIdx] = activeTicket;
+        newTickets[activeIdx] = {
+          ...newTickets[activeIdx],
+          projectStateId: overId as string,
+        };
 
-        return arrayMove(tickets, activeIdx, activeIdx);
+        // const activeTicket = { ...tickets[activeIdx] };
+        // activeTicket.projectStateId = overId as string;
+        // tickets[activeIdx] = activeTicket;
+
+        return arrayMove(newTickets, activeIdx, activeIdx);
       });
     }
   };
@@ -156,14 +169,22 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
     // If we drag and drop at the same column position
     if (activeColumnId === overColumnId) return;
 
-    setColumns((columns) => {
-      const activeColumnIdx = columns.findIndex(
-        (col) => col._id === activeColumnId,
-      );
-      const overColumnIdx = columns.findIndex(
-        (col) => col._id === overColumnId,
-      );
-      return arrayMove(columns, activeColumnIdx, overColumnIdx);
+    const activeColumnIdx = columns.findIndex(
+      (col) => col._id === activeColumnId,
+    );
+    const overColumnIdx = columns.findIndex((col) => col._id === overColumnId);
+
+    const newColumns = arrayMove(columns, activeColumnIdx, overColumnIdx);
+    setColumns(newColumns);
+    editProjectState({
+      variables: {
+        input: {
+          editId: activeColumnId as string,
+          editProjectState: {
+            order: overColumnIdx + 1,
+          },
+        },
+      },
     });
   };
   return (
