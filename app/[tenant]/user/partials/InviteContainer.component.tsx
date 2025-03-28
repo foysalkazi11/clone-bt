@@ -53,7 +53,7 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
 
   // sigh out if logged in with different email address
   const handleSingOut = async (redirectCallBack: () => void = () => {}) => {
-    if (!email || !token)
+    if (!email)
       return notification("error", "Doesn't have sufficient credentials");
     try {
       await authMethods.signOut();
