@@ -203,7 +203,8 @@ export const UserAvatarWithMenu = ({
         {
           title: "Profile",
           icon: faUser,
-          url: `/${tenant}/${routes.userProfile}`,
+          handler: () => router.push(`/${tenant}/${routes.userProfile}`),
+          // url: `/${tenant}/${routes.userProfile}`,
         },
         {
           title: "Log Out",
