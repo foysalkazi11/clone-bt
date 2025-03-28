@@ -24,7 +24,7 @@ const HubDashboard = () => {
             label: "Dashboard",
             icon: faGrid2,
             activeIcon: faGrid2Solid,
-            content: <Dashboard dashboardContainerClassName="pt-8" />,
+            content: <Dashboard />,
           },
           {
             label: "Space List",

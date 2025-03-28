@@ -49,7 +49,7 @@ const TodoItem = ({ text }: { text: string }) => {
             checked={completed}
             onChange={() => setCompleted(!completed)}
           />
-          <span className={`ml-2`}>{text}</span>
+          <span className={`ml-2 text-[14px]`}>{text}</span>
           <span className="absolute left-1 top-1 w-3 h-3 hidden peer-checked:block">
             <svg
               className="fill-current text-white"
