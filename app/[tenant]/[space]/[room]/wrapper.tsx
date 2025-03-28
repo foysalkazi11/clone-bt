@@ -40,7 +40,7 @@ import {
 
 const StreamLayout = ({ children }: any) => {
   const { right, left, rightIcon, toggle, closePanel } = usePanel();
-  const params = useParams<Params>();
+  const params = useParams<Params & { project: string }>();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
   });
@@ -54,7 +54,6 @@ const StreamLayout = ({ children }: any) => {
   const router = useRouter();
   const pathname = usePathname();
   const Wrapper = pathname.includes("/settings") ? Fragment : Panel;
-  const { actions } = usePreview();
   const meetupActions = useMeetupActions();
   const isTablet = useMediaQuery("lg");
   const isMobile = useMediaQuery("md");
@@ -88,7 +87,7 @@ const StreamLayout = ({ children }: any) => {
       width={right ? "33%" : "0%"}
       icon={iconResult?.icon}
       iconSolid={iconResult?.iconSolid}
-      always
+      always={!params.project}
       direction="right"
       open={right}
       onToggle={togglePanel}
