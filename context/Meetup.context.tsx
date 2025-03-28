@@ -24,6 +24,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
+import { useDmMeetNotifications } from "@av-meetup-react/hooks";
 
 interface IMeetupContext {
   userMeetupStatus: {
@@ -142,15 +143,33 @@ const MeetupContextProvider: React.FC<{
     () => (meetup as string) || (searchParams.get("meetupId") as string),
     [meetup, searchParams],
   );
-  const handleMeetInitiated = (data: any) => {
-    alert(`Meeting Initiated: ${JSON.stringify(data)}`);
-    console.log("Events received from Direct Call Notification", data);
-  };
-  useDirectCallNotifications({
+//   const handleMeetInitiated = (data: any) => {
+//     alert(`Meeting Initiated: ${JSON.stringify(data)}`);
+//     console.log("Events received from Direct Call Notification", data);
+//   };
+//   useDirectCallNotifications({
+//     callbacks: {
+//       onMeetInitiated: handleMeetInitiated,
+//     },
+//   });
+//   useDmMeetNotifications({
+//   callbacks: {
+//     onMeetInitiated: handleMeetInitiated,
+//   },
+// });
+useDmMeetNotifications({
     callbacks: {
-      onMeetInitiated: handleMeetInitiated,
+       onMeetInitiated: (data) => console.log("Meet Initiated with ID:", data.id, data),
+
     },
   });
+const { triggerEvent } = useDmMeetNotifications({
+    callbacks: {
+      onMeetInitiated: (data) => console.log("Meet Initiated:", data),
+    },
+  });
+triggerEvent("initiated", { userId: "123", message: "Backend-triggered Meet Start" });
+
   // const meetupId = useMemo(
   //   () => (isMeetup ? (meetup as string) : ""),
   //   [isMeetup, meetup],

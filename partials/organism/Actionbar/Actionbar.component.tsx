@@ -94,8 +94,8 @@ const Actionbar = (props: ActionbarProps) => {
               iconColor={isMobile ? undefined : "primary"}
               onClick={() => {
                 if (goBack) return router.back();
-                if (onBack) router.push(onBack());
-                else if (onCustomBack) onCustomBack();
+                if (onCustomBack) onCustomBack();
+                else if (onBack) router.push(onBack());
                 else toggle("right");
               }}
               {...backIconProps}

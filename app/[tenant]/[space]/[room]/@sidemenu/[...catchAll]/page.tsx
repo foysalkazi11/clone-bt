@@ -151,7 +151,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
               icon: faChalkboard,
             },
             {
-              link: ``,
+              link: routes.library.tasks,
               title: "Task",
               icon: faListCheck,
             },

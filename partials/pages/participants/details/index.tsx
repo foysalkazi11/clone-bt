@@ -2,7 +2,9 @@
 import { useQuery, useReactiveVar } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Status from "@atomic/atoms/Status/Status.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import Actionbar, {
+  ActionbarProps,
+} from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { GET_USER } from "@graphql/user.graphql";
 import { userStatus } from "hooks/api/useActivitiyStatus";
@@ -63,11 +65,12 @@ import { GET_SHARED_SPACES } from "@graphql/space.graphql";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 
-export interface PageProps {
+export interface ProfileFeedProps {
   params: { profile: string; space: string; room: string };
+  actionBarProps?: ActionbarProps;
 }
 
-const ProfileFeed = ({ params }: PageProps) => {
+const ProfileFeed = ({ params, actionBarProps = {} }: ProfileFeedProps) => {
   const { space } = useSpace();
   const { latestPostAndContent, directMessage, location, directMeet } =
     space.hubSettingInfo!?.settings.profileVisibility;
@@ -153,6 +156,7 @@ const ProfileFeed = ({ params }: PageProps) => {
               )}
             </div>
           }
+          {...actionBarProps}
         >
           <div className="flex items-center gap-2">
             <Menu placement="bottom" items={menus}>

@@ -1,17 +1,18 @@
 "use client";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import Avatar, { AvatarProps } from "@atomic/atoms/Avatar/Avatar.component";
 import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
 import {
   faUser,
   faRightFromBracket,
   faRightToBracket,
+  faHeadset,
 } from "@fortawesome/pro-regular-svg-icons";
 import imagePaths from "configs/images";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useRouter } from "next/navigation";
-import React, { useMemo } from "react";
+import { useParams, useRouter } from "next/navigation";
+import React, { useMemo, useState } from "react";
 import routes from "routes";
 import styles from "./UserMenu.module.scss";
 import Link from "next/link";
@@ -20,6 +21,7 @@ import {
   faCommentLines,
   faCameraWeb,
   faCircleUser,
+  faHeadphones,
 } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
@@ -29,6 +31,8 @@ import useStartConversation from "hooks/api/direct-message/useStartConversation"
 import NotificationMenu from "../NotificationMenu/NotificationMenu.component";
 import { usePanel } from "context/Panel.context";
 import QuickContract from "./QuickContract/QuickContract.component";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faComments, faWebcam } from "@fortawesome/pro-solid-svg-icons";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -60,9 +64,14 @@ const UserMenu = () => {
 
   return (
     <div className="flex items-center">
-      <QuickContract />
-      <QuickNavigation />
-      <NotificationMenu />
+      {isMd ? null : (
+        <>
+          <QuickContract />
+          <QuickNavigation />
+          <NotificationMenu />
+        </>
+      )}
+
       {/* <IconButton
         size={"2.1875rem"}
         icon={faBell}
@@ -86,6 +95,32 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
     useStartConversation();
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
+  const params = useParams();
+  const isMd = useMediaQuery("md");
+  const { closePanel } = usePanel();
+
+  const handleRedirectUserProfile = () => {
+    let route = navigation.toSpace({
+      page: routes.library.participants,
+      extension: [userInfo!._id],
+      keepContext: true,
+    });
+    if (params?.chat) {
+      route = navigation.toSpace({
+        page: routes.library.messages,
+        extension: [
+          params.chat,
+          "conversation",
+          routes.library.participants,
+          userInfo?._id,
+        ],
+      });
+    }
+    router.push(route);
+    if (isMd) {
+      closePanel("right");
+    }
+  };
   // console.log({ userInfo, userId });
 
   // if (userInfo?._id === userId) {
@@ -94,6 +129,15 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
 
   return (
     <div className={styles.userPopupMenu}>
+      {userInfo?._id !== userId && (
+        <IconButton
+          // onClick={() => handleCreateOneToOneMeetup(userInfo)}
+          icon={faHeadphones}
+          size={25}
+          iconSize={15}
+        />
+      )}
+
       {startConversationLoading ? (
         <Spinner size={15} variant="primary" />
       ) : (
@@ -129,14 +173,7 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
         ))}
 
       <IconButton
-        onClick={() =>
-          router.push(
-            navigation.toSpace({
-              page: routes.library.participants,
-              extension: [userInfo!._id],
-            }),
-          )
-        }
+        onClick={handleRedirectUserProfile}
         icon={faCircleUser}
         size={25}
         iconSize={15}
@@ -147,11 +184,17 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
 
 export default UserMenu;
 
-export const UserAvatarWithMenu = () => {
+type UserAvatarWithMenuProps = {
+  avatarProps?: AvatarProps;
+};
+export const UserAvatarWithMenu = ({
+  avatarProps,
+}: UserAvatarWithMenuProps) => {
   const { id: tenant } = useTenant();
   const { id: user, existInTenant } = useUser();
   const { signOut } = useAuthMethod();
   const isMd = useMediaQuery("md");
+  const router = useRouter();
   const menus = useMemo(() => {
     let menu: TMenu[] = [];
 
@@ -173,12 +216,22 @@ export const UserAvatarWithMenu = () => {
     if (isMd && !user) {
       menu = [
         ...menu,
-        { title: "Login", icon: faRightToBracket, url: `/${tenant}/login` },
-        { title: "Sign Up", icon: faRightToBracket, url: `/${tenant}/signup` },
+        {
+          title: "Login",
+          icon: faRightToBracket,
+          // url: `/${tenant}/login`,
+          handler: () => router.push(`/${tenant}/login`),
+        },
+        {
+          title: "Sign Up",
+          icon: faRightToBracket,
+          // url: `/${tenant}/signup`,
+          handler: () => router.push(`/${tenant}/signup`),
+        },
       ];
     }
     return menu;
-  }, [isMd, signOut, tenant, user]);
+  }, [isMd, router, signOut, tenant, user]);
 
   return (
     <Menu items={menus}>
@@ -188,7 +241,78 @@ export const UserAvatarWithMenu = () => {
         status={user ? "online" : "offline"}
         isUser={!!user}
         className="pointer font-semibold"
+        {...avatarProps}
       />
     </Menu>
+  );
+};
+
+export const MobileSidePanelMenu = () => {
+  const iconStyle = {
+    height: 35,
+    width: 35,
+    border: "1px solid var(--border-light)",
+  };
+
+  return (
+    <div className="py-4 w-full flex items-center justify-center">
+      <UserAvatarWithMenu
+        avatarProps={{
+          className: "pointer font-semibold mr-4",
+          statusPosition: "bottom-right",
+        }}
+      />
+      <NotificationMenu
+        iconButtonProps={{
+          style: iconStyle,
+        }}
+      />
+      <QuickNavigation
+        iconButtonProps={{
+          style: iconStyle,
+        }}
+      />
+      <QuickContract
+        iconButtonProps={{
+          style: iconStyle,
+        }}
+      />
+    </div>
+  );
+};
+
+const menuItems = [
+  { icon: <FontAwesomeIcon icon={faHeadset} />, label: "Audio" },
+  { icon: <FontAwesomeIcon icon={faComments} />, label: "Chat" },
+  { icon: <FontAwesomeIcon icon={faUser} />, label: "Profile" },
+  { icon: <FontAwesomeIcon icon={faWebcam} />, label: "Video" },
+];
+
+export const CircularMenu = () => {
+  const radius = 60;
+  const centerX = 80;
+  const centerY = 80;
+  const angleStep = Math.PI / (menuItems.length - 1);
+
+  return (
+    <div className="relative w-48 h-24 flex justify-center items-end">
+      <div className="absolute w-48 h-24 bg-white rounded-t-full shadow-lg"></div>
+      {menuItems.map((item, index) => {
+        const angle = Math.PI + index * angleStep;
+        const x = centerX + Math.cos(angle) * radius;
+        const y = centerY + Math.sin(angle) * radius;
+
+        return (
+          <div
+            key={index}
+            className="absolute flex flex-col items-center justify-center"
+            style={{ left: `${x}px`, top: `${y}px` }}
+          >
+            {item.icon}
+            <span className="text-xs">{item.label}</span>
+          </div>
+        );
+      })}
+    </div>
   );
 };

@@ -37,11 +37,7 @@ const useStartConversation = () => {
     router.push(
       navigation.toSpace({
         page: routes.library.messages,
-        extension: [
-          data?.createNewChat,
-          "conversation",
-          routes.library.participants,
-        ],
+        extension: [data?.createNewChat, "conversation", routes.library.stream],
       }),
     );
     if (isMd) {

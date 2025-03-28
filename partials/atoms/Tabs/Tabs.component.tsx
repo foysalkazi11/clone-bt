@@ -50,10 +50,18 @@ interface TabsProps {
   ariaLabel?: string;
   centered?: boolean;
   initialTab?: number;
+  setCurrentActiveTab?: (value: string) => void;
 }
 
 const Tabs: React.FC<TabsProps> = (props) => {
-  const { tabs, layout, ariaLabel, centered = false, initialTab } = props;
+  const {
+    tabs,
+    layout,
+    ariaLabel,
+    centered = false,
+    initialTab,
+    setCurrentActiveTab = () => {},
+  } = props;
   const [activeTab, setActiveTab] = useState(0);
 
   useEffect(() => {
@@ -64,6 +72,7 @@ const Tabs: React.FC<TabsProps> = (props) => {
   const handleTabClick = (index: number) => {
     if (!tabs[index].disabled) {
       setActiveTab(index);
+      setCurrentActiveTab(tabs[index].label);
     }
   };
 
