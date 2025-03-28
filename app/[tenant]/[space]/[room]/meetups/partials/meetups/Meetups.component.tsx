@@ -29,6 +29,7 @@ import {
   AVMeetupSession,
   CreatePermaLinkDto,
   AVMeetup as MeetupType,
+  ParticipantInput,
 } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
@@ -417,8 +418,10 @@ const SingleMeetup = ({
     updateEditMeetupId,
   ]);
 
+  const isMeetup = meetup ? true : false;
+
   const handleRedirectMirrorPage = React.useCallback(
-    (mirrorId: string, spaceId: string) => {
+   (mirrorId: string, spaceId: string) => {
       const mirrorRoute = toSpace(
         {
           space: spaceId || (space as string),
@@ -426,10 +429,11 @@ const SingleMeetup = ({
           extension: ["mirror", mirrorId],
         },
         isRoom,
+        isMeetup,
       );
       router.push(mirrorRoute);
     },
-    [space, router, isRoom, toSpace],
+    [isMeetup, space, router, isRoom, toSpace],
   );
 
   const showMeetingDetailsViewPanel = (

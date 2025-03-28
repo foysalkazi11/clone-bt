@@ -83,7 +83,7 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
       isMeetup,
     );
 
-    updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
+    updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
     router.push(streamRoute);
     closePanel("right");
   };

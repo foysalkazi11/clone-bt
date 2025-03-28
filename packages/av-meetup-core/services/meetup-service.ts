@@ -24,6 +24,7 @@ import {
   KickParticipantInput,
   MeetupUpdateInput,
   NextUpcomingMeetingScheduleInput,
+  ParticipantInput,
   PauseMeetupParticipantInput,
   PinSpeakerInput,
   UnpinSpeakerInput,
@@ -103,6 +104,9 @@ import {
   PIN_SPEAKER,
   PinSpeakerResponse,
   PinSpeakerVariables,
+  REMOVE_PARTICIPANT,
+  RemoveParticipantResponse,
+  RemoveParticipantVariables,
   SESSION_ENDED_SUBSCRIPTION,
   SESSION_STARTED_SUBSCRIPTION,
   SessionEndedResponse,
@@ -706,6 +710,23 @@ export class MeetupService {
       return data?.getMeetupByPasscode || null;
     } catch (error) {
       console.error("Error fetching meetup by passcode:", error);
+      return null;
+    }
+  }
+
+  async removeParticipant(data: ParticipantInput): Promise<AVMeetup | null> {
+    try {
+      const response = await this.client.mutate<
+        RemoveParticipantResponse,
+        RemoveParticipantVariables
+      >({
+        mutation: REMOVE_PARTICIPANT,
+        variables: { data },
+      });
+
+      return response.data?.removeParticipant.meetup || null;
+    } catch (error) {
+      console.error("Error while removing participant:", error);
       return null;
     }
   }
