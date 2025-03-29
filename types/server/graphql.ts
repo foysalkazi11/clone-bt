@@ -854,7 +854,7 @@ export type CreateEditTask = {
   effort?: InputMaybe<TaskLevelEnum>;
   energy?: InputMaybe<TaskLevelEnum>;
   labels?: InputMaybe<Array<Scalars["String"]["input"]>>;
-  name: Scalars["String"]["input"];
+  name?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<Scalars["Int"]["input"]>;
   priority?: InputMaybe<TaskLevelEnum>;
   projectStateId?: InputMaybe<Scalars["ID"]["input"]>;

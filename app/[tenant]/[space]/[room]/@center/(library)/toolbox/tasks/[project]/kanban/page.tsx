@@ -34,6 +34,7 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import { useMutation, useQuery } from "@apollo/client";
 import {
   EDIT_PROJECT_STATE,
+  EDIT_TASKS,
   GET_ALL_PROJECT_STATE,
   GET_TASKS_FOR_ACTIVE_SPRINT,
 } from "@graphql/tasks.graphql";
@@ -61,7 +62,7 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
       setColumns(data.getAllProjectState || []);
     },
   });
-  const { error } = useQuery(GET_TASKS_FOR_ACTIVE_SPRINT, {
+  useQuery(GET_TASKS_FOR_ACTIVE_SPRINT, {
     variables: {
       projectId: params.project,
     },
@@ -76,6 +77,7 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
     },
   });
   const [editProjectState] = useMutation(EDIT_PROJECT_STATE);
+  const [editTicket] = useMutation(EDIT_TASKS);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -115,41 +117,68 @@ const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
 
     // If one task was dragged and dropped into another task. It could be within the same column or on the different column
     if (isActiveATicket && isOverATask) {
-      setTickets((tickets) => {
-        const newTickets = [...tickets];
+      // Find the indices
+      const activeIdx = tickets.findIndex((ticket) => ticket._id === activeId);
+      const overIdx = tickets.findIndex((ticket) => ticket._id === overId);
 
-        const activeIdx = newTickets.findIndex((col) => col._id === activeId);
-        const overIdx = newTickets.findIndex((col) => col._id === overId);
+      // Return early if either index is invalid
+      if (activeIdx === -1 || overIdx === -1) return tickets;
 
-        if (activeIdx === -1 || overIdx === -1) return newTickets;
+      // Create a deep copy with the updated projectStateId
+      const ticketsWithUpdatedState = tickets.map((ticket, index) =>
+        index === activeIdx
+          ? { ...ticket, projectStateId: tickets[overIdx].projectStateId }
+          : ticket,
+      );
 
-        newTickets[activeIdx] = {
-          ...newTickets[activeIdx],
-          projectStateId: overId as string,
-        };
+      // Handle the reordering without arrayMove
+      const reorderedTickets = [...ticketsWithUpdatedState];
+      const [movedItem] = reorderedTickets.splice(activeIdx, 1);
+      reorderedTickets.splice(overIdx, 0, movedItem);
 
-        return arrayMove(newTickets, activeIdx, overIdx);
+      // Update state with the new immutable array
+      setTickets(reorderedTickets);
+      editTicket({
+        variables: {
+          input: {
+            editId: tickets[activeIdx]._id,
+            createEditTask: {
+              projectStateId: tickets[overIdx].projectStateId,
+              order: overIdx + 1,
+            },
+          },
+        },
       });
     }
 
     const isOverAColumn = over.data.current?.type === "Column";
     if (isActiveATicket && isOverAColumn) {
-      setTickets((tickets) => {
-        const newTickets = [...tickets];
-        const activeIdx = newTickets.findIndex((col) => col._id === activeId);
-
-        if (activeIdx === -1) return newTickets;
-
-        newTickets[activeIdx] = {
-          ...newTickets[activeIdx],
-          projectStateId: overId as string,
-        };
-
-        // const activeTicket = { ...tickets[activeIdx] };
-        // activeTicket.projectStateId = overId as string;
-        // tickets[activeIdx] = activeTicket;
-
-        return arrayMove(newTickets, activeIdx, activeIdx);
+      setTickets(
+        tickets
+          .map((ticket) => {
+            if (ticket._id === activeId) {
+              return { ...ticket, projectStateId: overId as string };
+            }
+            return { ...ticket };
+          })
+          .sort((a, b) => {
+            if (a._id === activeId) return 1; // Move the active ticket to the new position
+            if (b._id === activeId) return -1;
+            return 0;
+          }),
+      );
+      editTicket({
+        variables: {
+          input: {
+            editId: activeId as string,
+            createEditTask: {
+              projectStateId: overId as string,
+              // Assuming last position in the new column
+              order:
+                tickets.filter((t) => t.projectStateId === overId).length + 1,
+            },
+          },
+        },
       });
     }
   };

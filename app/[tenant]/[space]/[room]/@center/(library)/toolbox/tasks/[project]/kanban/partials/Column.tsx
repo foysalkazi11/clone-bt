@@ -62,7 +62,7 @@ const Column = (props: ColumnProps) => {
           <IconButton icon={faEllipsisV} size={24} />
         </div>
       </header>
-      <ul className="min-h-[30rem]">
+      <ul className="min-h-[30rem] overflow-auto">
         <SortableContext items={ticketIds}>
           {tickets.map((issue) => (
             <Task key={issue._id} {...issue} />

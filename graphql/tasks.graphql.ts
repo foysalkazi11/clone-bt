@@ -132,7 +132,7 @@ export const CREATE_TASK = gql(`
   }
 `);
 
-export const EDIT_TAKS = gql(`
+export const EDIT_TASKS = gql(`
   mutation EditATask($input: EditATask!) {
     editATask(input: $input) {
       ...Task
