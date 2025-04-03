@@ -157,23 +157,16 @@ const MeetupContextProvider: React.FC<{
     onMeetInitiated: handleMeetInitiated,
   },
 });
-// useDmMeetNotifications({
-//     callbacks: {
-//        onMeetInitiated: (data) => console.log("pusher Initiated with ID:", data.id, data),
+useDmMeetNotifications({
+    callbacks: {
+      onMeetInitiated: handleMeetInitiated,
+    },
+  });
 
-//     },
-//   });
-// const { triggerEvent } = useDmMeetNotifications({
-//     callbacks: {
-//       onMeetInitiated: (data) => console.log("Meet Initiated:", data),
-//     },
-//   });
-//triggerEvent("initiated", { userId: "123", message: "Backend-triggered Meet Start" });
-
-  // const meetupId = useMemo(
-  //   () => (isMeetup ? (meetup as string) : ""),
-  //   [isMeetup, meetup],
-  // );
+//   const meetupId = useMemo(
+//     () => (isMeetup ? (meetup as string) : ""),
+//     [isMeetup, meetup],
+//   );
 
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
