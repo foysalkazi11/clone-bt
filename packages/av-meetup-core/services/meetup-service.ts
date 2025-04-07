@@ -140,7 +140,10 @@ import {
 } from "@av-meetup-core/schemas/quries/get-next-upcoming-meetup-schedule.graphql";
 import { th } from "date-fns/locale";
 import Pusher, { Channel } from "pusher-js";
-import { CREATE_DIRECT_CALL_MEETUP } from "@av-meetup-core/schemas/mutations/create-direct-call.graphql";
+import {
+  GET_ACTIVE_MEETUPS,
+  GetActiveMeetupsResponse,
+} from "@av-meetup-core/schemas/quries/get-active-meetups.graphql";
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
 const wsServiceURL = new URL(
@@ -390,42 +393,40 @@ export class MeetupService {
     }
   }
 
-//   async createDirectCallMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
-//     try {
-//       const response = await this.client.mutate<
-//         CreateMeetupResponse,
-//         CreateMeetupVariables
-//       >({
-//         mutation: CREATE_DIRECT_CALL_MEETUP,
-//         variables: { data },
-//       });
-//       return response.data!.createMeetup;
-//     } catch (error) {
-//       throw new ApolloError(error as ApolloError);
-//     }
-//   }
-  
-  
-//   async createDMMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
-//   try {
-//     const response = await this.client.mutate<
-//       CreateMeetupResponse,
-//       CreateMeetupVariables
-//     >({
-//       mutation: CREATE_DIRECT_CALL_MEETUP,
-//       variables: { data },
-//     });
+  //   async createDirectCallMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
+  //     try {
+  //       const response = await this.client.mutate<
+  //         CreateMeetupResponse,
+  //         CreateMeetupVariables
+  //       >({
+  //         mutation: CREATE_DIRECT_CALL_MEETUP,
+  //         variables: { data },
+  //       });
+  //       return response.data!.createMeetup;
+  //     } catch (error) {
+  //       throw new ApolloError(error as ApolloError);
+  //     }
+  //   }
 
-//     if (!response.data || !response.data.createMeetup) {
-//       throw new Error("Failed to create DM Meetup: No data returned");
-//     }
+  //   async createDMMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
+  //   try {
+  //     const response = await this.client.mutate<
+  //       CreateMeetupResponse,
+  //       CreateMeetupVariables
+  //     >({
+  //       mutation: CREATE_DIRECT_CALL_MEETUP,
+  //       variables: { data },
+  //     });
 
-//     return response.data.createMeetup;
-//   } catch (error) {
-//       throw new ApolloError(error as ApolloError);
-//   }
-// }
+  //     if (!response.data || !response.data.createMeetup) {
+  //       throw new Error("Failed to create DM Meetup: No data returned");
+  //     }
 
+  //     return response.data.createMeetup;
+  //   } catch (error) {
+  //       throw new ApolloError(error as ApolloError);
+  //   }
+  // }
 
   async deleteMeetup(id: string): Promise<AVMeetup> {
     try {
@@ -502,6 +503,19 @@ export class MeetupService {
       return response.data.getMeetups;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getActiveMeetups(token?: string): Promise<AVMeetup[]> {
+    try {
+      const response = await this.client.query<GetActiveMeetupsResponse>({
+        query: GET_ACTIVE_MEETUPS,
+      });
+
+      return response.data.getActiveMeetups;
+    } catch (error) {
+      console.error("Error fetching active meetups:", error);
+      throw error;
     }
   }
 

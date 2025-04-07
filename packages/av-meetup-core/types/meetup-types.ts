@@ -28,13 +28,13 @@ export interface MeetupRecurrence {
   monthlyDay?: AVMeetupDaysEnum;
 }
 export interface MeetupOccurrence {
-  date: Date
-  didOccur: Boolean
-  duration: number
-  endedAt: Date
-  oid: String
-  startedAt: Date
-  status: MeetupOccurrenceStatusEnum
+  date: Date;
+  didOccur: Boolean;
+  duration: number;
+  endedAt: Date;
+  oid: String;
+  startedAt: Date;
+  status: MeetupOccurrenceStatusEnum;
 }
 
 export interface AVMeetup {
@@ -54,7 +54,7 @@ export interface AVMeetup {
   tenantId: string;
   roomId: string;
   recurring: boolean;
-  occurrences?: MeetupOccurrence[],
+  occurrences?: MeetupOccurrence[];
   recurrence?: MeetupRecurrence;
   waitingRoom?: WaitingRoomDto;
   meetingAccess?: MeetingAccessDto;
@@ -76,7 +76,7 @@ export interface AVSessionRequests {
 
 export interface AVMeetupSession {
   _id?: string;
-  sid: string;
+  sid?: string;
   meetup?: AVMeetup;
   occurrence?: string;
   state: MeetupSessionStateEnum;
