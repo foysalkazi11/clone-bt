@@ -4,7 +4,7 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Menu from "@atomic/atoms/Menu/Menu.component";
 import generateMessageOfLink from "@atomic/molecules/Editor/Message/utils/generateLink";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
+
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
@@ -13,7 +13,6 @@ import {
   faEllipsisV,
 } from "@fortawesome/pro-light-svg-icons";
 import { CREATE_NEW_MEDIA_DATA } from "@graphql/shelf.graphql";
-import { CREATE_POST } from "@graphql/thread.graphql";
 import { MediaTypeEnum } from "@type/graphql";
 import { useUser } from "context/Auth.context";
 import { useRoom } from "context/Room.context";
@@ -55,12 +54,6 @@ const Header = ({ pageId, workspace }: HeaderProps) => {
   const shelves = useShelves();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
 
-  const [addToStream] = useMutation(CREATE_POST, {
-    update(cache, { data }) {
-      if (!data || !data?.createMessage) return;
-      handleToUpdateCacheMessage(cache, data?.createMessage);
-    },
-  });
   const [addToShelf] = useMutation(CREATE_NEW_MEDIA_DATA);
 
   const getPage = async () => {

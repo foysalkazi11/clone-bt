@@ -88,7 +88,7 @@ export const Grid = (props: IParticipants) => {
               <Status className="mr-1" online={onlineStatus[member._id]} />
             )}
 
-            <h3 className="truncate line-clamp-one">{getUserName(member)}</h3>
+            <h3 className="line-clamp-one">{getUserName(member)}</h3>
           </div>
 
           <LocationAndTime

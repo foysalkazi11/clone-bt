@@ -16,6 +16,7 @@ import InviteContainer, {
   useInviteUserUtilityFunction,
 } from "../partials/InviteContainer.component";
 import notification from "library/notification";
+import { InviteType } from "@type/graphql";
 
 interface PageProps {
   params?: any;
@@ -27,7 +28,12 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     useMutation(ACCEPT_TENANT_INVITE);
   const [acceptSpaceInvite, { loading: loadingSpaceInvite }] =
     useMutation(ACCEPT_SPACE_INVITE);
-  const { itk: token, email = "", space = "" } = searchParams;
+  const {
+    itk: token,
+    email = "",
+    space = "",
+    type: inviteType = "",
+  } = searchParams;
   const tenant = params?.tenant;
   const user = useUser();
 
@@ -55,9 +61,10 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     //   "warning",
     //   `You first need to login in ${tenant} tenant to accept the invite.`,
     // );
-    let redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}`;
-    if (!space) {
-      redirectUrl = `/${tenant}/user/invite?itk=${token}&&email=${email}`;
+    let redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}&type=${inviteType}`;
+    if (!space || inviteType === InviteType.Tenant) {
+      // redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}`;
+      redirectUrl = tenantRedirectUrl;
     }
 
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
@@ -176,7 +183,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
   const loading = () => <Loader />;
 
-  if (space) {
+  if (space || inviteType === InviteType.Tenant) {
     if (!isUser) {
       return (
         <InviteContainer>

@@ -16,6 +16,7 @@ import styles from "../Viewer.module.scss";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
+import { usePanel } from "context/Panel.context";
 
 export const GeneralViewerFooter = ({
   content,
@@ -60,16 +61,22 @@ export const AvatarWithTimestamp = (content: ContentFragment) => {
 
 export const DetailsAndCommentsRoute = () => {
   const router = useRouter();
+  const { openPanel } = usePanel();
+  const handleRoutesPanel = (params: string) => {
+    router.replace(params);
+    openPanel("right");
+  };
+
   return (
     <div className="flex items-center gap-5">
       <IconButton
-        onClick={() => router.replace(`?panel=info`)}
+        onClick={() => handleRoutesPanel(`?panel=info`)}
         icon={faCircleInfo}
         size={20}
         iconSize={16}
       />
       <IconButton
-        onClick={() => router.replace(`?panel=comments`)}
+        onClick={() => handleRoutesPanel(`?panel=comments`)}
         icon={faCommentLines}
         size={20}
         iconSize={16}
