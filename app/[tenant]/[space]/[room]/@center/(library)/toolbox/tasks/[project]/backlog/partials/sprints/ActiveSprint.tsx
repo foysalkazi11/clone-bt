@@ -30,7 +30,26 @@ interface ActivateSprintProps extends ModalProps {
 }
 const ActivateSprint = (props: ActivateSprintProps) => {
   const { sprintId, sprintName, ...modalProps } = props;
-  const [editSprint] = useMutation(EDIT_SPRINT);
+  const [editSprint] = useMutation(EDIT_SPRINT, {
+    update(cache, { data }) {
+      if (!data?.editASprint) return;
+      cache.modify({
+        id: cache.identify({
+          __typename: "Sprint",
+          _id: sprintId,
+        }),
+        fields: {
+          isActive: () => data.editASprint.isActive,
+          startDate: () => data.editASprint.startDate,
+          endDate: () => data.editASprint.endDate,
+          duration: () => data.editASprint.duration,
+          sprintGoal: () => data.editASprint.sprintGoal,
+          endTime: () => data.editASprint.endTime,
+          startTime: () => data.editASprint.startTime,
+        },
+      });
+    },
+  });
   const hookForms = useForm({
     resolver: zodResolver(activateQueueSchema),
     defaultValues: queueDefault,

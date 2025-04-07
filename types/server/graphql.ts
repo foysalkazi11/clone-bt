@@ -12628,6 +12628,19 @@ export type EditAProjectStateMutation = {
   editAProjectState: { __typename?: "ProjectState"; _id: string };
 };
 
+export type SprintFragment = {
+  __typename?: "Sprint";
+  _id: string;
+  name: string;
+  startDate?: any | null;
+  endDate?: any | null;
+  isActive?: boolean | null;
+  sprintGoal?: string | null;
+  endTime?: string | null;
+  startTime?: string | null;
+  duration?: string | null;
+};
+
 export type SprintsQueryVariables = Exact<{
   input: GetAllSprintsInput;
 }>;
@@ -12643,6 +12656,10 @@ export type SprintsQuery = {
       startDate?: any | null;
       endDate?: any | null;
       isActive?: boolean | null;
+      sprintGoal?: string | null;
+      endTime?: string | null;
+      startTime?: string | null;
+      duration?: string | null;
     }>;
   };
 };
@@ -12653,7 +12670,18 @@ export type CreateSprintMutationVariables = Exact<{
 
 export type CreateSprintMutation = {
   __typename?: "Mutation";
-  createNewSprint: { __typename?: "Sprint"; _id: string };
+  createNewSprint: {
+    __typename?: "Sprint";
+    _id: string;
+    name: string;
+    startDate?: any | null;
+    endDate?: any | null;
+    isActive?: boolean | null;
+    sprintGoal?: string | null;
+    endTime?: string | null;
+    startTime?: string | null;
+    duration?: string | null;
+  };
 };
 
 export type EditSprintMutationVariables = Exact<{
@@ -12662,7 +12690,18 @@ export type EditSprintMutationVariables = Exact<{
 
 export type EditSprintMutation = {
   __typename?: "Mutation";
-  editASprint: { __typename?: "Sprint"; _id: string };
+  editASprint: {
+    __typename?: "Sprint";
+    _id: string;
+    name: string;
+    startDate?: any | null;
+    endDate?: any | null;
+    isActive?: boolean | null;
+    sprintGoal?: string | null;
+    endTime?: string | null;
+    startTime?: string | null;
+    duration?: string | null;
+  };
 };
 
 export type TaskFragment = {
@@ -18119,6 +18158,33 @@ export const SpaceListFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<SpaceListFragment, unknown>;
+export const SprintFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Sprint" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Sprint" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "startDate" } },
+          { kind: "Field", name: { kind: "Name", value: "endDate" } },
+          { kind: "Field", name: { kind: "Name", value: "isActive" } },
+          { kind: "Field", name: { kind: "Name", value: "sprintGoal" } },
+          { kind: "Field", name: { kind: "Name", value: "endTime" } },
+          { kind: "Field", name: { kind: "Name", value: "startTime" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SprintFragment, unknown>;
 export const TaskFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -36063,19 +36129,9 @@ export const SprintsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "startDate" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "endDate" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "isActive" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Sprint" },
                       },
                     ],
                   },
@@ -36083,6 +36139,28 @@ export const SprintsDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Sprint" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Sprint" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "startDate" } },
+          { kind: "Field", name: { kind: "Name", value: "endDate" } },
+          { kind: "Field", name: { kind: "Name", value: "isActive" } },
+          { kind: "Field", name: { kind: "Name", value: "sprintGoal" } },
+          { kind: "Field", name: { kind: "Name", value: "endTime" } },
+          { kind: "Field", name: { kind: "Name", value: "startTime" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
         ],
       },
     },
@@ -36130,10 +36208,35 @@ export const CreateSprintDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Sprint" },
+                },
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Sprint" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Sprint" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "startDate" } },
+          { kind: "Field", name: { kind: "Name", value: "endDate" } },
+          { kind: "Field", name: { kind: "Name", value: "isActive" } },
+          { kind: "Field", name: { kind: "Name", value: "sprintGoal" } },
+          { kind: "Field", name: { kind: "Name", value: "endTime" } },
+          { kind: "Field", name: { kind: "Name", value: "startTime" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
         ],
       },
     },
@@ -36184,10 +36287,35 @@ export const EditSprintDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Sprint" },
+                },
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Sprint" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Sprint" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "startDate" } },
+          { kind: "Field", name: { kind: "Name", value: "endDate" } },
+          { kind: "Field", name: { kind: "Name", value: "isActive" } },
+          { kind: "Field", name: { kind: "Name", value: "sprintGoal" } },
+          { kind: "Field", name: { kind: "Name", value: "endTime" } },
+          { kind: "Field", name: { kind: "Name", value: "startTime" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
         ],
       },
     },

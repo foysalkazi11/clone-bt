@@ -41,15 +41,25 @@ export const EDIT_PROJECT_STATE = gql(`
   }
 `);
 
+gql(`
+  fragment Sprint on Sprint {
+    _id
+    name
+    startDate
+    endDate
+    isActive
+    sprintGoal
+    endTime
+    startTime
+    duration
+  }
+`);
+
 export const GET_ALL_SPRINTS = gql(`
   query Sprints($input: getAllSprintsInput!) {
     getAllSprintForAProject(input: $input) {
       sprints {
-        _id
-        name
-        startDate
-        endDate
-        isActive
+        ...Sprint
       }
     }
   }
@@ -58,7 +68,7 @@ export const GET_ALL_SPRINTS = gql(`
 export const CREATE_SPRINT = gql(`
   mutation CreateSprint($input: CreateNewSprintInput!) {
     createNewSprint(input: $input) {
-      _id
+      ...Sprint
     }
   }
 `);
@@ -66,7 +76,7 @@ export const CREATE_SPRINT = gql(`
 export const EDIT_SPRINT = gql(`
   mutation EditSprint($input: EditSprint!) {
     editASprint(input: $input) {
-      _id
+      ...Sprint
     }
   }
 `);

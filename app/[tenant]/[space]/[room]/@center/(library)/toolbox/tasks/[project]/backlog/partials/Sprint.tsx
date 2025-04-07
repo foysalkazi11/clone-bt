@@ -11,6 +11,8 @@ import Menu from "@atomic/atoms/Menu/Menu.component";
 import ActiveSprint from "./sprints/ActiveSprint";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faBoltLightning } from "@fortawesome/pro-solid-svg-icons";
+import { format } from "date-fns";
+import { parseISO } from "date-fns";
 
 type Sprint = SprintsQuery["getAllSprintForAProject"]["sprints"][number];
 
@@ -51,7 +53,8 @@ const Sprint = (props: Sprint) => {
             <i className="bg-gray-300 px-1 text-sm ml-2 rounded-sm">12</i>
           </div>
           <p className="flex-1 text-center">
-            {/* {format(parseISO(startDate), "MM dd")} - Mar 9 */}
+            {format(parseISO(startDate), "MMM dd")} -{" "}
+            {format(parseISO(endDate), "MMM dd")}
           </p>
           <div className="flex-1 text-right flex items-center justify-end">
             {isActive && (
