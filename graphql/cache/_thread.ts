@@ -1,4 +1,4 @@
-import { CREATE_POST, GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
+import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import {
   MessageInput,
   MessageOrderType,
