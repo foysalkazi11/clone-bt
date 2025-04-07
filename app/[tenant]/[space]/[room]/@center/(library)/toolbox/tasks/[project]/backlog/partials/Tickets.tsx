@@ -51,11 +51,13 @@ const Tickets = (props: Tickets) => {
             >
               {/* <Checkbox size={12} /> */}
               <div className="w-6">&nbsp;</div>
-              <Icon
-                icon={ticketType?.icon || faHandMiddleFinger}
-                color={ticketType?.color || "#000"}
-              />
-              <h5 className="mx-5 text-sm font-medium uppercase">
+              <div className="w-4">
+                <Icon
+                  icon={ticketType?.icon || faHandMiddleFinger}
+                  color={ticketType?.color || "#000"}
+                />
+              </div>
+              <h5 className="mx-5 text-sm font-medium uppercase w-16">
                 {ticket.taskId}
               </h5>
               <p className="flex-1 text-base">{ticket.name}</p>
@@ -64,7 +66,7 @@ const Tickets = (props: Tickets) => {
                 <option>In Progress</option>
                 <option>Completed</option>
               </select>
-              <div className="flex items-center gap-4 mr-4">
+              <div className="flex justify-center items-center gap-4 mr-4 w-32">
                 <Icon icon={faInfoCircle} />
                 <Icon icon={faCommentLines} />
                 <Icon icon={faCircleExclamation} />

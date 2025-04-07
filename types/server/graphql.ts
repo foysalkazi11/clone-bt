@@ -840,10 +840,13 @@ export type CreateEditSprint = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["String"]["input"]>;
   endDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  endTime?: InputMaybe<Scalars["String"]["input"]>;
   isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<Scalars["Int"]["input"]>;
+  sprintGoal?: InputMaybe<Scalars["String"]["input"]>;
   startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  startTime?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateEditTask = {
@@ -1088,8 +1091,13 @@ export type CreateNewSpaceRoom = {
 export type CreateNewSprintInput = {
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  endDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  endTime?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
   projectId: Scalars["ID"]["input"];
+  sprintGoal?: InputMaybe<Scalars["String"]["input"]>;
+  startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  startTime?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateNewTaskInput = {
@@ -5161,10 +5169,13 @@ export type Sprint = {
   description?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["String"]["output"]>;
   endDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  endTime?: Maybe<Scalars["String"]["output"]>;
   isActive?: Maybe<Scalars["Boolean"]["output"]>;
   name: Scalars["String"]["output"];
   projectId: Project;
+  sprintGoal?: Maybe<Scalars["String"]["output"]>;
   startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  startTime?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type SprintTask = {

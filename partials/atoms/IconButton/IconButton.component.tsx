@@ -120,6 +120,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
             }}
           />
         )}
+        <span className="sr-only">{title}</span>
       </button>
     );
   },

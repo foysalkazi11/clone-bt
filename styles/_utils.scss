@@ -82,3 +82,8 @@
 .nprogress {
   background-color: var(--secondary);
 }
+
+.hide-calendar-icon::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  cursor: pointer;
+}

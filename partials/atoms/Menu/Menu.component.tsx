@@ -41,7 +41,9 @@ const MenuItemContent = ({
 
   return (
     <Fragment>
-      <span className={styles["menu__list__item--text"]}>{title}</span>
+      <span className={`${styles["menu__list__item--text"]} text-left`}>
+        {title}
+      </span>
       {icon &&
         (typeof icon === "string" ? (
           <Icon size={16}>{icon}</Icon>

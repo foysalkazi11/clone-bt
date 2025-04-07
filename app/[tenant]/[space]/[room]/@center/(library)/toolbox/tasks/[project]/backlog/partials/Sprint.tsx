@@ -24,8 +24,8 @@ const Sprint = (props: Sprint) => {
     <Fragment>
       <ActiveSprint
         show={showActiveSprintForm}
-        projectId={_id}
         sprintId={_id}
+        sprintName={name}
         hideModal={() => setShowActiveSprintForm(false)}
       />
       <article className="bg-gray-100 px-2 py-4 rounded-lg mb-4">
