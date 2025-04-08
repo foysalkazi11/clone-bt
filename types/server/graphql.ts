@@ -6943,6 +6943,7 @@ export type ContentsQuery = {
       } | null;
       roomInfo?: {
         __typename?: "BasicRoom";
+        name: string;
         slug: string;
         _id?: string | null;
       } | null;
@@ -22629,6 +22630,10 @@ export const ContentsDocument = {
                         selectionSet: {
                           kind: "SelectionSet",
                           selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "slug" },
