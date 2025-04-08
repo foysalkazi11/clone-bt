@@ -29,11 +29,7 @@ import {
   useSearchParams,
 } from "next/navigation";
 import routes from "routes";
-import {
-  MeetupParticipantProvider,
-  useMeetup,
-  useMeetupParticipant,
-} from "@av-meetup-react/contexts";
+import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
 import {
   faAngleRight,
   faArrowDownFromLine,
