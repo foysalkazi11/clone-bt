@@ -15,6 +15,7 @@ import {
   faMapPin,
   faMicrophoneSlash,
   faPlus,
+  faThumbTack,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCircleCheck as faCircleCheckBold,
@@ -25,7 +26,11 @@ import React, { useEffect, useRef } from "react";
 import styles from "../../page.module.scss";
 import TippyTooltip from "library/tippy";
 import createNumArray from "utils/arrar/createNumArray";
-import { useMeetup } from "@av-meetup-react/contexts";
+import {
+  MeetupParticipantProvider,
+  useMeetup,
+  useMeetupParticipant,
+} from "@av-meetup-react/contexts";
 import { RemoteParticipant } from "livekit-client";
 import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
 import routes from "routes";
@@ -154,6 +159,7 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
         </Menu>
       </Actionbar>
       <div className={styles.wrapper}>
+        <WaitingRoomParticipants />
         {chatId ? <ParticipantList searchTerm={""} /> : <CurrentParticipant />}
       </div>
     </React.Fragment>
@@ -168,9 +174,11 @@ type WaitingRoomParticipantsProps = {
 const WaitingRoomParticipants = () => {
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
+  console.log({ currentMeetup });
   const { handleAcceptOrRejectGuestJoinRequest, acceptLoading, rejectLoading } =
     useAcceptOrDenyJoinRequest();
-  const { state } = useMeetup();
+  const { state, actions, service } = useMeetup();
+
   const userInfo = JSON.parse(state?.localParticipant?.metadata || "");
   if (!currentMeetup) return null;
   const { id: meetupId, session } = currentMeetup;
@@ -314,10 +322,42 @@ type ParticipantProps = {
 };
 
 const CurrentParticipant = () => {
-  const { state, actions, service } = useMeetup();
+  const { state } = useMeetup();
+
+  return (
+    <section className={styles.participantContainer}>
+      {state?.remoteParticipant?.map((participant, index) => {
+        return (
+          <MeetupParticipantProvider key={index} participant={participant}>
+            <SingleParticipant participant={participant} />
+          </MeetupParticipantProvider>
+        );
+      })}
+    </section>
+  );
+};
+
+const SingleParticipant = ({
+  participant,
+}: {
+  participant: RemoteParticipant;
+}) => {
+  const { state, actions } = useMeetup();
   const participants = state?.remoteParticipant || [];
-  service?.pinSpeaker;
   const { mute, unmute } = useMuteControl(participants);
+  const {
+    actions: { pinParticipant, unpinParticipant },
+  } = useMeetupParticipant();
+
+  const handlePinParticipant = async () => {
+    try {
+      await pinParticipant();
+      notification("success", "Pin participant successfully");
+    } catch (error) {
+      console.log(error);
+      notification("error", "Not able to pin participant");
+    }
+  };
 
   const handleStartWhisperTest = (participantId: string) => {
     console.log("🔹 Initiating Whisper for:", participants);
@@ -359,82 +399,70 @@ const CurrentParticipant = () => {
     );
     router.push(streamRoute);
   };
+  const userInfo = participant?.metadata
+    ? JSON.parse((participant?.metadata as string) || "")
+    : {};
 
   return (
-    <section className={styles.participantContainer}>
-      {state?.remoteParticipant?.map((participant, index) => {
-        const userInfo = participant?.metadata
-          ? JSON.parse((participant?.metadata as string) || "")
-          : {};
-        console.log({ participant, index });
-
-        return (
-          <article key={index} className={styles.singleParticipantContainer}>
-            <header className={styles.singleParticipantContainer__header}>
-              <div className={styles.singleParticipantContainer__leftSide}>
-                <TippyTooltip
-                  content={
-                    <div className="flex items-center gap-4">
-                      <TippyTooltip content="Start Whisper">
-                        <IconButton
-                          icon={faEar}
-                          size={25}
-                          iconSize={15}
-                          onClick={() =>
-                            handleStartWhisperTest(participant.identity)
-                          }
-                        />
-                      </TippyTooltip>
-
-                      <TippyTooltip content="Private Chat">
-                        <IconButton
-                          icon={faCommentExclamation}
-                          size={25}
-                          iconSize={15}
-                          onClick={() =>
-                            redirectStream(
-                              userInfo?.userId,
-                              userInfo?.displayName,
-                            )
-                          }
-                        />
-                      </TippyTooltip>
-                      <TippyTooltip content="User profile">
-                        <IconButton
-                          icon={faCircleUser}
-                          size={25}
-                          iconSize={15}
-                          onClick={() =>
-                            router.push(
-                              navigate.toSpace({
-                                page: routes.library.participants,
-                                keepContext: true,
-                                extension: [userInfo?.userId],
-                                queryParams: {},
-                              }),
-                            )
-                          }
-                        />
-                      </TippyTooltip>
-                    </div>
-                  }
-                  interactive={true}
-                >
-                  <span>
-                    <Avatar src={userInfo?.image} size={38} />
-                  </span>
+    <div className={styles.singleParticipantContainer}>
+      <header className={styles.singleParticipantContainer__header}>
+        <div className={styles.singleParticipantContainer__leftSide}>
+          <TippyTooltip
+            content={
+              <div className="flex items-center gap-4">
+                <TippyTooltip content="Start Whisper">
+                  <IconButton
+                    icon={faEar}
+                    size={25}
+                    iconSize={15}
+                    onClick={() => handleStartWhisperTest(participant.identity)}
+                  />
                 </TippyTooltip>
 
-                <p
-                  className={styles.singleParticipantContainer__participantName}
-                >
-                  {participant?.name || userInfo?.name}
-                </p>
+                <TippyTooltip content="Private Chat">
+                  <IconButton
+                    icon={faCommentExclamation}
+                    size={25}
+                    iconSize={15}
+                    onClick={() =>
+                      redirectStream(userInfo?.userId, userInfo?.displayName)
+                    }
+                  />
+                </TippyTooltip>
+                <TippyTooltip content="User profile">
+                  <IconButton
+                    icon={faCircleUser}
+                    size={25}
+                    iconSize={15}
+                    onClick={() =>
+                      router.push(
+                        navigate.toSpace({
+                          page: routes.library.participants,
+                          keepContext: true,
+                          extension: [userInfo?.userId],
+                          queryParams: {},
+                        }),
+                      )
+                    }
+                  />
+                </TippyTooltip>
               </div>
-            </header>
+            }
+            interactive={true}
+          >
+            <span>
+              <Avatar src={userInfo?.image} size={38} />
+            </span>
+          </TippyTooltip>
 
-            <div className={styles.singleParticipantContainer__rightSide}>
-              {/* <TippyTooltip content="Unmute">
+          <p className={styles.singleParticipantContainer__participantName}>
+            {participant?.name || userInfo?.name}
+          </p>
+        </div>
+      </header>
+
+      <div className={styles.singleParticipantContainer__rightSide}>
+        {/* <TippyTooltip content="Unmute">
                 <IconButton
                   icon={faCommentLines}
                   size={32}
@@ -443,8 +471,7 @@ const CurrentParticipant = () => {
                 />
               </TippyTooltip> */}
 
-
-              {/* <TippyTooltip content="Start Whisper">
+        {/* <TippyTooltip content="Start Whisper">
                 <IconButton
                   icon={faEar}
                   size={32}
@@ -453,7 +480,7 @@ const CurrentParticipant = () => {
                 />
               </TippyTooltip> */}
 
-              {/* <TippyTooltip content="End Whisper">
+        {/* <TippyTooltip content="End Whisper">
                 <IconButton
                   icon={faEar}
                   size={32}
@@ -461,31 +488,28 @@ const CurrentParticipant = () => {
                   onClick={() => handleStopWhisperTest(participant.identity)}
                 />
               </TippyTooltip> */}
-              <Menu
-                items={[
-                  {
-                    title: "Mute",
-                    icon: faMicrophoneSlash,
-                    handler: () => mute(participant.sid),
-                  },
-                  {
-                    title: "Pin Speaker",
-                    icon: faMapPin,
-                    // handler: () => mute(participant.sid),
-                  },
-                ]}
-              >
-                <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
-              </Menu>
-              {/* <footer className={styles.singleParticipantContainer__footer}>
+        <Menu
+          items={[
+            {
+              title: "Mute",
+              icon: faMicrophoneSlash,
+              handler: () => mute(participant.sid),
+            },
+            {
+              title: "Pin Speaker",
+              icon: faThumbTack,
+              handler: handlePinParticipant,
+            },
+          ]}
+        >
+          <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
+        </Menu>
+        {/* <footer className={styles.singleParticipantContainer__footer}>
                 <audio ref={localAudioRef} autoPlay muted />
                 <audio ref={remoteAudioRef} autoPlay />
               </footer> */}
-            </div>
-          </article>
-        );
-      })}
-    </section>
+      </div>
+    </div>
   );
 };
 
