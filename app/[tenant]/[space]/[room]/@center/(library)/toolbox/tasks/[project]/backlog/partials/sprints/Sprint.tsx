@@ -5,10 +5,10 @@ import {
   faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
 import React, { Fragment, useState } from "react";
-import Tickets from "./Tickets";
+import Tickets from "../tickets/Tickets";
 import { SprintsQuery } from "@type/graphql";
 import Menu from "@atomic/atoms/Menu/Menu.component";
-import ActiveSprint from "./sprints/ActiveSprint";
+import ActiveSprint from "./ActiveSprint";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faBoltLightning } from "@fortawesome/pro-solid-svg-icons";
 import { format } from "date-fns";
@@ -52,10 +52,12 @@ const Sprint = (props: Sprint) => {
             <h2 className="text-lg ml-1">{name}</h2>
             <i className="bg-gray-300 px-1 text-sm ml-2 rounded-sm">12</i>
           </div>
-          <p className="flex-1 text-center">
-            {format(parseISO(startDate), "MMM dd")} -{" "}
-            {format(parseISO(endDate), "MMM dd")}
-          </p>
+          {startDate && (
+            <p className="flex-1 text-center">
+              {format(parseISO(startDate), "MMM dd")} -{" "}
+              {format(parseISO(endDate), "MMM dd")}
+            </p>
+          )}
           <div className="flex-1 text-right flex items-center justify-end">
             {isActive && (
               <span className="bg-gray-200 px-4 py-1 mr-8 rounded-sm flex items-center">
@@ -73,21 +75,21 @@ const Sprint = (props: Sprint) => {
               />
             )}
             <Menu
-              items={[
-                {
-                  title: "Active",
-                  icon: faBoltLightning,
-                  handler() {
-                    setShowActiveSprintForm(true);
-                  },
-                },
-              ]}
+              items={
+                isActive
+                  ? []
+                  : [
+                      {
+                        title: "Active",
+                        icon: faBoltLightning,
+                        handler() {
+                          setShowActiveSprintForm(true);
+                        },
+                      },
+                    ]
+              }
             >
-              <IconButton
-                icon={faEllipsisV}
-                variant="outline"
-                color="transparent"
-              />
+              <IconButton icon={faEllipsisV} color="transparent" />
             </Menu>
           </div>
         </header>

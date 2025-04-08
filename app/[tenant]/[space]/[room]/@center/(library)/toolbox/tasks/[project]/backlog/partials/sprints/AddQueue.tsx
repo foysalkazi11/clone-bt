@@ -4,7 +4,7 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
 import { faTimes } from "@fortawesome/pro-solid-svg-icons";
-import { CREATE_SPRINT } from "@graphql/tasks.graphql";
+import { CREATE_SPRINT, GET_ALL_SPRINTS } from "@graphql/tasks.graphql";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useUser } from "context/Auth.context";
 import { useForm, FormProvider } from "react-hook-form";
@@ -26,7 +26,34 @@ interface IAddQueue extends ModalProps {
 const AddQueue = (props: IAddQueue) => {
   const { projectId, ...modalProps } = props;
   const { id } = useUser();
-  const [createSprint] = useMutation(CREATE_SPRINT);
+  const [createSprint] = useMutation(CREATE_SPRINT, {
+    update(cache, { data }) {
+      cache.updateQuery(
+        {
+          query: GET_ALL_SPRINTS,
+          variables: {
+            input: {
+              projectId,
+              limit: 10,
+              page: 1,
+            },
+          },
+        },
+        (sprints) => {
+          if (!sprints) return;
+          if (!data?.createNewSprint) return;
+          const newSprint = data.createNewSprint;
+          return {
+            ...sprints,
+            getAllSprintForAProject: {
+              ...sprints.getAllSprintForAProject,
+              sprints: [...sprints.getAllSprintForAProject.sprints, newSprint],
+            },
+          };
+        },
+      );
+    },
+  });
   const hookForms = useForm({
     resolver: zodResolver(queueSchema),
     defaultValues: queueDefault,

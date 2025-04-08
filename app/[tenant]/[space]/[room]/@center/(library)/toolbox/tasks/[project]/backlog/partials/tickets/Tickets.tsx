@@ -18,7 +18,7 @@ import React from "react";
 import TaskTypeSelect from "./TaskTypeSelect";
 import { useQuery } from "@apollo/client";
 import { GET_TASKS_BY_SPRINT } from "@graphql/tasks.graphql";
-import AddTicket from "./tickets/AddTicket";
+import AddTicket from "./AddTicket";
 import Link from "next/link";
 import { ISSUE_TYPES } from "@atomic/pages/toolbox/tasks/data/Backlog";
 

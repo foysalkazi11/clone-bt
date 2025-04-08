@@ -1,5 +1,5 @@
 import React from "react";
-import TaskTypeSelect from "../TaskTypeSelect";
+import TaskTypeSelect from "./TaskTypeSelect";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { IssueEnum } from "@type/graphql";

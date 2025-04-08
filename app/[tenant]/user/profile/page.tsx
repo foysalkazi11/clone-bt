@@ -23,8 +23,6 @@ import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
 import Summary from "./partials/Summary";
 import AboutTab from "./partials/About";
 
-const cities: CityInfoType[] = require("cities.json");
-
 type CityInfoType = {
   name: string;
   lat: string;

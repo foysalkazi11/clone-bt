@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Fragment, useState } from "react";
-import Sprint from "./partials/Sprint";
+import Sprint from "./partials/sprints/Sprint";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_SPRINTS } from "@graphql/tasks.graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -97,6 +97,9 @@ const BacklogPanel = ({ params }: { params: Params & { project: string } }) => {
             <Sprint {...sprint} />
           </li>
         ))}
+        <li>
+          <Sprint _id="story" name="Story Queue" />
+        </li>
       </ul>
     </Fragment>
   );
