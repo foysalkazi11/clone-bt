@@ -124,9 +124,9 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
               ...content,
             },
           },
-          optimisticResponse: {
-            createDirectMessage: optimisticPost,
-          },
+          // optimisticResponse: {
+          //   createDirectMessage: optimisticPost,
+          // },
         });
       }
       onReset();
