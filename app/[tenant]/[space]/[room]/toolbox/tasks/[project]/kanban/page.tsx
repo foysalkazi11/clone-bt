@@ -1,7 +1,5 @@
-import React from "react";
-
-const KanbanPage = () => {
-  return <div>KanbanPage</div>;
+const Kanban = () => {
+  return null;
 };
 
-export default KanbanPage;
+export default Kanban;

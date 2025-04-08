@@ -174,11 +174,18 @@ type Documents = {
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n": typeof types.GetSharedSpacesDocument;
   "\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n": typeof types.GetAllProjectsDocument;
   "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n": typeof types.CreateNewProjectDocument;
-  "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        _id\n        name\n        startDate\n        endDate\n        isActive\n      }\n    }\n  }\n": typeof types.SprintsDocument;
-  "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      _id\n    }\n  }\n": typeof types.CreateSprintDocument;
-  "\n  fragment Task on Task {\n    _id\n    name\n    type\n    assignee {\n      _id\n    }\n    order\n    priority\n    effort\n  }\n": typeof types.TaskFragmentDoc;
+  "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n": typeof types.ProjectStateDocument;
+  "\n  mutation EditAProjectState($input: EditProjectState!) {\n    editAProjectState(input: $input) {\n      _id\n    }\n  }\n": typeof types.EditAProjectStateDocument;
+  "\n  fragment Sprint on Sprint {\n    _id\n    name\n    startDate\n    endDate\n    isActive\n    sprintGoal\n    endTime\n    startTime\n    duration\n  }\n": typeof types.SprintFragmentDoc;
+  "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        ...Sprint\n      }\n    }\n  }\n": typeof types.SprintsDocument;
+  "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      ...Sprint\n    }\n  }\n": typeof types.CreateSprintDocument;
+  "\n  mutation EditSprint($input: EditSprint!) {\n    editASprint(input: $input) {\n      ...Sprint\n    }\n  }\n": typeof types.EditSprintDocument;
+  "\n  fragment Task on Task {\n    _id\n    name\n    type\n    reporter {\n      _id\n    }\n    priority\n    effort\n    order\n    assignee {\n      _id\n    }\n    taskId\n    energy\n    sprintId {\n      _id\n    }\n    dueDate\n    access\n    description\n    space {\n      _id\n    }\n    projectStateId\n  }\n": typeof types.TaskFragmentDoc;
   "\n  query Tasks($sprintId: ID) {\n    getAllTasksForASprint(sprintId: $sprintId) {\n      ...Task\n    }\n  }\n": typeof types.TasksDocument;
+  "\n  query ActiveTasks($projectId: ID!) {\n    getAllTasksForAnActiveSprint(projectId: $projectId) {\n      ...Task\n    }\n  }\n": typeof types.ActiveTasksDocument;
+  "\n  query Task($taskId: ID!) {\n    getATask(taskId: $taskId) {\n      ...Task\n    }\n  }\n": typeof types.TaskDocument;
   "\n  mutation CreateTask($input: CreateNewTaskInput!) {\n    createNewTask(input: $input) {\n      ...Task\n    }\n  }\n": typeof types.CreateTaskDocument;
+  "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n": typeof types.EditATaskDocument;
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n": typeof types.CreateTenantDocument;
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n": typeof types.CreateNewTenantUserDocument;
   "\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      description\n    }\n  }\n": typeof types.TenantGlobalInfoDocument;
@@ -543,16 +550,30 @@ const documents: Documents = {
     types.GetAllProjectsDocument,
   "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n":
     types.CreateNewProjectDocument,
-  "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        _id\n        name\n        startDate\n        endDate\n        isActive\n      }\n    }\n  }\n":
+  "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n":
+    types.ProjectStateDocument,
+  "\n  mutation EditAProjectState($input: EditProjectState!) {\n    editAProjectState(input: $input) {\n      _id\n    }\n  }\n":
+    types.EditAProjectStateDocument,
+  "\n  fragment Sprint on Sprint {\n    _id\n    name\n    startDate\n    endDate\n    isActive\n    sprintGoal\n    endTime\n    startTime\n    duration\n  }\n":
+    types.SprintFragmentDoc,
+  "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        ...Sprint\n      }\n    }\n  }\n":
     types.SprintsDocument,
-  "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      _id\n    }\n  }\n":
+  "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      ...Sprint\n    }\n  }\n":
     types.CreateSprintDocument,
-  "\n  fragment Task on Task {\n    _id\n    name\n    type\n    assignee {\n      _id\n    }\n    order\n    priority\n    effort\n  }\n":
+  "\n  mutation EditSprint($input: EditSprint!) {\n    editASprint(input: $input) {\n      ...Sprint\n    }\n  }\n":
+    types.EditSprintDocument,
+  "\n  fragment Task on Task {\n    _id\n    name\n    type\n    reporter {\n      _id\n    }\n    priority\n    effort\n    order\n    assignee {\n      _id\n    }\n    taskId\n    energy\n    sprintId {\n      _id\n    }\n    dueDate\n    access\n    description\n    space {\n      _id\n    }\n    projectStateId\n  }\n":
     types.TaskFragmentDoc,
   "\n  query Tasks($sprintId: ID) {\n    getAllTasksForASprint(sprintId: $sprintId) {\n      ...Task\n    }\n  }\n":
     types.TasksDocument,
+  "\n  query ActiveTasks($projectId: ID!) {\n    getAllTasksForAnActiveSprint(projectId: $projectId) {\n      ...Task\n    }\n  }\n":
+    types.ActiveTasksDocument,
+  "\n  query Task($taskId: ID!) {\n    getATask(taskId: $taskId) {\n      ...Task\n    }\n  }\n":
+    types.TaskDocument,
   "\n  mutation CreateTask($input: CreateNewTaskInput!) {\n    createNewTask(input: $input) {\n      ...Task\n    }\n  }\n":
     types.CreateTaskDocument,
+  "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n":
+    types.EditATaskDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
@@ -1617,20 +1638,44 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        _id\n        name\n        startDate\n        endDate\n        isActive\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        _id\n        name\n        startDate\n        endDate\n        isActive\n      }\n    }\n  }\n"];
+  source: "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n",
+): (typeof documents)["\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      _id\n    }\n  }\n",
-): (typeof documents)["\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      _id\n    }\n  }\n"];
+  source: "\n  mutation EditAProjectState($input: EditProjectState!) {\n    editAProjectState(input: $input) {\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  mutation EditAProjectState($input: EditProjectState!) {\n    editAProjectState(input: $input) {\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Task on Task {\n    _id\n    name\n    type\n    assignee {\n      _id\n    }\n    order\n    priority\n    effort\n  }\n",
-): (typeof documents)["\n  fragment Task on Task {\n    _id\n    name\n    type\n    assignee {\n      _id\n    }\n    order\n    priority\n    effort\n  }\n"];
+  source: "\n  fragment Sprint on Sprint {\n    _id\n    name\n    startDate\n    endDate\n    isActive\n    sprintGoal\n    endTime\n    startTime\n    duration\n  }\n",
+): (typeof documents)["\n  fragment Sprint on Sprint {\n    _id\n    name\n    startDate\n    endDate\n    isActive\n    sprintGoal\n    endTime\n    startTime\n    duration\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        ...Sprint\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        ...Sprint\n      }\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      ...Sprint\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      ...Sprint\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation EditSprint($input: EditSprint!) {\n    editASprint(input: $input) {\n      ...Sprint\n    }\n  }\n",
+): (typeof documents)["\n  mutation EditSprint($input: EditSprint!) {\n    editASprint(input: $input) {\n      ...Sprint\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment Task on Task {\n    _id\n    name\n    type\n    reporter {\n      _id\n    }\n    priority\n    effort\n    order\n    assignee {\n      _id\n    }\n    taskId\n    energy\n    sprintId {\n      _id\n    }\n    dueDate\n    access\n    description\n    space {\n      _id\n    }\n    projectStateId\n  }\n",
+): (typeof documents)["\n  fragment Task on Task {\n    _id\n    name\n    type\n    reporter {\n      _id\n    }\n    priority\n    effort\n    order\n    assignee {\n      _id\n    }\n    taskId\n    energy\n    sprintId {\n      _id\n    }\n    dueDate\n    access\n    description\n    space {\n      _id\n    }\n    projectStateId\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1641,8 +1686,26 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  query ActiveTasks($projectId: ID!) {\n    getAllTasksForAnActiveSprint(projectId: $projectId) {\n      ...Task\n    }\n  }\n",
+): (typeof documents)["\n  query ActiveTasks($projectId: ID!) {\n    getAllTasksForAnActiveSprint(projectId: $projectId) {\n      ...Task\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query Task($taskId: ID!) {\n    getATask(taskId: $taskId) {\n      ...Task\n    }\n  }\n",
+): (typeof documents)["\n  query Task($taskId: ID!) {\n    getATask(taskId: $taskId) {\n      ...Task\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  mutation CreateTask($input: CreateNewTaskInput!) {\n    createNewTask(input: $input) {\n      ...Task\n    }\n  }\n",
 ): (typeof documents)["\n  mutation CreateTask($input: CreateNewTaskInput!) {\n    createNewTask(input: $input) {\n      ...Task\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n",
+): (typeof documents)["\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

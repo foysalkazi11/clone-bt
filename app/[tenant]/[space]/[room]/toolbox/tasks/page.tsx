@@ -44,7 +44,7 @@ const Tasks = () => {
             <Link
               href={navigation.toSpace({
                 page: routes.library.tasks,
-                extension: [project._id, "kanban"],
+                extension: [project._id, "backlog"],
               })}
             >
               <h4>{project.name}</h4>

@@ -8,6 +8,7 @@ import {
   faCircleExclamation,
   faCommentLines,
   faEllipsisV,
+  faHandMiddleFinger,
   faInfoCircle,
   faWarning,
 } from "@fortawesome/pro-light-svg-icons";
@@ -17,8 +18,9 @@ import React from "react";
 import TaskTypeSelect from "./TaskTypeSelect";
 import { useQuery } from "@apollo/client";
 import { GET_TASKS_BY_SPRINT } from "@graphql/tasks.graphql";
-import AddTicket from "./tickets/AddTicket";
+import AddTicket from "./AddTicket";
 import Link from "next/link";
+import { ISSUE_TYPES } from "@atomic/pages/toolbox/tasks/data/Backlog";
 
 interface Tickets {
   expanded: boolean;
@@ -39,34 +41,44 @@ const Tickets = (props: Tickets) => {
         expanded && "border border-gray-300 h-0 overflow-hidden"
       }`}
     >
-      {data?.getAllTasksForASprint.map((task) => (
-        <li key={task._id}>
-          <Link
-            href={`?ticket=${task._id}`}
-            className="border-b last:border-0 h-10 border-gray-300 bg-white p-2 flex items-center hover:bg-gray-200"
-          >
-            {/* <Checkbox size={12} /> */}
-            <div className="w-6">&nbsp;</div>
-            <Icon icon={faBug} className="mr-2" />
-            <h5 className="mr-2 text-sm font-medium">BIG-1596</h5>
-            <p className="flex-1 text-base">{task.name}</p>
-            <select className="mr-4 py-1 text-sm bg-transparent hover:bg-gray-200">
-              <option>To Do</option>
-              <option>In Progress</option>
-              <option>Completed</option>
-            </select>
-            <div className="flex items-center gap-4 mr-4">
-              <Icon icon={faInfoCircle} />
-              <Icon icon={faCommentLines} />
-              <Icon icon={faCircleExclamation} />
-              <Icon icon={faWarning} />
-            </div>
-            <Avatar src={""} size={21} className="mr-1" />
-            <IconButton icon={faEllipsisV} size={21} iconSize={12} />
-          </Link>
-        </li>
-      ))}
-      {showForm && <AddTicket sprintId={sprintId} />}
+      {data?.getAllTasksForASprint.map((ticket) => {
+        const ticketType = ISSUE_TYPES[ticket.type];
+        return (
+          <li key={ticket._id}>
+            <Link
+              href={`?ticket=${ticket._id}`}
+              className="border-b last:border-0 h-10 border-gray-300 bg-white p-2 flex items-center hover:bg-gray-200"
+            >
+              {/* <Checkbox size={12} /> */}
+              <div className="w-6">&nbsp;</div>
+              <div className="w-4">
+                <Icon
+                  icon={ticketType?.icon || faHandMiddleFinger}
+                  color={ticketType?.color || "#000"}
+                />
+              </div>
+              <h5 className="mx-5 text-sm font-medium uppercase w-16">
+                {ticket.taskId}
+              </h5>
+              <p className="flex-1 text-base">{ticket.name}</p>
+              <select className="mr-4 py-1 text-sm bg-transparent hover:bg-gray-200">
+                <option>To Do</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+              </select>
+              <div className="flex justify-center items-center gap-4 mr-4 w-32">
+                <Icon icon={faInfoCircle} />
+                <Icon icon={faCommentLines} />
+                <Icon icon={faCircleExclamation} />
+                <Icon icon={faWarning} />
+              </div>
+              <Avatar src={""} size={21} className="mr-1" />
+              <IconButton icon={faEllipsisV} size={21} iconSize={12} />
+            </Link>
+          </li>
+        );
+      })}
+      {showForm && <AddTicket sprintId={sprintId} onHideForm={onHideForm} />}
     </ul>
   );
 };

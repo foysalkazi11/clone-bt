@@ -56,11 +56,13 @@ const Accordion = (props: AccordionProps) => {
 
     setIsExpanded((prev) => !prev);
   };
+
+  console.log({ title, link });
   return (
     <Fragment>
       <Anchor
         panel="right"
-        href={link}
+        href={`/${link}`}
         className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-2" : ""}`}
         onClick={(e) => {
           openPanel("right");
