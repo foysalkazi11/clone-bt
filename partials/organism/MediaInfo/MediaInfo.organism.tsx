@@ -8,6 +8,7 @@ import { formatDuration, formatFileSize } from "utils/string/convertFileData";
 import getFileExtension from "utils/string/getFileExtension";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faArrowRight } from "@fortawesome/pro-light-svg-icons";
+import getEntitySource from "utils/server/getSource";
 
 interface MediaInfoProps {
   info: Record<string, string>;
@@ -114,6 +115,10 @@ export const getMediaMetadata = (
     "Added by": () => getUserName(media.senderInfo),
 
     Access: () => capitalizeFirstLetter(media.access?.toLowerCase() || ""),
+
+    Source: () => {
+      return getEntitySource(media);
+    },
   };
 
   // Process rules and filter out empty values

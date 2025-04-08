@@ -9,7 +9,6 @@ import Link from "../utils/Link";
 import { usePanel } from "context/Panel.context";
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
-type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
 
 interface LibraryMenuProps {
   libraries: TLink[];
@@ -55,7 +54,6 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           />
         ),
       )}
-      {/* </div> */}
     </Fragment>
   );
 };

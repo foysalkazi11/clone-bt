@@ -41,6 +41,8 @@ import {
   faSourceShelf,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { faFolders } from "@fortawesome/pro-solid-svg-icons";
+import TippyTooltip from "library/tippy";
+import getEntitySource from "utils/server/getSource";
 
 const ArchiveList = (
   props: PageProps & {
@@ -164,7 +166,12 @@ const ArchiveList = (
               />
             ) : null}
             <span className="ml-4  lg:ml-7">
-              {flowIcon && <Icon icon={flowIcon} size={18} />}
+              <TippyTooltip content={getEntitySource(shelf!)}>
+                <i className="pointer">
+                  {flowIcon && <Icon icon={flowIcon} size={18} />}
+                </i>
+              </TippyTooltip>
+
               {shelf?.viewOnly && (
                 <Icon icon={faEye} size={18} className="ml-2" />
               )}

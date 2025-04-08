@@ -1,5 +1,5 @@
 "use client";
-import React, { Fragment, useMemo } from "react";
+import React, { Fragment } from "react";
 
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
@@ -18,12 +18,10 @@ import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
 
 import styles from "./wrapper.module.scss";
-import { useRoom } from "context/Room.context";
 import { useMeetupContext } from "context/Meetup.context";
 import { SpaceType } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import { usePreview } from "@av-meetup-react/contexts/preview";
 import { useMeetupActions } from "@av-meetup-react/contexts";
 import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";

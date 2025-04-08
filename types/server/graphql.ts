@@ -5176,6 +5176,7 @@ export type Sprint = {
   sprintGoal?: Maybe<Scalars["String"]["output"]>;
   startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   startTime?: Maybe<Scalars["String"]["output"]>;
+  ticketCount?: Maybe<Scalars["Int"]["output"]>;
 };
 
 export type SprintTask = {
@@ -10946,6 +10947,9 @@ export type ShelfDetailFragment = {
   createdBy?: string | null;
   archiveType?: ArchiveTypeEnum | null;
   viewOnly?: boolean | null;
+  meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+  roomId?: { __typename?: "BasicRoom"; name: string } | null;
+  spaceId?: { __typename?: "BasicSpace"; name: string } | null;
 };
 
 export type ShelfFragment = {
@@ -10974,6 +10978,9 @@ export type ShelfFragment = {
     createdBy?: string | null;
     archiveType?: ArchiveTypeEnum | null;
     viewOnly?: boolean | null;
+    meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+    roomId?: { __typename?: "BasicRoom"; name: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; name: string } | null;
   };
 };
 
@@ -11040,6 +11047,7 @@ export type MediaContentFragment = {
   roomInfo?: {
     __typename?: "BasicRoom";
     slug: string;
+    name: string;
     _id?: string | null;
   } | null;
   senderInfo?: {
@@ -11127,6 +11135,7 @@ export type MediaWithVersionFragment = {
     roomInfo?: {
       __typename?: "BasicRoom";
       slug: string;
+      name: string;
       _id?: string | null;
     } | null;
     senderInfo?: {
@@ -11172,6 +11181,9 @@ export type CreateArchiveMutation = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   };
 };
@@ -11208,6 +11220,9 @@ export type EditShelfMutation = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   };
 };
@@ -11253,6 +11268,9 @@ export type GetArchivesQuery = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   }>;
 };
@@ -11289,6 +11307,9 @@ export type GetArchiveQuery = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   };
 };
@@ -11391,6 +11412,7 @@ export type HubShelfContentQuery = {
         roomInfo?: {
           __typename?: "BasicRoom";
           slug: string;
+          name: string;
           _id?: string | null;
         } | null;
         senderInfo?: {
@@ -11501,6 +11523,7 @@ export type ShelfContentQuery = {
         roomInfo?: {
           __typename?: "BasicRoom";
           slug: string;
+          name: string;
           _id?: string | null;
         } | null;
         senderInfo?: {
@@ -11608,6 +11631,7 @@ export type CreateNewMediaDataMutation = {
         roomInfo?: {
           __typename?: "BasicRoom";
           slug: string;
+          name: string;
           _id?: string | null;
         } | null;
         senderInfo?: {
@@ -11704,6 +11728,7 @@ export type EditAMediaDataMutation = {
       roomInfo?: {
         __typename?: "BasicRoom";
         slug: string;
+        name: string;
         _id?: string | null;
       } | null;
       senderInfo?: {
@@ -11832,6 +11857,7 @@ export type MediaVersionQuery = {
       roomInfo?: {
         __typename?: "BasicRoom";
         slug: string;
+        name: string;
         _id?: string | null;
       } | null;
       senderInfo?: {
@@ -11930,6 +11956,7 @@ export type GetAMediaDataQuery = {
     roomInfo?: {
       __typename?: "BasicRoom";
       slug: string;
+      name: string;
       _id?: string | null;
     } | null;
   };
@@ -11999,6 +12026,9 @@ export type CreateNewShelfVersionMutation = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   };
 };
@@ -17609,6 +17639,36 @@ export const ShelfDetailFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -17690,6 +17750,36 @@ export const ShelfFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -17815,6 +17905,7 @@ export const MediaContentFragmentDoc = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -18003,6 +18094,7 @@ export const MediaWithVersionFragmentDoc = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -30901,6 +30993,36 @@ export const CreateArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -31034,6 +31156,36 @@ export const EditShelfDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -31209,6 +31361,36 @@ export const GetArchivesDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -31336,6 +31518,36 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -31754,6 +31966,7 @@ export const HubShelfContentDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -32166,6 +32379,7 @@ export const ShelfContentDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -32463,6 +32677,7 @@ export const CreateNewMediaDataDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -32703,6 +32918,7 @@ export const EditAMediaDataDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -33049,6 +33265,7 @@ export const MediaVersionDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -33376,6 +33593,7 @@ export const GetAMediaDataDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -33608,6 +33826,36 @@ export const CreateNewShelfVersionDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
