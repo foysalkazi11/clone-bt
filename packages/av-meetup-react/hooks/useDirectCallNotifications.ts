@@ -1,6 +1,16 @@
 import { useCallback, useEffect } from "react";
-import { usePusher, usePusherChannel } from "@av-meetup-react/contexts";
+import {
+  useMeetupService,
+  usePusher,
+  usePusherChannel,
+} from "@av-meetup-react/contexts";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
+import { InitiateDirectCallArgs } from "@av-meetup-core/schemas/mutations/initate-direct-call.graphql";
+import { AcceptDirectCallArgs } from "@av-meetup-core/schemas/mutations/accept-direct-call.graphql";
+import { RejectDirectCallArgs } from "@av-meetup-core/schemas/mutations/reject-direct-call.graphql";
+import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
+import { EndDirectCallArgs } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
+import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 
 type UseDirectCallNotificationsProps = {
   callbacks: {
@@ -19,6 +29,7 @@ export function useDirectCallNotifications({
   callbacks,
 }: UseDirectCallNotificationsProps) {
   const { userId, instance } = usePusher();
+  const service = useMeetupService();
 
   const channel = usePusherChannel(`user-${userId}`);
 
@@ -100,8 +111,56 @@ export function useDirectCallNotifications({
     };
   }, [callbacks, channel]);
 
+  const initiate = useCallback(
+    (data: InitiateDirectCallArgs) => {
+      return service?.initiateDirectCall(data);
+    },
+    [service],
+  );
+
+  const accept = useCallback(
+    (data: AcceptDirectCallArgs) => {
+      return service?.acceptDirectCall(data);
+    },
+    [service],
+  );
+
+  const reject = useCallback(
+    (data: RejectDirectCallArgs) => {
+      return service?.rejectDirectCall(data);
+    },
+    [service],
+  );
+
+  const hold = useCallback(
+    (data: HoldCallArgs) => {
+      return service?.holdCall(data);
+    },
+    [service],
+  );
+
+  const end = useCallback(
+    (data: EndDirectCallArgs) => {
+      return service?.endDirectCall(data);
+    },
+    [service],
+  );
+
+  const joinSoon = useCallback(
+    (data: JoinSoonArgs) => {
+      return service?.joinSoon(data);
+    },
+    [service],
+  );
+
   return {
     subscribe,
     sendMessage,
+    initiate,
+    accept,
+    reject,
+    hold,
+    end,
+    joinSoon,
   };
 }
