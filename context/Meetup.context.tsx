@@ -26,6 +26,12 @@ import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { useDmMeetNotifications } from "@av-meetup-react/hooks";
 
+type DirectCallState = {
+  show: boolean;
+  userSide: "Caller" | "Receiver";
+  currentStatus: { [key: string]: any };
+};
+
 interface IMeetupContext {
   userMeetupStatus: {
     isPreviewed: boolean;
@@ -60,6 +66,10 @@ interface IMeetupContext {
     calling: ICall | null;
     setCalling: React.Dispatch<React.SetStateAction<ICall | null>>;
   };
+  meetupDirectCall: {
+    state: DirectCallState;
+    setDirectCallState: React.Dispatch<React.SetStateAction<DirectCallState>>;
+  };
 }
 const MeetupContext = createContext<IMeetupContext>({
   userMeetupStatus: { isPreviewed: false, isJoined: false },
@@ -91,6 +101,10 @@ const MeetupContext = createContext<IMeetupContext>({
   meetupCalling: {
     calling: null,
     setCalling: () => {},
+  },
+  meetupDirectCall: {
+    state: { show: false, currentStatus: {}, userSide: "Caller" },
+    setDirectCallState: () => {},
   },
 });
 
@@ -147,6 +161,11 @@ const MeetupContextProvider: React.FC<{
     () => (meetup as string) || (searchParams.get("meetupId") as string),
     [meetup, searchParams],
   );
+  const [directCallState, setDirectCallState] = useState<DirectCallState>({
+    show: false,
+    userSide: "Caller",
+    currentStatus: {},
+  });
   //   const handleMeetInitiated = (data: any) => {
   //     alert(`Meeting Initiated: ${JSON.stringify(data)}`);
   //     console.log("Events received from Direct Call Notification", data);
@@ -493,6 +512,10 @@ const MeetupContextProvider: React.FC<{
         meetupCalling: {
           calling,
           setCalling,
+        },
+        meetupDirectCall: {
+          state: directCallState,
+          setDirectCallState,
         },
       }}
     >
