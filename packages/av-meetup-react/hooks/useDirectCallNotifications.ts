@@ -19,6 +19,7 @@ export function useDirectCallNotifications({
   callbacks,
 }: UseDirectCallNotificationsProps) {
   const { userId, instance } = usePusher();
+
   const channel = usePusherChannel(`user-${userId}`);
 
   const sendMessage = useCallback(
@@ -54,13 +55,13 @@ export function useDirectCallNotifications({
   );
 
   useEffect(() => {
-    if (callbacks.onMeetRejected)
-      channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
+    if (callbacks.onMeetInitiated)
+      channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
     console.log("On meet initiated triggered:", callbacks);
     if (callbacks.onMeetAccepted)
       channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
-    if (callbacks.onMeetInitiated)
-      channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
+    if (callbacks.onMeetRejected)
+      channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
     if (callbacks.onMeetEnded)
       channel?.bind(DirectCallEventEnum.Ended, callbacks.onMeetEnded);
     if (callbacks.onMeetJoined)
