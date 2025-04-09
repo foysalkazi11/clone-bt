@@ -169,6 +169,7 @@ import {
   END_DIRECT_CALL,
   EndDirectCallArgs,
 } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
+import { CREATE_DIRECT_CALL_MEETUP } from "@av-meetup-core/schemas/mutations/create-direct-call.graphql";
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
 const wsServiceURL = new URL(
