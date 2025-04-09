@@ -51,6 +51,7 @@ export interface AVMeetup {
   duration?: number;
   durationUnit?: DurationUnit;
   spaceId: string;
+  meetingUniqueId: string;
   tenantId: string;
   roomId: string;
   recurring: boolean;
