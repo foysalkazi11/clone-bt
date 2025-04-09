@@ -186,15 +186,15 @@ const MeetupContextProvider: React.FC<{
         console.log("Meet Initiated with ID:", data.id, data),
     },
   });
-  const { triggerEvent } = useDmMeetNotifications({
-    callbacks: {
-      onMeetInitiated: (data) => console.log("Meet Initiated:", data),
-    },
-  });
-  triggerEvent("initiated", {
-    userId: "123",
-    message: "Backend-triggered Meet Start",
-  });
+  // const { triggerEvent } = useDmMeetNotifications({
+  //   callbacks: {
+  //     onMeetInitiated: (data) => console.log("Meet Initiated:", data),
+  //   },
+  // });
+  // triggerEvent("initiated", {
+  //   userId: "123",
+  //   message: "Backend-triggered Meet Start",
+  // });
 
   // const meetupId = useMemo(
   //   () => (isMeetup ? (meetup as string) : ""),
