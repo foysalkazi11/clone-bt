@@ -14,13 +14,25 @@ import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphq
 
 type UseDirectCallNotificationsProps = {
   callbacks: {
-    onMeetInitiated?: (data: any) => void;
-    onMeetAccepted?: (data: any) => void;
-    onMeetRejected?: (data: any) => void;
-    onMeetJoinSoon?: (data: any) => void;
-    onMeetEnded?: (data: any) => void;
+    onMeetInitiated?: (data: {
+      callId: string;
+      callerId: string;
+      receiverId: string;
+    }) => void;
+    onMeetAccepted?: (data: {
+      callId: string;
+      receiverId: string;
+      callerId: string;
+    }) => void;
+    onMeetRejected?: (data: {
+      callId: string;
+      receiverId: string;
+      reason: string;
+    }) => void;
+    onMeetJoinSoon?: (data: { callId: string; delayMinutes: number }) => void;
+    onMeetEnded?: (data: { callId: string }) => void;
     onMeetJoined?: (data: any) => void;
-    onMeetOnHold?: (data: any) => void;
+    onMeetOnHold?: (data: { callId: string; userId: string }) => void;
     onMeetResumeRequired?: (data: any) => void;
   };
 };
