@@ -1,15 +1,19 @@
 import { useCallback, useEffect } from "react";
 import { usePusher, usePusherChannel } from "@av-meetup-react/contexts";
 import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-Meet-event";
-
+interface MeetEventData {
+  meetupId: string;
+  initiatorId: string;
+  receiverId: string;
+}
 type UseDMMeetNotificationsProps = {
   callbacks: {
-    onMeetInitiated?: (data: any) => void;
-    onMeetAccepted?: (data: any) => void;
-    onMeetRejected?: (data: any) => void;
-    onMeetJoined?: (data: any) => void;
-    onMeetOnHold?: (data: any) => void;
-    onMeetResumeRequired?: (data: any) => void;
+    onMeetInitiated?: (data: MeetEventData) => void;
+    onMeetAccepted?: (data: MeetEventData) => void;
+    onMeetRejected?: (data: MeetEventData) => void;
+    onMeetJoined?: (data: MeetEventData) => void;
+    onMeetOnHold?: (data: MeetEventData) => void;
+    onMeetResumeRequired?: (data: MeetEventData) => void;
   };
 };
 
@@ -31,47 +35,47 @@ export function useDmMeetNotifications({ callbacks }: UseDMMeetNotificationsProp
     if (!channel) return;
 
     if (callbacks.onMeetInitiated)
-      channel?.bind(`dm-meet${DMMeetEventEnum.Initiated}`, callbacks.onMeetInitiated);
-        console.log("On dm-meet initiated triggered:", callbacks);
+      channel?.bind(DMMeetEventEnum.Initiated, callbacks.onMeetInitiated);
+        console.log("On   initiated triggered:", callbacks);
     if (callbacks.onMeetAccepted)
-      channel?.bind(`dm-meet${DMMeetEventEnum.Accepted}`, callbacks.onMeetAccepted);
+      channel?.bind(DMMeetEventEnum.Accepted, callbacks.onMeetAccepted);
     if (callbacks.onMeetRejected)
-      channel?.bind(`dm-meet${DMMeetEventEnum.Rejected}`, callbacks.onMeetRejected);
+      channel?.bind(DMMeetEventEnum.Rejected, callbacks.onMeetRejected);
     if (callbacks.onMeetJoined)
-      channel?.bind(`dm-meet${DMMeetEventEnum.Joined}`, callbacks.onMeetJoined);
+      channel?.bind(DMMeetEventEnum.Joined, callbacks.onMeetJoined);
     if (callbacks.onMeetOnHold)
-      channel?.bind(`dm-meet${DMMeetEventEnum.Hold}`, callbacks.onMeetOnHold);
+      channel?.bind(DMMeetEventEnum.Hold, callbacks.onMeetOnHold);
     if (callbacks.onMeetResumeRequired)
-      channel?.bind(`dm-meet${DMMeetEventEnum.ResumeRequired}`, callbacks.onMeetResumeRequired);
+      channel?.bind(DMMeetEventEnum.ResumeRequired, callbacks.onMeetResumeRequired);
 
     return () => {
       if (callbacks.onMeetInitiated)
         channel?.unbind(
-          `dm-meet${DMMeetEventEnum.Initiated}`,
+        DMMeetEventEnum.Initiated,
           callbacks.onMeetInitiated,
         );
       if (callbacks.onMeetAccepted)
         channel?.unbind(
-          `dm-meet${DMMeetEventEnum.Accepted}`,
+          DMMeetEventEnum.Accepted,
           callbacks.onMeetAccepted,
         );
       if (callbacks.onMeetRejected)
         channel?.unbind(
-          `dm-meet${DMMeetEventEnum.Rejected}`,
+          DMMeetEventEnum.Rejected,
           callbacks.onMeetRejected,
         );
       if (callbacks.onMeetJoined)
         channel?.unbind(
-          `dm-meet${DMMeetEventEnum.Joined}`,
+          DMMeetEventEnum.Joined,
           callbacks.onMeetJoined,
         );
       if (callbacks.onMeetOnHold)
         channel?.unbind(
-          `dm-meet${DMMeetEventEnum.Hold}`,
+          DMMeetEventEnum.Hold,
           callbacks.onMeetOnHold,
         );
       if (callbacks.onMeetResumeRequired)
-        channel?.unbind(`dm-meet${DMMeetEventEnum.ResumeRequired}`, callbacks.onMeetResumeRequired);
+        channel?.unbind(DMMeetEventEnum.ResumeRequired, callbacks.onMeetResumeRequired);
     };
   }, [callbacks, channel]);
 

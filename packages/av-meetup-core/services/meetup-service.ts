@@ -140,7 +140,9 @@ import {
 } from "@av-meetup-core/schemas/quries/get-next-upcoming-meetup-schedule.graphql";
 import { th } from "date-fns/locale";
 import Pusher, { Channel } from "pusher-js";
+
 import { CREATE_DIRECT_CALL_MEETUP } from "@av-meetup-core/schemas/mutations/create-direct-call.graphql";
+import { CREATE_DM_MEET_MEETUP } from "@av-meetup-core/schemas/mutations/create-dm-meet.graphql";
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
 const wsServiceURL = new URL(
@@ -406,25 +408,25 @@ export class MeetupService {
 //   }
   
   
-//   async createDMMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
-//   try {
-//     const response = await this.client.mutate<
-//       CreateMeetupResponse,
-//       CreateMeetupVariables
-//     >({
-//       mutation: CREATE_DIRECT_CALL_MEETUP,
-//       variables: { data },
-//     });
+  async createDMMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
+  try {
+    const response = await this.client.mutate<
+      CreateMeetupResponse,
+      CreateMeetupVariables
+    >({
+      mutation: CREATE_DM_MEET_MEETUP,
+      variables: { data },
+    });
 
-//     if (!response.data || !response.data.createMeetup) {
-//       throw new Error("Failed to create DM Meetup: No data returned");
-//     }
+    if (!response.data || !response.data.createMeetup) {
+      throw new Error("Failed to create DM Meetup: No data returned");
+    }
 
-//     return response.data.createMeetup;
-//   } catch (error) {
-//       throw new ApolloError(error as ApolloError);
-//   }
-// }
+    return response.data.createMeetup;
+  } catch (error) {
+      throw new ApolloError(error as ApolloError);
+  }
+}
 
 
   async deleteMeetup(id: string): Promise<AVMeetup> {
