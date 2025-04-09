@@ -1661,6 +1661,12 @@ export type GetAllSubmittedToHubBlogInput = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type GetAllTasksForMyProjectsInput = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  projectIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+};
+
 export type GetApplicationSettingIdInput = {
   appId: Scalars["String"]["input"];
   context: ApplicationContextSettingInput;
@@ -3959,6 +3965,7 @@ export type Query = {
   /**   task */
   getAllTasksForASprint: Array<Task>;
   getAllTasksForAnActiveSprint: Array<Task>;
+  getAllTasksForMyProjects: Array<Task>;
   /**   User Chat */
   getAllUsersFromAChatId: Array<Member>;
   getApplicationBySlugForAdmin: Application;
@@ -4308,6 +4315,10 @@ export type QueryGetAllTasksForASprintArgs = {
 
 export type QueryGetAllTasksForAnActiveSprintArgs = {
   projectId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllTasksForMyProjectsArgs = {
+  input: GetAllTasksForMyProjectsInput;
 };
 
 export type QueryGetAllUsersFromAChatIdArgs = {
@@ -12750,8 +12761,43 @@ export type TaskFragment = {
   projectStateId: string;
   reporter: { __typename?: "UserProfile"; _id: string };
   assignee: { __typename?: "UserProfile"; _id: string };
-  sprintId: { __typename?: "Sprint"; _id: string };
+  sprintId: {
+    __typename?: "Sprint";
+    _id: string;
+    projectId: { __typename?: "Project"; _id: string; name: string };
+  };
   space?: { __typename?: "BasicSpace"; _id: string } | null;
+};
+
+export type AllTasksQueryVariables = Exact<{
+  input: GetAllTasksForMyProjectsInput;
+}>;
+
+export type AllTasksQuery = {
+  __typename?: "Query";
+  getAllTasksForMyProjects: Array<{
+    __typename?: "Task";
+    _id: string;
+    name: string;
+    type: IssueEnum;
+    priority?: TaskLevelEnum | null;
+    effort?: TaskLevelEnum | null;
+    order?: number | null;
+    taskId: string;
+    energy?: TaskLevelEnum | null;
+    dueDate?: any | null;
+    access: SpaceAccessEnum;
+    description?: string | null;
+    projectStateId: string;
+    reporter: { __typename?: "UserProfile"; _id: string };
+    assignee: { __typename?: "UserProfile"; _id: string };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Project"; _id: string; name: string };
+    };
+    space?: { __typename?: "BasicSpace"; _id: string } | null;
+  }>;
 };
 
 export type TasksQueryVariables = Exact<{
@@ -12776,7 +12822,11 @@ export type TasksQuery = {
     projectStateId: string;
     reporter: { __typename?: "UserProfile"; _id: string };
     assignee: { __typename?: "UserProfile"; _id: string };
-    sprintId: { __typename?: "Sprint"; _id: string };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Project"; _id: string; name: string };
+    };
     space?: { __typename?: "BasicSpace"; _id: string } | null;
   }>;
 };
@@ -12803,7 +12853,11 @@ export type ActiveTasksQuery = {
     projectStateId: string;
     reporter: { __typename?: "UserProfile"; _id: string };
     assignee: { __typename?: "UserProfile"; _id: string };
-    sprintId: { __typename?: "Sprint"; _id: string };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Project"; _id: string; name: string };
+    };
     space?: { __typename?: "BasicSpace"; _id: string } | null;
   }>;
 };
@@ -12830,7 +12884,11 @@ export type TaskQuery = {
     projectStateId: string;
     reporter: { __typename?: "UserProfile"; _id: string };
     assignee: { __typename?: "UserProfile"; _id: string };
-    sprintId: { __typename?: "Sprint"; _id: string };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Project"; _id: string; name: string };
+    };
     space?: { __typename?: "BasicSpace"; _id: string } | null;
   };
 };
@@ -12857,7 +12915,11 @@ export type CreateTaskMutation = {
     projectStateId: string;
     reporter: { __typename?: "UserProfile"; _id: string };
     assignee: { __typename?: "UserProfile"; _id: string };
-    sprintId: { __typename?: "Sprint"; _id: string };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Project"; _id: string; name: string };
+    };
     space?: { __typename?: "BasicSpace"; _id: string } | null;
   };
 };
@@ -12884,7 +12946,11 @@ export type EditATaskMutation = {
     projectStateId: string;
     reporter: { __typename?: "UserProfile"; _id: string };
     assignee: { __typename?: "UserProfile"; _id: string };
-    sprintId: { __typename?: "Sprint"; _id: string };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Project"; _id: string; name: string };
+    };
     space?: { __typename?: "BasicSpace"; _id: string } | null;
   };
 };
@@ -18325,6 +18391,17 @@ export const TaskFragmentDoc = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -36569,6 +36646,136 @@ export const EditSprintDocument = {
     },
   ],
 } as unknown as DocumentNode<EditSprintMutation, EditSprintMutationVariables>;
+export const AllTasksDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "AllTasks" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllTasksForMyProjectsInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllTasksForMyProjects" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Task" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "reporter" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "effort" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
+          { kind: "Field", name: { kind: "Name", value: "energy" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "space" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AllTasksQuery, AllTasksQueryVariables>;
 export const TasksDocument = {
   kind: "Document",
   definitions: [
@@ -36660,6 +36867,17 @@ export const TasksDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -36776,6 +36994,17 @@ export const ActiveTasksDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -36892,6 +37121,17 @@ export const TaskDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -37011,6 +37251,17 @@ export const CreateTaskDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -37130,6 +37381,17 @@ export const EditATaskDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
               ],
             },
           },

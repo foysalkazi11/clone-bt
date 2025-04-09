@@ -75,7 +75,11 @@ const Accordion = (props: AccordionProps) => {
           navigate.push(link);
         }}
       >
-        <Icon className={styles.link__icon} icon={icon} size={20} />
+        <Icon
+          className={styles.link__icon}
+          icon={icon}
+          size={isSubmenu ? 16 : 20}
+        />
         <h4>{title}</h4>
         {!isSubmenu && (hasSubmenu || (submenu && submenu.length > 0)) && (
           <button

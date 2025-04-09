@@ -186,8 +186,6 @@ const SentInvite = ({
     getSortedRowModel: getSortedRowModel(),
     getCoreRowModel: getCoreRowModel(),
     onRowSelectionChange: setRowSelection,
-    // autoResetPageIndex: true,
-
     state: {
       pagination: { pageIndex, pageSize },
       sorting,
