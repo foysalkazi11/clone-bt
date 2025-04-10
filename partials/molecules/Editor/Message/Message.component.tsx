@@ -357,7 +357,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             <FontAwesomeIcon icon={faDash} size="xl" />
           </div>
           <EditorContent
-            disabled={!userId}
+            disabled={!!userId}
             id={id}
             data-testid={id}
             editor={editor}
