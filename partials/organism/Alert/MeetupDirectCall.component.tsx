@@ -9,6 +9,7 @@ import { playRingtone } from "utils/ui/playNotification";
 import { useMeetupContext } from "context/Meetup.context";
 import { useMeetup } from "@av-meetup-react/contexts";
 import MeetupCallCard from "./MeetupCallCard.component";
+import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 
 export interface ICall {
   type: "Meeting";
@@ -55,6 +56,43 @@ const MeetupDirectCall = () => {
   const [loading, setLoading] = useState(false);
   const [joining, setJoining] = React.useState(false);
   const { meetupDirectCall } = useMeetupContext();
+  const {
+    sendMessage,
+    subscribe,
+    initiate,
+    accept,
+    reject,
+    end,
+    hold,
+    joinSoon,
+  } = useDirectCallNotifications({
+    callbacks: {
+      onMeetInitiated: (data) => {
+        console.log("onMeetInitiated", data);
+      },
+      onMeetAccepted: (data) => {
+        console.log("onMeetAccepted", data);
+      },
+      onMeetRejected: (data) => {
+        console.log("onMeetRejected", data);
+      },
+      onMeetJoinSoon: (data) => {
+        console.log("onMeetJoinSoon", data);
+      },
+      onMeetEnded: (data) => {
+        console.log("onMeetEnded", data);
+      },
+      onMeetJoined: (data) => {
+        console.log("onMeetJoined", data);
+      },
+      onMeetOnHold: (data) => {
+        console.log("onMeetOnHold", data);
+      },
+      onMeetResumeRequired: (data) => {
+        console.log("onMeetResumeRequired", data);
+      },
+    },
+  });
 
   const { actions } = useMeetup();
 
