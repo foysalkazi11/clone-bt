@@ -193,7 +193,6 @@ import {
   END_DM_MEET,
   EndDMMeetArgs,
 } from "@av-meetup-core/schemas/mutations/end-dm-meet.graphql";
-import { CREATE_DM_MEET_MEETUP } from "@av-meetup-core/schemas/mutations/create-dm-meet.graphql";
 import {
   JOIN_DM_MEET,
   JoinDMMeetArgs,
@@ -744,7 +743,7 @@ async endDMMeet({
   //       CreateMeetupResponse,
   //       CreateMeetupVariables
   //     >({
-  //       mutation: CREATE_DIRECT_CALL_MEETUP,
+  //       mutation: CREATE_DM_MEET_MEETUP,
   //       variables: { data },
   //     });
 

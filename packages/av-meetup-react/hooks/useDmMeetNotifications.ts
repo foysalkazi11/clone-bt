@@ -15,7 +15,7 @@ import { JoinDMMeetArgs } from "@av-meetup-core/schemas/mutations/join-dm-meet.g
 import { EndDMMeetArgs } from "@av-meetup-core/schemas/mutations/end-dm-meet.graphql";
 import { DMMeetJoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon-dm-meet.graphql";
 
-type UseDirectCallNotificationsProps = {
+type UseuseDmMeetNotificationsProps = {
   callbacks: {
     onMeetInitiated?: (data: 
       InitiateDMMeetArgs
@@ -30,9 +30,9 @@ type UseDirectCallNotificationsProps = {
   };
 };
 
-export function useDirectCallNotifications({
+export function useDmMeetNotifications({
   callbacks,
-}: UseDirectCallNotificationsProps) {
+}: UseuseDmMeetNotificationsProps) {
   const { userId, instance } = usePusher();
   const service = useMeetupService();
 
@@ -135,7 +135,7 @@ const joinSoon = useCallback(
   },
   [service],
 );
-
+ 
 
 
 const end = useCallback(
