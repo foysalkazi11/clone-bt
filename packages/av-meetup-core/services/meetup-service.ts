@@ -531,28 +531,7 @@ export class MeetupService {
       return false;
     }
   }
-async initiateDMMeet({
-  meetupId,
-  initiatorId,
-  receiverId,
-}: InitiateDMMeetArgs): Promise<boolean> {
-  try {
-    const { data } = await this.client.mutate({
-      mutation: INITIATE_DM_MEET,
-      variables: {
-        meetupId,
-        initiatorId,
-        receiverId,
-      },
-    });
 
-    // Assuming the backend returns the meetupId and initiatorId for success confirmation
-    return data?.initiateDMMeet ?? false;
-  } catch (error) {
-    console.error("❌ Error initiating DM Meet:", error);
-    return false;
-  }
-}
 async joinDMMeet({ meetupId, userId }: JoinDMMeetArgs): Promise<boolean> {
   try {
     const { data } = await this.client.mutate({

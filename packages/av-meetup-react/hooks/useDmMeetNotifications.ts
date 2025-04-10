@@ -97,12 +97,7 @@ export function useDmMeetNotifications({
     };
   }, [callbacks, channel]);
 
-const initiate = useCallback(
-  (data: InitiateDMMeetArgs) => {
-    return service?.initiateDMMeet(data);
-  },
-  [service],
-);
+
 const join = useCallback(
   (data: JoinDMMeetArgs) => {
     return service?.joinDMMeet(data);
@@ -149,7 +144,7 @@ const end = useCallback(
 
 return {
   subscribe,
-  initiate,
+  
 
   reject,
   hold,

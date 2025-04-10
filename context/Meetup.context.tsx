@@ -163,6 +163,11 @@ const MeetupContextProvider: React.FC<{
       onMeetInitiated: handleMeetInitiated,
     },
   });
+    useDmMeetNotifications({
+    callbacks: {
+    onMeetInitiated: (payload) => {
+      console.log("Meet Initiated from backend:", payload);}}
+  });
 
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
