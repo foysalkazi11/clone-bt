@@ -4,6 +4,7 @@ import {
   addCommentToMeetStream,
 } from "@graphql/cache/_thread";
 import {
+  HubMessageFilterTypeEnum,
   MeetStatusEnum,
   MeetupTypeEnum,
   MessageOrderType,
@@ -16,6 +17,7 @@ const useUpdateCacheMessage = () => {
   const handleToUpdateCacheMessage = (
     cache: ApolloCache<object>,
     message: Message,
+    queryVariables?: TSpaceMessageQuery,
   ) => {
     const {
       mediaId,
@@ -29,7 +31,7 @@ const useUpdateCacheMessage = () => {
       space,
       receiverId,
     } = message;
-    //console.log({ chcheUpdte: message });
+    //console.log({ cache, message, queryVariables });
 
     if (
       (!senderId || !isExist("muteUserList", senderId as string)) && // Only check if senderId exists
@@ -38,7 +40,7 @@ const useUpdateCacheMessage = () => {
       (!mediaId || isExist("unMutedMediaList", mediaId as string)) && // Only check if mediaId exists
       (!blogId || isExist("unMutedBlogList", blogId as string)) // Only check if blogId exists
     ) {
-      const variablesHub: TSpaceMessageQuery = {
+      const variablesHub: TSpaceMessageQuery = queryVariables || {
         messageId: "",
         nextToken: "",
         order: MessageOrderType.Ascending,
@@ -47,6 +49,7 @@ const useUpdateCacheMessage = () => {
         room: "",
         space: "home",
         user: "",
+        hubMessageFilterType: HubMessageFilterTypeEnum.All,
       };
       addCommentToMedia(cache, message, variablesHub);
     }
@@ -59,7 +62,7 @@ const useUpdateCacheMessage = () => {
       (!mediaId || isExist("unMutedMediaList", mediaId as string)) && // Only check if mediaId exists
       (!blogId || isExist("unMutedBlogList", blogId as string)) // Only check if blogId exists
     ) {
-      const variablesSpace: TSpaceMessageQuery = {
+      const variablesSpace: TSpaceMessageQuery = queryVariables || {
         messageId: "",
         nextToken: "",
         order: MessageOrderType.Ascending,
@@ -68,6 +71,7 @@ const useUpdateCacheMessage = () => {
         room: "",
         space: spaceInfo?.slug || "",
         user: "",
+        hubMessageFilterType: HubMessageFilterTypeEnum.All,
       };
       addCommentToMedia(cache, message, variablesSpace);
     }
@@ -76,7 +80,7 @@ const useUpdateCacheMessage = () => {
       (!senderId || !isExist("muteUserList", senderId as string)) &&
       (mediaId || blogId)
     ) {
-      const variables: TSpaceMessageQuery = {
+      const variables: TSpaceMessageQuery = queryVariables || {
         order: MessageOrderType.Ascending,
         nextToken: "",
         prevToken: "",
@@ -91,7 +95,7 @@ const useUpdateCacheMessage = () => {
       (!senderId || !isExist("muteUserList", senderId as string)) &&
       roomInfo?.slug
     ) {
-      const variables: TSpaceMessageQuery = {
+      const variables: TSpaceMessageQuery = queryVariables || {
         messageId: "",
         nextToken: "",
         order: MessageOrderType.Ascending,
@@ -100,6 +104,7 @@ const useUpdateCacheMessage = () => {
         room: roomInfo?.slug || "",
         space: spaceInfo?.slug || "",
         user: "",
+        hubMessageFilterType: HubMessageFilterTypeEnum.All,
       };
       addCommentToMedia(cache, message, variables);
     }
@@ -128,7 +133,7 @@ const useUpdateCacheMessage = () => {
       meetInfo.meetupType !== MeetupTypeEnum.Meet &&
       parentId
     ) {
-      const variables: TSpaceMessageQuery = {
+      const variables: TSpaceMessageQuery = queryVariables || {
         order: MessageOrderType.Ascending,
         nextToken: "",
         prevToken: "",
@@ -144,7 +149,7 @@ const useUpdateCacheMessage = () => {
       meetInfo.meetStatus === MeetStatusEnum.Closed &&
       parentId
     ) {
-      const CurrentMeetupVariables: TSpaceMessageQuery = {
+      const CurrentMeetupVariables: TSpaceMessageQuery = queryVariables || {
         space: spaceInfo?.slug || "",
         room: roomInfo?.slug || "",
         meetFilter: {

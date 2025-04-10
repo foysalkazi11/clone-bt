@@ -121,7 +121,7 @@ export function addDirectMessageToThread(
             (ref: Reference) => readField("_id", ref) === message._id,
           );
           if (isExisting) return;
-          return [...prevReplies, toReference(cacheId)];
+          return [...prevReplies, message];
         },
       },
     });

@@ -46,7 +46,7 @@ const Categories = () => {
 
   return (
     <div className="flex justify-center shadow-md sticky top-0 z-10">
-      <menu className="flex gap-4 lg:gap-6 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <menu className=" flex gap-4 lg:gap-6 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {CATEGORIES.map((category) => {
           const isActive = type === category.type;
           return (
@@ -62,7 +62,7 @@ const Categories = () => {
                     ? `?`
                     : `?type=${encodeURIComponent(category.type)}`
               }
-              className={`flex items-center justify-center p-2 sm:p-2 ${isActive && styles.button__active} ${styles.button}`}
+              className={`flex items-center justify-center py-[0.6rem]  px-2 sm:py-[0.6rem] sm:px-2 ${isActive && styles.button__active} ${styles.button}`}
             >
               <Icon
                 icon={isActive ? category.active : category.icon}

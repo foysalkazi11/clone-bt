@@ -21,7 +21,7 @@ const Tab: React.FC<TabProps> = ({
   activeIcon,
 }) => (
   <button
-    className={`${styles.tabs__tab} ${isActive ? styles["tabs__tab--active"] : ""} ${isDisabled ? styles["tabs__tab--disabled"] : ""}`}
+    className={`${styles.tabs__tab} ${isActive && "bg-gray-200"} ${isDisabled ? styles["tabs__tab--disabled"] : ""} flex-1`}
     onClick={onClick}
     role="tab"
     aria-selected={isActive}
@@ -79,23 +79,21 @@ const Tabs: React.FC<TabsProps> = (props) => {
   return (
     <div className={styles.tabs__container}>
       <div
-        className={`${styles.tabs} ${centered ? styles["tabs--centered"] : ""}`}
+        className={`${styles.tabs} ${centered ? styles["tabs--centered"] : ""} flex justify-between`}
         role="tablist"
         aria-label={ariaLabel}
       >
-        <div className="mx-4">
-          {tabs.map((tab, index) => (
-            <Tab
-              key={index}
-              icon={tab.icon}
-              activeIcon={tab.activeIcon}
-              label={tab.label}
-              isActive={activeTab === index}
-              isDisabled={tab.disabled}
-              onClick={() => handleTabClick(index)}
-            />
-          ))}
-        </div>
+        {tabs.map((tab, index) => (
+          <Tab
+            key={index}
+            icon={tab.icon}
+            activeIcon={tab.activeIcon}
+            label={tab.label}
+            isActive={activeTab === index}
+            isDisabled={tab.disabled}
+            onClick={() => handleTabClick(index)}
+          />
+        ))}
       </div>
       <section>
         {layout}

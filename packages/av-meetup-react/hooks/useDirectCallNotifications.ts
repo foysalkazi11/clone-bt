@@ -1,16 +1,38 @@
 import { useCallback, useEffect } from "react";
-import { usePusher, usePusherChannel } from "@av-meetup-react/contexts";
+import {
+  useMeetupService,
+  usePusher,
+  usePusherChannel,
+} from "@av-meetup-react/contexts";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
+import { InitiateDirectCallArgs } from "@av-meetup-core/schemas/mutations/initate-direct-call.graphql";
+import { AcceptDirectCallArgs } from "@av-meetup-core/schemas/mutations/accept-direct-call.graphql";
+import { RejectDirectCallArgs } from "@av-meetup-core/schemas/mutations/reject-direct-call.graphql";
+import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
+import { EndDirectCallArgs } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
+import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 
 type UseDirectCallNotificationsProps = {
   callbacks: {
-    onMeetInitiated?: (data: any) => void;
-    onMeetAccepted?: (data: any) => void;
-    onMeetRejected?: (data: any) => void;
-    onMeetJoinSoon?: (data: any) => void;
-    onMeetEnded?: (data: any) => void;
+    onMeetInitiated?: (data: {
+      callId: string;
+      callerId: string;
+      receiverId: string;
+    }) => void;
+    onMeetAccepted?: (data: {
+      callId: string;
+      receiverId: string;
+      callerId: string;
+    }) => void;
+    onMeetRejected?: (data: {
+      callId: string;
+      receiverId: string;
+      reason: string;
+    }) => void;
+    onMeetJoinSoon?: (data: { callId: string; delayMinutes: number }) => void;
+    onMeetEnded?: (data: { callId: string }) => void;
     onMeetJoined?: (data: any) => void;
-    onMeetOnHold?: (data: any) => void;
+    onMeetOnHold?: (data: { callId: string; userId: string }) => void;
     onMeetResumeRequired?: (data: any) => void;
   };
 };
@@ -19,6 +41,8 @@ export function useDirectCallNotifications({
   callbacks,
 }: UseDirectCallNotificationsProps) {
   const { userId, instance } = usePusher();
+  const service = useMeetupService();
+
   const channel = usePusherChannel(`user-${userId}`);
 
   const sendMessage = useCallback(
@@ -54,13 +78,13 @@ export function useDirectCallNotifications({
   );
 
   useEffect(() => {
-    if (callbacks.onMeetRejected)
-      channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
+    if (callbacks.onMeetInitiated)
+      channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
     console.log("On meet initiated triggered:", callbacks);
     if (callbacks.onMeetAccepted)
       channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
-    if (callbacks.onMeetInitiated)
-      channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
+    if (callbacks.onMeetRejected)
+      channel?.bind(DirectCallEventEnum.Rejected, callbacks.onMeetRejected);
     if (callbacks.onMeetEnded)
       channel?.bind(DirectCallEventEnum.Ended, callbacks.onMeetEnded);
     if (callbacks.onMeetJoined)
@@ -99,8 +123,56 @@ export function useDirectCallNotifications({
     };
   }, [callbacks, channel]);
 
+  const initiate = useCallback(
+    (data: InitiateDirectCallArgs) => {
+      return service?.initiateDirectCall(data);
+    },
+    [service],
+  );
+
+  const accept = useCallback(
+    (data: AcceptDirectCallArgs) => {
+      return service?.acceptDirectCall(data);
+    },
+    [service],
+  );
+
+  const reject = useCallback(
+    (data: RejectDirectCallArgs) => {
+      return service?.rejectDirectCall(data);
+    },
+    [service],
+  );
+
+  const hold = useCallback(
+    (data: HoldCallArgs) => {
+      return service?.holdCall(data);
+    },
+    [service],
+  );
+
+  const end = useCallback(
+    (data: EndDirectCallArgs) => {
+      return service?.endDirectCall(data);
+    },
+    [service],
+  );
+
+  const joinSoon = useCallback(
+    (data: JoinSoonArgs) => {
+      return service?.joinSoon(data);
+    },
+    [service],
+  );
+
   return {
     subscribe,
     sendMessage,
+    initiate,
+    accept,
+    reject,
+    hold,
+    end,
+    joinSoon,
   };
 }

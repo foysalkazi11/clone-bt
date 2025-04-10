@@ -3,7 +3,10 @@ import { format } from "date-fns";
 import React, { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faCalendarDays } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faCalendarDays,
+  faCircleChevronRight,
+} from "@fortawesome/pro-regular-svg-icons";
 import Button from "@atomic/atoms/Button/Button.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { useMutation, useQuery } from "@apollo/client";
@@ -30,6 +33,7 @@ import { useInviteUserUtilityFunction } from "app/[tenant]/user/partials/InviteC
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
 import UpdateProfile from "./partials/UpdateProfile/UpdateProfile.component";
 import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
+import { formatEventTime } from "utils/date/calculateTimeDuration";
 
 const meetupEmailAccessSchema = z.object({
   firstName: z.string().trim().min(1, { message: "First name required" }),
@@ -52,8 +56,9 @@ const defaultMeetupEmailAccessData: TMeetupEmailAccess = {
 const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
+
   const {
-    itk: token,
+    itk: token = "",
     email = "",
     meetupId = "",
     space = "",
@@ -92,6 +97,14 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     UPDATE_FIRSTNAME_AND_LASTNAME_OF_MEET_GUEST,
   );
 
+  const scheduleMeetingTime = data?.getAMeetInfoGlobal?.scheduleMessageSetting;
+  const { time, duration } = formatEventTime(
+    scheduleMeetingTime?.date || "",
+    "",
+    parseInt(scheduleMeetingTime?.duration || "0"),
+    scheduleMeetingTime?.durationUnit || "MINUTES",
+  );
+
   const { handleUpdateUserProfile } = useUpdateUserProfile();
 
   const methods = useForm({
@@ -101,7 +114,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
 
   // for accept space invite first need to login tenant (if not already)
   const signupRedirectLink = () => {
-    const redirectUrl = `/${tenant}/user/invite/meetup/guest?meetupId=${meetupId}&itk=${token}&space=${space || params.space}&email=${email}&passcode=${passcode}`;
+    const redirectUrl = `/${tenant}/user/invite/meetup/guest?meetupId=${meetupId}&space=${space || params.space}&email=${email}&passcode=${passcode}`;
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(
       `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
@@ -197,14 +210,26 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     return handleScheduleMeetingSetup({ isPreviewed: false, isJoined: false });
   }
   if (user?.email && !isCurrentUser) {
-    return renderLoggedInDifferentEmail(() => window.location.reload());
+    return renderLoggedInDifferentEmail(
+      () => window.location.reload(),
+      <strong>
+        You are signed in as:{" "}
+        <span className={"font-semibold text-[var(--foreground-dark)]"}>
+          {user?.email}
+        </span>{" "}
+        and your invite is for{" "}
+        <span className={"font-semibold text-[var(--foreground-dark)]"}>
+          {email}
+        </span>
+      </strong>,
+    );
   }
 
   return (
     <div className={styles.meetupLandingContainer}>
       <span className={styles.meetupLandingContainer__todayDate}>
         <Icon color="primary" icon={faCalendarDays} className="mr-2" />
-        {formattedDate}
+        {formattedDate} {duration ? duration : ""}
       </span>
       <h1 className={styles.meetupLandingContainer__title}>
         {meetupInviteInfo?.name || "Meeting Name"}
@@ -228,10 +253,22 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
             style={{ width: "100%", maxWidth: "12.5000rem" }}
             name="lastName"
           />
+          {/* <Button width={} butSize="lg" type="submit">
+            <div className="flex items-center gap-2">
+              <span>Enter Meetup</span>
+
+              <Icon icon={faCircleChevronRight} size={20} />
+            </div>
+          </Button> */}
           <MeetupButton
-            style={{ width: "100%", maxWidth: "10.0000rem", height: "2.6250rem" }}
+            style={{
+              width: "100%",
+              maxWidth: "10.0000rem",
+              height: "2.6250rem",
+            }}
             butText="Enter Meetup"
             type="submit"
+            variant="primaryContain"
           />
         </form>
       </FormProvider>
@@ -279,28 +316,42 @@ const SignIn = ({
             styles.meetupLandingContainer__signInContainer__bulletPoint
           }
         >
-          Nam commodo suscipit quam.
+          Private message participants
         </li>
         <li
           className={
             styles.meetupLandingContainer__signInContainer__bulletPoint
           }
         >
-          Nulla sit amet est. Nam commodo suscipit quam.
+          Full screen sharing capabilities
         </li>
         <li
           className={
             styles.meetupLandingContainer__signInContainer__bulletPoint
           }
         >
-          Aenean commodo ligula eget dolor.
+          Download meeting transcripts
         </li>
         <li
           className={
             styles.meetupLandingContainer__signInContainer__bulletPoint
           }
         >
-          Aenean commodo ligula eget dolor.
+          Enhanced audio and video
+        </li>
+        <li
+          className={
+            styles.meetupLandingContainer__signInContainer__bulletPoint
+          }
+        >
+          Quick sign-in
+        </li>
+        <li
+          className={
+            styles.meetupLandingContainer__signInContainer__bulletPoint
+          }
+        >
+          Customized Profile
         </li>
       </ul>
       <div className={styles.meetupLandingContainer__signInContainer__button}>

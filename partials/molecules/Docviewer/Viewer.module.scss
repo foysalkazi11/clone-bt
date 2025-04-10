@@ -546,7 +546,7 @@ $buttonHalfView: 6.8rem; // - 3/4
   background-color: var(--background);
   width: 100%;
   box-sizing: border-box;
-  z-index: 1000000;
+  z-index: 99;
   position: relative;
   button {
     background: none;

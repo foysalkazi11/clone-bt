@@ -66,7 +66,6 @@ import {
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { meetIcon, meetsDisplayCriteria } from "utils/meetup/meetupFilter";
 
-
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
   updateEditMeetupId: (meetupId: string) => void;
@@ -107,33 +106,27 @@ const Meetups = ({
         notification("success", "Copied  Permalink");
         copyToClipboard(meetupLink);
         // for create persistent link for stream
-        const input: MeetForStreamInput = {
-          meetId: result?.id || "",
-          name: result?.title || "",
-          description: result?.description || "",
-          // tenant: tenant as string,
-          space: space as string,
-          room: isRoom ? (room as string) : null,
-          // createdBy: userId,
-          meetUsersType: MeetUsersTypeEnum.EntityType,
-          meetupType: MeetupTypeEnum.MeetNow,
-          users: [],
-          meetStatus: MeetStatusEnum.Created,
-        };
-        await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
+        // const input: MeetForStreamInput = {
+        //   meetId: result?.id || "",
+        //   name: result?.title || "",
+        //   description: result?.description || "",
+        //   // tenant: tenant as string,
+        //   space: space as string,
+        //   room: isRoom ? (room as string) : null,
+        //   // createdBy: userId,
+        //   meetUsersType: MeetUsersTypeEnum.EntityType,
+        //   meetupType: MeetupTypeEnum.MeetNow,
+        //   users: [],
+        //   meetStatus: MeetStatusEnum.Created,
+        // };
+        // await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
       } catch (error) {
         notificationDismiss(toastLoading);
         notification("error", "Failed to create permalink");
         console.error("Failed to create permalink:", error);
       }
     },
-    [
-      room,
-      space,
-      meetupService,
-      handleCreateMeetupForStream,
-      handleToUpdateCacheMessage,
-    ],
+    [room, space, meetupService],
   ); // Add dependencies
   const menu: TMenu[] = useMemo(() => {
     return [
@@ -314,11 +307,23 @@ const SingleMeetup = ({
 
   const menu: TMenu[] = useMemo(() => {
     let menuArray: TMenu[] = [];
+    menuArray.push({
+      title: "Copy Link",
+      icon: faCopy,
+      handler: () => {
+        const meetupLink =
+          window.location.origin +
+          window.location.pathname +
+          `/${meetup.id}/stream`;
+        copyToClipboard(meetupLink);
+      },
+    });
     if (
       meetup.type === AVMeetupType.Meeting ||
       meetup.type === AVMeetupType.ScheduledMeeting
     ) {
       menuArray = [
+        ...menuArray,
         {
           title: "Edit",
           icon: faCalendarLinesPen,
@@ -340,17 +345,17 @@ const SingleMeetup = ({
             handleRemoveMeetup((meetup?.id as string) || "");
           },
         },
-        {
-          title: "Copy Link",
-          icon: faCopy,
-          handler: () => {
-            const meetupLink =
-              window.location.origin +
-              window.location.pathname +
-              `/${meetup.id}/stream`;
-            copyToClipboard(meetupLink);
-          },
-        },
+        // {
+        //   title: "Copy Link",
+        //   icon: faCopy,
+        //   handler: () => {
+        //     const meetupLink =
+        //       window.location.origin +
+        //       window.location.pathname +
+        //       `/${meetup.id}/stream`;
+        //     copyToClipboard(meetupLink);
+        //   },
+        // },
       ];
     }
 

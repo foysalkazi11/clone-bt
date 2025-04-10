@@ -6,30 +6,24 @@ import MeetupMirror from "./partials/meetupMirror/MeetupMirror.component";
 import ScheduleMeetup from "./partials/scheduleMeetup/ScheduleMeetup.component";
 import CreateMeetupNow from "./partials/createMeetupNow/CreateMeetupNow.component";
 import ScheduleSummeryMeetupView from "./partials/scheduleSummeryMeetupView/ScheduleSummeryMeetupView.component";
+import AdminStream from "./partials/adminStream/AdminStream.component";
+import { useCreateAndViewMeetupContext } from "context/CreateAndViewMeetupList.context";
 
 export type MeetupPanel =
   | "meetup"
   | "scheduleMeetup"
   | "createMeetupNow"
-  | "scheduleMeetupDetailsView";
+  | "scheduleMeetupDetailsView"
+  | "adminStream";
 
 const MeetupsPage = () => {
-  const [activeMeetupPanel, setActiveSchedulePanel] =
-    React.useState<MeetupPanel>("meetup");
-  const [editMeetupId, setEditMeetupId] = React.useState("");
-
-  const changePanel = React.useCallback(
-    (panel: MeetupPanel, editMeetupId: string = "") => {
-      setActiveSchedulePanel(panel);
-      if (editMeetupId) {
-        updateEditMeetupId(editMeetupId);
-      }
-    },
-    [],
-  );
-  const updateEditMeetupId = (meetupId: string) => {
-    setEditMeetupId(meetupId);
-  };
+  const {
+    changePanel,
+    updateEditMeetupId,
+    editMeetupId,
+    userIdForAdminMessage,
+    activeMeetupPanel,
+  } = useCreateAndViewMeetupContext();
 
   const activePanel = useMemo(() => {
     switch (activeMeetupPanel) {
@@ -68,6 +62,8 @@ const MeetupsPage = () => {
             updateEditMeetupId={updateEditMeetupId}
           />
         );
+      case "adminStream":
+        return <AdminStream />;
       default:
         return (
           <Meetups
@@ -76,7 +72,7 @@ const MeetupsPage = () => {
           />
         );
     }
-  }, [activeMeetupPanel, changePanel, editMeetupId]);
+  }, [activeMeetupPanel, changePanel, editMeetupId, updateEditMeetupId]);
 
   return <SpaceWrapper>{activePanel}</SpaceWrapper>;
 };

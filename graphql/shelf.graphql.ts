@@ -9,6 +9,15 @@ gql(`
     createdBy
     archiveType
     viewOnly
+    meetId {
+      name
+    }
+    roomId {
+      name
+    }
+    spaceId {
+      name
+    }
   }
 
   fragment Shelf on ShelfVersion {
@@ -83,6 +92,7 @@ gql(`
     }
     roomInfo {
       slug
+      name
       _id
     }
     senderInfo {

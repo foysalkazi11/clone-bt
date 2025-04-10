@@ -2,7 +2,7 @@ import { ApolloCache, useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
-import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
+import { EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { cache, useCallback } from "react";
@@ -124,9 +124,9 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
               ...content,
             },
           },
-          optimisticResponse: {
-            createDirectMessage: optimisticPost,
-          },
+          // optimisticResponse: {
+          //   createDirectMessage: optimisticPost,
+          // },
         });
       }
       onReset();

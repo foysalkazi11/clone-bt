@@ -99,9 +99,13 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const { slug } = useTenant();
 
-  const user = useUser()
+  const user = useUser();
   return (
-    <PusherProvider tenantId={(slug as string) || ""} userId={user.id} idToken={user.token}>
+    <PusherProvider
+      tenantId={(slug as string) || ""}
+      userId={user.id}
+      idToken={user.token}
+    >
       <MeetupProvider tenantId={(slug as string) || ""} userId={user.id}>
         <MeetupGuestSocketProvider>
           <MeetupContextProvider>{children}</MeetupContextProvider>
@@ -143,31 +147,42 @@ const MeetupContextProvider: React.FC<{
     () => (meetup as string) || (searchParams.get("meetupId") as string),
     [meetup, searchParams],
   );
-  const handleMeetInitiated = (data: any) => {
-    alert(`Meeting Initiated: ${JSON.stringify(data)}`);
-    console.log("Events received from Direct Call Notification", data);
-  };
-  useDirectCallNotifications({
-    callbacks: {
-      onMeetInitiated: handleMeetInitiated,
-    },
-  });
+  //   const handleMeetInitiated = (data: any) => {
+  //     alert(`Meeting Initiated: ${JSON.stringify(data)}`);
+  //     console.log("Events received from Direct Call Notification", data);
+  //   };
+  //   useDirectCallNotifications({
+  //     callbacks: {
+  //       onMeetInitiated: handleMeetInitiated,
+  //     },
+  //   });
+  //   useDmMeetNotifications({
+  //   callbacks: {
+  //     onMeetInitiated: handleMeetInitiated,
+  //   },
+  // });
   useDmMeetNotifications({
-  callbacks: {
-    onMeetInitiated: handleMeetInitiated,
-  },
-});
-useDmMeetNotifications({
     callbacks: {
-      onMeetInitiated: handleMeetInitiated,
+      onMeetInitiated: (data) =>
+        console.log("Meet Initiated with ID:", data.id, data),
     },
   });
+  // const { triggerEvent } = useDmMeetNotifications({
+  //   callbacks: {
+  //     onMeetInitiated: (data) => console.log("Meet Initiated:", data),
+  //   },
+  // });
+  // triggerEvent("initiated", {
+  //   userId: "123",
+  //   message: "Backend-triggered Meet Start",
+  // });
 
-//   const meetupId = useMemo(
-//     () => (isMeetup ? (meetup as string) : ""),
-//     [isMeetup, meetup],
-//   );
+  // const meetupId = useMemo(
+  //   () => (isMeetup ? (meetup as string) : ""),
+  //   [isMeetup, meetup],
+  // );
 
+  // get meetups
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
       try {
@@ -203,6 +218,8 @@ useDmMeetNotifications({
       }
     }
   }, [space, service, isRoom, room]);
+
+  // get meetups by ID
 
   const getMeetupById = React.useCallback(
     async (id: string) => {

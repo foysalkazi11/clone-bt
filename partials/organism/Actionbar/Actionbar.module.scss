@@ -16,14 +16,20 @@ $headerHeight: 4.0625rem;
   &__headline {
     line-height: 1.875rem;
     font-size: 1.3125rem;
+    // display: flex;
+    // align-items: center;
+    // flex: 1;
+    // white-space: nowrap;
+    // overflow: hidden;
     display: flex;
     align-items: center;
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
+    flex: 1; // allow to grow/shrink as needed
+
     &__text {
+      margin-right: 0.5rem;
       @include respond(sm) {
-        max-width: 120px; // or any specific width you want
+        flex: 1 1 auto; // allow growing and shrinking
+        min-width: 0; // 👈 KEY: allows text to shrink inside flex container
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
