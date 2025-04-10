@@ -254,6 +254,7 @@ const ParticipantViewContainer = ({
               src={
                 getAvatarPath(params?.tenant as string, userInfo?.userId, {
                   domain: true,
+                  version: false,
                 }) ||
                 userInfo?.image ||
                 DEFAULT_IMAGE

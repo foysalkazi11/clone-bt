@@ -58,6 +58,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { uploadFile } from "utils/image/uploadFile";
 import Toolbar from "./partials/Toolbar";
 import { getMediaType } from "./partials/Toolbar/_File";
+import { useUser } from "context/Auth.context";
 
 export interface MessageContent {
   content: string;
@@ -85,7 +86,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const { id, draftKeys, onClick, placeholder, loading = false } = props;
     const searchParams = useSearchParams();
     const shareId = searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
-
+    const { id: userId } = useUser();
     const { id: space } = useSpace();
 
     // const { contents, setContents, onContentsUpload } = useContents(id);
@@ -190,6 +191,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         ? localStorage.getItem("tiptap:" + draftKey)
         : "";
     const editor = useEditor({
+      editable: !userId,
       content: storedText ? JSON.parse(storedText) : "",
       extensions: [
         StarterKit.configure({}),
@@ -355,6 +357,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             <FontAwesomeIcon icon={faDash} size="xl" />
           </div>
           <EditorContent
+            disabled={!userId}
             id={id}
             data-testid={id}
             editor={editor}

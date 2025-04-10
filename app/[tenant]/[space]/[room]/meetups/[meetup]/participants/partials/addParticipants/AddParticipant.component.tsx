@@ -44,16 +44,18 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
 
   const addNewParticipant = async () => {
     try {
+      if (!selectedUsers.length)
+        return notification("error", "No users selected");
       setLoading(true);
-      await service?.addParticipant({
-        meetupId,
-        participants: selectedUsers?.map((user) => ({
-          email: user?.email || "",
-          userId: user?._id,
-          displayName: user?.displayName || [],
-          image: user?.image || "",
-        })),
-      });
+      // await service?.addParticipant({
+      //   meetupId,
+      //   participants: selectedUsers?.map((user) => ({
+      //     email: user?.email || "",
+      //     userId: user?._id,
+      //     displayName: user?.displayName || [],
+      //     image: user?.image || "",
+      //   })),
+      // });
 
       if (scheduleMeetId) {
         await createMeetingInvite({
@@ -121,6 +123,7 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           users={data?.getUserMentionList}
           inputValue={inputValue}
           setInputValue={setInputValue}
+          canEnterUserWithoutLists
         />
         <Textarea
           value={message}
