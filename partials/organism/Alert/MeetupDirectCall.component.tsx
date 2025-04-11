@@ -249,6 +249,7 @@ const MeetupDirectCall = () => {
                 receiverId:
                   receiverData?.userId || currentFeedbackData?.receiver?.userId,
               });
+              endRingtone();
             }
       }
       onReject={
@@ -266,6 +267,7 @@ const MeetupDirectCall = () => {
                 ...pre,
                 ...directCallDefaultData,
               }));
+              endRingtone();
             }
       }
       onJoiningSoon={
@@ -277,6 +279,7 @@ const MeetupDirectCall = () => {
                 userId: currentFeedbackData?.receiverId || receiverData?.userId,
                 delayMinutes,
               });
+              endRingtone();
             }
       }
       onHangup={
