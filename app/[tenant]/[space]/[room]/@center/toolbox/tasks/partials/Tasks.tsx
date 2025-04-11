@@ -66,7 +66,9 @@ const Tasks = (props: TasksProps) => {
 
   return (
     <Fragment>
-      <p className="my-4">325 Results</p>
+      <p className="my-4">
+        {data?.getAllTasksForMyProjects.length || 0} Results
+      </p>
       <Table table={table} />
     </Fragment>
   );

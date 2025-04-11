@@ -1,36 +1,26 @@
-import { TaskLevelEnum, IssueEnum, SpaceAccessEnum } from "@type/graphql";
+import { SpaceAccessEnum } from "@type/graphql";
 import { z } from "zod";
 
-export const ticketSchema = z.object({
-  name: z.string().nonempty(),
-  description: z.string(),
-  labels: z.array(z.string()),
-  assignee: z.string().nonempty(),
-  reporter: z.string().nonempty(),
-  priority: z.nativeEnum(TaskLevelEnum).nullable(),
-  effort: z.string().nullable(),
-  sprintId: z.string().nonempty(),
-  type: z.nativeEnum(IssueEnum),
-  spaceId: z.string().nonempty(),
-  dueDate: z.date(),
+export const themeSchema = z.object({
+  name: z.string().min(1),
+  mission: z.string().nullable(),
+  vision: z.string().nullable(),
+  goal: z.string().nullable(),
+  author: z.string().nonempty(),
+  owner: z.string().nonempty(),
+  space: z.string().nonempty(),
   access: z.nativeEnum(SpaceAccessEnum),
-  epic: z.string(),
 });
 
-export type TTicket = z.infer<typeof ticketSchema>;
+export type TTheme = z.infer<typeof themeSchema>;
 
-export const defaultTicket: TTicket = {
+export const defaultTheme: TTheme = {
   name: "",
-  description: "",
-  labels: [],
+  mission: "",
+  vision: "",
+  goal: "",
+  author: "",
+  owner: "",
+  space: "",
   access: SpaceAccessEnum.Public,
-  assignee: "",
-  reporter: "",
-  priority: null,
-  effort: "",
-  sprintId: "",
-  type: IssueEnum.Task,
-  spaceId: "",
-  dueDate: new Date(),
-  epic: "",
 };

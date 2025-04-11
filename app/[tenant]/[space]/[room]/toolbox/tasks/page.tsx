@@ -8,30 +8,32 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { AccordionHeader } from "@atomic/pages/dashboard/Dashboard";
 import RecentSpaces from "@atomic/pages/dashboard/dashboardComponents/RecentSpaces.component";
 import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
-import { StoryTypeEnum } from "@atomic/pages/toolbox/tasks/types";
 import {
   faCommentLines,
   faInfoCircle,
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
 import { faChevronDown, faEllipsisV } from "@fortawesome/pro-solid-svg-icons";
-import { GET_ALL_PROJECTS } from "@graphql/tasks.graphql";
+import { GET_ALL_STORY } from "@graphql/tasks.graphql";
+import { StoryTypeEnum } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import React, { Fragment, useState } from "react";
 import routes from "routes";
 
 const Tasks = () => {
+  const params = useParams<Params>();
   const [showAddForm, setShowAddForm] = useState(false);
 
   const navigation = useNavigation();
-  const { data } = useQuery(GET_ALL_PROJECTS, {
+  const { data } = useQuery(GET_ALL_STORY, {
     variables: {
-      input: {
+      getAllStoriesInput2: {
+        space: params.space,
         limit: 3,
         page: 1,
-        space: "home",
+        room: params.room !== "" ? params.room : "",
       },
     },
   });
@@ -51,7 +53,7 @@ const Tasks = () => {
         <AccordionGeneral
           customHeader={(expanded, setExpanded) => (
             <AccordionHeader
-              icon={STORY_TYPE[StoryTypeEnum.PROJECT].icon}
+              icon={STORY_TYPE[StoryTypeEnum.Project].icon}
               label="Recent Projects"
               expanded={expanded}
               setExpanded={setExpanded}
@@ -60,7 +62,7 @@ const Tasks = () => {
           expandByDefault
         >
           <ul className="grid grid-cols-3 gap-2 mt-4">
-            {data?.getAllProjects.projects.map((project) => (
+            {data?.getAllStories.stories.map((project) => (
               <li className="" key={project._id}>
                 <Link
                   href={navigation.toSpace({

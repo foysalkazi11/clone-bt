@@ -95,7 +95,7 @@ type UserPopupMenu = {
 export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   const navigation = useNavigation();
   const router = useRouter();
-  const { id: userId } = useUser();
+  const user = useUser();
   const { startConversation, loading: startConversationLoading } =
     useStartConversation();
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
@@ -139,16 +139,21 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
     console.log({ member });
 
     try {
-      await handleCreateDirectCallMeetup(member);
       meetupDirectCall.setDirectCallState({
         ...meetupDirectCall?.state,
         show: true,
         userSide: "Caller",
         callerData: {
+          userId: user?.id,
+          displayName: user?.name,
+          ...user,
+        },
+        receiverData: {
           ...member,
           userId: member?._id,
         },
       });
+      await handleCreateDirectCallMeetup(member);
     } catch (error) {
       console.log(error);
       notification("error", "Not able to create Direct Call");
@@ -157,7 +162,7 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
 
   return (
     <div className={styles.userPopupMenu}>
-      {userInfo?._id !== userId &&
+      {userInfo?._id !== user?.id &&
         (crateDirectCallLoading ? (
           <Spinner size={15} variant="primary" />
         ) : (
@@ -191,7 +196,7 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
           iconSize={15}
         />
       )}
-      {userInfo?._id !== userId &&
+      {userInfo?._id !== user?.id &&
         (crateMeetupLoading ? (
           <Spinner size={15} variant="primary" />
         ) : (

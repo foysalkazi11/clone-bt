@@ -46,6 +46,7 @@ interface TabData {
 
 interface TabsProps {
   tabs: TabData[];
+  className?: string;
   layout?: ReactNode;
   ariaLabel?: string;
   centered?: boolean;
@@ -60,6 +61,7 @@ const Tabs: React.FC<TabsProps> = (props) => {
     ariaLabel,
     centered = false,
     initialTab,
+    className,
     setCurrentActiveTab = () => {},
   } = props;
   const [activeTab, setActiveTab] = useState(0);
@@ -95,7 +97,7 @@ const Tabs: React.FC<TabsProps> = (props) => {
           />
         ))}
       </div>
-      <section>
+      <section className={className}>
         {layout}
         {tabs[activeTab].content}
       </section>

@@ -277,7 +277,22 @@ export const useToCreateDirectCallMeetup = () => {
     member: Member,
     participants?: CreateMeetupParticipantInput[] | undefined,
   ) => {
-    const dataToSend: CreateDirectCallDto = {
+    const dataToSend: CreateMeetupInput = {
+      spaceId: (space as string) || "",
+      roomId: isRoom ? (room as string) : "",
+      title: `${member?.displayName || ""} and ${name || ""} `,
+      description: `Meeting with ${member?.displayName} and ${name || ""}`,
+      type: AVMeetupType.DirectCall,
+      participants: participants?.length
+        ? [...participants]
+        : [
+            {
+              id: member?._id || "",
+              email: member?.email || "",
+            },
+          ],
+    };
+    const dataCreateDC: CreateDirectCallDto = {
       spaceId: (space as string) || "",
       roomId: isRoom ? (room as string) : "",
       // title: `${member?.displayName || ""} and ${name || ""} `,
@@ -296,7 +311,7 @@ export const useToCreateDirectCallMeetup = () => {
     setCreateDirectCallLoading(true);
 
     try {
-      const response = await handleCreateNewDirectCall(dataToSend);
+      const response = await handleCreateNewDirectCall(dataCreateDC);
       const chatId = await handleCreateChatId(
         participants?.length
           ? participants?.map((participant) => participant.id)
@@ -305,15 +320,15 @@ export const useToCreateDirectCallMeetup = () => {
 
       const input: MeetForStreamInput = {
         meetId: response.id || "",
-        name: response.title,
-        description: response.description || "",
+        name: `${member?.displayName || ""} and ${name || ""} `,
+        description: `Meeting with ${member?.displayName} and ${name || ""}`,
         // tenant: tenant as string,
         space: space as string,
         // spaceId: "",
         room: isRoom ? (room as string) : null,
         // createdBy: userId,
         meetUsersType: MeetUsersTypeEnum.OneToOne,
-        meetupType: MeetupTypeEnum.Meet,
+        meetupType: MeetupTypeEnum.DirectCall,
         //    users: selectedUsers?.map((user) => user?._id),
         meetStatus: MeetStatusEnum.Created,
         chatId: chatId?.createNewChat || "",

@@ -56,7 +56,7 @@ const MeetupDirectCall = () => {
     callbacks: {
       onMeetInitiated: (data) => {
         console.log("onMeetInitiated", data);
-        if (ringtone && !callerData?.userId) {
+        if (ringtone && !callerData) {
           playRingtone(ringtone, 5000, () => {
             console.log(joining);
             // If joining, we don't want the modal to be hidden
@@ -69,10 +69,12 @@ const MeetupDirectCall = () => {
           show: true,
           currentStatus: DirectCallEventEnum.Initiated,
           receiverData: {
+            ...pre?.receiverData,
             userId: data.receiver.userId,
             ...data?.receiver,
           },
           callerData: {
+            ...pre?.callerData,
             userId: data.caller.userId,
             ...data?.caller,
           },
@@ -230,14 +232,14 @@ const MeetupDirectCall = () => {
         userSide === "Caller"
           ? [
               {
-                _id: callerData?.userId || callerData?._id,
-                displayName: callerData?.displayName,
+                _id: receiverData?.userId || receiverData?._id,
+                displayName: receiverData?.displayName,
               },
             ]
           : [
               {
-                _id: receiverData?.userId || receiverData?._id,
-                displayName: receiverData?.displayName,
+                _id: callerData?.userId || callerData?._id,
+                displayName: callerData?.displayName,
               },
             ]
       }

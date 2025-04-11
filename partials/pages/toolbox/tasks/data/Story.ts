@@ -4,10 +4,10 @@ import {
   faLightbulbGear,
   faSunHaze,
 } from "@fortawesome/pro-solid-svg-icons";
-import { StoryTypeEnum, TIconDictionary } from "../types";
+import { StoryTypeEnum } from "@type/graphql";
 
 export const STORY_TYPE = {
-  [StoryTypeEnum.THEME]: {
+  [StoryTypeEnum.Theme]: {
     icon: faSunHaze,
     color: "#EAB308",
     label: "Theme",
@@ -15,7 +15,7 @@ export const STORY_TYPE = {
     description:
       "Define your vision, mission and goals here. The theme will  ultimately guide your work and gives it meaning.",
   },
-  [StoryTypeEnum.MEGA_DO]: {
+  [StoryTypeEnum.MegaDo]: {
     icon: faBookBookmark,
     color: "#759CE7",
     label: "Mega Do",
@@ -23,7 +23,7 @@ export const STORY_TYPE = {
     description:
       "Create a major initiative that connects goals to concreate projects and measurable outcomes. Summarize value of multiple related project.",
   },
-  [StoryTypeEnum.PROJECT]: {
+  [StoryTypeEnum.Project]: {
     icon: faLightbulbGear,
     color: "#3B93C9",
     label: "Project",
@@ -31,7 +31,7 @@ export const STORY_TYPE = {
     description:
       "Coordinate resources and effort toward a specific outcome. Organizes related tasks and tracks progress.",
   },
-  [StoryTypeEnum.TODO]: {
+  [StoryTypeEnum.Todo]: {
     icon: faCircleBookmark,
     color: "#AA8AB8",
     label: "Todo",

@@ -1,45 +1,125 @@
 import { gql } from "@type";
 
-export const GET_ALL_PROJECTS = gql(`
-  query GetAllProjects($input: getAllProjectInput!) {
-    getAllProjects(input: $input) {
-      projects {
+gql(`
+  fragment Story on Story {
+    _id
+    id
+    name
+    owner {
+      _id
+      firstName
+      lastName
+      displayName
+    }
+    createdBy {
+      _id
+      firstName
+      lastName
+      displayName
+    }
+    storyType
+    spaceId {
+      slug
+      name
+    }
+    updatedAt
+    createdAt
+  }
+`);
+
+export const GET_ALL_STORY = gql(`
+  query GetStories($getAllStoriesInput2: getAllProjectInput!) {
+    getAllStories(input: $getAllStoriesInput2) {
+      stories {
         _id
+        id
         name
-        slug
-        projectKey {
-          key
-        }
+        storyType
+        vision
+        story
       }
+      total
     }
   }
 `);
 
-export const CREATE_PROJECT = gql(`
-  mutation CreateNewProject($input: CreateNewProjectInput!) {
-    createNewProject(input: $input) {
-      _id
+/**
+ * Theme Related Queries
+ */
+gql(`
+  fragment ThemeStory on Story {
+    ...Story
+    access
+    vision
+    goal
+    mission
+  }
+`);
+
+export const CREATE_THEME = gql(`
+  mutation CreateTheme($input: CreateNewStoryInput!) {
+    createNewStory(input: $input) {
+      ...ThemeStory
     }
   }
 `);
 
-export const GET_ALL_PROJECT_STATE = gql(`
-  query ProjectState($projectId: ID!) {
-    getAllProjectState(projectId: $projectId) {
-      _id
-      stateName
-      order
+export const EDIT_THEME = gql(`
+  mutation EditTheme($input: EditStoryInput!) {
+    editAStory(input: $input) {
+      ...ThemeStory
     }
   }
 `);
 
-export const EDIT_PROJECT_STATE = gql(`
-  mutation EditAProjectState($input: EditProjectState!) {
-    editAProjectState(input: $input) {
-      _id
+export const GET_THEME = gql(`
+  query Theme($storyId: String) {
+    getAStory(storyId: $storyId) {
+      ...ThemeStory
     }
   }
 `);
+
+// export const GET_ALL_PROJECTS = gql(`
+//   query GetAllProjects($input: getAllProjectInput!) {
+//     getAllProjects(input: $input) {
+//       projects {
+//         _id
+//         name
+//         slug
+//         projectKey {
+//           key
+//         }
+//       }
+//     }
+//   }
+// `);
+
+// export const CREATE_PROJECT = gql(`
+//   mutation CreateNewProject($input: CreateNewProjectInput!) {
+//     createNewProject(input: $input) {
+//       _id
+//     }
+//   }
+// `);
+
+// export const GET_ALL_PROJECT_STATE = gql(`
+//   query ProjectState($projectId: ID!) {
+//     getAllProjectState(projectId: $projectId) {
+//       _id
+//       stateName
+//       order
+//     }
+//   }
+// `);
+
+// export const EDIT_PROJECT_STATE = gql(`
+//   mutation EditAProjectState($input: EditProjectState!) {
+//     editAProjectState(input: $input) {
+//       _id
+//     }
+//   }
+// `);
 
 gql(`
   fragment Sprint on Sprint {

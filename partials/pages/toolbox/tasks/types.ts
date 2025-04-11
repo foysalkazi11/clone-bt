@@ -7,12 +7,12 @@ export type TIconDictionary = {
   };
 };
 
-export enum StoryTypeEnum {
-  THEME,
-  MEGA_DO,
-  PROJECT,
-  TODO,
-}
+// export enum StoryTypeEnum {
+//   THEME,
+//   MEGA_DO,
+//   PROJECT,
+//   TODO,
+// }
 
 export enum EffortMethodEnum {
   DEGREE,

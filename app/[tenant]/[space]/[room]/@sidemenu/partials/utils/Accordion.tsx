@@ -57,7 +57,6 @@ const Accordion = (props: AccordionProps) => {
     setIsExpanded((prev) => !prev);
   };
 
-  console.log({ title, link });
   return (
     <Fragment>
       <Anchor
