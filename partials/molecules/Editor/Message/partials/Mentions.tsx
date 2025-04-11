@@ -235,7 +235,7 @@ export const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
               {item?.displayName}
             </b>
             <Status
-              online={status[item._id]}
+              online={status[item._id].online}
               size="small"
               className="ml-1 mr-1"
             />

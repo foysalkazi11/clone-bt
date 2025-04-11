@@ -49,7 +49,7 @@ const Mention = (props: Mention) => {
         <div className={styles.mention__content}>
           <header className={styles.mention__title}>
             <h3>
-              <Status online={status[senderInfo?._id!]} />{" "}
+              <Status online={status[senderInfo?._id!].online} />{" "}
               {senderInfo?.displayName}
             </h3>
             <span>{createdAt && getDateAgo(parseISO(createdAt))}</span>
