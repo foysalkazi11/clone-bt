@@ -6,4 +6,4 @@ export * from "./guest-request-action.enum";
 export * from "./meetup-join-status.enum";
 export * from "./meetup-occurences-status.enum"
 export * from "./participant-role.enum";
-//export * from "./direct-call-event.enum";
+export * from "./meetup-activity-status";
