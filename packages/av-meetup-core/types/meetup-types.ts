@@ -1,4 +1,5 @@
 import {
+  ActivityStatusEnum,
   AVMeetupDaysEnum,
   AVMeetupEndStatus,
   AVMeetupIntervalEnum,
@@ -46,6 +47,7 @@ export interface AVMeetup {
   participants: AVParticipant[];
   creatorId: string;
   status: AVMeetupModeStatus;
+  activityStatus:ActivityStatusEnum
   startTime?: Date;
   endTime?: Date;
   duration?: number;
