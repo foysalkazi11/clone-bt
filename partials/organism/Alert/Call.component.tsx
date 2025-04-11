@@ -1,32 +1,14 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-import Modal from "@atomic/molecules/Modal/Modal.component";
-import { useNotifications } from "context/Notifications.Context";
-import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 import { useUser } from "context/Auth.context";
-import { ChatFragment } from "@type/graphql";
-import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faTimer } from "@fortawesome/pro-regular-svg-icons";
-import styles from "./Call.module.scss";
-import IconButton, {
-  IconButtonProps,
-} from "@atomic/atoms/IconButton/IconButton.component";
-import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import useCallNotification from "context/Notification/useCallNotification";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { playRingtone } from "utils/ui/playNotification";
 import { useMeetupContext } from "context/Meetup.context";
 import { useMeetup } from "@av-meetup-react/contexts";
-import {
-  faPause,
-  faPhone,
-  faPhoneHangup,
-  faWebcam,
-} from "@fortawesome/pro-solid-svg-icons";
-import WaveAnimation from "@atomic/atoms/svg/WaveAnimation.component";
+import MeetupCallCard from "./MeetupCallCard.component";
 
 export interface ICall {
   type: "Meeting";
@@ -85,7 +67,7 @@ const Call = () => {
   }, []);
 
   const isInAlreadyMeetup = useMemo(
-    () => isMeetup && meetupId,
+    () => Boolean(isMeetup && meetupId), // Ensure it's a boolean
     [isMeetup, meetupId],
   );
 
@@ -176,95 +158,19 @@ const Call = () => {
   };
 
   return (
-    <Modal
+    <MeetupCallCard
       show={calling !== null}
-      width={305}
-      height={200}
-      className={styles.call}
-    >
-      <div className={styles.call__contentContainer}>
-        {/* <header className={styles.call__header}>
-          <h3>
-            <Icon icon={faTimer} />
-            Invited to Meet
-          </h3>
-          <IconButton
-            variant="primary"
-            icon={faTimes}
-            size={24}
-            onClick={onReject}
-          />
-        </header> */}
-        <span className={styles.call__avatar}>
-          <AvatarGrid size={60} participants={remainingUsers} />
-        </span>
-        <section className={styles.call__users}>
-          <p>{remainingUsers.map((user) => user.displayName).join(", ")}</p>
-          <span>is calling to you</span>
-          <Icon icon={faWebcam} color="primary" />
-        </section>
-        <div className="py-2">
-          <WaveAnimation />
-        </div>
-
-        <footer className={styles.call__actions}>
-          <ActionButton
-            icon={faPhone}
-            color="#22C55E"
-            onClick={onJoin}
-            label={isInAlreadyMeetup ? "Accept New Call" : "Accept"}
-          />
-          <ActionButton
-            icon={faPause}
-            color="#EAB308"
-            onClick={() => {}}
-            label="Join Soon"
-          />
-          <ActionButton
-            icon={faPhoneHangup}
-            color="#EF4444"
-            onClick={onReject}
-            label="Decline"
-          />
-
-          {/* <button onClick={onReject}>Can&apos;t Join</button>
-          <button onClick={onJoining}>
-            {joining ? <Spinner size={20} variant="primary" /> : "Joining Soon"}
-          </button>
-          <button onClick={onJoin}>
-            {loading ? (
-              <Spinner size={20} />
-            ) : isInAlreadyMeetup ? (
-              "Join New Call"
-            ) : (
-              "Join Now"
-            )}
-          </button> */}
-        </footer>
-      </div>
-    </Modal>
+      users={remainingUsers}
+      cardUser="Receiver"
+      subText="is calling to you"
+      onJoin={onJoin}
+      onReject={onReject}
+      isInAlreadyMeetup={isInAlreadyMeetup}
+    />
   );
 };
 
 export default Call;
-
-type ActionButtonType = IconButtonProps & { label: string };
-const ActionButton = ({ label, ...rest }: ActionButtonType) => {
-  return (
-    <div className="flex flex-col justify-center items-center">
-      <IconButton
-        // icon={faPhone}
-        // color="#22c55e"
-        iconColor="#fff"
-        size={36}
-        iconSize={20}
-        variant="none"
-        {...rest}
-      />
-      <span>{label}</span>
-    </div>
-  );
-};
 
 // const USERS: ChatFragment["userList"] = [
 //   {

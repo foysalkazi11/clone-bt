@@ -2,7 +2,7 @@
 import notification from "library/notification";
 import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
-import { AVMeetup } from "@av-meetup-core/types";
+import { AVMeetup, AVParticipant } from "@av-meetup-core/types";
 import {
   MeetupGuestSocketProvider,
   MeetupProvider,
@@ -25,6 +25,31 @@ import routes from "routes";
 import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { useDmMeetNotifications } from "@av-meetup-react/hooks";
+import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
+
+type DirectCallState = {
+  show: boolean;
+  userSide: "Caller" | "Receiver";
+  currentStatus: DirectCallEventEnum | null;
+  callerData?: Omit<AVParticipant, "permissions"> | null;
+  receiverData?: AVParticipant | null;
+  joiningSoonDelayMinutes?: number | null;
+  // methods?: {
+  //   subscribe?: (
+  //     eventName: string,
+  //     callback: Function,
+  //     context?: any,
+  //   ) => () => void;
+  //   sendMessage?: (message: string) => void;
+  //   initiate?: (data: InitiateDirectCallArgs) => Promise<any> | undefined;
+  //   accept?: (data: AcceptDirectCallArgs) => Promise<any> | undefined;
+  //   reject?: (data: RejectDirectCallArgs) => Promise<any> | undefined;
+  //   hold?: (data: HoldCallArgs) => Promise<any> | undefined;
+  //   end?: (data: EndDirectCallArgs) => Promise<any> | undefined;
+  //   joinSoon?: (data: JoinSoonArgs) => Promise<any> | undefined;
+  //   [key: string]: any;
+  // };
+};
 
 interface IMeetupContext {
   userMeetupStatus: {
@@ -60,6 +85,10 @@ interface IMeetupContext {
     calling: ICall | null;
     setCalling: React.Dispatch<React.SetStateAction<ICall | null>>;
   };
+  meetupDirectCall: {
+    state: DirectCallState;
+    setDirectCallState: React.Dispatch<React.SetStateAction<DirectCallState>>;
+  };
 }
 const MeetupContext = createContext<IMeetupContext>({
   userMeetupStatus: { isPreviewed: false, isJoined: false },
@@ -91,6 +120,18 @@ const MeetupContext = createContext<IMeetupContext>({
   meetupCalling: {
     calling: null,
     setCalling: () => {},
+  },
+  meetupDirectCall: {
+    state: {
+      show: false,
+      userSide: "Caller",
+      currentStatus: null,
+      callerData: null,
+      receiverData: null,
+      joiningSoonDelayMinutes: 0,
+      // methods: {},
+    },
+    setDirectCallState: () => {},
   },
 });
 
@@ -147,6 +188,14 @@ const MeetupContextProvider: React.FC<{
     () => (meetup as string) || (searchParams.get("meetupId") as string),
     [meetup, searchParams],
   );
+  const [directCallState, setDirectCallState] = useState<DirectCallState>({
+    show: false,
+    userSide: "Caller",
+    currentStatus: null,
+    callerData: null,
+    receiverData: null,
+    joiningSoonDelayMinutes: 0,
+  });
   //   const handleMeetInitiated = (data: any) => {
   //     alert(`Meeting Initiated: ${JSON.stringify(data)}`);
   //     console.log("Events received from Direct Call Notification", data);
@@ -167,15 +216,15 @@ const MeetupContextProvider: React.FC<{
         console.log("Meet Initiated with ID:", data.id, data),
     },
   });
-  const { triggerEvent } = useDmMeetNotifications({
-    callbacks: {
-      onMeetInitiated: (data) => console.log("Meet Initiated:", data),
-    },
-  });
-  triggerEvent("initiated", {
-    userId: "123",
-    message: "Backend-triggered Meet Start",
-  });
+  // const { triggerEvent } = useDmMeetNotifications({
+  //   callbacks: {
+  //     onMeetInitiated: (data) => console.log("Meet Initiated:", data),
+  //   },
+  // });
+  // triggerEvent("initiated", {
+  //   userId: "123",
+  //   message: "Backend-triggered Meet Start",
+  // });
 
   // const meetupId = useMemo(
   //   () => (isMeetup ? (meetup as string) : ""),
@@ -493,6 +542,10 @@ const MeetupContextProvider: React.FC<{
         meetupCalling: {
           calling,
           setCalling,
+        },
+        meetupDirectCall: {
+          state: directCallState,
+          setDirectCallState,
         },
       }}
     >

@@ -24,7 +24,10 @@ import {
   faHeadphones,
 } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
-import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
+import {
+  useToCreateDirectCallMeetup,
+  useToCreateOneToOneMeetup,
+} from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import QuickNavigation from "./QuickNavigation/QuickNavigation.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
@@ -33,6 +36,7 @@ import { usePanel } from "context/Panel.context";
 import QuickContract from "./QuickContract/QuickContract.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faComments, faWebcam } from "@fortawesome/pro-solid-svg-icons";
+import { useMeetupContext } from "context/Meetup.context";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -95,9 +99,12 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
     useStartConversation();
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
+  const { handleCreateDirectCallMeetup, crateDirectCallLoading } =
+    useToCreateDirectCallMeetup();
   const params = useParams();
   const isMd = useMediaQuery("md");
   const { closePanel } = usePanel();
+  const { meetupDirectCall } = useMeetupContext();
 
   const handleRedirectUserProfile = () => {
     let route = navigation.toSpace({
@@ -127,11 +134,28 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   //   return null;
   // }
 
+  const onCreateDirectCall = async (member: Member) => {
+    console.log({ member });
+
+    try {
+      // await handleCreateDirectCallMeetup(member);
+      // meetupDirectCall.setDirectCallState({
+      //   ...meetupDirectCall?.state,
+      //   show: true,
+      //   userSide: "Caller",
+      //   callerData: {
+      //     ...member,
+      //     userId: member?._id,
+      //   },
+      // });
+    } catch (error) {}
+  };
+
   return (
     <div className={styles.userPopupMenu}>
       {userInfo?._id !== userId && (
         <IconButton
-          // onClick={() => handleCreateOneToOneMeetup(userInfo)}
+          onClick={() => onCreateDirectCall(userInfo)}
           icon={faHeadphones}
           size={25}
           iconSize={15}

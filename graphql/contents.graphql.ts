@@ -68,6 +68,7 @@ export const GET_CONTENTS = gql(`
           _id
         }
         roomInfo {
+          name
           slug
           _id
         }
