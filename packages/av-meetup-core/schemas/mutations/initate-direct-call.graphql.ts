@@ -1,4 +1,5 @@
 import { gql } from "@apollo/client";
+import { AVParticipant } from "@av-meetup-core/types";
 
 export const INITIATE_DIRECT_CALL = gql`
   mutation InitiateDirectCall(
@@ -16,6 +17,6 @@ export const INITIATE_DIRECT_CALL = gql`
 
 export type InitiateDirectCallArgs = {
   callId: string;
-  callerId: string;
-  receiverId: string;
+  caller: AVParticipant;
+  receiver: AVParticipant;
 };

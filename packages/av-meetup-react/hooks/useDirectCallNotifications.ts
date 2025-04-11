@@ -11,13 +11,13 @@ import { RejectDirectCallArgs } from "@av-meetup-core/schemas/mutations/reject-d
 import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
 import { EndDirectCallArgs } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
-
+import { AVParticipant } from "@av-meetup-core/types";
 type UseDirectCallNotificationsProps = {
   callbacks: {
     onMeetInitiated?: (data: {
       callId: string;
-      callerId: string;
-      receiverId: string;
+      caller: AVParticipant;
+      receiver: AVParticipant;
     }) => void;
     onMeetAccepted?: (data: {
       callId: string;
