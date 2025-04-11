@@ -13,16 +13,17 @@ import {
   faPhoneHangup,
   IconDefinition,
 } from "@fortawesome/pro-solid-svg-icons";
-import { faWebcam } from "@fortawesome/pro-light-svg-icons";
+import { faStopwatch, faWebcam } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import WaveAnimation from "@atomic/atoms/svg/WaveAnimation.component";
 import DotAnimation from "@atomic/atoms/svg/DotAnimation.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
 
 interface CallProps {
   show: boolean;
   onJoin?: () => void;
   onReject?: () => void;
-  onJoiningSoon?: () => void;
+  onJoiningSoon?: (value: number) => void;
   onMessage?: () => void;
   onWait?: () => void;
   onHangup?: () => void;
@@ -105,12 +106,33 @@ const MeetupCallCard: React.FC<CallProps> = ({
                 onClick={handleJoin}
                 label={isInAlreadyMeetup ? "Answer New Call" : "Answer"}
               />
-              <ActionButton
-                icon={faPause}
-                color="#EAB308"
-                onClick={onJoiningSoon}
-                label="Join Soon"
-              />
+              <Menu
+                items={[
+                  {
+                    title: "5 Min",
+                    icon: faStopwatch,
+                    handler: () => onJoiningSoon(5),
+                  },
+                  {
+                    title: "10 Min",
+                    icon: faStopwatch,
+                    handler: () => onJoiningSoon(10),
+                  },
+                  {
+                    title: "15 Min",
+                    icon: faStopwatch,
+                    handler: () => onJoiningSoon(15),
+                  },
+                ]}
+              >
+                <ActionButton
+                  icon={faPause}
+                  color="#EAB308"
+                  // onClick={onJoiningSoon}
+                  label="Join Soon"
+                />
+              </Menu>
+
               <ActionButton
                 icon={faPhoneHangup}
                 color="#EF4444"
