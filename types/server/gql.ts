@@ -172,10 +172,12 @@ type Documents = {
   "\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n      roomCount\n    }\n  }\n": typeof types.MySpaceListDocument;
   "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        accessStatus\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n": typeof types.RecommendedSpaceListDocument;
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n": typeof types.GetSharedSpacesDocument;
-  "\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n": typeof types.GetAllProjectsDocument;
-  "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n": typeof types.CreateNewProjectDocument;
-  "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n": typeof types.ProjectStateDocument;
-  "\n  mutation EditAProjectState($input: EditProjectState!) {\n    editAProjectState(input: $input) {\n      _id\n    }\n  }\n": typeof types.EditAProjectStateDocument;
+  "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n  }\n": typeof types.StoryFragmentDoc;
+  "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        id\n        name\n        storyType\n        vision\n        story\n      }\n      total\n    }\n  }\n": typeof types.GetStoriesDocument;
+  "\n  fragment ThemeStory on Story {\n    ...Story\n    access\n    vision\n    goal\n    mission\n  }\n": typeof types.ThemeStoryFragmentDoc;
+  "\n  mutation CreateTheme($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n": typeof types.CreateThemeDocument;
+  "\n  mutation EditTheme($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n": typeof types.EditThemeDocument;
+  "\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n": typeof types.ThemeDocument;
   "\n  fragment Sprint on Sprint {\n    _id\n    name\n    startDate\n    endDate\n    isActive\n    sprintGoal\n    endTime\n    startTime\n    duration\n  }\n": typeof types.SprintFragmentDoc;
   "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        ...Sprint\n      }\n    }\n  }\n": typeof types.SprintsDocument;
   "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      ...Sprint\n    }\n  }\n": typeof types.CreateSprintDocument;
@@ -547,14 +549,18 @@ const documents: Documents = {
     types.RecommendedSpaceListDocument,
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n":
     types.GetSharedSpacesDocument,
-  "\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n":
-    types.GetAllProjectsDocument,
-  "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n":
-    types.CreateNewProjectDocument,
-  "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n":
-    types.ProjectStateDocument,
-  "\n  mutation EditAProjectState($input: EditProjectState!) {\n    editAProjectState(input: $input) {\n      _id\n    }\n  }\n":
-    types.EditAProjectStateDocument,
+  "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n  }\n":
+    types.StoryFragmentDoc,
+  "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        id\n        name\n        storyType\n        vision\n        story\n      }\n      total\n    }\n  }\n":
+    types.GetStoriesDocument,
+  "\n  fragment ThemeStory on Story {\n    ...Story\n    access\n    vision\n    goal\n    mission\n  }\n":
+    types.ThemeStoryFragmentDoc,
+  "\n  mutation CreateTheme($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n":
+    types.CreateThemeDocument,
+  "\n  mutation EditTheme($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n":
+    types.EditThemeDocument,
+  "\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n":
+    types.ThemeDocument,
   "\n  fragment Sprint on Sprint {\n    _id\n    name\n    startDate\n    endDate\n    isActive\n    sprintGoal\n    endTime\n    startTime\n    duration\n  }\n":
     types.SprintFragmentDoc,
   "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        ...Sprint\n      }\n    }\n  }\n":
@@ -1629,26 +1635,38 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllProjects($input: getAllProjectInput!) {\n    getAllProjects(input: $input) {\n      projects {\n        _id\n        name\n        slug\n        projectKey {\n          key\n        }\n      }\n    }\n  }\n"];
+  source: "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n  }\n",
+): (typeof documents)["\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n",
-): (typeof documents)["\n  mutation CreateNewProject($input: CreateNewProjectInput!) {\n    createNewProject(input: $input) {\n      _id\n    }\n  }\n"];
+  source: "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        id\n        name\n        storyType\n        vision\n        story\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        id\n        name\n        storyType\n        vision\n        story\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n",
-): (typeof documents)["\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n"];
+  source: "\n  fragment ThemeStory on Story {\n    ...Story\n    access\n    vision\n    goal\n    mission\n  }\n",
+): (typeof documents)["\n  fragment ThemeStory on Story {\n    ...Story\n    access\n    vision\n    goal\n    mission\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation EditAProjectState($input: EditProjectState!) {\n    editAProjectState(input: $input) {\n      _id\n    }\n  }\n",
-): (typeof documents)["\n  mutation EditAProjectState($input: EditProjectState!) {\n    editAProjectState(input: $input) {\n      _id\n    }\n  }\n"];
+  source: "\n  mutation CreateTheme($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateTheme($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation EditTheme($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n",
+): (typeof documents)["\n  mutation EditTheme($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n",
+): (typeof documents)["\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

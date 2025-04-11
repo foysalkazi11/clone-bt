@@ -1,5 +1,7 @@
-/** @type {import('tailwindcss').Config} */
-module.exports = {
+import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
+
+const config: Config = {
   content: [
     "./packages/**/*.{js,ts,jsx,tsx,mdx}",
     "./library/**/*.{js,ts,jsx,tsx,mdx}",
@@ -8,6 +10,7 @@ module.exports = {
     "./partials/**/*.{js,ts,jsx,tsx,mdx}",
     "./styles/**/*.scss",
   ],
+  darkMode: "class",
   theme: {
     extend: {
       colors: {
@@ -77,12 +80,53 @@ module.exports = {
           10: "var(--secondary-light-10)",
         },
       },
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
-      },
     },
   },
-  darkMode: "class",
+  plugins: [
+    plugin(function ({ addUtilities }) {
+      const createScrollbarSize = (size: string) => ({
+        [`&::-webkit-scrollbar`]: {
+          width: size,
+          height: size,
+          backgroundColor: "transparent",
+        },
+      });
+
+      const scrollbarUtilities = {
+        ".scrollbar": {
+          "scrollbar-width": "auto",
+          "&::-webkit-scrollbar": {
+            width: "0.25rem",
+            backgroundColor: "transparent",
+          },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "transparent",
+          },
+          "&:hover::-webkit-scrollbar-track": {
+            boxShadow: "inset 0 0 6px rgba(0, 0, 0, 0.1)",
+            backgroundColor: "var(--background-dark)",
+            borderRadius: "8px",
+          },
+          "&:hover::-webkit-scrollbar-thumb": {
+            borderRadius: "10px",
+            backgroundColor: "var(--background-dark)",
+            backgroundImage: `-webkit-linear-gradient(
+              top,
+              var(--primary-dark-6, #fe5e1f2a) 0%,
+              var(--primary-dark-4, #fe5e1fdc) 50%,
+              var(--primary-dark-2, #fe5e1fe5) 51%,
+              var(--primary, #fe5d1f) 100%
+            )`,
+          },
+        },
+        ".scrollbar-1": createScrollbarSize("0.25rem"),
+        ".scrollbar-2": createScrollbarSize("0.5rem"),
+        ".scrollbar-3": createScrollbarSize("0.75rem"),
+      };
+
+      addUtilities(scrollbarUtilities);
+    }),
+  ],
 };
+
+export default config;
