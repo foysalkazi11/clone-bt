@@ -58,12 +58,16 @@ const MeetupDirectCall = () => {
         console.log("onMeetInitiated", data);
         setDirectCallState((pre) => ({
           ...pre,
-          userSide: "Receiver",
+          userSide: pre?.userSide === "Caller" ? "Caller" : "Receiver",
           show: true,
           currentStatus: DirectCallEventEnum.Initiated,
           receiverData: {
             userId: data.receiver.userId,
             ...data?.receiver,
+          },
+          callerData: {
+            userId: data.caller.userId,
+            ...data?.caller,
           },
           currentFeedbackData: pre?.currentFeedbackData
             ? { ...pre?.currentFeedbackData, ...data }
@@ -240,10 +244,12 @@ const MeetupDirectCall = () => {
           : () => {
               accept({
                 callId: currentFeedbackData?.callId,
-                callerId: currentFeedbackData?.callerId || callerData?.userId,
+                callerId:
+                  callerData?.userId || currentFeedbackData?.caller?.userId,
                 receiverId:
-                  currentFeedbackData?.receiverId || receiverData?.userId,
+                  receiverData?.userId || currentFeedbackData?.receiver?.userId,
               });
+              endRingtone();
             }
       }
       onReject={
@@ -252,14 +258,16 @@ const MeetupDirectCall = () => {
           : () => {
               reject({
                 callId: currentFeedbackData?.callId,
-                callerId: currentFeedbackData?.callerId || callerData?.userId,
+                callerId:
+                  callerData?.userId || currentFeedbackData?.caller?.userId,
                 receiverId:
-                  currentFeedbackData?.receiverId || receiverData?.userId,
+                  receiverData?.userId || currentFeedbackData?.receiver?.userId,
               });
               setDirectCallState((pre) => ({
                 ...pre,
                 ...directCallDefaultData,
               }));
+              endRingtone();
             }
       }
       onJoiningSoon={
@@ -271,6 +279,7 @@ const MeetupDirectCall = () => {
                 userId: currentFeedbackData?.receiverId || receiverData?.userId,
                 delayMinutes,
               });
+              endRingtone();
             }
       }
       onHangup={
@@ -278,9 +287,10 @@ const MeetupDirectCall = () => {
           ? () => {
               end({
                 callId: currentFeedbackData?.callId,
-                callerId: currentFeedbackData?.callerId || callerData?.userId,
+                callerId:
+                  callerData?.userId || currentFeedbackData?.caller?.userId,
                 receiverId:
-                  currentFeedbackData?.receiverId || receiverData?.userId,
+                  receiverData?.userId || currentFeedbackData?.receiver?.userId,
               });
               setDirectCallState((pre) => ({
                 ...pre,
@@ -294,7 +304,8 @@ const MeetupDirectCall = () => {
           ? () => {
               hold({
                 callId: currentFeedbackData?.callId,
-                userId: currentFeedbackData?.callerId || callerData?.userId,
+                userId:
+                  callerData?.userId || currentFeedbackData?.caller?.userId,
               });
             }
           : () => {}
