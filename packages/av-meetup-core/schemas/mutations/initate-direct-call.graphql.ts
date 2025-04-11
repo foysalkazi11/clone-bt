@@ -17,6 +17,6 @@ export const INITIATE_DIRECT_CALL = gql`
 
 export type InitiateDirectCallArgs = {
   callId: string;
-  callerId: AVParticipant;
-  receiverId: AVParticipant;
+  caller: AVParticipant;
+  receiver: AVParticipant;
 };

@@ -16,7 +16,7 @@ type UseDirectCallNotificationsProps = {
   callbacks: {
     onMeetInitiated?: (data: {
       callId: string;
-      initiator: AVParticipant;
+      caller: AVParticipant;
       receiver: AVParticipant;
     }) => void;
     onMeetAccepted?: (data: {

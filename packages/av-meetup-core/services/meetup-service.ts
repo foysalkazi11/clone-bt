@@ -455,16 +455,16 @@ export class MeetupService {
 
   async initiateDirectCall({
     callId,
-    callerId,
-    receiverId,
+    caller,
+    receiver,
   }: InitiateDirectCallArgs): Promise<boolean> {
     try {
       const { data } = await this.client.mutate({
         mutation: INITIATE_DIRECT_CALL,
         variables: {
           callId,
-          callerId,
-          receiverId,
+          caller,
+          receiver,
         },
       });
 
