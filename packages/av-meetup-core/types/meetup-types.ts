@@ -1,4 +1,5 @@
 import {
+  ActivityStatusEnum,
   AVMeetupDaysEnum,
   AVMeetupEndStatus,
   AVMeetupIntervalEnum,
@@ -46,6 +47,7 @@ export interface AVMeetup {
   participants: AVParticipant[];
   creatorId: string;
   status: AVMeetupModeStatus;
+  activityStatus:ActivityStatusEnum
   startTime?: Date;
   endTime?: Date;
   duration?: number;
@@ -59,6 +61,7 @@ export interface AVMeetup {
   recurrence?: MeetupRecurrence;
   waitingRoom?: WaitingRoomDto;
   meetingAccess?: MeetingAccessDto;
+  shortId?: string;
   metadata?: Record<string, string>;
   session?: AVMeetupSession;
 }

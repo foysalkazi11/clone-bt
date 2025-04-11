@@ -865,6 +865,7 @@ export class MeetupProvider extends Component<
       room,
     );
 
+
     this.setState((prevState) => ({
       externalState: {
         ...prevState.externalState,
@@ -1180,6 +1181,11 @@ export class MeetupProvider extends Component<
 
   enableScreenShare = async () => {
     return navigator.locks.request(this.lockKey, async () => {
+   
+
+    
+        console.log("🚀 ~ screen share enabled",this.state.permissions,this.state);
+
       if (this.state.permissions.canShareScreen) {
         console.log("🚀 ~ screen share enabled");
 
@@ -1195,7 +1201,7 @@ export class MeetupProvider extends Component<
           }));
         }
       } else {
-        console.log("You do not have the permission to share the screen");
+        console.log("You do not have the permission to share the screen",this.state.permissions.canShareScreen);
       }
     });
   };

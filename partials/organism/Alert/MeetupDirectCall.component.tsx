@@ -62,8 +62,8 @@ const MeetupDirectCall = () => {
           show: true,
           currentStatus: DirectCallEventEnum.Initiated,
           receiverData: {
-            displayName: "SomeOne",
-            userId: data?.receiverId,
+            userId: data.receiver.userId,
+            ...data?.receiver,
           },
           currentFeedbackData: pre?.currentFeedbackData
             ? { ...pre?.currentFeedbackData, ...data }

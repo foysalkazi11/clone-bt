@@ -1,0 +1,11 @@
+export enum ParticipantRoleEnum {
+  ATTENDEE = "ATTENDEE",
+  FACILITATOR = "FACILITATOR",
+  GUEST = "GUEST",
+  HOST = "HOST",
+  MEMBER = "MEMBER",
+  MODERATOR = "MODERATOR",
+  PRESENTER = "PRESENTER",
+  PRODUCER = "PRODUCER",
+  USER = "USER",
+}

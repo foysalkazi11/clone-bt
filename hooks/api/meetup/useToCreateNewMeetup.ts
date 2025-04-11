@@ -4,6 +4,7 @@ import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCache
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import {
+  CreateDirectCallDto,
   CreateMeetupInput,
   CreateMeetupParticipantInput,
   MeetupUpdateInput,
@@ -44,7 +45,7 @@ export const useToCreateNewMeetup = () => {
 
 export const useToCreateNewDirectCall = () => {
   const { service } = useMeetup();
-  const handleCreateNewDirectCall = async (value: CreateMeetupInput) => {
+  const handleCreateNewDirectCall = async (value: CreateDirectCallDto) => {
     if (!service) throw new Error("Not able to create new meetup ");
     try {
       const response = await service.createDirectCallMeetup(value);
@@ -276,13 +277,13 @@ export const useToCreateDirectCallMeetup = () => {
     member: Member,
     participants?: CreateMeetupParticipantInput[] | undefined,
   ) => {
-    const dataToSend: CreateMeetupInput = {
+    const dataToSend: CreateDirectCallDto = {
       spaceId: (space as string) || "",
       roomId: isRoom ? (room as string) : "",
-      title: `${member?.displayName || ""} and ${name || ""} `,
-      description: `Meeting with ${member?.displayName} and ${name || ""}`,
-      type: AVMeetupType.DirectCall,
-      participants: participants?.length
+      // title: `${member?.displayName || ""} and ${name || ""} `,
+      // description: `Meeting with ${member?.displayName} and ${name || ""}`,
+      // type: AVMeetupType.DirectCall,
+      to: participants?.length
         ? [...participants]
         : [
             {
