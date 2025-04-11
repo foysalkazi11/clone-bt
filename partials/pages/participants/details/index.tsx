@@ -247,7 +247,7 @@ const ProfileFeed = ({ params, actionBarProps = {} }: ProfileFeedProps) => {
               {directMeet && params?.profile !== userId && (
                 <TippyTooltip content="DM Call">
                   <IconButton
-                    // onClick={() => handleCreateOneToOneMeetup(member)}
+                     onClick={() => handleCreateOneToOneMeetup(member)}
                     size={20}
                     icon={faHeadphones}
                   />

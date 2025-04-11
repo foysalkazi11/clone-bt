@@ -6,7 +6,7 @@ export const JOIN_DM_MEET = gql`
     $meetupId: String!
     $userId: String!
   ) {
-    joinDMMeet(
+    joinDmMeet(
       meetupId: $meetupId
       userId: $userId
     )

@@ -5,7 +5,7 @@ export const RESUME_DM_MEET = gql`
   mutation ResumeDMMeet(
     $meetupId: String!
   ) {
-    resumeDMMeet(
+    resumeDmMeet(
       meetupId: $meetupId
     )
   }

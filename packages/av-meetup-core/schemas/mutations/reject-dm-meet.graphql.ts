@@ -7,7 +7,7 @@ export const REJECT_DM_MEET = gql`
     $receiverId: String!
     $reason: String!
   ) {
-    rejectDMMeet(
+    rejectDmMeet(
       meetupId: $meetupId
       receiverId: $receiverId
       reason: $reason

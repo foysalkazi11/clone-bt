@@ -3,7 +3,7 @@ import { gql } from "@apollo/client";
 
 export const HOLD_DM_MEET = gql`
   mutation HoldDMMeet($meetupId: String!, $userId: String!) {
-    holdDMMeet(meetupId: $meetupId, userId: $userId)
+    putDmMeetOnHold(meetupId: $meetupId, userId: $userId)
   }
 `;
 

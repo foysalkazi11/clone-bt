@@ -154,6 +154,11 @@ const MeetupContextProvider: React.FC<{
       console.log("Events received from Direct Call Notification", data);
     };
     useDirectCallNotifications({
+       callbacks: {
+    onMeetInitiated: (payload) => {
+      console.log("Meet Initiated useDirectCallNotifications from backend:", payload);}}
+  });
+    useDirectCallNotifications({
       callbacks: {
         onMeetInitiated: handleMeetInitiated,
       },

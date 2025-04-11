@@ -7,7 +7,7 @@ export const END_DM_MEET = gql`
     $callerId: String!
     $receiverId: String!
   ) {
-    endDMMeet(meetupId: $meetupId, callerId: $callerId, receiverId: $receiverId)
+    endDmMeet(meetupId: $meetupId, callerId: $callerId, receiverId: $receiverId)
   }
 `;
 
