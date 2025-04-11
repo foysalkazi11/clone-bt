@@ -49,6 +49,7 @@ export const AV_MEETUP_GQL_SCHEMA = `
   roomId
   description
   status
+  activityStatus
   startTime
   endTime
   duration
