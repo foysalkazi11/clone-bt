@@ -216,7 +216,7 @@ export const FeedbackText: React.FC<FeedbackTextProps> = ({
 
   return (
     <div
-      className={`px-3 py-1 rounded-sm text-sm font-medium text-[var(--foreground-light)] ${getBackgroundColor()}`}
+      className={`flex items-center justify-center px-3 py-1 rounded-sm text-sm font-medium text-[var(--foreground-light)] ${getBackgroundColor()}`}
     >
       {text}
     </div>

@@ -95,7 +95,7 @@ const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
         keepDirty: false,
       });
     },
-    [editTheme, storyId],
+    [editTheme, methods, storyId],
   );
 
   const formValues = watch();
