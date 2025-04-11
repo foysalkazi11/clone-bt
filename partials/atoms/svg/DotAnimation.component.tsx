@@ -7,7 +7,9 @@ interface DotAnimationProps {
 
 const DotAnimation: React.FC<DotAnimationProps> = ({ className }) => {
   return (
-    <div className={`ringing-animation ${className || ""}`}>
+    <div
+      className={`ringing-animation flex justify-center items-center ${className || ""}`}
+    >
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 20">
         <rect width="300" height="20" fill="transparent" rx="10" ry="10" />
         <style>

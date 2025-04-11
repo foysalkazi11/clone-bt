@@ -143,6 +143,7 @@ function isPublicPath(
     `/${tenant}/user/invite/meetup/room`,
     `/${tenant}/user/invite/meetup/guest`,
     `/${tenant}/${space}/meetups/${meetupId}/stream`,
+    `/${tenant}/${space}/meetups/${meetupId}/mirror`,
   ];
   return (
     GLOBAL_AUTH_PAGES.includes(path) ||

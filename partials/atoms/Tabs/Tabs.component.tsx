@@ -21,7 +21,7 @@ const Tab: React.FC<TabProps> = ({
   activeIcon,
 }) => (
   <button
-    className={`${styles.tabs__tab} ${isActive && "bg-gray-200"} ${isDisabled ? styles["tabs__tab--disabled"] : ""} flex-1`}
+    className={`${styles.tabs__tab} ${isActive && "bg-gray-200 text-primary"} ${isDisabled ? styles["tabs__tab--disabled"] : ""} flex-1 mb-2 `}
     onClick={onClick}
     role="tab"
     aria-selected={isActive}

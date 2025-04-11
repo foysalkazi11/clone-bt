@@ -15,7 +15,10 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 import routes from "routes";
 import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
-import { useDirectCallNotifications ,useDmMeetNotifications} from "@av-meetup-react/hooks";
+import {
+  useDirectCallNotifications,
+  useDmMeetNotifications,
+} from "@av-meetup-react/hooks";
 
 const useJoinMeetup = () => {
   const { actions, service } = useMeetup();
@@ -77,17 +80,17 @@ const useJoinMeetup = () => {
   //     onMeetInitiated: handleMeetInitiated,
   //   },
   // });
-//     useDmMeetNotifications({
-//     callbacks: {
-//        onMeetInitiated: (data) => console.log("Meet Initiated with ID:", data.id),
+  //     useDmMeetNotifications({
+  //     callbacks: {
+  //        onMeetInitiated: (data) => console.log("Meet Initiated with ID:", data.id),
 
-//     },
-//   });
-// const { triggerEvent } = useDmMeetNotifications({
-//     callbacks: {
-//       onMeetInitiated: (data) => console.log("Meet Initiated:", data),
-//     },
-//   });
+  //     },
+  //   });
+  // const { triggerEvent } = useDmMeetNotifications({
+  //     callbacks: {
+  //       onMeetInitiated: (data) => console.log("Meet Initiated:", data),
+  //     },
+  //   });
   const handleRedirect = React.useCallback(() => {
     if (chatId) {
       if (meetupCalling?.calling) {
@@ -144,6 +147,8 @@ const useJoinMeetup = () => {
       }
     }
   }, [chatId, meetupCalling?.calling, router, navigate, isRoom]);
+
+  // handle joining meetup
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
     if (!meetup) return notification("error", "Meetup not found");

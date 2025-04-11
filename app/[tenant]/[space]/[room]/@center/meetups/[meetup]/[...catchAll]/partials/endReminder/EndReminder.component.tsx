@@ -9,12 +9,10 @@ import {
   useOnMeetupEndReminder,
 } from "@av-meetup-react/hooks";
 import useCountdown from "hooks/interface/useCountdown";
-import useJoinMeetup from "../hooks/useJoinMeetup";
 import { AVMeetupEndStatus } from "@av-meetup-core/enums/meetup-type";
 import AudioPlay from "@atomic/atoms/Audio/AudioPlay.component";
 
 const EdnReminder = () => {
-  const { handleRedirect } = useJoinMeetup();
   const [count, { startCountdown, stopCountdown, resetCountdown }] =
     useCountdown({
       countStart: 60,

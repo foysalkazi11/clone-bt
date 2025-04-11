@@ -1,0 +1,59 @@
+"use client";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Switchmenu from "@atomic/molecules/Switchmenu/Switchmenu.component";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import {
+  faCheckDouble,
+  faEllipsisV,
+  faListCheck,
+  faSearch,
+  faSliders,
+  faBookOpen,
+} from "@fortawesome/pro-regular-svg-icons";
+import {
+  faCheckDouble as faCheckDoubleSolid,
+  faBookOpen as faBookOpenSolid,
+} from "@fortawesome/pro-solid-svg-icons";
+
+import React, { Fragment } from "react";
+import Tasks from "../partials/Tasks";
+import Stories from "../partials/Stories";
+import { useParams, useSearchParams } from "next/navigation";
+
+const TaskDashboard = () => {
+  const params = useParams<Params>();
+  const searchParams = useSearchParams();
+  const type = searchParams.get("type") || "tasks";
+  return (
+    <Fragment>
+      <Actionbar
+        title="Tasks"
+        titlePrefix={
+          <Icon icon={faListCheck} color="primary" className="mr-2" />
+        }
+      >
+        <IconButton icon={faSliders} variant="outline" className="mr-2" />
+        <IconButton icon={faSearch} variant="outline" className="mr-2" />
+        <IconButton icon={faEllipsisV} variant="outline" />
+      </Actionbar>
+      <Switchmenu
+        menus={[
+          {
+            title: "Tasks",
+            icon: faCheckDouble,
+            active: faCheckDoubleSolid,
+          },
+          { title: "Stories", icon: faBookOpen, active: faBookOpenSolid },
+        ]}
+        href={(menu) => `?type=${menu.title.toLowerCase()}`}
+        checkActive={(menu) => type === menu.title.toLowerCase()}
+      />
+      <section className="px-8 h-[calc(100vh-(12rem+40px))]">
+        {type === "stories" ? <Stories /> : <Tasks tenant={params.tenant} />}
+      </section>
+    </Fragment>
+  );
+};
+
+export default TaskDashboard;

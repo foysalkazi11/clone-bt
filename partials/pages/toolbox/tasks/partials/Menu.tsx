@@ -6,8 +6,6 @@ import CATEGORIES from "../data/TaskMenu";
 import { usePathname } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 
-import styles from "./Menu.module.scss";
-
 interface TaskMenu {
   project: string;
 }
@@ -27,12 +25,13 @@ const TaskMenu = (params: TaskMenu) => {
                 page: routes.library.tasks,
                 extension: [params.project, category.path],
               })}
-              className={`flex items-center justify-center p-2 sm:p-2 ${isActive && styles.button__active} ${styles.button}`}
+              className={`flex items-center justify-center p-2 sm:p-2 text-fg-light md:hover:text-fg-light hover:text-primary ${isActive ? "border-b border-primary text-primary" : ""}`}
             >
               <Icon
                 icon={isActive ? category.active : category.icon}
                 size={20}
                 className="mr-1"
+                color="primary"
               />
               <span className="text-14 font-medium text-nowrap">
                 {category.title}

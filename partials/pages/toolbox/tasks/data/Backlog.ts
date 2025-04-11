@@ -7,6 +7,7 @@ import {
   faBug,
   faCheckCircle,
   faCheckSquare,
+  faCircleExclamation,
   faClipboard,
   faCogs,
   faDiamond,
@@ -16,31 +17,25 @@ import {
   faGaugeHigh,
   faGaugeLow,
   faSun,
+  faTriangleExclamation,
 } from "@fortawesome/pro-solid-svg-icons";
 import { IssueEnum, TaskLevelEnum } from "@type/graphql";
-
-type Dictionary = {
-  [key in string]: {
-    label: string;
-    icon: TFontawesomeIcon;
-    color: string;
-  };
-};
+import { TIconDictionary as Dictionary } from "../types";
 
 export const PRIORITY_LEVELS: Dictionary = {
   [TaskLevelEnum.High]: {
     icon: faDiamondExclamation,
-    color: "#1223",
+    color: "#EF4444",
     label: "High",
   },
   [TaskLevelEnum.Medium]: {
-    icon: faDiamond,
-    color: "#1223",
+    icon: faTriangleExclamation,
+    color: "#EF4444",
     label: "Medium",
   },
   [TaskLevelEnum.Low]: {
-    icon: faDiamond,
-    color: "#1223",
+    icon: faCircleExclamation,
+    color: "#3B93C9",
     label: "Low",
   },
 };

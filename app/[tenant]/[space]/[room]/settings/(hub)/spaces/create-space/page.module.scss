@@ -34,7 +34,7 @@
     // align-items: center;
     row-gap: 1.25rem;
     flex-direction: column;
-    margin: 2.5rem 0 2.5rem;
+    margin-bottom: 2rem;
     label {
       // margin-right: 1.25rem;
       font-weight: 600;
@@ -42,13 +42,12 @@
     }
   }
   &__meetups {
-    margin-top: 1.25rem;
     li {
       display: flex;
       align-items: center;
     }
     & > li {
-      margin-bottom: 25px;
+      margin-bottom: 1rem;
       & > div {
         margin-left: 10px;
       }
@@ -161,16 +160,7 @@
 }
 
 .spaceContentContainer {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto;
-  grid-column-gap: 3.125rem;
-  grid-row-gap: 1.25rem;
-
-  @include respond(md) {
-    grid-template-columns: 1fr;
-  }
+  max-width: 60%;
 }
 
 .bottomSaveBtn {

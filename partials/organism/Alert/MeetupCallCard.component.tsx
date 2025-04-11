@@ -1,0 +1,227 @@
+// partials/organism/Alert/Call.component.tsx
+import React, { useEffect, useMemo, useState } from "react";
+import styles from "./Call.module.scss";
+import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import IconButton, {
+  IconButtonProps,
+} from "@atomic/atoms/IconButton/IconButton.component";
+import {
+  faEnvelope,
+  faPause,
+  faPhone,
+  faPhoneHangup,
+  IconDefinition,
+} from "@fortawesome/pro-solid-svg-icons";
+import { faStopwatch, faWebcam } from "@fortawesome/pro-light-svg-icons";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import WaveAnimation from "@atomic/atoms/svg/WaveAnimation.component";
+import DotAnimation from "@atomic/atoms/svg/DotAnimation.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
+
+interface CallProps {
+  show: boolean;
+  onJoin?: () => void;
+  onReject?: () => void;
+  onJoiningSoon?: (value: number) => void;
+  onMessage?: () => void;
+  onWait?: () => void;
+  onHangup?: () => void;
+  users: {
+    _id: string;
+    displayName: string;
+  }[];
+  subText: string;
+  indicatorIcon?: IconDefinition;
+  cardUser: "Caller" | "Receiver";
+  loading?: boolean;
+  isInAlreadyMeetup?: boolean;
+  feedBackText?: React.ReactNode;
+  startRingTone?: boolean;
+}
+
+const MeetupCallCard: React.FC<CallProps> = ({
+  show = false,
+  onJoin = () => {},
+  onReject = () => {},
+  onJoiningSoon = () => {},
+  onHangup = () => {},
+  onMessage = () => {},
+  onWait = () => {},
+  users = [],
+  subText = "Calling you",
+  indicatorIcon = faWebcam,
+  cardUser = "Receiver",
+  loading = false,
+  isInAlreadyMeetup = false,
+  feedBackText = "",
+  startRingTone = true,
+}) => {
+  const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
+  const endRingtone = () => {
+    if (ringtone) {
+      ringtone.pause();
+      ringtone.currentTime = 0;
+    }
+  };
+
+  const handleJoin = () => {
+    endRingtone();
+    onJoin();
+  };
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && startRingTone) {
+      setRingtone(new Audio(`/assets/audio/call.mp3`));
+    }
+    //setCalling(dummyCall);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!show) return null;
+
+  return (
+    <Modal show={show} width={305} height={200} className={styles.call}>
+      <div className={styles.call__contentContainer}>
+        <span className={styles.call__avatar}>
+          <AvatarGrid size={60} participants={users} />
+        </span>
+        <section className={styles.call__users}>
+          {cardUser === "Caller" && <span>{subText}</span>}
+          <p>{users.map((user) => user.displayName).join(", ")}</p>
+          {cardUser === "Receiver" && <span>{subText}</span>}
+          <Icon icon={indicatorIcon} color="primary" />
+        </section>
+        <div className="py-2">
+          {cardUser === "Receiver" && <WaveAnimation />}
+          {cardUser === "Caller" && <DotAnimation />}
+        </div>
+        <div className="py-2">{feedBackText}</div>
+        <footer className={styles.call__actions}>
+          {cardUser === "Receiver" && (
+            <>
+              <ActionButton
+                icon={faPhone}
+                color="#22C55E"
+                onClick={handleJoin}
+                label={isInAlreadyMeetup ? "Answer New Call" : "Answer"}
+              />
+              <Menu
+                items={[
+                  {
+                    title: "5 Min",
+                    icon: faStopwatch,
+                    handler: () => onJoiningSoon(5),
+                  },
+                  {
+                    title: "10 Min",
+                    icon: faStopwatch,
+                    handler: () => onJoiningSoon(10),
+                  },
+                  {
+                    title: "15 Min",
+                    icon: faStopwatch,
+                    handler: () => onJoiningSoon(15),
+                  },
+                ]}
+              >
+                <ActionButton
+                  icon={faPause}
+                  color="#EAB308"
+                  // onClick={onJoiningSoon}
+                  label="Join Soon"
+                />
+              </Menu>
+
+              <ActionButton
+                icon={faPhoneHangup}
+                color="#EF4444"
+                onClick={onReject}
+                label="Decline"
+              />
+            </>
+          )}
+          {cardUser === "Caller" && (
+            <>
+              <ActionButton
+                icon={faEnvelope}
+                color="#22C55E"
+                onClick={onMessage}
+                label={"Message"}
+              />
+              <ActionButton
+                icon={faPause}
+                color="#EAB308"
+                onClick={onWait}
+                label="Wait"
+              />
+              <ActionButton
+                icon={faPhoneHangup}
+                color="#EF4444"
+                onClick={onHangup}
+                label="Hangup"
+              />
+            </>
+          )}
+        </footer>
+      </div>
+    </Modal>
+  );
+};
+
+type ActionButtonType = IconButtonProps & { label: string };
+const ActionButton = ({ label, ...rest }: ActionButtonType) => {
+  return (
+    <div className="flex flex-col justify-center items-center">
+      <IconButton
+        // icon={faPhone}
+        // color="#22c55e"
+        iconColor="#fff"
+        size={36}
+        iconSize={20}
+        variant="none"
+        {...rest}
+      />
+      <span>{label}</span>
+    </div>
+  );
+};
+
+export type FeedbackTextProps = {
+  notificationType: "Accept" | "Reject" | "joining soon" | "wait" | "";
+  text: string;
+};
+
+export const FeedbackText: React.FC<FeedbackTextProps> = ({
+  notificationType,
+  text,
+}) => {
+  const getBackgroundColor = () => {
+    switch (notificationType) {
+      case "Accept":
+        return "bg-green-100 text-green-800";
+      case "Reject":
+        return "bg-red-100 text-red-800";
+      case "joining soon":
+        return "bg-yellow-100 text-yellow-800";
+      case "wait":
+        return "bg-blue-100 text-blue-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  if (!text || !notificationType) {
+    return null;
+  }
+
+  return (
+    <div
+      className={`px-3 py-1 rounded-sm text-sm font-medium text-[var(--foreground-light)] ${getBackgroundColor()}`}
+    >
+      {text}
+    </div>
+  );
+};
+
+export default MeetupCallCard;

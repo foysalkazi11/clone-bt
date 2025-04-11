@@ -44,7 +44,7 @@ const Accordion = (props: AccordionProps) => {
     onExpand,
   } = props;
   const [isExpanded, setIsExpanded] = useState(false);
-  const navigate = useRouter();
+  const navigate = useNavigation();
   const { openPanel } = usePanel();
   const onToggle = (
     e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>,
@@ -62,7 +62,7 @@ const Accordion = (props: AccordionProps) => {
     <Fragment>
       <Anchor
         panel="right"
-        href={`/${link}`}
+        href={link}
         className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-2" : ""}`}
         onClick={(e) => {
           openPanel("right");
@@ -75,7 +75,11 @@ const Accordion = (props: AccordionProps) => {
           navigate.push(link);
         }}
       >
-        <Icon className={styles.link__icon} icon={icon} size={20} />
+        <Icon
+          className={styles.link__icon}
+          icon={icon}
+          size={isSubmenu ? 16 : 20}
+        />
         <h4>{title}</h4>
         {!isSubmenu && (hasSubmenu || (submenu && submenu.length > 0)) && (
           <button
@@ -106,7 +110,14 @@ const Accordion = (props: AccordionProps) => {
             ? [...Array(count)].map((_, index) => <Link.Skeleton key={index} />)
             : submenu?.map((menu) => (
                 <li key={menu.link}>
-                  <Accordion isSubmenu {...menu} />
+                  <Accordion
+                    {...menu}
+                    isSubmenu
+                    link={navigate.toSpace({
+                      keepContext: true,
+                      page: menu.link,
+                    })}
+                  />
                 </li>
               ))}
         </ul>

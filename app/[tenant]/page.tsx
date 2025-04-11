@@ -48,7 +48,7 @@ import { useTheme } from "context/Theme.context";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Button from "@atomic/atoms/Button/Button.component";
 import { GET_A_MEET_INFO_BY_CODE } from "@graphql/meetup.graphql";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import notification from "library/notification";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import pushNotification from "utils/ui/pushNotification";
@@ -390,6 +390,7 @@ const LinkButtons = () => {
   const isMd = useMediaQuery("md");
   const [showBtn, setShowBtn] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const params = useParams();
   // const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
   //   skip: !existInTenant,
   // });
@@ -409,13 +410,13 @@ const LinkButtons = () => {
       //   variables: { code: meetCode },
       // });
       const meetup = await meetupService?.getMeetupByPasscode(meetCode);
-      console.log(meetup);
 
       if (meetup) {
         router.push(
           navigation.toSpace({
             page: routes.library.meetups,
             keepContext: true,
+            space: meetup?.spaceId || (params?.space as string),
             //@ts-ignore
             extension: ["mirror", meetup?.id || meetup?._id],
           }),

@@ -94,11 +94,18 @@ gql(`
     order
     assignee {
       _id
+      displayName
+      firstName
+      lastName
     }
     taskId
     energy
     sprintId {
       _id
+      projectId {
+        _id
+        name
+      }
     }
     dueDate
     access
@@ -107,6 +114,14 @@ gql(`
       _id
     }
     projectStateId
+  }
+`);
+
+export const GET_TASKS_FOR_ALL_PROJECTS = gql(`
+  query AllTasks($input: GetAllTasksForMyProjectsInput!) {
+    getAllTasksForMyProjects(input: $input) {
+      ...Task
+    }
   }
 `);
 
