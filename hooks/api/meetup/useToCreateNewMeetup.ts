@@ -116,10 +116,7 @@ export const useToRemoveMeetupAndStream = () => {
 };
 
 export const useToCreateNewMeetupForStream = () => {
-  const [createNewMeetupForStream] = useMutation(
-    CREATE_NEW_MEET_FOR_STREAM,
-    {},
-  );
+  const [createNewMeetupForStream] = useMutation(CREATE_NEW_MEET_FOR_STREAM);
 
   const handleCreateMeetupForStream = async (
     input: MeetForStreamInput,

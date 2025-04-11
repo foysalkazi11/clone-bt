@@ -7,4 +7,5 @@ export enum DirectCallEventEnum {
   Resumed = "direct-call.resumed",
   Ended = "direct-call.ended",
   Message = "direct-call.message",
+  JoinSoon = "direct-call.join_soon",
 }

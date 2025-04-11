@@ -26,14 +26,16 @@ import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { useDmMeetNotifications } from "@av-meetup-react/hooks";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
+import MeetupDirectCall from "@atomic/organism/Alert/MeetupDirectCall.component";
 
 type DirectCallState = {
   show: boolean;
   userSide: "Caller" | "Receiver";
   currentStatus: DirectCallEventEnum | null;
-  callerData?: Omit<AVParticipant, "permissions"> | null;
-  receiverData?: AVParticipant | null;
+  callerData?: Member | null;
+  receiverData?: Member | null;
   joiningSoonDelayMinutes?: number | null;
+  currentFeedbackData?: any;
   // methods?: {
   //   subscribe?: (
   //     eventName: string,
@@ -49,6 +51,16 @@ type DirectCallState = {
   //   joinSoon?: (data: JoinSoonArgs) => Promise<any> | undefined;
   //   [key: string]: any;
   // };
+};
+
+export const directCallDefaultData: DirectCallState = {
+  show: false,
+  userSide: "Caller",
+  currentStatus: null,
+  callerData: null,
+  receiverData: null,
+  joiningSoonDelayMinutes: 0,
+  currentFeedbackData: {},
 };
 
 interface IMeetupContext {
@@ -122,15 +134,7 @@ const MeetupContext = createContext<IMeetupContext>({
     setCalling: () => {},
   },
   meetupDirectCall: {
-    state: {
-      show: false,
-      userSide: "Caller",
-      currentStatus: null,
-      callerData: null,
-      receiverData: null,
-      joiningSoonDelayMinutes: 0,
-      // methods: {},
-    },
+    state: directCallDefaultData,
     setDirectCallState: () => {},
   },
 });
@@ -188,14 +192,9 @@ const MeetupContextProvider: React.FC<{
     () => (meetup as string) || (searchParams.get("meetupId") as string),
     [meetup, searchParams],
   );
-  const [directCallState, setDirectCallState] = useState<DirectCallState>({
-    show: false,
-    userSide: "Caller",
-    currentStatus: null,
-    callerData: null,
-    receiverData: null,
-    joiningSoonDelayMinutes: 0,
-  });
+  const [directCallState, setDirectCallState] = useState<DirectCallState>(
+    directCallDefaultData,
+  );
   //   const handleMeetInitiated = (data: any) => {
   //     alert(`Meeting Initiated: ${JSON.stringify(data)}`);
   //     console.log("Events received from Direct Call Notification", data);
@@ -550,6 +549,7 @@ const MeetupContextProvider: React.FC<{
       }}
     >
       <Call />
+      <MeetupDirectCall />
       {children}
     </MeetupContext.Provider>
   );
