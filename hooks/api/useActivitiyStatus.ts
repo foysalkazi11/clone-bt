@@ -6,7 +6,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { ITenantUser } from "utils/server/getUser";
 
-export const userStatus = makeVar<{ [key: string]: boolean }>({});
+export const userStatus = makeVar<{ [key: string]: {online: boolean, isInMeet: boolean} }>({});
 
 const breakInterval = 2 * 60 * 1000;
 
@@ -22,6 +22,7 @@ const useActivitiyStatus = (tenantId: string, deviceId: string, profile: ITenant
     onCompleted(data) {
       if (data && data.getUsersStatus?.users) {
         const users = JSON.parse(data.getUsersStatus?.users);
+        
         userStatus(users);
       }
     },
@@ -38,7 +39,10 @@ const useActivitiyStatus = (tenantId: string, deviceId: string, profile: ITenant
       if (!status || !status.userId) return;
       userStatus({
         ...userStatus(),
-        [status.userId]: status?.online ?? false,
+        [status.userId]: {
+          online: status.online || false,
+          isInMeet: status.isInMeet || false,
+        },
       });
     },
   });

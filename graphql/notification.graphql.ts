@@ -59,6 +59,7 @@ export const SUBSCRIBE_USER_STATUS = gql(`
     onUpdateUserStatus(tenantId: $tenantId) {
       userId
       online
+      isInMeet
     }
   }
 `);
