@@ -24,7 +24,9 @@ import {
 import { TaskFragment } from "@type/graphql";
 import { getAvatarPath } from "configs/images";
 
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
+import getUser from "utils/server/getUser";
+import getUserName from "utils/string/userName";
 
 interface TasksProps {
   tenant: string;
@@ -63,10 +65,10 @@ const Tasks = (props: TasksProps) => {
   });
 
   return (
-    <section className="px-8">
+    <Fragment>
       <p className="my-4">325 Results</p>
       <Table table={table} />
-    </section>
+    </Fragment>
   );
 };
 
@@ -75,21 +77,38 @@ export default Tasks;
 const columnHelper = createColumnHelper<TaskFragment>();
 const getColumns = (tenant: string, statuses?: any[]) => [
   columnHelper.accessor("type", {
-    header: "",
-    size: 50,
-    enableSorting: false,
+    header: "Type",
+    size: 70,
     cell: (info) => {
       const type = ISSUE_TYPES[info.getValue()];
       return (
-        <div className="">
-          <Icon icon={type.icon} color={type.color} size={18} />
-        </div>
+        <Icon
+          icon={type.icon}
+          color={type.color}
+          size={18}
+          className="translate-x-4"
+        />
       );
     },
   }),
   columnHelper.accessor("taskId", {
     header: "Description",
     cell: (info) => `${info.getValue()} ${info.row.original.name}`,
+  }),
+  columnHelper.accessor("assignee", {
+    header: "Assignee",
+    size: 120,
+    cell: (info) => {
+      const avatar = getAvatarPath(tenant, info.getValue()._id, {
+        domain: true,
+      });
+      return (
+        <h6 className="flex gap-1 items-center capitalize line-clamp-1">
+          <Avatar src={avatar} size={30} />
+          {getUserName(info.getValue()).slice(0, 50)}
+        </h6>
+      );
+    },
   }),
   columnHelper.accessor("priority", {
     header: "Priority",
@@ -114,17 +133,6 @@ const getColumns = (tenant: string, statuses?: any[]) => [
     header: "Status",
     size: 100,
     cell: (info) => "TODO",
-  }),
-  columnHelper.accessor("assignee", {
-    header: "",
-    size: 50,
-    enableSorting: false,
-    cell: (info) => {
-      const avatar = getAvatarPath(tenant, info.getValue()._id, {
-        domain: true,
-      });
-      return <Avatar src={avatar} size={30} />;
-    },
   }),
   columnHelper.accessor("_id", {
     header: () => null,

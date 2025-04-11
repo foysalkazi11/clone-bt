@@ -17,18 +17,14 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 
 import React, { Fragment } from "react";
-import Tasks from "./partials/Tasks";
-import Stories from "./partials/Stories";
+import Tasks from "../partials/Tasks";
+import Stories from "../partials/Stories";
+import { useParams, useSearchParams } from "next/navigation";
 
-interface TaskDashboardProps {
-  params: Params;
-  searchParams: {
-    type: "tasks" | "stories";
-  };
-}
-const TaskDashboard = (props: TaskDashboardProps) => {
-  const { params, searchParams } = props;
-
+const TaskDashboard = () => {
+  const params = useParams<Params>();
+  const searchParams = useSearchParams();
+  const type = searchParams.get("type") || "tasks";
   return (
     <Fragment>
       <Actionbar
@@ -47,13 +43,11 @@ const TaskDashboard = (props: TaskDashboardProps) => {
           { title: "Stories", icon: faBookOpen, active: faBookOpenSolid },
         ]}
         href={(menu) => `?type=${menu.title.toLowerCase()}`}
-        checkActive={(menu) => searchParams.type === menu.title.toLowerCase()}
+        checkActive={(menu) => type === menu.title.toLowerCase()}
       />
-      {searchParams.type === "tasks" ? (
-        <Tasks tenant={params.tenant} />
-      ) : (
-        <Stories />
-      )}
+      <section className="px-8">
+        {type === "stories" ? <Stories /> : <Tasks tenant={params.tenant} />}
+      </section>
     </Fragment>
   );
 };

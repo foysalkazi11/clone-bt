@@ -94,6 +94,9 @@ gql(`
     order
     assignee {
       _id
+      displayName
+      firstName
+      lastName
     }
     taskId
     energy

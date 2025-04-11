@@ -12,16 +12,13 @@
   }
 
   &__tab {
-    padding: 12px 16px;
+    padding: 4px 8px;
     border: none;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 500;
     transition: color 0.3s ease;
-    // display: flex;
-    // align-items: center;
-    // gap: .5rem;
-
+    border-radius: 4px;
     &:hover:not(&--disabled) {
       // color: #000;
       color: var(--primary, #fe5d1f);

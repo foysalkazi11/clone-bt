@@ -20,14 +20,7 @@ import {
   faTriangleExclamation,
 } from "@fortawesome/pro-solid-svg-icons";
 import { IssueEnum, TaskLevelEnum } from "@type/graphql";
-
-type Dictionary = {
-  [key in string]: {
-    label: string;
-    icon: TFontawesomeIcon;
-    color: string;
-  };
-};
+import { TIconDictionary as Dictionary } from "../types";
 
 export const PRIORITY_LEVELS: Dictionary = {
   [TaskLevelEnum.High]: {
