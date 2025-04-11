@@ -37,6 +37,7 @@ import QuickContract from "./QuickContract/QuickContract.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faComments, faWebcam } from "@fortawesome/pro-solid-svg-icons";
 import { useMeetupContext } from "context/Meetup.context";
+import notification from "library/notification";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -138,29 +139,35 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
     console.log({ member });
 
     try {
-      // await handleCreateDirectCallMeetup(member);
-      // meetupDirectCall.setDirectCallState({
-      //   ...meetupDirectCall?.state,
-      //   show: true,
-      //   userSide: "Caller",
-      //   callerData: {
-      //     ...member,
-      //     userId: member?._id,
-      //   },
-      // });
-    } catch (error) {}
+      await handleCreateDirectCallMeetup(member);
+      meetupDirectCall.setDirectCallState({
+        ...meetupDirectCall?.state,
+        show: true,
+        userSide: "Caller",
+        callerData: {
+          ...member,
+          userId: member?._id,
+        },
+      });
+    } catch (error) {
+      console.log(error);
+      notification("error", "Not able to create Direct Call");
+    }
   };
 
   return (
     <div className={styles.userPopupMenu}>
-      {userInfo?._id !== userId && (
-        <IconButton
-          onClick={() => onCreateDirectCall(userInfo)}
-          icon={faHeadphones}
-          size={25}
-          iconSize={15}
-        />
-      )}
+      {userInfo?._id !== userId &&
+        (crateDirectCallLoading ? (
+          <Spinner size={15} variant="primary" />
+        ) : (
+          <IconButton
+            onClick={() => onCreateDirectCall(userInfo)}
+            icon={faHeadphones}
+            size={25}
+            iconSize={15}
+          />
+        ))}
 
       {startConversationLoading ? (
         <Spinner size={15} variant="primary" />

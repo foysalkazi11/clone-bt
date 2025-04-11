@@ -13,16 +13,17 @@ import {
   faPhoneHangup,
   IconDefinition,
 } from "@fortawesome/pro-solid-svg-icons";
-import { faWebcam } from "@fortawesome/pro-light-svg-icons";
+import { faStopwatch, faWebcam } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import WaveAnimation from "@atomic/atoms/svg/WaveAnimation.component";
 import DotAnimation from "@atomic/atoms/svg/DotAnimation.component";
+import Menu from "@atomic/atoms/Menu/Menu.component";
 
 interface CallProps {
   show: boolean;
   onJoin?: () => void;
   onReject?: () => void;
-  onJoiningSoon?: () => void;
+  onJoiningSoon?: (value: number) => void;
   onMessage?: () => void;
   onWait?: () => void;
   onHangup?: () => void;
@@ -35,6 +36,8 @@ interface CallProps {
   cardUser: "Caller" | "Receiver";
   loading?: boolean;
   isInAlreadyMeetup?: boolean;
+  feedBackText?: React.ReactNode;
+  startRingTone?: boolean;
 }
 
 const MeetupCallCard: React.FC<CallProps> = ({
@@ -51,6 +54,8 @@ const MeetupCallCard: React.FC<CallProps> = ({
   cardUser = "Receiver",
   loading = false,
   isInAlreadyMeetup = false,
+  feedBackText = "",
+  startRingTone = true,
 }) => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
   const endRingtone = () => {
@@ -66,11 +71,11 @@ const MeetupCallCard: React.FC<CallProps> = ({
   };
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && startRingTone) {
       setRingtone(new Audio(`/assets/audio/call.mp3`));
     }
     //setCalling(dummyCall);
-  }, []);
+  }, [startRingTone]);
 
   if (!show) return null;
 
@@ -90,6 +95,7 @@ const MeetupCallCard: React.FC<CallProps> = ({
           {cardUser === "Receiver" && <WaveAnimation />}
           {cardUser === "Caller" && <DotAnimation />}
         </div>
+        <div className="py-2">{feedBackText}</div>
         <footer className={styles.call__actions}>
           {cardUser === "Receiver" && (
             <>
@@ -97,14 +103,35 @@ const MeetupCallCard: React.FC<CallProps> = ({
                 icon={faPhone}
                 color="#22C55E"
                 onClick={handleJoin}
-                label={isInAlreadyMeetup ? "Accept New Call" : "Accept"}
+                label={isInAlreadyMeetup ? "Answer New Call" : "Answer"}
               />
-              <ActionButton
-                icon={faPause}
-                color="#EAB308"
-                onClick={onJoiningSoon}
-                label="Join Soon"
-              />
+              <Menu
+                items={[
+                  {
+                    title: "5 Min",
+                    icon: faStopwatch,
+                    handler: () => onJoiningSoon(5),
+                  },
+                  {
+                    title: "10 Min",
+                    icon: faStopwatch,
+                    handler: () => onJoiningSoon(10),
+                  },
+                  {
+                    title: "15 Min",
+                    icon: faStopwatch,
+                    handler: () => onJoiningSoon(15),
+                  },
+                ]}
+              >
+                <ActionButton
+                  icon={faPause}
+                  color="#EAB308"
+                  // onClick={onJoiningSoon}
+                  label="Join Soon"
+                />
+              </Menu>
+
               <ActionButton
                 icon={faPhoneHangup}
                 color="#EF4444"
@@ -159,8 +186,8 @@ const ActionButton = ({ label, ...rest }: ActionButtonType) => {
   );
 };
 
-type FeedbackTextProps = {
-  notificationType: "Accept" | "Reject" | "joining soon" | "wait";
+export type FeedbackTextProps = {
+  notificationType: "Accept" | "Reject" | "joining soon" | "wait" | "";
   text: string;
 };
 
@@ -183,9 +210,13 @@ export const FeedbackText: React.FC<FeedbackTextProps> = ({
     }
   };
 
+  if (!text || !notificationType) {
+    return null;
+  }
+
   return (
     <div
-      className={`px-3 py-1 rounded-sm text-sm font-medium ${getBackgroundColor()}`}
+      className={`px-3 py-1 rounded-sm text-sm font-medium text-[var(--foreground-light)] ${getBackgroundColor()}`}
     >
       {text}
     </div>

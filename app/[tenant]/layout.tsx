@@ -8,8 +8,6 @@ import React, { Fragment } from "react";
 import MeetupContextProvider from "context/Meetup.context";
 import PushNotification from "@atomic/atoms/PushNotification.component";
 import NotificationsProvider from "context/Notifications.Context";
-import BannerProvider from "context/Banner.context";
-import Call from "@atomic/organism/Alert/Call.component";
 import { redirect } from "next/navigation";
 
 interface TenantLayoutProps {
@@ -101,8 +99,7 @@ export async function generateMetadata(
         },
       });
       metaData = data.getATenantByTenantIdGlobal;
-    }
-    catch (error) {
+    } catch (error) {
       console.error("Error fetching tenant data:");
     }
   }
