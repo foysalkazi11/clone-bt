@@ -89,6 +89,12 @@ const MeetupDirectCall = () => {
             ? { ...pre?.currentFeedbackData, ...data }
             : data,
         }));
+        setTimeout(() => {
+          setDirectCallState((pre) => ({
+            ...pre,
+            ...directCallDefaultData,
+          }));
+        }, 5000);
       },
       onMeetJoinSoon: (data) => {
         console.log("onMeetJoinSoon", data);
@@ -100,12 +106,6 @@ const MeetupDirectCall = () => {
             : data,
           joiningSoonDelayMinutes: data?.delayMinutes,
         }));
-        setTimeout(() => {
-          setDirectCallState((pre) => ({
-            ...pre,
-            ...directCallDefaultData,
-          }));
-        }, 5000);
       },
       onMeetEnded: (data) => {
         console.log("onMeetEnded", data);
