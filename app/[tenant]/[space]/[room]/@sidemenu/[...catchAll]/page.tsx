@@ -131,7 +131,7 @@ const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
           iconSolid: faRocketSolid,
         },
         {
-          link: routes.library.stream,
+          link: routes.library.tasks,
           title: "Toolbox",
           icon: faToolbox,
           submenu: [
