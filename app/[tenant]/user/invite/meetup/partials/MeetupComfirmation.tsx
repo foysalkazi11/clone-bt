@@ -124,7 +124,7 @@ const MeetupConfirmation = ({
 
   if (user?.email && !isCurrentUser) {
     return renderLoggedInDifferentEmail(
-      redirectLink,
+      () => window.location.reload(),
       <strong>
         You are signed in as:{" "}
         <span className={styles.meetupLandingContainer__smallText}>
