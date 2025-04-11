@@ -61,6 +61,7 @@ export interface AVMeetup {
   recurrence?: MeetupRecurrence;
   waitingRoom?: WaitingRoomDto;
   meetingAccess?: MeetingAccessDto;
+  shortId?: string;
   metadata?: Record<string, string>;
   session?: AVMeetupSession;
 }

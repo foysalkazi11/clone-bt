@@ -84,6 +84,7 @@ export const AV_MEETUP_GQL_SCHEMA = `
   meetingAccess {
     level
   }
+  shortId
   waitingRoom {
     enabled
     participantsType
