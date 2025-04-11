@@ -39,13 +39,17 @@ const TaskDashboard = () => {
       </Actionbar>
       <Switchmenu
         menus={[
-          { title: "Tasks", icon: faCheckDouble, active: faCheckDoubleSolid },
+          {
+            title: "Tasks",
+            icon: faCheckDouble,
+            active: faCheckDoubleSolid,
+          },
           { title: "Stories", icon: faBookOpen, active: faBookOpenSolid },
         ]}
         href={(menu) => `?type=${menu.title.toLowerCase()}`}
         checkActive={(menu) => type === menu.title.toLowerCase()}
       />
-      <section className="px-8">
+      <section className="px-8 h-[calc(100vh-(12rem+40px))]">
         {type === "stories" ? <Stories /> : <Tasks tenant={params.tenant} />}
       </section>
     </Fragment>
