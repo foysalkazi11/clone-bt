@@ -71,11 +71,11 @@ const MeetupCallCard: React.FC<CallProps> = ({
   };
 
   useEffect(() => {
-    if (typeof window !== "undefined" && startRingTone) {
+    if (typeof window !== "undefined") {
       setRingtone(new Audio(`/assets/audio/call.mp3`));
     }
     //setCalling(dummyCall);
-  }, [startRingTone]);
+  }, []);
 
   if (!show) return null;
 

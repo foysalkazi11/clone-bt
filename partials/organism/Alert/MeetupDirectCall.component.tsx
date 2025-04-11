@@ -56,9 +56,16 @@ const MeetupDirectCall = () => {
     callbacks: {
       onMeetInitiated: (data) => {
         console.log("onMeetInitiated", data);
+        if (ringtone && !callerData?.userId) {
+          playRingtone(ringtone, 5000, () => {
+            console.log(joining);
+            // If joining, we don't want the modal to be hidden
+            // if (!joining) setCalling(null);
+          });
+        }
         setDirectCallState((pre) => ({
           ...pre,
-          userSide: pre?.userSide === "Caller" ? "Caller" : "Receiver",
+          userSide: callerData?.userId ? "Caller" : "Receiver",
           show: true,
           currentStatus: DirectCallEventEnum.Initiated,
           receiverData: {
