@@ -75,8 +75,7 @@ const MeetupCallCard: React.FC<CallProps> = ({
       setRingtone(new Audio(`/assets/audio/call.mp3`));
     }
     //setCalling(dummyCall);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [startRingTone]);
 
   if (!show) return null;
 
