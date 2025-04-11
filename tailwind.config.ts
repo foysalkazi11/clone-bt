@@ -21,6 +21,11 @@ module.exports = {
           light: "var(--foreground-light)",
           dark: "var(--foreground-dark)",
         },
+        bor: {
+          regular: "var(--border)",
+          light: "var(--border-light)",
+          dark: "var(--border-dark)",
+        },
         primary: "var(--primary)",
         "primary-dark": {
           1: "var(--primary-dark-1)",

@@ -10,7 +10,7 @@ const ToolboxLayout = ({ children }: { children: React.ReactNode }) => {
     if (pathname.includes("toolbox")) {
       panel.closePanel("left");
     }
-  }, [panel, pathname]);
+  }, [pathname]);
   return children;
 };
 
