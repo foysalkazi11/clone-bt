@@ -16,6 +16,6 @@ import { AVParticipant } from "@av-meetup-core/types";
 
 export type InitiateDMMeetArgs = {
   meetupId: string;
-  initiatorId: AVParticipant;
-  receiverId: AVParticipant;
+  initiator: AVParticipant;
+  receiver: AVParticipant;
 };
