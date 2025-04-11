@@ -29,7 +29,7 @@ import {
   PinSpeakerInput,
   UnpinSpeakerInput,
   UpcomingMeetupSchedule,
-  UpdateParticipantRoleInput,
+  UpdateParticipantRoleInput,CreateDirectCallDto
 } from "../types";
 
 import {
@@ -169,7 +169,10 @@ import {
   END_DIRECT_CALL,
   EndDirectCallArgs,
 } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
-import { CREATE_DIRECT_CALL_MEETUP } from "@av-meetup-core/schemas/mutations/create-direct-call.graphql";
+import { CREATE_DIRECT_CALL_MEETUP,
+  CreateDirectCallResponse,
+  CreateDirectCallVariables,
+ } from "@av-meetup-core/schemas/mutations/create-direct-call.graphql";
 //import { CREATE_DM_MEET_MEETUP } from "@av-meetup-core/schemas/mutations/create-dm-meet.graphql";
 //import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-meet-event"; 
 import {
@@ -701,20 +704,20 @@ async endDMMeet({
 
   
 
-    async createDirectCallMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
-      try {
-        const response = await this.client.mutate<
-          CreateMeetupResponse,
-          CreateMeetupVariables
-        >({
-          mutation: CREATE_DIRECT_CALL_MEETUP,
-          variables: { data },
-        });
-        return response.data!.createMeetup;
-      } catch (error) {
-        throw new ApolloError(error as ApolloError);
-      }
+   async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
+    try {
+      const response = await this.client.mutate<
+        CreateDirectCallResponse,
+        CreateDirectCallVariables
+      >({
+        mutation: CREATE_DIRECT_CALL_MEETUP,
+        variables: { data },
+      });
+      return response.data!.createDirectCallMeetup;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
     }
+  }
 
   //   async createDMMeetup(data: CreateMeetupInput): Promise<AVMeetup> {
   //   try {
