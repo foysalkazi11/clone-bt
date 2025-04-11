@@ -191,7 +191,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         ? localStorage.getItem("tiptap:" + draftKey)
         : "";
     const editor = useEditor({
-      editable: !userId,
+      // editable: !userId,
       content: storedText ? JSON.parse(storedText) : "",
       extensions: [
         StarterKit.configure({}),
@@ -357,7 +357,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             <FontAwesomeIcon icon={faDash} size="xl" />
           </div>
           <EditorContent
-            disabled={!!userId}
             id={id}
             data-testid={id}
             editor={editor}
