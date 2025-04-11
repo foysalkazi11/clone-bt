@@ -6,6 +6,7 @@ import {
   AVMeetupType, DurationUnit,
   MeetingAccessLevel,
   WaitingRoomType,
+  ParticipantRoleEnum
 } from "../enums";
 
 export interface MeetupRecurrenceDto {
@@ -73,6 +74,19 @@ export interface CreateMeetupInput {
   durationUnit?: DurationUnit;
   waitingRoom?: WaitingRoomDto;
   meetingAccess?: MeetingAccessDto;
+}
+
+export interface CreateParticipantDto {
+  
+  email: String;
+  id: String;
+  
+}
+
+export interface CreateDirectCallDto {
+  roomId: String;
+  spaceId: String;
+  to: CreateParticipantDto[];
 }
 
 export interface MeetupUpdateInput {

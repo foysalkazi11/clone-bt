@@ -63,6 +63,7 @@ export const directCallDefaultData: DirectCallState = {
   currentFeedbackData: {},
 };
 
+import { InitiateDMMeetArgs } from "@av-meetup-core/schemas/mutations/initate-dm-meet.graphql";
 interface IMeetupContext {
   userMeetupStatus: {
     isPreviewed: boolean;
@@ -211,26 +212,15 @@ const MeetupContextProvider: React.FC<{
   // });
   useDmMeetNotifications({
     callbacks: {
-      onMeetInitiated: (data) =>
-        console.log("Meet Initiated with ID:", data.id, data),
+      onMeetInitiated: handleMeetInitiated,
     },
   });
-  // const { triggerEvent } = useDmMeetNotifications({
-  //   callbacks: {
-  //     onMeetInitiated: (data) => console.log("Meet Initiated:", data),
-  //   },
-  // });
-  // triggerEvent("initiated", {
-  //   userId: "123",
-  //   message: "Backend-triggered Meet Start",
-  // });
+    useDmMeetNotifications({
+    callbacks: {
+    onMeetInitiated: (payload) => {
+      console.log("Meet Initiated from backend:", payload);}}
+  });
 
-  // const meetupId = useMemo(
-  //   () => (isMeetup ? (meetup as string) : ""),
-  //   [isMeetup, meetup],
-  // );
-
-  // get meetups
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
       try {
