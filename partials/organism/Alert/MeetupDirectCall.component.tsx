@@ -18,6 +18,7 @@ import MeetupCallCard, {
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
 import { faPhone } from "@fortawesome/pro-light-svg-icons";
+import { useBanner } from "context/Banner.context";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
@@ -26,6 +27,7 @@ const MeetupDirectCall = () => {
   //   new Audio(`/assets/audio/call.mp3`),
   // );
   // const [calling, setCalling] = useState<ICall | null>(null);
+  const { addBanner, removeBanner } = useBanner();
   const [loading, setLoading] = useState(false);
   const [joining, setJoining] = React.useState(false);
   const { meetupDirectCall } = useMeetupContext();
@@ -161,6 +163,22 @@ const MeetupDirectCall = () => {
     if (typeof window !== "undefined") {
       setRingtone(new Audio(`/assets/audio/call.mp3`));
     }
+    // addBanner({
+    //   variant: "warning",
+    //   id: "push-notification",
+    //   title: "Push Notification",
+    //   description: "Please allow push notification to receive notifications",
+    //   actions: [
+    //     {
+    //       label: "Allow",
+    //       handler: () => {
+    //         Notification.requestPermission().then(() => {
+    //           removeBanner("push-notification");
+    //         });
+    //       },
+    //     },
+    //   ],
+    // });
     //setCalling(dummyCall);
   }, []);
 
@@ -238,16 +256,20 @@ const MeetupDirectCall = () => {
                 receiverId:
                   currentFeedbackData?.receiverId || receiverData?.userId,
               });
+              setDirectCallState((pre) => ({
+                ...pre,
+                ...directCallDefaultData,
+              }));
             }
       }
       onJoiningSoon={
         userSide === "Caller"
           ? () => {}
-          : () => {
+          : (delayMinutes: number) => {
               joinSoon({
                 callId: currentFeedbackData?.callId,
                 userId: currentFeedbackData?.receiverId || receiverData?.userId,
-                delayMinutes: 10,
+                delayMinutes,
               });
             }
       }
@@ -260,6 +282,10 @@ const MeetupDirectCall = () => {
                 receiverId:
                   currentFeedbackData?.receiverId || receiverData?.userId,
               });
+              setDirectCallState((pre) => ({
+                ...pre,
+                ...directCallDefaultData,
+              }));
             }
           : () => {}
       }

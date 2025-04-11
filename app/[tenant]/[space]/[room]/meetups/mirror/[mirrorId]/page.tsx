@@ -17,9 +17,6 @@ import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider"
 import Picked from "@atomic/organism/peek/Peek.component";
 import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
 import { usePanel } from "context/Panel.context";
-import { useMediaDevicesPermissions } from "@av-meetup-react/hooks/useMediaDevicesPermissions";
-import Permission from "@atomic/organism/Alert/Permission.component";
-import { useBanner } from "context/Banner.context";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
