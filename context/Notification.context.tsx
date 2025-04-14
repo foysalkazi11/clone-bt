@@ -43,7 +43,7 @@ const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
   const { id, token, tenant } = useUser();
   const { id: tenantId } = useTenant();
   const { space, room, profile } = useParams<Params>();
-  console.log(profile);
+  // console.log(profile);
   const [notification, setNotification] = useState(DEFAULT_NOTIFICATION);
 
   useQuery(NOTIFICATIONS, {
