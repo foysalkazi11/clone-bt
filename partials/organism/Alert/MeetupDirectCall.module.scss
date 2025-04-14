@@ -1,0 +1,26 @@
+.durationBox {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  background-color: var(--primary);
+  color: var(--color-white);
+  font-size: 1.25rem;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 0.3125rem;
+  &--durationContainerWidth {
+    width: auto;
+    // min-width: 8.75rem;
+  }
+  &--durationTimerWidth {
+    width: auto;
+    min-width: 5.625rem;
+  }
+  &--durationClockWidth {
+    width: auto;
+    min-width: 6.25rem;
+  }
+  &--durationWatchWidth {
+    width: auto;
+    min-width: 3.75rem;
+  }
+}
