@@ -28,7 +28,7 @@ import { useDmMeetNotifications } from "@av-meetup-react/hooks";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
 import MeetupDirectCall from "@atomic/organism/Alert/MeetupDirectCall.component";
 
-type DirectCallState = {
+export type DirectCallState = {
   show: boolean;
   userSide: "Caller" | "Receiver";
   currentStatus: DirectCallEventEnum | null;
@@ -36,6 +36,8 @@ type DirectCallState = {
   receiverData?: Member | null;
   joiningSoonDelayMinutes?: number | null;
   currentFeedbackData?: any;
+  meetInfo?: AVMeetup | null;
+  callViewType?: "Modal" | "Banner";
   // methods?: {
   //   subscribe?: (
   //     eventName: string,
@@ -61,6 +63,8 @@ export const directCallDefaultData: DirectCallState = {
   receiverData: null,
   joiningSoonDelayMinutes: 0,
   currentFeedbackData: {},
+  meetInfo: null,
+  callViewType: "Modal",
 };
 
 import { InitiateDMMeetArgs } from "@av-meetup-core/schemas/mutations/initate-dm-meet.graphql";
@@ -235,6 +239,7 @@ const MeetupContextProvider: React.FC<{
           roomId: isRoom ? (room as string) : "",
           status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
         });
+        // const response = await service.getActiveMeetups();
         //AVMeetupType.DMMeet
         setCurrentMeetups(response);
         // const endMeetupStatus = await service.getMeetups({
@@ -255,7 +260,7 @@ const MeetupContextProvider: React.FC<{
         // );
       }
     }
-  }, [space, service, isRoom, room]);
+  }, [isRoom, room, service, space]);
 
   // get meetups by ID
 
