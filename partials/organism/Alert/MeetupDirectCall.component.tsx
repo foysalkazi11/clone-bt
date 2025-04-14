@@ -451,7 +451,7 @@ const MeetupDirectCall = () => {
       <DCBannerPortal
         directCallData={meetupDirectCall?.state}
         directCallProps={directCallProps}
-        // removeBanner={(id) => onDecline()}
+        removeBanner={(id) => onDecline()}
         banners={[
           {
             icon: faPhone,
@@ -494,7 +494,7 @@ type TBanner = {
 
 interface BannerProps {
   banners: TBanner[];
-  // removeBanner: (id: string) => void;
+  removeBanner: (id: string) => void;
   directCallData: DirectCallState;
   directCallProps: DirectCallProps;
 }
@@ -514,7 +514,7 @@ const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
 };
 
 const Banner = (props: BannerProps) => {
-  const { banners, directCallData, directCallProps } = props;
+  const { banners, directCallData, directCallProps, removeBanner } = props;
   const router = useRouter();
 
   const actions = (bannerVariant: DirectCallEventEnum) => {
@@ -530,7 +530,17 @@ const Banner = (props: BannerProps) => {
           />
         );
         break;
-      case DirectCallEventEnum.OnHold || DirectCallEventEnum.JoinSoon:
+      case DirectCallEventEnum.OnHold:
+        jsx = (
+          <div className="border border-[var(--border)] border-solid w-auto max-w-[190px]">
+            <DirectCallActionButtons
+              {...directCallProps}
+              showActionBtnLabel={false}
+            />
+          </div>
+        );
+        break;
+      case DirectCallEventEnum.JoinSoon:
         jsx = (
           <div className="border border-[var(--border)] border-solid w-auto max-w-[190px]">
             <DirectCallActionButtons
@@ -576,10 +586,7 @@ const Banner = (props: BannerProps) => {
                   {action.label}
                 </button>
               ))} */}
-              <button
-                className="ml-5"
-                onClick={() => banner?.onClose && banner?.onClose(banner.id)}
-              >
+              <button className="ml-5" onClick={() => removeBanner(banner.id)}>
                 <Icon icon={faTimes} size={20} color="grey" />
               </button>
             </div>
