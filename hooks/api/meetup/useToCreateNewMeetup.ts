@@ -6,7 +6,7 @@ import { AVMeetupType } from "@av-meetup-core/enums";
 import {
   CreateMeetupInput,
   CreateMeetupParticipantInput,
-  MeetupUpdateInput,
+  MeetupUpdateInput,CreateDirectCallDto
 } from "@av-meetup-core/types";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { addDirectMessageToThread } from "@graphql/cache/_message";
@@ -41,6 +41,42 @@ export const useToCreateNewMeetup = () => {
   };
   return handleCreateMeetup;
 };
+
+//testing
+export const useToCreateNewMeetdiresctcallup = () => {
+  const { service } = useMeetup();
+  const handledirectcallmeetup = async (value: CreateDirectCallDto) => {
+    if (!service) throw new Error("Not able to create new meetup ");
+    try {
+      const response = await service.createDirectCallMeetup(value);
+
+      return response;
+    } catch (error: any) {
+      throw new Error(error);
+    }
+  };
+  return handledirectcallmeetup;
+};
+// Hook for getting all sessions
+export const useToGetAllSessions = () => {
+  const { service } = useMeetup();
+
+  const handleGetAllSessions = async (sessionId?: string) => {
+    if (!service) throw new Error("Service not available to get sessions");
+
+    try {
+      const sessions = await service.getAllSessions(sessionId);
+
+      console.log("sessions=======",sessions)
+      return sessions;
+    } catch (error: any) {
+      throw new Error(error);
+    }
+  };
+
+  return handleGetAllSessions;
+};
+
 export const useToUpdateMeetup = () => {
   const { service } = useMeetup();
   const handleUpdateMeetup = async (value: MeetupUpdateInput) => {
@@ -140,6 +176,8 @@ export type TOneToOneMeetupInput = {
 
 export const useToCreateOneToOneMeetup = () => {
   const handleCreateNewMeetup = useToCreateNewMeetup();
+ const handleGetAllSessions=useToGetAllSessions();
+    const handledirectcallmeetup = useToCreateNewMeetdiresctcallup();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const { space, room } = useParams();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
@@ -243,6 +281,107 @@ export const useToCreateOneToOneMeetup = () => {
       notification("error", error?.message || "Create Meetup Failed");
     }
   };
+const handledirecctcall = async (
+    member: Member,
+    participants?: CreateMeetupParticipantInput[] | undefined,
+  ) => {
 
-  return { handleCreateOneToOneMeetup, crateMeetupLoading };
+
+//    const participant: CreateParticipantDto = {
+ 
+//   email: member.email,
+//   id: member._id,
+  
+// };
+handleGetAllSessions();
+handleGetAllSessions("6780bee03058ece8e8183c34");
+    
+    const dataToSend: CreateDirectCallDto = {
+      spaceId: (space as string) || "",
+      roomId: isRoom ? (room as string) : "",
+      to:  participants?.length
+        ? [...participants]
+        : [
+            {
+              id: member?._id || "",
+              email: member?.email || "",
+            },
+          ],
+    };
+console.log("member",member,dataToSend);
+    setCreateMeetupLoading(true);
+    try {
+      const response = await handledirectcallmeetup(dataToSend);
+      const chatId = await handleCreateChatId(
+        participants?.length
+          ? participants?.map((participant) => participant.id)
+          : [member?._id!],
+      );
+
+      const input: MeetForStreamInput = {
+        meetId: response.id || "",
+        name: response.title,
+        description: response.description || "",
+        // tenant: tenant as string,
+        space: space as string,
+        // spaceId: "",
+        room: isRoom ? (room as string) : null,
+        // createdBy: userId,
+        meetUsersType: MeetUsersTypeEnum.OneToOne,
+        meetupType: MeetupTypeEnum.Meet,
+        //    users: selectedUsers?.map((user) => user?._id),
+        meetStatus: MeetStatusEnum.Created,
+        chatId: chatId?.createNewChat || "",
+        receiverId: chatId?.createNewChat || "",
+      };
+
+      const data = await handleCreateMeetupForStream(
+        input,
+        (cache, message) => {
+          const isMyMessage = message.senderId === receiverId;
+          // console.log(message, isMyMessage);
+
+          if (isMyMessage) {
+            addDirectMessageToThread(cache, message);
+          }
+        },
+      );
+
+      setCreateMeetupLoading(false);
+      // return response;
+      router.push(
+        navigation.toSpace({
+          space: "home",
+          page: routes.library.messages,
+          extension: [
+            chatId?.createNewChat || data?.chatId || "",
+            "conversation",
+            "mirror",
+          ],
+          queryParams: {
+            meetup: response?.id || "",
+          },
+        }),
+      );
+
+      // router.push(
+      //   navigation.toSpace({
+      //     page: routes.library.participants,
+      //     extension: [member?._id!, "mirror"],
+      //     queryParams: {
+      //       [SearchParams.MEMBER_NAME]: member?.displayName!,
+      //       meetup: response?.id || "",
+      //       chatId: data?.chatId || "",
+      //     },
+      //   }),
+      // );
+    } catch (error: any) {
+      setCreateMeetupLoading(false);
+      console.log(error);
+
+      //throw new Error(error);
+      notification("error", error?.message || "Create Meetup Failed");
+    }
+  };
+  return { handleCreateOneToOneMeetup,handledirecctcall, crateMeetupLoading };
 };
