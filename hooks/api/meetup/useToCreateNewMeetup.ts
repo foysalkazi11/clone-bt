@@ -42,21 +42,7 @@ export const useToCreateNewMeetup = () => {
   return handleCreateMeetup;
 };
 
-//testing
-export const useToCreateNewMeetdiresctcallup = () => {
-  const { service } = useMeetup();
-  const handledirectcallmeetup = async (value: CreateDirectCallDto) => {
-    if (!service) throw new Error("Not able to create new meetup ");
-    try {
-      const response = await service.createDirectCallMeetup(value);
 
-      return response;
-    } catch (error: any) {
-      throw new Error(error);
-    }
-  };
-  return handledirectcallmeetup;
-};
 // Hook for getting all sessions
 // export const useToGetAllSessions = () => {
 //   const { service } = useMeetup();
@@ -177,7 +163,7 @@ export type TOneToOneMeetupInput = {
 export const useToCreateOneToOneMeetup = () => {
   const handleCreateNewMeetup = useToCreateNewMeetup();
  //const handleGetAllSessions=useToGetAllSessions();
-    const handledirectcallmeetup = useToCreateNewMeetdiresctcallup();
+    //const handledirectcallmeetup = useToCreateNewMeetdiresctcallup();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const { space, room } = useParams();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
