@@ -72,7 +72,7 @@ const MeetupDirectCall = () => {
     reject,
     end,
     hold,
-    joinSoon,
+    joinSoon,joincall,
   } = useDirectCallNotifications({
     callbacks: {
       onMeetInitiated: (data) => {
@@ -307,7 +307,12 @@ const MeetupDirectCall = () => {
           : "is Voice calling you",
       onJoin:
         userSide === "Caller"
-          ? () => {}
+          ? () => {joincall({ callId: currentFeedbackData?.callId,
+            callerId:
+              callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          })}
           : () => {
               accept({
                 callId: currentFeedbackData?.callId,

@@ -130,13 +130,35 @@ export function useDirectCallNotifications({
     };
   }, [callbacks, channel]);
 
-  const initiate = useCallback(
-    (data: InitiateDirectCallArgs) => {
-      return service?.initiateDirectCall(data);
-    },
-    [service],
-  );
 
+  const initiate = useCallback(
+    async (data: InitiateDirectCallArgs) => {
+      try {
+        return await service?.initiateDirectCall(data);
+       // console.log("initiatedDirect", initiatedDirect,data);
+  
+        // const meetupInfo = await service?.getMeetup(data?.callId);
+  
+        // console.log("initiatedDirectinitiatedDirect", meetupInfo);
+  
+        // await actions.joinMeetup(
+        //   meetupInfo?.id as string,
+        //   meetupInfo?.spaceId as string,
+        //   {
+        //     audio: true, // or false depending on user preference
+        //   }
+        // );
+  
+        // console.log("initiatedDirect", initiatedDirect);
+  
+      } catch (error) {
+        console.error("Error in initiate:", error);
+        throw error;
+      }
+    },
+    [service]
+  );
+  
   // const accept = useCallback(
   //   (data: AcceptDirectCallArgs) => {
   //     return service?.acceptDirectCall(data);
@@ -168,6 +190,32 @@ console.log("acceptdirect",acceptdirect )
     return acceptdirect;
   },
   [service],
+);const joincall = useCallback(
+  async (data: AcceptDirectCallArgs) => {
+    if (!service) throw new Error("Service not available");
+
+    try {
+      const meetupInfo = await service.getMeetup(data.callId);
+
+      if (!meetupInfo?.id || !meetupInfo?.spaceId) {
+        throw new Error("Invalid meetup info received");
+      }
+
+      console.log("meetupInfo666666", meetupInfo);
+
+      await actions.joinMeetup(
+        meetupInfo.id,
+        meetupInfo.spaceId,
+        {
+          audio: true, // or false, depending on user choice
+        }
+      );
+    } catch (error) {
+      console.error("Error joining call:", error);
+      // optionally show user error UI or toast
+    }
+  },
+  [service]
 );
 
   const reject = useCallback(
@@ -206,6 +254,6 @@ console.log("acceptdirect",acceptdirect )
     reject,
     hold,
     end,
-    joinSoon,
+    joinSoon,joincall,
   };
 }
