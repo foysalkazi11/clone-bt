@@ -28,7 +28,7 @@ const Select = (props: SelectProps) => {
 
   const onSelectOption = (value: any) => {
     console.log(value);
-    setValue(name, value);
+    setValue(name, value, { shouldDirty: true });
     setVisible(false);
   };
   return (

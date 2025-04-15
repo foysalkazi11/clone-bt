@@ -1,5 +1,5 @@
 "use client";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import AccordionGeneral from "@atomic/atoms/Accordion/AccordionGeneral.Component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -14,11 +14,12 @@ import {
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
 import { faChevronDown, faEllipsisV } from "@fortawesome/pro-solid-svg-icons";
-import { GET_ALL_STORY } from "@graphql/tasks.graphql";
+import { CREATE_STORY, GET_ALL_STORY } from "@graphql/tasks.graphql";
 import { StoryTypeEnum } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
+import router from "next/router";
 import React, { Fragment, useState } from "react";
 import routes from "routes";
 
@@ -94,7 +95,37 @@ const Tasks = () => {
 export default Tasks;
 
 const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
-  const pathname = usePathname();
+  const params = useParams<Params>();
+  const navigate = useNavigation();
+
+  const [createStory] = useMutation(CREATE_STORY);
+  const onCreateStory = async (slug: string, storyType: StoryTypeEnum) => {
+    const response = await createStory({
+      variables: {
+        input: {
+          space: params.space,
+          name: "Untitled",
+          storyType,
+          projectKey: {
+            key: "BIG",
+            startFrom: 0,
+          },
+        },
+      },
+    });
+    const storyId = response.data?.createNewStory._id;
+    if (!storyId) return;
+    navigate.push(
+      navigate.toSpace({
+        page: routes.library.tasks,
+        extension: ["story", slug],
+        queryParams: {
+          storyId,
+        },
+      }),
+    );
+  };
+
   return (
     <Fragment>
       <Actionbar onCustomBack={onClose} title="Create Story" />
@@ -105,13 +136,15 @@ const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
         <ul>
           {Object.entries(STORY_TYPE).map(([key, value]) => (
             <li key={key} className="border border-bg-dark rounded-lg p-4 mb-4">
-              <Link href={`${pathname}/story/${value.slug}?mode=create`}>
+              <button
+                onClick={() => onCreateStory(value.slug, key as StoryTypeEnum)}
+              >
                 <h3 className="flex items-center gap-2 text-xl justify-center text-fg-dark mb-3">
                   <Icon icon={value.icon} color={value.color} size={30} />
                   {value.label}
                 </h3>
                 <p className="text-sm text-fg-light">{value.description}</p>
-              </Link>
+              </button>
             </li>
           ))}
         </ul>
