@@ -58,24 +58,24 @@ export const useToCreateNewMeetdiresctcallup = () => {
   return handledirectcallmeetup;
 };
 // Hook for getting all sessions
-export const useToGetAllSessions = () => {
-  const { service } = useMeetup();
+// export const useToGetAllSessions = () => {
+//   const { service } = useMeetup();
 
-  const handleGetAllSessions = async (sessionId?: string) => {
-    if (!service) throw new Error("Service not available to get sessions");
+//   const handleGetAllSessions = async (sessionId?: string) => {
+//     if (!service) throw new Error("Service not available to get sessions");
 
-    try {
-      const sessions = await service.getAllSessions(sessionId);
+//     try {
+//       const sessions = await service.getAllSessions(sessionId);
 
-      console.log("sessions=======",sessions)
-      return sessions;
-    } catch (error: any) {
-      throw new Error(error);
-    }
-  };
+//       console.log("sessions=======",sessions)
+//       return sessions;
+//     } catch (error: any) {
+//       throw new Error(error);
+//     }
+//   };
 
-  return handleGetAllSessions;
-};
+//   return handleGetAllSessions;
+// };
 
 export const useToUpdateMeetup = () => {
   const { service } = useMeetup();
@@ -176,7 +176,7 @@ export type TOneToOneMeetupInput = {
 
 export const useToCreateOneToOneMeetup = () => {
   const handleCreateNewMeetup = useToCreateNewMeetup();
- const handleGetAllSessions=useToGetAllSessions();
+ //const handleGetAllSessions=useToGetAllSessions();
     const handledirectcallmeetup = useToCreateNewMeetdiresctcallup();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const { space, room } = useParams();
@@ -281,7 +281,7 @@ export const useToCreateOneToOneMeetup = () => {
       notification("error", error?.message || "Create Meetup Failed");
     }
   };
-// const handledirecctcall = async (
+
 //     member: Member,
 //     participants?: CreateMeetupParticipantInput[] | undefined,
 //   ) => {
