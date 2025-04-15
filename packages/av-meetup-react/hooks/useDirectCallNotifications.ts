@@ -12,6 +12,12 @@ import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call
 import { EndDirectCallArgs } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import { AVParticipant } from "@av-meetup-core/types";
+import {
+  useMeetup,
+  useMeetupGuestSocket,
+  useMeetupGuestSocketListener,
+  usePreview,
+} from "@av-meetup-react/contexts";
 type UseDirectCallNotificationsProps = {
   callbacks: {
     onMeetInitiated?: (data: {
@@ -42,7 +48,7 @@ export function useDirectCallNotifications({
 }: UseDirectCallNotificationsProps) {
   const { userId, instance } = usePusher();
   const service = useMeetupService();
-
+  const { actions } = useMeetup();
   const channel = usePusherChannel(`user-${userId}`);
 
   const sendMessage = useCallback(
@@ -130,12 +136,36 @@ export function useDirectCallNotifications({
     [service],
   );
 
-  const accept = useCallback(
-    (data: AcceptDirectCallArgs) => {
-      return service?.acceptDirectCall(data);
-    },
-    [service],
-  );
+  // const accept = useCallback(
+  //   (data: AcceptDirectCallArgs) => {
+  //     return service?.acceptDirectCall(data);
+  //   },
+  //   [service],
+  // );
+const accept = useCallback(
+  async (data: AcceptDirectCallArgs) => {
+    if (!service) throw new Error("Service not available");
+    const acceptdirect= await service.acceptDirectCall(data);
+
+    const meetupInfo = await service?.getMeetup(data?.callId);
+
+
+
+console.log("meetupInfo666666",meetupInfo )
+await actions.joinMeetup(
+  meetupInfo.id as string,
+  meetupInfo.spaceId as string,
+  {
+    audio: true,   // or false, depending on user choice
+    video: false    // or false
+  }
+);
+
+console.log("acceptdirect",acceptdirect )
+    return acceptdirect;
+  },
+  [service],
+);
 
   const reject = useCallback(
     (data: RejectDirectCallArgs) => {

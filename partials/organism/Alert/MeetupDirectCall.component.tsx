@@ -116,6 +116,7 @@ const MeetupDirectCall = () => {
         }));
         try {
           const meetupInfo = await service?.getMeetup(data?.callId);
+          console.log("meetupInfo=====",meetupInfo);
           if (meetupInfo) {
             setDirectCallState((pre) => ({
               ...pre,
@@ -314,7 +315,8 @@ const MeetupDirectCall = () => {
                   callerData?.userId || currentFeedbackData?.caller?.userId,
                 receiverId:
                   receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
+              }); 
+              console.log("onjoin------------");
               endRingtone();
             },
       onReject: userSide === "Caller" ? () => {} : onDecline,
