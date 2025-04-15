@@ -106,6 +106,10 @@ const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
           space: params.space,
           name: "Untitled",
           storyType,
+          projectKey: {
+            key: "BIG",
+            startFrom: 0,
+          },
         },
       },
     });

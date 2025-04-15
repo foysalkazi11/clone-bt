@@ -10,7 +10,8 @@ const ToolboxLayout = ({ children }: { children: React.ReactNode }) => {
     if (pathname.includes("toolbox")) {
       panel.closePanel("left");
     }
-  }, [panel, pathname]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
   return children;
 };
 

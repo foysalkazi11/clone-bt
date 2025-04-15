@@ -1,10 +1,11 @@
 import {
   faBookBookmark,
   faCircleBookmark,
+  faDumbbell,
   faLightbulbGear,
   faSunHaze,
 } from "@fortawesome/pro-solid-svg-icons";
-import { StoryTypeEnum } from "@type/graphql";
+import { EffortMethodEnum, StoryTypeEnum } from "@type/graphql";
 
 export const STORY_TYPE = {
   [StoryTypeEnum.Theme]: {
@@ -40,3 +41,21 @@ export const STORY_TYPE = {
       "Frame stories from the perspective of what users want to do, so that actionable units of work can be generated in the form of Task.",
   },
 } as const;
+
+export const EFFORT_METHODS = {
+  [EffortMethodEnum.Degree]: {
+    icon: faDumbbell,
+    color: "#FB8946",
+    label: "Degree",
+  },
+  [EffortMethodEnum.TShirtSizing]: {
+    icon: faDumbbell,
+    color: "#FB8946",
+    label: "T-Shirt Sizing",
+  },
+  [EffortMethodEnum.Fibonacci]: {
+    icon: faDumbbell,
+    color: "#FB8946",
+    label: "Fibonacci sequence",
+  },
+};

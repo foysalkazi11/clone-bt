@@ -23,15 +23,18 @@ import Properties from "./partials/Properties";
 import { format } from "date-fns";
 import useDebounce from "hooks/utils/useDebounceFn";
 import { useRouter } from "next/navigation";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const themeMeta = STORY_TYPE[StoryTypeEnum.Theme];
 interface ThemeDetailProps {
   params: Params;
   searchParams: {
     storyId: string;
+    type: string;
   };
 }
-const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
+const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
   const methods = useForm({
     resolver: zodResolver(themeSchema),
     defaultValues: defaultTheme,
@@ -45,7 +48,7 @@ const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
 
   const isInitialMount = useRef(true);
   const storyId = searchParams.storyId;
-  const router = useRouter();
+  const navigate = useNavigation();
 
   const { data } = useQuery(GET_THEME, {
     variables: {
@@ -92,7 +95,8 @@ const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
         keepDirty: false,
       });
     },
-    [editTheme, methods, storyId],
+
+    [editTheme, storyId],
   );
 
   const formValues = watch();
@@ -129,7 +133,16 @@ const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
         <IconButton
           icon={faTimes}
           variant="outline"
-          onClick={() => router.back()}
+          onClick={() =>
+            navigate.push(
+              navigate.toSpace({
+                page: routes.library.tasks,
+                queryParams: {
+                  type: searchParams.type,
+                },
+              }),
+            )
+          }
         />
       </Actionbar>
       <section className="p-6 h-[calc(100vh-(var(--header)*2))] overflow-auto scrollbar scrollbar-2">
@@ -200,10 +213,6 @@ const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
             },
             {
               label: "Related",
-              content: <p>Comments</p>,
-            },
-            {
-              label: "Time",
               content: <p>Comments</p>,
             },
           ]}

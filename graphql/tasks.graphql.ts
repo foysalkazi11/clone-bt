@@ -24,6 +24,7 @@ gql(`
     }
     updatedAt
     createdAt
+    access
   }
 `);
 
@@ -43,23 +44,30 @@ export const GET_ALL_STORY = gql(`
   }
 `);
 
+export const CREATE_STORY = gql(`
+  mutation CreateStory($input: CreateNewStoryInput!) {
+    createNewStory(input: $input) {
+      _id
+    }
+  }
+`);
+
 /**
  * Theme Related Queries
  */
 gql(`
   fragment ThemeStory on Story {
     ...Story
-    access
     vision
     goal
     mission
   }
 `);
 
-export const CREATE_STORY = gql(`
-  mutation CreateStory($input: CreateNewStoryInput!) {
-    createNewStory(input: $input) {
-      _id
+export const GET_THEME = gql(`
+  query Theme($storyId: String) {
+    getAStory(storyId: $storyId) {
+      ...ThemeStory
     }
   }
 `);
@@ -72,13 +80,67 @@ export const EDIT_THEME = gql(`
   }
 `);
 
-export const GET_THEME = gql(`
-  query Theme($storyId: String) {
+/**
+ * Mega Do Related Queries
+ */
+gql(`
+  fragment MegadoStory on Story {
+    ...Story
+    access
+    story
+    criteria  
+  }
+`);
+
+export const GET_MEGADO = gql(`
+  query Megado($storyId: String) {
     getAStory(storyId: $storyId) {
-      ...ThemeStory
+      ...MegadoStory
     }
   }
 `);
+
+export const EDIT_MEGADO = gql(`
+  mutation EditMegado($input: EditStoryInput!) {
+    editAStory(input: $input) {
+      ...MegadoStory
+    }
+  }
+`);
+
+/**
+ * Project Related Queries
+ */
+
+gql(`
+  fragment ProjectStory on Story {
+    ...Story
+    story
+    criteria  
+    projectType
+    effortMethod
+  }
+`);
+
+export const GET_PROJECT = gql(`
+  query Project($storyId: String) {
+    getAStory(storyId: $storyId) {
+      ...ProjectStory
+    }
+  }
+`);
+
+export const EDIT_PROJECT = gql(`
+  mutation EditProject($input: EditStoryInput!) {
+    editAStory(input: $input) {
+      ...ProjectStory
+    }
+  }
+`);
+
+/**
+ * Todo Related Queries
+ */
 
 // export const GET_ALL_PROJECTS = gql(`
 //   query GetAllProjects($input: getAllProjectInput!) {
