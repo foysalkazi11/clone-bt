@@ -30,7 +30,7 @@ import {
   UnpinSpeakerInput,
   UpcomingMeetupSchedule,
   UpdateParticipantRoleInput,
-  CreateDirectCallDto,
+  CreateDirectCallDto,AVMeetupSession
 } from "../types";
 
 import {
@@ -203,6 +203,8 @@ import {
   RESUME_DM_MEET,
   ResumeDMMeetArgs,
 } from "@av-meetup-core/schemas/mutations/resume-dm-meet.graphql";
+
+
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -693,7 +695,10 @@ export class MeetupService {
     }
   }
 
-  async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
+
+  
+
+   async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
         CreateDirectCallResponse,
