@@ -30,7 +30,7 @@ export type TLinkInfo = LinkPreviewQuery["linkPreview"] & {
   isUpdatedBackend: boolean;
 };
 type LinkUploadProps = {
-  onLinkUploadToBacked?: (file: TLinkInfo[]) => Promise<void>;
+  onLinkUploadToBacked?: (file: TLinkInfo[]) => Promise<any>;
   linkInfo: TLinkInfo[];
   setLinkInfo: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
 };
