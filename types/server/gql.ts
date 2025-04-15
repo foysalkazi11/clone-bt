@@ -113,7 +113,7 @@ type Documents = {
   "\n  subscription OnNotification($space: String!, $type: NotificationType!, $userId: String) {\n    onCreateMessageNotification(space: $space, type: $type, userId: $userId) {\n      ...Notification\n    }\n  }\n": typeof types.OnNotificationDocument;
   "\n  query Status {\n    getUsersStatus(input: { limit: 100 }) {\n      users\n    }\n  }\n": typeof types.StatusDocument;
   "\n  mutation SetUserStatus($status: Boolean!) {\n    updateUserStatus(input: { online: $status }) {\n      userId\n    }\n  }\n": typeof types.SetUserStatusDocument;
-  "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n    }\n  }\n": typeof types.OnUserActivityDocument;
+  "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n      isInMeet\n    }\n  }\n": typeof types.OnUserActivityDocument;
   "\n  query GetAllMembers(\n    $spaceId: String!\n    $page: Float!\n    $roomId: String\n    $searchTerm: String\n    $sortBy: FileBundleSortEnum\n    $chatId: String\n    $meetId: String\n    $status: OnlineStatusEnum\n  ) {\n    getAllMembersOfASpace(\n      input: {\n        spaceId: $spaceId\n        page: $page\n        roomId: $roomId\n        limit: 10\n        filter: { searchTerm: $searchTerm, onlineStatus: $status }\n        sortBy: $sortBy\n        chatId: $chatId\n        meetId: $meetId\n      }\n    ) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          phoneNumber\n          location\n          timeZone\n          createdAt\n          isInMeet\n        }\n        roleType\n        postCount\n      }\n      total\n    }\n  }\n": typeof types.GetAllMembersDocument;
   "\n  query Members($input: GetAllMembersOfASpaceInput!) {\n    getAllUsers:getAllMembersOfASpace(input: $input) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n           location\n        timeZone\n          phoneNumber\n          createdAt\n          role\n        }\n      }\n      total\n    }\n  }\n": typeof types.MembersDocument;
   "\n  query UserMessages(\n    $space: String!\n    $room: String\n    $user: String\n    $nextToken: String\n  ) {\n    listSingleUserMessages(\n      input: {\n        limit: 50\n        space: $space\n        room: $room\n        userId: $user\n        nextToken: $nextToken\n      }\n    ) {\n      nextToken\n      prevToken\n      items {\n        ...Message\n      }\n    }\n  }\n": typeof types.UserMessagesDocument;
@@ -431,7 +431,7 @@ const documents: Documents = {
     types.StatusDocument,
   "\n  mutation SetUserStatus($status: Boolean!) {\n    updateUserStatus(input: { online: $status }) {\n      userId\n    }\n  }\n":
     types.SetUserStatusDocument,
-  "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n    }\n  }\n":
+  "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n      isInMeet\n    }\n  }\n":
     types.OnUserActivityDocument,
   "\n  query GetAllMembers(\n    $spaceId: String!\n    $page: Float!\n    $roomId: String\n    $searchTerm: String\n    $sortBy: FileBundleSortEnum\n    $chatId: String\n    $meetId: String\n    $status: OnlineStatusEnum\n  ) {\n    getAllMembersOfASpace(\n      input: {\n        spaceId: $spaceId\n        page: $page\n        roomId: $roomId\n        limit: 10\n        filter: { searchTerm: $searchTerm, onlineStatus: $status }\n        sortBy: $sortBy\n        chatId: $chatId\n        meetId: $meetId\n      }\n    ) {\n      users {\n        member: userId {\n          _id\n          image\n          firstName\n          lastName\n          email\n          displayName\n          phoneNumber\n          location\n          timeZone\n          createdAt\n          isInMeet\n        }\n        roleType\n        postCount\n      }\n      total\n    }\n  }\n":
     types.GetAllMembersDocument,
@@ -1281,8 +1281,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n    }\n  }\n"];
+  source: "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n      isInMeet\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n      isInMeet\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -28,7 +28,6 @@ import { AVMeetupType, DurationUnit } from "@av-meetup-core/enums";
 import { AVMeetupSession } from "@av-meetup-core/types";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
-import { RecurringMeetupDate } from "@av-meetup-react/components";
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");

@@ -10390,6 +10390,7 @@ export type OnUserActivitySubscription = {
     __typename?: "UserOnlineStatus";
     userId?: string | null;
     online?: boolean | null;
+    isInMeet?: boolean | null;
   };
 };
 
@@ -29527,6 +29528,7 @@ export const OnUserActivityDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "userId" } },
                 { kind: "Field", name: { kind: "Name", value: "online" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
