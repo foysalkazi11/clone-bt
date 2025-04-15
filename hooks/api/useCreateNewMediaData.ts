@@ -16,7 +16,7 @@ const useCreateNewMediaData = () => {
   const [updateShelf] = useMutation(CREATE_NEW_MEDIA_DATA);
   const updateShelfData = useUpdateShelfDate();
   const addToNewMediaData = async (input: NewMediaDataInput) => {
-    await updateShelf({
+    const response = await updateShelf({
       variables: {
         input,
       },
@@ -30,6 +30,7 @@ const useCreateNewMediaData = () => {
         );
       },
     });
+    return response?.data?.createNewMediaData?.mediaData;
   };
   return addToNewMediaData;
 };
