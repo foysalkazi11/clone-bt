@@ -110,7 +110,7 @@ const ProfileFeed = ({ params, actionBarProps = {} }: ProfileFeedProps) => {
       nextToken: "",
     },
   });
-  const { handleCreateOneToOneMeetup,handledirecctcall, crateMeetupLoading } =
+  const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
 
   const onFetchMorePost = useCallback(async () => {
@@ -247,7 +247,7 @@ const ProfileFeed = ({ params, actionBarProps = {} }: ProfileFeedProps) => {
               {directMeet && params?.profile !== userId && (
                 <TippyTooltip content="DM Call">
                   <IconButton
-                     onClick={() => handledirecctcall(member)}
+                     onClick={() => handleCreateOneToOneMeetup(member)}
                     size={20}
                     icon={faHeadphones}
                   />
