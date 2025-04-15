@@ -78,6 +78,35 @@ export interface AVSessionRequests {
   updatedAt?: string;
 }
 
+
+// export interface AVMeetupResponse {
+//   _id?: string;
+//   id?: string;
+//   uid: string;
+//   title?: string;
+//   description?: string;
+//   type: AVMeetupType;
+//   participants: AVParticipant[];
+//   creatorId: string;
+//   status: AVMeetupModeStatus;
+//   startTime?: Date;
+//   endTime?: Date;
+//   duration?: number;
+//   durationUnit?: DurationUnit;
+//   spaceId: string;
+//   tenantId: string;
+//   roomId?: string;
+//   everyone: boolean;
+//   session?: AVMeetupSession | string; // If it's populated, it's an AVMeetupSession, otherwise just the ID
+//   recurring: boolean;
+//   shortId: string;
+//   recurrence?: MeetupRecurrence;
+//   activityStatus: ActivityStatusEnum;
+//   occurrences: MeetupOccurrence[];
+//   waitingRoom?: WaitingRoomDto;
+//   meetingAccess?: MeetingAccessDto;
+//   metadata?: Record<string, any>;
+// }
 export interface AVMeetupSession {
   _id?: string;
   sid?: string;
@@ -90,6 +119,7 @@ export interface AVMeetupSession {
   requests?: AVSessionRequests[];
   activeParticipants?: AVParticipant[];
 }
+
 
 export interface AVMeetupWithSession {
   meetup: AVMeetup;
