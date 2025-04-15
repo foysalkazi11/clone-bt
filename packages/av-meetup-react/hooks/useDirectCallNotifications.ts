@@ -12,6 +12,7 @@ import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call
 import { EndDirectCallArgs } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import { AVParticipant } from "@av-meetup-core/types";
+import useJoinMeetup from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 import {
   useMeetup,
   useMeetupGuestSocket,
@@ -50,7 +51,7 @@ export function useDirectCallNotifications({
   const service = useMeetupService();
   const { actions } = useMeetup();
   const channel = usePusherChannel(`user-${userId}`);
-
+ const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
   const sendMessage = useCallback(
     (message: string) => {
       const event_name = DirectCallEventEnum.Message;
@@ -152,12 +153,14 @@ const accept = useCallback(
 
 
 console.log("meetupInfo666666",meetupInfo )
+// handleJoinMeet(meetupInfo.id as string,
+//   meetupInfo.spaceId as string,
+//   );
 await actions.joinMeetup(
   meetupInfo.id as string,
   meetupInfo.spaceId as string,
   {
     audio: true,   // or false, depending on user choice
-    video: false    // or false
   }
 );
 

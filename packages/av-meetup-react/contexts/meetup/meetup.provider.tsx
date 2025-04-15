@@ -1480,7 +1480,7 @@ export class MeetupProvider extends Component<
               }, oneMinuteBefore - currentTime);
             }
           }
-
+console.log("connectRoomconnectRoom=============")
           await this.connectRoom(serverUri, token, options);
 
           // Update state with connection information and permissions
