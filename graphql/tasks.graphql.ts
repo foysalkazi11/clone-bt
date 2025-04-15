@@ -56,10 +56,10 @@ gql(`
   }
 `);
 
-export const CREATE_THEME = gql(`
-  mutation CreateTheme($input: CreateNewStoryInput!) {
+export const CREATE_STORY = gql(`
+  mutation CreateStory($input: CreateNewStoryInput!) {
     createNewStory(input: $input) {
-      ...ThemeStory
+      _id
     }
   }
 `);

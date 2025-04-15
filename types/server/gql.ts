@@ -175,7 +175,7 @@ type Documents = {
   "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n  }\n": typeof types.StoryFragmentDoc;
   "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        id\n        name\n        storyType\n        vision\n        story\n      }\n      total\n    }\n  }\n": typeof types.GetStoriesDocument;
   "\n  fragment ThemeStory on Story {\n    ...Story\n    access\n    vision\n    goal\n    mission\n  }\n": typeof types.ThemeStoryFragmentDoc;
-  "\n  mutation CreateTheme($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n": typeof types.CreateThemeDocument;
+  "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      _id\n    }\n  }\n": typeof types.CreateStoryDocument;
   "\n  mutation EditTheme($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n": typeof types.EditThemeDocument;
   "\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n": typeof types.ThemeDocument;
   "\n  fragment Sprint on Sprint {\n    _id\n    name\n    startDate\n    endDate\n    isActive\n    sprintGoal\n    endTime\n    startTime\n    duration\n  }\n": typeof types.SprintFragmentDoc;
@@ -555,8 +555,8 @@ const documents: Documents = {
     types.GetStoriesDocument,
   "\n  fragment ThemeStory on Story {\n    ...Story\n    access\n    vision\n    goal\n    mission\n  }\n":
     types.ThemeStoryFragmentDoc,
-  "\n  mutation CreateTheme($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n":
-    types.CreateThemeDocument,
+  "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      _id\n    }\n  }\n":
+    types.CreateStoryDocument,
   "\n  mutation EditTheme($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n":
     types.EditThemeDocument,
   "\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n":
@@ -1653,8 +1653,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation CreateTheme($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n",
-): (typeof documents)["\n  mutation CreateTheme($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n"];
+  source: "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

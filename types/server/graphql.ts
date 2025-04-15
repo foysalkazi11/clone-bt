@@ -2626,6 +2626,7 @@ export type Member = {
   lastAccess?: Maybe<Scalars["AWSDateTime"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
+  online?: Maybe<Scalars["Boolean"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
   postCount?: Maybe<Scalars["Float"]["output"]>;
   role?: Maybe<RoleType>;
@@ -12861,40 +12862,13 @@ export type ThemeStoryFragment = {
   spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
 };
 
-export type CreateThemeMutationVariables = Exact<{
+export type CreateStoryMutationVariables = Exact<{
   input: CreateNewStoryInput;
 }>;
 
-export type CreateThemeMutation = {
+export type CreateStoryMutation = {
   __typename?: "Mutation";
-  createNewStory: {
-    __typename?: "Story";
-    access?: SpaceAccessEnum | null;
-    vision?: string | null;
-    goal?: string | null;
-    mission?: string | null;
-    _id: string;
-    id?: string | null;
-    name: string;
-    storyType: StoryTypeEnum;
-    updatedAt?: any | null;
-    createdAt?: any | null;
-    owner?: {
-      __typename?: "UserProfile";
-      _id: string;
-      firstName?: string | null;
-      lastName?: string | null;
-      displayName: string;
-    } | null;
-    createdBy?: {
-      __typename?: "UserProfile";
-      _id: string;
-      firstName?: string | null;
-      lastName?: string | null;
-      displayName: string;
-    } | null;
-    spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
-  };
+  createNewStory: { __typename?: "Story"; _id: string };
 };
 
 export type EditThemeMutationVariables = Exact<{
@@ -36734,13 +36708,13 @@ export const GetStoriesDocument = {
     },
   ],
 } as unknown as DocumentNode<GetStoriesQuery, GetStoriesQueryVariables>;
-export const CreateThemeDocument = {
+export const CreateStoryDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "mutation",
-      name: { kind: "Name", value: "CreateTheme" },
+      name: { kind: "Name", value: "CreateStory" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -36776,92 +36750,15 @@ export const CreateThemeDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "ThemeStory" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "Story" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "Story" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
-          { kind: "Field", name: { kind: "Name", value: "name" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "owner" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
               ],
             },
           },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "createdBy" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "firstName" } },
-                { kind: "Field", name: { kind: "Name", value: "lastName" } },
-                { kind: "Field", name: { kind: "Name", value: "displayName" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "storyType" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "spaceId" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "slug" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-              ],
-            },
-          },
-          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
-          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "ThemeStory" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "Story" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
-          { kind: "Field", name: { kind: "Name", value: "access" } },
-          { kind: "Field", name: { kind: "Name", value: "vision" } },
-          { kind: "Field", name: { kind: "Name", value: "goal" } },
-          { kind: "Field", name: { kind: "Name", value: "mission" } },
         ],
       },
     },
   ],
-} as unknown as DocumentNode<CreateThemeMutation, CreateThemeMutationVariables>;
+} as unknown as DocumentNode<CreateStoryMutation, CreateStoryMutationVariables>;
 export const EditThemeDocument = {
   kind: "Document",
   definitions: [

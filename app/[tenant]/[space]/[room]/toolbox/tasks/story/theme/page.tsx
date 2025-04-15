@@ -12,12 +12,7 @@ import {
   faUpRightAndDownLeftFromCenter,
 } from "@fortawesome/pro-regular-svg-icons";
 import { faInfoCircle } from "@fortawesome/pro-solid-svg-icons";
-import {
-  CREATE_THEME,
-  EDIT_THEME,
-  GET_TASK,
-  GET_THEME,
-} from "@graphql/tasks.graphql";
+import { EDIT_THEME, GET_THEME } from "@graphql/tasks.graphql";
 import { IssueEnum, StoryTypeEnum } from "@type/graphql";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -27,6 +22,7 @@ import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
 import Properties from "./partials/Properties";
 import { format } from "date-fns";
 import useDebounce from "hooks/utils/useDebounceFn";
+import { useRouter } from "next/navigation";
 
 const themeMeta = STORY_TYPE[StoryTypeEnum.Theme];
 interface ThemeDetailProps {
@@ -49,6 +45,7 @@ const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
 
   const isInitialMount = useRef(true);
   const storyId = searchParams.storyId;
+  const router = useRouter();
 
   const { data } = useQuery(GET_THEME, {
     variables: {
@@ -95,7 +92,7 @@ const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
         keepDirty: false,
       });
     },
-    [editTheme, storyId],
+    [editTheme, methods, storyId],
   );
 
   const formValues = watch();
@@ -129,7 +126,11 @@ const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
           <Icon icon={faInfoCircle} color="primary" className="mr-2" />
         }
       >
-        <IconButton icon={faTimes} variant="outline" size={24} />
+        <IconButton
+          icon={faTimes}
+          variant="outline"
+          onClick={() => router.back()}
+        />
       </Actionbar>
       <section className="p-6 h-[calc(100vh-(var(--header)*2))] overflow-auto scrollbar scrollbar-2">
         <header className="flex justify-between items-center">
@@ -190,7 +191,7 @@ const ThemeDetail = ({ params, searchParams }: ThemeDetailProps) => {
               content: <Properties />,
             },
             {
-              label: "Comments",
+              label: "Streams",
               content: <p>Comments</p>,
             },
             {
