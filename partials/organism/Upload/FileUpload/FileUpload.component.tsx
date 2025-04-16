@@ -12,22 +12,13 @@ import {
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
 import styles from "./FileUpload.module.scss";
-import {
-  EditMediaFileInput,
-  MediaVersion,
-  SpaceAccessEnum,
-} from "@type/graphql";
-import Button from "@atomic/atoms/Button/Button.component";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import Tag from "@atomic/atoms/Tag/Tag.component";
-import notification from "library/notification";
-import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import { EditMediaFileInput, MediaVersion } from "@type/graphql";
 import { useMutation } from "@apollo/client";
-import participants from "@atomic/pages/participants";
 import { EDIT_A_MEDIA_DATA } from "@graphql/shelf.graphql";
-import getFileExtension from "utils/string/getFileExtension";
-import { Spinnaker } from "next/font/google";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+
+import AddTags from "../partials/AddTags.component";
+import UpdateMediaInfo from "../partials/UpdateMediaInfo.component";
+import useToUpdateMediaData from "../partials/useToUpdateMediaData";
 
 export type TFileInfo = {
   uploadProgress: number;
@@ -66,20 +57,7 @@ const FileUpload = ({
   showMediaUpdateActionBtns = false,
 }: FileUploadProps) => {
   // const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
-
-  const [updateAMediaData, { loading: mediaDateEditLoading }] =
-    useMutation(EDIT_A_MEDIA_DATA);
-
-  const onMediaUpdate = async (input: EditMediaFileInput) => {
-    try {
-      await updateAMediaData({ variables: { input } });
-
-      // notification("success", "Successfully updated");
-    } catch (error) {
-      console.error(error);
-      // notification("error", "Failed updated");
-    }
-  };
+  const { onMediaUpdate, loading } = useToUpdateMediaData();
 
   const updateUploadedFiles = (
     id: string,
@@ -438,8 +416,51 @@ const FileSummery = (props: FileSummeryProps) => {
         </div>
       </div>
 
-      {isEditTags && <AddTags {...props} />}
-      {isEdit && <UpdateMediaInfo {...props} setIsEdit={setIsEdit} />}
+      {isEditTags && (
+        <AddTags
+          tags={singleFile?.tags || []}
+          onTagsChange={(newTags: string[]) => {
+            props.updateUploadedFiles(singleFile?.id, { tags: newTags });
+            try {
+              onMediaUpdate({
+                editId: singleFile?._id || "",
+                editableObject: {
+                  tags: newTags || [],
+                  name: singleFile?.name || "",
+                  description: singleFile?.description || "",
+                },
+              });
+            } catch (error) {
+              console.log(error);
+            }
+          }}
+        />
+      )}
+      {isEdit && (
+        <UpdateMediaInfo
+          name={singleFile?.name || ""}
+          description={singleFile?.description || ""}
+          tags={singleFile?.tags || []}
+          onSave={async (info: {
+            name: string;
+            description: string;
+            tags?: string[];
+          }) => {
+            try {
+              await onMediaUpdate({
+                editId: singleFile?._id || "",
+                editableObject: info,
+              });
+              props.updateUploadedFiles(singleFile?.id, info);
+              setIsEdit(false);
+            } catch (error) {
+              console.log(error);
+            }
+          }}
+          onCancel={() => setIsEdit(false)}
+          showCancelButton={true}
+        />
+      )}
     </li>
   );
 };
@@ -452,166 +473,5 @@ const ProgressBar = ({ uploadProgress = 0 }) => (
     ></div>
   </div>
 );
-
-const AddTags = (props: FileSummeryProps) => {
-  const { singleFile, updateUploadedFiles } = props;
-  const [tag, setTag] = useState("");
-
-  const updateMedia = (tags: string[]) => {
-    try {
-      props?.onMediaUpdate &&
-        props?.onMediaUpdate({
-          editId: singleFile?._id || "",
-          editableObject: {
-            tags: tags || [],
-            //  name: singleFile?.name + "." + getFileExtension(singleFile?.file?.name || ""),
-            name: singleFile?.name || "",
-            description: singleFile?.description || "",
-          },
-        });
-    } catch (error) {
-      console.log(error);
-    }
-  };
-  const addTag = () => {
-    if (!tag) return;
-
-    const newTags = [...(singleFile?.tags || []), tag];
-    updateUploadedFiles(singleFile?.id, { tags: newTags });
-    setTag("");
-    updateMedia(newTags);
-  };
-  const removeTag = (tag: string) => {
-    if (!tag) return;
-    const newTags = singleFile?.tags?.filter((preTag) => preTag !== tag);
-    updateUploadedFiles(singleFile?.id, { tags: newTags });
-    updateMedia(newTags || []);
-  };
-
-  return (
-    <div>
-      <div className="flex items-center gap-2 pb-4">
-        {singleFile?.tags?.map((tag, index) => (
-          <Tag
-            key={tag}
-            tagName={tag}
-            item={tag}
-            onDelete={() => removeTag(tag)}
-          />
-        ))}
-      </div>
-      <div className="flex items-center gap-2">
-        <Textfield
-          value={tag}
-          onChange={(e) => setTag(e?.target?.value)}
-          label="Add tags"
-          name="tag"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              addTag();
-            }
-          }}
-        />
-        <Button
-          type="button"
-          align="center"
-          variant="contained"
-          color="secondary"
-          // width={42}
-          // height={42}
-          onClick={addTag}
-          //   className={styles.suggestionInputContainer__submitBtn}
-        >
-          <Icon icon={faPlus} size={24} />
-        </Button>
-      </div>
-    </div>
-  );
-};
-const UpdateMediaInfo = (
-  props: FileSummeryProps & {
-    setIsEdit: React.Dispatch<React.SetStateAction<boolean>>;
-  },
-) => {
-  const {
-    singleFile,
-    updateUploadedFiles,
-    onMediaUpdate = () => {},
-    setIsEdit,
-  } = props;
-  const [mediaInfo, setMediaInfo] = useState<{ [key: string]: any }>({
-    name: singleFile?.name || "",
-    description: singleFile?.description || "",
-  });
-  const [loading, setLoading] = useState(false);
-
-  // useEffect(() => {
-  //   setMediaInfo({
-  //     name: singleFile?.name || "",
-  //     description: singleFile?.description || "",
-  //   });
-  // }, [singleFile?.description, singleFile?.name]);
-
-  const updateMediaInfo = (name: string, value: string) => {
-    setMediaInfo((pre) => ({ ...pre, [name]: value }));
-  };
-
-  const onSave = async () => {
-    if (!mediaInfo?.name) return;
-    const info = {
-      tags: singleFile?.tags || [],
-      name: mediaInfo?.name || singleFile?.name || "",
-      description: mediaInfo?.description || singleFile?.description || "",
-    };
-    try {
-      setLoading(true);
-      await onMediaUpdate({
-        editId: singleFile?._id || "",
-        editableObject: {
-          ...info,
-        },
-      }),
-        updateUploadedFiles(singleFile?.id, { ...info });
-      setIsEdit(false);
-      setLoading(false);
-    } catch (error) {
-      console.log(error);
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="flex items-center flex-col gap-4 py-2">
-      <Textfield
-        label="Name"
-        name="name"
-        value={mediaInfo?.name || ""}
-        onChange={(e) => updateMediaInfo("name", e?.target?.value)}
-      />
-      <Textarea
-        label="Description"
-        name="description"
-        value={mediaInfo?.description || ""}
-        onChange={(e) => updateMediaInfo("description", e?.target?.value)}
-        style={{ minHeight: "3rem" }}
-      />
-      <div className="flex self-end gap-2">
-        <Button
-          type="button"
-          align="center"
-          variant="contained"
-          color="secondary"
-          // width={42}
-          // height={42}
-          onClick={onSave}
-          //   className={styles.suggestionInputContainer__submitBtn}
-          disabled={loading}
-        >
-          {loading ? <Spinner /> : "Update"}
-        </Button>
-      </div>
-    </div>
-  );
-};
 
 export default FileUpload;

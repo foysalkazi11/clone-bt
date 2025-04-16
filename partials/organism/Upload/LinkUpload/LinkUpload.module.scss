@@ -21,6 +21,20 @@
   padding: 0.625rem;
   border: 1px solid #d1cece;
   border-radius: 0.5rem;
+  flex-direction: column;
+  &:hover {
+    .singleLinkPreviewContainer__actionIcons {
+      opacity: 1;
+    }
+  }
+
+  &__actionIcons {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+  }
 
   &__image {
     width: 3rem;
@@ -34,11 +48,20 @@
     flex-direction: column;
     gap: 0.3125rem;
   }
-  &__title {
+  &__header {
     width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  &__title {
+    flex: 1;
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--foreground-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   &__description {
     width: 100%;

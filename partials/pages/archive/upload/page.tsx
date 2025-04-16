@@ -222,6 +222,7 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
               linkInfo={linkInfo}
               setLinkInfo={setLinkInfo}
               onLinkUploadToBacked={onLinkUploadToBacked}
+              showMediaUpdateActionBtns={true}
             />
           )}
         </div>
