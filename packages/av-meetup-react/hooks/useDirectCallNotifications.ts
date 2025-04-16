@@ -9,7 +9,7 @@ import { InitiateDirectCallArgs } from "@av-meetup-core/schemas/mutations/initat
 import { AcceptDirectCallArgs } from "@av-meetup-core/schemas/mutations/accept-direct-call.graphql";
 import { RejectDirectCallArgs } from "@av-meetup-core/schemas/mutations/reject-direct-call.graphql";
 import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
-import { EndDirectCallArgs } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
+import { EndDirectCallArgs, HangupDirectCallArgs } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import { AVParticipant } from "@av-meetup-core/types";
 import useJoinMeetup from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
@@ -41,6 +41,18 @@ type UseDirectCallNotificationsProps = {
     onMeetJoined?: (data: any) => void;
     onMeetOnHold?: (data: { callId: string; userId: string }) => void;
     onMeetResumeRequired?: (data: any) => void;
+    onMeetNotAnswered?: (data: {
+      callId: string;
+      receiverId: string;
+      callerId: string;
+      reason: string;
+    }) => void;
+    onMeetHangup?: (data: {
+      callId: string;
+      userId: string;
+      reason?: string;
+    }) => void;
+
   };
 };
 
@@ -105,6 +117,16 @@ export function useDirectCallNotifications({
         DirectCallEventEnum.Resumed,
         callbacks.onMeetResumeRequired,
       );
+    if (callbacks.onMeetNotAnswered)
+      channel?.bind(
+        DirectCallEventEnum.NotAnswered,
+        callbacks.onMeetNotAnswered,
+      );
+    if (callbacks.onMeetHangup)
+      channel?.bind(
+        DirectCallEventEnum.Hangup,
+        callbacks.onMeetHangup,
+      );
 
     return () => {
       if (callbacks.onMeetInitiated)
@@ -126,6 +148,16 @@ export function useDirectCallNotifications({
         channel?.unbind(
           DirectCallEventEnum.Resumed,
           callbacks.onMeetResumeRequired,
+        );
+      if (callbacks.onMeetNotAnswered)
+        channel?.unbind(
+          DirectCallEventEnum.NotAnswered,
+          callbacks.onMeetNotAnswered,
+        );
+      if (callbacks.onMeetHangup)
+        channel?.unbind(
+          DirectCallEventEnum.Hangup,
+          callbacks.onMeetHangup,
         );
     };
   }, [callbacks, channel]);
@@ -233,6 +265,13 @@ export function useDirectCallNotifications({
     [service],
   );
 
+  const hangup = useCallback(
+    (data: HangupDirectCallArgs) => {
+      return service?.hangupDirectCall(data);
+    },
+    [service],
+  );
+
   const joinSoon = useCallback(
     (data: JoinSoonArgs) => {
       return service?.joinSoon(data);
@@ -250,5 +289,6 @@ export function useDirectCallNotifications({
     end,
     joinSoon,
     joincall,
+    hangup
   };
 }

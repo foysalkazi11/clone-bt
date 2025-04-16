@@ -168,7 +168,7 @@ import {
 } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import {
   END_DIRECT_CALL,
-  EndDirectCallArgs,
+  EndDirectCallArgs, HANGUP_DIRECT_CALL,
 } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import {
   CREATE_DIRECT_CALL_MEETUP,
@@ -718,7 +718,25 @@ async getAllSessions(sessionId?: string): Promise<AVMeetupSession[]> {
   }
 
 
-  
+  async hangupDirectCall({
+                        callId,
+                        callerId,
+                        receiverId,
+                      }: EndDirectCallArgs): Promise<boolean> {
+    try {
+      const { data } = await this.client.mutate({
+        mutation: HANGUP_DIRECT_CALL,
+        variables: { callId, callerId, receiverId },
+      });
+
+      return data?.hangup ?? false;
+    } catch (error) {
+      console.error("❌ Error calling endDirectCall:", error);
+      return false;
+    }
+  }
+
+
 
    async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
     try {
