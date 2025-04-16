@@ -137,8 +137,18 @@ const MeetupDirectCall = () => {
             (space as string) || "",
           );
           console.log("meetup joined =====",joinmeetup);
+          // await actions.enableMicrophone?.();
+
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const audioTrack = stream.getAudioTracks()[0];
+          
+          console.log("🎙️ Audio Track:", audioTrack);
+          console.log("Enabled:", audioTrack.enabled); 
+          console.log("Muted:", audioTrack.muted); 
+
           if (joinmeetup) {
             setDirectCallState((pre) => ({
+              audio: true,
               ...pre,
               joinmeetup: { ...joinmeetup },
             }));
