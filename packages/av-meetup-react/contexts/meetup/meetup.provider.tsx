@@ -1,4 +1,4 @@
-"use client";
+  "use client";
 
 import { Component, PropsWithChildren } from "react";
 import { AVWhisperRoom } from "@av-meetup-core/objects";
@@ -644,7 +644,7 @@ export class MeetupProvider extends Component<
     });
   }
 
-  async connectRoom(serverUri: string, token: string) {
+  async connectRoom(serverUri: string, token: string, options?: {audio?:boolean, video?:boolean}) {
     try {
       const { room, localTracks } = await this.setupRoomAndTracks();
 
@@ -652,13 +652,25 @@ export class MeetupProvider extends Component<
         this.roomConnectListeners(room);
         await room.connect(serverUri, token, { autoSubscribe: true });
 
-        for (const track of localTracks) {
-          if (track.kind === Track.Kind.Video && !track.isMuted) {
-            await room.localParticipant.publishTrack(track);
-          } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
-            await room.localParticipant.publishTrack(track);
+        if(options?.audio||options?.video) {
+          if(options?.audio){
+            await room.localParticipant.setMicrophoneEnabled(true)
+          }
+
+          if(options?.video){
+            await room.localParticipant.setCameraEnabled(true)
+          }
+
+        } else {
+          for (const track of localTracks) {
+            if (track.kind === Track.Kind.Video && !track.isMuted) {
+              await room.localParticipant.publishTrack(track);
+            } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
+              await room.localParticipant.publishTrack(track);
+            }
           }
         }
+        
 
         // ✅ After successful connection, initialize Whisper Room
         console.log("✅ Room connected! Creating WhisperRoom...");
@@ -1393,6 +1405,8 @@ export class MeetupProvider extends Component<
   private async joinMeetup(
     id: string,
     spaceId: string,
+    options?: {audio?:boolean, video?:boolean}
+
   ): Promise<JoinMeetupResponse["joinMeetup"]> {
     {
       try {
@@ -1466,8 +1480,8 @@ export class MeetupProvider extends Component<
               }, oneMinuteBefore - currentTime);
             }
           }
-
-          await this.connectRoom(serverUri, token);
+console.log("connectRoomconnectRoom=============")
+          await this.connectRoom(serverUri, token, options);
 
           // Update state with connection information and permissions
           this.setState((prevState) => ({

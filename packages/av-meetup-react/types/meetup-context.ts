@@ -88,6 +88,7 @@ export interface MeetupActions {
   joinMeetup: (
     meetupId: string,
     spaceId: string,
+       options?: {audio?:boolean, video?:boolean}
   ) => Promise<JoinMeetupResponse["joinMeetup"]>;
   joinMeetupAsGuest: (
     data: GuestJoinMeetupInput,

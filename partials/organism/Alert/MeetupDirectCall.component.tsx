@@ -72,7 +72,7 @@ const MeetupDirectCall = () => {
     reject,
     end,
     hold,
-    joinSoon,
+    joinSoon,joincall,
   } = useDirectCallNotifications({
     callbacks: {
       onMeetInitiated: (data) => {
@@ -116,6 +116,7 @@ const MeetupDirectCall = () => {
         }));
         try {
           const meetupInfo = await service?.getMeetup(data?.callId);
+          console.log("meetupInfo=====",meetupInfo);
           if (meetupInfo) {
             setDirectCallState((pre) => ({
               ...pre,
@@ -306,7 +307,12 @@ const MeetupDirectCall = () => {
           : "is Voice calling you",
       onJoin:
         userSide === "Caller"
-          ? () => {}
+          ? () => {joincall({ callId: currentFeedbackData?.callId,
+            callerId:
+              callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          })}
           : () => {
               accept({
                 callId: currentFeedbackData?.callId,
@@ -314,7 +320,8 @@ const MeetupDirectCall = () => {
                   callerData?.userId || currentFeedbackData?.caller?.userId,
                 receiverId:
                   receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
+              }); 
+              console.log("onjoin------------");
               endRingtone();
             },
       onReject: userSide === "Caller" ? () => {} : onDecline,

@@ -12,6 +12,13 @@ import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call
 import { EndDirectCallArgs } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import { AVParticipant } from "@av-meetup-core/types";
+import useJoinMeetup from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
+import {
+  useMeetup,
+  useMeetupGuestSocket,
+  useMeetupGuestSocketListener,
+  usePreview,
+} from "@av-meetup-react/contexts";
 type UseDirectCallNotificationsProps = {
   callbacks: {
     onMeetInitiated?: (data: {
@@ -42,9 +49,9 @@ export function useDirectCallNotifications({
 }: UseDirectCallNotificationsProps) {
   const { userId, instance } = usePusher();
   const service = useMeetupService();
-
+  const { actions } = useMeetup();
   const channel = usePusherChannel(`user-${userId}`);
-
+ const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
   const sendMessage = useCallback(
     (message: string) => {
       const event_name = DirectCallEventEnum.Message;
@@ -123,19 +130,93 @@ export function useDirectCallNotifications({
     };
   }, [callbacks, channel]);
 
-  const initiate = useCallback(
-    (data: InitiateDirectCallArgs) => {
-      return service?.initiateDirectCall(data);
-    },
-    [service],
-  );
 
-  const accept = useCallback(
-    (data: AcceptDirectCallArgs) => {
-      return service?.acceptDirectCall(data);
+  const initiate = useCallback(
+    async (data: InitiateDirectCallArgs) => {
+      try {
+        return await service?.initiateDirectCall(data);
+       // console.log("initiatedDirect", initiatedDirect,data);
+  
+        // const meetupInfo = await service?.getMeetup(data?.callId);
+  
+        // console.log("initiatedDirectinitiatedDirect", meetupInfo);
+  
+        // await actions.joinMeetup(
+        //   meetupInfo?.id as string,
+        //   meetupInfo?.spaceId as string,
+        //   {
+        //     audio: true, // or false depending on user preference
+        //   }
+        // );
+  
+        // console.log("initiatedDirect", initiatedDirect);
+  
+      } catch (error) {
+        console.error("Error in initiate:", error);
+        throw error;
+      }
     },
-    [service],
+    [service]
   );
+  
+  // const accept = useCallback(
+  //   (data: AcceptDirectCallArgs) => {
+  //     return service?.acceptDirectCall(data);
+  //   },
+  //   [service],
+  // );
+const accept = useCallback(
+  async (data: AcceptDirectCallArgs) => {
+    if (!service) throw new Error("Service not available");
+    const acceptdirect= await service.acceptDirectCall(data);
+
+    const meetupInfo = await service?.getMeetup(data?.callId);
+
+
+
+console.log("meetupInfo666666",meetupInfo )
+// handleJoinMeet(meetupInfo.id as string,
+//   meetupInfo.spaceId as string,
+//   );
+await actions.joinMeetup(
+  meetupInfo.id as string,
+  meetupInfo.spaceId as string,
+  {
+    audio: true,   // or false, depending on user choice
+  }
+);
+
+console.log("acceptdirect",acceptdirect )
+    return acceptdirect;
+  },
+  [service],
+);const joincall = useCallback(
+  async (data: AcceptDirectCallArgs) => {
+    if (!service) throw new Error("Service not available");
+
+    try {
+      const meetupInfo = await service.getMeetup(data.callId);
+
+      if (!meetupInfo?.id || !meetupInfo?.spaceId) {
+        throw new Error("Invalid meetup info received");
+      }
+
+      console.log("meetupInfo666666", meetupInfo);
+
+      await actions.joinMeetup(
+        meetupInfo.id,
+        meetupInfo.spaceId,
+        {
+          audio: true, // or false, depending on user choice
+        }
+      );
+    } catch (error) {
+      console.error("Error joining call:", error);
+      // optionally show user error UI or toast
+    }
+  },
+  [service]
+);
 
   const reject = useCallback(
     (data: RejectDirectCallArgs) => {
@@ -173,6 +254,6 @@ export function useDirectCallNotifications({
     reject,
     hold,
     end,
-    joinSoon,
+    joinSoon,joincall,
   };
 }
