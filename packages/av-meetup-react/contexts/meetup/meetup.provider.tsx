@@ -1,4 +1,4 @@
-  "use client";
+"use client";
 
 import { Component, PropsWithChildren } from "react";
 import { AVWhisperRoom } from "@av-meetup-core/objects";
@@ -65,6 +65,7 @@ import {
 } from "@av-meetup-core/enums";
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 import { DataPacket_Kind } from "@livekit/protocol";
+import { MeetupAudioStreams } from "@av-meetup-react/components";
 
 interface MeetupProviderProps {
   tenantId?: string;
@@ -228,13 +229,13 @@ export class MeetupProvider extends Component<
     prevState: State,
   ) {
     if (
-      (prevProps.tenantId !== this.props.tenantId && this.props.tenantId) || 
+      (prevProps.tenantId !== this.props.tenantId && this.props.tenantId) ||
       (prevProps.userId !== this.props.userId && this.props.userId)
     ) {
       this.meetupService.update(this.props.tenantId, this.props.userId);
     }
   }
-  
+
   private async getTokenForMeetup(): Promise<{
     token: string;
     serverUri: string;
@@ -644,7 +645,11 @@ export class MeetupProvider extends Component<
     });
   }
 
-  async connectRoom(serverUri: string, token: string, options?: {audio?:boolean, video?:boolean}) {
+  async connectRoom(
+    serverUri: string,
+    token: string,
+    options?: { audio?: boolean; video?: boolean },
+  ) {
     try {
       const { room, localTracks } = await this.setupRoomAndTracks();
 
@@ -652,15 +657,14 @@ export class MeetupProvider extends Component<
         this.roomConnectListeners(room);
         await room.connect(serverUri, token, { autoSubscribe: true });
 
-        if(options?.audio||options?.video) {
-          if(options?.audio){
-            await room.localParticipant.setMicrophoneEnabled(true)
+        if (options?.audio || options?.video) {
+          if (options?.audio) {
+            await room.localParticipant.setMicrophoneEnabled(true);
           }
 
-          if(options?.video){
-            await room.localParticipant.setCameraEnabled(true)
+          if (options?.video) {
+            await room.localParticipant.setCameraEnabled(true);
           }
-
         } else {
           for (const track of localTracks) {
             if (track.kind === Track.Kind.Video && !track.isMuted) {
@@ -670,7 +674,6 @@ export class MeetupProvider extends Component<
             }
           }
         }
-        
 
         // ✅ After successful connection, initialize Whisper Room
         console.log("✅ Room connected! Creating WhisperRoom...");
@@ -876,7 +879,6 @@ export class MeetupProvider extends Component<
       },
       room,
     );
-
 
     this.setState((prevState) => ({
       externalState: {
@@ -1193,10 +1195,11 @@ export class MeetupProvider extends Component<
 
   enableScreenShare = async () => {
     return navigator.locks.request(this.lockKey, async () => {
-   
-
-    
-        console.log("🚀 ~ screen share enabled",this.state.permissions,this.state);
+      console.log(
+        "🚀 ~ screen share enabled",
+        this.state.permissions,
+        this.state,
+      );
 
       if (this.state.permissions.canShareScreen) {
         console.log("🚀 ~ screen share enabled");
@@ -1213,7 +1216,10 @@ export class MeetupProvider extends Component<
           }));
         }
       } else {
-        console.log("You do not have the permission to share the screen",this.state.permissions.canShareScreen);
+        console.log(
+          "You do not have the permission to share the screen",
+          this.state.permissions.canShareScreen,
+        );
       }
     });
   };
@@ -1405,8 +1411,7 @@ export class MeetupProvider extends Component<
   private async joinMeetup(
     id: string,
     spaceId: string,
-    options?: {audio?:boolean, video?:boolean}
-
+    options?: { audio?: boolean; video?: boolean },
   ): Promise<JoinMeetupResponse["joinMeetup"]> {
     {
       try {
@@ -1480,7 +1485,7 @@ export class MeetupProvider extends Component<
               }, oneMinuteBefore - currentTime);
             }
           }
-console.log("connectRoomconnectRoom=============")
+          console.log("connectRoomconnectRoom=============");
           await this.connectRoom(serverUri, token, options);
 
           // Update state with connection information and permissions
@@ -1759,6 +1764,7 @@ console.log("connectRoomconnectRoom=============")
         }}
       >
         <div id="audio-container" /> {/* ✅ Whisper audio container */}
+        <MeetupAudioStreams />
         {this.props.children}
       </MeetupContext.Provider>
     );
