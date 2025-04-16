@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useUser } from "context/Auth.context";
 import useCallNotification from "context/Notification/useCallNotification";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { playRingtone } from "utils/ui/playNotification";
@@ -42,13 +42,17 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
-  const { service } = useMeetup();
+  const { actions, service } = useMeetup();
+  
   // const [ringtone, setRingtone] = useState<HTMLAudioElement>(
   //   new Audio(`/assets/audio/call.mp3`),
   // );
   // const [calling, setCalling] = useState<ICall | null>(null);
   const { addBanner, removeBanner } = useBanner();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);    
+  const queryParams = useSearchParams();
+  const { space, room, meetup: meetupId } = useParams();
+
   const [joining, setJoining] = React.useState(false);
   const { meetupDirectCall } = useMeetupContext();
   const {
@@ -105,7 +109,8 @@ const MeetupDirectCall = () => {
         }));
       },
       onMeetAccepted: async (data) => {
-        console.log("onMeetAccepted", data);
+        console.log("[Caller] Received accepted event:", data);
+
         setDirectCallState((pre) => ({
           ...pre,
           callViewType: "Banner",
@@ -116,7 +121,7 @@ const MeetupDirectCall = () => {
         }));
         try {
           const meetupInfo = await service?.getMeetup(data?.callId);
-          console.log("meetupInfo=====",meetupInfo);
+          console.log("meetup Info =====",meetupInfo);
           if (meetupInfo) {
             setDirectCallState((pre) => ({
               ...pre,
@@ -126,7 +131,23 @@ const MeetupDirectCall = () => {
         } catch (error) {
           console.log(error);
         }
-      },
+        try {
+          const joinmeetup = await actions.joinMeetup(
+            (data?.callId) || "",
+            (space as string) || "",
+          );
+          console.log("meetup joined =====",joinmeetup);
+          if (joinmeetup) {
+            setDirectCallState((pre) => ({
+              ...pre,
+              joinmeetup: { ...joinmeetup },
+            }));
+          }
+        } catch (error) {
+          console.log(error);
+        }
+     },
+      
       onMeetRejected: (data) => {
         console.log("onMeetRejected", data);
         setDirectCallState((pre) => ({
@@ -383,6 +404,7 @@ const MeetupDirectCall = () => {
     callerData?.displayName,
     onDecline,
     accept,
+    joincall,
     currentFeedbackData?.callId,
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,
@@ -584,6 +606,7 @@ const Banner = (props: BannerProps) => {
                 </button>
               ))} */}
               <button
+                title="button"
                 className="ml-5"
                 onClick={() => banner?.onClose && banner?.onClose(banner.id)}
               >
