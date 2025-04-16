@@ -102,8 +102,8 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
     });
 
     try {
-      await addToNewMediaData({ archiveId, files: links });
-      return;
+      const response = await addToNewMediaData({ archiveId, files: links });
+      return response;
     } catch (error) {
       console.log(error);
     }
@@ -167,8 +167,8 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
     });
 
     try {
-      await addToNewMediaData({ archiveId, files });
-      return;
+      const response = await addToNewMediaData({ archiveId, files });
+      return response;
     } catch (error) {
       console.log(error);
     }
@@ -215,12 +215,14 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
               onFileUploadToBacked={onFileUploadToBacked}
               uploadedFiles={uploadedFiles}
               setUploadedFiles={setUploadedFiles}
+              showMediaUpdateActionBtns={true}
             />
           ) : (
             <LinkUpload
               linkInfo={linkInfo}
               setLinkInfo={setLinkInfo}
               onLinkUploadToBacked={onLinkUploadToBacked}
+              showMediaUpdateActionBtns={true}
             />
           )}
         </div>
