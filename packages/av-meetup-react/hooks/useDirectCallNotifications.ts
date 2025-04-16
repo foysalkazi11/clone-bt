@@ -51,7 +51,7 @@ export function useDirectCallNotifications({
   const service = useMeetupService();
   const { actions } = useMeetup();
   const channel = usePusherChannel(`user-${userId}`);
- const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
+  const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
   const sendMessage = useCallback(
     (message: string) => {
       const event_name = DirectCallEventEnum.Message;
@@ -130,17 +130,16 @@ export function useDirectCallNotifications({
     };
   }, [callbacks, channel]);
 
-
   const initiate = useCallback(
     async (data: InitiateDirectCallArgs) => {
       try {
         return await service?.initiateDirectCall(data);
-       // console.log("initiatedDirect", initiatedDirect,data);
-  
+        // console.log("initiatedDirect", initiatedDirect,data);
+
         // const meetupInfo = await service?.getMeetup(data?.callId);
-  
+
         // console.log("initiatedDirectinitiatedDirect", meetupInfo);
-  
+
         // await actions.joinMeetup(
         //   meetupInfo?.id as string,
         //   meetupInfo?.spaceId as string,
@@ -148,75 +147,70 @@ export function useDirectCallNotifications({
         //     audio: true, // or false depending on user preference
         //   }
         // );
-  
+
         // console.log("initiatedDirect", initiatedDirect);
-  
       } catch (error) {
         console.error("Error in initiate:", error);
         throw error;
       }
     },
-    [service]
+    [service],
   );
-  
+
   // const accept = useCallback(
   //   (data: AcceptDirectCallArgs) => {
   //     return service?.acceptDirectCall(data);
   //   },
   //   [service],
   // );
-const accept = useCallback(
-  async (data: AcceptDirectCallArgs) => {
-    if (!service) throw new Error("Service not available");
-    const acceptdirect= await service.acceptDirectCall(data);
+  const accept = useCallback(
+    async (data: AcceptDirectCallArgs) => {
+      if (!service) throw new Error("Service not available");
+      const acceptdirect = await service.acceptDirectCall(data);
 
-    const meetupInfo = await service?.getMeetup(data?.callId);
-
-
-
-console.log("meetupInfo666666",meetupInfo )
-// handleJoinMeet(meetupInfo.id as string,
-//   meetupInfo.spaceId as string,
-//   );
-await actions.joinMeetup(
-  meetupInfo.id as string,
-  meetupInfo.spaceId as string,
-  {
-    audio: true,   // or false, depending on user choice
-  }
-);
-
-console.log("acceptdirect",acceptdirect )
-    return acceptdirect;
-  },
-  [service],
-);const joincall = useCallback(
-  async (data: AcceptDirectCallArgs) => {
-    if (!service) throw new Error("Service not available");
-
-    try {
-      const meetupInfo = await service.getMeetup(data.callId);
-
-      if (!meetupInfo?.id || !meetupInfo?.spaceId) {
-        throw new Error("Invalid meetup info received");
-      }
+      const meetupInfo = await service?.getMeetup(data?.callId);
 
       console.log("meetupInfo666666", meetupInfo);
-
+      // handleJoinMeet(meetupInfo.id as string,
+      //   meetupInfo.spaceId as string,
+      //   );
       await actions.joinMeetup(
-        meetupInfo.id,
-        meetupInfo.spaceId,
+        meetupInfo.id as string,
+        meetupInfo.spaceId as string,
         {
           audio: true, // or false, depending on user choice
-        }
+        },
       );
-    } catch (error) {
-      console.error("Error joining call:", error);
-      // optionally show user error UI or toast
-    }
-  },
-  [service]
-);
+
+      console.log("acceptdirect", acceptdirect);
+      return acceptdirect;
+    },
+    [service, actions],
+  );
+
+  const joincall = useCallback(
+    async (data: AcceptDirectCallArgs) => {
+      if (!service) throw new Error("Service not available");
+
+      try {
+        const meetupInfo = await service.getMeetup(data.callId);
+
+        if (!meetupInfo?.id || !meetupInfo?.spaceId) {
+          throw new Error("Invalid meetup info received");
+        }
+
+        console.log("meetupInfo666666", meetupInfo);
+
+        await actions.joinMeetup(meetupInfo.id, meetupInfo.spaceId, {
+          audio: true, // or false, depending on user choice
+        });
+      } catch (error) {
+        console.error("Error joining call:", error);
+        // optionally show user error UI or toast
+      }
+    },
+    [service, actions],
+  );
 
   const reject = useCallback(
     (data: RejectDirectCallArgs) => {
@@ -254,6 +248,7 @@ console.log("acceptdirect",acceptdirect )
     reject,
     hold,
     end,
-    joinSoon,joincall,
+    joinSoon,
+    joincall,
   };
 }
