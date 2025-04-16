@@ -49,7 +49,7 @@ const Sprint = (props: Sprint) => {
                 />
               </svg>
             </button>
-            <h2 className="text-lg ml-1">{name}</h2>
+            <h2 className="text-lg ml-1 capitalize">{name}</h2>
             <i className="bg-gray-300 px-1 text-sm ml-2 rounded-sm">12</i>
           </div>
           {startDate && (

@@ -19,7 +19,6 @@ const Select = (props: SelectProps) => {
 
   const { watch, setValue } = useFormContext();
   const value = watch(name);
-  console.log({ name, value });
   const getSelectedLabel = () => {
     const selected = options.find((option) => option.value === value);
     console.log({ selected, options, value });
@@ -27,7 +26,6 @@ const Select = (props: SelectProps) => {
   };
 
   const onSelectOption = (value: any) => {
-    console.log(value);
     setValue(name, value, { shouldDirty: true });
     setVisible(false);
   };

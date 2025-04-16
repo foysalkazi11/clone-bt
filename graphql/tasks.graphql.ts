@@ -165,15 +165,15 @@ export const EDIT_PROJECT = gql(`
 //   }
 // `);
 
-// export const GET_ALL_PROJECT_STATE = gql(`
-//   query ProjectState($projectId: ID!) {
-//     getAllProjectState(projectId: $projectId) {
-//       _id
-//       stateName
-//       order
-//     }
-//   }
-// `);
+export const GET_ALL_PROJECT_STATE = gql(`
+  query ProjectState($projectId: ID!) {
+    getAllProjectState(projectId: $projectId) {
+      _id
+      stateName
+      order
+    }
+  }
+`);
 
 // export const EDIT_PROJECT_STATE = gql(`
 //   mutation EditAProjectState($input: EditProjectState!) {
@@ -226,13 +226,11 @@ export const EDIT_SPRINT = gql(`
 gql(`
   fragment Task on Task {
     _id
+    taskId
     name
     type
-    reporter {
-      _id
-    }
+    projectStateId
     priority
-    effort
     order
     assignee {
       _id
@@ -240,8 +238,16 @@ gql(`
       firstName
       lastName
     }
-    taskId
-    energy
+    dueDate
+  }
+  fragment TaskDetail on Task{
+    ...Task
+    description
+    access
+    labels
+    space {
+      _id
+    }
     sprintId {
       _id
       projectId {
@@ -249,13 +255,17 @@ gql(`
         name
       }
     }
-    dueDate
-    access
-    description
-    space {
+    storyId {
       _id
     }
-    projectStateId
+    reporter {
+      _id
+      displayName
+      firstName
+      lastName
+    }
+    createdAt
+    updatedAt
   }
 `);
 
@@ -286,7 +296,7 @@ export const GET_TASKS_FOR_ACTIVE_SPRINT = gql(`
 export const GET_TASK = gql(`
   query Task($taskId: ID!) {
     getATask(taskId: $taskId) {
-      ...Task
+      ...TaskDetail
     }
   }
 `);
