@@ -44,6 +44,17 @@ export const GET_ALL_STORY = gql(`
   }
 `);
 
+export const GET_STORY_OPTIONS = gql(`
+  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {
+    getAllStories(input: $getAllStoriesInput2) {
+      stories {
+        _id
+        name
+      }
+    }
+  }
+`);
+
 export const CREATE_STORY = gql(`
   mutation CreateStory($input: CreateNewStoryInput!) {
     createNewStory(input: $input) {

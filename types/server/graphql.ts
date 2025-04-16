@@ -12839,6 +12839,18 @@ export type GetStoriesQuery = {
   };
 };
 
+export type StoryOptionsQueryVariables = Exact<{
+  getAllStoriesInput2: GetAllProjectInput;
+}>;
+
+export type StoryOptionsQuery = {
+  __typename?: "Query";
+  getAllStories: {
+    __typename?: "StoriesWithTotal";
+    stories: Array<{ __typename?: "Story"; _id: string; name: string }>;
+  };
+};
+
 export type CreateStoryMutationVariables = Exact<{
   input: CreateNewStoryInput;
 }>;
@@ -37138,6 +37150,67 @@ export const GetStoriesDocument = {
     },
   ],
 } as unknown as DocumentNode<GetStoriesQuery, GetStoriesQueryVariables>;
+export const StoryOptionsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "StoryOptions" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "getAllStoriesInput2" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "getAllProjectInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllStories" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "getAllStoriesInput2" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "stories" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<StoryOptionsQuery, StoryOptionsQueryVariables>;
 export const CreateStoryDocument = {
   kind: "Document",
   definitions: [

@@ -18,7 +18,7 @@ import { CREATE_STORY, GET_ALL_STORY } from "@graphql/tasks.graphql";
 import { StoryTypeEnum } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useSearchParams } from "next/navigation";
 import router from "next/router";
 import React, { Fragment, useState } from "react";
 import routes from "routes";
@@ -96,7 +96,10 @@ export default Tasks;
 
 const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
   const params = useParams<Params>();
+  const searchParams = useSearchParams();
   const navigate = useNavigation();
+
+  const type = searchParams.get("type") || "tasks";
 
   const [createStory] = useMutation(CREATE_STORY);
   const onCreateStory = async (slug: string, storyType: StoryTypeEnum) => {
@@ -120,6 +123,7 @@ const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
         page: routes.library.tasks,
         extension: ["story", slug],
         queryParams: {
+          type,
           storyId,
         },
       }),

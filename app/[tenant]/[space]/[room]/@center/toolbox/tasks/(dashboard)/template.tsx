@@ -25,6 +25,7 @@ const TaskDashboard = () => {
   const params = useParams<Params>();
   const searchParams = useSearchParams();
   const type = searchParams.get("type") || "tasks";
+  const storyId = searchParams.get("storyId") || "";
   return (
     <Fragment>
       <Actionbar
@@ -46,7 +47,9 @@ const TaskDashboard = () => {
           },
           { title: "Stories", icon: faBookOpen, active: faBookOpenSolid },
         ]}
-        href={(menu) => `?type=${menu.title.toLowerCase()}`}
+        href={(menu) =>
+          `?type=${menu.title.toLowerCase()}${storyId ? `&storyId=${storyId}` : ""}`
+        }
         checkActive={(menu) => type === menu.title.toLowerCase()}
       />
       <section className="px-8 h-[calc(100vh-(12rem+40px))]">
