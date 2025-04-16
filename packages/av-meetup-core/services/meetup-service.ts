@@ -30,7 +30,7 @@ import {
   UnpinSpeakerInput,
   UpcomingMeetupSchedule,
   UpdateParticipantRoleInput,
-  CreateDirectCallDto,
+  CreateDirectCallDto,AVMeetupSession
 } from "../types";
 
 import {
@@ -204,6 +204,14 @@ import {
   ResumeDMMeetArgs,
 } from "@av-meetup-core/schemas/mutations/resume-dm-meet.graphql";
 
+
+import { GET_ALL_SESSIONS,
+  GetAllSessionsResponse,
+  GetAllSessionsVariables,
+ } from "@av-meetup-core/schemas/mutations/get-all-sessions.graphql";
+
+
+
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
 const wsServiceURL = new URL(
@@ -354,6 +362,22 @@ export class MeetupService {
       }
       throw response.errors;
     } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+async getAllSessions(sessionId?: string): Promise<AVMeetupSession[]> {
+    try {
+      // Call the GraphQL query to fetch all sessions
+      const response = await this.client.query<GetAllSessionsResponse, GetAllSessionsVariables>({
+        query: GET_ALL_SESSIONS,
+        variables: { sessionId },
+      });
+
+      // Return the list of sessions
+      return response.data!.getAllSessions;
+    } catch (error) {
+      // Handle any errors that occur during the query
       throw new ApolloError(error as ApolloError);
     }
   }
@@ -693,7 +717,10 @@ export class MeetupService {
     }
   }
 
-  async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
+
+  
+
+   async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
         CreateDirectCallResponse,

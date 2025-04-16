@@ -28,13 +28,10 @@ interface Props
   containerStyle?: CSSProperties;
   containerClassName?: string;
   noVideoOverlay?: ReactNode;
-  peek?: boolean;
 }
 
 export function ParticipantView(props: PropsWithChildren<Props>) {
   const { state } = useMeetupParticipant();
-  const meetupState = useMeetupState();
-
   return (
     <div
       className={props.containerClassName}
@@ -42,19 +39,6 @@ export function ParticipantView(props: PropsWithChildren<Props>) {
         ...(props.containerStyle ? props.containerStyle : {}),
       }}
     >
-      {!state.isLocal &&
-        !props.peek &&
-        state.isAudioEnabled &&
-        meetupState.isSpeakerEnabled && (
-          <AudioTrackView
-            audioTrack={state.audioTrack}
-            id={props.id}
-            style={{ display: "none" }}
-            muted={props.muted ?? props.peek ?? false}
-            autoPlay={props.autoPlay}
-            playsInline={props.playsInline}
-          />
-        )}
       {state.isVideoEnabled && !state.isVideoMuted && !!state.videoTrack && (
         <VideoTrackView
           videoTrack={state.videoTrack}
@@ -68,7 +52,7 @@ export function ParticipantView(props: PropsWithChildren<Props>) {
           playsInline={props.playsInline}
           width={props.width}
           height={props.height}
-          muted={props.peek ?? (props.muted || state.isLocal)}
+          muted={props.muted || state.isLocal}
         />
       )}
 

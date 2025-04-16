@@ -76,7 +76,7 @@ const defaultActions: MeetupActions = {
     console.log("changeLayout:", data);
     return {} as AVMeetup;
   },
-  joinMeetup: async (meetupId: string, spaceId: string) => {
+  joinMeetup: async (meetupId: string, spaceId: string,   options?: {audio?:boolean, video?:boolean}) => {
     console.log("joinMeetup:", meetupId, spaceId);
     return {} as JoinMeetupResponse["joinMeetup"];
   },
