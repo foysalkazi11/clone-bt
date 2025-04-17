@@ -63,7 +63,7 @@ const Tickets = (props: Tickets) => {
 export default Tickets;
 
 const Task = (task: TTask) => {
-  const [state, states, setStates] = useProjectStates(task.projectStateId);
+  const [state, states, setStates] = useProjectStates(task.projectStateId._id);
 
   const ticketType = ISSUE_TYPES[task.type];
   const priorityType = PRIORITY_LEVELS[task.priority!];
