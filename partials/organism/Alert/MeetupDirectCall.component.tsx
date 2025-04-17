@@ -293,33 +293,6 @@ const MeetupDirectCall = () => {
     return feedback;
   }, [currentStatus, joiningSoonDelayMinutes]);
 
-  const onDecline = useCallback(async () => {
-    try {
-      await reject({
-        callId: currentFeedbackData?.callId,
-        callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-        receiverId:
-          receiverData?.userId || currentFeedbackData?.receiver?.userId,
-      });
-      setDirectCallState((pre) => ({
-        ...pre,
-        ...directCallDefaultData,
-      }));
-      endRingtone();
-    } catch (error) {
-      console.log(error);
-    }
-  }, [
-    callerData?.userId,
-    currentFeedbackData?.callId,
-    currentFeedbackData?.caller?.userId,
-    currentFeedbackData?.receiver?.userId,
-    endRingtone,
-    receiverData?.userId,
-    reject,
-    setDirectCallState,
-  ]);
-
   const directCallProps: DirectCallProps = useMemo(() => {
     return {
       feedBackText: <FeedbackText {...feedBackText} />,
@@ -366,7 +339,23 @@ const MeetupDirectCall = () => {
               console.log("onjoin------------");
               endRingtone();
             },
-      onReject: onDecline,
+      onReject: async () => {
+        try {
+          await reject({
+            callId: currentFeedbackData?.callId,
+            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          });
+          setDirectCallState((pre) => ({
+            ...pre,
+            ...directCallDefaultData,
+          }));
+          endRingtone();
+        } catch (error) {
+          console.log(error);
+        }
+      },
       onJoiningSoon: (delayMinutes: number) => {
         joinSoon({
           callId: currentFeedbackData?.callId,
@@ -375,8 +364,8 @@ const MeetupDirectCall = () => {
         });
         endRingtone();
       },
-      onHangup: () => {
-        end({
+      onHangup: async () => {
+        await end({
           callId: currentFeedbackData?.callId,
           callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
           receiverId:
@@ -413,17 +402,17 @@ const MeetupDirectCall = () => {
     callerData?.userId,
     callerData?._id,
     callerData?.displayName,
-    onDecline,
-    accept,
     joincall,
     currentFeedbackData?.callId,
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,
     currentFeedbackData?.receiverId,
+    accept,
     endRingtone,
+    reject,
+    setDirectCallState,
     joinSoon,
     end,
-    setDirectCallState,
     hold,
     sendMessage,
   ]);
@@ -620,7 +609,7 @@ const Banner = (props: BannerProps) => {
                 title="button"
                 className="ml-5"
                 // onClick={() => banner?.onClose && banner?.onClose(banner.id)}
-                onClick={directCallProps?.onReject}
+                onClick={directCallProps?.onHangup}
               >
                 <Icon icon={faTimes} size={20} color="grey" />
               </button>
