@@ -8,7 +8,7 @@ export const todoSchema = z.object({
   author: z.string().nonempty(),
   owner: z.string().nonempty(),
   access: z.nativeEnum(SpaceAccessEnum),
-  parentId: z.string(),
+  parentId: z.string().nullable(),
   effortEstimate: z.string(),
 });
 

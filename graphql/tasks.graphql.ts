@@ -1,6 +1,17 @@
 import { gql } from "@type";
 
 gql(`
+  fragment StorySummary on Story {
+    _id
+    id
+    name
+    storyType
+    vision
+    story
+  }
+`);
+
+gql(`
   fragment Story on Story {
     _id
     id
@@ -35,12 +46,7 @@ export const GET_ALL_STORY = gql(`
   query GetStories($getAllStoriesInput2: getAllProjectInput!) {
     getAllStories(input: $getAllStoriesInput2) {
       stories {
-        _id
-        id
-        name
-        storyType
-        vision
-        story
+        ...StorySummary
       }
       total
     }
@@ -61,7 +67,7 @@ export const GET_STORY_OPTIONS = gql(`
 export const CREATE_STORY = gql(`
   mutation CreateStory($input: CreateNewStoryInput!) {
     createNewStory(input: $input) {
-      _id
+      ...StorySummary
     }
   }
 `);
@@ -263,7 +269,10 @@ gql(`
     taskId
     name
     type
-    projectStateId
+    projectStateId{
+      _id
+      stateName
+    }
     priority
     order
     assignee {

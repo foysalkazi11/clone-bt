@@ -1,3 +1,5 @@
+import { GetStoriesQuery } from "@type/graphql";
+
 export type TIconDictionary = {
   [key in string]: {
     label: string;
@@ -19,3 +21,5 @@ export enum EffortMethodEnum {
   T_SHIRT_SIZING,
   FIBONACCI,
 }
+
+export type TStory = GetStoriesQuery["getAllStories"]["stories"][number];

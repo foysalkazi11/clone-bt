@@ -43,7 +43,7 @@ interface TodoDetailsProps {
     type: string;
   };
 }
-const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
+const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
   const methods = useForm({
     resolver: zodResolver(todoSchema),
     defaultValues: defaultTodo,
@@ -54,8 +54,6 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
     watch,
     formState: { isDirty, errors },
   } = methods;
-
-  // console.log(errors);
 
   const isInitialMount = useRef(true);
   const storyId = searchParams.storyId;
@@ -133,6 +131,7 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
   }, [formValues, debouncedSubmit, isDirty]);
 
   const todo = data?.getAStory;
+  const progress = todo?.progress.percentage || 0;
   return (
     <FormProvider {...methods}>
       <Actionbar
@@ -177,15 +176,15 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
           </div>
         </header>
         <div className="flex items-center gap-2 mt-6 mb-6">
-          <p className="text-black">{todo?.progress.percentage}%</p>
+          <p className="text-black">{progress}%</p>
           <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
             <div
               className="bg-primary h-2.5 rounded-full"
-              style={{ width: `${todo?.progress.percentage}%` }}
+              style={{ width: `${progress}%` }}
             />
           </div>
           <p className="min-w-14 text-black">
-            {todo?.progress.done} of {todo?.progress.total}
+            {todo?.progress.done || 0} of {todo?.progress.total || 0}
           </p>
         </div>
         <fieldset className="mt-4">
@@ -245,4 +244,4 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
   );
 };
 
-export default ThemeDetail;
+export default TodoDetails;

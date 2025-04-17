@@ -75,7 +75,7 @@ const Tasks = (props: TasksProps) => {
     navigate.push(
       navigate.toSpace({
         page: routes.library.tasks,
-        extension: ["task"],
+        extension: ["task", task.sprintId.projectId._id],
         queryParams: {
           type: searchParams.get("type") || "Tasks",
           ticket: task._id,
@@ -152,7 +152,7 @@ const getColumns = (tenant: string, statuses?: any[]) => [
   columnHelper.accessor("projectStateId", {
     header: "Status",
     size: 100,
-    cell: (info) => "TODO",
+    cell: (info) => <p className="uppercase">{info.getValue().stateName}</p>,
   }),
   columnHelper.accessor("_id", {
     header: () => null,

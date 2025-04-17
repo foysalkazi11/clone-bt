@@ -899,6 +899,7 @@ export type CreateEditTask = {
   space?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
   sprintId?: InputMaybe<Scalars["ID"]["input"]>;
+  sprintOrder?: InputMaybe<Scalars["Int"]["input"]>;
   startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   storyId?: InputMaybe<Scalars["ID"]["input"]>;
   type?: InputMaybe<IssueEnum>;
@@ -4944,6 +4945,12 @@ export type SimpleEventTicket = {
   rooms?: Maybe<Array<Scalars["ID"]["output"]>>;
 };
 
+export type SimpleProjectState = {
+  __typename?: "SimpleProjectState";
+  _id: Scalars["ID"]["output"];
+  stateName: Scalars["String"]["output"];
+};
+
 export type SimpleSpace = {
   __typename?: "SimpleSpace";
   _id: Scalars["ID"]["output"];
@@ -5550,7 +5557,7 @@ export type Task = {
   name: Scalars["String"]["output"];
   order?: Maybe<Scalars["Int"]["output"]>;
   priority?: Maybe<TaskLevelEnum>;
-  projectStateId: Scalars["ID"]["output"];
+  projectStateId: SimpleProjectState;
   reporter: UserProfile;
   space?: Maybe<BasicSpace>;
   sprintId: Sprint;
@@ -12817,6 +12824,16 @@ export type GetSharedSpacesQuery = {
   };
 };
 
+export type StorySummaryFragment = {
+  __typename?: "Story";
+  _id: string;
+  id?: string | null;
+  name: string;
+  storyType: StoryTypeEnum;
+  vision?: string | null;
+  story?: string | null;
+};
+
 export type StoryFragment = {
   __typename?: "Story";
   _id: string;
@@ -12883,7 +12900,15 @@ export type CreateStoryMutationVariables = Exact<{
 
 export type CreateStoryMutation = {
   __typename?: "Mutation";
-  createNewStory: { __typename?: "Story"; _id: string };
+  createNewStory: {
+    __typename?: "Story";
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    vision?: string | null;
+    story?: string | null;
+  };
 };
 
 export type ThemeStoryFragment = {
@@ -13430,10 +13455,14 @@ export type TaskFragment = {
   taskId: string;
   name: string;
   type: IssueEnum;
-  projectStateId: string;
   priority?: TaskLevelEnum | null;
   order?: number | null;
   dueDate?: any | null;
+  projectStateId: {
+    __typename?: "SimpleProjectState";
+    _id: string;
+    stateName: string;
+  };
   assignee: {
     __typename?: "UserProfile";
     _id: string;
@@ -13459,7 +13488,6 @@ export type TaskDetailFragment = {
   taskId: string;
   name: string;
   type: IssueEnum;
-  projectStateId: string;
   priority?: TaskLevelEnum | null;
   order?: number | null;
   dueDate?: any | null;
@@ -13471,6 +13499,11 @@ export type TaskDetailFragment = {
     displayName: string;
     firstName?: string | null;
     lastName?: string | null;
+  };
+  projectStateId: {
+    __typename?: "SimpleProjectState";
+    _id: string;
+    stateName: string;
   };
   assignee: {
     __typename?: "UserProfile";
@@ -13498,10 +13531,14 @@ export type AllTasksQuery = {
     taskId: string;
     name: string;
     type: IssueEnum;
-    projectStateId: string;
     priority?: TaskLevelEnum | null;
     order?: number | null;
     dueDate?: any | null;
+    projectStateId: {
+      __typename?: "SimpleProjectState";
+      _id: string;
+      stateName: string;
+    };
     assignee: {
       __typename?: "UserProfile";
       _id: string;
@@ -13529,10 +13566,14 @@ export type TasksQuery = {
     taskId: string;
     name: string;
     type: IssueEnum;
-    projectStateId: string;
     priority?: TaskLevelEnum | null;
     order?: number | null;
     dueDate?: any | null;
+    projectStateId: {
+      __typename?: "SimpleProjectState";
+      _id: string;
+      stateName: string;
+    };
     assignee: {
       __typename?: "UserProfile";
       _id: string;
@@ -13560,10 +13601,14 @@ export type ActiveTasksQuery = {
     taskId: string;
     name: string;
     type: IssueEnum;
-    projectStateId: string;
     priority?: TaskLevelEnum | null;
     order?: number | null;
     dueDate?: any | null;
+    projectStateId: {
+      __typename?: "SimpleProjectState";
+      _id: string;
+      stateName: string;
+    };
     assignee: {
       __typename?: "UserProfile";
       _id: string;
@@ -13596,7 +13641,6 @@ export type TaskQuery = {
     taskId: string;
     name: string;
     type: IssueEnum;
-    projectStateId: string;
     priority?: TaskLevelEnum | null;
     order?: number | null;
     dueDate?: any | null;
@@ -13608,6 +13652,11 @@ export type TaskQuery = {
       displayName: string;
       firstName?: string | null;
       lastName?: string | null;
+    };
+    projectStateId: {
+      __typename?: "SimpleProjectState";
+      _id: string;
+      stateName: string;
     };
     assignee: {
       __typename?: "UserProfile";
@@ -13636,10 +13685,14 @@ export type CreateTaskMutation = {
     taskId: string;
     name: string;
     type: IssueEnum;
-    projectStateId: string;
     priority?: TaskLevelEnum | null;
     order?: number | null;
     dueDate?: any | null;
+    projectStateId: {
+      __typename?: "SimpleProjectState";
+      _id: string;
+      stateName: string;
+    };
     assignee: {
       __typename?: "UserProfile";
       _id: string;
@@ -13667,10 +13720,14 @@ export type EditATaskMutation = {
     taskId: string;
     name: string;
     type: IssueEnum;
-    projectStateId: string;
     priority?: TaskLevelEnum | null;
     order?: number | null;
     dueDate?: any | null;
+    projectStateId: {
+      __typename?: "SimpleProjectState";
+      _id: string;
+      stateName: string;
+    };
     assignee: {
       __typename?: "UserProfile";
       _id: string;
@@ -19047,6 +19104,30 @@ export const SpaceListFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<SpaceListFragment, unknown>;
+export const StorySummaryFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "StorySummary" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          { kind: "Field", name: { kind: "Name", value: "vision" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<StorySummaryFragment, unknown>;
 export const StoryFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -19531,7 +19612,17 @@ export const TaskFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
-          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "projectStateId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "priority" } },
           { kind: "Field", name: { kind: "Name", value: "order" } },
           {
@@ -19643,7 +19734,17 @@ export const TaskDetailFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
-          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "projectStateId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "priority" } },
           { kind: "Field", name: { kind: "Name", value: "order" } },
           {
@@ -37488,18 +37589,10 @@ export const GetStoriesDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "id" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "storyType" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "StorySummary" },
                       },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "vision" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "story" } },
                     ],
                   },
                 },
@@ -37507,6 +37600,25 @@ export const GetStoriesDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "StorySummary" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          { kind: "Field", name: { kind: "Name", value: "vision" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
         ],
       },
     },
@@ -37615,10 +37727,32 @@ export const CreateStoryDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "StorySummary" },
+                },
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "StorySummary" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          { kind: "Field", name: { kind: "Name", value: "vision" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
         ],
       },
     },
@@ -39140,7 +39274,17 @@ export const AllTasksDocument = {
           { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
-          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "projectStateId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "priority" } },
           { kind: "Field", name: { kind: "Name", value: "order" } },
           {
@@ -39243,7 +39387,17 @@ export const TasksDocument = {
           { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
-          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "projectStateId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "priority" } },
           { kind: "Field", name: { kind: "Name", value: "order" } },
           {
@@ -39349,7 +39503,17 @@ export const ActiveTasksDocument = {
           { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
-          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "projectStateId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "priority" } },
           { kind: "Field", name: { kind: "Name", value: "order" } },
           {
@@ -39455,7 +39619,17 @@ export const TaskDocument = {
           { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
-          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "projectStateId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "priority" } },
           { kind: "Field", name: { kind: "Name", value: "order" } },
           {
@@ -39616,7 +39790,17 @@ export const CreateTaskDocument = {
           { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
-          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "projectStateId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "priority" } },
           { kind: "Field", name: { kind: "Name", value: "order" } },
           {
@@ -39725,7 +39909,17 @@ export const EditATaskDocument = {
           { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
-          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "projectStateId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "priority" } },
           { kind: "Field", name: { kind: "Name", value: "order" } },
           {

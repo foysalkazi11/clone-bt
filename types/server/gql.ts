@@ -172,10 +172,11 @@ type Documents = {
   "\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n      roomCount\n    }\n  }\n": typeof types.MySpaceListDocument;
   "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        accessStatus\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n": typeof types.RecommendedSpaceListDocument;
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n": typeof types.GetSharedSpacesDocument;
+  "\n  fragment StorySummary on Story {\n    _id\n    id\n    name\n    storyType\n    vision\n    story\n  }\n": typeof types.StorySummaryFragmentDoc;
   "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n": typeof types.StoryFragmentDoc;
-  "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        id\n        name\n        storyType\n        vision\n        story\n      }\n      total\n    }\n  }\n": typeof types.GetStoriesDocument;
+  "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n": typeof types.GetStoriesDocument;
   "\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        name\n      }\n    }\n  }\n": typeof types.StoryOptionsDocument;
-  "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      _id\n    }\n  }\n": typeof types.CreateStoryDocument;
+  "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n": typeof types.CreateStoryDocument;
   "\n  fragment ThemeStory on Story {\n    ...Story\n    vision\n    goal\n    mission\n  }\n": typeof types.ThemeStoryFragmentDoc;
   "\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n": typeof types.ThemeDocument;
   "\n  mutation EditTheme($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n": typeof types.EditThemeDocument;
@@ -194,7 +195,7 @@ type Documents = {
   "\n  query Sprints($input: getAllSprintsInput!) {\n    getAllSprintForAProject(input: $input) {\n      sprints {\n        ...Sprint\n      }\n    }\n  }\n": typeof types.SprintsDocument;
   "\n  mutation CreateSprint($input: CreateNewSprintInput!) {\n    createNewSprint(input: $input) {\n      ...Sprint\n    }\n  }\n": typeof types.CreateSprintDocument;
   "\n  mutation EditSprint($input: EditSprint!) {\n    editASprint(input: $input) {\n      ...Sprint\n    }\n  }\n": typeof types.EditSprintDocument;
-  "\n  fragment Task on Task {\n    _id\n    taskId\n    name\n    type\n    projectStateId\n    priority\n    order\n    assignee {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    sprintId {\n      _id\n      projectId {\n        _id\n        name\n      }\n    }\n    dueDate\n  }\n": typeof types.TaskFragmentDoc;
+  "\n  fragment Task on Task {\n    _id\n    taskId\n    name\n    type\n    projectStateId{\n      _id\n      stateName\n    }\n    priority\n    order\n    assignee {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    sprintId {\n      _id\n      projectId {\n        _id\n        name\n      }\n    }\n    dueDate\n  }\n": typeof types.TaskFragmentDoc;
   "\n  fragment TaskDetail on Task {\n    ...Task\n    description\n    access\n    labels\n    space {\n      _id\n    }\n    storyId {\n      _id\n    }\n    reporter {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    createdAt\n    updatedAt\n  }\n": typeof types.TaskDetailFragmentDoc;
   "\n  query AllTasks($input: GetAllTasksForMyProjectsInput!) {\n    getAllTasksForMyProjects(input: $input) {\n      ...Task\n    }\n  }\n": typeof types.AllTasksDocument;
   "\n  query Tasks($sprintId: ID) {\n    getAllTasksForASprint(sprintId: $sprintId) {\n      ...Task\n    }\n  }\n": typeof types.TasksDocument;
@@ -562,13 +563,15 @@ const documents: Documents = {
     types.RecommendedSpaceListDocument,
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n":
     types.GetSharedSpacesDocument,
+  "\n  fragment StorySummary on Story {\n    _id\n    id\n    name\n    storyType\n    vision\n    story\n  }\n":
+    types.StorySummaryFragmentDoc,
   "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n":
     types.StoryFragmentDoc,
-  "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        id\n        name\n        storyType\n        vision\n        story\n      }\n      total\n    }\n  }\n":
+  "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n":
     types.GetStoriesDocument,
   "\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        name\n      }\n    }\n  }\n":
     types.StoryOptionsDocument,
-  "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      _id\n    }\n  }\n":
+  "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n":
     types.CreateStoryDocument,
   "\n  fragment ThemeStory on Story {\n    ...Story\n    vision\n    goal\n    mission\n  }\n":
     types.ThemeStoryFragmentDoc,
@@ -606,7 +609,7 @@ const documents: Documents = {
     types.CreateSprintDocument,
   "\n  mutation EditSprint($input: EditSprint!) {\n    editASprint(input: $input) {\n      ...Sprint\n    }\n  }\n":
     types.EditSprintDocument,
-  "\n  fragment Task on Task {\n    _id\n    taskId\n    name\n    type\n    projectStateId\n    priority\n    order\n    assignee {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    sprintId {\n      _id\n      projectId {\n        _id\n        name\n      }\n    }\n    dueDate\n  }\n":
+  "\n  fragment Task on Task {\n    _id\n    taskId\n    name\n    type\n    projectStateId{\n      _id\n      stateName\n    }\n    priority\n    order\n    assignee {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    sprintId {\n      _id\n      projectId {\n        _id\n        name\n      }\n    }\n    dueDate\n  }\n":
     types.TaskFragmentDoc,
   "\n  fragment TaskDetail on Task {\n    ...Task\n    description\n    access\n    labels\n    space {\n      _id\n    }\n    storyId {\n      _id\n    }\n    reporter {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    createdAt\n    updatedAt\n  }\n":
     types.TaskDetailFragmentDoc,
@@ -1674,14 +1677,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  fragment StorySummary on Story {\n    _id\n    id\n    name\n    storyType\n    vision\n    story\n  }\n",
+): (typeof documents)["\n  fragment StorySummary on Story {\n    _id\n    id\n    name\n    storyType\n    vision\n    story\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n",
 ): (typeof documents)["\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        id\n        name\n        storyType\n        vision\n        story\n      }\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        id\n        name\n        storyType\n        vision\n        story\n      }\n      total\n    }\n  }\n"];
+  source: "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1692,8 +1701,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      _id\n    }\n  }\n",
-): (typeof documents)["\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      _id\n    }\n  }\n"];
+  source: "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1806,8 +1815,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Task on Task {\n    _id\n    taskId\n    name\n    type\n    projectStateId\n    priority\n    order\n    assignee {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    sprintId {\n      _id\n      projectId {\n        _id\n        name\n      }\n    }\n    dueDate\n  }\n",
-): (typeof documents)["\n  fragment Task on Task {\n    _id\n    taskId\n    name\n    type\n    projectStateId\n    priority\n    order\n    assignee {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    sprintId {\n      _id\n      projectId {\n        _id\n        name\n      }\n    }\n    dueDate\n  }\n"];
+  source: "\n  fragment Task on Task {\n    _id\n    taskId\n    name\n    type\n    projectStateId{\n      _id\n      stateName\n    }\n    priority\n    order\n    assignee {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    sprintId {\n      _id\n      projectId {\n        _id\n        name\n      }\n    }\n    dueDate\n  }\n",
+): (typeof documents)["\n  fragment Task on Task {\n    _id\n    taskId\n    name\n    type\n    projectStateId{\n      _id\n      stateName\n    }\n    priority\n    order\n    assignee {\n      _id\n      displayName\n      firstName\n      lastName\n    }\n    sprintId {\n      _id\n      projectId {\n        _id\n        name\n      }\n    }\n    dueDate\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

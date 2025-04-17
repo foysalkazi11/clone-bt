@@ -17,8 +17,8 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 
 import React, { Fragment } from "react";
-import Tasks from "../partials/Tasks";
-import Stories from "../partials/Stories";
+import Tasks from "../_partials/Tasks";
+import Stories from "../_partials/Stories";
 import { useParams, useSearchParams } from "next/navigation";
 
 const TaskDashboard = () => {
@@ -26,6 +26,7 @@ const TaskDashboard = () => {
   const searchParams = useSearchParams();
   const type = searchParams.get("type") || "tasks";
   const storyId = searchParams.get("storyId") || "";
+  const ticket = searchParams.get("ticket") || "";
   return (
     <Fragment>
       <Actionbar
@@ -48,7 +49,7 @@ const TaskDashboard = () => {
           { title: "Stories", icon: faBookOpen, active: faBookOpenSolid },
         ]}
         href={(menu) =>
-          `?type=${menu.title.toLowerCase()}${storyId ? `&storyId=${storyId}` : ""}`
+          `?type=${menu.title.toLowerCase()}${storyId ? `&storyId=${storyId}` : ""}${ticket ? `&ticket=${ticket}` : ""}`
         }
         checkActive={(menu) => type === menu.title.toLowerCase()}
       />

@@ -8,6 +8,7 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { AccordionHeader } from "@atomic/pages/dashboard/Dashboard";
 import RecentSpaces from "@atomic/pages/dashboard/dashboardComponents/RecentSpaces.component";
 import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
+import { TStory } from "@atomic/pages/toolbox/tasks/types";
 import {
   faCommentLines,
   faInfoCircle,
@@ -101,7 +102,43 @@ const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
 
   const type = searchParams.get("type") || "tasks";
 
-  const [createStory] = useMutation(CREATE_STORY);
+  const [createStory] = useMutation(CREATE_STORY, {
+    update(cache, { data }) {
+      const newStory = data?.createNewStory;
+      if (!newStory) return;
+      const variables = {
+        getAllStoriesInput2: {
+          space: params.space,
+        },
+      };
+      const cachedStories = cache.readQuery({
+        query: GET_ALL_STORY,
+        variables,
+      });
+      if (!cachedStories) return;
+      const getAllStories = cachedStories.getAllStories;
+      const story: TStory = {
+        __typename: newStory.__typename,
+        _id: newStory._id,
+        id: newStory.id,
+        name: newStory.name,
+        storyType: newStory.storyType,
+        story: newStory.story,
+        vision: newStory.vision,
+      };
+      console.log(story, cachedStories.getAllStories.stories);
+      cache.writeQuery({
+        query: GET_ALL_STORY,
+        variables,
+        data: {
+          getAllStories: {
+            ...getAllStories,
+            stories: [story, ...getAllStories.stories],
+          },
+        },
+      });
+    },
+  });
   const onCreateStory = async (slug: string, storyType: StoryTypeEnum) => {
     const response = await createStory({
       variables: {
