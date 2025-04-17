@@ -185,9 +185,9 @@ type Documents = {
   "\n  fragment ProjectStory on Story {\n    ...Story\n    story\n    criteria  \n    projectType\n    effortMethod\n  }\n": typeof types.ProjectStoryFragmentDoc;
   "\n  query Project($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ProjectStory\n    }\n  }\n": typeof types.ProjectDocument;
   "\n  mutation EditProject($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ProjectStory\n    }\n  }\n": typeof types.EditProjectDocument;
-  "\n  fragment TodoStory on Story {\n    ...Story\n    story\n    criteria\n    effortEstimate\n  }\n": typeof types.TodoStoryFragmentDoc;
-  "\n  query Todo($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ProjectStory\n    }\n  }\n": typeof types.TodoDocument;
-  "\n  mutation EditTodo($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ProjectStory\n    }\n  }\n": typeof types.EditTodoDocument;
+  "\n  fragment TodoStory on Story {\n    ...Story\n    story\n    criteria\n    effortEstimate\n    progress {\n      done\n      percentage\n      total\n    }\n  }\n": typeof types.TodoStoryFragmentDoc;
+  "\n  query Todo($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...TodoStory\n    }\n  }\n": typeof types.TodoDocument;
+  "\n  mutation EditTodo($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...TodoStory\n    }\n  }\n": typeof types.EditTodoDocument;
   "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n": typeof types.ProjectStateDocument;
   "\n  mutation EditAProjectState($input: EditProjectState!) {\n    editAProjectState(input: $input) {\n      _id\n      stateName\n      order\n    }\n  }\n": typeof types.EditAProjectStateDocument;
   "\n  fragment Sprint on Sprint {\n    _id\n    name\n    startDate\n    endDate\n    isActive\n    sprintGoal\n    endTime\n    startTime\n    duration\n  }\n": typeof types.SprintFragmentDoc;
@@ -588,11 +588,11 @@ const documents: Documents = {
     types.ProjectDocument,
   "\n  mutation EditProject($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ProjectStory\n    }\n  }\n":
     types.EditProjectDocument,
-  "\n  fragment TodoStory on Story {\n    ...Story\n    story\n    criteria\n    effortEstimate\n  }\n":
+  "\n  fragment TodoStory on Story {\n    ...Story\n    story\n    criteria\n    effortEstimate\n    progress {\n      done\n      percentage\n      total\n    }\n  }\n":
     types.TodoStoryFragmentDoc,
-  "\n  query Todo($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ProjectStory\n    }\n  }\n":
+  "\n  query Todo($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...TodoStory\n    }\n  }\n":
     types.TodoDocument,
-  "\n  mutation EditTodo($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ProjectStory\n    }\n  }\n":
+  "\n  mutation EditTodo($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...TodoStory\n    }\n  }\n":
     types.EditTodoDocument,
   "\n  query ProjectState($projectId: ID!) {\n    getAllProjectState(projectId: $projectId) {\n      _id\n      stateName\n      order\n    }\n  }\n":
     types.ProjectStateDocument,
@@ -1752,20 +1752,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment TodoStory on Story {\n    ...Story\n    story\n    criteria\n    effortEstimate\n  }\n",
-): (typeof documents)["\n  fragment TodoStory on Story {\n    ...Story\n    story\n    criteria\n    effortEstimate\n  }\n"];
+  source: "\n  fragment TodoStory on Story {\n    ...Story\n    story\n    criteria\n    effortEstimate\n    progress {\n      done\n      percentage\n      total\n    }\n  }\n",
+): (typeof documents)["\n  fragment TodoStory on Story {\n    ...Story\n    story\n    criteria\n    effortEstimate\n    progress {\n      done\n      percentage\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query Todo($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ProjectStory\n    }\n  }\n",
-): (typeof documents)["\n  query Todo($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ProjectStory\n    }\n  }\n"];
+  source: "\n  query Todo($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...TodoStory\n    }\n  }\n",
+): (typeof documents)["\n  query Todo($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...TodoStory\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  mutation EditTodo($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ProjectStory\n    }\n  }\n",
-): (typeof documents)["\n  mutation EditTodo($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ProjectStory\n    }\n  }\n"];
+  source: "\n  mutation EditTodo($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...TodoStory\n    }\n  }\n",
+): (typeof documents)["\n  mutation EditTodo($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...TodoStory\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

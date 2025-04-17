@@ -117,7 +117,6 @@ const getColumns = (tenant: string, statuses?: any[]) => [
     size: 100,
     cell: (info) => {
       const priority = PRIORITY_LEVELS[info.getValue()!];
-      console.log(priority);
       return (
         <p className="text-sm font-medium flex items-center gap-1">
           <Icon icon={priority.icon} color={priority.color} size={18} />

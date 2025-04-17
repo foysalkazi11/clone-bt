@@ -161,13 +161,18 @@ gql(`
     story
     criteria
     effortEstimate
+    progress {
+      done
+      percentage
+      total
+    }
   }
 `);
 
 export const GET_TODO = gql(`
   query Todo($storyId: String) {
     getAStory(storyId: $storyId) {
-      ...ProjectStory
+      ...TodoStory
     }
   }
 `);
@@ -175,7 +180,7 @@ export const GET_TODO = gql(`
 export const EDIT_TODO = gql(`
   mutation EditTodo($input: EditStoryInput!) {
     editAStory(input: $input) {
-      ...ProjectStory
+      ...TodoStory
     }
   }
 `);

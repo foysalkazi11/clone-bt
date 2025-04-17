@@ -38,6 +38,7 @@ const Properties = () => {
     variables: {
       getAllStoriesInput2: {
         storyType: StoryTypeEnum.Project,
+        space: params.space,
       },
     },
   });
@@ -45,10 +46,10 @@ const Properties = () => {
     <section className="p-2 grid grid-cols-2 gap-x-4 gap-y-1">
       <Select name="author" label="Author" options={getUsers(data)} />
       <Select name="owner" label="Owner" options={getUsers(data)} />
-      <Select name="project" label="Project" options={getStories(stories)} />
+      <Select name="parentId" label="Project" options={getStories(stories)} />
       <Select name="access" label="Access" options={getAccess()} />
       <Select
-        name="projectType"
+        name="epic"
         label="Epic"
         options={[
           { label: "Team Agile", value: ProjectTypeEnum.TeamAgile },
@@ -56,7 +57,7 @@ const Properties = () => {
         ]}
       />
       <Select
-        name="effortMethod"
+        name="effortEstimate"
         label="Effort Estimate"
         options={getEffortMethod()}
       />

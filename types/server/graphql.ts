@@ -678,6 +678,7 @@ export type CreateEditMediaFileInput = {
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   pricing?: InputMaybe<MediaPricingInput>;
+  stopThrowError?: InputMaybe<Scalars["Boolean"]["input"]>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
@@ -3029,6 +3030,7 @@ export type Mutation = {
   editAStreamControlSetting: ControlSetting;
   editATask: Task;
   editATenant: Tenant;
+  editMultipleMediaData: Array<MediaVersion>;
   /**  editSpaceArchive(input: EditSpaceArchive!): SimpleSpaceArchive! */
   editSpaceArchive: ShelfVersion;
   editSpaceArchiveNameOrIcon: SimpleSpaceArchive;
@@ -3048,6 +3050,7 @@ export type Mutation = {
   removeMeetScheduleMembers: BasicMeetup;
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
+  removeMultipleVersionsFromShelf: Array<Scalars["String"]["output"]>;
   removeUserFromTenant: Scalars["String"]["output"];
   removeUsers: Scalars["String"]["output"];
   requestSpaceAccess: Scalars["String"]["output"];
@@ -3434,6 +3437,10 @@ export type MutationEditATenantArgs = {
   input: EditTenant;
 };
 
+export type MutationEditMultipleMediaDataArgs = {
+  input: Array<EditMediaFileInput>;
+};
+
 export type MutationEditSpaceArchiveArgs = {
   input: EditSpaceArchive;
 };
@@ -3504,6 +3511,10 @@ export type MutationRemoveMemberFromASpaceArgs = {
 
 export type MutationRemoveMemberFromASpaceRoomArgs = {
   input: RemoveMemberFromASpaceRoomInput;
+};
+
+export type MutationRemoveMultipleVersionsFromShelfArgs = {
+  input: RemoveMultipleVersionsFromShelfInput;
 };
 
 export type MutationRemoveUserFromTenantArgs = {
@@ -3903,6 +3914,13 @@ export type ProfileVisibilityInput = {
   isTurnedOn: Scalars["Boolean"]["input"];
   latestPostAndContent: Scalars["Boolean"]["input"];
   location: Scalars["Boolean"]["input"];
+};
+
+export type ProgressType = {
+  __typename?: "ProgressType";
+  done?: Maybe<Scalars["Int"]["output"]>;
+  percentage?: Maybe<Scalars["Float"]["output"]>;
+  total?: Maybe<Scalars["Int"]["output"]>;
 };
 
 export type Project = {
@@ -4695,6 +4713,7 @@ export enum RecurringEnum {
 export type RemoveAVersionFromShelfInput = {
   mediaVersionId: Scalars["String"]["input"];
   shelfVersionId: Scalars["String"]["input"];
+  stopThrowError?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export type RemoveMeetScheduleMembersInput = {
@@ -4716,6 +4735,11 @@ export type RemoveMemberFromASpaceRoomInput = {
   spaceId: Scalars["String"]["input"];
   spaceRoomId: Scalars["String"]["input"];
   userId: Scalars["String"]["input"];
+};
+
+export type RemoveMultipleVersionsFromShelfInput = {
+  mediaVersionIds: Array<Scalars["String"]["input"]>;
+  shelfVersionId: Scalars["String"]["input"];
 };
 
 export type RemoveUsersInput = {
@@ -5356,6 +5380,7 @@ export type Story = {
   owner?: Maybe<UserProfile>;
   parentId?: Maybe<SimpleStory>;
   participants: Array<UserProfile>;
+  progress: ProgressType;
   projectKey?: Maybe<ProjectKeyType>;
   projectType?: Maybe<ProjectTypeEnum>;
   roomId?: Maybe<BasicRoom>;
@@ -13185,6 +13210,12 @@ export type TodoStoryFragment = {
   updatedAt?: any | null;
   createdAt?: any | null;
   access?: SpaceAccessEnum | null;
+  progress: {
+    __typename?: "ProgressType";
+    done?: number | null;
+    percentage?: number | null;
+    total?: number | null;
+  };
   owner?: {
     __typename?: "UserProfile";
     _id: string;
@@ -13213,8 +13244,7 @@ export type TodoQuery = {
     __typename?: "Story";
     story?: string | null;
     criteria?: string | null;
-    projectType?: ProjectTypeEnum | null;
-    effortMethod?: EffortMethodEnum | null;
+    effortEstimate?: string | null;
     _id: string;
     id?: string | null;
     name: string;
@@ -13222,6 +13252,12 @@ export type TodoQuery = {
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    progress: {
+      __typename?: "ProgressType";
+      done?: number | null;
+      percentage?: number | null;
+      total?: number | null;
+    };
     owner?: {
       __typename?: "UserProfile";
       _id: string;
@@ -13251,8 +13287,7 @@ export type EditTodoMutation = {
     __typename?: "Story";
     story?: string | null;
     criteria?: string | null;
-    projectType?: ProjectTypeEnum | null;
-    effortMethod?: EffortMethodEnum | null;
+    effortEstimate?: string | null;
     _id: string;
     id?: string | null;
     name: string;
@@ -13260,6 +13295,12 @@ export type EditTodoMutation = {
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    progress: {
+      __typename?: "ProgressType";
+      done?: number | null;
+      percentage?: number | null;
+      total?: number | null;
+    };
     owner?: {
       __typename?: "UserProfile";
       _id: string;
@@ -19362,6 +19403,18 @@ export const TodoStoryFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "story" } },
           { kind: "Field", name: { kind: "Name", value: "criteria" } },
           { kind: "Field", name: { kind: "Name", value: "effortEstimate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "progress" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "done" } },
+                { kind: "Field", name: { kind: "Name", value: "percentage" } },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -38419,7 +38472,7 @@ export const TodoDocument = {
               selections: [
                 {
                   kind: "FragmentSpread",
-                  name: { kind: "Name", value: "ProjectStory" },
+                  name: { kind: "Name", value: "TodoStory" },
                 },
               ],
             },
@@ -38496,7 +38549,7 @@ export const TodoDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "ProjectStory" },
+      name: { kind: "Name", value: "TodoStory" },
       typeCondition: {
         kind: "NamedType",
         name: { kind: "Name", value: "Story" },
@@ -38507,8 +38560,19 @@ export const TodoDocument = {
           { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
           { kind: "Field", name: { kind: "Name", value: "story" } },
           { kind: "Field", name: { kind: "Name", value: "criteria" } },
-          { kind: "Field", name: { kind: "Name", value: "projectType" } },
-          { kind: "Field", name: { kind: "Name", value: "effortMethod" } },
+          { kind: "Field", name: { kind: "Name", value: "effortEstimate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "progress" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "done" } },
+                { kind: "Field", name: { kind: "Name", value: "percentage" } },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -38558,7 +38622,7 @@ export const EditTodoDocument = {
               selections: [
                 {
                   kind: "FragmentSpread",
-                  name: { kind: "Name", value: "ProjectStory" },
+                  name: { kind: "Name", value: "TodoStory" },
                 },
               ],
             },
@@ -38635,7 +38699,7 @@ export const EditTodoDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "ProjectStory" },
+      name: { kind: "Name", value: "TodoStory" },
       typeCondition: {
         kind: "NamedType",
         name: { kind: "Name", value: "Story" },
@@ -38646,8 +38710,19 @@ export const EditTodoDocument = {
           { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
           { kind: "Field", name: { kind: "Name", value: "story" } },
           { kind: "Field", name: { kind: "Name", value: "criteria" } },
-          { kind: "Field", name: { kind: "Name", value: "projectType" } },
-          { kind: "Field", name: { kind: "Name", value: "effortMethod" } },
+          { kind: "Field", name: { kind: "Name", value: "effortEstimate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "progress" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "done" } },
+                { kind: "Field", name: { kind: "Name", value: "percentage" } },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
         ],
       },
     },

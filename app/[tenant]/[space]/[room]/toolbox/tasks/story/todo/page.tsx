@@ -16,15 +16,17 @@ import {
   EDIT_MEGADO,
   EDIT_PROJECT,
   EDIT_THEME,
+  EDIT_TODO,
   GET_MEGADO,
   GET_PROJECT,
   GET_THEME,
+  GET_TODO,
 } from "@graphql/tasks.graphql";
 import { IssueEnum, StoryTypeEnum } from "@type/graphql";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { defaultProject, TProject, projectSchema } from "./schema";
+import { defaultTodo, TTodo, todoSchema } from "./schema";
 import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
 import Properties from "./partials/Properties";
 import { format } from "date-fns";
@@ -43,21 +45,23 @@ interface TodoDetailsProps {
 }
 const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
   const methods = useForm({
-    resolver: zodResolver(projectSchema),
-    defaultValues: defaultProject,
+    resolver: zodResolver(todoSchema),
+    defaultValues: defaultTodo,
   });
   const {
     register,
     handleSubmit,
     watch,
-    formState: { isDirty },
+    formState: { isDirty, errors },
   } = methods;
+
+  // console.log(errors);
 
   const isInitialMount = useRef(true);
   const storyId = searchParams.storyId;
   const navigate = useNavigation();
 
-  const { data } = useQuery(GET_PROJECT, {
+  const { data } = useQuery(GET_TODO, {
     variables: {
       storyId,
     },
@@ -71,16 +75,17 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
           story: story.story,
           author: story.createdBy?._id,
           owner: story.owner?._id,
-          space: story.spaceId?.slug,
+          parentId: story.parentId?._id,
           access: story.access!,
+          effortEstimate: story.effortEstimate || "",
         });
       }
     },
   });
-  const [editMegado] = useMutation(EDIT_PROJECT);
+  const [editTodo] = useMutation(EDIT_TODO);
   const onSubmit = useCallback(
-    async (data: TProject) => {
-      await editMegado({
+    async (data: TTodo) => {
+      await editTodo({
         variables: {
           input: {
             editId: storyId,
@@ -91,8 +96,8 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
               access: data.access,
               criteria: data.criteria,
               story: data.story,
-              effortMethod: data.effortMethod,
-              projectType: data.projectType,
+              effortEstimate: data.effortEstimate,
+              parentId: data.parentId,
             },
           },
         },
@@ -102,11 +107,11 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
         keepDirty: false,
       });
     },
-    [editMegado, methods, storyId],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [editTodo, storyId],
   );
 
   const formValues = watch();
-  console.log(formValues);
   const submitHandler = useMemo(
     () => handleSubmit(onSubmit),
     [handleSubmit, onSubmit],
@@ -127,7 +132,7 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
     }
   }, [formValues, debouncedSubmit, isDirty]);
 
-  const project = data?.getAStory;
+  const todo = data?.getAStory;
   return (
     <FormProvider {...methods}>
       <Actionbar
@@ -160,7 +165,7 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
               size={24}
               className="mr-1"
             />
-            {project?.id}
+            {todo?.id}
           </h4>
           <div>
             <IconButton
@@ -172,14 +177,16 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
           </div>
         </header>
         <div className="flex items-center gap-2 mt-6 mb-6">
-          <p className="text-black">50%</p>
+          <p className="text-black">{todo?.progress.percentage}%</p>
           <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
             <div
               className="bg-primary h-2.5 rounded-full"
-              style={{ width: `${45}%` }}
+              style={{ width: `${todo?.progress.percentage}%` }}
             />
           </div>
-          <p className="min-w-14 text-black">2 of 4</p>
+          <p className="min-w-14 text-black">
+            {todo?.progress.done} of {todo?.progress.total}
+          </p>
         </div>
         <fieldset className="mt-4">
           <input
@@ -227,11 +234,10 @@ const ThemeDetail = ({ searchParams }: TodoDetailsProps) => {
             },
           ]}
         />
-        {project && (
+        {todo && (
           <p className="text-base text-fg-light text-center">
-            Created {format(project?.createdAt, "MMMM d, yyyy 'at' h:mm a")}{" "}
-            <br />
-            Updated {format(project?.updatedAt, "MMMM d, yyyy 'at' h:mm a")}
+            Created {format(todo?.createdAt, "MMMM d, yyyy 'at' h:mm a")} <br />
+            Updated {format(todo?.updatedAt, "MMMM d, yyyy 'at' h:mm a")}
           </p>
         )}
       </section>
