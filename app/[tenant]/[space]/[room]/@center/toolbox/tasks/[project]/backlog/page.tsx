@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useMemo, useState } from "react";
 import Sprint from "./partials/sprints/Sprint";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_SPRINTS } from "@graphql/tasks.graphql";
@@ -17,6 +17,13 @@ import {
 import AddQueue from "./partials/sprints/AddQueue";
 import TaskMenu from "@atomic/pages/toolbox/tasks/partials/Menu";
 import { faLightbulbGear } from "@fortawesome/pro-regular-svg-icons";
+import {
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { columns } from "app/[tenant]/[space]/[room]/settings/(hub)/invited/partials/table/User.table";
 
 const BacklogPanel = ({ params }: { params: Params & { project: string } }) => {
   const [open, setOpen] = useState(false);
@@ -29,6 +36,16 @@ const BacklogPanel = ({ params }: { params: Params & { project: string } }) => {
       },
     },
   });
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+  );
+  const onDragEnd = (event: any) => {};
+  const onDragStart = (event: any) => {};
+  const onDragOver = (event: any) => {};
   return (
     <Fragment>
       <AddQueue
@@ -91,16 +108,23 @@ const BacklogPanel = ({ params }: { params: Params & { project: string } }) => {
         </Menu>
       </Actionbar>
       <TaskMenu project={params.project} />
-      <ul className="m-4">
-        {data?.getAllSprintForAProject.sprints.map((sprint) => (
-          <li key={sprint._id}>
-            <Sprint {...sprint} />
+      <DndContext
+        sensors={sensors}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+      >
+        <ul className="m-4">
+          {data?.getAllSprintForAProject.sprints.map((sprint) => (
+            <li key={sprint._id}>
+              <Sprint {...sprint} />
+            </li>
+          ))}
+          <li>
+            <Sprint _id="story" name="Story Queue" />
           </li>
-        ))}
-        <li>
-          <Sprint _id="story" name="Story Queue" />
-        </li>
-      </ul>
+        </ul>
+      </DndContext>
     </Fragment>
   );
 };

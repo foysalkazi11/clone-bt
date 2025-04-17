@@ -65,7 +65,7 @@ function Icon(props: IconProps): JSX.Element {
     }
 
     const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
-    if(base64Regex.test(str)){
+    if (base64Regex.test(str)) {
       return false;
     }
 
@@ -89,6 +89,7 @@ function Icon(props: IconProps): JSX.Element {
           ...style,
         }}
         color={getColor(color)}
+        fill="#333"
       />
     );
   }

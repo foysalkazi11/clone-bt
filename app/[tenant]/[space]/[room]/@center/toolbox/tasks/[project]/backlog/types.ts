@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addDays } from "date-fns";
+import { TasksQuery } from "@type/graphql";
 
 enum SprintDuration {
   OneWeek = "1",
@@ -32,3 +33,5 @@ export const queueDefault: TActivateQueue = {
   endDate: addDays(new Date(), 7),
   duration: SprintDuration.OneWeek,
 };
+
+export type TTask = TasksQuery["getAllTasksForASprint"][number];
