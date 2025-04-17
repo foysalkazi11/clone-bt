@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useUser } from "context/Auth.context";
 import useCallNotification from "context/Notification/useCallNotification";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { playRingtone } from "utils/ui/playNotification";
@@ -42,13 +42,17 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
-  const { service } = useMeetup();
+  const { actions, service } = useMeetup();
+  
   // const [ringtone, setRingtone] = useState<HTMLAudioElement>(
   //   new Audio(`/assets/audio/call.mp3`),
   // );
   // const [calling, setCalling] = useState<ICall | null>(null);
   const { addBanner, removeBanner } = useBanner();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);    
+  const queryParams = useSearchParams();
+  const { space, room, meetup: meetupId } = useParams();
+
   const [joining, setJoining] = React.useState(false);
   const { meetupDirectCall } = useMeetupContext();
   const {
@@ -72,7 +76,7 @@ const MeetupDirectCall = () => {
     reject,
     end,
     hold,
-    joinSoon,
+    joinSoon,joincall,
   } = useDirectCallNotifications({
     callbacks: {
       onMeetInitiated: (data) => {
@@ -105,7 +109,8 @@ const MeetupDirectCall = () => {
         }));
       },
       onMeetAccepted: async (data) => {
-        console.log("onMeetAccepted", data);
+        console.log("[Caller] Received accepted event:", data);
+
         setDirectCallState((pre) => ({
           ...pre,
           callViewType: "Banner",
@@ -116,6 +121,7 @@ const MeetupDirectCall = () => {
         }));
         try {
           const meetupInfo = await service?.getMeetup(data?.callId);
+          console.log("meetup Info =====",meetupInfo);
           if (meetupInfo) {
             setDirectCallState((pre) => ({
               ...pre,
@@ -125,7 +131,33 @@ const MeetupDirectCall = () => {
         } catch (error) {
           console.log(error);
         }
-      },
+        try {
+          const joinmeetup = await actions.joinMeetup(
+            (data?.callId) || "",
+            (space as string) || "",
+          );
+          console.log("meetup joined =====",joinmeetup);
+          // await actions.enableMicrophone?.();
+
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const audioTrack = stream.getAudioTracks()[0];
+          
+          console.log("🎙️ Audio Track:", audioTrack);
+          console.log("Enabled:", audioTrack.enabled); 
+          console.log("Muted:", audioTrack.muted); 
+
+          if (joinmeetup) {
+            setDirectCallState((pre) => ({
+              audio: true,
+              ...pre,
+              joinmeetup: { ...joinmeetup },
+            }));
+          }
+        } catch (error) {
+          console.log(error);
+        }
+     },
+      
       onMeetRejected: (data) => {
         console.log("onMeetRejected", data);
         setDirectCallState((pre) => ({
@@ -306,7 +338,12 @@ const MeetupDirectCall = () => {
           : "is Voice calling you",
       onJoin:
         userSide === "Caller"
-          ? () => {}
+          ? () => {joincall({ callId: currentFeedbackData?.callId,
+            callerId:
+              callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          })}
           : () => {
               accept({
                 callId: currentFeedbackData?.callId,
@@ -314,7 +351,8 @@ const MeetupDirectCall = () => {
                   callerData?.userId || currentFeedbackData?.caller?.userId,
                 receiverId:
                   receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
+              }); 
+              console.log("onjoin------------");
               endRingtone();
             },
       onReject: userSide === "Caller" ? () => {} : onDecline,
@@ -376,6 +414,7 @@ const MeetupDirectCall = () => {
     callerData?.displayName,
     onDecline,
     accept,
+    joincall,
     currentFeedbackData?.callId,
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,
@@ -451,7 +490,7 @@ const MeetupDirectCall = () => {
       <DCBannerPortal
         directCallData={meetupDirectCall?.state}
         directCallProps={directCallProps}
-        removeBanner={(id) => onDecline()}
+        // removeBanner={(id) => onDecline()}
         banners={[
           {
             icon: faPhone,
@@ -494,7 +533,7 @@ type TBanner = {
 
 interface BannerProps {
   banners: TBanner[];
-  removeBanner: (id: string) => void;
+  // removeBanner: (id: string) => void;
   directCallData: DirectCallState;
   directCallProps: DirectCallProps;
 }
@@ -514,7 +553,7 @@ const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
 };
 
 const Banner = (props: BannerProps) => {
-  const { banners, directCallData, directCallProps, removeBanner } = props;
+  const { banners, directCallData, directCallProps } = props;
   const router = useRouter();
 
   const actions = (bannerVariant: DirectCallEventEnum) => {
@@ -530,17 +569,7 @@ const Banner = (props: BannerProps) => {
           />
         );
         break;
-      case DirectCallEventEnum.OnHold:
-        jsx = (
-          <div className="border border-[var(--border)] border-solid w-auto max-w-[190px]">
-            <DirectCallActionButtons
-              {...directCallProps}
-              showActionBtnLabel={false}
-            />
-          </div>
-        );
-        break;
-      case DirectCallEventEnum.JoinSoon:
+      case DirectCallEventEnum.OnHold || DirectCallEventEnum.JoinSoon:
         jsx = (
           <div className="border border-[var(--border)] border-solid w-auto max-w-[190px]">
             <DirectCallActionButtons
@@ -586,7 +615,11 @@ const Banner = (props: BannerProps) => {
                   {action.label}
                 </button>
               ))} */}
-              <button className="ml-5" onClick={() => removeBanner(banner.id)}>
+              <button
+                title="button"
+                className="ml-5"
+                onClick={() => banner?.onClose && banner?.onClose(banner.id)}
+              >
                 <Icon icon={faTimes} size={20} color="grey" />
               </button>
             </div>
