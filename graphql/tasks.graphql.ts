@@ -17,6 +17,9 @@ gql(`
       lastName
       displayName
     }
+    parentId {
+      _id
+    }
     storyType
     spaceId {
       slug
@@ -97,7 +100,6 @@ export const EDIT_THEME = gql(`
 gql(`
   fragment MegadoStory on Story {
     ...Story
-    access
     story
     criteria  
   }
@@ -153,28 +155,34 @@ export const EDIT_PROJECT = gql(`
  * Todo Related Queries
  */
 
-// export const GET_ALL_PROJECTS = gql(`
-//   query GetAllProjects($input: getAllProjectInput!) {
-//     getAllProjects(input: $input) {
-//       projects {
-//         _id
-//         name
-//         slug
-//         projectKey {
-//           key
-//         }
-//       }
-//     }
-//   }
-// `);
+gql(`
+  fragment TodoStory on Story {
+    ...Story
+    story
+    criteria
+    effortEstimate
+  }
+`);
 
-// export const CREATE_PROJECT = gql(`
-//   mutation CreateNewProject($input: CreateNewProjectInput!) {
-//     createNewProject(input: $input) {
-//       _id
-//     }
-//   }
-// `);
+export const GET_TODO = gql(`
+  query Todo($storyId: String) {
+    getAStory(storyId: $storyId) {
+      ...ProjectStory
+    }
+  }
+`);
+
+export const EDIT_TODO = gql(`
+  mutation EditTodo($input: EditStoryInput!) {
+    editAStory(input: $input) {
+      ...ProjectStory
+    }
+  }
+`);
+
+/**
+ * Project State Related Queries
+ */
 
 export const GET_ALL_PROJECT_STATE = gql(`
   query ProjectState($projectId: ID!) {
@@ -186,13 +194,19 @@ export const GET_ALL_PROJECT_STATE = gql(`
   }
 `);
 
-// export const EDIT_PROJECT_STATE = gql(`
-//   mutation EditAProjectState($input: EditProjectState!) {
-//     editAProjectState(input: $input) {
-//       _id
-//     }
-//   }
-// `);
+export const EDIT_PROJECT_STATE = gql(`
+  mutation EditAProjectState($input: EditProjectState!) {
+    editAProjectState(input: $input) {
+      _id
+      stateName
+      order
+    }
+  }
+`);
+
+/**
+ * Sprint Related Queries
+ */
 
 gql(`
   fragment Sprint on Sprint {
@@ -234,6 +248,10 @@ export const EDIT_SPRINT = gql(`
   }
 `);
 
+/**
+ * Task Related Queries
+ */
+
 gql(`
   fragment Task on Task {
     _id
@@ -249,22 +267,25 @@ gql(`
       firstName
       lastName
     }
-    dueDate
-  }
-  fragment TaskDetail on Task{
-    ...Task
-    description
-    access
-    labels
-    space {
-      _id
-    }
     sprintId {
       _id
       projectId {
         _id
         name
       }
+    }
+    dueDate
+  }
+`);
+
+gql(`
+  fragment TaskDetail on Task {
+    ...Task
+    description
+    access
+    labels
+    space {
+      _id
     }
     storyId {
       _id
