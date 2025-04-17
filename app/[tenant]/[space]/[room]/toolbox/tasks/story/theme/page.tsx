@@ -96,7 +96,7 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
       });
     },
 
-    [editTheme, storyId],
+    [editTheme, methods, storyId],
   );
 
   const formValues = watch();

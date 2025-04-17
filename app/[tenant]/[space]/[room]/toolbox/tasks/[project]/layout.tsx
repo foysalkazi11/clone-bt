@@ -26,23 +26,20 @@ import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
 import Settings from "./_partials/Settings";
 import { format } from "date-fns";
 import useDebounce from "hooks/utils/useDebounceFn";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import useTicketDetail from "@atomic/pages/toolbox/tasks/hooks/useTicketDetail";
 import { ISSUE_TYPES } from "@atomic/pages/toolbox/tasks/data/Backlog";
 
 const megaDoMeta = STORY_TYPE[StoryTypeEnum.MegaDo];
-interface ThemeDetailProps {
-  params: Params & {
-    project: string;
-  };
-  searchParams: {
-    storyId: string;
-    type: string;
-  };
-}
-const TaskDetail = ({ params, searchParams }: ThemeDetailProps) => {
+const TaskDetail = () => {
+  const params = useParams<
+    Params & {
+      project: string;
+    }
+  >();
+  const searchParams = useSearchParams();
   const taskId = useTicketDetail();
   const methods = useForm({
     resolver: zodResolver(taskSchema),
@@ -170,7 +167,7 @@ const TaskDetail = ({ params, searchParams }: ThemeDetailProps) => {
               navigate.toSpace({
                 page: routes.library.tasks,
                 queryParams: {
-                  type: searchParams.type,
+                  type: searchParams.get("type") || "",
                 },
               }),
             )
