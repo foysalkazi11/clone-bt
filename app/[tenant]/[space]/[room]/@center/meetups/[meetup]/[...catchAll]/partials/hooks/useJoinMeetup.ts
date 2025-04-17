@@ -155,10 +155,10 @@ const useJoinMeetup = () => {
     // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
     try {
       await previewActions.exitPreview();
-      await actions.joinMeetup(
-        (meetup as string) || "",
-        (space as string) || "",
-      );
+    await actions.joinMeetup(
+  (meetup as string) || "",
+  (space as string) || "",
+);
       // setJoin(true);
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       handleUpdateMeetStatus({

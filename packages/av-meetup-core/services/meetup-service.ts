@@ -30,7 +30,7 @@ import {
   UnpinSpeakerInput,
   UpcomingMeetupSchedule,
   UpdateParticipantRoleInput,
-  CreateDirectCallDto,
+  CreateDirectCallDto,AVMeetupSession
 } from "../types";
 
 import {
@@ -168,7 +168,7 @@ import {
 } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import {
   END_DIRECT_CALL,
-  EndDirectCallArgs,
+  EndDirectCallArgs, HANGUP_DIRECT_CALL,
 } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import {
   CREATE_DIRECT_CALL_MEETUP,
@@ -203,6 +203,14 @@ import {
   RESUME_DM_MEET,
   ResumeDMMeetArgs,
 } from "@av-meetup-core/schemas/mutations/resume-dm-meet.graphql";
+
+
+import { GET_ALL_SESSIONS,
+  GetAllSessionsResponse,
+  GetAllSessionsVariables,
+ } from "@av-meetup-core/schemas/mutations/get-all-sessions.graphql";
+
+
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -354,6 +362,22 @@ export class MeetupService {
       }
       throw response.errors;
     } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+async getAllSessions(sessionId?: string): Promise<AVMeetupSession[]> {
+    try {
+      // Call the GraphQL query to fetch all sessions
+      const response = await this.client.query<GetAllSessionsResponse, GetAllSessionsVariables>({
+        query: GET_ALL_SESSIONS,
+        variables: { sessionId },
+      });
+
+      // Return the list of sessions
+      return response.data!.getAllSessions;
+    } catch (error) {
+      // Handle any errors that occur during the query
       throw new ApolloError(error as ApolloError);
     }
   }
@@ -693,7 +717,28 @@ export class MeetupService {
     }
   }
 
-  async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
+
+  async hangupDirectCall({
+                        callId,
+                        callerId,
+                        receiverId,
+                      }: EndDirectCallArgs): Promise<boolean> {
+    try {
+      const { data } = await this.client.mutate({
+        mutation: HANGUP_DIRECT_CALL,
+        variables: { callId, callerId, receiverId },
+      });
+
+      return data?.hangup ?? false;
+    } catch (error) {
+      console.error("❌ Error calling endDirectCall:", error);
+      return false;
+    }
+  }
+
+
+
+   async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
         CreateDirectCallResponse,
