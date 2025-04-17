@@ -18,13 +18,17 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   PaginationState,
+  Row,
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { TaskFragment } from "@type/graphql";
 import { getAvatarPath } from "configs/images";
+import useNavigation from "hooks/useNavigation";
+import { useSearchParams } from "next/navigation";
 
 import React, { Fragment, useState } from "react";
+import routes from "routes";
 import getUser from "utils/server/getUser";
 import getUserName from "utils/string/userName";
 
@@ -39,6 +43,8 @@ const Tasks = (props: TasksProps) => {
   });
   const [sorting, setSorting] = useState<SortingState>([]);
 
+  const searchParams = useSearchParams();
+  const navigate = useNavigation();
   const { data } = useQuery(GET_TASKS_FOR_ALL_PROJECTS, {
     variables: {
       input: {
@@ -64,12 +70,25 @@ const Tasks = (props: TasksProps) => {
     },
   });
 
+  const onTaskClick = (row: Row<TaskFragment>) => {
+    const task = row.original;
+    navigate.push(
+      navigate.toSpace({
+        page: routes.library.tasks,
+        extension: ["task"],
+        queryParams: {
+          type: searchParams.get("type") || "Tasks",
+          ticket: task._id,
+        },
+      }),
+    );
+  };
   return (
     <Fragment>
       <p className="my-4">
         {data?.getAllTasksForMyProjects.length || 0} Results
       </p>
-      <Table table={table} />
+      <Table table={table} onRowClick={onTaskClick} />
     </Fragment>
   );
 };
