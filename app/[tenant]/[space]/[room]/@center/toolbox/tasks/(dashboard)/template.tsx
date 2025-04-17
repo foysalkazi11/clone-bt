@@ -17,8 +17,8 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 
 import React, { Fragment } from "react";
-import Tasks from "../_partials/Tasks";
-import Stories from "../_partials/Stories";
+import Tasks from "./_partials/Tasks";
+import Stories from "./_partials/Stories";
 import { useParams, useSearchParams } from "next/navigation";
 
 const TaskDashboard = () => {
@@ -53,7 +53,7 @@ const TaskDashboard = () => {
         }
         checkActive={(menu) => type === menu.title.toLowerCase()}
       />
-      <section className="px-8 h-[calc(100vh-(12rem+40px))]">
+      <section className="px-8 pb-4 h-[calc(100vh-(60px+60px+43px))] overflow-auto scrollbar scrollbar-1">
         {type === "stories" ? <Stories /> : <Tasks tenant={params.tenant} />}
       </section>
     </Fragment>

@@ -109,6 +109,7 @@ const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
       const variables = {
         getAllStoriesInput2: {
           space: params.space,
+          limit: 100,
         },
       };
       const cachedStories = cache.readQuery({

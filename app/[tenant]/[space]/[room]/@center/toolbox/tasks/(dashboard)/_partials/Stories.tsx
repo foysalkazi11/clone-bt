@@ -11,16 +11,17 @@ import { GetStoriesQuery } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import routes from "routes";
 
 const Stories = () => {
   const params = useParams<Params>();
-
+  const [page, setPage] = useState(1);
   const { data } = useQuery(GET_ALL_STORY, {
     variables: {
       getAllStoriesInput2: {
         space: params.space,
+        limit: 100,
       },
     },
   });
