@@ -6,6 +6,7 @@ import { AccordionHeader } from "../Dashboard";
 import { faEllipsisVertical, faTasks } from "@fortawesome/pro-light-svg-icons";
 import { useState } from "react";
 import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import CheckboxTwo from "@atomic/atoms/Forms/checkbox/CheckBoxTwo.component";
 
 const DoToday = () => {
   return (
@@ -42,24 +43,12 @@ const TodoItem = ({ text }: { text: string }) => {
       ${completed ? "text-[#A9A7A7] line-through hover:text-[#A9A7A7]" : ""} `}
     >
       <div className="flex items-center gap-2">
-        <label className="flex items-center cursor-pointer relative">
-          <input
-            type="checkbox"
-            className="peer appearance-none w-5 h-5 border border-[#A9A7A7] rounded cursor-pointer checked:bg-[#A9A7A7] checked:border-transparent focus:outline-none"
-            checked={completed}
-            onChange={() => setCompleted(!completed)}
-          />
-          <span className={`ml-2 text-[14px]`}>{text}</span>
-          <span className="absolute left-1 top-1 w-3 h-3 hidden peer-checked:block">
-            <svg
-              className="fill-current text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 448 512"
-            >
-              <path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z" />
-            </svg>
-          </span>
-        </label>
+        <CheckboxTwo
+          // checked={completed}
+          // onChange={setCompleted}
+          className="cursor-pointer"
+          label={<span className={`ml-2 text-[14px]`}>{text}</span>}
+        />
       </div>
       <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
         <IconButton icon={faInfo} variant="gray" size={20} />

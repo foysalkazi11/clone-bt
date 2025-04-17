@@ -6,6 +6,7 @@ import React, {
   ChangeEvent,
   FormEvent,
   FormEventHandler,
+  useEffect,
   useState,
 } from "react";
 import styles from "./LinkUpload.module.scss";
@@ -22,7 +23,14 @@ import {
 import { faPen, faTag, faTrash } from "@fortawesome/pro-light-svg-icons";
 import AddTags from "../partials/AddTags.component";
 import UpdateMediaInfo from "../partials/UpdateMediaInfo.component";
-import useToUpdateMediaData from "../partials/useToUpdateMediaData";
+import useToUpdateMediaData, {
+  useToUpdateMultipleMediaData,
+} from "../partials/useToUpdateMediaData";
+import SelectedActionsBar from "../partials/SelectedActionsBar.component";
+import Tag from "@atomic/atoms/Tag/Tag.component";
+import CheckboxTwo from "@atomic/atoms/Forms/checkbox/CheckBoxTwo.component";
+import { useToRemoveMultipleMediaData } from "../partials/useToUpdateMediaData";
+import { useParams } from "next/navigation";
 
 const urlRegex =
   /^(https?:\/\/)?((([a-z\d]([a-z\d-]*[a-z\d])*)\.)+[a-z]{2,}|((\d{1,3}\.){3}\d{1,3}))(:\d+)?(\/[-a-z\d%_.~+]*)*(\?[;&a-z\d%_.~+=-]*)?(\#[-a-z\d_]*)?$/i;
@@ -62,6 +70,17 @@ const LinkUpload = ({
   });
   const [handleLinkPreview, { loading }] = useLazyQuery(LINK_PREVIEW);
   const { onMediaUpdate } = useToUpdateMediaData();
+  const [selectedFile, setSelectedFile] = useState<TLinkInfo[]>([]);
+  const [addTagsToSelected, setAddTagsToSelected] = useState(false);
+  const { onMultipleMediaUpdate } = useToUpdateMultipleMediaData();
+  const { onMultipleMediaRemove } = useToRemoveMultipleMediaData();
+  const params = useParams();
+  useEffect(() => {
+    if (selectedFile.length === 0) {
+      setAddTagsToSelected(false);
+    }
+  }, [selectedFile.length]);
+
   const onSubmit = async (inputData: TDefaultValues) => {
     try {
       const { data } = await handleLinkPreview({
@@ -136,6 +155,61 @@ const LinkUpload = ({
         </form>
       </FormProvider>
 
+      {selectedFile?.length ? (
+        <SelectedActionsBar
+          selectedCount={selectedFile?.length}
+          onAddTag={() => {
+            setAddTagsToSelected((pre) => !pre);
+          }}
+          onDelete={async () => {
+            const selectedFileId = selectedFile?.map((file) => file?._id);
+            setLinkInfo((pre) =>
+              pre?.filter((file) => !selectedFileId.includes(file?._id)),
+            );
+            try {
+              await onMultipleMediaRemove({
+                mediaVersionIds: selectedFile.map(
+                  (file) => file?.mediaInfo?._id || "",
+                ),
+                shelfVersionId: (params?.archiveId as string) || "",
+              });
+            } catch (error) {
+              console.log(error);
+            }
+
+            setSelectedFile([]);
+          }}
+          className="mt-4"
+        />
+      ) : null}
+      {addTagsToSelected && (
+        <AddTags
+          onTagsChange={async (tags) => {
+            const selectedFileId = selectedFile?.map((file) => file?._id);
+
+            setLinkInfo((pre) =>
+              pre?.map((file) =>
+                selectedFileId.includes(file?._id)
+                  ? { ...file, tags: [...(file?.tags || []), ...tags] }
+                  : file,
+              ),
+            );
+            try {
+              await onMultipleMediaUpdate(
+                linkInfo?.map((file) => ({
+                  editId: file?.mediaInfo?._id || "",
+                  editableObject: {
+                    tags: [...(file?.tags || []), ...tags],
+                  },
+                })),
+              );
+            } catch (error) {
+              console.log(error);
+            }
+          }}
+        />
+      )}
+
       <div className={styles.linkPreviewContainer}>
         {linkInfo?.map((link) => (
           <LinkPreview
@@ -144,6 +218,12 @@ const LinkUpload = ({
             showMediaUpdateActionBtns={showMediaUpdateActionBtns}
             onMediaUpdate={onMediaUpdate}
             setLinkInfo={setLinkInfo}
+            showTagsOnly={
+              addTagsToSelected
+                ? selectedFile?.map((files) => files?._id).includes(link?._id)
+                : false
+            }
+            setSelectedFile={setSelectedFile}
           />
         ))}
       </div>
@@ -153,24 +233,61 @@ const LinkUpload = ({
 
 export default LinkUpload;
 
+type LinkPreviewProps = {
+  linkInfo: TLinkInfo;
+  showMediaUpdateActionBtns?: boolean;
+  onMediaUpdate: (input: EditMediaFileInput) => Promise<void>;
+  setLinkInfo: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
+  showTagsOnly?: boolean;
+  setSelectedFile?: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
+};
+
 const LinkPreview = ({
   linkInfo,
   showMediaUpdateActionBtns = false,
   onMediaUpdate,
   setLinkInfo,
-}: {
-  linkInfo: TLinkInfo;
-  showMediaUpdateActionBtns?: boolean;
-  onMediaUpdate: (input: EditMediaFileInput) => Promise<void>;
-  setLinkInfo: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
-}) => {
+  showTagsOnly = false,
+  setSelectedFile = () => {},
+}: LinkPreviewProps) => {
   const { title, description, isUpdatedBackend, image } = linkInfo;
   const [isEdit, setIsEdit] = useState(false);
   const [isEditTags, setIsEditTags] = useState(false);
 
+  const onTagsChange = (newTags: string[]) => {
+    setLinkInfo((pre) =>
+      pre?.map((link) =>
+        link?._id === linkInfo?._id ? { ...link, tags: newTags } : link,
+      ),
+    );
+    try {
+      onMediaUpdate({
+        editId: linkInfo?.mediaInfo?._id || "",
+        editableObject: {
+          tags: newTags || [],
+          // name: linkInfo?.title || "",
+          // description: linkInfo?.description || "",
+        },
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <div className={styles.singleLinkPreviewContainer}>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-4">
+        {showMediaUpdateActionBtns && (
+          <CheckboxTwo
+            onChange={(value) =>
+              value
+                ? setSelectedFile((pre) => [...(pre || []), linkInfo])
+                : setSelectedFile((pre) =>
+                    pre?.filter((file) => file?._id !== linkInfo?._id),
+                  )
+            }
+          />
+        )}
         {image && (
           <img
             src={image}
@@ -180,7 +297,9 @@ const LinkPreview = ({
         )}
         <div className={styles.singleLinkPreviewContainer__content}>
           <div className={`${styles.singleLinkPreviewContainer__header}`}>
-            <h3 className={`${styles.singleLinkPreviewContainer__title}`}>
+            <h3
+              className={`${styles.singleLinkPreviewContainer__title} line-clamp-1`}
+            >
               {title}
             </h3>
             <div className="flex items-center gap-4">
@@ -228,36 +347,34 @@ const LinkPreview = ({
 
           <div className={styles.singleLinkPreviewContainer__descriptionBox}>
             <p
-              className={`${styles.singleLinkPreviewContainer__description} truncate line-clamp-one`}
+              className={`${styles.singleLinkPreviewContainer__description} line-clamp-1`}
             >
               {description}
             </p>
           </div>
         </div>
       </div>
+
+      {showTagsOnly && !isEditTags && (
+        <div className="flex items-center gap-2 pb-4">
+          {linkInfo?.tags?.map((tagItem) => (
+            <Tag
+              key={tagItem}
+              tagName={tagItem}
+              item={tagItem}
+              onDelete={() => {
+                const newTags = linkInfo?.tags?.filter(
+                  (existingTag) => existingTag !== tagItem,
+                );
+                onTagsChange && onTagsChange(newTags || []);
+              }}
+            />
+          ))}
+        </div>
+      )}
+
       {isEditTags && (
-        <AddTags
-          tags={linkInfo?.tags || []}
-          onTagsChange={(newTags: string[]) => {
-            setLinkInfo((pre) =>
-              pre?.map((link) =>
-                link?._id === linkInfo?._id ? { ...link, tags: newTags } : link,
-              ),
-            );
-            try {
-              onMediaUpdate({
-                editId: linkInfo?.mediaInfo?._id || "",
-                editableObject: {
-                  tags: newTags || [],
-                  // name: linkInfo?.title || "",
-                  // description: linkInfo?.description || "",
-                },
-              });
-            } catch (error) {
-              console.log(error);
-            }
-          }}
-        />
+        <AddTags tags={linkInfo?.tags || []} onTagsChange={onTagsChange} />
       )}
       {isEdit && (
         <UpdateMediaInfo

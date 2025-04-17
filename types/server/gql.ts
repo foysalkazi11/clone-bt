@@ -139,7 +139,9 @@ type Documents = {
   "\n  mutation AddOrRemoveContentsToASpaceArchive(\n    $input: AddOrRemoveBlogsToASpaceArchiveInput!\n  ) {\n    addOrRemoveContentsToASpaceArchive(input: $input)\n  }\n": typeof types.AddOrRemoveContentsToASpaceArchiveDocument;
   "\n  mutation CreateNewMediaData($input: NewMediaDataInput!) {\n    createNewMediaData(input: $input) {\n      mediaData {\n        ...MediaWithVersion\n      }\n    }\n  }\n": typeof types.CreateNewMediaDataDocument;
   "\n  mutation EditAMediaData($input: EditMediaFileInput!) {\n    editAMediaData(input: $input) {\n      ...MediaWithVersion\n    }\n  }\n": typeof types.EditAMediaDataDocument;
+  "\n  mutation EditMultipleMediaData($input: [EditMediaFileInput!]!) {\n  editMultipleMediaData(input: $input) {\n    ...MediaWithVersion\n  }\n}\n": typeof types.EditMultipleMediaDataDocument;
   "\n  mutation DeleteMedia($input: RemoveAVersionFromShelfInput!) {\n    removeAVersionFromShelf(input: $input)\n  }\n": typeof types.DeleteMediaDocument;
+  "\n mutation RemoveMultipleVersionsFromShelf($input: RemoveMultipleVersionsFromShelfInput!) {\n  removeMultipleVersionsFromShelf(input: $input)\n}\n": typeof types.RemoveMultipleVersionsFromShelfDocument;
   "\n query LinkPreview($link: String) {\n  linkPreview(link: $link) {\n    _id\n\t\tlink\n\t\ttitle: name\n\t\tdescription\n\t\timage\n\t\tplatform{\n\t\t\tname\n\t\t\tfavicon\n\t\t}\n    url\n    canEmbed\n    linkType\n  }\n}\n": typeof types.LinkPreviewDocument;
   "\n  query MediaVersion($mediaVersionId: String) {\n    getAMediaVersionData(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n": typeof types.MediaVersionDocument;
   "\n  query GetAMediaData($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...MediaContent\n      _id\n      createdAt\n      modifiedAt\n      averageRatings\n      myRating\n      ratingsCount\n      totalRatings\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n\n      access\n      description\n      name\n      url\n      type\n      image\n      mediaType\n      linkType\n      blogId\n      hash\n      thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    }\n  }\n": typeof types.GetAMediaDataDocument;
@@ -496,8 +498,12 @@ const documents: Documents = {
     types.CreateNewMediaDataDocument,
   "\n  mutation EditAMediaData($input: EditMediaFileInput!) {\n    editAMediaData(input: $input) {\n      ...MediaWithVersion\n    }\n  }\n":
     types.EditAMediaDataDocument,
+  "\n  mutation EditMultipleMediaData($input: [EditMediaFileInput!]!) {\n  editMultipleMediaData(input: $input) {\n    ...MediaWithVersion\n  }\n}\n":
+    types.EditMultipleMediaDataDocument,
   "\n  mutation DeleteMedia($input: RemoveAVersionFromShelfInput!) {\n    removeAVersionFromShelf(input: $input)\n  }\n":
     types.DeleteMediaDocument,
+  "\n mutation RemoveMultipleVersionsFromShelf($input: RemoveMultipleVersionsFromShelfInput!) {\n  removeMultipleVersionsFromShelf(input: $input)\n}\n":
+    types.RemoveMultipleVersionsFromShelfDocument,
   "\n query LinkPreview($link: String) {\n  linkPreview(link: $link) {\n    _id\n\t\tlink\n\t\ttitle: name\n\t\tdescription\n\t\timage\n\t\tplatform{\n\t\t\tname\n\t\t\tfavicon\n\t\t}\n    url\n    canEmbed\n    linkType\n  }\n}\n":
     types.LinkPreviewDocument,
   "\n  query MediaVersion($mediaVersionId: String) {\n    getAMediaVersionData(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n":
@@ -1476,8 +1482,20 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
+  source: "\n  mutation EditMultipleMediaData($input: [EditMediaFileInput!]!) {\n  editMultipleMediaData(input: $input) {\n    ...MediaWithVersion\n  }\n}\n",
+): (typeof documents)["\n  mutation EditMultipleMediaData($input: [EditMediaFileInput!]!) {\n  editMultipleMediaData(input: $input) {\n    ...MediaWithVersion\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
   source: "\n  mutation DeleteMedia($input: RemoveAVersionFromShelfInput!) {\n    removeAVersionFromShelf(input: $input)\n  }\n",
 ): (typeof documents)["\n  mutation DeleteMedia($input: RemoveAVersionFromShelfInput!) {\n    removeAVersionFromShelf(input: $input)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation RemoveMultipleVersionsFromShelf($input: RemoveMultipleVersionsFromShelfInput!) {\n  removeMultipleVersionsFromShelf(input: $input)\n}\n",
+): (typeof documents)["\n mutation RemoveMultipleVersionsFromShelf($input: RemoveMultipleVersionsFromShelfInput!) {\n  removeMultipleVersionsFromShelf(input: $input)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

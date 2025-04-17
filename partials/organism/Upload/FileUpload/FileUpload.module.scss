@@ -71,10 +71,10 @@
   &__singleFileName {
     font-size: 0.875rem;
     color: var(--foreground-dark);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex: 1;
+    // white-space: nowrap;
+    // overflow: hidden;
+    // text-overflow: ellipsis;
+    // flex: 1;
   }
 
   &__actionIcons {
