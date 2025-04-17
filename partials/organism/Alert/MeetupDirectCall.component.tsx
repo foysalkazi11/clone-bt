@@ -43,13 +43,13 @@ import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
   const { actions, service } = useMeetup();
-  
+
   // const [ringtone, setRingtone] = useState<HTMLAudioElement>(
   //   new Audio(`/assets/audio/call.mp3`),
   // );
   // const [calling, setCalling] = useState<ICall | null>(null);
   const { addBanner, removeBanner } = useBanner();
-  const [loading, setLoading] = useState(false);    
+  const [loading, setLoading] = useState(false);
   const queryParams = useSearchParams();
   const { space, room, meetup: meetupId } = useParams();
 
@@ -76,7 +76,8 @@ const MeetupDirectCall = () => {
     reject,
     end,
     hold,
-    joinSoon,joincall,
+    joinSoon,
+    joincall,
   } = useDirectCallNotifications({
     callbacks: {
       onMeetInitiated: (data) => {
@@ -121,7 +122,7 @@ const MeetupDirectCall = () => {
         }));
         try {
           const meetupInfo = await service?.getMeetup(data?.callId);
-          console.log("meetup Info =====",meetupInfo);
+          console.log("meetup Info =====", meetupInfo);
           if (meetupInfo) {
             setDirectCallState((pre) => ({
               ...pre,
@@ -133,18 +134,20 @@ const MeetupDirectCall = () => {
         }
         try {
           const joinmeetup = await actions.joinMeetup(
-            (data?.callId) || "",
+            data?.callId || "",
             (space as string) || "",
           );
-          console.log("meetup joined =====",joinmeetup);
+          console.log("meetup joined =====", joinmeetup);
           // await actions.enableMicrophone?.();
 
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
           const audioTrack = stream.getAudioTracks()[0];
-          
+
           console.log("🎙️ Audio Track:", audioTrack);
-          console.log("Enabled:", audioTrack.enabled); 
-          console.log("Muted:", audioTrack.muted); 
+          console.log("Enabled:", audioTrack.enabled);
+          console.log("Muted:", audioTrack.muted);
 
           if (joinmeetup) {
             setDirectCallState((pre) => ({
@@ -156,8 +159,8 @@ const MeetupDirectCall = () => {
         } catch (error) {
           console.log(error);
         }
-     },
-      
+      },
+
       onMeetRejected: (data) => {
         console.log("onMeetRejected", data);
         setDirectCallState((pre) => ({
@@ -290,28 +293,6 @@ const MeetupDirectCall = () => {
     return feedback;
   }, [currentStatus, joiningSoonDelayMinutes]);
 
-  const onDecline = useCallback(() => {
-    reject({
-      callId: currentFeedbackData?.callId,
-      callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-      receiverId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
-    });
-    setDirectCallState((pre) => ({
-      ...pre,
-      ...directCallDefaultData,
-    }));
-    endRingtone();
-  }, [
-    callerData?.userId,
-    currentFeedbackData?.callId,
-    currentFeedbackData?.caller?.userId,
-    currentFeedbackData?.receiver?.userId,
-    endRingtone,
-    receiverData?.userId,
-    reject,
-    setDirectCallState,
-  ]);
-
   const directCallProps: DirectCallProps = useMemo(() => {
     return {
       feedBackText: <FeedbackText {...feedBackText} />,
@@ -338,12 +319,15 @@ const MeetupDirectCall = () => {
           : "is Voice calling you",
       onJoin:
         userSide === "Caller"
-          ? () => {joincall({ callId: currentFeedbackData?.callId,
-            callerId:
-              callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          })}
+          ? () => {
+              joincall({
+                callId: currentFeedbackData?.callId,
+                callerId:
+                  callerData?.userId || currentFeedbackData?.caller?.userId,
+                receiverId:
+                  receiverData?.userId || currentFeedbackData?.receiver?.userId,
+              });
+            }
           : () => {
               accept({
                 callId: currentFeedbackData?.callId,
@@ -351,54 +335,60 @@ const MeetupDirectCall = () => {
                   callerData?.userId || currentFeedbackData?.caller?.userId,
                 receiverId:
                   receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              }); 
+              });
               console.log("onjoin------------");
               endRingtone();
             },
-      onReject: userSide === "Caller" ? () => {} : onDecline,
-      onJoiningSoon:
-        userSide === "Caller"
-          ? () => {}
-          : (delayMinutes: number) => {
-              joinSoon({
-                callId: currentFeedbackData?.callId,
-                userId: currentFeedbackData?.receiverId || receiverData?.userId,
-                delayMinutes,
-              });
-              endRingtone();
-            },
-      onHangup:
-        userSide === "Caller"
-          ? () => {
-              end({
-                callId: currentFeedbackData?.callId,
-                callerId:
-                  callerData?.userId || currentFeedbackData?.caller?.userId,
-                receiverId:
-                  receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
-              setDirectCallState((pre) => ({
-                ...pre,
-                ...directCallDefaultData,
-              }));
-            }
-          : () => {},
-      onWait:
-        userSide === "Caller"
-          ? () => {
-              hold({
-                callId: currentFeedbackData?.callId,
-                userId:
-                  callerData?.userId || currentFeedbackData?.caller?.userId,
-              });
-            }
-          : () => {},
-      onMessage:
-        userSide === "Caller"
-          ? () => {
-              sendMessage("Message");
-            }
-          : () => {},
+      onReject: async () => {
+        try {
+          await reject({
+            callId: currentFeedbackData?.callId,
+            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          });
+          setDirectCallState((pre) => ({
+            ...pre,
+            ...directCallDefaultData,
+          }));
+          endRingtone();
+        } catch (error) {
+          console.log(error);
+        }
+      },
+      onJoiningSoon: (delayMinutes: number) => {
+        joinSoon({
+          callId: currentFeedbackData?.callId,
+          userId: currentFeedbackData?.receiverId || receiverData?.userId,
+          delayMinutes,
+        });
+        endRingtone();
+      },
+      onHangup: async () => {
+        await end({
+          callId: currentFeedbackData?.callId,
+          callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          receiverId:
+            receiverData?.userId || currentFeedbackData?.receiver?.userId,
+        });
+        setDirectCallState((pre) => ({
+          ...pre,
+          ...directCallDefaultData,
+        }));
+        endRingtone();
+      },
+
+      onWait: () => {
+        hold({
+          callId: currentFeedbackData?.callId,
+          userId: callerData?.userId || currentFeedbackData?.caller?.userId,
+        });
+      },
+
+      onMessage: () => {
+        sendMessage("Message");
+      },
+
       isInAlreadyMeetup: false,
       indicatorIcon: faPhone,
     };
@@ -412,17 +402,17 @@ const MeetupDirectCall = () => {
     callerData?.userId,
     callerData?._id,
     callerData?.displayName,
-    onDecline,
-    accept,
     joincall,
     currentFeedbackData?.callId,
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,
     currentFeedbackData?.receiverId,
+    accept,
     endRingtone,
+    reject,
+    setDirectCallState,
     joinSoon,
     end,
-    setDirectCallState,
     hold,
     sendMessage,
   ]);
@@ -500,7 +490,7 @@ const MeetupDirectCall = () => {
             // description:
             //   "Please allow push notification to receive notifications",
             actions: [],
-            onAction: onDecline,
+            onAction: directCallProps?.onHangup,
             ...bannerInfo,
           },
         ]}
@@ -565,7 +555,7 @@ const Banner = (props: BannerProps) => {
         jsx = (
           <MeetupDurationWithMenu
             startTime={timeStamp ? timeStamp.toString() : Date.now().toString()}
-            endCall={directCallProps?.onReject}
+            endCall={directCallProps?.onHangup}
           />
         );
         break;
@@ -618,7 +608,8 @@ const Banner = (props: BannerProps) => {
               <button
                 title="button"
                 className="ml-5"
-                onClick={() => banner?.onClose && banner?.onClose(banner.id)}
+                // onClick={() => banner?.onClose && banner?.onClose(banner.id)}
+                onClick={directCallProps?.onHangup}
               >
                 <Icon icon={faTimes} size={20} color="grey" />
               </button>

@@ -18,7 +18,14 @@ import { EDIT_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 
 import AddTags from "../partials/AddTags.component";
 import UpdateMediaInfo from "../partials/UpdateMediaInfo.component";
-import useToUpdateMediaData from "../partials/useToUpdateMediaData";
+import useToUpdateMediaData, {
+  useToRemoveMultipleMediaData,
+  useToUpdateMultipleMediaData,
+} from "../partials/useToUpdateMediaData";
+import CheckboxTwo from "@atomic/atoms/Forms/checkbox/CheckBoxTwo.component";
+import SelectedActionsBar from "../partials/SelectedActionsBar.component";
+import Tag from "@atomic/atoms/Tag/Tag.component";
+import { useParams } from "next/navigation";
 
 export type TFileInfo = {
   uploadProgress: number;
@@ -58,6 +65,11 @@ const FileUpload = ({
 }: FileUploadProps) => {
   // const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
   const { onMediaUpdate, loading } = useToUpdateMediaData();
+  const [selectedFile, setSelectedFile] = useState<TFileInfo[]>([]);
+  const [addTagsToSelected, setAddTagsToSelected] = useState(false);
+  const { onMultipleMediaUpdate } = useToUpdateMultipleMediaData();
+  const { onMultipleMediaRemove } = useToRemoveMultipleMediaData();
+  const params = useParams();
 
   const updateUploadedFiles = (
     id: string,
@@ -284,6 +296,11 @@ const FileUpload = ({
   // useEffect(() => {
   //   console.log({ uploadedFiles });
   // }, [uploadedFiles]);
+  useEffect(() => {
+    if (selectedFile.length === 0) {
+      setAddTagsToSelected(false);
+    }
+  }, [selectedFile.length]);
 
   return (
     <div>
@@ -303,18 +320,74 @@ const FileUpload = ({
           >
             browse
           </span>
-          .
         </p>
       </div>
+      {selectedFile?.length ? (
+        <SelectedActionsBar
+          selectedCount={selectedFile?.length}
+          onAddTag={() => {
+            setAddTagsToSelected((pre) => !pre);
+          }}
+          onDelete={async () => {
+            const selectedFileId = selectedFile?.map((file) => file?._id);
+            setUploadedFiles((pre) =>
+              pre?.filter((file) => !selectedFileId.includes(file?._id)),
+            );
+            try {
+              await onMultipleMediaRemove({
+                mediaVersionIds: selectedFile.map((file) => file._id || ""),
+                shelfVersionId: (params?.archiveId as string) || "",
+              });
+            } catch (error) {
+              console.log(error);
+            }
+
+            setSelectedFile([]);
+          }}
+          className="mt-4"
+        />
+      ) : null}
+      {addTagsToSelected && (
+        <AddTags
+          onTagsChange={async (tags) => {
+            const selectedFileId = selectedFile?.map((file) => file?._id);
+            setUploadedFiles((pre) =>
+              pre?.map((file) =>
+                selectedFileId.includes(file?._id)
+                  ? { ...file, tags: [...(file?.tags || []), ...tags] }
+                  : file,
+              ),
+            );
+            try {
+              await onMultipleMediaUpdate(
+                uploadedFiles?.map((file) => ({
+                  editId: file?._id || "",
+                  editableObject: {
+                    tags: [...(file?.tags || []), ...tags],
+                  },
+                })),
+              );
+            } catch (error) {
+              console.log(error);
+            }
+          }}
+        />
+      )}
       {uploadedFiles?.length ? (
         <ul className={styles.filesSummeryContainer}>
-          {uploadedFiles.map((file) => (
+          {uploadedFiles?.map((file) => (
             <FileSummery
               key={file.id}
               singleFile={file}
               updateUploadedFiles={updateUploadedFiles}
               showMediaUpdateActionBtns={showMediaUpdateActionBtns}
               onMediaUpdate={onMediaUpdate}
+              setSelectedFile={setSelectedFile}
+              showTagsOnly={
+                addTagsToSelected
+                  ? selectedFile?.map((files) => files?._id).includes(file?._id)
+                  : false
+              }
             />
           ))}
         </ul>
@@ -340,10 +413,19 @@ type FileSummeryProps = {
   ) => void;
   showMediaUpdateActionBtns?: boolean;
   onMediaUpdate?: (input: EditMediaFileInput) => Promise<void>;
+  setSelectedFile?: React.Dispatch<React.SetStateAction<TFileInfo[]>>;
+  showTagsOnly?: boolean;
 };
 //editAMediaData;
 const FileSummery = (props: FileSummeryProps) => {
-  const { singleFile, onMediaUpdate = () => {} } = props;
+  const {
+    singleFile,
+    onMediaUpdate = () => {},
+    setSelectedFile = () => {},
+    showMediaUpdateActionBtns = false,
+    updateUploadedFiles = () => {},
+    showTagsOnly = false,
+  } = props;
   const { uploadProgress, file } = singleFile;
   const fileType = file.name.split(".").pop() ?? "";
   const fileTypeIcon = file.type.startsWith("image")
@@ -353,9 +435,37 @@ const FileSummery = (props: FileSummeryProps) => {
   const [isEdit, setIsEdit] = useState(false);
   const [isEditTags, setIsEditTags] = useState(false);
 
+  const onTagsChange = (newTags: string[]) => {
+    updateUploadedFiles(singleFile?.id, { tags: newTags });
+    try {
+      onMediaUpdate({
+        editId: singleFile?._id || "",
+        editableObject: {
+          tags: newTags || [],
+          name: singleFile?.name || "",
+          description: singleFile?.description || "",
+        },
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <li className={styles.filesSummeryContainer__singleFile}>
       <div className="flex items-center gap-4">
+        {showMediaUpdateActionBtns && (
+          <CheckboxTwo
+            onChange={(value) =>
+              value
+                ? setSelectedFile((pre) => [...(pre || []), singleFile])
+                : setSelectedFile((pre) =>
+                    pre?.filter((file) => file?.id !== singleFile?.id),
+                  )
+            }
+          />
+        )}
+
         {singleFile?.thumbnail || singleFile?.url ? (
           <img
             src={singleFile?.thumbnail || singleFile?.url}
@@ -367,11 +477,13 @@ const FileSummery = (props: FileSummeryProps) => {
         )}
         <div className={styles.filesSummeryContainer__singleFileContent}>
           <div className={styles.filesSummeryContainer__singleFileHeader}>
-            <p className={styles.filesSummeryContainer__singleFileName}>
+            <p
+              className={`${styles.filesSummeryContainer__singleFileName} line-clamp-1`}
+            >
               {singleFile?.name || file.name}
             </p>
             <div className="flex items-center gap-4">
-              {props?.showMediaUpdateActionBtns && (
+              {showMediaUpdateActionBtns && (
                 <div className={styles.filesSummeryContainer__actionIcons}>
                   <Icon
                     size={14}
@@ -415,26 +527,26 @@ const FileSummery = (props: FileSummeryProps) => {
           <ProgressBar uploadProgress={uploadProgress} />
         </div>
       </div>
+      {showTagsOnly && !isEditTags && (
+        <div className="flex items-center gap-2 pb-4">
+          {singleFile?.tags?.map((tagItem) => (
+            <Tag
+              key={tagItem}
+              tagName={tagItem}
+              item={tagItem}
+              onDelete={() => {
+                const newTags = singleFile?.tags?.filter(
+                  (existingTag) => existingTag !== tagItem,
+                );
+                onTagsChange && onTagsChange(newTags || []);
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {isEditTags && (
-        <AddTags
-          tags={singleFile?.tags || []}
-          onTagsChange={(newTags: string[]) => {
-            props.updateUploadedFiles(singleFile?.id, { tags: newTags });
-            try {
-              onMediaUpdate({
-                editId: singleFile?._id || "",
-                editableObject: {
-                  tags: newTags || [],
-                  name: singleFile?.name || "",
-                  description: singleFile?.description || "",
-                },
-              });
-            } catch (error) {
-              console.log(error);
-            }
-          }}
-        />
+        <AddTags tags={singleFile?.tags || []} onTagsChange={onTagsChange} />
       )}
       {isEdit && (
         <UpdateMediaInfo

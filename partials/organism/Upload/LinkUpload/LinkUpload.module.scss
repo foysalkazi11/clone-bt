@@ -59,9 +59,9 @@
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--foreground-dark);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    // white-space: nowrap;
+    // overflow: hidden;
+    // text-overflow: ellipsis;
   }
   &__description {
     width: 100%;
