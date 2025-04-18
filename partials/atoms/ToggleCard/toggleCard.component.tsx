@@ -45,6 +45,11 @@ const ToggleCard = ({
     // marginBottom: `-${activeTogglerHeight}`,
     color: "#837f7f",
   };
+  const inactiveToggleBorderStyle = {
+    borderBottom: `${activeTogglerHeight} solid transparent`,
+    // marginBottom: `-${activeTogglerHeight}`,
+    color: "#837f7f",
+  };
   const nonActiveToggleBorderStyle = {
     borderBottom: `${nonActiveTogglerHeight} solid ${nonActiveBorderColor}`,
     paddingBottom: `${activeTogglerHeight}`,
@@ -63,7 +68,9 @@ const ToggleCard = ({
             className={styles.mainContainer__card__toggler__left}
             style={{
               ...headingStyle,
-              ...(noRoute && toggler ? activeToggleBorderStyle : {}),
+              ...(noRoute && toggler
+                ? activeToggleBorderStyle
+                : inactiveToggleBorderStyle),
               ...(active === "challenge" ? activeToggleBorderStyle : {}),
             }}
             onClick={() => {

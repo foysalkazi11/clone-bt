@@ -1,40 +1,125 @@
 "use client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faPenToSquare, faTimes } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
-import { useRouter } from "next/navigation";
-import React, { Fragment } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./page.module.scss";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { SpaceAccessEnum } from "@type/graphql";
-import {
-  MediaInfo,
-  getMediaMetadata,
-} from "@atomic/organism/MediaInfo/MediaInfo.organism";
-import MediaDetailsHeader from "@atomic/pages/archive/partials/header/MediaDetailsHeader.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
-import Tag from "@atomic/pages/archive/partials/tag/Tag.component";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
-import MediaComments from "@atomic/pages/archive/comments/page";
 import Comments from "./partials/Comments";
-import { faEdit } from "@fortawesome/pro-regular-svg-icons";
-import routes from "routes";
+import { z } from "zod";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import MediaInlineEdit from "./partials/MediaInlineEdit.component";
+import MediaOptionsForEdit from "../edit/partials/options/MediaOptions.component";
+import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
+import Button from "@atomic/atoms/Button/Button.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import getFileExtension from "utils/string/getFileExtension";
+
+const mediaEditSchema = z.object({
+  name: z.string().optional(), // Make optional
+  description: z.string().optional(), // Make optional
+  customThumbnail: z.string().optional(), // Make optional
+  access: z.nativeEnum(SpaceAccessEnum).optional(), // Make optional
+  tag: z.string().optional(), // Make optional
+  tags: z.array(z.string()).optional(), // Make optional
+  groupIds: z.array(z.string()).optional(), // Make optional
+  pricing: z.object({
+    cost: z.coerce.number().optional(), // Make optional
+    currency: z.string().optional(), // Make optional
+    discount: z.coerce.number().optional(), // Make optional
+  }),
+});
+type TMediaEdit = z.infer<typeof mediaEditSchema>;
+const mediaEditDefault: TMediaEdit = {
+  name: "",
+  description: "",
+  customThumbnail: "",
+  tag: "",
+  access: SpaceAccessEnum.Public,
+  tags: [],
+  groupIds: [],
+  pricing: {
+    cost: 0,
+    currency: "USD",
+    discount: 0,
+  },
+};
 
 const MediaDetails = ({ params, searchParams }: PageProps) => {
   const panelType = searchParams.panel;
   const archiveId = params.archiveId || searchParams.archiveId;
   const mediaId = params.mediaId || searchParams.mediaId;
-
+  const [toggleTab, setToggleTab] = useState(true);
+  const [isAccessView, setIsAccessView] = useState(false);
+  const [accessType, setAccessType] = useState<SpaceAccessEnum>(
+    SpaceAccessEnum.Public,
+  );
+  const [participants, setParticipants] = useState<any[]>([]);
+  const [groups, setGroups] = useState<any[]>([]);
+  const { onMediaUpdate: updateAMediaData, loading: mediaDateEditLoading } =
+    useToUpdateMediaData();
   console.log(archiveId, mediaId);
 
+  const methods = useForm({
+    resolver: zodResolver(mediaEditSchema),
+    defaultValues: React.useMemo(() => mediaEditDefault, []),
+  });
   const navigate = useNavigation();
   const { media, mediaVersion, thumbnail, icon, userName, userImage } =
     useGetAMediaData(mediaId);
+
+  const onSubmit = async (values: TMediaEdit) => {
+    const { tag, ...rest } = values;
+    let name = values.name;
+    if (media?.mediaType === "FILE" || media?.mediaType === "IMAGE") {
+      name = name + "." + getFileExtension(media?.name || "") || "";
+    }
+    try {
+      await updateAMediaData({
+        editId: mediaId,
+        editableObject: {
+          access: accessType,
+          users: participants.map((participant) => participant._id),
+          groupIds: groups.map((group) => group._id),
+          pricing: {
+            currency: rest?.pricing?.currency || "USD",
+            cost: rest?.pricing?.cost || 0,
+            discount: rest?.pricing?.discount || 0,
+          },
+        },
+      });
+
+      //  notification("success", "Successfully updated");
+    } catch (error) {
+      console.error(error);
+      //  notification("error", "Failed updated");
+    }
+  };
+
+  useEffect(() => {
+    if (media) {
+      methods.reset({
+        name: media?.name || "",
+        description: media?.description || "",
+        customThumbnail: media?.customThumbnail || "",
+        access: mediaVersion?.access as SpaceAccessEnum,
+        tags: media?.tags || [],
+        //@ts-ignore
+        pricing: media?.pricing || {},
+        tag: "",
+      });
+    }
+  }, [media, mediaVersion?.access, methods]);
+
   return (
-    <Fragment>
-      <Actionbar title="Media">
-        <IconButton
+    <FormProvider {...methods}>
+      <Actionbar
+        onCustomBack={isAccessView ? () => setIsAccessView(false) : undefined}
+        title={isAccessView ? "Access" : "About"}
+      >
+        {/* <IconButton
           icon={faEdit}
           variant="outline"
           onClick={() =>
@@ -47,9 +132,59 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
               }),
             )
           }
-        />
+        /> */}
       </Actionbar>
-      <Tabs
+
+      {isAccessView ? (
+        <div className={styles.mediaDetailsContainer}>
+          <MediaOptionsForEdit
+            mediaId={mediaId}
+            accessTypeState={[accessType, setAccessType]}
+            participantsState={[participants, setParticipants]}
+            groupsState={[groups, setGroups]}
+          />
+          <div className="pt-2 text-center">
+            <Button
+              type="submit"
+              align="center"
+              variant="contained"
+              color="secondary"
+              width={220}
+              disabled={mediaDateEditLoading}
+              onClick={methods.handleSubmit(onSubmit)}
+            >
+              {mediaDateEditLoading ? <Spinner size={24} /> : "Save"}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <ToggleCard
+            noRoute
+            toggler={toggleTab}
+            setTogglerFunc={setToggleTab}
+            leftToggleHeading="Details"
+            rightToggleHeading="Comments"
+            headingStyle={{
+              padding: "15px 5px",
+            }}
+          />
+          {toggleTab ? (
+            <MediaInlineEdit
+              media={media}
+              thumbnail={thumbnail}
+              setIsAccessView={setIsAccessView}
+            />
+          ) : (
+            <Comments
+              version={media?._id || ""}
+              mediaName={media?.name || ""}
+            />
+          )}
+        </>
+      )}
+
+      {/* <Tabs
         centered
         ariaLabel="Media details"
         initialTab={panelType === "comments" ? 1 : 0}
@@ -93,7 +228,7 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
                       </div>
                     </div>
                   )}
-                  <div>
+                   <div>
                     <h4 className={styles.mediaDetailsContainer__title}>
                       Pricing
                     </h4>
@@ -111,7 +246,7 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
                         value={media?.pricing?.discount}
                       />
                     </div>
-                  </div>
+                  </div> 
                   <div>
                     <h4 className={styles.mediaDetailsContainer__title}>
                       Properties
@@ -134,8 +269,8 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
             ),
           },
         ]}
-      />
-    </Fragment>
+      /> */}
+    </FormProvider>
   );
 };
 

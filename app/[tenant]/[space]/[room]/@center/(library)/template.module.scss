@@ -25,7 +25,8 @@
     display: flex;
     flex-direction: column;
     position: relative;
-    overflow: auto;
+    overflow: hidden;
+    overflow-y: auto;
     // @include respond(md) { // because of this container loss scrolling and that affect infinite scrolling
     //   height: 100%;
     // }

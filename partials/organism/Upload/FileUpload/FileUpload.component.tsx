@@ -13,12 +13,9 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import styles from "./FileUpload.module.scss";
 import { EditMediaFileInput, MediaVersion } from "@type/graphql";
-import { useMutation } from "@apollo/client";
-import { EDIT_A_MEDIA_DATA } from "@graphql/shelf.graphql";
-
 import AddTags from "../partials/AddTags.component";
 import UpdateMediaInfo from "../partials/UpdateMediaInfo.component";
-import useToUpdateMediaData, {
+import {
   useToRemoveMultipleMediaData,
   useToUpdateMultipleMediaData,
 } from "../partials/useToUpdateMediaData";
@@ -26,6 +23,7 @@ import CheckboxTwo from "@atomic/atoms/Forms/checkbox/CheckBoxTwo.component";
 import SelectedActionsBar from "../partials/SelectedActionsBar.component";
 import Tag from "@atomic/atoms/Tag/Tag.component";
 import { useParams } from "next/navigation";
+import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
 
 export type TFileInfo = {
   uploadProgress: number;

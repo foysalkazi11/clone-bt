@@ -1,7 +1,6 @@
 import { useMutation } from "@apollo/client";
 import {
   DELETE_MULTIPLE_MEDIA,
-  EDIT_A_MEDIA_DATA,
   EDIT_MULTIPLE_MEDIA_DATA,
 } from "@graphql/shelf.graphql";
 import {
@@ -9,22 +8,6 @@ import {
   RemoveMultipleVersionsFromShelfInput,
 } from "@type/graphql";
 
-const useToUpdateMediaData = () => {
-  const [updateAMediaData, state] = useMutation(EDIT_A_MEDIA_DATA);
-
-  const onMediaUpdate = async (input: EditMediaFileInput) => {
-    try {
-      await updateAMediaData({ variables: { input } });
-
-      // notification("success", "Successfully updated");
-    } catch (error) {
-      console.error(error);
-      // notification("error", "Failed updated");
-    }
-  };
-
-  return { onMediaUpdate, ...state };
-};
 export const useToUpdateMultipleMediaData = () => {
   const [updateMultipleMediaData, state] = useMutation(
     EDIT_MULTIPLE_MEDIA_DATA,
@@ -63,5 +46,3 @@ export const useToRemoveMultipleMediaData = () => {
 
   return { onMultipleMediaRemove, ...state };
 };
-
-export default useToUpdateMediaData;

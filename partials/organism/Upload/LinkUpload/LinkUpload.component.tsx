@@ -23,14 +23,13 @@ import {
 import { faPen, faTag, faTrash } from "@fortawesome/pro-light-svg-icons";
 import AddTags from "../partials/AddTags.component";
 import UpdateMediaInfo from "../partials/UpdateMediaInfo.component";
-import useToUpdateMediaData, {
-  useToUpdateMultipleMediaData,
-} from "../partials/useToUpdateMediaData";
+import { useToUpdateMultipleMediaData } from "../partials/useToUpdateMediaData";
 import SelectedActionsBar from "../partials/SelectedActionsBar.component";
 import Tag from "@atomic/atoms/Tag/Tag.component";
 import CheckboxTwo from "@atomic/atoms/Forms/checkbox/CheckBoxTwo.component";
 import { useToRemoveMultipleMediaData } from "../partials/useToUpdateMediaData";
 import { useParams } from "next/navigation";
+import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
 
 const urlRegex =
   /^(https?:\/\/)?((([a-z\d]([a-z\d-]*[a-z\d])*)\.)+[a-z]{2,}|((\d{1,3}\.){3}\d{1,3}))(:\d+)?(\/[-a-z\d%_.~+]*)*(\?[;&a-z\d%_.~+=-]*)?(\#[-a-z\d_]*)?$/i;
