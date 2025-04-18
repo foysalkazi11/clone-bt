@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { Fragment, useEffect, useState } from "react";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faArrowDownToLine,
   faArrowLeft,
@@ -28,7 +28,7 @@ import useNavigation from "hooks/useNavigation";
 import { useParams } from "next/navigation";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useShelf, { useShelves } from "hooks/api/useShelf";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import {
   faFolders,
   faShareNodes,

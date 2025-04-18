@@ -3,7 +3,7 @@ import React, { useCallback, useRef } from "react";
 import styles from "./EndReminder.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faClockRotateLeft, faTimes } from "@fortawesome/pro-regular-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   useOnActivityStatusChange,
   useOnMeetupEndReminder,

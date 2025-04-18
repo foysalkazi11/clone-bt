@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";

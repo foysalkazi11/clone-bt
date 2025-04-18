@@ -1,8 +1,8 @@
 import React, { Fragment, useMemo, useState } from "react";
 import styles from "./Header.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import {
   faEllipsisV,
   faDoorOpen,

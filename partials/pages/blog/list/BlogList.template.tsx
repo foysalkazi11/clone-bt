@@ -3,7 +3,7 @@ import { faPlus } from "@fortawesome/pro-light-svg-icons";
 import Link from "next/link";
 import React, { Fragment, useState } from "react";
 import styles from "./BlogList.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { CREATE_SPACE_BLOG, GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import { useSpace } from "context/Space.context";
 import routes from "routes";

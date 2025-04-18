@@ -10,7 +10,7 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import { CREATE_ROOM } from "@graphql/room.graphql";
 import publish from "utils/publish";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { z } from "zod";

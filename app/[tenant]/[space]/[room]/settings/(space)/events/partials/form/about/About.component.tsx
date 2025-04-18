@@ -1,7 +1,7 @@
 import NumberField from "@atomic/atoms/Forms/numberfield/NumberField.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import { TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import DatePicker from "@atomic/atoms/Forms/datepicker/Datepicker.component";
 
 const About = ({ active }: { active: string }) => {

@@ -1,8 +1,9 @@
 "use client";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
+
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import AddMember, {
   AddUserSuggestion,
@@ -40,7 +41,7 @@ import getImage from "utils/image/getImage";
 import Upload from "@atomic/organism/Upload/Upload.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Tag from "@atomic/atoms/Tag/Tag.component";
 import reducer, { State, Action, ActionKind, DEFAULT_STATE } from "./reducer";
 import { DatePickerField } from "@atomic/atoms/Forms/datepicker/Datepicker.component";

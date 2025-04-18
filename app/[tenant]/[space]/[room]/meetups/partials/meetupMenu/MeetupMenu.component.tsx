@@ -6,7 +6,7 @@ import {
   faCircleArrowUp,
 } from "@fortawesome/pro-solid-svg-icons";
 import Link from "next/link";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { IconDefinition, faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { LIBRARY_MENU_FOR_MEET, SETTINGS_MENU_FOR_MEETUP } from "data/menu";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";

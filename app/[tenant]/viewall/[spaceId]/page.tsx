@@ -36,7 +36,7 @@ import {
 import useInViewPort from "hooks/interface/useInViewPort";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { useRouter } from "next/navigation";
 
 const limit = 12;

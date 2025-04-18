@@ -17,7 +17,7 @@ import {
   faTags,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import styles from "./index.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
@@ -38,7 +38,7 @@ import notification from "library/notification";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
 import { useParams, useRouter } from "next/navigation";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import routes from "routes";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";

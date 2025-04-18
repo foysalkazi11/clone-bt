@@ -1,4 +1,4 @@
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faArrowLeft } from "@fortawesome/pro-regular-svg-icons";
 import React from "react";
 import styles from "./MeetupHeader.module.scss";

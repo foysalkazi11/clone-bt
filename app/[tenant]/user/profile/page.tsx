@@ -3,7 +3,7 @@ import React, { Fragment, useRef, useState } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import { useQuery } from "@apollo/client";
 import { GET_USER } from "@graphql/user.graphql";
 import { CreateEditUser } from "@type/graphql";

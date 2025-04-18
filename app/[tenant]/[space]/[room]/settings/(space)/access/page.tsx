@@ -20,7 +20,7 @@ import { faLockKeyhole } from "@fortawesome/pro-light-svg-icons";
 import Access from "./partials/access/Access.component";
 import Visibility from "./partials/visibility/Visibility.component";
 import ParticipantAccess from "./partials/participantAccess/ParticipantAccess.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";

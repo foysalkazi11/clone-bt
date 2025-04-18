@@ -1,5 +1,5 @@
 "use client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faPenToSquare, faTimes } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
@@ -15,7 +15,8 @@ import {
 import MediaDetailsHeader from "@atomic/pages/archive/partials/header/MediaDetailsHeader.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import Tag from "@atomic/pages/archive/partials/tag/Tag.component";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
+
 import MediaComments from "@atomic/pages/archive/comments/page";
 import Comments from "./partials/Comments";
 import { faEdit } from "@fortawesome/pro-regular-svg-icons";

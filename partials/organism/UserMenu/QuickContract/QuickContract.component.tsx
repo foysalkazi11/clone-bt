@@ -1,7 +1,7 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton, {
   IconButtonProps,
-} from "@atomic/atoms/IconButton/IconButton.component";
+} from "@atomic/ui/button/icon/IconButton.component";
 import {
   faLocationDot,
   faStar,

@@ -2,7 +2,7 @@
 import { useMutation, useQuery } from "@apollo/client";
 import IconButton, {
   IconButtonProps,
-} from "@atomic/atoms/IconButton/IconButton.component";
+} from "@atomic/ui/button/icon/IconButton.component";
 import Options from "@atomic/molecules/options/Options.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
@@ -22,7 +22,7 @@ import useNavigation from "hooks/useNavigation";
 import ShelfForm from "./partials/editForm/ShelfForm";
 import routes from "routes";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import styles from "./index.module.scss";
 import useDebounce from "hooks/useDebounce";

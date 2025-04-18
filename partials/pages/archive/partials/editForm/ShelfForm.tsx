@@ -35,8 +35,9 @@ import {
   Tab,
   TabContent,
   TabMenu,
-} from "@atomic/molecules/Tab/Tabmenu.component";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+} from "@atomic/ui/menu/toggle/Tabmenu.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
+
 import AddMember, {
   AddUserSuggestion,
 } from "@atomic/organism/AddMember/AddMember.organism";

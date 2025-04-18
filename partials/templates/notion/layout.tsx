@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useState } from "react";
 import usePages from "./hooks/usePages";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faGear } from "@fortawesome/pro-light-svg-icons";
 import { NOTION } from "data/apps";

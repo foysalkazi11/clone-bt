@@ -1,9 +1,9 @@
 import { useLazyQuery, useMutation } from "@apollo/client";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Headline from "@atomic/molecules/Headline/Headline.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { faTimes, faUserGear } from "@fortawesome/pro-light-svg-icons";

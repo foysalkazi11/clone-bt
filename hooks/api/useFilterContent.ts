@@ -1,4 +1,4 @@
-import { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import { FileBundleSortEnum, MediaTypeEnum } from "@type/graphql";
 import { useMemo, useState, useCallback } from "react";
 import {

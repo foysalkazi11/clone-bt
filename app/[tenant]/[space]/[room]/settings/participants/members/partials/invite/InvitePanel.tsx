@@ -28,7 +28,7 @@ import {
   GET_ALL_GROUPS_FOR_A_SPACE,
   VIEW_ITEMS_IN_A_USER_GROUP,
 } from "@graphql/collection.graphql";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 
 interface InvitePanelProps {

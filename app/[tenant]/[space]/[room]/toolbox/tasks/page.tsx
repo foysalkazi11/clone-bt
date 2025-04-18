@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import AccordionGeneral from "@atomic/atoms/Accordion/AccordionGeneral.Component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { AccordionHeader } from "@atomic/pages/dashboard/Dashboard";
 import RecentSpaces from "@atomic/pages/dashboard/dashboardComponents/RecentSpaces.component";

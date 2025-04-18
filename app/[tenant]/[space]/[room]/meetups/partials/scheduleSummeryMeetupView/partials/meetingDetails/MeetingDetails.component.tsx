@@ -4,14 +4,14 @@ import {
   GetAScheduleMeetupDetailsViewQuery,
   MeetingJoinStatusEnum,
 } from "@type/graphql";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faCalendarDays,
   faCalendarPlus,
   faMinus,
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMutation, useQuery } from "@apollo/client";

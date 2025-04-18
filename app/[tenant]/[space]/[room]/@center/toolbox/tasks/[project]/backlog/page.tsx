@@ -5,8 +5,8 @@ import Sprint from "./partials/sprints/Sprint";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_SPRINTS } from "@graphql/tasks.graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faTasks,

@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./ScheduleMeetup.module.scss";
 import { MeetupPanel } from "../../page";
-import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import Schedule from "./partials/schedule/Schedule.component";
 import Invite from "./partials/invitation/Invite.component";
 import {
@@ -45,7 +45,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import ScheduleMeetingSettings from "./partials/settings/ScheduleMeetingSettings.component";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 

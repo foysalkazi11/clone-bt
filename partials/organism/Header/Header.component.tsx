@@ -1,4 +1,4 @@
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Link from "next/link";
 import React from "react";
 import styles from "./Header.module.scss";

@@ -1,6 +1,6 @@
 "use client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faCircleCheck,
@@ -43,7 +43,7 @@ import getUserName from "utils/string/userName";
 import notification from "library/notification";
 import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import { GuestRequestActionTypes } from "@av-meetup-core/types/guest-request-action.types";
 import {
   AVMeetupParticipantRoleType,

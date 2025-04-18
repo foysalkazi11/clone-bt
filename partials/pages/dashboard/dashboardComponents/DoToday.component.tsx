@@ -5,7 +5,7 @@ import { faCalendarDay, faInfo } from "@fortawesome/pro-solid-svg-icons";
 import { AccordionHeader } from "../Dashboard";
 import { faEllipsisVertical, faTasks } from "@fortawesome/pro-light-svg-icons";
 import { useState } from "react";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import CheckboxTwo from "@atomic/atoms/Forms/checkbox/CheckBoxTwo.component";
 
 const DoToday = () => {

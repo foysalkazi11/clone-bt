@@ -13,7 +13,7 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useNavigation from "hooks/useNavigation";
 
 import styles from "../Viewer.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
 import { usePanel } from "context/Panel.context";

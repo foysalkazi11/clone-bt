@@ -1,11 +1,10 @@
 import React, { useEffect, useRef } from "react";
 import styles from "./Invite.module.scss";
 import SentInvite from "./sentInvite/SentInvite.component";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import InviteUser from "./InviteUser/InviteUser.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
-import { TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
-import { TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
+import { TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -53,27 +52,6 @@ const Invite = ({
           <SentInvite />
         </TabContent>
       </TabMenu>
-
-      {/* <ToggleCard
-        noRoute
-        toggler={toggler}
-        setTogglerFunc={setToggler}
-        leftToggleHeading="Invite"
-        rightToggleHeading="Sent"
-        headingStyle={{
-          padding: "15px 5px",
-        }}
-      />
-      {toggler ? (
-        <InviteUser
-          handleInviteSubmit={handleInviteSubmit}
-          role={role}
-          inviteLabel="space"
-          inviteSubmittedLoading={inviteSubmittedLoading}
-        />
-      ) : (
-        <SentInvite />
-      )} */}
     </div>
   );
 };

@@ -14,8 +14,8 @@ import {
   faPen,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { useRouter } from "next/navigation";
 import routes from "routes";

@@ -1,7 +1,7 @@
 import React from "react";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { MeetupPanel } from "../../page";
-import { TabMenu, TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabMenu, TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import Schedule from "../scheduleMeetup/partials/schedule/Schedule.component";
 import MeetingDetails from "./partials/meetingDetails/MeetingDetails.component";
 import { useQuery } from "@apollo/client";

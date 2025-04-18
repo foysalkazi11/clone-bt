@@ -1,6 +1,6 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import styles from "./BreakoutRoom.module.scss";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { faBolt, faChevronRight } from "@fortawesome/pro-solid-svg-icons";
 import {
   faDoorClosed,

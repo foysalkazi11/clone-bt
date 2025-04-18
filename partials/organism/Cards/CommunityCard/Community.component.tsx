@@ -8,7 +8,7 @@ import {
 import { useUser } from "context/Auth.context";
 import React, { useState } from "react";
 import styles from "./Community.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   GET_ALL_SPACES,
   GET_MY_SPACES,

@@ -1,7 +1,7 @@
 import React, { useState, ReactNode, useEffect } from "react";
 import styles from "./Tabs.module.scss";
 import { IconDefinition } from "@fortawesome/pro-solid-svg-icons";
-import Icon from "../Icon/Icon.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 interface TabProps {
   label: string;

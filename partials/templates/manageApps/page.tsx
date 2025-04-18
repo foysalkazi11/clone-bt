@@ -1,6 +1,6 @@
 "use client";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faTools, faTrash } from "@fortawesome/pro-light-svg-icons";

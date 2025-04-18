@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./SortBy.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { faArrowDownArrowUp } from "@fortawesome/pro-light-svg-icons";
 import { FileBundleSortEnum } from "@type/graphql";
 

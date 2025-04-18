@@ -1,5 +1,5 @@
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
-import { TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import {
   FlowEnum,
   RingtonesQuery,

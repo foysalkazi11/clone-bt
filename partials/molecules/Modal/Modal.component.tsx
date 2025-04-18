@@ -4,7 +4,7 @@ import React, { Fragment } from "react";
 import ReactDOM from "react-dom";
 
 import styles from "./Modal.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 export interface ModalProps {
   /** To show modal */

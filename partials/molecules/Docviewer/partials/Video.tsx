@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import styles from "../Viewer.module.scss";
 import { TFile } from "@atomic/molecules/Post/partials/File";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faBackwardStep,
   faBackward,

@@ -5,7 +5,7 @@ import AvatarGrid from "@atomic/atoms/Avatar/AvatarGrid.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import IconButton, {
   IconButtonProps,
-} from "@atomic/atoms/IconButton/IconButton.component";
+} from "@atomic/ui/button/icon/IconButton.component";
 import {
   faEnvelope,
   faPause,
@@ -17,7 +17,7 @@ import { faStopwatch, faWebcam } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import WaveAnimation from "@atomic/atoms/svg/WaveAnimation.component";
 import DotAnimation from "@atomic/atoms/svg/DotAnimation.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 
 export interface DirectCallProps {
   show: boolean;

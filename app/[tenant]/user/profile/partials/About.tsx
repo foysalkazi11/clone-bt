@@ -1,4 +1,4 @@
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import GeneralTextFieldComponent from "@atomic/atoms/Forms/textfield/generalTextfield/GeneralTextField.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -6,7 +6,7 @@ import LocationSearch, {
   CityInfoType,
   TDropdownListObj,
 } from "@atomic/molecules/LocationSearch/LocationSearch.component";
-import { TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import { faAngleDown } from "@fortawesome/pro-light-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import IntlTelInputField from "@atomic/atoms/Forms/textfield/phoneNumber/IntlTelInputField.component";

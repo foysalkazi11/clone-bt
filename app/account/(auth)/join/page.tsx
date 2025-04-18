@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import styles from "./page.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEye, faEyeSlash } from "@fortawesome/pro-light-svg-icons";
 import { z } from "zod";

@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client";
-import { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
   faFolders,

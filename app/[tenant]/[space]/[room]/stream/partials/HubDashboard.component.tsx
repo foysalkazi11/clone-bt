@@ -1,4 +1,5 @@
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
+
 import Dashboard from "@atomic/pages/dashboard/Dashboard";
 import { faGrid2, faUsers } from "@fortawesome/pro-light-svg-icons";
 import {

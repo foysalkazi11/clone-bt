@@ -37,8 +37,8 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import ReactDOM from "react-dom";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import styles from "./MeetupDirectCall.module.scss";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);

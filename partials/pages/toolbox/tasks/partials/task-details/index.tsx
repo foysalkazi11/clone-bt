@@ -1,8 +1,8 @@
 "use client";
 import { useMutation, useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faEllipsisV,

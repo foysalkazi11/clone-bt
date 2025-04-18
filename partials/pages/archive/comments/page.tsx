@@ -7,7 +7,7 @@ import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import Comments, {
   CommentsProps,
 } from "@atomic/templates/comments/Comments.component";
-import { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import {
   faCommentSlash,
   faBarsStaggered,

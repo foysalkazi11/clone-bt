@@ -1,4 +1,4 @@
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faEllipsisV,
   faLightSwitch,
@@ -7,7 +7,7 @@ import {
 import React, { Fragment, useState } from "react";
 import Tickets from "../tickets/Tickets";
 import { SprintsQuery } from "@type/graphql";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import ActiveSprint from "./ActiveSprint";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faBoltLightning } from "@fortawesome/pro-solid-svg-icons";

@@ -1,8 +1,12 @@
-import { faEdit, faEllipsisV, faTrash } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faEdit,
+  faEllipsisV,
+  faTrash,
+} from "@fortawesome/pro-regular-svg-icons";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import Icon from "../Icon/Icon.component";
 import Menu from "./Menu.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 const meta: Meta<typeof Menu> = {
   title: "Atoms/Menu",

@@ -3,7 +3,7 @@ import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
 import Searchbox from "@atomic/molecules/Searchbox/Searchbox.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faGridRound2Plus, faPlus } from "@fortawesome/pro-regular-svg-icons";
 import APPS from "data/apps";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
