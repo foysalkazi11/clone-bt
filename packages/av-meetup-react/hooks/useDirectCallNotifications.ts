@@ -9,7 +9,10 @@ import { InitiateDirectCallArgs } from "@av-meetup-core/schemas/mutations/initat
 import { AcceptDirectCallArgs } from "@av-meetup-core/schemas/mutations/accept-direct-call.graphql";
 import { RejectDirectCallArgs } from "@av-meetup-core/schemas/mutations/reject-direct-call.graphql";
 import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
-import { EndDirectCallArgs, HangupDirectCallArgs } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
+import {
+  EndDirectCallArgs,
+  HangupDirectCallArgs,
+} from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import { AVParticipant } from "@av-meetup-core/types";
 import useJoinMeetup from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
@@ -52,7 +55,6 @@ type UseDirectCallNotificationsProps = {
       userId: string;
       reason?: string;
     }) => void;
-
   };
 };
 
@@ -123,10 +125,7 @@ export function useDirectCallNotifications({
         callbacks.onMeetNotAnswered,
       );
     if (callbacks.onMeetHangup)
-      channel?.bind(
-        DirectCallEventEnum.Hangup,
-        callbacks.onMeetHangup,
-      );
+      channel?.bind(DirectCallEventEnum.Hangup, callbacks.onMeetHangup);
 
     return () => {
       if (callbacks.onMeetInitiated)
@@ -155,10 +154,7 @@ export function useDirectCallNotifications({
           callbacks.onMeetNotAnswered,
         );
       if (callbacks.onMeetHangup)
-        channel?.unbind(
-          DirectCallEventEnum.Hangup,
-          callbacks.onMeetHangup,
-        );
+        channel?.unbind(DirectCallEventEnum.Hangup, callbacks.onMeetHangup);
     };
   }, [callbacks, channel]);
 
@@ -202,7 +198,6 @@ export function useDirectCallNotifications({
 
       const meetupInfo = await service?.getMeetup(data?.callId);
 
-      console.log("meetupInfo666666", meetupInfo);
       // handleJoinMeet(meetupInfo.id as string,
       //   meetupInfo.spaceId as string,
       //   );
@@ -214,7 +209,6 @@ export function useDirectCallNotifications({
         },
       );
 
-      console.log("acceptdirect", acceptdirect);
       return acceptdirect;
     },
     [service, actions],
@@ -230,8 +224,6 @@ export function useDirectCallNotifications({
         if (!meetupInfo?.id || !meetupInfo?.spaceId) {
           throw new Error("Invalid meetup info received");
         }
-
-        console.log("meetupInfo666666", meetupInfo);
 
         await actions.joinMeetup(meetupInfo.id, meetupInfo.spaceId, {
           audio: true, // or false, depending on user choice
@@ -289,6 +281,6 @@ export function useDirectCallNotifications({
     end,
     joinSoon,
     joincall,
-    hangup
+    hangup,
   };
 }
