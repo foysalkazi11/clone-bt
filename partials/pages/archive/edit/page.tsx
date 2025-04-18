@@ -16,16 +16,10 @@ import getFileExtension, {
 } from "utils/string/getFileExtension";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import MediaOptionsForEdit from "./partials/options/MediaOptions.component";
-import { useMutation } from "@apollo/client";
-import { EDIT_A_MEDIA_DATA } from "@graphql/shelf.graphql";
 import notification from "library/notification";
-import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { faTimes } from "@fortawesome/pro-light-svg-icons";
-import { useRouter } from "next/navigation";
-import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import MediaDetailsHeader from "../partials/header/MediaDetailsHeader.component";
-import { library } from "@fortawesome/fontawesome-svg-core";
 import routes from "routes";
+import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
 
 const mediaEditSchema = z.object({
   name: z.string().optional(), // Make optional
@@ -72,8 +66,8 @@ const ContentEdit = ({ params }: PageProps) => {
   const { media, mediaVersion, thumbnail, icon, userName, userImage } =
     useGetAMediaData(mediaId, setAccessType, setGroups);
 
-  const [updateAMediaData, { loading: mediaDateEditLoading }] =
-    useMutation(EDIT_A_MEDIA_DATA);
+  const { onMediaUpdate: updateAMediaData, loading: mediaDateEditLoading } =
+    useToUpdateMediaData();
 
   const methods = useForm({
     resolver: zodResolver(mediaEditSchema),
@@ -88,21 +82,17 @@ const ContentEdit = ({ params }: PageProps) => {
     }
     try {
       await updateAMediaData({
-        variables: {
-          input: {
-            editId: mediaId,
-            editableObject: {
-              ...rest,
-              name,
-              access: accessType,
-              users: participants.map((participant) => participant._id),
-              groupIds: groups.map((group) => group._id),
-              pricing: {
-                currency: rest?.pricing?.currency || "USD",
-                cost: rest?.pricing?.cost || 0,
-                discount: rest?.pricing?.discount || 0,
-              },
-            },
+        editId: mediaId,
+        editableObject: {
+          ...rest,
+          name,
+          access: accessType,
+          users: participants.map((participant) => participant._id),
+          groupIds: groups.map((group) => group._id),
+          pricing: {
+            currency: rest?.pricing?.currency || "USD",
+            cost: rest?.pricing?.cost || 0,
+            discount: rest?.pricing?.discount || 0,
           },
         },
       });

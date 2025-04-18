@@ -32,19 +32,19 @@ const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
   const [participants, setParticipants] = participantsState;
   const [groups, setGroups] = groupsState;
 
-  const { data } = useQuery(GET_ALL_ADDED_MEMBER_OF_SHELF_CONTENT, {
-    variables: {
-      input: {
-        mediaId: mediaId,
-      },
-    },
-    skip: participants.length > 0,
-    onCompleted: (data) => {
-      if (data && data.getAllMembersOfAContent.length > 0) {
-        setParticipants(data.getAllMembersOfAContent);
-      }
-    },
-  });
+  // const { data } = useQuery(GET_ALL_ADDED_MEMBER_OF_SHELF_CONTENT, {
+  //   variables: {
+  //     input: {
+  //       mediaId: mediaId,
+  //     },
+  //   },
+  //   skip: participants.length > 0,
+  //   onCompleted: (data) => {
+  //     if (data && data.getAllMembersOfAContent.length > 0) {
+  //       setParticipants(data.getAllMembersOfAContent);
+  //     }
+  //   },
+  // });
 
   return (
     <div className={styles.mediaOptionsEditContainer}>
