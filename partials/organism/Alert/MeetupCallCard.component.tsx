@@ -27,6 +27,8 @@ export interface DirectCallProps {
   onMessage?: () => void;
   onWait?: () => void;
   onHangup?: () => void;
+  onLeaveMeeting?: () => void;
+  onLeaveMeetingForAll?: () => void;
   users: {
     _id: string;
     displayName: string;
@@ -113,6 +115,8 @@ export const DirectCallActionButtons = (
     onHangup = () => {},
     onMessage = () => {},
     onWait = () => {},
+    onLeaveMeeting = () => {},
+    onLeaveMeetingForAll = () => {},
     cardUser = "Receiver",
     isInAlreadyMeetup = false,
     showActionBtnLabel = true,
