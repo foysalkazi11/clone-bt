@@ -3002,6 +3002,7 @@ export type Mutation = {
   createThumbUploadNotification?: Maybe<ThumbUploadConfirmation>;
   deleteAGroup: Scalars["String"]["output"];
   deleteAMessage: Scalars["String"]["output"];
+  deleteAStory: Scalars["String"]["output"];
   deleteAnApplicationForAdmin: Scalars["String"]["output"];
   deleteAnApplicationForUser: Scalars["String"]["output"];
   deleteFileInfo: Scalars["String"]["output"];
@@ -3332,6 +3333,10 @@ export type MutationDeleteAGroupArgs = {
 
 export type MutationDeleteAMessageArgs = {
   messageId: Scalars["String"]["input"];
+};
+
+export type MutationDeleteAStoryArgs = {
+  storyId: Scalars["String"]["input"];
 };
 
 export type MutationDeleteAnApplicationForAdminArgs = {
@@ -12937,6 +12942,15 @@ export type StorySummaryFragment = {
   storyType: StoryTypeEnum;
   vision?: string | null;
   story?: string | null;
+  createdAt?: any | null;
+  owner?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  parentId?: { __typename?: "SimpleStory"; _id: string; name: string } | null;
 };
 
 export type StoryFragment = {
@@ -12983,6 +12997,19 @@ export type GetStoriesQuery = {
       storyType: StoryTypeEnum;
       vision?: string | null;
       story?: string | null;
+      createdAt?: any | null;
+      owner?: {
+        __typename?: "UserProfile";
+        _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        displayName: string;
+      } | null;
+      parentId?: {
+        __typename?: "SimpleStory";
+        _id: string;
+        name: string;
+      } | null;
     }>;
   };
 };
@@ -13013,6 +13040,15 @@ export type CreateStoryMutation = {
     storyType: StoryTypeEnum;
     vision?: string | null;
     story?: string | null;
+    createdAt?: any | null;
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string; name: string } | null;
   };
 };
 
@@ -19228,6 +19264,31 @@ export const StorySummaryFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "storyType" } },
           { kind: "Field", name: { kind: "Name", value: "vision" } },
           { kind: "Field", name: { kind: "Name", value: "story" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },
@@ -38022,6 +38083,31 @@ export const GetStoriesDocument = {
           { kind: "Field", name: { kind: "Name", value: "storyType" } },
           { kind: "Field", name: { kind: "Name", value: "vision" } },
           { kind: "Field", name: { kind: "Name", value: "story" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },
@@ -38156,6 +38242,31 @@ export const CreateStoryDocument = {
           { kind: "Field", name: { kind: "Name", value: "storyType" } },
           { kind: "Field", name: { kind: "Name", value: "vision" } },
           { kind: "Field", name: { kind: "Name", value: "story" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
         ],
       },
     },

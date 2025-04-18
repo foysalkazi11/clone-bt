@@ -4,7 +4,7 @@ import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import useNavigation from "hooks/useNavigation";
 import React, { useEffect, useState } from "react";
 import styles from "./page.module.scss";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import Button from "@atomic/ui/button/default/Button.component";
 import MediaDetails from "./partials/details/MediaDetails.component";
 import { z } from "zod";

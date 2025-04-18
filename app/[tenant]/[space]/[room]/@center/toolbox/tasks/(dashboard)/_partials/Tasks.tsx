@@ -29,7 +29,6 @@ import { useSearchParams } from "next/navigation";
 
 import React, { Fragment, useState } from "react";
 import routes from "routes";
-import getUser from "utils/server/getUser";
 import getUserName from "utils/string/userName";
 
 interface TasksProps {

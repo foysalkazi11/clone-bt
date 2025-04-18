@@ -5,7 +5,7 @@ import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment } from "react";
 import styles from "./page.module.scss";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import FileUpload, {

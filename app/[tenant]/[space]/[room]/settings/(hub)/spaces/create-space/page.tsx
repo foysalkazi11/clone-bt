@@ -40,7 +40,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import { UseData } from "@atomic/organism/invite/InviteUser/InviteUser.component";
 import Button from "@atomic/ui/button/default/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";

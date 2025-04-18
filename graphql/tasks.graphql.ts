@@ -8,6 +8,17 @@ gql(`
     storyType
     vision
     story
+    owner {
+      _id
+      firstName
+      lastName
+      displayName
+    }
+    parentId {
+      _id
+      name
+    }
+    createdAt
   }
 `);
 

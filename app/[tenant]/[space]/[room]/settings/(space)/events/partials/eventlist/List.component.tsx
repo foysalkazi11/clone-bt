@@ -6,7 +6,7 @@ import React, { Fragment, useMemo, useState } from "react";
 import styles from "./List.module.scss";
 import { useSpace } from "context/Space.context";
 import Options from "@atomic/molecules/options/Options.component";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";

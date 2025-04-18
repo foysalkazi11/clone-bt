@@ -7,7 +7,7 @@ import styles from "./Form.module.scss";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import { CREATE_ROOM } from "@graphql/room.graphql";
 import publish from "utils/publish";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
