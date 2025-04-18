@@ -1,4 +1,6 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import { faChevronDown, faChevronUp } from "@fortawesome/pro-regular-svg-icons";
 import Tippy from "@tippyjs/react";
 import React, { useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
@@ -31,7 +33,7 @@ const Select = (props: SelectProps) => {
   };
   return (
     <fieldset>
-      <label className="block mb-1 text-black text-base font-medium">
+      <label className="block mb-1 ml-2 text-black text-base font-medium">
         {label}
       </label>
       <Tippy
@@ -41,33 +43,22 @@ const Select = (props: SelectProps) => {
         visible={visible}
         onClickOutside={() => setVisible(false)}
         content={<Options values={options} onChange={onSelectOption} />}
-        popperOptions={{
-          modifiers: [
-            // {
-            //   name: "offset",
-            //   options: {
-            //     offset: [0, 0], // [skid, distance]
-            //   },
-            // },
-            {
-              name: "matchWidth",
-              enabled: true,
-              phase: "beforeWrite",
-              requires: ["computeStyles"],
-              fn({ state }) {
-                state.styles.popper.width = `${state.rects.reference.width}px`;
-              },
-            },
-          ],
-        }}
       >
         <button
-          className={`flex items-center gap-1 w-full py-2 px-1 hover:bg-gray-100 rounded-md ${
+          className={`group flex items-center justify-between gap-1 p-2 hover:bg-gray-100 rounded-md ${
             visible ? "bg-gray-100" : ""
           }`}
           onClick={() => setVisible(!visible)}
         >
           {getSelectedLabel()}
+
+          <span
+            className={`transition-transform duration-200 ml-2 opacity-0 group-hover:opacity-100 ${
+              visible ? "rotate-180 opacity-100" : "rotate-0"
+            }`}
+          >
+            <Icon icon={faChevronDown} />
+          </span>
         </button>
       </Tippy>
       <select className="overflow-hidden h-0 w-0 opacity-0"></select>
