@@ -188,9 +188,11 @@ const MeetupDirectCall = () => {
           joiningSoonDelayMinutes: data?.delayMinutes,
         }));
       },
-      onMeetEnded: (data) => {
+      onMeetEnded: async (data) => {
         console.log("onMeetEnded", data);
-
+        await actions.leaveMeetup();
+        await actions.disableCamera();
+        await actions.disableMicrophone();
         setDirectCallState((pre) => ({
           ...pre,
           ...directCallDefaultData,
@@ -303,6 +305,7 @@ const MeetupDirectCall = () => {
       onJoin:
         userSide === "Caller"
           ? async () => {
+              endRingtone();
               await joincall({
                 callId: currentFeedbackData?.callId,
                 callerId:
@@ -310,9 +313,9 @@ const MeetupDirectCall = () => {
                 receiverId:
                   receiverData?.userId || currentFeedbackData?.receiver?.userId,
               });
-              endRingtone();
             }
           : async () => {
+              endRingtone();
               await accept({
                 callId: currentFeedbackData?.callId,
                 callerId:
@@ -320,8 +323,6 @@ const MeetupDirectCall = () => {
                 receiverId:
                   receiverData?.userId || currentFeedbackData?.receiver?.userId,
               });
-
-              endRingtone();
             },
       onReject: async () => {
         try {
@@ -349,6 +350,7 @@ const MeetupDirectCall = () => {
         endRingtone();
       },
       onHangup: async () => {
+        endRingtone();
         await end({
           callId: currentFeedbackData?.callId,
           callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
@@ -359,45 +361,67 @@ const MeetupDirectCall = () => {
           ...pre,
           ...directCallDefaultData,
         }));
-        endRingtone();
       },
       onLeaveMeeting: async () => {
-        await actions.leaveMeetup();
-        await actions.disableCamera();
-        await actions.disableMicrophone();
-
-        setDirectCallState((pre) => ({
-          ...pre,
-          ...directCallDefaultData,
-        }));
         endRingtone();
+        try {
+          //  await end({
+          //    callId: currentFeedbackData?.callId,
+          //    callerId:
+          //      callerData?.userId || currentFeedbackData?.caller?.userId,
+          //    receiverId:
+          //      receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          //  });
+
+          await actions.leaveMeetup();
+          await actions.disableCamera();
+          await actions.disableMicrophone();
+
+          setDirectCallState((pre) => ({
+            ...pre,
+            ...directCallDefaultData,
+          }));
+        } catch (error) {
+          console.log(error);
+        }
       },
       onLeaveMeetingForAll: async () => {
-        await actions.exitForAll((currentFeedbackData?.callId as string) || "");
-        await actions.disableCamera();
-        await actions.disableMicrophone();
-        handleUpdateMeetStatus({
-          createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
-          editId: (currentFeedbackData?.callId as string) || "",
-        });
-
-        setDirectCallState((pre) => ({
-          ...pre,
-          ...directCallDefaultData,
-        }));
         endRingtone();
+        try {
+          await end({
+            callId: currentFeedbackData?.callId,
+            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          });
+          await actions.exitForAll(
+            (currentFeedbackData?.callId as string) || "",
+          );
+          await actions.disableCamera();
+          await actions.disableMicrophone();
+          // handleUpdateMeetStatus({
+          //   createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
+          //   editId: (currentFeedbackData?.callId as string) || "",
+          // });
+
+          setDirectCallState((pre) => ({
+            ...pre,
+            ...directCallDefaultData,
+          }));
+        } catch (error) {}
       },
 
-      onWait: () => {
-        hold({
+      onWait: async () => {
+        endRingtone();
+        await hold({
           callId: currentFeedbackData?.callId,
           userId: callerData?.userId || currentFeedbackData?.caller?.userId,
         });
-        endRingtone();
       },
 
       onMessage: async () => {
         try {
+          endRingtone();
           await reject({
             callId: currentFeedbackData?.callId,
             callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
@@ -408,11 +432,13 @@ const MeetupDirectCall = () => {
             ...pre,
             ...directCallDefaultData,
           }));
-          endRingtone();
+
           startConversation([
             receiverData?.userId || currentFeedbackData?.receiver?.userId,
           ]);
-        } catch (error) {}
+        } catch (error) {
+          console.log(error);
+        }
         // sendMessage("Message");
       },
 
@@ -441,7 +467,6 @@ const MeetupDirectCall = () => {
     joinSoon,
     end,
     actions,
-    handleUpdateMeetStatus,
     hold,
     startConversation,
   ]);
@@ -705,11 +730,11 @@ const MeetupDurationWithMenu = ({
         title: "End Call",
         icon: faRectangleXmark,
         // isSelected: "TIMER" === meetupTimer,
-        handler: endCall,
+        handler: endCallForAll,
       },
     ];
     return menu;
-  }, [actions, endCall, state.isMicrophoneEnabled]);
+  }, [actions, endCall, endCallForAll, state.isMicrophoneEnabled]);
 
   return (
     <div
