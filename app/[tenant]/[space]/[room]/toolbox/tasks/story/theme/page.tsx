@@ -11,6 +11,8 @@ import {
   faShareNodes,
   faTimes,
   faUpRightAndDownLeftFromCenter,
+  faArrowUpRightAndArrowDownLeftFromCenter,
+  faEllipsis,
 } from "@fortawesome/pro-regular-svg-icons";
 import { faInfoCircle } from "@fortawesome/pro-solid-svg-icons";
 import { EDIT_THEME, GET_THEME } from "@graphql/tasks.graphql";
@@ -101,7 +103,6 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
   );
 
   const formValues = watch();
-  console.log(formValues);
   const submitHandler = useMemo(
     () => handleSubmit(onSubmit),
     [handleSubmit, onSubmit],
@@ -126,11 +127,22 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
   return (
     <FormProvider {...methods}>
       <Actionbar
-        title="About Theme"
+        title={theme?.id || ""}
         titlePrefix={
-          <Icon icon={faInfoCircle} color="primary" className="mr-2" />
+          <Icon
+            icon={themeMeta.icon}
+            color={themeMeta.color}
+            size={24}
+            className="mr-2"
+          />
         }
       >
+        <IconButton
+          icon={faArrowUpRightAndArrowDownLeftFromCenter}
+          className="mr-2"
+        />
+        <IconButton icon={faShareNodes} className="mr-2" />
+        <IconButton icon={faEllipsis} className="mr-2" />
         <IconButton
           icon={faTimes}
           variant="outline"
@@ -147,26 +159,7 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
         />
       </Actionbar>
       <section className="p-6 h-[calc(100vh-(var(--header)*2))] overflow-auto scrollbar scrollbar-2">
-        <header className="flex justify-between items-center">
-          <h4 className="text-xl flex items-center text-fg-dark">
-            <Icon
-              icon={themeMeta.icon}
-              color={themeMeta.color}
-              size={24}
-              className="mr-1"
-            />
-            {theme?.id}
-          </h4>
-          <div>
-            <IconButton
-              icon={faUpRightAndDownLeftFromCenter}
-              className="mr-1"
-            />
-            <IconButton icon={faShareNodes} className="mr-1" />
-            <IconButton icon={faEllipsisV} />
-          </div>
-        </header>
-        <fieldset className="mt-4">
+        <fieldset>
           <input
             placeholder="Enter a title"
             className="w-full text-[21px] font-medium hover:bg-gray-100 py-1 text-black focus:outline-none placeholder-fg-dark"
