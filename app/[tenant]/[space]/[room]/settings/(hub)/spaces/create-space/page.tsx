@@ -31,18 +31,18 @@ import {
   faUsers,
 } from "@fortawesome/pro-light-svg-icons";
 import { SPACE_TYPE, SPACE_ACCESS } from "data/spaces";
-import SaveButton from "@atomic/atoms/Button/Save.component";
+import SaveButton from "@atomic/ui/button/default/Save.component";
 import { useRouter } from "next/navigation";
 import notification from "library/notification";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import { UseData } from "@atomic/organism/invite/InviteUser/InviteUser.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import ParticipantList from "./partials/participantList/ParticipantList.component";
 import CollectionList from "./partials/groupList/GroupList.component";

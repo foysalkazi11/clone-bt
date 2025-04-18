@@ -2,7 +2,7 @@ import { format, parseISO } from "date-fns";
 import React, { Fragment } from "react";
 import styles from "./Post.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faThumbTack,
   faReply,
@@ -23,7 +23,7 @@ import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import EmojiKeyboard, { Emojis } from "./partials/Emoji";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { useUser } from "context/Auth.context";
 import { EmojiClickData } from "emoji-picker-react";
 import { MessageParams } from "@atomic/organism/Threads/types";
@@ -146,7 +146,9 @@ const Post = (props: PostProps) => {
     <article
       ref={postRef}
       className={styles.post}
-      style={isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}}
+      style={
+        isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}
+      }
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
       <button onClick={() => navigate("right", participantURL)}>

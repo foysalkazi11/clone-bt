@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import styles from "./TagInput.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import { faPlus } from "@fortawesome/pro-solid-svg-icons";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 interface TagInputProps {
   onAdd: (value: string) => void;

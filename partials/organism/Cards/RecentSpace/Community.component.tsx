@@ -8,7 +8,7 @@ import {
 import React from "react";
 
 import styles from "./Community.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import routes from "routes";
 import {
   EntityEnum,

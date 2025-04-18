@@ -18,7 +18,7 @@ import {
   faCircleQuestion,
   faHourglassStart,
 } from "@fortawesome/pro-solid-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { MeetingJoinStatusEnum as MeetingJoinStatusEnumMeetup } from "@av-meetup-core/enums";
 
 const columnHelper = createColumnHelper<TRequestList>();

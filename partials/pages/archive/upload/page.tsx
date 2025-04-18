@@ -1,11 +1,11 @@
 "use client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment } from "react";
 import styles from "./page.module.scss";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import FileUpload, {

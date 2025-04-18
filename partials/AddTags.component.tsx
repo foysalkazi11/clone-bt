@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Tag from "@atomic/atoms/Tag/Tag.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";

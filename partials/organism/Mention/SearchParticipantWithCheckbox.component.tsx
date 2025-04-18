@@ -12,7 +12,7 @@ import imagePaths from "configs/images";
 import Tag from "@atomic/atoms/Tag/Tag.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import { RoleType } from "@type/graphql";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faPaperPlane } from "@fortawesome/pro-light-svg-icons";
 import Status from "@atomic/atoms/Status/Status.component";
 

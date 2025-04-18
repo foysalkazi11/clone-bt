@@ -1,14 +1,14 @@
 "use client";
 import { useMutation, useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
-  faEllipsisV,
+  faEllipsis,
   faShareNodes,
   faTimes,
-  faUpRightAndDownLeftFromCenter,
+  faArrowUpRightAndArrowDownLeftFromCenter,
 } from "@fortawesome/pro-regular-svg-icons";
 import { faInfoCircle } from "@fortawesome/pro-solid-svg-icons";
 import {
@@ -149,13 +149,16 @@ const TaskDetail = () => {
             icon={taskType.icon}
             color={taskType.color}
             size={24}
-            className="mr-1"
+            className="mr-2"
           />
         }
       >
-        <IconButton icon={faUpRightAndDownLeftFromCenter} className="mr-1" />
-        <IconButton icon={faShareNodes} className="mr-1" />
-        <IconButton icon={faEllipsisV} className="mr-1" />
+        <IconButton
+          icon={faArrowUpRightAndArrowDownLeftFromCenter}
+          className="mr-2"
+        />
+        <IconButton icon={faShareNodes} className="mr-2" />
+        <IconButton icon={faEllipsis} className="mr-2" />
         <IconButton
           icon={faTimes}
           variant="outline"

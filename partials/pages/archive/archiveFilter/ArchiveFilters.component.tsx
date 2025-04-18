@@ -24,7 +24,7 @@ import { FlowDict } from "data/shelf";
 import { getAvatarPath } from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useSpace } from "context/Space.context";

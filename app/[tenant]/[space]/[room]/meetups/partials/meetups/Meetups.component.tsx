@@ -4,8 +4,8 @@ import { faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
 import React, { useMemo, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faCirclePlay,
@@ -21,7 +21,7 @@ import {
   faLink,
   faLinkSimple,
 } from "@fortawesome/pro-light-svg-icons";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import { MeetupPanel } from "../../page";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -386,7 +386,7 @@ const SingleMeetup = ({
   const isMeetup = meetup ? true : false;
 
   const handleRedirectMirrorPage = React.useCallback(
-   (mirrorId: string, spaceId: string) => {
+    (mirrorId: string, spaceId: string) => {
       const mirrorRoute = toSpace(
         {
           space: spaceId || (space as string),

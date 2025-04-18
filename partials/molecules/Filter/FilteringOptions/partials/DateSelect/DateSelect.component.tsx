@@ -3,7 +3,7 @@ import TabFilterOption from "../TabFilterOption/TabFilterOpiton.component";
 import styles from "./DateSelect.module.scss";
 import { useForm } from "react-hook-form";
 import { isEmptyObj } from "utils/object";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 
 import notification from "library/notification";
 import { formatDateForJoinDate, isGreaterThanValid } from "../utils";

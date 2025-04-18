@@ -1,5 +1,5 @@
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
-import { TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import React from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { faTimes, faTrash } from "@fortawesome/pro-regular-svg-icons";
@@ -8,7 +8,7 @@ import styles from "./FormBuilder.module.scss";
 
 import { TEvent, formDefault } from "../Form.schema";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 const defaultOptions = [
   { id: "Short Textfield", value: "Short Textfield" },

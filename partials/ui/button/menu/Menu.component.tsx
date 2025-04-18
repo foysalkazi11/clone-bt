@@ -1,13 +1,13 @@
 import { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import Link from "next/link";
 import React, { Fragment, useEffect, useRef } from "react";
-import Icon from "../Icon/Icon.component";
 import { TippyPopover } from "library/tippy";
 import Popover from "@popperjs/core";
 import { Instance } from "tippy.js";
 import styles from "./Menu.module.scss";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { Drawer } from "vaul";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 export type TMenu = {
   title: string;

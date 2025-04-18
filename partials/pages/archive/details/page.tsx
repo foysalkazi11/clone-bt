@@ -9,13 +9,13 @@ import Comments from "./partials/Comments";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
 import MediaInlineEdit from "./partials/MediaInlineEdit.component";
 import MediaOptionsForEdit from "../edit/partials/options/MediaOptions.component";
 import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
-import Button from "@atomic/atoms/Button/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import getFileExtension from "utils/string/getFileExtension";
+import Button from "@atomic/ui/button/default/Button.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 
 const mediaEditSchema = z.object({
   name: z.string().optional(), // Make optional

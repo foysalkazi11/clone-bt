@@ -4,7 +4,7 @@ import { ParticipantPanel } from "../participants/Participants.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import styles from "./AddParticipant.module.scss";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useMeetupContext } from "context/Meetup.context";

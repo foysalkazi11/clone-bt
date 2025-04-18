@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";

@@ -7,7 +7,7 @@ import React, { useMemo, useRef } from "react";
 import styles from "./Actionbar.module.scss";
 import IconButton, {
   IconButtonProps,
-} from "@atomic/atoms/IconButton/IconButton.component";
+} from "@atomic/ui/button/icon/IconButton.component";
 import { SPACE_SETTINGS_MENU, LIBRARY_MENU } from "data/menu";
 import { usePathname, useRouter } from "next/navigation";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";

@@ -14,9 +14,9 @@ import {
   GET_A_SCHEDULE_MEETUP_INVITE_LIST,
   SEND_MESSAGES_TO_MEET_PARTICIPANTS,
 } from "@graphql/meetup.graphql";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
 import { CreateMeetInviteInput } from "@type/graphql";
 import useCreateNewMeetingInvite from "hooks/api/meetup/useCreateNewMeetingInvite";

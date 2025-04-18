@@ -10,11 +10,11 @@ import {
   faPencil,
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useNavigation from "hooks/useNavigation";
 import { useRoom } from "context/Room.context";
 import { useMeetupContext } from "context/Meetup.context";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { useMutation, useQuery } from "@apollo/client";
 import notification from "library/notification";
 import {

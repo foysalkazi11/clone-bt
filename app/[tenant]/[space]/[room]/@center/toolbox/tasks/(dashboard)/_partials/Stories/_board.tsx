@@ -1,43 +1,33 @@
-import { useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
+import { TStory } from "@atomic/pages/toolbox/tasks/types";
 import {
+  faInfoCircle,
   faCommentLines,
   faEllipsisV,
-  faInfoCircle,
-} from "@fortawesome/pro-regular-svg-icons";
-import { GET_ALL_STORY } from "@graphql/tasks.graphql";
-import { GetStoriesQuery } from "@type/graphql";
+} from "@fortawesome/pro-solid-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
-import React, { Fragment, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import React from "react";
 import routes from "routes";
 
-const Stories = () => {
-  const params = useParams<Params>();
-  const [page, setPage] = useState(1);
-  const { data } = useQuery(GET_ALL_STORY, {
-    variables: {
-      getAllStoriesInput2: {
-        space: params.space,
-        limit: 100,
-      },
-    },
-  });
+interface StoryBoardProps {
+  stories: TStory[];
+}
+const StoryBoard = ({ stories }: StoryBoardProps) => {
   return (
-    <Fragment>
-      <p className="my-4">{data?.getAllStories.total || 0} Results</p>
-      <ul className="grid grid-cols-3 gap-4">
-        {data?.getAllStories.stories.map((story) => (
-          <Story key={story._id} {...story} />
-        ))}
-      </ul>
-    </Fragment>
+    <ul className="grid grid-cols-3 gap-4">
+      {stories.map((story) => (
+        <Story key={story._id} {...story} />
+      ))}
+    </ul>
   );
 };
 
-const Story = (props: GetStoriesQuery["getAllStories"]["stories"][number]) => {
+export default StoryBoard;
+
+const Story = (props: TStory) => {
   const { name, story, storyType, vision, id, _id } = props;
   const type = STORY_TYPE[storyType];
   const searchParams = useSearchParams();
@@ -72,5 +62,3 @@ const Story = (props: GetStoriesQuery["getAllStories"]["stories"][number]) => {
     </li>
   );
 };
-
-export default Stories;

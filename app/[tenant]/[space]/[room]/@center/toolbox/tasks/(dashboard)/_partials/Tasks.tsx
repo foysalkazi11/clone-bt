@@ -2,7 +2,7 @@
 import { useQuery } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import Table from "@atomic/molecules/Table/Table.component";
 import {
   ISSUE_TYPES,
@@ -29,7 +29,6 @@ import { useSearchParams } from "next/navigation";
 
 import React, { Fragment, useState } from "react";
 import routes from "routes";
-import getUser from "utils/server/getUser";
 import getUserName from "utils/string/userName";
 
 interface TasksProps {

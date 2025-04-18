@@ -5,7 +5,7 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { ModalProps } from "@atomic/molecules/Modal/Modal.component";
 import { CREATE_ARCHIVE, EDIT_SHELF } from "@graphql/shelf.graphql";
 import React, { useEffect, useMemo, useState } from "react";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faFolders, faTimes } from "@fortawesome/pro-regular-svg-icons";
 
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";

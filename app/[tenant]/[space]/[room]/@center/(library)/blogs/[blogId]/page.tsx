@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery } from "@apollo/client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import BlogDetails from "@atomic/pages/blog/details/page";
 import {

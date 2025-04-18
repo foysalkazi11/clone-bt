@@ -4,7 +4,7 @@ import styles from "./CreateMeetupNow.module.scss";
 import { MeetupPanel } from "../../page";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { zodResolver } from "@hookform/resolvers/zod";

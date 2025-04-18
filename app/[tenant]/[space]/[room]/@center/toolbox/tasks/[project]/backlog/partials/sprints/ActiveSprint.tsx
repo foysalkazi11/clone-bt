@@ -4,7 +4,7 @@ import DateTimePicker from "@atomic/atoms/Forms/datepicker/DateTimePicker.compon
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
 import { faTimes } from "@fortawesome/pro-solid-svg-icons";
 import { CREATE_SPRINT, EDIT_SPRINT } from "@graphql/tasks.graphql";

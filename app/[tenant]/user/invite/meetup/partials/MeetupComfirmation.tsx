@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import styles from "../partials/page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCalendarDays, faPlus } from "@fortawesome/pro-regular-svg-icons";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { useMutation, useQuery } from "@apollo/client";
 import {
@@ -20,7 +20,7 @@ import { MeetingJoinStatusEnum } from "@type/graphql";
 import { faBadgeCheck } from "@fortawesome/pro-solid-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "library/notification";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faMinus } from "@fortawesome/pro-light-svg-icons";
 
 type MeetupConfirmationProps = PageProps & {

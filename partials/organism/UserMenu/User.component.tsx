@@ -1,6 +1,6 @@
 "use client";
 import Avatar, { AvatarProps } from "@atomic/atoms/Avatar/Avatar.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import {
   faUser,
   faRightFromBracket,
@@ -16,7 +16,7 @@ import React, { useMemo, useState } from "react";
 import routes from "routes";
 import styles from "./UserMenu.module.scss";
 import Link from "next/link";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faCommentLines,
   faCameraWeb,

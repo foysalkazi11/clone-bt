@@ -13,14 +13,14 @@ import { EDIT_TENANT, GET_TENANT } from "@graphql/tenant.graphql";
 import { uploadImageByPath } from "utils/image/uploadImage";
 import imagePaths, { getTenantImage } from "configs/images";
 import { toastSuccess } from "library/toast";
-import SaveButton from "@atomic/atoms/Button/Save.component";
+import SaveButton from "@atomic/ui/button/default/Save.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import routes from "routes";
 import { useRouter } from "next/navigation";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCloudArrowUp, faUpload } from "@fortawesome/pro-regular-svg-icons";
 import Upload from "@atomic/organism/Upload/Upload.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import useNavigation from "hooks/useNavigation";
@@ -90,7 +90,6 @@ const TenantProfile = ({ params }: PageProps) => {
         true,
       );
       logoUrl = data?.data?.image;
-     
     } else logoUrl = logo;
 
     if (banner instanceof File) {

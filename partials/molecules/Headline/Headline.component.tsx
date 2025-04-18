@@ -2,7 +2,7 @@ import React, { Fragment } from "react";
 
 import styles from "./Headline.module.scss";
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faTimes } from "@fortawesome/pro-regular-svg-icons";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 

@@ -1,24 +1,20 @@
 "use client";
 import { useMutation, useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
+
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { ISSUE_TYPES } from "@atomic/pages/toolbox/tasks/data/Backlog";
 import {
   faEllipsisV,
   faShareNodes,
   faTimes,
   faUpRightAndDownLeftFromCenter,
+  faArrowUpRightAndArrowDownLeftFromCenter,
+  faEllipsis,
 } from "@fortawesome/pro-regular-svg-icons";
-import { faInfoCircle } from "@fortawesome/pro-solid-svg-icons";
-import {
-  EDIT_MEGADO,
-  EDIT_THEME,
-  GET_MEGADO,
-  GET_THEME,
-} from "@graphql/tasks.graphql";
-import { IssueEnum, StoryTypeEnum } from "@type/graphql";
+import { EDIT_MEGADO, GET_MEGADO } from "@graphql/tasks.graphql";
+import { StoryTypeEnum } from "@type/graphql";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,7 +23,6 @@ import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
 import Properties from "./partials/Properties";
 import { format } from "date-fns";
 import useDebounce from "hooks/utils/useDebounceFn";
-import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 
@@ -102,7 +97,6 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
   );
 
   const formValues = watch();
-  console.log(formValues);
   const submitHandler = useMemo(
     () => handleSubmit(onSubmit),
     [handleSubmit, onSubmit],
@@ -127,11 +121,22 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
   return (
     <FormProvider {...methods}>
       <Actionbar
-        title="About Mega Do"
+        title={theme?.id || ""}
         titlePrefix={
-          <Icon icon={faInfoCircle} color="primary" className="mr-2" />
+          <Icon
+            icon={megaDoMeta.icon}
+            color={megaDoMeta.color}
+            size={24}
+            className="mr-2"
+          />
         }
       >
+        <IconButton
+          icon={faArrowUpRightAndArrowDownLeftFromCenter}
+          className="mr-2"
+        />
+        <IconButton icon={faShareNodes} className="mr-2" />
+        <IconButton icon={faEllipsis} className="mr-2" />
         <IconButton
           icon={faTimes}
           variant="outline"
@@ -148,33 +153,14 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
         />
       </Actionbar>
       <section className="p-6 h-[calc(100vh-(var(--header)*2))] overflow-auto scrollbar scrollbar-2">
-        <header className="flex justify-between items-center">
-          <h4 className="text-xl flex items-center text-fg-dark">
-            <Icon
-              icon={megaDoMeta.icon}
-              color={megaDoMeta.color}
-              size={24}
-              className="mr-1"
-            />
-            {theme?.id}
-          </h4>
-          <div>
-            <IconButton
-              icon={faUpRightAndDownLeftFromCenter}
-              className="mr-1"
-            />
-            <IconButton icon={faShareNodes} className="mr-1" />
-            <IconButton icon={faEllipsisV} />
-          </div>
-        </header>
-        <fieldset className="mt-4">
+        <fieldset className="mb-4">
           <input
             placeholder="Enter a title"
             className="w-full text-[21px] font-medium hover:bg-gray-100 py-1 text-black focus:outline-none placeholder-fg-dark"
             {...register("name")}
           />
         </fieldset>
-        <fieldset className="mt-4">
+        <fieldset className="mb-4">
           <label className="text-lg text-black font-bold">Story</label>
           <textarea
             placeholder="Enter your story"
@@ -182,7 +168,7 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
             {...register("story")}
           />
         </fieldset>
-        <fieldset className="mt-1 mb-4">
+        <fieldset className="mb-4">
           <label className="text-lg text-black font-bold">
             Acceptance Criteria
           </label>

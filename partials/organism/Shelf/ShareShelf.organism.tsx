@@ -9,7 +9,7 @@ import {
   GET_SHARE_SHELF_SUGGESTIONS,
 } from "@graphql/shelf.graphql";
 import React, { useEffect, useMemo, useState } from "react";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faMagnifyingGlass, faTimes } from "@fortawesome/pro-regular-svg-icons";
 
 import { useRoom } from "context/Room.context";

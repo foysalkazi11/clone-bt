@@ -1,6 +1,6 @@
 import React, { SetStateAction, useEffect, useMemo, useState } from "react";
 import styles from "./FilteringOptions.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faFilter } from "@fortawesome/pro-solid-svg-icons";
 import {
   faChevronLeft,

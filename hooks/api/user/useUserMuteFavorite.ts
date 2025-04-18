@@ -8,7 +8,7 @@ import {
 import { useMuteStatus } from "context/Mute.context";
 import notification from "library/notification";
 import { faCommentSlash, faStar } from "@fortawesome/pro-light-svg-icons";
-import { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import React from "react";
 
 export const useUserMuteFavorite = (userId: string) => {

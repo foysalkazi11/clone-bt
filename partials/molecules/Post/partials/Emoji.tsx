@@ -1,6 +1,9 @@
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import React, { useState } from "react";
-import { faFaceSmile, faFaceSmilePlus } from "@fortawesome/pro-regular-svg-icons";
+import {
+  faFaceSmile,
+  faFaceSmilePlus,
+} from "@fortawesome/pro-regular-svg-icons";
 import Picker, { EmojiClickData, SkinTones } from "emoji-picker-react";
 
 import Tippy, { TippyProps } from "@tippyjs/react";
@@ -30,9 +33,22 @@ const EmojiKeyboard = (props: EmojiKeyboardProps) => {
       interactive
       trigger="click"
       onCreate={setInstance}
-      content={show && <Picker reactionsDefaultOpen={true} lazyLoadEmojis={true} onEmojiClick={onSelectEmoji} />}
+      content={
+        show && (
+          <Picker
+            reactionsDefaultOpen={true}
+            lazyLoadEmojis={true}
+            onEmojiClick={onSelectEmoji}
+          />
+        )
+      }
     >
-      <IconButton onClick={() => setShow(true)} icon={faFaceSmile} size={25} iconSize={15} />
+      <IconButton
+        onClick={() => setShow(true)}
+        icon={faFaceSmile}
+        size={25}
+        iconSize={15}
+      />
     </Tippy>
   );
 };
@@ -82,7 +98,9 @@ export const Emojis = (props: EmojisProps) => {
         interactive
         trigger="click"
         onCreate={setInstance}
-        content={show && <Picker lazyLoadEmojis={true} onEmojiClick={onSelectEmoji} />}
+        content={
+          show && <Picker lazyLoadEmojis={true} onEmojiClick={onSelectEmoji} />
+        }
       >
         <button className={styles.emojis__emoji} onClick={() => setShow(true)}>
           <Icon icon={faFaceSmilePlus} />

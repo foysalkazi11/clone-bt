@@ -30,7 +30,7 @@
 // } from "@dnd-kit/sortable";
 // import Column from "./partials/Column";
 // import TaskMenu from "@atomic/pages/toolbox/tasks/partials/Menu";
-// import Menu from "@atomic/atoms/Menu/Menu.component";
+// import Menu from "@atomic/ui/button/Menu/Menu.component";
 // import { useMutation, useQuery } from "@apollo/client";
 // import {
 //   EDIT_PROJECT_STATE,

@@ -7,7 +7,7 @@ import {
   faLocation,
   faLocationDot,
 } from "@fortawesome/pro-light-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Link from "next/link";
 import { useSpace } from "context/Space.context";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -59,18 +59,18 @@ export const Grid = (props: IParticipants) => {
             href={navigation.toSpace(
               params?.chat
                 ? {
-                  page: routes.library.messages,
-                  extension: [
-                    params.chat as string,
-                    "conversation",
-                    routes.library.participants,
-                    member._id,
-                  ],
-                }
+                    page: routes.library.messages,
+                    extension: [
+                      params.chat as string,
+                      "conversation",
+                      routes.library.participants,
+                      member._id,
+                    ],
+                  }
                 : {
-                  page: routes.library.participants,
-                  extension: [member._id],
-                },
+                    page: routes.library.participants,
+                    extension: [member._id],
+                  },
             )}
           >
             <img src={member.image!} alt={member.displayName!} />
@@ -87,16 +87,20 @@ export const Grid = (props: IParticipants) => {
                 style={{ transform: "rotate(45deg)" }}
                 className="mr-1"
               />
-            ) :
-              onlineStatus[member._id].isInMeet ? (
-                <Icon
-                  icon={faWifi}
-                  size={16}
-                  color="var(--color-accepted)"
-                  style={{ transform: "rotate(45deg)" }}
-                  className="mr-2"
-                />) :
-                <Status className="mr-2" online={onlineStatus[member._id].online} />}
+            ) : onlineStatus[member._id].isInMeet ? (
+              <Icon
+                icon={faWifi}
+                size={16}
+                color="var(--color-accepted)"
+                style={{ transform: "rotate(45deg)" }}
+                className="mr-2"
+              />
+            ) : (
+              <Status
+                className="mr-2"
+                online={onlineStatus[member._id].online}
+              />
+            )}
 
             <h3 className="truncate line-clamp-one">{getUserName(member)}</h3>
           </div>
@@ -187,16 +191,20 @@ export const List = (props: IParticipants) => {
                 style={{ transform: "rotate(45deg)" }}
                 className="mr-2"
               />
-            ) :
-              onlineStatus[member._id].isInMeet ? (
-                <Icon
-                  icon={faWifi}
-                  size={16}
-                  color="var(--color-accepted)"
-                  style={{ transform: "rotate(45deg)" }}
-                  className="mr-2"
-                />) :
-                <Status className="mr-2" online={onlineStatus[member._id].online} />}
+            ) : onlineStatus[member._id].isInMeet ? (
+              <Icon
+                icon={faWifi}
+                size={16}
+                color="var(--color-accepted)"
+                style={{ transform: "rotate(45deg)" }}
+                className="mr-2"
+              />
+            ) : (
+              <Status
+                className="mr-2"
+                online={onlineStatus[member._id].online}
+              />
+            )}
 
             {member.displayName}
           </h3>

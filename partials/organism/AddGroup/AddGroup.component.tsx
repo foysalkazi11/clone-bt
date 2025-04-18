@@ -1,7 +1,7 @@
 import { useQuery, useLazyQuery } from "@apollo/client";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import {

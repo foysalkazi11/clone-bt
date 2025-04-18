@@ -1,7 +1,7 @@
 "use client";
 import React, { Fragment, useState } from "react";
 import styles from "./index.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar, {
   ActionbarProps,
 } from "@atomic/organism/Actionbar/Actionbar.component";

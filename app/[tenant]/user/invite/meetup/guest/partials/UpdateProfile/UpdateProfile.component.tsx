@@ -1,4 +1,4 @@
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import React, { Fragment, useState } from "react";
 import styles from "./UpdateProfile.module.scss";
 import {

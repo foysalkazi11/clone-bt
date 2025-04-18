@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery } from "@apollo/client";
-import { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import notification from "library/notification";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import Comments, {

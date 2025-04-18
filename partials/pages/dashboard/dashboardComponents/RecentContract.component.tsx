@@ -27,7 +27,7 @@ import {
   UserPopupMenu,
 } from "@atomic/organism/UserMenu/User.component";
 import TippyTooltip from "library/tippy";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 const RecentContract = () => {
   const { data, loading } = useQuery(LIST_RECENT_CONTRACTS, {

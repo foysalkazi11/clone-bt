@@ -3,7 +3,7 @@ import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faEye, faMessageLines } from "@fortawesome/pro-solid-svg-icons";
 import {
   faClose,
@@ -19,10 +19,8 @@ import {
   GET_POPULAR_BLOGS,
   GET_SPACE_BLOGS,
 } from "@graphql/blog.graphql";
-import { extend } from "lodash";
 import { BLOG_PLACEHOLDER } from "data/placeholder";
 import { format, parseISO } from "date-fns";
-import Clamp from "@atomic/atoms/Clamp/Clamp.component";
 import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";

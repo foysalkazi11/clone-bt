@@ -32,7 +32,7 @@ import { TLink } from "data/menu";
 import LibraryMenu from "./menu/Library";
 import SpaceMenu from "./menu/Space";
 import SettingsMenu from "./menu/Settings";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faArrowRight } from "@fortawesome/pro-regular-svg-icons";
 import { MobileSidePanelMenu } from "@atomic/organism/UserMenu/User.component";
 

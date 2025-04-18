@@ -3,7 +3,7 @@ import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import Combobox from "@atomic/atoms/Forms/combobox/Combobox.component";
 import { CustomSelect } from "@atomic/atoms/Forms/Select.atoms";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faCircleExclamation,
   faCommentLines,

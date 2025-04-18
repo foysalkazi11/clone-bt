@@ -6,7 +6,7 @@ import { GeneralViewerFooter } from "./ViewerFooter";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faHome, faRotate } from "@fortawesome/pro-solid-svg-icons";
 import { faArrowLeft, faArrowRight } from "@fortawesome/pro-light-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 const ExternalLink = (content: ContentFragment) => {
   const { name, url, linkMetaData } = content;

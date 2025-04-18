@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./Save.module.scss";
-import Spinner from "../Spinner/Spinner.component";
+import Spinner from "../../../atoms/Spinner/Spinner.component";
 
 type SaveButtonProps = React.ComponentPropsWithoutRef<"button"> & {
   loading?: boolean;

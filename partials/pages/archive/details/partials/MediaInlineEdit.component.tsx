@@ -5,20 +5,12 @@ import {
   MediaInfo,
 } from "@atomic/organism/MediaInfo/MediaInfo.organism";
 import Tag from "@atomic/atoms/Tag/Tag.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import {
-  faLock,
-  faCheck,
-  faTimes,
-  faPencil,
-} from "@fortawesome/pro-solid-svg-icons";
-import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import { faLock } from "@fortawesome/pro-solid-svg-icons";
 import InlineEditableText from "@atomic/atoms/InlineEditableText/InlineEditableText.component";
-import { faPlus } from "@fortawesome/pro-light-svg-icons";
 import TagInput from "@atomic/atoms/TagInput/TagInput.component";
 import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
 import { useParams } from "next/navigation";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 type MediaInlineEditProps = {
   media: MediaDataType;

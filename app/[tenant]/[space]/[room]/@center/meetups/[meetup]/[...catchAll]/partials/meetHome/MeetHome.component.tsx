@@ -27,7 +27,7 @@ import {
   CarouselContainer,
   CarouselItem,
 } from "@atomic/molecules/carousel/Carousel.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { DEFAULT_IMAGE, getAvatarPath } from "configs/images";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
