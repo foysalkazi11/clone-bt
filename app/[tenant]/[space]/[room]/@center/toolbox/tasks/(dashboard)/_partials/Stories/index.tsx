@@ -23,14 +23,20 @@ const Stories = () => {
   const params = useParams<Params>();
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState("board");
-  const { data } = useQuery(GET_ALL_STORY, {
+  const { data, loading, fetchMore } = useQuery(GET_ALL_STORY, {
     variables: {
-      getAllStoriesInput2: {
-        space: params.space,
-        limit: 6,
-      },
+      space: params.space,
+      limit: 6,
     },
   });
+  const onFetchMore = async () => {
+    await fetchMore({
+      variables: {
+        page: page + 1,
+      },
+    });
+    setPage((prev) => prev + 1);
+  };
   return (
     <Fragment>
       <header className="flex items-center gap-8 my-4">
@@ -54,11 +60,18 @@ const Stories = () => {
         />
       </header>
       {viewMode === "board" ? (
-        <StoryBoard stories={data?.getAllStories.stories || []} />
+        <StoryBoard
+          loading={loading}
+          stories={data?.getAllStories.stories || []}
+          total={data?.getAllStories.total || 0}
+          onInfiniteScroll={onFetchMore}
+        />
       ) : (
         <StoryList
           stories={data?.getAllStories.stories || []}
           total={data?.getAllStories.total || 0}
+          onFetchMore={onFetchMore}
+          loading={loading}
         />
       )}
     </Fragment>

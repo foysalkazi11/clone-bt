@@ -9,6 +9,7 @@ import {
 import { SPACE_POLICIES } from "./_space";
 import { CONTENT_POLICIES } from "./_content";
 import { HubShelfContentQuery } from "@type/graphql";
+import { TASK_POLICIES } from "./_task";
 type HubShelfContent =
   HubShelfContentQuery["getAllMediaDataByArchiveIdsForHub"];
 const cache: InMemoryCacheConfig = {
@@ -24,6 +25,7 @@ const cache: InMemoryCacheConfig = {
         ...CONTENT_POLICIES,
         ...MESSAGE_QUERY_POLICIES,
         ...THREAD_QUERY_POLICIES,
+        ...TASK_POLICIES,
         getAllMembersOfASpace: {
           keyArgs: [
             "$spaceId",

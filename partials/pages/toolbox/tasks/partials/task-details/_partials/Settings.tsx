@@ -50,11 +50,9 @@ const Settings = () => {
   });
   const { data: stories } = useQuery(GET_ALL_STORY, {
     variables: {
-      getAllStoriesInput2: {
-        storyType: StoryTypeEnum.Todo,
-        space: params.space,
-        room: params.room !== "" ? params.room : "",
-      },
+      storyType: StoryTypeEnum.Todo,
+      space: params.space,
+      room: params.room !== "" ? params.room : "",
     },
   });
   const userOptions = useMemo(() => {

@@ -31,12 +31,10 @@ const Tasks = () => {
   const navigation = useNavigation();
   const { data } = useQuery(GET_ALL_STORY, {
     variables: {
-      getAllStoriesInput2: {
-        space: params.space,
-        limit: 3,
-        page: 1,
-        room: params.room !== "" ? params.room : "",
-      },
+      space: params.space,
+      limit: 3,
+      page: 1,
+      room: params.room !== "" ? params.room : "",
     },
   });
 
@@ -107,10 +105,8 @@ const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
       const newStory = data?.createNewStory;
       if (!newStory) return;
       const variables = {
-        getAllStoriesInput2: {
-          space: params.space,
-          limit: 100,
-        },
+        space: params.space,
+        limit: 100,
       };
       const cachedStories = cache.readQuery({
         query: GET_ALL_STORY,

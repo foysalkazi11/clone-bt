@@ -24,42 +24,48 @@ import { TaskFragment } from "@type/graphql";
 import { getAvatarPath } from "configs/images";
 import { format, parseISO } from "date-fns";
 import useNavigation from "hooks/useNavigation";
+import { set } from "lodash";
 import { useParams, useSearchParams } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import routes from "routes";
 import getUserName from "utils/string/userName";
 
 interface StoryListProps {
   stories: TStory[];
   total: number;
+  loading: boolean;
+  onFetchMore: () => void;
 }
 
 const StoryList = (props: StoryListProps) => {
-  const { stories, total } = props;
+  const { stories, total, onFetchMore } = props;
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 1,
-    pageSize: 8,
+    pageSize: 6,
   });
   const [sorting, setSorting] = useState<SortingState>([]);
-
+  const [pageStories, setPageStories] = useState<TStory[]>([]);
   const params = useParams<Params>();
   const navigate = useNavigation();
   const searchParams = useSearchParams();
 
-  const { data } = useQuery(GET_TASKS_FOR_ALL_PROJECTS, {
-    variables: {
-      input: {
-        limit: pageSize,
-        page: pageIndex,
-      },
-    },
-  });
+  useEffect(() => {
+    const offset = (pageIndex - 1) * pageSize;
+    const end = offset + pageSize;
+    async function getStories() {
+      await onFetchMore();
+      setPageStories(stories.slice(offset, end));
+    }
+    const storiesSlice = stories.slice(offset, end);
+    if (storiesSlice.length === 0) getStories();
+    else setPageStories(storiesSlice);
+  }, [onFetchMore, pageIndex, pageSize, stories]);
 
   const table = useReactTable({
-    data: stories,
+    data: pageStories,
     columns: getColumns(params.tenant),
     manualPagination: true,
-    pageCount: -1,
+    pageCount: Math.ceil(total / 6) + 1,
     onPaginationChange: setPagination,
     enableMultiSort: true,
     onSortingChange: setSorting,
@@ -71,7 +77,7 @@ const StoryList = (props: StoryListProps) => {
     },
   });
 
-  const onTaskClick = (row: Row<TStory>) => {
+  const onStoryClick = (row: Row<TStory>) => {
     const story = row.original;
     navigate.push(
       navigate.toSpace({
@@ -90,7 +96,7 @@ const StoryList = (props: StoryListProps) => {
       table={table}
       totalCount={total}
       pagination={pageSize < total}
-      onRowClick={onTaskClick}
+      onRowClick={onStoryClick}
     />
   );
 };
