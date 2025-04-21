@@ -23,11 +23,6 @@ import { useUser } from "context/Auth.context";
 import { useGridLayout } from "hooks/interface/meet/useGridLayout";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { Participant } from "livekit-client";
-import {
-  CarouselContainer,
-  CarouselItem,
-} from "@atomic/molecules/carousel/Carousel.component";
-import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { DEFAULT_IMAGE, getAvatarPath } from "configs/images";
 
 type TParticipantLayout = "normal" | "screenShare" | "presenter" | "focus";
@@ -234,10 +229,11 @@ const ParticipantViewContainer = ({
 }: ParticipantViewContainerProps) => {
   const params = useParams();
   const { state } = useMeetupParticipant();
-  const { service, state: meetupState } = useMeetup();
+  // const { service, state: meetupState } = useMeetup();
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
+
   // const pathname = usePathname();
   // console.log({ userInfo });
 
@@ -252,12 +248,14 @@ const ParticipantViewContainer = ({
           <div className={styles.meetupGridContainer__userPlaceholder}>
             <Avatar
               src={
-                getAvatarPath(params?.tenant as string, userInfo?.userId, {
-                  domain: true,
-                  version: false,
-                }) ||
-                userInfo?.image ||
-                DEFAULT_IMAGE
+                userInfo?.userId
+                  ? getAvatarPath(params?.tenant as string, userInfo?.userId, {
+                      domain: true,
+                      version: false,
+                    }) ||
+                    userInfo?.image ||
+                    DEFAULT_IMAGE
+                  : "/assets/images/placeholder/guestUser.png"
               }
               className="mr-1"
               size={120}
@@ -289,6 +287,7 @@ const ParticipantViewContainer = ({
 
         <MeetupUserInfoBar
           className={styles.meetupGridContainer__userInfoBar}
+          // userInfo={userInfo}
         />
       </ParticipantView>
 

@@ -122,6 +122,7 @@ const ParticipantViewContainer = () => {
         className={
           styles.pickedContainer__participantsGridContainer__userInfoBar
         }
+        // userInfo={userInfo}
       />
     </>
   );

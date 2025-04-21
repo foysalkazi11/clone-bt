@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React from "react";
 import styles from "./page.module.scss";
 import Toolbar from "./partials/Toolbar.component";
 import MeetHome from "./partials/meetHome/MeetHome.component";
@@ -15,11 +15,7 @@ import getCenterWidth, {
   getCenterWidthForMeetup,
 } from "utils/ui/getCenterWidth";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import Modal from "@atomic/molecules/Modal/Modal.component";
-import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
-import NotionEmbed from "@atomic/templates/notionCenter/page";
-import GoogleDrive from "@atomic/templates/googleDriveCenter/page";
-import { useParams, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import AppsView from "./partials/appsView/AppsView.component";
 
 const MeetupLayout = (props: PageProps) => {

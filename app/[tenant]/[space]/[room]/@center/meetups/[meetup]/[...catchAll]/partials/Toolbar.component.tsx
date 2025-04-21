@@ -201,10 +201,10 @@ const Toolbar = () => {
             ? actions.stopScreenShare()
             : actions.startScreenShare(),
       },
-      {
-        name: "Board",
-        icon: faChalkboard,
-      },
+      // {
+      //   name: "Board",
+      //   icon: faChalkboard,
+      // },
       // {
       //   name: "Cast",
       //   icon: faScreencast,
