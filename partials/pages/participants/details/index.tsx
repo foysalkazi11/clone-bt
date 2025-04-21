@@ -174,7 +174,7 @@ const ProfileFeed = ({ params, actionBarProps = {} }: ProfileFeedProps) => {
           <Avatar
             size={200}
             src={member?.image}
-            status={status[member?._id!] ? "online" : "offline"}
+            status={status[member?._id!]?.online ? "online" : "offline"}
             statusPosition="top-right"
             indicatorSize="regular"
           />
@@ -196,7 +196,11 @@ const ProfileFeed = ({ params, actionBarProps = {} }: ProfileFeedProps) => {
               />
               <Icon
                 icon={faWifi}
-                color={member?.isInMeet ? "var(--color-accepted)" : undefined}
+                color={
+                  status[member?._id || ""]?.isInMeet
+                    ? "var(--color-accepted)"
+                    : undefined
+                }
                 className="rotate-45"
               />
               {/* <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>

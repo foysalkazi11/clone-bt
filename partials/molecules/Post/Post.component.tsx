@@ -39,6 +39,7 @@ import getDateAgo from "utils/date/getDateAgo";
 import getUserName from "utils/string/userName";
 import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
 import { faWifi } from "@fortawesome/pro-regular-svg-icons";
+import useGetUserOnlineStatue from "hooks/api/user/useGetUserOnlineStatus";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -119,7 +120,7 @@ const Post = (props: PostProps) => {
   const { profile } = useParams<MessageParams>();
   const { id: userId } = useUser();
   const { id: tenant } = useTenant();
-
+  const status = useGetUserOnlineStatue();
   const { navigate } = usePanel();
   const navigation = useNavigation();
 
@@ -198,7 +199,7 @@ const Post = (props: PostProps) => {
                   />
                 )}
               </h4>
-              {senderInfo?.isInMeet && (
+              {status[senderInfo?._id || ""]?.isInMeet && (
                 <Icon
                   icon={faWifi}
                   size={14}
