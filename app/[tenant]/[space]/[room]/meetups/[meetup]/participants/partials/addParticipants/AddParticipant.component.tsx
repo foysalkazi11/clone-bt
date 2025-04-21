@@ -71,7 +71,9 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           })),
         });
       } else {
-        const input = selectedUsers?.map((user) => user?._id);
+        const input = selectedUsers
+          ?.map((user) => user?._id)
+          ?.filter((id) => id);
         await addNewParticipantToMeet({
           variables: {
             input: {
