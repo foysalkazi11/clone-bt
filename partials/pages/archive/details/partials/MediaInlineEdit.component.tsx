@@ -5,12 +5,14 @@ import {
   MediaInfo,
 } from "@atomic/organism/MediaInfo/MediaInfo.organism";
 import Tag from "@atomic/atoms/Tag/Tag.component";
-import { faLock } from "@fortawesome/pro-solid-svg-icons";
+import { faLock } from "@fortawesome/pro-light-svg-icons";
 import InlineEditableText from "@atomic/atoms/InlineEditableText/InlineEditableText.component";
 import TagInput from "@atomic/atoms/TagInput/TagInput.component";
 import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
 import { useParams } from "next/navigation";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import ImageUpload from "@atomic/organism/Upload/ImageUpload/ImageUpload.component";
+import { uploadImage } from "utils/image/uploadImage";
 
 type MediaInlineEditProps = {
   media: MediaDataType;
@@ -37,6 +39,27 @@ const MediaInlineEdit = ({
   const { onMediaUpdate: onUpdateMedia, loading } = useToUpdateMediaData();
   const params = useParams();
   const mediaId = params?.mediaId;
+
+  const onImageChange = async (image: File | string | null) => {
+    try {
+      if (image instanceof File) {
+        const result = await uploadImage({
+          file: image,
+          folderName: params.tenant as string,
+        });
+        onUpdateMedia({
+          editId: (mediaId as string) || "",
+          editableObject: {
+            customThumbnail: result.data.data.file_url || thumbnail,
+          },
+        });
+        //  spaceImage = {
+        //    hash: result.data.data.blurhash_code,
+        //    url: result.data.data.file_url,
+        //  };
+      }
+    } catch (error) {}
+  };
   // Update state when media prop changes
   useEffect(() => {
     setEditableState({
@@ -109,7 +132,11 @@ const MediaInlineEdit = ({
             className={styles.mediaDetailsContainer__descriptionBody}
           />
         </div>
-        <IconButton icon={faLock} onClick={() => setIsAccessView(true)} />
+        <IconButton
+          variant="outline"
+          icon={faLock}
+          onClick={() => setIsAccessView(true)}
+        />
       </div>
 
       <div>
@@ -136,7 +163,30 @@ const MediaInlineEdit = ({
           <TagInput onAdd={handleAddTag} />
         </div>
       </div>
-      {/* <div>
+      <div>
+        <h4 className={styles.mediaDetailsContainer__title}>Thumbnail</h4>
+        <div className={styles.mediaDetailsContainer__tagsContainer}>
+          <ImageUpload
+            existingImage={thumbnail}
+            onImageChange={onImageChange}
+          />
+        </div>
+      </div>
+
+      <div>
+        <h4 className={styles.mediaDetailsContainer__title}>Properties</h4>
+        <div>
+          <MediaInfo info={getMediaMetadata(media)} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MediaInlineEdit;
+
+{
+  /* <div>
                     <h4 className={styles.mediaDetailsContainer__title}>
                       Pricing
                     </h4>
@@ -154,15 +204,5 @@ const MediaInlineEdit = ({
                         value={media?.pricing?.discount}
                       />
                     </div>
-                  </div> */}
-      <div>
-        <h4 className={styles.mediaDetailsContainer__title}>Properties</h4>
-        <div>
-          <MediaInfo info={getMediaMetadata(media)} />
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default MediaInlineEdit;
+                  </div> */
+}
