@@ -167,7 +167,35 @@ export function useParticipantState(participant: Participant) {
       .on(ParticipantEvent.TranscriptionReceived, onParticipantChange)
       .on(ParticipantEvent.ParticipantMetadataChanged, onParticipantChange);
     return () => {
-      participant.removeAllListeners();
+      participant
+        .off(ParticipantEvent.AttributesChanged, onParticipantChange)
+        .off(ParticipantEvent.AudioStreamAcquired, onParticipantChange)
+        .off(ParticipantEvent.LocalTrackPublished, onParticipantChange)
+        .off(ParticipantEvent.LocalTrackUnpublished, onParticipantChange)
+        .off(ParticipantEvent.ParticipantMetadataChanged, onParticipantChange)
+        .off(ParticipantEvent.ParticipantNameChanged, onParticipantChange)
+        .off(
+          ParticipantEvent.ParticipantPermissionsChanged,
+          onParticipantChange,
+        )
+        .off(ParticipantEvent.TrackMuted, onParticipantChange)
+        .off(ParticipantEvent.TrackPublished, onParticipantChange)
+        .off(ParticipantEvent.TrackStreamStateChanged, onParticipantChange)
+        .off(ParticipantEvent.TrackSubscribed, onParticipantChange)
+        .off(
+          ParticipantEvent.TrackSubscriptionStatusChanged,
+          onParticipantChange,
+        )
+        .off(
+          ParticipantEvent.TrackSubscriptionPermissionChanged,
+          onParticipantChange,
+        )
+        .off(ParticipantEvent.TrackUnmuted, onParticipantChange)
+        .off(ParticipantEvent.TrackUnpublished, onParticipantChange)
+        .off(ParticipantEvent.IsSpeakingChanged, onParticipantChange)
+        .off(ParticipantEvent.TrackUnsubscribed, onParticipantChange)
+        .off(ParticipantEvent.TranscriptionReceived, onParticipantChange)
+        .off(ParticipantEvent.ParticipantMetadataChanged, onParticipantChange);
     };
   }, [participant, onParticipantChange]);
 
