@@ -220,8 +220,6 @@ const WaitingRoomParticipants = () => {
   //   }
   // };
 
-
-
   return (
     <div className={styles.participantContainer}>
       <div className={styles.singleParticipantContainer}>

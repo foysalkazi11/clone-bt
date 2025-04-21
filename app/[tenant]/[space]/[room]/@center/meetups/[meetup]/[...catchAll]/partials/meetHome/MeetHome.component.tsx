@@ -88,13 +88,12 @@ const Layout = () => {
   //console.log({ layout });
   const isMobile = useMediaQuery("sm");
 
-  // i commented it out
-  // useEffect(() => {
-  //   if (state?.presenters?.length) {
-  //     setActivePresenter(state.presenters[0]?.identity);
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
+  useEffect(() => {
+    if (state?.presenters?.length) {
+      setActivePresenter(state.presenters[0]?.identity);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (state?.presenters?.length) {
@@ -321,9 +320,6 @@ const ParticipantScreenShareContainer = ({
 }: ParticipantViewContainerProps & { activeScreen: boolean }) => {
   const { state } = useMeetupParticipant();
 
-  console.log("📺 ParticipantScreenShareContainer Rendered");
-  console.log("🧠 activeScreen:", activeScreen);
-  console.log("📦 useMeetupParticipant state:", state);
 
   const userInfo: ScreenShareUserInfoProps = React.useMemo(
     () =>
@@ -343,7 +339,6 @@ const ParticipantScreenShareContainer = ({
           },
     [activeScreen, state?.title],
   );
-  console.log("🎨 Computed userInfo:", userInfo);
 
   return (
     <>
