@@ -78,7 +78,7 @@ const Layout = () => {
   const gridRef = React.useRef<HTMLDivElement>(null);
   const [layoutMode, setLayoutMode] =
     React.useState<TParticipantLayout>("normal");
-  // console.log("presenters", state.presenters);
+  console.log("presenters", state.presenters);
   const [activePresenter, setActivePresenter] = React.useState("");
   const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
   const { layout } = useGridLayout(
@@ -94,6 +94,18 @@ const Layout = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (state?.presenters?.length) {
+      setActivePresenter((prev) => {
+        const match = state.presenters.find(p => p.identity === prev);
+        return match?.identity || state.presenters[0]?.identity;
+      });
+    } else {
+      setActivePresenter(""); // No presenter
+    }
+  }, [state.presenters]);
+  
 
   if (state.presenters.length) {
     const activeScreenShareParticipant =
@@ -307,6 +319,7 @@ const ParticipantScreenShareContainer = ({
   activeScreen = false,
 }: ParticipantViewContainerProps & { activeScreen: boolean }) => {
   const { state } = useMeetupParticipant();
+
 
   const userInfo: ScreenShareUserInfoProps = React.useMemo(
     () =>

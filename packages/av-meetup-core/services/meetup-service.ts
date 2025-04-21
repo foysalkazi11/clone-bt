@@ -30,7 +30,8 @@ import {
   UnpinSpeakerInput,
   UpcomingMeetupSchedule,
   UpdateParticipantRoleInput,
-  CreateDirectCallDto,AVMeetupSession
+  CreateDirectCallDto,
+  AVMeetupSession,
 } from "../types";
 
 import {
@@ -168,7 +169,8 @@ import {
 } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import {
   END_DIRECT_CALL,
-  EndDirectCallArgs, HANGUP_DIRECT_CALL,
+  EndDirectCallArgs,
+  HANGUP_DIRECT_CALL,
 } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import {
   CREATE_DIRECT_CALL_MEETUP,
@@ -204,13 +206,11 @@ import {
   ResumeDMMeetArgs,
 } from "@av-meetup-core/schemas/mutations/resume-dm-meet.graphql";
 
-
-import { GET_ALL_SESSIONS,
+import {
+  GET_ALL_SESSIONS,
   GetAllSessionsResponse,
   GetAllSessionsVariables,
- } from "@av-meetup-core/schemas/mutations/get-all-sessions.graphql";
-
-
+} from "@av-meetup-core/schemas/mutations/get-all-sessions.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -366,10 +366,13 @@ export class MeetupService {
     }
   }
 
-async getAllSessions(sessionId?: string): Promise<AVMeetupSession[]> {
+  async getAllSessions(sessionId?: string): Promise<AVMeetupSession[]> {
     try {
       // Call the GraphQL query to fetch all sessions
-      const response = await this.client.query<GetAllSessionsResponse, GetAllSessionsVariables>({
+      const response = await this.client.query<
+        GetAllSessionsResponse,
+        GetAllSessionsVariables
+      >({
         query: GET_ALL_SESSIONS,
         variables: { sessionId },
       });
@@ -717,12 +720,11 @@ async getAllSessions(sessionId?: string): Promise<AVMeetupSession[]> {
     }
   }
 
-
   async hangupDirectCall({
-                        callId,
-                        callerId,
-                        receiverId,
-                      }: EndDirectCallArgs): Promise<boolean> {
+    callId,
+    callerId,
+    receiverId,
+  }: EndDirectCallArgs): Promise<boolean> {
     try {
       const { data } = await this.client.mutate({
         mutation: HANGUP_DIRECT_CALL,
@@ -736,9 +738,7 @@ async getAllSessions(sessionId?: string): Promise<AVMeetupSession[]> {
     }
   }
 
-
-
-   async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
+  async createDirectCallMeetup(data: CreateDirectCallDto): Promise<AVMeetup> {
     try {
       const response = await this.client.mutate<
         CreateDirectCallResponse,
