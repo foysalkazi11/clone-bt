@@ -141,26 +141,23 @@ export default function ImageUpload({
         className={`border border-dashed border-[var(--secondary)]  rounded-lg ${dragActive ? "border-blue-500 bg-blue-50" : "border-gray-300 bg-gray-50"}`}
       >
         {image ? (
-          <div className="relative p-4">
-            {/* <button
-              type="button"
-              onClick={removeImage}
-              className="absolute top-6 right-6 p-1 bg-white rounded-full shadow-md hover:bg-gray-100 transition-colors"
-            >
-              <FontAwesomeIcon icon={faTimes} className="text-gray-700" />
-            </button> */}
-            <IconButton
-              className="absolute top-6 right-6"
-              onClick={removeImage}
-              icon={faTimes}
-              variant="white"
-              size={24}
-            />
+          <div className="relative p-4 group">
+            {" "}
+            {/* Added 'group' class */}
+            <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+              <IconButton
+                className="absolute top-4 right-4 " // Updated classes for visibility
+                onClick={removeImage}
+                icon={faTimes}
+                variant="white"
+                size={24}
+              />
+            </div>
             <div className="flex justify-center">
               <img
                 src={getImageUrl(image)}
                 alt="Preview"
-                className="max-h-64 rounded-lg object-contain"
+                className="max-h-32 rounded-lg object-contain"
               />
             </div>
           </div>

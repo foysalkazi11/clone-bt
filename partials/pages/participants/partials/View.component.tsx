@@ -79,7 +79,7 @@ export const Grid = (props: IParticipants) => {
 
         <figcaption className={styles.member__content}>
           <div className="flex items-center pb-1">
-            {member?.isInMeet ? (
+            {onlineStatus[member._id]?.isInMeet ? (
               <Icon
                 icon={faWifi}
                 size={16}
@@ -87,18 +87,10 @@ export const Grid = (props: IParticipants) => {
                 style={{ transform: "rotate(45deg)" }}
                 className="mr-1"
               />
-            ) : onlineStatus[member._id].isInMeet ? (
-              <Icon
-                icon={faWifi}
-                size={16}
-                color="var(--color-accepted)"
-                style={{ transform: "rotate(45deg)" }}
-                className="mr-2"
-              />
             ) : (
               <Status
                 className="mr-2"
-                online={onlineStatus[member._id].online}
+                online={onlineStatus[member._id]?.online}
               />
             )}
 
@@ -183,15 +175,7 @@ export const List = (props: IParticipants) => {
       <div className={styles.list__content}>
         <header className={styles.list__header}>
           <h3>
-            {member?.isInMeet ? (
-              <Icon
-                icon={faWifi}
-                size={16}
-                color="var(--color-accepted)"
-                style={{ transform: "rotate(45deg)" }}
-                className="mr-2"
-              />
-            ) : onlineStatus[member._id].isInMeet ? (
+            {onlineStatus[member._id].isInMeet ? (
               <Icon
                 icon={faWifi}
                 size={16}

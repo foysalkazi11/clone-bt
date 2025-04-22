@@ -189,6 +189,7 @@ const MeetupDirectCall = () => {
         }));
       },
       onMeetEnded: async (data) => {
+        endRingtone();
         console.log("onMeetEnded", data);
         await actions.leaveMeetup();
         await actions.disableCamera();
