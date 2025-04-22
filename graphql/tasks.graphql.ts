@@ -294,12 +294,9 @@ gql(`
     taskId
     name
     type
-    projectStateId{
-      _id
-      stateName
-    }
     priority
     order
+    projectStateId
     assignee {
       _id
       displayName

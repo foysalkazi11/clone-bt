@@ -23,7 +23,6 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { columns } from "app/[tenant]/[space]/[room]/settings/(hub)/invited/partials/table/User.table";
 
 const BacklogPanel = ({ params }: { params: Params & { project: string } }) => {
   const [open, setOpen] = useState(false);
