@@ -79,7 +79,7 @@ const TaskDetail = () => {
           epic: "",
           effort: "",
           access: story.access,
-          projectStateId: story.projectStateId._id,
+          projectStateId: story.projectStateId,
         });
       }
     },

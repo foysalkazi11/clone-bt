@@ -151,7 +151,7 @@ const getColumns = (tenant: string, statuses?: any[]) => [
   columnHelper.accessor("projectStateId", {
     header: "Status",
     size: 100,
-    cell: (info) => <p className="uppercase">{info.getValue().stateName}</p>,
+    cell: (info) => <p className="uppercase">{info.getValue()}</p>,
   }),
   columnHelper.accessor("_id", {
     header: () => null,
