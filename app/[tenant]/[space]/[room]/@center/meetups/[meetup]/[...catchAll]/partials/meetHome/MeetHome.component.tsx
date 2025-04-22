@@ -290,13 +290,6 @@ const ParticipantViewContainer = ({
           // userInfo={userInfo}
         />
       </ParticipantView>
-
-      {/* {state?.isScreenShared && (
-        <ScreenShareView
-          containerClassName={`${styles.meetupGridContainer__participantContainer} ${styles["meetupGridContainer__participantContainer--screenSharing"]}`}
-          className={styles.meetupGridContainer__participant}
-        />
-      )} */}
     </>
   );
 };

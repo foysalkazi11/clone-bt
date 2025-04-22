@@ -27,9 +27,10 @@ const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
             {
               space: space,
               page: menu.link,
-              queryParams: {
-                ...queryParamsObject,
-              },
+              keepExistingSearchParams: true,
+              // queryParams: {
+              //   ...queryParamsObject,
+              // },
             },
             isRoom,
             isMeetup,

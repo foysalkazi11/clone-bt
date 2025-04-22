@@ -20,16 +20,13 @@ import {
   faQuoteRight,
   faStrikethrough,
 } from "@fortawesome/pro-regular-svg-icons";
-import { Editor, EditorContent, useEditor } from "@tiptap/react";
+import { Editor, EditorContent } from "@tiptap/react";
 import { Level } from "@tiptap/extension-heading";
-import axios from "axios";
-import { useRouter } from "next/navigation";
-import React, { ChangeEvent, Fragment, useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useState } from "react";
 
 import styles from "./index.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { GET_ARCHIVES, LINK_PREVIEW } from "@graphql/shelf.graphql";
-import { useSpace } from "context/Space.context";
+import { LINK_PREVIEW } from "@graphql/shelf.graphql";
 import { TippyPopover } from "library/tippy";
 import isValidLink from "utils/string/isValidLink";
 
@@ -44,10 +41,6 @@ interface DocumentEditorProps {
 
 const DocumentEditor = (props: DocumentEditorProps) => {
   const { height, editor } = props;
-  const { id: spaceId } = useSpace();
-  const { data } = useQuery(GET_ARCHIVES, {
-    variables: { input: { spaceId } },
-  });
 
   return (
     <div className={styles.editor}>

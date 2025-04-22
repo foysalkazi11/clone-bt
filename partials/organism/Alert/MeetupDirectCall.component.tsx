@@ -1,10 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useUser } from "context/Auth.context";
-import useCallNotification from "context/Notification/useCallNotification";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import useNavigation from "hooks/useNavigation";
-import routes from "routes";
+import { useParams, useRouter } from "next/navigation";
 import { playRingtone } from "utils/ui/playNotification";
 import {
   directCallDefaultData,
@@ -33,7 +29,6 @@ import {
   faUserPlus,
   faWebcam,
 } from "@fortawesome/pro-light-svg-icons";
-import { useBanner } from "context/Banner.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ReactDOM from "react-dom";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
@@ -41,7 +36,6 @@ import styles from "./MeetupDirectCall.module.scss";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
-import { MeetStatusEnum } from "@type/graphql";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 
 const MeetupDirectCall = () => {
@@ -104,7 +98,7 @@ const MeetupDirectCall = () => {
       },
       onMeetAccepted: async (data) => {
         console.log("onMeetAccepted", data);
-
+        endRingtone();
         setDirectCallState((pre) => ({
           ...pre,
           callViewType: "Banner",
@@ -145,6 +139,7 @@ const MeetupDirectCall = () => {
       },
 
       onMeetRejected: (data) => {
+        endRingtone();
         console.log("onMeetRejected", data);
         setDirectCallState((pre) => ({
           ...pre,
@@ -161,6 +156,7 @@ const MeetupDirectCall = () => {
         }, 3000);
       },
       onMeetNotAnswered: (data) => {
+        endRingtone();
         console.log("onMeetRejected", data);
         setDirectCallState((pre) => ({
           ...pre,
@@ -177,6 +173,7 @@ const MeetupDirectCall = () => {
         }, 3000);
       },
       onMeetJoinSoon: (data) => {
+        endRingtone();
         console.log("onMeetJoinSoon", data);
         setDirectCallState((pre) => ({
           ...pre,
@@ -209,9 +206,11 @@ const MeetupDirectCall = () => {
       },
 
       onMeetJoined: (data) => {
+        endRingtone();
         console.log("onMeetJoined", data);
       },
       onMeetOnHold: (data) => {
+        endRingtone();
         console.log("onMeetOnHold", data);
         setDirectCallState((pre) => ({
           ...pre,

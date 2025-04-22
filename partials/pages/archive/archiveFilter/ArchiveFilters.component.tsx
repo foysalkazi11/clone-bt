@@ -37,6 +37,7 @@ import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
 import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
 import TippyTooltip from "library/tippy";
 import getEntitySource from "utils/server/getSource";
+import { useMeetupContext } from "context/Meetup.context";
 
 type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
 const ArchiveFilters = () => {
@@ -52,13 +53,18 @@ const ArchiveFilters = () => {
   const params = useParams<Params & { archiveId: string }>();
   const searchParams = useSearchParams();
   const activeArchiveId = params.archiveId || searchParams.get("archiveId");
+  const isRoom = params?.room !== "room";
+  const { scheduleMeetId } = useMeetupContext();
+  const chatId = searchParams?.get("chatId");
 
   const [requestingShelf, setRequestingShelf] = useState<TShelf | null>(null);
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       input: {
         spaceId,
-        personalMessageId: params.chat ? userId : "",
+        personalMessageId: params.chat || chatId ? userId : "",
+        roomSlug: isRoom ? params?.room : "",
+        meetId: scheduleMeetId,
       },
     },
   });
