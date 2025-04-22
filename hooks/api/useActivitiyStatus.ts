@@ -50,18 +50,6 @@ const useActivityStatus = (
     return isActive;
   }, []);
 
-  // Reset inactivity timer
-  const resetInactivityTimer = useCallback(() => {
-    if (inactivityTimeout.current) clearTimeout(inactivityTimeout.current);
-
-    inactivityTimeout.current = setTimeout(() => {
-      // Only close connection if truly inactive for the specified limit
-      if (Date.now() - lastActivityRef.current > inactivityLimit) {
-        closeConnection();
-      }
-    }, inactivityLimit);
-  }, []);
-
   // Close the socket connection cleanly
   const closeConnection = useCallback(() => {
     if (heartbeatInterval.current) {
@@ -91,6 +79,18 @@ const useActivityStatus = (
     connectingRef.current = false;
     reconnectAttemptsRef.current = 0;
   }, []);
+
+  // Reset inactivity timer
+  const resetInactivityTimer = useCallback(() => {
+    if (inactivityTimeout.current) clearTimeout(inactivityTimeout.current);
+
+    inactivityTimeout.current = setTimeout(() => {
+      // Only close connection if truly inactive for the specified limit
+      if (Date.now() - lastActivityRef.current > inactivityLimit) {
+        closeConnection();
+      }
+    }, inactivityLimit);
+  }, [closeConnection]);
 
   const connectSocket = useCallback(() => {
     // Don't attempt to connect if:
