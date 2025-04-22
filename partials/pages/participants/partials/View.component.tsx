@@ -79,7 +79,7 @@ export const Grid = (props: IParticipants) => {
 
         <figcaption className={styles.member__content}>
           <div className="flex items-center pb-1">
-            {onlineStatus[member._id].isInMeet ? (
+            {onlineStatus[member._id]?.isInMeet ? (
               <Icon
                 icon={faWifi}
                 size={16}
@@ -90,7 +90,7 @@ export const Grid = (props: IParticipants) => {
             ) : (
               <Status
                 className="mr-2"
-                online={onlineStatus[member._id].online}
+                online={onlineStatus[member._id]?.online}
               />
             )}
 
