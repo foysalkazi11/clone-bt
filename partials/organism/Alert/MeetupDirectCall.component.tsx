@@ -10,9 +10,9 @@ import {
 import { useMeetup } from "@av-meetup-react/contexts";
 import MeetupCallCard, {
   DirectCallActionButtons,
-  DirectCallProps,
   FeedbackText,
   FeedbackTextProps,
+  MeetupCallCardProps,
 } from "./MeetupCallCard.component";
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
@@ -157,7 +157,7 @@ const MeetupDirectCall = () => {
       },
       onMeetNotAnswered: (data) => {
         endRingtone();
-        console.log("onMeetRejected", data);
+        console.log("onMeetNotAnswered", data);
         setDirectCallState((pre) => ({
           ...pre,
           currentStatus: DirectCallEventEnum.NotAnswered,
@@ -198,7 +198,7 @@ const MeetupDirectCall = () => {
       },
       onMeetHangup: (data) => {
         console.log("onMeetHangup", data);
-
+        endRingtone();
         setDirectCallState((pre) => ({
           ...pre,
           ...directCallDefaultData,
@@ -278,7 +278,7 @@ const MeetupDirectCall = () => {
     return feedback;
   }, [currentStatus, joiningSoonDelayMinutes]);
 
-  const directCallProps: DirectCallProps = useMemo(() => {
+  const directCallProps: MeetupCallCardProps = useMemo(() => {
     return {
       feedBackText: <FeedbackText {...feedBackText} />,
       startRingTone: userSide === "Caller" ? false : true,
@@ -325,6 +325,7 @@ const MeetupDirectCall = () => {
               });
             },
       onReject: async () => {
+        endRingtone();
         try {
           await reject({
             callId: currentFeedbackData?.callId,
@@ -336,18 +337,17 @@ const MeetupDirectCall = () => {
             ...pre,
             ...directCallDefaultData,
           }));
-          endRingtone();
         } catch (error) {
           console.log(error);
         }
       },
-      onJoiningSoon: (delayMinutes: number) => {
-        joinSoon({
+      onJoiningSoon: async (delayMinutes: number) => {
+        endRingtone();
+        await joinSoon({
           callId: currentFeedbackData?.callId,
           userId: currentFeedbackData?.receiverId || receiverData?.userId,
           delayMinutes,
         });
-        endRingtone();
       },
       onHangup: async () => {
         endRingtone();
@@ -579,7 +579,7 @@ interface BannerProps {
   banners: TBanner[];
   // removeBanner: (id: string) => void;
   directCallData: DirectCallState;
-  directCallProps: DirectCallProps;
+  directCallProps: MeetupCallCardProps;
 }
 const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
   const [mounted, setMounted] = React.useState(false);

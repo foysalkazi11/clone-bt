@@ -136,8 +136,6 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   // }
 
   const onCreateDirectCall = async (member: Member) => {
-    console.log({ member });
-
     try {
       meetupDirectCall.setDirectCallState({
         ...meetupDirectCall?.state,
