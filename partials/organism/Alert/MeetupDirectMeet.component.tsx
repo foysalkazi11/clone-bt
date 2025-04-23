@@ -307,24 +307,14 @@ const MeetupDirectMeet = () => {
               endRingtone();
               await join({
                 meetupId: currentFeedbackData?.meetupId,
-                userId: currentFeedbackData?.caller?.userId,
-                // callId: currentFeedbackData?.callId,
-                // callerId:
-                //   callerData?.userId || currentFeedbackData?.caller?.userId,
-                // receiverId:
-                //   receiverData?.userId || currentFeedbackData?.receiver?.userId,
+                userId: callerData?.userId,
               });
             }
           : async () => {
               endRingtone();
               await join({
                 meetupId: currentFeedbackData?.meetupId,
-                userId: currentFeedbackData?.caller?.userId,
-                // callId: currentFeedbackData?.callId,
-                // callerId:
-                //   callerData?.userId || currentFeedbackData?.caller?.userId,
-                // receiverId:
-                //   receiverData?.userId || currentFeedbackData?.receiver?.userId,
+                userId: receiverData?.userId,
               });
               // await accept({
               //   callId: currentFeedbackData?.callId,
@@ -338,7 +328,7 @@ const MeetupDirectMeet = () => {
         endRingtone();
         try {
           await reject({
-            meetupId: currentFeedbackData?.callId,
+            meetupId: currentFeedbackData?.meetupId,
             // callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
@@ -355,15 +345,15 @@ const MeetupDirectMeet = () => {
       onJoiningSoon: async (delayMinutes: number) => {
         endRingtone();
         await joinSoon({
-          meetupId: currentFeedbackData?.callId,
-          userId: currentFeedbackData?.receiverId || receiverData?.userId,
+          meetupId: currentFeedbackData?.meetupId,
+          userId: receiverData?.userId || currentFeedbackData?.receiverId,
           delayMinutes,
         });
       },
       onHangup: async () => {
         endRingtone();
         await end({
-          meetupId: currentFeedbackData?.callId,
+          meetupId: currentFeedbackData?.meetupId,
           callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
           receiverId:
             receiverData?.userId || currentFeedbackData?.receiver?.userId,
@@ -400,13 +390,13 @@ const MeetupDirectMeet = () => {
         endRingtone();
         try {
           await end({
-            meetupId: currentFeedbackData?.callId,
+            meetupId: currentFeedbackData?.meetupId,
             callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
           });
           await actions.exitForAll(
-            (currentFeedbackData?.callId as string) || "",
+            (currentFeedbackData?.meetupId as string) || "",
           );
           await actions.disableCamera();
           await actions.disableMicrophone();
@@ -425,7 +415,7 @@ const MeetupDirectMeet = () => {
       onWait: async () => {
         endRingtone();
         await hold({
-          meetupId: currentFeedbackData?.callId,
+          meetupId: currentFeedbackData?.meetupId,
           userId: callerData?.userId || currentFeedbackData?.caller?.userId,
         });
       },
@@ -434,7 +424,7 @@ const MeetupDirectMeet = () => {
         try {
           endRingtone();
           await reject({
-            meetupId: currentFeedbackData?.callId,
+            meetupId: currentFeedbackData?.meetupId,
             // callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
@@ -455,7 +445,7 @@ const MeetupDirectMeet = () => {
       },
 
       isInAlreadyMeetup: false,
-      indicatorIcon: faPhone,
+      indicatorIcon: faWebcam,
     };
   }, [
     feedBackText,
@@ -471,7 +461,6 @@ const MeetupDirectMeet = () => {
     join,
     currentFeedbackData?.meetupId,
     currentFeedbackData?.caller?.userId,
-    currentFeedbackData?.callId,
     currentFeedbackData?.receiver?.userId,
     currentFeedbackData?.receiverId,
     reject,

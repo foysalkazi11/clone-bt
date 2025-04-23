@@ -101,7 +101,7 @@ export function useDirectCallNotifications({
   useEffect(() => {
     if (callbacks.onMeetInitiated)
       channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
-    console.log("On meet initiated triggered:", callbacks);
+    // console.log("On meet initiated triggered:", callbacks);
     if (callbacks.onMeetAccepted)
       channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
     if (callbacks.onMeetRejected)
