@@ -241,14 +241,14 @@ export const useToCreateOneToOneMeetup = () => {
       );
 
       setCreateMeetupLoading(false);
-      meetupDirectMeet.setDirectMeetState({
-        ...meetupDirectMeet?.state,
+      meetupDirectMeet.setDirectMeetState((pre) => ({
+        ...pre,
         currentFeedbackData: {
-          ...meetupDirectMeet?.state?.currentFeedbackData,
+          ...pre?.currentFeedbackData,
           meetupId: input?.meetId,
           ...input,
         },
-      });
+      }));
       // return response;
       // router.push(
       //   navigation.toSpace({
