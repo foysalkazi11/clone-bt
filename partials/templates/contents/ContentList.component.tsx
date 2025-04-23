@@ -340,20 +340,17 @@ const ContentList = (props: ContentListProps) => {
                                 handler: () => {
                                   const uid = addContentToStream(media);
                                   router.push(
-                                    navigation.toSpace(
-                                      {
-                                        page: isMeetup
-                                          ? routes.library_meetup.stream
-                                          : routes.library.contents,
-                                        space: spaceInfo?.slug,
-                                        queryParams: {
-                                          [SearchParams.MESSAGE_SHARE_POINTER]:
-                                            uid,
-                                        },
+                                    navigation.toSpace({
+                                      page: isMeetup
+                                        ? routes.library_meetup.stream
+                                        : routes.library.stream,
+                                      space: spaceInfo?.slug,
+                                      queryParams: {
+                                        [SearchParams.MESSAGE_SHARE_POINTER]:
+                                          uid,
                                       },
-                                      isRoom,
-                                      isMeetup,
-                                    ),
+                                      keepContext: true,
+                                    }),
                                   );
                                 },
                               },
