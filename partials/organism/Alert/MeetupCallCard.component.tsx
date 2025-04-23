@@ -19,7 +19,7 @@ import WaveAnimation from "@atomic/atoms/svg/WaveAnimation.component";
 import DotAnimation from "@atomic/atoms/svg/DotAnimation.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
 
-export interface DirectCallProps {
+export interface MeetupCallCardProps {
   show: boolean;
   onJoin?: () => void;
   onReject?: () => void;
@@ -42,7 +42,7 @@ export interface DirectCallProps {
   startRingTone?: boolean;
 }
 
-const MeetupCallCard: React.FC<DirectCallProps> = (props) => {
+const MeetupCallCard: React.FC<MeetupCallCardProps> = (props) => {
   const {
     show = false,
     onJoin = () => {},
@@ -106,7 +106,7 @@ const MeetupCallCard: React.FC<DirectCallProps> = (props) => {
 };
 
 export const DirectCallActionButtons = (
-  props: DirectCallProps & { showActionBtnLabel?: boolean },
+  props: MeetupCallCardProps & { showActionBtnLabel?: boolean },
 ) => {
   const {
     onJoin = () => {},

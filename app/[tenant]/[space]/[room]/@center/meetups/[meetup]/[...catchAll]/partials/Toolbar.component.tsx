@@ -44,11 +44,7 @@ import Button from "@atomic/ui/button/default/Button.component";
 import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useJoinMeetup from "./hooks/useJoinMeetup";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-
 import { ToolbarPositionType, useMeetupLayout } from "../layout";
-import { AVMeetupModeStatus } from "@av-meetup-core/enums";
-import { useMeetupContext } from "context/Meetup.context";
-import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
