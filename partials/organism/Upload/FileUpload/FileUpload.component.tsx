@@ -454,13 +454,22 @@ const FileSummery = (props: FileSummeryProps) => {
       <div className="flex items-center gap-4">
         {showMediaUpdateActionBtns && (
           <CheckboxTwo
-            onChange={(value) =>
-              value
-                ? setSelectedFile((pre) => [...(pre || []), singleFile])
-                : setSelectedFile((pre) =>
-                    pre?.filter((file) => file?.id !== singleFile?.id),
-                  )
-            }
+            onChange={(value) => {
+              setSelectedFile((pre) => {
+                console.log("Current selected files:", pre);
+                if (value) {
+                  const updatedFiles = [...(pre || []), singleFile];
+                  console.log("updatedFiles:", updatedFiles);
+                  return updatedFiles;
+                } else {
+                  const updatedFiles = pre?.filter(
+                    (file) => file?.id !== singleFile?.id,
+                  );
+                  console.log("updatedFiles:", updatedFiles);
+                  return updatedFiles;
+                }
+              });
+            }}
           />
         )}
 
