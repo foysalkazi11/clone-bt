@@ -502,19 +502,6 @@ export class MeetupService {
     }
   }
 
-  // async onMeetNotAnswered({ callId, userId }: HoldDirectCallArgs): Promise<boolean> {
-  //   try {
-  //     const { data } = await this.client.mutate({
-  //       mutation: HOLD_DIRECT_CALL,
-  //       variables: { callId, userId },
-  //     });
-  //     return data?.holdCall ?? false;
-  //   } catch (error) {
-  //     console.error(":x: Error calling on direct call hold:", error);
-  //     return false;
-  //   }
-  // }
-
   // async holdCall({ callId, userId }: HoldCallArgs): Promise<boolean> {
   //   try {
   //     const { data } = await this.client.mutate({

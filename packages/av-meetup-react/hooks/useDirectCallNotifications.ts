@@ -99,6 +99,15 @@ export function useDirectCallNotifications({
   );
 
   useEffect(() => {
+    if (channel) {
+      const events = ["resume-joined", "notAnswered", "intitated"];
+      events.forEach((event) => {
+        channel.bind(event, (data: any) => console.log(`🔔 ${event}:`, data));
+      });
+    }
+  }, [channel]);
+
+  useEffect(() => {
     if (callbacks.onMeetInitiated)
       channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
     console.log("On meet initiated triggered:", callbacks);
@@ -115,15 +124,15 @@ export function useDirectCallNotifications({
     if (callbacks.onMeetOnHold)
       channel?.bind(DirectCallEventEnum.OnHold, callbacks.onMeetOnHold);
     if (callbacks.onMeetResumeRequired)
-      channel?.bind(
-        DirectCallEventEnum.Resumed,
-        callbacks.onMeetResumeRequired,
-      );
+      channel?.bind(DirectCallEventEnum.Resumed, (data: any) => {
+        console.log("🔄 onMeetResumeRequired event received -- :", data);
+        callbacks.onMeetResumeRequired?.(data);
+      });
     if (callbacks.onMeetNotAnswered)
-      channel?.bind(
-        DirectCallEventEnum.NotAnswered,
-        callbacks.onMeetNotAnswered,
-      );
+      channel?.bind(DirectCallEventEnum.NotAnswered, (data: any) => {
+        console.log("📵 onMeetNotAnswered event received  -- :", data);
+        callbacks.onMeetNotAnswered?.(data);
+      });
     if (callbacks.onMeetHangup)
       channel?.bind(DirectCallEventEnum.Hangup, callbacks.onMeetHangup);
 
@@ -226,11 +235,10 @@ export function useDirectCallNotifications({
         }
 
         await actions.joinMeetup(meetupInfo.id, meetupInfo.spaceId, {
-          audio: true, // or false, depending on user choice
+          audio: true,
         });
       } catch (error) {
         console.error("Error joining call:", error);
-        // optionally show user error UI or toast
       }
     },
     [service, actions],
@@ -242,13 +250,6 @@ export function useDirectCallNotifications({
     },
     [service],
   );
-
-  // const notAnswered = useCallback(
-  //   (data: NotAnsweredDirectCallArgs) => {
-  //     return service?.notAnsweredDirectCall(data);
-  //   },
-  //   [service],
-  // );
 
   const hold = useCallback(
     (data: HoldDirectCallArgs) => {
@@ -290,6 +291,5 @@ export function useDirectCallNotifications({
     joinSoon,
     joincall,
     hangup,
-    // notAnswered,
   };
 }
