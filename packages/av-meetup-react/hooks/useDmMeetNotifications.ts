@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect } from "react";
 import {
   useMeetupService,
@@ -17,13 +16,11 @@ import { DMMeetJoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon-
 
 type UseuseDmMeetNotificationsProps = {
   callbacks: {
-    onMeetInitiated?: (data: 
-      InitiateDMMeetArgs
-    ) => void;
-    
+    onMeetInitiated?: (data: InitiateDMMeetArgs) => void;
+
     onMeetRejected?: (data: RejectDMMeetArgs) => void;
     onMeetJoinSoon?: (data: DMMeetJoinSoonArgs) => void;
-    onMeetEnded?: (data:EndDMMeetArgs) => void;
+    onMeetEnded?: (data: EndDMMeetArgs) => void;
     onMeetJoined?: (data: JoinDMMeetArgs) => void;
     onMeetOnHold?: (data: HoldDMMeetArgs) => void;
     onMeetResumeRequired?: (data: ResumeDMMeetArgs) => void;
@@ -38,7 +35,6 @@ export function useDmMeetNotifications({
 
   const channel = usePusherChannel(`user-${userId}`);
 
-
   const subscribe = useCallback(
     (eventName: string, callback: Function, context?: any) => {
       channel?.bind(eventName, callback, context);
@@ -51,107 +47,93 @@ export function useDmMeetNotifications({
 
   useEffect(() => {
     if (callbacks.onMeetInitiated)
-      channel?.bind( DMMeetEventEnum.INITIATED, callbacks.onMeetInitiated);
-    console.log("On meet initiated triggered:", callbacks);
+      channel?.bind(DMMeetEventEnum.INITIATED, callbacks.onMeetInitiated);
+    // console.log("On meet initiated triggered:", callbacks);
     // if (callbacks.onMeetAccepted)
     //   channel?.bind( DMMeetEventEnum.JOINED, callbacks.onMeetAccepted);
-     if (callbacks.onMeetRejected)
-      channel?.bind( DMMeetEventEnum.REJECTED, callbacks.onMeetRejected);
+    if (callbacks.onMeetRejected)
+      channel?.bind(DMMeetEventEnum.REJECTED, callbacks.onMeetRejected);
     if (callbacks.onMeetEnded)
-      channel?.bind( DMMeetEventEnum.ENDED, callbacks.onMeetEnded);
+      channel?.bind(DMMeetEventEnum.ENDED, callbacks.onMeetEnded);
     if (callbacks.onMeetJoined)
-      channel?.bind( DMMeetEventEnum.JOINED, callbacks.onMeetJoined);
-     if (callbacks.onMeetJoinSoon)
-      channel?.bind( DMMeetEventEnum.JOIN_SOON, callbacks.onMeetJoinSoon);
+      channel?.bind(DMMeetEventEnum.JOINED, callbacks.onMeetJoined);
+    if (callbacks.onMeetJoinSoon)
+      channel?.bind(DMMeetEventEnum.JOIN_SOON, callbacks.onMeetJoinSoon);
     if (callbacks.onMeetOnHold)
-      channel?.bind( DMMeetEventEnum.ON_HOLD, callbacks.onMeetOnHold);
+      channel?.bind(DMMeetEventEnum.ON_HOLD, callbacks.onMeetOnHold);
     if (callbacks.onMeetResumeRequired)
-      channel?.bind(
-         DMMeetEventEnum.RESUMED,
-        callbacks.onMeetResumeRequired,
-      );
+      channel?.bind(DMMeetEventEnum.RESUMED, callbacks.onMeetResumeRequired);
 
     return () => {
       if (callbacks.onMeetInitiated)
-        channel?.unbind(
-           DMMeetEventEnum.INITIATED,
-          callbacks.onMeetInitiated,
-        );
+        channel?.unbind(DMMeetEventEnum.INITIATED, callbacks.onMeetInitiated);
       // if (callbacks.onMeetAccepted)
       //   channel?.unbind( DMMeetEventEnum.Accepted, callbacks.onMeetAccepted);
       if (callbacks.onMeetRejected)
-        channel?.unbind( DMMeetEventEnum.REJECTED, callbacks.onMeetRejected);
+        channel?.unbind(DMMeetEventEnum.REJECTED, callbacks.onMeetRejected);
       if (callbacks.onMeetJoined)
-        channel?.unbind( DMMeetEventEnum.JOINED, callbacks.onMeetJoined);
+        channel?.unbind(DMMeetEventEnum.JOINED, callbacks.onMeetJoined);
       if (callbacks.onMeetEnded)
-        channel?.unbind( DMMeetEventEnum.ENDED, callbacks.onMeetEnded);
+        channel?.unbind(DMMeetEventEnum.ENDED, callbacks.onMeetEnded);
       if (callbacks.onMeetOnHold)
-        channel?.unbind( DMMeetEventEnum.JOIN_SOON, callbacks.onMeetJoinSoon);
-       if (callbacks.onMeetOnHold)
-        channel?.unbind( DMMeetEventEnum.ON_HOLD, callbacks.onMeetOnHold);
-     if (callbacks.onMeetResumeRequired)
+        channel?.unbind(DMMeetEventEnum.JOIN_SOON, callbacks.onMeetJoinSoon);
+      if (callbacks.onMeetOnHold)
+        channel?.unbind(DMMeetEventEnum.ON_HOLD, callbacks.onMeetOnHold);
+      if (callbacks.onMeetResumeRequired)
         channel?.unbind(
-           DMMeetEventEnum.RESUMED,
+          DMMeetEventEnum.RESUMED,
           callbacks.onMeetResumeRequired,
         );
     };
   }, [callbacks, channel]);
 
+  const join = useCallback(
+    (data: JoinDMMeetArgs) => {
+      return service?.joinDMMeet(data);
+    },
+    [service],
+  );
+  const resume = useCallback(
+    (data: ResumeDMMeetArgs) => {
+      return service?.resumeDMMeet(data);
+    },
+    [service],
+  );
+  const hold = useCallback(
+    (data: HoldDMMeetArgs) => {
+      return service?.holdDMMeet(data);
+    },
+    [service],
+  );
+  const reject = useCallback(
+    (data: RejectDMMeetArgs) => {
+      return service?.rejectDMMeet(data);
+    },
+    [service],
+  );
 
-const join = useCallback(
-  (data: JoinDMMeetArgs) => {
-    return service?.joinDMMeet(data);
-  },
-  [service],
-);
-const resume = useCallback(
-  (data: ResumeDMMeetArgs) => {
-    return service?.resumeDMMeet(data);
-  },
-  [service],
-);
-const hold = useCallback(
-  (data: HoldDMMeetArgs) => {
-    return service?.holdDMMeet(data);
-  },
-  [service],
-);
-const reject = useCallback(
-  (data: RejectDMMeetArgs) => {
-    return service?.rejectDMMeet(data);
-  },
-  [service],
-);
+  const joinSoon = useCallback(
+    (data: DMMeetJoinSoonArgs) => {
+      return service?.joinSoonDMMeet(data);
+    },
+    [service],
+  );
 
+  const end = useCallback(
+    (data: EndDMMeetArgs) => {
+      return service?.endDMMeet(data);
+    },
+    [service],
+  );
 
-const joinSoon = useCallback(
-  (data: DMMeetJoinSoonArgs) => {
-    return service?.joinSoonDMMeet(data);
-  },
-  [service],
-);
- 
+  return {
+    subscribe,
 
-
-const end = useCallback(
-  (data: EndDMMeetArgs) => {
-    return service?.endDMMeet(data);
-  },
-  [service],
-);
-
-
-
-return {
-  subscribe,
-  
-
-  reject,
-  hold,
-  end,
-  joinSoon,
-  resume,
-  join,
-};
-
+    reject,
+    hold,
+    end,
+    joinSoon,
+    resume,
+    join,
+  };
 }
