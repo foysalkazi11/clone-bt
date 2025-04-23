@@ -261,20 +261,20 @@ export const useToCreateOneToOneMeetup = () => {
         },
       });
       // return response;
-      router.push(
-        navigation.toSpace({
-          space: "home",
-          page: routes.library.messages,
-          extension: [
-            chatId?.createNewChat || data?.chatId || "",
-            "conversation",
-            "mirror",
-          ],
-          queryParams: {
-            meetup: response?.id || "",
-          },
-        }),
-      );
+      // router.push(
+      //   navigation.toSpace({
+      //     space: "home",
+      //     page: routes.library.messages,
+      //     extension: [
+      //       chatId?.createNewChat || data?.chatId || "",
+      //       "conversation",
+      //       "mirror",
+      //     ],
+      //     queryParams: {
+      //       meetup: response?.id || "",
+      //     },
+      //   }),
+      // );
 
       // router.push(
       //   navigation.toSpace({
