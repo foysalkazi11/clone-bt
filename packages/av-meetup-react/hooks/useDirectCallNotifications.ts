@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import {
   useMeetupService,
   usePusher,
@@ -8,7 +8,7 @@ import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
 import { InitiateDirectCallArgs } from "@av-meetup-core/schemas/mutations/initate-direct-call.graphql";
 import { AcceptDirectCallArgs } from "@av-meetup-core/schemas/mutations/accept-direct-call.graphql";
 import { RejectDirectCallArgs } from "@av-meetup-core/schemas/mutations/reject-direct-call.graphql";
-import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
+import { HoldDirectCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
 import {
   EndDirectCallArgs,
   HangupDirectCallArgs,
@@ -110,8 +110,8 @@ export function useDirectCallNotifications({
       channel?.bind(DirectCallEventEnum.Ended, callbacks.onMeetEnded);
     if (callbacks.onMeetJoined)
       channel?.bind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
-    // if (callbacks.onMeetJoinSoon)
-    //   channel?.bind(DirectCallEventEnum.JoinSoon, callbacks.onMeetJoinSoon);
+    if (callbacks.onMeetJoinSoon)
+      channel?.bind(DirectCallEventEnum.JoinSoon, callbacks.onMeetJoinSoon);
     if (callbacks.onMeetOnHold)
       channel?.bind(DirectCallEventEnum.OnHold, callbacks.onMeetOnHold);
     if (callbacks.onMeetResumeRequired)
@@ -243,9 +243,17 @@ export function useDirectCallNotifications({
     [service],
   );
 
+  // const notAnswered = useCallback(
+  //   (data: NotAnsweredDirectCallArgs) => {
+  //     return service?.notAnsweredDirectCall(data);
+  //   },
+  //   [service],
+  // );
+
   const hold = useCallback(
-    (data: HoldCallArgs) => {
-      return service?.holdCall(data);
+    (data: HoldDirectCallArgs) => {
+      console.log("Hold called with:", data);
+      return service?.onMeetOnHold(data);
     },
     [service],
   );
@@ -282,5 +290,6 @@ export function useDirectCallNotifications({
     joinSoon,
     joincall,
     hangup,
+    // notAnswered,
   };
 }
