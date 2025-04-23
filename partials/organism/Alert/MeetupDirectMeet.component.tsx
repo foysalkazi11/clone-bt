@@ -56,14 +56,16 @@ const MeetupDirectMeet = () => {
   const navigation = useNavigation();
 
   const redirectMirrorPage = (meetupId: string, chatId: string) => {
-    navigation.toSpace({
-      space: "home",
-      page: routes.library.messages,
-      extension: [chatId || "", "conversation", "mirror"],
-      queryParams: {
-        meetup: meetupId || "",
-      },
-    });
+    router.push(
+      navigation.toSpace({
+        space: "home",
+        page: routes.library.messages,
+        extension: [chatId || "", "conversation", "mirror"],
+        queryParams: {
+          meetup: meetupId || "",
+        },
+      }),
+    );
 
     setDirectMeetState((pre) => ({
       ...pre,
