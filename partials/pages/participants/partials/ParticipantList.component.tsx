@@ -16,6 +16,7 @@ import { List, Grid } from "./View.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import ToggleGridAndList from "@atomic/atoms/ToggleGridAndList/ToggleGridAndList.component";
 import useGetAllSpaceMembers from "hooks/api/useGetAllSpaceMembers";
+import useGetUserOnlineStatue from "hooks/api/user/useGetUserOnlineStatus";
 
 const ParticipantList = (props: { searchTerm: string }) => {
   const { searchTerm } = props;
@@ -26,7 +27,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.Ascending,
   );
-  const status = useReactiveVar(userStatus);
+  const status = useGetUserOnlineStatue();
   const space = params?.space as string;
 
   const { data, loading, onFetchMore } = useGetAllSpaceMembers(

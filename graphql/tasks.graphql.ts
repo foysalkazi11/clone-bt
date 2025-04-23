@@ -54,8 +54,22 @@ gql(`
 `);
 
 export const GET_ALL_STORY = gql(`
-  query GetStories($getAllStoriesInput2: getAllProjectInput!) {
-    getAllStories(input: $getAllStoriesInput2) {
+  query GetStories(
+    $limit: Int
+    $page: Int
+    $space: String
+    $storyType: StoryTypeEnum
+    $room: String
+  ) {
+    getAllStories(
+      input: {
+        limit: $limit
+        page: $page
+        space: $space
+        storyType: $storyType
+        room: $room
+      }
+    ) {
       stories {
         ...StorySummary
       }
@@ -68,7 +82,7 @@ export const GET_STORY_OPTIONS = gql(`
   query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {
     getAllStories(input: $getAllStoriesInput2) {
       stories {
-        _id
+         _id
         name
       }
     }

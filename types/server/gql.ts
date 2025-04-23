@@ -176,8 +176,8 @@ type Documents = {
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n": typeof types.GetSharedSpacesDocument;
   "\n  fragment StorySummary on Story {\n    _id\n    id\n    name\n    storyType\n    vision\n    story\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n      name\n    }\n    createdAt\n  }\n": typeof types.StorySummaryFragmentDoc;
   "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n": typeof types.StoryFragmentDoc;
-  "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n": typeof types.GetStoriesDocument;
-  "\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        name\n      }\n    }\n  }\n": typeof types.StoryOptionsDocument;
+  "\n  query GetStories(\n    $limit: Int\n    $page: Int\n    $space: String\n    $storyType: StoryTypeEnum\n    $room: String\n  ) {\n    getAllStories(\n      input: {\n        limit: $limit\n        page: $page\n        space: $space\n        storyType: $storyType\n        room: $room\n      }\n    ) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n": typeof types.GetStoriesDocument;
+  "\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n         _id\n        name\n      }\n    }\n  }\n": typeof types.StoryOptionsDocument;
   "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n": typeof types.CreateStoryDocument;
   "\n  fragment ThemeStory on Story {\n    ...Story\n    vision\n    goal\n    mission\n  }\n": typeof types.ThemeStoryFragmentDoc;
   "\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n": typeof types.ThemeDocument;
@@ -573,9 +573,9 @@ const documents: Documents = {
     types.StorySummaryFragmentDoc,
   "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n":
     types.StoryFragmentDoc,
-  "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n":
+  "\n  query GetStories(\n    $limit: Int\n    $page: Int\n    $space: String\n    $storyType: StoryTypeEnum\n    $room: String\n  ) {\n    getAllStories(\n      input: {\n        limit: $limit\n        page: $page\n        space: $space\n        storyType: $storyType\n        room: $room\n      }\n    ) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n":
     types.GetStoriesDocument,
-  "\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        name\n      }\n    }\n  }\n":
+  "\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n         _id\n        name\n      }\n    }\n  }\n":
     types.StoryOptionsDocument,
   "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n":
     types.CreateStoryDocument,
@@ -1707,14 +1707,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n",
-): (typeof documents)["\n  query GetStories($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n"];
+  source: "\n  query GetStories(\n    $limit: Int\n    $page: Int\n    $space: String\n    $storyType: StoryTypeEnum\n    $room: String\n  ) {\n    getAllStories(\n      input: {\n        limit: $limit\n        page: $page\n        space: $space\n        storyType: $storyType\n        room: $room\n      }\n    ) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n",
+): (typeof documents)["\n  query GetStories(\n    $limit: Int\n    $page: Int\n    $space: String\n    $storyType: StoryTypeEnum\n    $room: String\n  ) {\n    getAllStories(\n      input: {\n        limit: $limit\n        page: $page\n        space: $space\n        storyType: $storyType\n        room: $room\n      }\n    ) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        name\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n        _id\n        name\n      }\n    }\n  }\n"];
+  source: "\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n         _id\n        name\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n         _id\n        name\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

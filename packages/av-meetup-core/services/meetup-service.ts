@@ -152,8 +152,8 @@ import {
   InitiateDirectCallArgs,
 } from "@av-meetup-core/schemas/mutations/initate-direct-call.graphql";
 import {
-  HOLD_CALL,
-  HoldCallArgs,
+  HOLD_DIRECT_CALL,
+  HoldDirectCallArgs,
 } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
 import {
   ACCEPT_DIRECT_CALL,
@@ -502,19 +502,33 @@ export class MeetupService {
     }
   }
 
-  async holdCall({ callId, userId }: HoldCallArgs): Promise<boolean> {
+  // async holdCall({ callId, userId }: HoldCallArgs): Promise<boolean> {
+  //   try {
+  //     const { data } = await this.client.mutate({
+  //       mutation: HOLD_CALL,
+  //       variables: {
+  //         callId,
+  //         userId,
+  //       },
+  //     });
+
+  //     return data?.holdCall ?? false;
+  //   } catch (error) {
+  //     console.error("❌ Error calling holdCall:", error);
+  //     return false;
+  //   }
+  // }
+
+  async onMeetOnHold({ callId, userId }: HoldDirectCallArgs): Promise<boolean> {
     try {
       const { data } = await this.client.mutate({
-        mutation: HOLD_CALL,
-        variables: {
-          callId,
-          userId,
-        },
+        mutation: HOLD_DIRECT_CALL,
+        variables: { callId, userId },
       });
 
       return data?.holdCall ?? false;
     } catch (error) {
-      console.error("❌ Error calling holdCall:", error);
+      console.error("❌ Error calling on direct call hold:", error);
       return false;
     }
   }

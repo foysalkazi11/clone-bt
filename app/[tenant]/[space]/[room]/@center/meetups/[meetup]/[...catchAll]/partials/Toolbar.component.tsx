@@ -92,10 +92,7 @@ const Toolbar = () => {
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
-  //console.log({ tootipParticipants: participantState });
 
-  // console.log({ participantState: participantState });
-  //console.log({ isPushedToolbar: participantState.isPaused });
   const pathname = usePathname();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -103,24 +100,8 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-  //const { toggle } = usePanel();
-  const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
-  //const { currentMeetups } = useMeetupContext();
-  // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  //const { currentMeetup } = currentMeetups;
-  // const currentMeetup = React.useMemo(
-  //   () => currentMeetups?.findMeetup(meetupId),
-  //   [currentMeetups, meetupId],
-  // );
-  //console.log({ userInfo: participantState.userInfo });
 
-  // console.log({
-  //   toolBarPush: participantState.isPaused,
-  //   toolBarIsPreview: state.isPreviewActive,
-  // });
-  //console.log({  });
-  //console.log({ currentMeetup });
-  //console.log({ stateMeetup: state });
+  const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
 
   const leaveMeetup = React.useCallback(async () => {
     try {
@@ -201,10 +182,10 @@ const Toolbar = () => {
             ? actions.stopScreenShare()
             : actions.startScreenShare(),
       },
-      {
-        name: "Board",
-        icon: faChalkboard,
-      },
+      // {
+      //   name: "Board",
+      //   icon: faChalkboard,
+      // },
       // {
       //   name: "Cast",
       //   icon: faScreencast,
