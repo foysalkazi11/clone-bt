@@ -243,20 +243,9 @@ export const useToCreateOneToOneMeetup = () => {
       setCreateMeetupLoading(false);
       meetupDirectMeet.setDirectMeetState({
         ...meetupDirectMeet?.state,
-
-        show: true,
-        userSide: "Caller",
-        callerData: {
-          userId: user?.id,
-          displayName: user?.name,
-          ...user,
-        },
-        receiverData: {
-          ...member,
-          userId: member?._id,
-        },
         currentFeedbackData: {
           ...meetupDirectMeet?.state?.currentFeedbackData,
+          meetupId: input?.meetId,
           ...input,
         },
       });
