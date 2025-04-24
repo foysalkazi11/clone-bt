@@ -354,6 +354,7 @@ export type BasicMeetup = {
   scheduleMeetMembers?: Maybe<Array<ScheduleMessageMemberType>>;
   scheduleMemberAcceptanceChart?: Maybe<ScheduleMemberAcceptanceChart>;
   scheduleMessageSetting?: Maybe<ScheduleMessageSetting>;
+  shelfVersions?: Maybe<Array<ShelfVersion>>;
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceId?: Maybe<Scalars["ID"]["output"]>;
   startedTime?: Maybe<Scalars["AWSDateTime"]["output"]>;
@@ -694,6 +695,7 @@ export type CreateEditMeetStreamInput = {
   participants?: InputMaybe<Array<Scalars["String"]["input"]>>;
   scheduleMeetMembers?: InputMaybe<Array<ScheduleMessageMemberInput>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
+  shelfIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
@@ -769,6 +771,7 @@ export type CreateEditSpaceArchive = {
   archiveName?: InputMaybe<Scalars["String"]["input"]>;
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   archiveType?: InputMaybe<ArchiveTypeEnum>;
+  defaultMediaAccess?: InputMaybe<SpaceAccessEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -2511,6 +2514,7 @@ export type MeetForStreamInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
+  shelfIds: Array<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenant?: InputMaybe<Scalars["String"]["input"]>;
@@ -4984,6 +4988,7 @@ export type SimpleSpaceArchive = {
   archiveType?: Maybe<ArchiveTypeEnum>;
   blogsCount: Scalars["Float"]["output"];
   createdBy?: Maybe<Scalars["ID"]["output"]>;
+  defaultMediaAccess?: Maybe<SpaceAccessEnum>;
   description: Scalars["String"]["output"];
   files?: Maybe<Array<Scalars["String"]["output"]>>;
   icon?: Maybe<Scalars["String"]["output"]>;
