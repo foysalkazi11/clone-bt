@@ -1045,6 +1045,7 @@ export type CreateNewSpaceArchive = {
   archiveType?: InputMaybe<ArchiveTypeEnum>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
+  defaultMediaAccess?: InputMaybe<SpaceAccessEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -1729,6 +1730,7 @@ export type GetAllSpaceBlogInput = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetAllSpaceRoomInput = {
@@ -2634,6 +2636,7 @@ export type Member = {
   online?: Maybe<Scalars["Boolean"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
   postCount?: Maybe<Scalars["Float"]["output"]>;
+  quietHours?: Maybe<QuietHours>;
   role?: Maybe<RoleType>;
   tenantId?: Maybe<Tenant>;
   timeZone?: Maybe<Scalars["String"]["output"]>;
@@ -4076,6 +4079,7 @@ export type Query = {
   /**   SpaceArchive */
   getAllSpaceArchives: Array<ShelfVersion>;
   getAllSpaceArchivesForCreatingVersion: Array<BasicSpaceArchive>;
+  getAllSpaceArchivesGlobal: Array<ShelfVersion>;
   /**   SpaceBlog */
   getAllSpaceBlogs: SpaceBlogsWithTotal;
   getAllSpaceEventSuggestions: Array<SimpleSpaceEvent>;
@@ -4404,6 +4408,10 @@ export type QueryGetAllSpaceArchivesArgs = {
 };
 
 export type QueryGetAllSpaceArchivesForCreatingVersionArgs = {
+  input: GetAllSpaceBlogInput;
+};
+
+export type QueryGetAllSpaceArchivesGlobalArgs = {
   input: GetAllSpaceBlogInput;
 };
 
@@ -4931,6 +4939,7 @@ export type ShelfVersion = {
   archiveInfo: SimpleSpaceArchive;
   createAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<Scalars["ID"]["output"]>;
+  defaultMediaAccess?: Maybe<SpaceAccessEnum>;
   files?: Maybe<Array<Scalars["String"]["output"]>>;
   groupIds?: Maybe<Array<BasicGroup>>;
   hasAccess?: Maybe<Scalars["Boolean"]["output"]>;
