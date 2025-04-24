@@ -24,12 +24,15 @@ import {
 import { useFormContext } from "react-hook-form";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
+import { ShelfVersion } from "@type/graphql";
 
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
   createMeetupLoading?: boolean;
   selectedUsers?: any[];
   setSelectedUsers?: React.Dispatch<React.SetStateAction<any[]>>;
+  meetupShelf?: ShelfVersion[];
+  setMeetupShelf?: React.Dispatch<React.SetStateAction<ShelfVersion[]>>;
 };
 
 const Schedule = ({
@@ -37,6 +40,8 @@ const Schedule = ({
   createMeetupLoading = false,
   selectedUsers = [],
   setSelectedUsers = () => {},
+  meetupShelf = [],
+  setMeetupShelf = () => {},
 }: ScheduleMeetupProps) => {
   const methods = useFormContext();
 

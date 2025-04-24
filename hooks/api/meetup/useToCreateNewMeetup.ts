@@ -226,6 +226,7 @@ export const useToCreateOneToOneMeetup = () => {
         meetStatus: MeetStatusEnum.Created,
         chatId: chatId?.createNewChat || "",
         receiverId: chatId?.createNewChat || "",
+        shelfIds: [],
       };
 
       const data = await handleCreateMeetupForStream(
