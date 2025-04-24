@@ -40,8 +40,6 @@ export function ScreenShareView(props: PropsWithChildren<Props>) {
         ...(props.containerStyle ? props.containerStyle : {}),
       }}
     >
-      {state.isScreenShared && (
-        <>
           {/* {!!state.title && (
             <div>
               <span
@@ -58,8 +56,12 @@ export function ScreenShareView(props: PropsWithChildren<Props>) {
               </span>
             </div>
           )} */}
+      {state.isScreenShared && (
+        <>
+          {console.log("✅ Screen is being shared")}
 
           <VideoTrackView
+            key={state.identity || state.participant?.identity}
             videoTrack={state.screenShareTrack}
             id={props.id}
             className={props.className}
