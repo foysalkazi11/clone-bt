@@ -2514,7 +2514,7 @@ export type MeetForStreamInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
-  shelfIds: Array<Scalars["String"]["input"]>;
+  shelfIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenant?: InputMaybe<Scalars["String"]["input"]>;
@@ -9912,6 +9912,19 @@ export type GetAScheduleMeetupInviteListQuery = {
       YES: number;
       invited: number;
     } | null;
+    shelfVersions?: Array<{
+      __typename?: "ShelfVersion";
+      _id: string;
+      archiveInfo: {
+        __typename?: "SimpleSpaceArchive";
+        _id: string;
+        archiveName: string;
+        archiveType?: ArchiveTypeEnum | null;
+        defaultMediaAccess?: SpaceAccessEnum | null;
+        description: string;
+        viewOnly?: boolean | null;
+      };
+    }> | null;
   };
 };
 
@@ -28406,6 +28419,52 @@ export const GetAScheduleMeetupInviteListDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "invited" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "shelfVersions" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "archiveInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "archiveName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "archiveType" },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "defaultMediaAccess",
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "description" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "viewOnly" },
+                            },
+                          ],
+                        },
                       },
                     ],
                   },

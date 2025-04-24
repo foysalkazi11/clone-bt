@@ -51,6 +51,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import Button from "@atomic/ui/button/default/Button.component";
 import ScheduleMeetingSettings from "./partials/settings/ScheduleMeetingSettings.component";
 import useLocalStorage from "hooks/utils/useLocalStorage";
+import useGetScheduleMeetupInfo from "./partials/useGetScheduleMeetupInfo";
 
 export enum MonthlyWeekEnum {
   First = "First",
@@ -244,7 +245,26 @@ const ScheduleMeetup = ({
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const handleUpdateMeetupStream = useUpdateMeetStream();
   const { currentMeetups } = useMeetupContext();
+  const { data: scheduleMeetingInviteListData } =
+    useGetScheduleMeetupInfo(editMeetupId);
   //const { currentMeetup } = currentMeetups;
+  // console.log({ scheduleMeetingInviteListData });
+
+  useEffect(() => {
+    if (scheduleMeetingInviteListData?.getAMeetInfo?.shelfVersions) {
+      const shelfVersions =
+        scheduleMeetingInviteListData?.getAMeetInfo?.shelfVersions;
+      setMeetupShelf(
+        shelfVersions?.map((shelf) => ({
+          _id: shelf.archiveInfo?._id,
+          alreadyExists: false,
+          archiveName: shelf?.archiveInfo?.archiveName,
+          archiveType: shelf?.archiveInfo?.archiveType,
+          source: "",
+        })),
+      );
+    }
+  }, [scheduleMeetingInviteListData?.getAMeetInfo?.shelfVersions]);
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(editMeetupId),
     [currentMeetups, editMeetupId],
@@ -678,6 +698,7 @@ const ScheduleMeetup = ({
               setSelectedUsers={setSelectedUsers}
               editMeetupId={editMeetupId}
               message={methods.watch("description") || ""}
+              scheduleMeetingInviteListData={scheduleMeetingInviteListData}
               // role={SPACE_USER_TYPE}
             />
           </TabContent>

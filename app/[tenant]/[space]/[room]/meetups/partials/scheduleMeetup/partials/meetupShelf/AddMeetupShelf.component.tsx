@@ -14,10 +14,12 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 type AddMeetupShelfProps = {
   meetupShelf?: BasicSpaceArchive[];
   setMeetupShelf?: React.Dispatch<React.SetStateAction<BasicSpaceArchive[]>>;
+  editMeetupId?: string;
 };
 const AddMeetupShelf = ({
   setMeetupShelf = () => {},
   meetupShelf = [],
+  editMeetupId = "",
 }: AddMeetupShelfProps) => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showSharedForm, setShowSharedForm] = useState(false);
@@ -25,6 +27,7 @@ const AddMeetupShelf = ({
   const [showForm, setShowForm] = useState(false);
   const params = useParams();
   const isRoom = params?.room !== "room";
+
   const onHideForm = () => {
     setShowForm(false);
     //   hideModal!();

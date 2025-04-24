@@ -34,6 +34,7 @@ type ScheduleMeetupProps = {
   setSelectedUsers?: React.Dispatch<React.SetStateAction<any[]>>;
   meetupShelf?: BasicSpaceArchive[];
   setMeetupShelf?: React.Dispatch<React.SetStateAction<BasicSpaceArchive[]>>;
+  editMeetupId?: string;
 };
 
 const Schedule = ({
@@ -43,6 +44,7 @@ const Schedule = ({
   setSelectedUsers = () => {},
   meetupShelf = [],
   setMeetupShelf = () => {},
+  editMeetupId = "",
 }: ScheduleMeetupProps) => {
   const methods = useFormContext();
 
@@ -122,6 +124,7 @@ const Schedule = ({
         <AddMeetupShelf
           setMeetupShelf={setMeetupShelf}
           meetupShelf={meetupShelf}
+          editMeetupId={editMeetupId}
         />
 
         <div className={styles.meetups__dateTimeContainer}>
