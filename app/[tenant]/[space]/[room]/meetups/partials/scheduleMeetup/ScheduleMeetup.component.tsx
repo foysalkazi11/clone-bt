@@ -42,6 +42,7 @@ import {
   DurationUnitEnum,
   CreateNewShelfVersionMutation,
   ShelfVersion,
+  BasicSpaceArchive,
 } from "@type/graphql";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
@@ -227,7 +228,9 @@ const ScheduleMeetup = ({
   const [tabValue, setTabValue] = useState<ScheduleMeetupTab>("Details");
   const { space, room } = useParams();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
-  const [meetupShelf, setMeetupShelf] = React.useState<ShelfVersion[]>([]);
+  const [meetupShelf, setMeetupShelf] = React.useState<
+    (BasicSpaceArchive & { [key: string]: any })[]
+  >([]); // Explicitly define the type
 
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
@@ -246,7 +249,7 @@ const ScheduleMeetup = ({
     () => currentMeetups?.findMeetup(editMeetupId),
     [currentMeetups, editMeetupId],
   );
-  console.log({ currentMeetupEdit: currentMeetup });
+
   const menu = React.useMemo(
     () => [
       { menu: "Details", disable: false },
@@ -544,11 +547,11 @@ const ScheduleMeetup = ({
         space: space as string,
         room: isRoom ? (room as string) : null,
         meetId: response.id || "",
-        shelfIds: [],
+        shelfIds: meetupShelf?.map((shelf) => shelf?._id) || [],
       };
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
-        shelfIds: [],
+        shelfIds: meetupShelf?.map((shelf) => shelf?._id) || [],
         //users: selectedUsers?.map((user) => user?._id),
         // meetStatus: MeetStatusEnum.Created,
       };

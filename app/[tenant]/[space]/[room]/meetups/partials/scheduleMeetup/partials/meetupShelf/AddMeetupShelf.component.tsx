@@ -1,24 +1,157 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import { ShareShelf } from "@atomic/organism/Shelf/ShareShelf.organism";
+import ShelfForm from "@atomic/organism/Shelf/ShelfForm.organism";
 import { faSharedShelf } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import { faTrash } from "@fortawesome/pro-light-svg-icons";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
-import React from "react";
+import { BasicSpaceArchive } from "@type/graphql";
+import { FlowDict, IconDict } from "data/shelf";
+import { useParams } from "next/navigation";
+import React, { useState } from "react";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
-const AddMeetupShelf = () => {
+type AddMeetupShelfProps = {
+  meetupShelf?: BasicSpaceArchive[];
+  setMeetupShelf?: React.Dispatch<React.SetStateAction<BasicSpaceArchive[]>>;
+};
+const AddMeetupShelf = ({
+  setMeetupShelf = () => {},
+  meetupShelf = [],
+}: AddMeetupShelfProps) => {
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showSharedForm, setShowSharedForm] = useState(false);
+  const [shelf, setShelf] = useState<string>("");
+  const [showForm, setShowForm] = useState(false);
+  const params = useParams();
+  const isRoom = params?.room !== "room";
+  const onHideForm = () => {
+    setShowForm(false);
+    //   hideModal!();
+  };
+
+  const onShowForm = async (shelf: string, data?: BasicSpaceArchive) => {
+    if (!shelf) return;
+    setShowForm(true);
+    if (data) {
+      setMeetupShelf((pre) => {
+        const findOne = pre?.find((preShelf) => preShelf?._id === shelf);
+        if (findOne) {
+          return pre;
+        } else {
+          return [...pre, data];
+        }
+      });
+    }
+    setShowSharedForm(false);
+    // const { data } = await createShelfVersion({
+    //   variables: {
+    //     input: {
+    //       spaceSlug: params?.space,
+    //       roomSlug: isRoom ? params?.room : "",
+    //       archiveId: shelf,
+    //       meetId: scheduleMeetId || "",
+    //     },
+    //   },
+    // });
+
+    // if (!data?.createNewShelfVersion._id) return;
+    // await getArchive({
+    //   variables: {
+    //     archiveId: data?.createNewShelfVersion._id,
+    //   },
+    // });
+  };
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 pb-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Icon icon={faSharedShelf} size={24} color="primary" />
           <span>Shelves</span>
         </div>
-        <div className="flex items-center gap-1">
+        <button
+          onClick={() => setShowSharedForm(true)}
+          className="flex items-center gap-1 cursor-pointer outline-none border-none"
+        >
           <Icon icon={faPlus} size={12} color="primary" />
           <span className="text-primary text-sm">Add Shelf</span>
-        </div>
+        </button>
       </div>
       <p className="text-sm">
-        Add shared shelf to make content available during this meeting
+        Add shared shelf to make content available during this meeting. Only
+        flow-enable shelves from parent spaces and rooms can be added.
       </p>
+
+      <div className="flex flex-col gap-2">
+        {meetupShelf.map((shelf) => {
+          const {
+            archiveName,
+            alreadyExists,
+            archiveType,
+            source,
+            sourceFrom,
+            _id,
+          } = shelf;
+          const icon = FlowDict[archiveType || ""];
+          return (
+            <div
+              key={shelf?._id}
+              className="flex items-center justify-between p-2 bg-gray-100 rounded-md group"
+            >
+              <h5 className="w-1/2 ">
+                {icon && <Icon icon={icon} size={16} className="mr-1" />}
+                {archiveName}
+              </h5>
+              <span className="w-1/2">
+                {sourceFrom && (
+                  <Icon icon={IconDict[sourceFrom]} className="mr-2" />
+                )}
+                {capitalizeFirstLetter((sourceFrom || "").toLowerCase())}
+              </span>
+              <Icon
+                onClick={() =>
+                  setMeetupShelf((pre) =>
+                    pre?.filter((preShelf) => preShelf?._id !== _id),
+                  )
+                }
+                className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pr-2 cursor-pointer"
+                icon={faTrash}
+                color="primary"
+              />
+            </div>
+          );
+        })}
+      </div>
+      <Modal
+        width={"37.5000rem"}
+        close={false}
+        show={showCreateForm}
+        hideModal={() => setShowCreateForm(false)}
+      >
+        <ShelfForm
+          //   id={shelfData._id}
+          //   form={{
+          //     name: shelfData.archiveInfo.archiveName,
+          //     description: shelfData.archiveInfo.description,
+          //   }}
+          //   defaultShelfType={shelfData.settings.archiveAccess!}
+          //   defaultViewOnly={shelfData.archiveInfo.viewOnly!}
+          //   defaultFlowType={shelfData.archiveInfo.archiveType!}
+          hideModal={onHideForm}
+        />
+      </Modal>
+      <Modal
+        width="37.5000rem"
+        close={false}
+        show={showSharedForm}
+        hideModal={() => setShowSharedForm(false)}
+      >
+        <ShareShelf
+          selectedState={[shelf, setShelf]}
+          showForm={onShowForm}
+          hideModal={() => setShowSharedForm(false)}
+        />
+      </Modal>
     </div>
   );
 };
