@@ -412,6 +412,7 @@ export type BasicSpaceArchive = {
   _id: Scalars["ID"]["output"];
   alreadyExists?: Maybe<Scalars["Boolean"]["output"]>;
   archiveName: Scalars["String"]["output"];
+  archiveSettingInfo?: Maybe<ArchiveSettingData>;
   archiveType?: Maybe<ArchiveTypeEnum>;
   source?: Maybe<Scalars["String"]["output"]>;
   sourceFrom?: Maybe<ShelfTypeEnum>;
@@ -4950,6 +4951,8 @@ export type ShelfVersion = {
   isSourceVersion?: Maybe<Scalars["Boolean"]["output"]>;
   mediaCount?: Maybe<Scalars["Int"]["output"]>;
   settings: ArchiveSettingData;
+  source?: Maybe<Scalars["String"]["output"]>;
+  sourceFrom?: Maybe<ShelfTypeEnum>;
 };
 
 export enum ShiftEnum {
@@ -4994,6 +4997,8 @@ export type SimpleSpaceArchive = {
   icon?: Maybe<Scalars["String"]["output"]>;
   meetId?: Maybe<BasicMeetup>;
   roomId?: Maybe<BasicRoom>;
+  source?: Maybe<Scalars["String"]["output"]>;
+  sourceFrom?: Maybe<ShelfTypeEnum>;
   spaceBlogs?: Maybe<Array<Scalars["ID"]["output"]>>;
   spaceId?: Maybe<BasicSpace>;
   viewOnly?: Maybe<Scalars["Boolean"]["output"]>;
@@ -9923,6 +9928,12 @@ export type GetAScheduleMeetupInviteListQuery = {
         defaultMediaAccess?: SpaceAccessEnum | null;
         description: string;
         viewOnly?: boolean | null;
+        source?: string | null;
+        sourceFrom?: ShelfTypeEnum | null;
+      };
+      settings: {
+        __typename?: "ArchiveSettingData";
+        archiveAccess?: SpaceAccessEnum | null;
       };
     }> | null;
   };
@@ -11209,6 +11220,7 @@ export type ShelfDetailFragment = {
   createdBy?: string | null;
   archiveType?: ArchiveTypeEnum | null;
   viewOnly?: boolean | null;
+  defaultMediaAccess?: SpaceAccessEnum | null;
   meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
   roomId?: { __typename?: "BasicRoom"; name: string } | null;
   spaceId?: { __typename?: "BasicSpace"; name: string } | null;
@@ -11240,6 +11252,7 @@ export type ShelfFragment = {
     createdBy?: string | null;
     archiveType?: ArchiveTypeEnum | null;
     viewOnly?: boolean | null;
+    defaultMediaAccess?: SpaceAccessEnum | null;
     meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
     roomId?: { __typename?: "BasicRoom"; name: string } | null;
     spaceId?: { __typename?: "BasicSpace"; name: string } | null;
@@ -11443,6 +11456,7 @@ export type CreateArchiveMutation = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
       meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
       roomId?: { __typename?: "BasicRoom"; name: string } | null;
       spaceId?: { __typename?: "BasicSpace"; name: string } | null;
@@ -11482,6 +11496,7 @@ export type EditShelfMutation = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
       meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
       roomId?: { __typename?: "BasicRoom"; name: string } | null;
       spaceId?: { __typename?: "BasicSpace"; name: string } | null;
@@ -11530,6 +11545,7 @@ export type GetArchivesQuery = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
       meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
       roomId?: { __typename?: "BasicRoom"; name: string } | null;
       spaceId?: { __typename?: "BasicSpace"; name: string } | null;
@@ -11569,6 +11585,7 @@ export type GetArchiveQuery = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
       meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
       roomId?: { __typename?: "BasicRoom"; name: string } | null;
       spaceId?: { __typename?: "BasicSpace"; name: string } | null;
@@ -12358,6 +12375,10 @@ export type ShareShelfSuggestionsQuery = {
     alreadyExists?: boolean | null;
     archiveType?: ArchiveTypeEnum | null;
     sourceFrom?: ShelfTypeEnum | null;
+    archiveSettingInfo?: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    } | null;
   }>;
 };
 
@@ -12393,6 +12414,7 @@ export type CreateNewShelfVersionMutation = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
       meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
       roomId?: { __typename?: "BasicRoom"; name: string } | null;
       spaceId?: { __typename?: "BasicSpace"; name: string } | null;
@@ -18649,6 +18671,10 @@ export const ShelfDetailFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
           {
             kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "meetId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -18758,6 +18784,10 @@ export const ShelfFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "meetId" },
@@ -28463,6 +28493,27 @@ export const GetAScheduleMeetupInviteListDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "viewOnly" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "source" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sourceFrom" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "archiveAccess" },
+                            },
                           ],
                         },
                       },
@@ -32645,6 +32696,10 @@ export const CreateArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
           {
             kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "meetId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -32806,6 +32861,10 @@ export const EditShelfDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "meetId" },
@@ -33013,6 +33072,10 @@ export const GetArchivesDocument = {
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
           {
             kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
             name: { kind: "Name", value: "meetId" },
             selectionSet: {
               kind: "SelectionSet",
@@ -33168,6 +33231,10 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "meetId" },
@@ -35694,6 +35761,19 @@ export const ShareShelfSuggestionsDocument = {
                 },
                 { kind: "Field", name: { kind: "Name", value: "archiveType" } },
                 { kind: "Field", name: { kind: "Name", value: "sourceFrom" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "archiveSettingInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "archiveAccess" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -35774,6 +35854,10 @@ export const CreateNewShelfVersionDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
           {
             kind: "Field",
             name: { kind: "Name", value: "meetId" },

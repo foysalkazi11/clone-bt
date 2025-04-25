@@ -96,7 +96,7 @@ const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
           </Fragment>
         )}
       </fieldset>
-      {accessType === SpaceAccessEnum.Private && (
+      {/* {accessType === SpaceAccessEnum.Private && (
         <div>
           <h4 className={styles.mediaOptionsEditContainer__title}>Pricing</h4>
           <div className={styles.mediaOptionsEditContainer__pricingContainer}>
@@ -104,7 +104,7 @@ const MediaOptionsForEdit = (props: IMediaOptionsForEditProps) => {
             <Textfield label="Discount" type="number" name="pricing.discount" />
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 };

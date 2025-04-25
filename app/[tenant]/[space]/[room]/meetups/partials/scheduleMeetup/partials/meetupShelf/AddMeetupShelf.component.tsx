@@ -3,17 +3,17 @@ import Modal from "@atomic/molecules/Modal/Modal.component";
 import { ShareShelf } from "@atomic/organism/Shelf/ShareShelf.organism";
 import ShelfForm from "@atomic/organism/Shelf/ShelfForm.organism";
 import { faSharedShelf } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
-import { faTrash } from "@fortawesome/pro-light-svg-icons";
+import { faPen, faPencil, faTrash } from "@fortawesome/pro-light-svg-icons";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { BasicSpaceArchive } from "@type/graphql";
 import { FlowDict, IconDict } from "data/shelf";
 import { useParams } from "next/navigation";
 import React, { useState } from "react";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
-
+type ShelfType = BasicSpaceArchive & { [key: string]: any };
 type AddMeetupShelfProps = {
-  meetupShelf?: BasicSpaceArchive[];
-  setMeetupShelf?: React.Dispatch<React.SetStateAction<BasicSpaceArchive[]>>;
+  meetupShelf?: ShelfType[];
+  setMeetupShelf?: React.Dispatch<React.SetStateAction<ShelfType[]>>;
   editMeetupId?: string;
 };
 const AddMeetupShelf = ({
@@ -27,13 +27,19 @@ const AddMeetupShelf = ({
   const [showForm, setShowForm] = useState(false);
   const params = useParams();
   const isRoom = params?.room !== "room";
+  const [editShelf, setEditShelf] = useState<ShelfType>();
 
   const onHideForm = () => {
     setShowForm(false);
     //   hideModal!();
   };
 
-  const onShowForm = async (shelf: string, data?: BasicSpaceArchive) => {
+  const handleEditShelf = (shelf: ShelfType) => {
+    setEditShelf(shelf);
+    setShowCreateForm(true);
+  };
+
+  const onShowForm = async (shelf: string, data?: ShelfType) => {
     if (!shelf) return;
     setShowForm(true);
     if (data) {
@@ -94,6 +100,8 @@ const AddMeetupShelf = ({
             source,
             sourceFrom,
             _id,
+            archiveSettingInfo,
+            archiveAccess,
           } = shelf;
           const icon = FlowDict[archiveType || ""];
           return (
@@ -111,16 +119,33 @@ const AddMeetupShelf = ({
                 )}
                 {capitalizeFirstLetter((sourceFrom || "").toLowerCase())}
               </span>
-              <Icon
-                onClick={() =>
-                  setMeetupShelf((pre) =>
-                    pre?.filter((preShelf) => preShelf?._id !== _id),
-                  )
-                }
-                className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pr-2 cursor-pointer"
-                icon={faTrash}
-                color="primary"
-              />
+              <span className="flex items-center gap-4">
+                {capitalizeFirstLetter(
+                  (
+                    archiveAccess ||
+                    archiveSettingInfo?.archiveAccess ||
+                    ""
+                  ).toLowerCase(),
+                )}
+                {editMeetupId && (
+                  <Icon
+                    onClick={() => handleEditShelf(shelf)}
+                    className="opacity-0 group-hover:opacity-100 transition-opacity duration-200  cursor-pointer"
+                    icon={faPen}
+                    color="primary"
+                  />
+                )}
+                <Icon
+                  onClick={() =>
+                    setMeetupShelf((pre) =>
+                      pre?.filter((preShelf) => preShelf?._id !== _id),
+                    )
+                  }
+                  className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pr-2 cursor-pointer"
+                  icon={faTrash}
+                  color="primary"
+                />
+              </span>
             </div>
           );
         })}
@@ -132,15 +157,24 @@ const AddMeetupShelf = ({
         hideModal={() => setShowCreateForm(false)}
       >
         <ShelfForm
-          //   id={shelfData._id}
-          //   form={{
-          //     name: shelfData.archiveInfo.archiveName,
-          //     description: shelfData.archiveInfo.description,
-          //   }}
-          //   defaultShelfType={shelfData.settings.archiveAccess!}
-          //   defaultViewOnly={shelfData.archiveInfo.viewOnly!}
-          //   defaultFlowType={shelfData.archiveInfo.archiveType!}
-          hideModal={onHideForm}
+          id={editShelf?.shelfId}
+          form={{
+            name: editShelf?.archiveName!,
+            description: editShelf?.description,
+          }}
+          defaultShelfType={editShelf?.archiveAccess!}
+          defaultViewOnly={editShelf?.viewOnly!}
+          defaultFlowType={editShelf?.archiveType!}
+          contentDefaultAccess={editShelf?.contentDefaultAccess}
+          hideModal={() => setShowCreateForm(false)}
+          callBackAfterEdit={(value) => {
+            setMeetupShelf((pre) =>
+              pre?.map((shelf) =>
+                shelf?.shelfId === value?.id ? { ...shelf, ...value } : shelf,
+              ),
+            );
+            setShowCreateForm(false);
+          }}
         />
       </Modal>
       <Modal
