@@ -9,6 +9,7 @@ gql(`
     createdBy
     archiveType
     viewOnly
+    defaultMediaAccess
     meetId {
       name
     }
@@ -37,6 +38,7 @@ gql(`
     }
     isSourceVersion
     mediaCount
+    
   }
 `);
 
@@ -378,6 +380,9 @@ export const GET_SHARE_SHELF_SUGGESTIONS = gql(`
       alreadyExists
       archiveType
       sourceFrom
+      archiveSettingInfo{
+			archiveAccess
+		}
     }
   }
 `);

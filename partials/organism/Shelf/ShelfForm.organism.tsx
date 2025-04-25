@@ -31,7 +31,7 @@ import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 const archiveSchema = z.object({
   name: z.string(),
   description: z.string(),
-  shelfAccess: z.nativeEnum(SpaceAccessEnum).optional(),
+  archiveAccess: z.nativeEnum(SpaceAccessEnum).optional(),
   contentDefaultAccess: z.nativeEnum(SpaceAccessEnum).optional(),
   flowType: z.nativeEnum(ArchiveTypeEnum).optional(),
   viewOnly: z.boolean().optional(),
@@ -40,7 +40,7 @@ type TArchive = z.infer<typeof archiveSchema>;
 const archiveDefault: TArchive = {
   name: "",
   description: "",
-  shelfAccess: SpaceAccessEnum.Public,
+  archiveAccess: SpaceAccessEnum.Public,
   contentDefaultAccess: SpaceAccessEnum.Secret,
   flowType: ArchiveTypeEnum.NoFlow,
   viewOnly: false,
@@ -55,6 +55,7 @@ type ArchiveFormProps = {
   defaultViewOnly?: boolean;
   hideModal?: ModalProps["hideModal"];
   onSuccess?: () => void;
+  callBackAfterEdit?: (value: TArchive & { id: string }) => void;
 };
 
 const ShelfForm = (props: ArchiveFormProps) => {
@@ -67,6 +68,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
     contentDefaultAccess = SpaceAccessEnum.Secret,
     hideModal,
     onSuccess,
+    callBackAfterEdit = () => {},
   } = props;
 
   const isEdit = (id && id !== "") || false;
@@ -120,7 +122,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
       methods.reset({
         ...form,
         flowType: defaultFlowType!,
-        shelfAccess: defaultShelfType!,
+        archiveAccess: defaultShelfType!,
         viewOnly: defaultViewOnly!,
         contentDefaultAccess: contentDefaultAccess!,
       });
@@ -148,13 +150,14 @@ const ShelfForm = (props: ArchiveFormProps) => {
               editableObject: {
                 // access: shelfType,
                 // viewOnly: viewOnly,
-                access: data?.shelfAccess,
+                access: data?.archiveAccess,
                 viewOnly: data?.viewOnly,
                 defaultMediaAccess: data?.contentDefaultAccess,
               },
             },
           },
         });
+        callBackAfterEdit({ ...data, id: id! });
         toastSuccess(`Edited shelf successfully`);
       } else {
         await createShelf({
@@ -165,7 +168,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
               archiveName: data.name,
               archiveType: chat ? ArchiveTypeEnum.FlowDown : data?.flowType,
               description: data.description,
-              access: chat ? SpaceAccessEnum.Private : data?.shelfAccess,
+              access: chat ? SpaceAccessEnum.Private : data?.archiveAccess,
               users: [],
               groupIds: [],
               personalMessageId: chat ? userId : null,
@@ -241,7 +244,7 @@ const ShelfForm = (props: ArchiveFormProps) => {
                 label="Shelf"
                 className="w-[150px]"
                 options={CONTENT_ACCESS}
-                name="shelfAccess"
+                name="archiveAccess"
               />
               <Dropdown
                 label="Content Default"

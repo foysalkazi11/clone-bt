@@ -130,7 +130,7 @@ export const GET_A_SCHEDULE_MEETUP_INVITE_LIST = gql(`
       YES
       invited
     }
-    shelfVersions {
+     shelfVersions {
        _id
       archiveInfo {
         _id
@@ -139,8 +139,12 @@ export const GET_A_SCHEDULE_MEETUP_INVITE_LIST = gql(`
         defaultMediaAccess
         description
         viewOnly
+        source
+        sourceFrom
       }
-       
+      settings {
+        archiveAccess
+      }
     }
   }
 }

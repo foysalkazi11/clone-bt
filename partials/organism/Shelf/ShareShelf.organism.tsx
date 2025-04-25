@@ -95,6 +95,7 @@ const AddSharedShelf = (props: AddSharedShelfProps) => {
       defaultShelfType={shelfData.settings.archiveAccess!}
       defaultViewOnly={shelfData.archiveInfo.viewOnly!}
       defaultFlowType={shelfData.archiveInfo.archiveType!}
+      contentDefaultAccess={shelfData?.archiveInfo?.defaultMediaAccess!}
       hideModal={onHideForm}
     />
   ) : (

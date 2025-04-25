@@ -255,13 +255,19 @@ const ScheduleMeetup = ({
       const shelfVersions =
         scheduleMeetingInviteListData?.getAMeetInfo?.shelfVersions;
       setMeetupShelf(
-        shelfVersions?.map((shelf) => ({
-          _id: shelf.archiveInfo?._id,
-          alreadyExists: false,
-          archiveName: shelf?.archiveInfo?.archiveName,
-          archiveType: shelf?.archiveInfo?.archiveType,
-          source: "",
-        })),
+        shelfVersions?.map((shelf) => {
+          const { __typename, ...rest } = shelf.archiveInfo; // Exclude __typename
+          return {
+            //  _id: shelf.archiveInfo?._id,
+            //  archiveName: shelf?.archiveInfo?.archiveName,
+            // archiveType: shelf?.archiveInfo?.archiveType,
+            // source: shelf?.archiveInfo?.source,
+            // sourceFrom: shelf?.archiveInfo?.sourceFrom,
+            archiveAccess: shelf?.settings?.archiveAccess,
+            shelfId: shelf?._id,
+            ...rest, // Spread the rest of the properties
+          };
+        }) || [],
       );
     }
   }, [scheduleMeetingInviteListData?.getAMeetInfo?.shelfVersions]);
@@ -680,6 +686,7 @@ const ScheduleMeetup = ({
                 createMeetupLoading={createMeetupLoading}
                 meetupShelf={meetupShelf}
                 setMeetupShelf={setMeetupShelf}
+                editMeetupId={editMeetupId}
               />
               {/* </form> */}
             </FormProvider>
