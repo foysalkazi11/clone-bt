@@ -37,6 +37,8 @@ import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import useCountUp from "hooks/utils/useCountUp";
+import useCountDown from "hooks/utils/useCountDown";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
@@ -223,6 +225,11 @@ const MeetupDirectCall = () => {
       },
       onMeetResumeRequired: (data) => {
         console.log("onMeetResumeRequired", data);
+        if (userSide === "Receiver") {
+          if (ringtone) {
+            playRingtone(ringtone, 5000, () => {});
+          }
+        }
         setDirectCallState((pre) => ({
           ...pre,
           currentStatus: DirectCallEventEnum.Resumed,
@@ -230,9 +237,6 @@ const MeetupDirectCall = () => {
             ? { ...pre?.currentFeedbackData, ...data }
             : data,
         }));
-        if (ringtone && !callerData) {
-          playRingtone(ringtone, 5000, () => {});
-        }
       },
     },
   });
@@ -490,6 +494,19 @@ const MeetupDirectCall = () => {
           };
         }
         break;
+      case DirectCallEventEnum.Resumed:
+        if (userSide === "Caller") {
+          info = {
+            title: `You are on a call with ${receiverData?.displayName}`,
+            description: "Call is Active",
+          };
+        } else {
+          info = {
+            title: `You are on a call with ${callerData?.displayName}`,
+            description: "Call is Active",
+          };
+        }
+        break;
       case DirectCallEventEnum.OnHold:
         if (userSide === "Caller") {
           info = {
@@ -599,38 +616,120 @@ const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
 const Banner = (props: BannerProps) => {
   const { banners, directCallData, directCallProps } = props;
   const router = useRouter();
+  const {
+    time: countUpTime,
+    start: startCountUp,
+    stop: stopCountUp,
+    reset: resetCountUp,
+  } = useCountUp();
+  const {
+    time: countDownTime,
+    start: startCountDown,
+    stop: stopCountDown,
+    reset: resetCountDown,
+  } = useCountDown(directCallData?.joiningSoonDelayMinutes || 0);
 
-  const actions = (bannerVariant: DirectCallEventEnum) => {
-    let jsx: React.ReactNode = null;
-    switch (bannerVariant) {
-      case DirectCallEventEnum.Accepted:
-        const timeStamp = directCallData?.meetInfo?.session?.startedAt;
+  // Use useEffect hooks to control timer state changes
+  // useEffect(() => {
+  //   const hasOnHoldBanner = banners.some(
+  //     (banner) => banner.variant === DirectCallEventEnum.OnHold,
+  //   );
 
-        jsx = (
-          <MeetupDurationWithMenu
-            startTime={timeStamp ? timeStamp.toString() : Date.now().toString()}
-            endCall={directCallProps?.onLeaveMeeting}
-            endCallForAll={directCallProps?.onLeaveMeetingForAll}
-          />
-        );
-        break;
-      case DirectCallEventEnum.OnHold || DirectCallEventEnum.JoinSoon:
-        jsx = (
-          <div className="border border-[var(--border)] border-solid w-auto max-w-[190px]">
+  //   if (hasOnHoldBanner) {
+  //     startCountUp();
+  //   } else {
+  //     stopCountUp();
+  //   }
+
+  //   return () => {
+  //     stopCountUp();
+  //   };
+  // }, [banners, startCountUp, stopCountUp]);
+
+  // useEffect(() => {
+  //   const joinSoonBanner = banners.find(
+  //     (banner) => banner.variant === DirectCallEventEnum.JoinSoon,
+  //   );
+
+  //   if (joinSoonBanner) {
+  //     resetCountDown(directCallData?.joiningSoonDelayMinutes || 0);
+  //     startCountDown();
+  //   } else {
+  //     stopCountDown();
+  //   }
+
+  //   return () => {
+  //     stopCountDown();
+  //   };
+  // }, [
+  //   banners,
+  //   directCallData?.joiningSoonDelayMinutes,
+  //   resetCountDown,
+  //   startCountDown,
+  //   stopCountDown,
+  // ]);
+
+  // Extract action rendering to a memoized function
+  const renderActions = React.useCallback(
+    (banner: TBanner) => {
+      if (!banner?.variant) return null;
+
+      switch (banner.variant) {
+        case DirectCallEventEnum.Accepted:
+          const timeStamp = directCallData?.meetInfo?.session?.startedAt;
+          return (
+            <MeetupDurationWithMenu
+              startTime={
+                timeStamp ? timeStamp.toString() : Date.now().toString()
+              }
+              endCall={directCallProps?.onLeaveMeeting}
+              endCallForAll={directCallProps?.onLeaveMeetingForAll}
+            />
+          );
+
+        case DirectCallEventEnum.JoinSoon:
+          return (
+            <div className="flex items-center gap-4">
+              <DirectCallActionButtons
+                {...directCallProps}
+                showActionBtnLabel={false}
+                className="bg-[var(--color-warning-light)]"
+              />
+              <span className="text-sm">{countDownTime}</span>
+            </div>
+          );
+
+        case DirectCallEventEnum.OnHold:
+          return (
+            <div className="flex items-center gap-4">
+              <DirectCallActionButtons
+                {...directCallProps}
+                showActionBtnLabel={false}
+                className="bg-[var(--color-warning-light)]"
+              />
+              <span className="text-sm">{countUpTime}</span>
+            </div>
+          );
+        case DirectCallEventEnum.Resumed:
+          return (
             <DirectCallActionButtons
               {...directCallProps}
               showActionBtnLabel={false}
+              className="bg-[var(--color-warning-light)]"
             />
-          </div>
-        );
-        break;
+          );
 
-      default:
-        break;
-    }
-
-    return jsx;
-  };
+        default:
+          return null;
+      }
+    },
+    [
+      countDownTime,
+      countUpTime,
+      directCallData?.meetInfo?.session?.startedAt,
+      directCallProps,
+    ],
+  );
   return (
     <ul>
       {banners.map((banner) => (
@@ -646,7 +745,7 @@ const Banner = (props: BannerProps) => {
               <p>{banner.description}</p>
             </div>
             <div className="banner__actions">
-              {actions(banner?.variant)}
+              {renderActions(banner)}
               {/* {banner.actions?.map((action) => (
                 <button
                   key={action.label}

@@ -48,7 +48,7 @@ const AddMeetupShelf = ({
         if (findOne) {
           return pre;
         } else {
-          return [...pre, data];
+          return [...pre, { ...data }];
         }
       });
     }
@@ -127,7 +127,7 @@ const AddMeetupShelf = ({
                     ""
                   ).toLowerCase(),
                 )}
-                {editMeetupId && (
+                {editMeetupId && shelf?.shelfId && (
                   <Icon
                     onClick={() => handleEditShelf(shelf)}
                     className="opacity-0 group-hover:opacity-100 transition-opacity duration-200  cursor-pointer"
