@@ -66,6 +66,7 @@ export function useDirectCallNotifications({
   const { actions } = useMeetup();
   const channel = usePusherChannel(`user-${userId}`);
   const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
+
   const sendMessage = useCallback(
     (message: string) => {
       const event_name = DirectCallEventEnum.Message;
