@@ -785,9 +785,18 @@ const MeetupDurationWithMenu = ({
   endCall = () => {},
   endCallForAll = () => {},
 }: MeetupDurationWithMenuProps) => {
-  const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
-    useTimeTracker(new Date(Number(startTime) || Date.now()));
+  const stableStartTime = React.useRef(new Date(Number(startTime) || Date.now()));
+const {
+  clock,
+  timer,
+  duration,
+  resetTimer,
+  timerRunning,
+  toggleTimer,
+} = useTimeTracker(stableStartTime.current);
+
   const { state, actions } = useMeetup();
+  
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
       {
@@ -834,6 +843,9 @@ const MeetupDurationWithMenu = ({
     ];
     return menu;
   }, [actions, endCall, endCallForAll, state.isMicrophoneEnabled]);
+
+  console.log("MeetupDurationWithMenu rendered", MeetupDurationWithMenu);
+
 
   return (
     <div
