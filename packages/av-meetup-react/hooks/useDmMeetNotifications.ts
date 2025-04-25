@@ -68,7 +68,7 @@ export function useDmMeetNotifications({
       if (callbacks.onMeetInitiated)
         channel?.unbind(DMMeetEventEnum.INITIATED, callbacks.onMeetInitiated);
       // if (callbacks.onMeetAccepted)
-      //   channel?.unbind( DMMeetEventEnum.Accepted, callbacks.onMeetAccepted);
+      //   channel?.unbind(DMMeetEventEnum.Accepted, callbacks.onMeetAccepted);
       if (callbacks.onMeetRejected)
         channel?.unbind(DMMeetEventEnum.REJECTED, callbacks.onMeetRejected);
       if (callbacks.onMeetJoined)
