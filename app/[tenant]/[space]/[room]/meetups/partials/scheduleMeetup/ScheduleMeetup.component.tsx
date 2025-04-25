@@ -40,6 +40,8 @@ import {
   MeetStatusEnum,
   CreateEditMeetStreamInput,
   DurationUnitEnum,
+  CreateNewShelfVersionMutation,
+  ShelfVersion,
 } from "@type/graphql";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
@@ -225,6 +227,8 @@ const ScheduleMeetup = ({
   const [tabValue, setTabValue] = useState<ScheduleMeetupTab>("Details");
   const { space, room } = useParams();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
+  const [meetupShelf, setMeetupShelf] = React.useState<ShelfVersion[]>([]);
+
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
@@ -540,9 +544,11 @@ const ScheduleMeetup = ({
         space: space as string,
         room: isRoom ? (room as string) : null,
         meetId: response.id || "",
+        shelfIds: [],
       };
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
+        shelfIds: [],
         //users: selectedUsers?.map((user) => user?._id),
         // meetStatus: MeetStatusEnum.Created,
       };
@@ -649,6 +655,8 @@ const ScheduleMeetup = ({
                 // selectedUsers={selectedUsers}
                 // setSelectedUsers={setSelectedUsers}
                 createMeetupLoading={createMeetupLoading}
+                meetupShelf={meetupShelf}
+                setMeetupShelf={setMeetupShelf}
               />
               {/* </form> */}
             </FormProvider>

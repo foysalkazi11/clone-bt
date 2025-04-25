@@ -354,6 +354,7 @@ export type BasicMeetup = {
   scheduleMeetMembers?: Maybe<Array<ScheduleMessageMemberType>>;
   scheduleMemberAcceptanceChart?: Maybe<ScheduleMemberAcceptanceChart>;
   scheduleMessageSetting?: Maybe<ScheduleMessageSetting>;
+  shelfVersions?: Maybe<Array<ShelfVersion>>;
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceId?: Maybe<Scalars["ID"]["output"]>;
   startedTime?: Maybe<Scalars["AWSDateTime"]["output"]>;
@@ -694,6 +695,7 @@ export type CreateEditMeetStreamInput = {
   participants?: InputMaybe<Array<Scalars["String"]["input"]>>;
   scheduleMeetMembers?: InputMaybe<Array<ScheduleMessageMemberInput>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
+  shelfIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
@@ -769,6 +771,7 @@ export type CreateEditSpaceArchive = {
   archiveName?: InputMaybe<Scalars["String"]["input"]>;
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   archiveType?: InputMaybe<ArchiveTypeEnum>;
+  defaultMediaAccess?: InputMaybe<SpaceAccessEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -1045,6 +1048,7 @@ export type CreateNewSpaceArchive = {
   archiveType?: InputMaybe<ArchiveTypeEnum>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
+  defaultMediaAccess?: InputMaybe<SpaceAccessEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -1729,6 +1733,7 @@ export type GetAllSpaceBlogInput = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetAllSpaceRoomInput = {
@@ -2509,6 +2514,7 @@ export type MeetForStreamInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
+  shelfIds: Array<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenant?: InputMaybe<Scalars["String"]["input"]>;
@@ -2634,6 +2640,7 @@ export type Member = {
   online?: Maybe<Scalars["Boolean"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
   postCount?: Maybe<Scalars["Float"]["output"]>;
+  quietHours?: Maybe<QuietHours>;
   role?: Maybe<RoleType>;
   tenantId?: Maybe<Tenant>;
   timeZone?: Maybe<Scalars["String"]["output"]>;
@@ -4076,6 +4083,7 @@ export type Query = {
   /**   SpaceArchive */
   getAllSpaceArchives: Array<ShelfVersion>;
   getAllSpaceArchivesForCreatingVersion: Array<BasicSpaceArchive>;
+  getAllSpaceArchivesGlobal: Array<ShelfVersion>;
   /**   SpaceBlog */
   getAllSpaceBlogs: SpaceBlogsWithTotal;
   getAllSpaceEventSuggestions: Array<SimpleSpaceEvent>;
@@ -4404,6 +4412,10 @@ export type QueryGetAllSpaceArchivesArgs = {
 };
 
 export type QueryGetAllSpaceArchivesForCreatingVersionArgs = {
+  input: GetAllSpaceBlogInput;
+};
+
+export type QueryGetAllSpaceArchivesGlobalArgs = {
   input: GetAllSpaceBlogInput;
 };
 
@@ -4931,6 +4943,7 @@ export type ShelfVersion = {
   archiveInfo: SimpleSpaceArchive;
   createAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<Scalars["ID"]["output"]>;
+  defaultMediaAccess?: Maybe<SpaceAccessEnum>;
   files?: Maybe<Array<Scalars["String"]["output"]>>;
   groupIds?: Maybe<Array<BasicGroup>>;
   hasAccess?: Maybe<Scalars["Boolean"]["output"]>;
@@ -4975,6 +4988,7 @@ export type SimpleSpaceArchive = {
   archiveType?: Maybe<ArchiveTypeEnum>;
   blogsCount: Scalars["Float"]["output"];
   createdBy?: Maybe<Scalars["ID"]["output"]>;
+  defaultMediaAccess?: Maybe<SpaceAccessEnum>;
   description: Scalars["String"]["output"];
   files?: Maybe<Array<Scalars["String"]["output"]>>;
   icon?: Maybe<Scalars["String"]["output"]>;

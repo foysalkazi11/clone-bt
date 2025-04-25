@@ -161,6 +161,7 @@ const CreateMeetupNow = ({
         meetupType: MeetupTypeEnum.MeetNow,
         users: selectedUsers?.map((user) => user?._id),
         meetStatus: MeetStatusEnum.Created,
+        shelfIds: [],
       };
       const inputEditStream: CreateEditMeetStreamInput = {
         // meetId: response.id || "",
@@ -175,6 +176,7 @@ const CreateMeetupNow = ({
           : MeetUsersTypeEnum.EntityType,
         meetupType: MeetupTypeEnum.MeetNow,
         users: selectedUsers?.map((user) => user?._id),
+        shelfIds: [],
         // meetStatus: MeetStatusEnum.Created,
       };
 
