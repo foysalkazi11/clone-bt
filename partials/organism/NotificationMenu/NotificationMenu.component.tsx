@@ -1,13 +1,13 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton, {
   IconButtonProps,
-} from "@atomic/atoms/IconButton/IconButton.component";
+} from "@atomic/ui/button/icon/IconButton.component";
 import { faBell } from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
 import React, { useState } from "react";
 import styles from "./NotificationMenu.module.scss";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { faEllipsisV, faPlayCircle } from "@fortawesome/pro-regular-svg-icons";
 import Notification from "./partials/Meetup";
 import { INotification, useNotifications } from "context/Notifications.Context";

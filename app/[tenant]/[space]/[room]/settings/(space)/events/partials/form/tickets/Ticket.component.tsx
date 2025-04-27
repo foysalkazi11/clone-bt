@@ -5,10 +5,15 @@ import React, { Fragment, useState } from "react";
 import styles from "./Ticket.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import { TabContent } from "@atomic/molecules/Tab/Tabmenu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import { TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import Tree from "@atomic/molecules/Tree/Tree.component";
-import { FormProvider, SubmitHandler, useForm, useFormContext } from "react-hook-form";
+import {
+  FormProvider,
+  SubmitHandler,
+  useForm,
+  useFormContext,
+} from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TTicket, ticketSchema, ticketDefault } from "../Form.schema";
@@ -31,7 +36,11 @@ const Tickets = (props: TicketsProps) => {
 
   return (
     <TabContent id="tickets" value={active} className="ml-12 mr-12">
-      {showForm ? <TicketForm ticket={formData} onClose={onCloseForm} /> : <TicketList />}
+      {showForm ? (
+        <TicketForm ticket={formData} onClose={onCloseForm} />
+      ) : (
+        <TicketList />
+      )}
       {!showForm && (
         <button className={styles.button} onClick={() => setShowForm(true)}>
           <Icon icon={faPlus} className="mr-2" color="white" /> Add Ticket
@@ -63,7 +72,12 @@ const TicketList = ({ onDelete }: any) => {
       {tickets?.map((ticket: any) => (
         <li key={ticket.name} className={styles.tickets__item}>
           <span>
-            <IconButton icon={faTrash} size={25} iconSize={15} onClick={() => deleteTicket(ticket.name)} />
+            <IconButton
+              icon={faTrash}
+              size={25}
+              iconSize={15}
+              onClick={() => deleteTicket(ticket.name)}
+            />
             {ticket.name}
           </span>
           <span>{ticket.quantity}</span>
@@ -91,7 +105,13 @@ const TicketForm = ({ onClose }: any) => {
   return (
     <FormProvider {...methods}>
       <div className={styles.form__header}>
-        <IconButton icon={faArrowLeft} size={30} iconSize={20} iconColor="primary" onClick={onClose} />
+        <IconButton
+          icon={faArrowLeft}
+          size={30}
+          iconSize={20}
+          iconColor="primary"
+          onClick={onClose}
+        />
         <h5>Tickets</h5>
       </div>
       <div className="row">
@@ -99,16 +119,29 @@ const TicketForm = ({ onClose }: any) => {
           <Textfield name="name" label="Package Name" className="mb-5" />
         </div>
         <div className="col-6">
-          <Textfield type="number" name="price" label="Price" className="mb-5" />
+          <Textfield
+            type="number"
+            name="price"
+            label="Price"
+            className="mb-5"
+          />
         </div>
         <div className="col-6">
-          <Textfield type="number" label="Quantity" className="mb-5" name="quantity" />
+          <Textfield
+            type="number"
+            label="Quantity"
+            className="mb-5"
+            name="quantity"
+          />
         </div>
         <div className="col-12">
           <Tree keys={keys} onChange={setKeys} />
         </div>
         <div className="col-12">
-          <button className={styles.button} onClick={methods.handleSubmit(ticketHandler)}>
+          <button
+            className={styles.button}
+            onClick={methods.handleSubmit(ticketHandler)}
+          >
             Save Ticket
           </button>
         </div>

@@ -4,9 +4,26 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { FILE_TYPE_ICONS } from "data/icons";
 import { uploadFile } from "utils/image/uploadFile";
 import { uploadImage } from "utils/image/uploadImage";
-import { faCheckCircle } from "@fortawesome/pro-solid-svg-icons";
-import { faCloudArrowUp } from "@fortawesome/pro-light-svg-icons";
+import { faCheckCircle, faPlus } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faCloudArrowUp,
+  faPen,
+  faTag,
+  faTrash,
+} from "@fortawesome/pro-light-svg-icons";
 import styles from "./FileUpload.module.scss";
+import { EditMediaFileInput, MediaVersion } from "@type/graphql";
+import AddTags from "../partials/AddTags.component";
+import UpdateMediaInfo from "../partials/UpdateMediaInfo.component";
+import {
+  useToRemoveMultipleMediaData,
+  useToUpdateMultipleMediaData,
+} from "../partials/useToUpdateMediaData";
+import CheckboxTwo from "@atomic/atoms/Forms/checkbox/CheckBoxTwo.component";
+import SelectedActionsBar from "../partials/SelectedActionsBar.component";
+import Tag from "@atomic/atoms/Tag/Tag.component";
+import { useParams } from "next/navigation";
+import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
 
 export type TFileInfo = {
   uploadProgress: number;
@@ -19,15 +36,20 @@ export type TFileInfo = {
   isUpdatedBacked: boolean;
   size?: number;
   duration?: number;
+  name?: string;
+  description?: string;
+  tags?: string[];
+  _id?: string;
 };
 
 type FileUploadProps = {
   imageUploadFolder: string;
-  onFileUploadToBacked: (file: TFileInfo[]) => Promise<void>;
+  onFileUploadToBacked: (file: TFileInfo[]) => Promise<any>;
   uploadedFiles: TFileInfo[];
   setUploadedFiles?: React.Dispatch<React.SetStateAction<TFileInfo[]>>;
   uploadBoxStyle?: React.CSSProperties;
   dropzoneOptions?: DropzoneOptions;
+  showMediaUpdateActionBtns?: boolean;
 };
 
 const FileUpload = ({
@@ -37,16 +59,28 @@ const FileUpload = ({
   setUploadedFiles = () => {},
   uploadBoxStyle = {},
   dropzoneOptions = {},
+  showMediaUpdateActionBtns = false,
 }: FileUploadProps) => {
   // const [uploadedFiles, setUploadedFiles] = useState<TFileInfo[]>([]);
+  const { onMediaUpdate, loading } = useToUpdateMediaData();
+  const [selectedFile, setSelectedFile] = useState<TFileInfo[]>([]);
+  const [addTagsToSelected, setAddTagsToSelected] = useState(false);
+  const { onMultipleMediaUpdate } = useToUpdateMultipleMediaData();
+  const { onMultipleMediaRemove } = useToRemoveMultipleMediaData();
+  const params = useParams();
 
   const updateUploadedFiles = (
     id: string,
     updateObj: {
-      url: string;
-      thumbnail: string;
-      downloadPath: string;
+      url?: string;
+      thumbnail?: string;
+      downloadPath?: string;
       hash?: string;
+      name?: string;
+      description?: string;
+      tags?: string[];
+      _id?: string;
+      isUpdatedBacked?: true;
     },
   ) => {
     setUploadedFiles((prev) =>
@@ -61,16 +95,40 @@ const FileUpload = ({
     const updateLocalFiles = (
       id: string,
       updateObj: {
-        url: string;
-        thumbnail: string;
-        downloadPath: string;
-        uploadProgress: number;
+        url?: string;
+        thumbnail?: string;
+        downloadPath?: string;
+        uploadProgress?: number;
         hash?: string;
+        name?: string;
+        description?: string;
+        tags?: string[];
+        _id?: string;
       },
     ) => {
       localFiles = localFiles.map((file) =>
         file.id === id ? { ...file, ...updateObj } : file,
       );
+    };
+
+    const updateMediaAfterBackendUpdate = (
+      mediaVersion: MediaVersion,
+      fileId: string,
+    ) => {
+      updateLocalFiles(fileId, {
+        _id: mediaVersion._id,
+        name: mediaVersion?.mediaInfo?.name,
+        description: mediaVersion?.mediaInfo?.description || "",
+      });
+      updateUploadedFiles(fileId, {
+        // url: fileToUpdate.url,
+        // thumbnail: fileToUpdate.thumbnail,
+        // downloadPath: fileToUpdate.downloadPath,
+        _id: mediaVersion._id,
+        name: mediaVersion?.mediaInfo?.name,
+        description: mediaVersion?.mediaInfo?.description || "",
+        isUpdatedBacked: true,
+      });
     };
 
     try {
@@ -86,14 +144,7 @@ const FileUpload = ({
               request_id: id,
               onUploadProgress: (arg) => onUploadProgress(arg, id),
             });
-
             const { blurhash_code, file_url } = response.data.data;
-            updateUploadedFiles(id, {
-              url: file_url,
-              hash: blurhash_code,
-              thumbnail: "",
-              downloadPath: "",
-            });
             updateLocalFiles(id, {
               url: file_url,
               hash: blurhash_code,
@@ -101,11 +152,27 @@ const FileUpload = ({
               thumbnail: "",
               downloadPath: "",
             });
+            updateUploadedFiles(id, {
+              url: file_url,
+              hash: blurhash_code,
+              thumbnail: "",
+              downloadPath: "",
+            });
+
+            let responseBackend: Array<MediaVersion> =
+              await onFileUploadToBacked(
+                localFiles.filter((file) => file.id === id),
+              );
+            if (responseBackend && responseBackend.length > 0) {
+              updateMediaAfterBackendUpdate(responseBackend?.[0], id);
+            }
           } else {
-            const { url, thumbnail, downloadPath } = await uploadFile({
+            const response = await uploadFile({
               file: fileObj,
               onUploadProgress: (arg) => onUploadProgress(arg, id),
             });
+
+            const { url, thumbnail, downloadPath } = response;
             updateUploadedFiles(id, { url, thumbnail, downloadPath });
             updateLocalFiles(id, {
               url,
@@ -113,14 +180,58 @@ const FileUpload = ({
               downloadPath,
               uploadProgress: 100,
             });
+
+            let responseBackend: Array<MediaVersion> =
+              await onFileUploadToBacked(
+                localFiles.filter((file) => file.id === id),
+              );
+            if (responseBackend && responseBackend.length > 0) {
+              updateMediaAfterBackendUpdate(responseBackend?.[0], id);
+            }
           }
         }
       }
 
-      await onFileUploadToBacked(localFiles.filter((file) => file.url));
-      setUploadedFiles((pre) =>
-        pre.map((file) => ({ ...file, isUpdatedBacked: true })),
-      );
+      // const response: Array<MediaVersion> = await onFileUploadToBacked(
+      //   localFiles.filter((file) => file.url),
+      // );
+      // console.log({ onFileUploadToBacked: response });
+
+      // // Update local files with backend IDs
+      // if (response && response.length > 0) {
+      //   response.forEach((mediaVersion) => {
+      //     const matchingFile = localFiles.find(
+      //       (file) =>
+      //         file.url === mediaVersion.mediaInfo?.url ||
+      //         mediaVersion.mediaInfo?.image,
+      //     );
+      //     if (matchingFile) {
+      //       const fileToUpdate = localFiles.find(
+      //         (f) => f.id === matchingFile.id,
+      //       );
+      //       if (fileToUpdate) {
+      //         updateLocalFiles(matchingFile.id, {
+      //           ...fileToUpdate,
+      //           _id: mediaVersion._id,
+      //           name: mediaVersion?.mediaInfo?.name,
+      //           description: mediaVersion?.mediaInfo?.description || "",
+      //         });
+      //         updateUploadedFiles(matchingFile.id, {
+      //           // url: fileToUpdate.url,
+      //           // thumbnail: fileToUpdate.thumbnail,
+      //           // downloadPath: fileToUpdate.downloadPath,
+      //           _id: mediaVersion._id,
+      //           name: mediaVersion?.mediaInfo?.name,
+      //           description: mediaVersion?.mediaInfo?.description || "",
+      //         });
+      //       }
+      //     }
+      //   });
+      // }
+
+      // setUploadedFiles((pre) =>
+      //   pre.map((file) => ({ ...file, isUpdatedBacked: true })),
+      // );
     } catch (error) {
       console.error("Error uploading files:", error);
     }
@@ -183,6 +294,11 @@ const FileUpload = ({
   // useEffect(() => {
   //   console.log({ uploadedFiles });
   // }, [uploadedFiles]);
+  useEffect(() => {
+    if (selectedFile.length === 0) {
+      setAddTagsToSelected(false);
+    }
+  }, [selectedFile.length]);
 
   return (
     <div>
@@ -202,13 +318,75 @@ const FileUpload = ({
           >
             browse
           </span>
-          .
         </p>
       </div>
+      {selectedFile?.length ? (
+        <SelectedActionsBar
+          selectedCount={selectedFile?.length}
+          onAddTag={() => {
+            setAddTagsToSelected((pre) => !pre);
+          }}
+          onDelete={async () => {
+            const selectedFileId = selectedFile?.map((file) => file?._id);
+            setUploadedFiles((pre) =>
+              pre?.filter((file) => !selectedFileId.includes(file?._id)),
+            );
+            try {
+              await onMultipleMediaRemove({
+                mediaVersionIds: selectedFile.map((file) => file._id || ""),
+                shelfVersionId: (params?.archiveId as string) || "",
+              });
+            } catch (error) {
+              console.log(error);
+            }
+
+            setSelectedFile([]);
+          }}
+          className="mt-4"
+        />
+      ) : null}
+      {addTagsToSelected && (
+        <AddTags
+          onTagsChange={async (tags) => {
+            const selectedFileId = selectedFile?.map((file) => file?._id);
+            setUploadedFiles((pre) =>
+              pre?.map((file) =>
+                selectedFileId.includes(file?._id)
+                  ? { ...file, tags: [...(file?.tags || []), ...tags] }
+                  : file,
+              ),
+            );
+            try {
+              await onMultipleMediaUpdate(
+                uploadedFiles?.map((file) => ({
+                  editId: file?._id || "",
+                  editableObject: {
+                    tags: [...(file?.tags || []), ...tags],
+                  },
+                })),
+              );
+            } catch (error) {
+              console.log(error);
+            }
+          }}
+        />
+      )}
       {uploadedFiles?.length ? (
         <ul className={styles.filesSummeryContainer}>
-          {uploadedFiles.map((file) => (
-            <FileSummery key={file.id} singleFile={file} />
+          {uploadedFiles?.map((file) => (
+            <FileSummery
+              key={file.id}
+              singleFile={file}
+              updateUploadedFiles={updateUploadedFiles}
+              showMediaUpdateActionBtns={showMediaUpdateActionBtns}
+              onMediaUpdate={onMediaUpdate}
+              setSelectedFile={setSelectedFile}
+              showTagsOnly={
+                addTagsToSelected
+                  ? selectedFile?.map((files) => files?._id).includes(file?._id)
+                  : false
+              }
+            />
           ))}
         </ul>
       ) : null}
@@ -216,31 +394,192 @@ const FileUpload = ({
   );
 };
 
-const FileSummery = ({ singleFile }: { singleFile: TFileInfo }) => {
+type FileSummeryProps = {
+  singleFile: TFileInfo;
+  updateUploadedFiles: (
+    id: string,
+    updateObj: {
+      url?: string;
+      thumbnail?: string;
+      downloadPath?: string;
+      hash?: string;
+      name?: string;
+      description?: string;
+      tags?: string[];
+      _id?: string;
+    },
+  ) => void;
+  showMediaUpdateActionBtns?: boolean;
+  onMediaUpdate?: (input: EditMediaFileInput) => Promise<void>;
+  setSelectedFile?: React.Dispatch<React.SetStateAction<TFileInfo[]>>;
+  showTagsOnly?: boolean;
+};
+//editAMediaData;
+const FileSummery = (props: FileSummeryProps) => {
+  const {
+    singleFile,
+    onMediaUpdate = () => {},
+    setSelectedFile = () => {},
+    showMediaUpdateActionBtns = false,
+    updateUploadedFiles = () => {},
+    showTagsOnly = false,
+  } = props;
   const { uploadProgress, file } = singleFile;
   const fileType = file.name.split(".").pop() ?? "";
   const fileTypeIcon = file.type.startsWith("image")
     ? "gallery"
     : FILE_TYPE_ICONS[fileType] || "unknown";
 
+  const [isEdit, setIsEdit] = useState(false);
+  const [isEditTags, setIsEditTags] = useState(false);
+
+  const onTagsChange = (newTags: string[]) => {
+    updateUploadedFiles(singleFile?.id, { tags: newTags });
+    try {
+      onMediaUpdate({
+        editId: singleFile?._id || "",
+        editableObject: {
+          tags: newTags || [],
+          name: singleFile?.name || "",
+          description: singleFile?.description || "",
+        },
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <li className={styles.filesSummeryContainer__singleFile}>
-      <Icon size={34}>{`/icons/${fileTypeIcon}.svg`}</Icon>
-      <div className={styles.filesSummeryContainer__singleFileContent}>
-        <div className={styles.filesSummeryContainer__singleFileHeader}>
-          <p className={styles.filesSummeryContainer__singleFileName}>
-            {file.name}
-          </p>
-          <Icon
-            size={12}
-            icon={faCheckCircle}
-            color={
-              uploadProgress === 100 ? "var(--secondary)" : "var(--foreground)"
-            }
+      <div className="flex items-center gap-4">
+        {showMediaUpdateActionBtns && (
+          <CheckboxTwo
+            onChange={(value) => {
+              setSelectedFile((pre) => {
+                console.log("Current selected files:", pre);
+                if (value) {
+                  const updatedFiles = [...(pre || []), singleFile];
+                  console.log("updatedFiles:", updatedFiles);
+                  return updatedFiles;
+                } else {
+                  const updatedFiles = pre?.filter(
+                    (file) => file?.id !== singleFile?.id,
+                  );
+                  console.log("updatedFiles:", updatedFiles);
+                  return updatedFiles;
+                }
+              });
+            }}
           />
+        )}
+
+        {singleFile?.thumbnail || singleFile?.url ? (
+          <img
+            src={singleFile?.thumbnail || singleFile?.url}
+            alt="thumbnail"
+            className="h-[34px] w-[34px] object-cover"
+          />
+        ) : (
+          <Icon size={34}>{`/icons/${fileTypeIcon}.svg`}</Icon>
+        )}
+        <div className={styles.filesSummeryContainer__singleFileContent}>
+          <div className={styles.filesSummeryContainer__singleFileHeader}>
+            <p
+              className={`${styles.filesSummeryContainer__singleFileName} line-clamp-1`}
+            >
+              {singleFile?.name || file.name}
+            </p>
+            <div className="flex items-center gap-4">
+              {showMediaUpdateActionBtns && (
+                <div className={styles.filesSummeryContainer__actionIcons}>
+                  <Icon
+                    size={14}
+                    icon={faTag}
+                    color={isEditTags ? "primary" : "Gray"}
+                    className="cursor-pointer"
+                    onClick={() => {
+                      setIsEdit(false);
+                      setIsEditTags((pre) => !pre);
+                    }}
+                  />
+                  <Icon
+                    size={14}
+                    icon={faPen}
+                    color={isEdit ? "primary" : "Gray"}
+                    className="cursor-pointer"
+                    onClick={() => {
+                      setIsEditTags(false);
+                      setIsEdit((pre) => !pre);
+                    }}
+                  />
+                  <Icon
+                    size={14}
+                    icon={faTrash}
+                    color={"var(--foreground)"}
+                    className="cursor-pointer"
+                  />
+                </div>
+              )}
+              <Icon
+                size={12}
+                icon={faCheckCircle}
+                color={
+                  uploadProgress === 100
+                    ? "var(--secondary)"
+                    : "var(--foreground)"
+                }
+              />
+            </div>
+          </div>
+          <ProgressBar uploadProgress={uploadProgress} />
         </div>
-        <ProgressBar uploadProgress={uploadProgress} />
       </div>
+      {showTagsOnly && !isEditTags && (
+        <div className="flex items-center gap-2 pb-4">
+          {singleFile?.tags?.map((tagItem) => (
+            <Tag
+              key={tagItem}
+              tagName={tagItem}
+              item={tagItem}
+              onDelete={() => {
+                const newTags = singleFile?.tags?.filter(
+                  (existingTag) => existingTag !== tagItem,
+                );
+                onTagsChange && onTagsChange(newTags || []);
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {isEditTags && (
+        <AddTags tags={singleFile?.tags || []} onTagsChange={onTagsChange} />
+      )}
+      {isEdit && (
+        <UpdateMediaInfo
+          name={singleFile?.name || ""}
+          description={singleFile?.description || ""}
+          tags={singleFile?.tags || []}
+          onSave={async (info: {
+            name: string;
+            description: string;
+            tags?: string[];
+          }) => {
+            try {
+              await onMediaUpdate({
+                editId: singleFile?._id || "",
+                editableObject: info,
+              });
+              props.updateUploadedFiles(singleFile?.id, info);
+              setIsEdit(false);
+            } catch (error) {
+              console.log(error);
+            }
+          }}
+          onCancel={() => setIsEdit(false)}
+          showCancelButton={true}
+        />
+      )}
     </li>
   );
 };

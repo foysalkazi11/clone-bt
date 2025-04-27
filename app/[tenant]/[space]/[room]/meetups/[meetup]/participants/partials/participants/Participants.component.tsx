@@ -1,6 +1,6 @@
 "use client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faCircleCheck,
@@ -20,6 +20,7 @@ import {
 import {
   faCircleCheck as faCircleCheckBold,
   faCircleXmark as faCircleXmarkBold,
+  faThumbTack as faThumbTackSolid,
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { useEffect, useRef } from "react";
 
@@ -40,10 +41,9 @@ import useNavigation from "hooks/useNavigation";
 import { AVSessionRequests } from "@av-meetup-core/types/meetup-types";
 import getUserName from "utils/string/userName";
 import notification from "library/notification";
-import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import { GuestRequestActionTypes } from "@av-meetup-core/types/guest-request-action.types";
 import {
   AVMeetupParticipantRoleType,
@@ -174,10 +174,9 @@ type WaitingRoomParticipantsProps = {
 const WaitingRoomParticipants = () => {
   const { currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
-  console.log({ currentMeetup });
   const { handleAcceptOrRejectGuestJoinRequest, acceptLoading, rejectLoading } =
     useAcceptOrDenyJoinRequest();
-  const { state, actions, service } = useMeetup();
+  const { state } = useMeetup();
 
   const userInfo = JSON.parse(state?.localParticipant?.metadata || "");
   if (!currentMeetup) return null;
@@ -322,7 +321,7 @@ type ParticipantProps = {
 };
 
 const CurrentParticipant = () => {
-  const { state } = useMeetup();
+  const { state, service } = useMeetup();
 
   return (
     <section className={styles.participantContainer}>
@@ -343,13 +342,14 @@ const SingleParticipant = ({
   participant: RemoteParticipant;
 }) => {
   const { state, actions } = useMeetup();
+  const { state: participantState } = useMeetupParticipant();
   const participants = state?.remoteParticipant || [];
   const { mute, unmute } = useMuteControl(participants);
   const {
     actions: { pinParticipant, unpinParticipant },
   } = useMeetupParticipant();
 
-  const handlePinParticipant = async () => {
+  const handlePinParticipant = React.useCallback(async () => {
     try {
       await pinParticipant();
       notification("success", "Pin participant successfully");
@@ -357,7 +357,16 @@ const SingleParticipant = ({
       console.log(error);
       notification("error", "Not able to pin participant");
     }
-  };
+  }, [pinParticipant]);
+  const handleUnPinParticipant = React.useCallback(async () => {
+    try {
+      await unpinParticipant();
+      notification("success", " Unpin participant successfully");
+    } catch (error) {
+      console.log(error);
+      notification("error", "Not able to unpin participant");
+    }
+  }, [unpinParticipant]);
 
   const handleStartWhisperTest = (participantId: string) => {
     console.log("🔹 Initiating Whisper for:", participants);
@@ -399,6 +408,38 @@ const SingleParticipant = ({
     );
     router.push(streamRoute);
   };
+
+  const dotMenus = React.useMemo(() => {
+    let menu: TMenu[] = [];
+
+    if (participantState?.isAudioEnabled) {
+      menu.push({
+        title: "Mute",
+        icon: faMicrophoneSlash,
+        handler: () => mute(participant.sid),
+      });
+    }
+    participantState?.isPinned
+      ? menu.push({
+          title: "Unpin Speaker",
+          icon: faThumbTack,
+          handler: handleUnPinParticipant,
+        })
+      : menu.push({
+          title: "Pin Speaker",
+          icon: faThumbTack,
+          handler: handlePinParticipant,
+        });
+
+    return menu;
+  }, [
+    handlePinParticipant,
+    handleUnPinParticipant,
+    mute,
+    participant.sid,
+    participantState?.isAudioEnabled,
+    participantState?.isPinned,
+  ]);
   const userInfo = participant?.metadata
     ? JSON.parse((participant?.metadata as string) || "")
     : {};
@@ -456,6 +497,13 @@ const SingleParticipant = ({
           </TippyTooltip>
 
           <p className={styles.singleParticipantContainer__participantName}>
+            {participantState?.isPinned ? (
+              <Icon
+                icon={faThumbTackSolid}
+                color="primary"
+                style={{ rotate: "320deg" }}
+              />
+            ) : null}{" "}
             {participant?.name || userInfo?.name}
           </p>
         </div>
@@ -488,20 +536,7 @@ const SingleParticipant = ({
                   onClick={() => handleStopWhisperTest(participant.identity)}
                 />
               </TippyTooltip> */}
-        <Menu
-          items={[
-            {
-              title: "Mute",
-              icon: faMicrophoneSlash,
-              handler: () => mute(participant.sid),
-            },
-            {
-              title: "Pin Speaker",
-              icon: faThumbTack,
-              handler: handlePinParticipant,
-            },
-          ]}
-        >
+        <Menu items={dotMenus}>
           <IconButton icon={faEllipsisVertical} size={32} iconSize={18} />
         </Menu>
         {/* <footer className={styles.singleParticipantContainer__footer}>

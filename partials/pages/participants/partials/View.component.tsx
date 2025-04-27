@@ -7,7 +7,7 @@ import {
   faLocation,
   faLocationDot,
 } from "@fortawesome/pro-light-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Link from "next/link";
 import { useSpace } from "context/Space.context";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
@@ -29,7 +29,10 @@ import { useParams } from "next/navigation";
 
 interface IParticipants extends Member {
   onlineStatus: {
-    [key: string]: boolean;
+    [key: string]: {
+      isInMeet: boolean;
+      online: boolean;
+    };
   };
   postCount?: number | null | undefined;
   ref?: (node: HTMLLIElement) => void;
@@ -76,7 +79,7 @@ export const Grid = (props: IParticipants) => {
 
         <figcaption className={styles.member__content}>
           <div className="flex items-center pb-1">
-            {member?.isInMeet ? (
+            {onlineStatus[member._id]?.isInMeet ? (
               <Icon
                 icon={faWifi}
                 size={16}
@@ -85,7 +88,10 @@ export const Grid = (props: IParticipants) => {
                 className="mr-1"
               />
             ) : (
-              <Status className="mr-1" online={onlineStatus[member._id]} />
+              <Status
+                className="mr-2"
+                online={onlineStatus[member._id]?.online}
+              />
             )}
 
             <h3 className="truncate line-clamp-one">{getUserName(member)}</h3>
@@ -169,7 +175,7 @@ export const List = (props: IParticipants) => {
       <div className={styles.list__content}>
         <header className={styles.list__header}>
           <h3>
-            {member?.isInMeet ? (
+            {onlineStatus[member._id].isInMeet ? (
               <Icon
                 icon={faWifi}
                 size={16}
@@ -178,7 +184,10 @@ export const List = (props: IParticipants) => {
                 className="mr-2"
               />
             ) : (
-              <Status className="mr-2" online={onlineStatus[member._id]} />
+              <Status
+                className="mr-2"
+                online={onlineStatus[member._id].online}
+              />
             )}
 
             {member.displayName}

@@ -38,6 +38,45 @@ export const AV_MEETUP_SESSION_GQL_SCHEMA = `
   }
 `.trim();
 
+// schemas/general.ts or similar
+export const AV_SESSION_GQL_SCHEMA = `
+  _id
+  sid
+  occurrence
+  state
+  startedAt
+  closedAt
+  meetup {
+    id
+    uid
+    title
+    description
+    metadata
+  }
+  participants {
+    userId
+    displayName
+    email
+    role
+    image
+  }
+  activeParticipants {
+    userId
+    displayName
+    email
+    role
+    image
+  }
+  requests {
+    clientId
+    email
+    displayName
+    createdAt
+  }
+`;
+
+
+
 export const AV_MEETUP_GQL_SCHEMA = `
   id
   uid
@@ -49,6 +88,7 @@ export const AV_MEETUP_GQL_SCHEMA = `
   roomId
   description
   status
+  activityStatus
   startTime
   endTime
   duration
@@ -83,6 +123,7 @@ export const AV_MEETUP_GQL_SCHEMA = `
   meetingAccess {
     level
   }
+  shortId
   waitingRoom {
     enabled
     participantsType

@@ -1,6 +1,6 @@
 import React, { RefObject, useState } from "react";
 import { faTimes, faSearch } from "@fortawesome/pro-light-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import styles from "./Searchbox.module.scss";
 
 export type SearchboxProps = React.ComponentPropsWithoutRef<"input"> & {

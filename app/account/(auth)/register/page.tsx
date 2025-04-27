@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import styles from "./page.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { z } from "zod";
 import Link from "next/link";
 import { faEye, faEyeSlash } from "@fortawesome/pro-light-svg-icons";

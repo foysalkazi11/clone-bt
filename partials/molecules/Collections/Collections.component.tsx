@@ -1,4 +1,4 @@
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faBolt, faTags } from "@fortawesome/pro-solid-svg-icons";
 import React, { useEffect, useMemo, useState } from "react";
 import styles from "./Collections.module.scss";
@@ -35,13 +35,13 @@ import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification, {
   notificationLoading,
   notificationUpdate,
 } from "library/notification";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import {
   useReadSpaceCollection,
   useReadTenantCollection,

@@ -6,7 +6,7 @@ import { HTMLProps, useEffect, useRef } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisH } from "@fortawesome/pro-regular-svg-icons";
 import { format, parseISO } from "date-fns";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { faPaperPlane, faTrash } from "@fortawesome/pro-light-svg-icons";
 import { InviteInput, InviteType, RoleType } from "@type/graphql";
 import useInviteUser from "hooks/api/useInviteUser";

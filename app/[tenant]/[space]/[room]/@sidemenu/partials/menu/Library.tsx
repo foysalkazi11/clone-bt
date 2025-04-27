@@ -9,7 +9,6 @@ import Link from "../utils/Link";
 import { usePanel } from "context/Panel.context";
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
-type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
 
 interface LibraryMenuProps {
   libraries: TLink[];
@@ -33,6 +32,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             link={navigate.toSpace({
               keepContext: true,
               page: menu.link,
+              keepExistingSearchParams: true,
             })}
             active={activeMenu.includes(menu.link)}
           />
@@ -43,6 +43,7 @@ const LibraryMenu = (props: LibraryMenuProps) => {
             link={navigate.toSpace({
               page: menu.link,
               keepContext: true,
+              keepExistingSearchParams: true,
             })}
             icon={menu.icon}
             rightPanel
@@ -55,7 +56,6 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           />
         ),
       )}
-      {/* </div> */}
     </Fragment>
   );
 };

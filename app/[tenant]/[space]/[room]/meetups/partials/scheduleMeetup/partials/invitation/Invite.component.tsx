@@ -14,12 +14,16 @@ import {
   GET_A_SCHEDULE_MEETUP_INVITE_LIST,
   SEND_MESSAGES_TO_MEET_PARTICIPANTS,
 } from "@graphql/meetup.graphql";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
-import { CreateMeetInviteInput } from "@type/graphql";
+import {
+  CreateMeetInviteInput,
+  GetAScheduleMeetupInviteListQuery,
+} from "@type/graphql";
 import useCreateNewMeetingInvite from "hooks/api/meetup/useCreateNewMeetingInvite";
+import useGetScheduleMeetupInfo from "../useGetScheduleMeetupInfo";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -29,6 +33,7 @@ type InviteProps = {
   setSelectedUsers?: React.Dispatch<React.SetStateAction<any[]>>;
   editMeetupId?: string;
   message?: string;
+  scheduleMeetingInviteListData: GetAScheduleMeetupInviteListQuery | undefined;
 };
 
 const Invite = ({
@@ -39,6 +44,7 @@ const Invite = ({
   setSelectedUsers = () => {},
   editMeetupId = "",
   message = "",
+  scheduleMeetingInviteListData,
 }: InviteProps) => {
   const editorRef = useRef<EditorRef>(null);
   const editorRefInvite = useRef<EditorRef>(null);
@@ -54,14 +60,6 @@ const Invite = ({
   const [messageParticipant, setMessageParticipant] = React.useState(false);
   //console.log({ message });
   const createMeetingInvite = useCreateNewMeetingInvite();
-  const { data: scheduleMeetingInviteListData } = useQuery(
-    GET_A_SCHEDULE_MEETUP_INVITE_LIST,
-    {
-      variables: { meetId: editMeetupId },
-      skip: !editMeetupId,
-      fetchPolicy: "cache-and-network",
-    },
-  );
 
   // selected user
   const [selectedEntry] = useMemo(() => {

@@ -4,7 +4,7 @@ import { ParticipantPanel } from "../participants/Participants.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import styles from "./AddParticipant.module.scss";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useMeetupContext } from "context/Meetup.context";
@@ -44,16 +44,18 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
 
   const addNewParticipant = async () => {
     try {
+      if (!selectedUsers.length)
+        return notification("error", "No users selected");
       setLoading(true);
-      await service?.addParticipant({
-        meetupId,
-        participants: selectedUsers?.map((user) => ({
-          email: user?.email || "",
-          userId: user?._id,
-          displayName: user?.displayName || [],
-          image: user?.image || "",
-        })),
-      });
+      // await service?.addParticipant({
+      //   meetupId,
+      //   participants: selectedUsers?.map((user) => ({
+      //     email: user?.email || "",
+      //     userId: user?._id,
+      //     displayName: user?.displayName || [],
+      //     image: user?.image || "",
+      //   })),
+      // });
 
       if (scheduleMeetId) {
         await createMeetingInvite({
@@ -69,7 +71,9 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           })),
         });
       } else {
-        const input = selectedUsers?.map((user) => user?._id);
+        const input = selectedUsers
+          ?.map((user) => user?._id)
+          ?.filter((id) => id);
         await addNewParticipantToMeet({
           variables: {
             input: {
@@ -121,6 +125,7 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
           users={data?.getUserMentionList}
           inputValue={inputValue}
           setInputValue={setInputValue}
+          canEnterUserWithoutLists
         />
         <Textarea
           value={message}

@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import styles from "./Mirror.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faCircleArrowUp,
   faMicrophone,
@@ -9,7 +9,7 @@ import {
   faVideo,
   faVideoSlash,
 } from "@fortawesome/pro-solid-svg-icons";
-import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import MirrorSettings, { MeetupButton } from "./MirrorSettings.component";
 import { usePreview } from "@av-meetup-react/contexts";
 import { CameraPreview } from "@av-meetup-react/components";

@@ -1,11 +1,11 @@
 "use client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment } from "react";
 import styles from "./page.module.scss";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import FileUpload, {
@@ -102,8 +102,8 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
     });
 
     try {
-      await addToNewMediaData({ archiveId, files: links });
-      return;
+      const response = await addToNewMediaData({ archiveId, files: links });
+      return response;
     } catch (error) {
       console.log(error);
     }
@@ -167,8 +167,8 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
     });
 
     try {
-      await addToNewMediaData({ archiveId, files });
-      return;
+      const response = await addToNewMediaData({ archiveId, files });
+      return response;
     } catch (error) {
       console.log(error);
     }
@@ -215,12 +215,14 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
               onFileUploadToBacked={onFileUploadToBacked}
               uploadedFiles={uploadedFiles}
               setUploadedFiles={setUploadedFiles}
+              showMediaUpdateActionBtns={true}
             />
           ) : (
             <LinkUpload
               linkInfo={linkInfo}
               setLinkInfo={setLinkInfo}
               onLinkUploadToBacked={onLinkUploadToBacked}
+              showMediaUpdateActionBtns={true}
             />
           )}
         </div>

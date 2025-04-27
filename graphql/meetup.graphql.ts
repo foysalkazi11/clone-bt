@@ -130,6 +130,22 @@ export const GET_A_SCHEDULE_MEETUP_INVITE_LIST = gql(`
       YES
       invited
     }
+     shelfVersions {
+       _id
+      archiveInfo {
+        _id
+      archiveName
+      archiveType
+        defaultMediaAccess
+        description
+        viewOnly
+        source
+        sourceFrom
+      }
+      settings {
+        archiveAccess
+      }
+    }
   }
 }
 `);

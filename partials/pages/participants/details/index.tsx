@@ -13,7 +13,7 @@ import React, { Fragment, useCallback } from "react";
 import routes from "routes";
 import styles from "./index.module.scss";
 import { useSpace } from "context/Space.context";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faCommentLines,
   faCameraWeb,
@@ -40,8 +40,9 @@ import getUserName from "utils/string/userName";
 import { GET_CONTENTS } from "@graphql/contents.graphql";
 import ContentList from "@atomic/templates/contents/ContentList.component";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
+
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -173,7 +174,7 @@ const ProfileFeed = ({ params, actionBarProps = {} }: ProfileFeedProps) => {
           <Avatar
             size={200}
             src={member?.image}
-            status={status[member?._id!] ? "online" : "offline"}
+            status={status[member?._id!]?.online ? "online" : "offline"}
             statusPosition="top-right"
             indicatorSize="regular"
           />
@@ -195,7 +196,11 @@ const ProfileFeed = ({ params, actionBarProps = {} }: ProfileFeedProps) => {
               />
               <Icon
                 icon={faWifi}
-                color={member?.isInMeet ? "var(--color-accepted)" : undefined}
+                color={
+                  status[member?._id || ""]?.isInMeet
+                    ? "var(--color-accepted)"
+                    : undefined
+                }
                 className="rotate-45"
               />
               {/* <Menu items={[{ title: "Mute", icon: faCameraWeb }]}>
@@ -247,7 +252,7 @@ const ProfileFeed = ({ params, actionBarProps = {} }: ProfileFeedProps) => {
               {directMeet && params?.profile !== userId && (
                 <TippyTooltip content="DM Call">
                   <IconButton
-                    // onClick={() => handleCreateOneToOneMeetup(member)}
+                    onClick={() => handleCreateOneToOneMeetup(member)}
                     size={20}
                     icon={faHeadphones}
                   />

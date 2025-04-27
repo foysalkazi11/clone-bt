@@ -31,18 +31,18 @@ import {
   faUsers,
 } from "@fortawesome/pro-light-svg-icons";
 import { SPACE_TYPE, SPACE_ACCESS } from "data/spaces";
-import SaveButton from "@atomic/atoms/Button/Save.component";
+import SaveButton from "@atomic/ui/button/default/Save.component";
 import { useRouter } from "next/navigation";
 import notification from "library/notification";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
-import ToggleCard from "@atomic/atoms/ToggleCard/toggleCard.component";
+import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import { UseData } from "@atomic/organism/invite/InviteUser/InviteUser.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import ParticipantList from "./partials/participantList/ParticipantList.component";
 import CollectionList from "./partials/groupList/GroupList.component";
@@ -215,36 +215,21 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
   });
 
   return (
-    <Fragment
-    // headerProps={{
-    //   onClose: () => router.push(spaces),
-    //   leftIcon: spaceId ? faArrowLeft : faTimes,
-    //   middleText:`${spaceId ? "Update" : "Create"} Space`,
-    //   middleIcon:faGrid2,
-    // }}
-    >
-      <InvitePanel
-        defaultSpace={spaceSlug}
-        showState={[show, setShow]}
-        inviteType={InviteType.Space}
-        roles={SPACE_USER_TYPE}
-        // onSubmit={() => setShow(false)}
-      />
+    <Fragment>
       <AdminHeader
         onClose={() => router.push(spaces)}
         leftIcon={spaceId ? faArrowLeft : faTimes}
         middleText={`${spaceId ? "Update" : "Create"} Space`}
         middleIcon={faGrid2}
       />
-      <div className={styles.createSpaceContainer}>
-        <FormProvider {...methods}>
-          <form
-            className={styles.spaceform}
-            onSubmit={methods.handleSubmit(onSpaceCreate)}
-          >
-            <div className={styles.spaceContentContainer}>
-              <div>
-                <h2 className={styles.spaceform__title}>About Space</h2>
+      <div className="settings">
+        <div className="settings__container">
+          <FormProvider {...methods}>
+            <form
+              className="mt-4 ml-2"
+              onSubmit={methods.handleSubmit(onSpaceCreate)}
+            >
+              <div className={styles.spaceContentContainer}>
                 <fieldset className={styles.spaceform__type}>
                   <label>Type: </label>
                   <RadioButton
@@ -253,16 +238,22 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                     name="spaceType"
                   />
                 </fieldset>
-                <Textfield name="name" label="Name" className="mb-7" />
+                <fieldset className={styles.spaceform__type}>
+                  <label>Visibility: </label>
+                  <RadioButton
+                    options={SPACE_ACCESS}
+                    name="spaceAccess"
+                    selected={methods.watch("spaceAccess")}
+                  />
+                </fieldset>
+                <Textfield name="name" label="Name" className="mb-5" />
                 <Textarea
                   name="description"
                   label="Description"
-                  className="mb-7"
+                  className="mb-5"
                 />
                 <h2 className={styles.spaceform__title}>Meetup Solutions</h2>
-                <p className={styles.spaceform__subtitle}>
-                  Enable Conferencing Type
-                </p>
+                <p className="text-sm mb-4">Enable Conferencing Type</p>
                 <ul className={styles.spaceform__meetups}>
                   {SOLUTIONS.map((solution) => (
                     <li key={solution.id}>
@@ -287,46 +278,25 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                   ))}
                 </ul>
               </div>
-              <div>
-                <div>
-                  <h2 className={styles.spaceform__title}>Access</h2>
-                  <fieldset className={styles.spaceform__type}>
-                    <label>Visibility: </label>
-                    <RadioButton
-                      options={SPACE_ACCESS}
-                      name="spaceAccess"
-                      selected={methods.watch("spaceAccess")}
-                    />
-                  </fieldset>
-                </div>
-                <button
-                  disabled={spaceSlug === ""}
-                  className={styles.button}
-                  onClick={() => setShow(true)}
+              <div className={styles.bottomSaveBtn}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  color="secondary"
+                  butSize="lg"
                 >
-                  <Icon icon={faPlus} className="mr-2" />
-                  Add Participant
-                </button>
+                  {loading || updateSpaceLoading ? (
+                    <Spinner />
+                  ) : spaceId ? (
+                    "Update Space"
+                  ) : (
+                    "Create Space"
+                  )}
+                </Button>
               </div>
-            </div>
-            <div className={styles.bottomSaveBtn}>
-              <Button
-                type="submit"
-                variant="contained"
-                color="secondary"
-                butSize="lg"
-              >
-                {loading || updateSpaceLoading ? (
-                  <Spinner />
-                ) : spaceId ? (
-                  "Update Space"
-                ) : (
-                  "Create Space"
-                )}
-              </Button>
-            </div>
-          </form>
-        </FormProvider>
+            </form>
+          </FormProvider>
+        </div>
       </div>
     </Fragment>
   );

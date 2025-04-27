@@ -1,6 +1,5 @@
 "use client";
 
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { GOOGLE_DRIVE } from "data/apps";
 import React, { Fragment } from "react";
@@ -10,16 +9,17 @@ import { faEllipsisV, faPlus } from "@fortawesome/pro-regular-svg-icons";
 import { faEnvelope, faTrash } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import { GET_APP_INFO, GET_APP_SETTINGS_ID } from "@graphql/apps.graphql";
 import { ApplicationFragment } from "@type/graphql";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { addons } from "library/axios";
 import { useUser } from "context/Auth.context";
 import { useParams } from "next/navigation";
 import useAccounts from "hooks/api/app/useAccounts";
 import useInstallApps from "hooks/api/app/useInstallApps";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
 
 const ConfigureApp = () => {
   const params = useParams();

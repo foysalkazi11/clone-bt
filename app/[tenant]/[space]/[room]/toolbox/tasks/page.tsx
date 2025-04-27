@@ -1,75 +1,192 @@
 "use client";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
+import AccordionGeneral from "@atomic/atoms/Accordion/AccordionGeneral.Component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import { AccordionHeader } from "@atomic/pages/dashboard/Dashboard";
+import RecentSpaces from "@atomic/pages/dashboard/dashboardComponents/RecentSpaces.component";
+import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
+import { TStory } from "@atomic/pages/toolbox/tasks/types";
 import {
   faCommentLines,
   faInfoCircle,
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
-import { faEllipsisV } from "@fortawesome/pro-solid-svg-icons";
-import { GET_ALL_PROJECTS } from "@graphql/tasks.graphql";
+import { faChevronDown, faEllipsisV } from "@fortawesome/pro-solid-svg-icons";
+import { CREATE_STORY, GET_ALL_STORY } from "@graphql/tasks.graphql";
+import { StoryTypeEnum } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
-import React, { Fragment } from "react";
+import { useParams, usePathname, useSearchParams } from "next/navigation";
+import router from "next/router";
+import React, { Fragment, useState } from "react";
 import routes from "routes";
 
 const Tasks = () => {
+  const params = useParams<Params>();
+  const [showAddForm, setShowAddForm] = useState(false);
+
   const navigation = useNavigation();
-  const { data } = useQuery(GET_ALL_PROJECTS, {
+  const { data } = useQuery(GET_ALL_STORY, {
     variables: {
-      input: {
-        limit: 10,
-        page: 1,
-        space: "home",
-      },
+      space: params.space,
+      limit: 3,
+      page: 1,
+      room: params.room !== "" ? params.room : "",
     },
   });
+
+  if (showAddForm)
+    return <StoryFormOptions onClose={() => setShowAddForm(false)} />;
   return (
     <Fragment>
       <Actionbar title="Projects">
-        <Link
-          href={navigation.toSpace({
-            page: routes.library.tasks,
-            extension: ["form"],
-          })}
-        >
-          <IconButton icon={faPlus} variant="outline" />
-        </Link>
+        <IconButton
+          icon={faPlus}
+          variant="outline"
+          onClick={() => setShowAddForm(true)}
+        />
       </Actionbar>
-      <ul className="grid grid-cols-2 gap-2 m-4">
-        {data?.getAllProjects.projects.map((project) => (
-          <li className="p-4 border border-gray-300" key={project._id}>
-            <Link
-              href={navigation.toSpace({
-                page: routes.library.tasks,
-                extension: [project._id, "kanban"],
-              })}
-            >
-              <h4>{project.name}</h4>
-              <p className="text-sm">{project.projectKey?.key}</p>
-              <footer className="flex justify-between items-center mt-2">
-                <Avatar src="" size={16} />
-                <span>
-                  <IconButton
-                    icon={faInfoCircle}
-                    iconSize={16}
-                    size={24}
-                    className="mr-1"
+      <section className="p-6">
+        <AccordionGeneral
+          customHeader={(expanded, setExpanded) => (
+            <AccordionHeader
+              icon={STORY_TYPE[StoryTypeEnum.Project].icon}
+              label="Recent Projects"
+              expanded={expanded}
+              setExpanded={setExpanded}
+            />
+          )}
+          expandByDefault
+        >
+          <ul className="grid grid-cols-3 gap-2 mt-4">
+            {data?.getAllStories.stories.map((project) => (
+              <li className="" key={project._id}>
+                <Link
+                  href={navigation.toSpace({
+                    page: routes.library.tasks,
+                    extension: [project._id, "backlog"],
+                  })}
+                >
+                  <img
+                    src="https://bigtopa-bucket.s3.amazonaws.com/processed_images/poily/DO_001_tbn.png"
+                    alt={project.name}
                   />
-                  <IconButton icon={faCommentLines} iconSize={16} size={24} />
-                  <IconButton icon={faEllipsisV} iconSize={16} size={24} />
-                </span>
-              </footer>
-            </Link>
-          </li>
-        ))}
-      </ul>
+                  <h4 className="text-sm">{project.name}</h4>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <footer className="text-center mt-2">
+            <button>
+              View All
+              <Icon icon={faChevronDown} className="ml-2" color="primary" />
+            </button>
+          </footer>
+        </AccordionGeneral>
+      </section>
     </Fragment>
   );
 };
 
 export default Tasks;
 
-const Projects = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
+  const params = useParams<Params>();
+  const searchParams = useSearchParams();
+  const navigate = useNavigation();
+
+  const type = searchParams.get("type") || "tasks";
+
+  const [createStory] = useMutation(CREATE_STORY, {
+    update(cache, { data }) {
+      const newStory = data?.createNewStory;
+      if (!newStory) return;
+      const variables = {
+        space: params.space,
+        limit: 100,
+      };
+      const cachedStories = cache.readQuery({
+        query: GET_ALL_STORY,
+        variables,
+      });
+      if (!cachedStories) return;
+      const getAllStories = cachedStories.getAllStories;
+      const story: TStory = {
+        __typename: newStory.__typename,
+        _id: newStory._id,
+        id: newStory.id,
+        name: newStory.name,
+        storyType: newStory.storyType,
+        story: newStory.story,
+        vision: newStory.vision,
+      };
+      console.log(story, cachedStories.getAllStories.stories);
+      cache.writeQuery({
+        query: GET_ALL_STORY,
+        variables,
+        data: {
+          getAllStories: {
+            ...getAllStories,
+            stories: [story, ...getAllStories.stories],
+          },
+        },
+      });
+    },
+  });
+  const onCreateStory = async (slug: string, storyType: StoryTypeEnum) => {
+    const response = await createStory({
+      variables: {
+        input: {
+          space: params.space,
+          name: "Untitled",
+          storyType,
+          projectKey: {
+            key: "BIG",
+            startFrom: 0,
+          },
+        },
+      },
+    });
+    const storyId = response.data?.createNewStory._id;
+    if (!storyId) return;
+    navigate.push(
+      navigate.toSpace({
+        page: routes.library.tasks,
+        extension: ["story", slug],
+        queryParams: {
+          type,
+          storyId,
+        },
+      }),
+    );
+  };
+
+  return (
+    <Fragment>
+      <Actionbar onCustomBack={onClose} title="Create Story" />
+      <section className="p-6">
+        <p className="mb-6 text-fg-dark text-lg">
+          What type of story would you like to create?
+        </p>
+        <ul>
+          {Object.entries(STORY_TYPE).map(([key, value]) => (
+            <li key={key} className="border border-bg-dark rounded-lg p-4 mb-4">
+              <button
+                onClick={() => onCreateStory(value.slug, key as StoryTypeEnum)}
+              >
+                <h3 className="flex items-center gap-2 text-xl justify-center text-fg-dark mb-3">
+                  <Icon icon={value.icon} color={value.color} size={30} />
+                  {value.label}
+                </h3>
+                <p className="text-sm text-fg-light">{value.description}</p>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Fragment>
+  );
+};

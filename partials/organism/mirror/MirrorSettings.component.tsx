@@ -24,7 +24,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import Wave from "./partials/wave/Wave.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 type setting = "camera" | "microphone" | "speaker";
 const settingsSchema = z.object({

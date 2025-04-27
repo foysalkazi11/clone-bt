@@ -1,4 +1,4 @@
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import BlogDetails from "@atomic/pages/blog/details/page";
 import { faTimes } from "@fortawesome/pro-solid-svg-icons";

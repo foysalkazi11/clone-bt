@@ -331,6 +331,12 @@ export const LIBRARY_MENU_FOR_MEETING: TLink[] = [
   // { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
   streamMenu,
   {
+    link: routes.library_meetup.shelves,
+    title: "Shelves",
+    icon: faFoldersLight,
+    iconSolid: faFolder,
+  },
+  {
     link: routes.library_meetup.participants,
     title: "Participants",
     icon: faCircleUserLight,
@@ -361,7 +367,13 @@ export const LIBRARY_MENU_FOR_MEETING: TLink[] = [
 // meetup menus
 export const LIBRARY_MENU_FOR_MEET: TLink[] = [
   // { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
-  toolBoxMenu,
+  streamMenu,
+  {
+    link: routes.library_meetup.shelves,
+    title: "Shelves",
+    icon: faFoldersLight,
+    iconSolid: faFolder,
+  },
   {
     link: routes.library_meetup.participants,
     title: "Participants",

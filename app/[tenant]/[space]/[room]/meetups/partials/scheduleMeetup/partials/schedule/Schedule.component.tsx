@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import styles from "./Schedule.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import {
   AVMeetupDaysEnum,
   AVMeetupIntervalEnum,
@@ -24,13 +24,17 @@ import {
 import { useFormContext } from "react-hook-form";
 import MentionInput from "@atomic/organism/Mention/Mention.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
-import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
+import { BasicSpaceArchive, ShelfVersion } from "@type/graphql";
+import AddMeetupShelf from "../meetupShelf/AddMeetupShelf.component";
 
 type ScheduleMeetupProps = {
   changePanel?: (panel: MeetupPanel) => void;
   createMeetupLoading?: boolean;
   selectedUsers?: any[];
   setSelectedUsers?: React.Dispatch<React.SetStateAction<any[]>>;
+  meetupShelf?: BasicSpaceArchive[];
+  setMeetupShelf?: React.Dispatch<React.SetStateAction<BasicSpaceArchive[]>>;
+  editMeetupId?: string;
 };
 
 const Schedule = ({
@@ -38,6 +42,9 @@ const Schedule = ({
   createMeetupLoading = false,
   selectedUsers = [],
   setSelectedUsers = () => {},
+  meetupShelf = [],
+  setMeetupShelf = () => {},
+  editMeetupId = "",
 }: ScheduleMeetupProps) => {
   const methods = useFormContext();
 
@@ -113,12 +120,13 @@ const Schedule = ({
         {/* {recurringWatch !== ReoccurringIntervalEnum.None && (
          
         )} */}
-        {/* <SearchParticipantWithCheckbox
-          selectedUsers={selectedUsers}
-          setSelectedUsers={setSelectedUsers}
-          showIncludeMe
-          spaceId="home"
-        /> */}
+
+        <AddMeetupShelf
+          setMeetupShelf={setMeetupShelf}
+          meetupShelf={meetupShelf}
+          editMeetupId={editMeetupId}
+        />
+
         <div className={styles.meetups__dateTimeContainer}>
           <Textfield
             className={styles.meetups__dateTimeContainer__item}

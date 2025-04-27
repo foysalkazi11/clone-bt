@@ -1,5 +1,5 @@
 "use client";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import MentionInput from "@atomic/organism/Mention/Mention.component";

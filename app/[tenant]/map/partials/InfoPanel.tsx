@@ -1,6 +1,7 @@
 "use client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
+
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faInfoCircle, faTimes } from "@fortawesome/pro-solid-svg-icons";

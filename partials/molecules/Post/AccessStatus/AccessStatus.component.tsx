@@ -14,8 +14,8 @@ import React, { useEffect, useState } from "react";
 
 import styles from "./AccessStatus.module.scss";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import {
   faThumbTack,
   faReply,

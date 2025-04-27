@@ -1,6 +1,6 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { ImageSkeleton } from "@atomic/templates/contents/ContentList.component";
 import {
   faBarsStaggered,
@@ -32,7 +32,7 @@ import { useShelfSuggestions } from "hooks/api/useShelf";
 import { useState } from "react";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO, format, isToday } from "date-fns";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 type Blog = TSingleBlog & {
   blogView: "blogGridViewContainer" | "blogListViewContainer";

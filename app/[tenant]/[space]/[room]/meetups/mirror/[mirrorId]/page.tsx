@@ -4,7 +4,7 @@ import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import { MeetupPanel } from "../../page";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
 import useNavigation from "hooks/useNavigation";
@@ -17,9 +17,6 @@ import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider"
 import Picked from "@atomic/organism/peek/Peek.component";
 import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
 import { usePanel } from "context/Panel.context";
-import { useMediaDevicesPermissions } from "@av-meetup-react/hooks/useMediaDevicesPermissions";
-import Permission from "@atomic/organism/Alert/Permission.component";
-import { useBanner } from "context/Banner.context";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 

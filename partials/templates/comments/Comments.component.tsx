@@ -1,30 +1,16 @@
 "use client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import {
-  faCommentSlash,
-  faEdit,
-  faEllipsis,
-  faEllipsisV,
-  faReply,
-  faThumbTack,
-  faTimes,
-  faTrash,
-} from "@fortawesome/pro-light-svg-icons";
 import { useParams, useRouter } from "next/navigation";
 import React, { useMemo, useRef, useState } from "react";
 import styles from "./Comments.module.scss";
-import { faThumbTack as faThumbTackSolid } from "@fortawesome/pro-solid-svg-icons";
-import EmojiKeyboard from "@atomic/molecules/Post/partials/Emoji";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import {
   DEFAULT_SELECTED,
   TSelectedMessage,
 } from "@atomic/molecules/Post/Post.component";
-import StarRating from "@atomic/atoms/starRating/StarRating.component";
+import StarRating from "@atomic/atoms/Ratings/StarRating.component";
 import { useUser } from "context/Auth.context";
 import useSpaceMessage, { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { getImage } from "@atomic/templates/contents/ContentList.component";

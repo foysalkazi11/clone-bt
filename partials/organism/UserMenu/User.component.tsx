@@ -1,6 +1,6 @@
 "use client";
 import Avatar, { AvatarProps } from "@atomic/atoms/Avatar/Avatar.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import {
   faUser,
   faRightFromBracket,
@@ -16,7 +16,7 @@ import React, { useMemo, useState } from "react";
 import routes from "routes";
 import styles from "./UserMenu.module.scss";
 import Link from "next/link";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faCommentLines,
   faCameraWeb,
@@ -24,7 +24,10 @@ import {
   faHeadphones,
 } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
-import { useToCreateOneToOneMeetup } from "hooks/api/meetup/useToCreateNewMeetup";
+import {
+  useToCreateDirectCallMeetup,
+  useToCreateOneToOneMeetup,
+} from "hooks/api/meetup/useToCreateNewMeetup";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import QuickNavigation from "./QuickNavigation/QuickNavigation.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
@@ -33,6 +36,8 @@ import { usePanel } from "context/Panel.context";
 import QuickContract from "./QuickContract/QuickContract.component";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faComments, faWebcam } from "@fortawesome/pro-solid-svg-icons";
+import { useMeetupContext } from "context/Meetup.context";
+import notification from "library/notification";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -90,14 +95,17 @@ type UserPopupMenu = {
 export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   const navigation = useNavigation();
   const router = useRouter();
-  const { id: userId } = useUser();
+  const user = useUser();
   const { startConversation, loading: startConversationLoading } =
     useStartConversation();
   const { handleCreateOneToOneMeetup, crateMeetupLoading } =
     useToCreateOneToOneMeetup();
+  const { handleCreateDirectCallMeetup, crateDirectCallLoading } =
+    useToCreateDirectCallMeetup();
   const params = useParams();
   const isMd = useMediaQuery("md");
   const { closePanel } = usePanel();
+  const { meetupDirectCall } = useMeetupContext();
 
   const handleRedirectUserProfile = () => {
     let route = navigation.toSpace({
@@ -127,16 +135,42 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   //   return null;
   // }
 
+  const onCreateDirectCall = async (member: Member) => {
+    try {
+      meetupDirectCall.setDirectCallState({
+        ...meetupDirectCall?.state,
+        show: true,
+        userSide: "Caller",
+        callerData: {
+          userId: user?.id,
+          displayName: user?.name,
+          ...user,
+        },
+        receiverData: {
+          ...member,
+          userId: member?._id,
+        },
+      });
+      await handleCreateDirectCallMeetup(member);
+    } catch (error) {
+      console.log(error);
+      notification("error", "Not able to create Direct Call");
+    }
+  };
+
   return (
     <div className={styles.userPopupMenu}>
-      {userInfo?._id !== userId && (
-        <IconButton
-          // onClick={() => handleCreateOneToOneMeetup(userInfo)}
-          icon={faHeadphones}
-          size={25}
-          iconSize={15}
-        />
-      )}
+      {userInfo?._id !== user?.id &&
+        (crateDirectCallLoading ? (
+          <Spinner size={15} variant="primary" />
+        ) : (
+          <IconButton
+            onClick={() => onCreateDirectCall(userInfo)}
+            icon={faHeadphones}
+            size={25}
+            iconSize={15}
+          />
+        ))}
 
       {startConversationLoading ? (
         <Spinner size={15} variant="primary" />
@@ -160,7 +194,7 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
           iconSize={15}
         />
       )}
-      {userInfo?._id !== userId &&
+      {userInfo?._id !== user?.id &&
         (crateMeetupLoading ? (
           <Spinner size={15} variant="primary" />
         ) : (

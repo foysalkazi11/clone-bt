@@ -7,7 +7,7 @@ import {
   faCalendarDays,
   faCircleChevronRight,
 } from "@fortawesome/pro-regular-svg-icons";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { useMutation, useQuery } from "@apollo/client";
 import {

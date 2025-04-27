@@ -2,8 +2,12 @@ import React from "react";
 import styles from "./Avatar.module.scss";
 import { useUser } from "context/Auth.context";
 import TippyTooltip from "library/tippy";
+import { useTenant } from "context/Tenant.context";
+import { useParams } from "next/navigation";
+import { getAvatarPath } from "configs/images";
 
 export interface AvatarProps {
+  userId?: string;
   src?: string | null | undefined;
   size?: Size;
   className?: string;
@@ -18,6 +22,7 @@ export interface AvatarProps {
 
 const Avatar = (props: AvatarProps) => {
   const {
+    userId,
     src,
     size = "1.5625rem",
     status = "hidden",
@@ -28,12 +33,17 @@ const Avatar = (props: AvatarProps) => {
     indicatorStyle = "",
     indicatorSize = "small",
   } = props;
+  const { tenant } = useParams<Params>();
   const user = useUser();
-  const userImg = user?.id
-    ? src
+  const userImg = userId
+    ? getAvatarPath(tenant, userId, {
+        domain: true,
+      })
+    : user?.id
       ? src
-      : "/assets/images/placeholder/default-user.jpg"
-    : "/assets/images/placeholder/default-user.jpg";
+        ? src
+        : "/assets/images/placeholder/default-user.jpg"
+      : "/assets/images/placeholder/default-user.jpg";
 
   return (
     <AvatarUnderToolTip userName={userName}>

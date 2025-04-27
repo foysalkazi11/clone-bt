@@ -3,7 +3,7 @@ import { RoleType, UserFilterInput } from "@type/graphql";
 import React, { useEffect } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { useMutation } from "@apollo/client";
 import { UPDATE_USER } from "@graphql/user.graphql";

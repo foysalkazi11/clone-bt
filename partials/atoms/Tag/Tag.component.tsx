@@ -1,5 +1,5 @@
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
-import IconButton from "../IconButton/IconButton.component";
+import IconButton from "../../ui/button/icon/IconButton.component";
 import styles from "./Tag.module.scss";
 
 type TagProps = React.ComponentPropsWithRef<"div"> & {

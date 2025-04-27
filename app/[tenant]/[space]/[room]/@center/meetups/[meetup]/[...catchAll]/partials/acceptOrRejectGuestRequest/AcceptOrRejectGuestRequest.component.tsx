@@ -3,8 +3,8 @@ import React, { useEffect, useRef } from "react";
 import styles from "./GuestAcceptAndReject.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faTimes } from "@fortawesome/pro-regular-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import AudioPlay, {
   useAudioController,
 } from "@atomic/atoms/Audio/AudioPlay.component";

@@ -27,7 +27,7 @@ import { faInfoCircle } from "@fortawesome/pro-light-svg-icons";
 
 import styles from "./page.module.scss";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faChartTreeMap,
   faEdit,
@@ -39,7 +39,8 @@ import CurvedEdge from "./partials/Edge";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_MAP } from "@graphql/tenant.graphql";
 import Link from "next/link";
-import Tabs from "@atomic/atoms/Tabs/Tabs.component";
+import Tabs from "@atomic/ui/menu/tabs/Tabs.component";
+
 import InfoPanel, { InfoPanelContext } from "./partials/InfoPanel";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";

@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./Peek.module.scss";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { faEyes } from "@fortawesome/pro-regular-svg-icons";
 import {
@@ -117,12 +117,12 @@ const ParticipantViewContainer = () => {
 
         className={`${styles.pickedContainer__participantsGridContainer__videoPreview} ${state?.isSpeaking && styles["pickedContainer__participantsGridContainer__videoPreview--isSpeaking"]}`}
         noVideoOverlay={<Avatar src={userInfo?.image} size={120} />}
-        peek={true}
       />
       <MeetupUserInfoBar
         className={
           styles.pickedContainer__participantsGridContainer__userInfoBar
         }
+        // userInfo={userInfo}
       />
     </>
   );

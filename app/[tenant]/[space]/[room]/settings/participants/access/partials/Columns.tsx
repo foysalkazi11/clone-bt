@@ -3,8 +3,8 @@
 import { useMutation, useLazyQuery } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import RowSelect from "@atomic/molecules/Table/partials/RowSelect/RowSelect.component";
 import {

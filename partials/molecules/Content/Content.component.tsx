@@ -3,10 +3,7 @@ import { icon } from "@fortawesome/fontawesome-svg-core";
 import { ContentFragment, MediaTypeEnum } from "@type/graphql";
 import TippyTooltip from "library/tippy";
 import React, { useEffect, useRef, useState } from "react";
-import getFileExtension from "utils/string/getFileExtension";
 import styles from "./Content.module.scss";
-import { FILE_TYPE_ICONS } from "data/icons";
-import Clamp from "@atomic/atoms/Clamp/Clamp.component";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { formatFileSize } from "utils/string/convertFileData";
 
@@ -20,7 +17,7 @@ const Content = (props: ContentProps) => {
   const { icon } = getImage(content);
 
   const isLink = mediaType === MediaTypeEnum.Link;
-  
+
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
     if (urlRegex.test(str)) {
@@ -28,14 +25,13 @@ const Content = (props: ContentProps) => {
     }
 
     const base64Regex = /^(data:\w+\/[a-zA-Z+\-.]+;base64,)?([A-Za-z0-9+/=]+)$/;
-    if(base64Regex.test(str)){
+    if (base64Regex.test(str)) {
       return false;
     }
 
     const emojiRegex = /(?:[\p{Emoji}\u200d]+)(?![\w.])/gu;
     return emojiRegex.test(str);
   };
-
 
   return (
     <li className={styles.content}>
@@ -70,9 +66,7 @@ const Content = (props: ContentProps) => {
       <figure key={_id} onClick={() => onViewContent(content)}>
         {image && <img src={image} alt={name} />}
         <figcaption>
-          <Clamp as={"h6"} showReadMoreButton={false} noOfLines={2}>
-            {name}
-          </Clamp>
+          <h6 className="line-clamp-2">{name}</h6>
         </figcaption>
       </figure>
     </li>

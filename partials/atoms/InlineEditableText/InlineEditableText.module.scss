@@ -1,0 +1,39 @@
+.inlineEditableText {
+  position: relative;
+  width: 100%;
+
+  &__input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0.25rem 0.5rem;
+    font-size: inherit;
+    font-family: inherit;
+    color: inherit;
+    line-height: inherit;
+    cursor: text;
+    transition: all 0.2s ease;
+    border-radius: 0.25rem;
+
+    &:focus {
+      outline: none;
+    }
+
+    &::placeholder {
+      color: var(--foreground-light);
+      opacity: 0.7;
+    }
+  }
+
+  &__hovered {
+    .inlineEditableText__input {
+      background-color: rgb(243 244 246); // bg-gray-100
+    }
+  }
+
+  &__focused {
+    .inlineEditableText__input {
+      background-color: rgb(243 244 246); // bg-gray-100
+    }
+  }
+}

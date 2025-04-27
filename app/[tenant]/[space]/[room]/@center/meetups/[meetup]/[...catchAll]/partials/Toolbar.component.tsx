@@ -20,7 +20,7 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import TippyTooltip, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import useNavigation from "hooks/useNavigation";
 import {
   useParams,
@@ -40,15 +40,11 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import { MeetStatusEnum } from "@type/graphql";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useJoinMeetup from "./hooks/useJoinMeetup";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { ToolbarPositionType, useMeetupLayout } from "../layout";
-import { AVMeetupModeStatus } from "@av-meetup-core/enums";
-import { useMeetupContext } from "context/Meetup.context";
-import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
@@ -92,10 +88,7 @@ const Toolbar = () => {
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
-  //console.log({ tootipParticipants: participantState });
 
-  // console.log({ participantState: participantState });
-  //console.log({ isPushedToolbar: participantState.isPaused });
   const pathname = usePathname();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -103,24 +96,8 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-  //const { toggle } = usePanel();
-  const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
-  //const { currentMeetups } = useMeetupContext();
-  // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  //const { currentMeetup } = currentMeetups;
-  // const currentMeetup = React.useMemo(
-  //   () => currentMeetups?.findMeetup(meetupId),
-  //   [currentMeetups, meetupId],
-  // );
-  //console.log({ userInfo: participantState.userInfo });
 
-  // console.log({
-  //   toolBarPush: participantState.isPaused,
-  //   toolBarIsPreview: state.isPreviewActive,
-  // });
-  //console.log({  });
-  //console.log({ currentMeetup });
-  //console.log({ stateMeetup: state });
+  const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
 
   const leaveMeetup = React.useCallback(async () => {
     try {
@@ -201,10 +178,10 @@ const Toolbar = () => {
             ? actions.stopScreenShare()
             : actions.startScreenShare(),
       },
-      {
-        name: "Board",
-        icon: faChalkboard,
-      },
+      // {
+      //   name: "Board",
+      //   icon: faChalkboard,
+      // },
       // {
       //   name: "Cast",
       //   icon: faScreencast,

@@ -3,7 +3,7 @@ import Modal from "@atomic/molecules/Modal/Modal.component";
 import React, { Fragment, useState } from "react";
 // import { faSharedShelf } from "@awesome.me/kit-9001a4104b/icons/kit/custom"; // this icon not found
 
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faFolders,
   faPlus,
@@ -11,7 +11,7 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import { useSpace } from "context/Space.context";
 import ArchiveForm from "@atomic/organism/Shelf/ShelfForm.organism";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import ShareShelf from "@atomic/organism/Shelf/ShareShelf.organism";
 import { useMeetupContext } from "context/Meetup.context";
 import { useParams } from "next/navigation";

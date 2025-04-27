@@ -4,7 +4,7 @@ import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
 import { useParams, useRouter } from "next/navigation";

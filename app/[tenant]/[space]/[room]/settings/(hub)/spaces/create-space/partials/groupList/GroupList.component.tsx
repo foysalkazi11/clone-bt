@@ -4,7 +4,7 @@ import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
 import useDebounce from "hooks/useDebounce";
 import { useQuery } from "@apollo/client";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   CollectionHeader,
   SingleCollection,

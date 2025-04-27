@@ -6,7 +6,7 @@ import { useRoom } from "context/Room.context";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import createNumArray from "utils/arrar/createNumArray";
 import { format, parseISO } from "date-fns";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import useInviteUser from "hooks/api/useInviteUser";
 import {
   AdminMessageFilter,
@@ -21,7 +21,7 @@ import { notificationLoading, notificationUpdate } from "library/notification";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import useWithdrawInvite from "hooks/api/useWithdrawInvite";
 import { updateSpaceInviteList } from "app/[tenant]/[space]/[room]/settings/(hub)/invited/partials/utils";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import {
   faCircleCheck,
   faCircleMinus,
@@ -186,8 +186,6 @@ const SentInvite = ({
     getSortedRowModel: getSortedRowModel(),
     getCoreRowModel: getCoreRowModel(),
     onRowSelectionChange: setRowSelection,
-    // autoResetPageIndex: true,
-
     state: {
       pagination: { pageIndex, pageSize },
       sorting,

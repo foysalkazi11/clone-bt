@@ -1,5 +1,5 @@
 import React from "react";
-import { flexRender, Table as TableType } from "@tanstack/react-table";
+import { flexRender, Row, Table as TableType } from "@tanstack/react-table";
 
 import styles from "./Table.module.scss";
 import Pagination from "../Pagination/Pagination.component";
@@ -8,6 +8,9 @@ import {
   faCaretUp,
   faCaretDown,
   faAnglesUpDown,
+  faSortUp,
+  faSortDown,
+  faSort,
 } from "@fortawesome/pro-solid-svg-icons";
 
 interface TableProps {
@@ -15,10 +18,11 @@ interface TableProps {
   pagination?: boolean;
   totalCount?: number;
   className?: string;
+  onRowClick?: (row: Row<any>) => void;
 }
 
 const Table = (props: TableProps) => {
-  const { table, pagination, totalCount = 0 } = props;
+  const { table, pagination, totalCount = 0, onRowClick = () => {} } = props;
   return (
     <div className={[styles.tableWrapper, props.className].join(" ")}>
       <table className={styles.table}>
@@ -51,9 +55,9 @@ const Table = (props: TableProps) => {
                         icon={
                           sortType
                             ? sortType === "asc"
-                              ? faCaretUp
-                              : faCaretDown
-                            : faAnglesUpDown
+                              ? faSortUp
+                              : faSortDown
+                            : faSort
                         }
                       />
                     )}
@@ -65,7 +69,11 @@ const Table = (props: TableProps) => {
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row, index) => (
-            <tr key={row.id + index}>
+            <tr
+              key={row.id + index}
+              className="cursor-pointer"
+              onClick={() => onRowClick(row)}
+            >
               {row.getVisibleCells().map((cell) => (
                 <td key={cell.id}>
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}

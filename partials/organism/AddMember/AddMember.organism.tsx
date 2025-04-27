@@ -10,7 +10,7 @@ import { GET_INVITE_SUGGESTIONS } from "@graphql/component/Invite.graphql";
 import { GetUserAndGroupDataQuery } from "@type/graphql";
 import { useTenant } from "context/Tenant.context";
 import { useParams } from "next/navigation";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faTimes } from "@fortawesome/pro-regular-svg-icons";
 
 export type AddUserSuggestion =

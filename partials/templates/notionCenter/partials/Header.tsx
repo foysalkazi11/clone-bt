@@ -1,7 +1,7 @@
 "use client";
 import { useMutation } from "@apollo/client";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import generateMessageOfLink from "@atomic/molecules/Editor/Message/utils/generateLink";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 

@@ -65,6 +65,7 @@ import {
 } from "@av-meetup-core/enums";
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 import { DataPacket_Kind } from "@livekit/protocol";
+import { MeetupAudioStreams } from "@av-meetup-react/components";
 
 interface MeetupProviderProps {
   tenantId?: string;
@@ -228,13 +229,13 @@ export class MeetupProvider extends Component<
     prevState: State,
   ) {
     if (
-      (prevProps.tenantId !== this.props.tenantId && this.props.tenantId) || 
+      (prevProps.tenantId !== this.props.tenantId && this.props.tenantId) ||
       (prevProps.userId !== this.props.userId && this.props.userId)
     ) {
       this.meetupService.update(this.props.tenantId, this.props.userId);
     }
   }
-  
+
   private async getTokenForMeetup(): Promise<{
     token: string;
     serverUri: string;
@@ -644,7 +645,11 @@ export class MeetupProvider extends Component<
     });
   }
 
-  async connectRoom(serverUri: string, token: string) {
+  async connectRoom(
+    serverUri: string,
+    token: string,
+    options?: { audio?: boolean; video?: boolean },
+  ) {
     try {
       const { room, localTracks } = await this.setupRoomAndTracks();
 
@@ -652,11 +657,21 @@ export class MeetupProvider extends Component<
         this.roomConnectListeners(room);
         await room.connect(serverUri, token, { autoSubscribe: true });
 
-        for (const track of localTracks) {
-          if (track.kind === Track.Kind.Video && !track.isMuted) {
-            await room.localParticipant.publishTrack(track);
-          } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
-            await room.localParticipant.publishTrack(track);
+        if (options?.audio || options?.video) {
+          if (options?.audio) {
+            await room.localParticipant.setMicrophoneEnabled(true);
+          }
+
+          if (options?.video) {
+            await room.localParticipant.setCameraEnabled(true);
+          }
+        } else {
+          for (const track of localTracks) {
+            if (track.kind === Track.Kind.Video && !track.isMuted) {
+              await room.localParticipant.publishTrack(track);
+            } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
+              await room.localParticipant.publishTrack(track);
+            }
           }
         }
 
@@ -1180,6 +1195,12 @@ export class MeetupProvider extends Component<
 
   enableScreenShare = async () => {
     return navigator.locks.request(this.lockKey, async () => {
+      console.log(
+        "🚀 ~ screen share enabled",
+        this.state.permissions,
+        this.state,
+      );
+
       if (this.state.permissions.canShareScreen) {
         console.log("🚀 ~ screen share enabled");
 
@@ -1195,7 +1216,10 @@ export class MeetupProvider extends Component<
           }));
         }
       } else {
-        console.log("You do not have the permission to share the screen");
+        console.log(
+          "You do not have the permission to share the screen",
+          this.state.permissions.canShareScreen,
+        );
       }
     });
   };
@@ -1387,6 +1411,7 @@ export class MeetupProvider extends Component<
   private async joinMeetup(
     id: string,
     spaceId: string,
+    options?: { audio?: boolean; video?: boolean },
   ): Promise<JoinMeetupResponse["joinMeetup"]> {
     {
       try {
@@ -1460,8 +1485,8 @@ export class MeetupProvider extends Component<
               }, oneMinuteBefore - currentTime);
             }
           }
-
-          await this.connectRoom(serverUri, token);
+          console.log("connectRoomconnectRoom=============");
+          await this.connectRoom(serverUri, token, options);
 
           // Update state with connection information and permissions
           this.setState((prevState) => ({
@@ -1739,6 +1764,7 @@ export class MeetupProvider extends Component<
         }}
       >
         <div id="audio-container" /> {/* ✅ Whisper audio container */}
+        <MeetupAudioStreams />
         {this.props.children}
       </MeetupContext.Provider>
     );

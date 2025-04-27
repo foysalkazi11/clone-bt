@@ -15,6 +15,7 @@ interface NavigationParams {
   queryParams?: QueryParams;
   keepContext?: boolean;
   keepConversationContext?: boolean;
+  keepExistingSearchParams?: boolean;
 }
 
 // Internal state for URL construction
@@ -35,16 +36,25 @@ const useNavigation = () => {
   const params = useParams<Params>();
   const router = useRouter();
   const meetup = params?.meetup;
+  const searchParams = useSearchParams();
 
   // Convert query params object to URL string
-  const buildSearchParamsString = (queryParams?: QueryParams): string => {
-    if (!queryParams || Object.keys(queryParams).length === 0) return "";
+  const buildSearchParamsString = (
+    queryParams?: QueryParams,
+    keepExisting?: boolean,
+  ): string => {
+    const existingParams = Object.fromEntries(searchParams.entries());
+    const combinedParams = keepExisting
+      ? { ...existingParams, ...queryParams }
+      : queryParams;
 
-    const searchParams = Object.entries(queryParams)
+    if (!combinedParams || Object.keys(combinedParams).length === 0) return "";
+
+    const searchParamsString = Object.entries(combinedParams)
       .map(([key, value]) => `${key}=${value}`)
       .join("&");
 
-    return `?${searchParams}`;
+    return `?${searchParamsString}`;
   };
 
   // Prepare navigation context from params and current state
@@ -55,6 +65,7 @@ const useNavigation = () => {
   ): NavigationContext => {
     const keepContext = url.keepContext ?? false;
     const keepConversationContext = url.keepConversationContext ?? false;
+    const keepExistingSearchParams = url.keepExistingSearchParams ?? false;
     return {
       isDM: keepConversationContext && Boolean(params.chat),
       isRoom: keepContext ? params.room !== "room" : inRoom,
@@ -65,7 +76,10 @@ const useNavigation = () => {
       meetup,
       page: url.page ?? routes.library.participants,
       extension: url.extension?.join("/") ?? "",
-      searchParamsString: buildSearchParamsString(url.queryParams),
+      searchParamsString: buildSearchParamsString(
+        url.queryParams,
+        keepExistingSearchParams,
+      ), // Pass keepExistingSearchParams
     };
   };
 

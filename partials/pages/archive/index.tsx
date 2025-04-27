@@ -2,7 +2,7 @@
 import { useMutation, useQuery } from "@apollo/client";
 import IconButton, {
   IconButtonProps,
-} from "@atomic/atoms/IconButton/IconButton.component";
+} from "@atomic/ui/button/icon/IconButton.component";
 import Options from "@atomic/molecules/options/Options.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
@@ -22,7 +22,7 @@ import useNavigation from "hooks/useNavigation";
 import ShelfForm from "./partials/editForm/ShelfForm";
 import routes from "routes";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import Menu from "@atomic/atoms/Menu/Menu.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import styles from "./index.module.scss";
 import useDebounce from "hooks/useDebounce";
@@ -41,6 +41,8 @@ import {
   faSourceShelf,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { faFolders } from "@fortawesome/pro-solid-svg-icons";
+import TippyTooltip from "library/tippy";
+import getEntitySource from "utils/server/getSource";
 
 const ArchiveList = (
   props: PageProps & {
@@ -164,7 +166,12 @@ const ArchiveList = (
               />
             ) : null}
             <span className="ml-4  lg:ml-7">
-              {flowIcon && <Icon icon={flowIcon} size={18} />}
+              <TippyTooltip content={getEntitySource(shelf!)}>
+                <i className="pointer">
+                  {flowIcon && <Icon icon={flowIcon} size={18} />}
+                </i>
+              </TippyTooltip>
+
               {shelf?.viewOnly && (
                 <Icon icon={faEye} size={18} className="ml-2" />
               )}

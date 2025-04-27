@@ -25,8 +25,8 @@ import {
   faCircleStop,
   faCirclePlay,
 } from "@fortawesome/pro-solid-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
-import Menu, { TMenu } from "@atomic/atoms/Menu/Menu.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 
 import { format, differenceInSeconds, addSeconds } from "date-fns";
 import useLocalStorage from "hooks/utils/useLocalStorage";

@@ -1,4 +1,5 @@
 import {
+  ActivityStatusEnum,
   AVMeetupDaysEnum,
   AVMeetupEndStatus,
   AVMeetupIntervalEnum,
@@ -28,13 +29,13 @@ export interface MeetupRecurrence {
   monthlyDay?: AVMeetupDaysEnum;
 }
 export interface MeetupOccurrence {
-  date: Date
-  didOccur: Boolean
-  duration: number
-  endedAt: Date
-  oid: String
-  startedAt: Date
-  status: MeetupOccurrenceStatusEnum
+  date: Date;
+  didOccur: Boolean;
+  duration: number;
+  endedAt: Date;
+  oid: String;
+  startedAt: Date;
+  status: MeetupOccurrenceStatusEnum;
 }
 
 export interface AVMeetup {
@@ -46,18 +47,21 @@ export interface AVMeetup {
   participants: AVParticipant[];
   creatorId: string;
   status: AVMeetupModeStatus;
+  activityStatus:ActivityStatusEnum
   startTime?: Date;
   endTime?: Date;
   duration?: number;
   durationUnit?: DurationUnit;
   spaceId: string;
+  meetingUniqueId: string;
   tenantId: string;
   roomId: string;
   recurring: boolean;
-  occurrences?: MeetupOccurrence[],
+  occurrences?: MeetupOccurrence[];
   recurrence?: MeetupRecurrence;
   waitingRoom?: WaitingRoomDto;
   meetingAccess?: MeetingAccessDto;
+  shortId?: string;
   metadata?: Record<string, string>;
   session?: AVMeetupSession;
 }
@@ -74,9 +78,38 @@ export interface AVSessionRequests {
   updatedAt?: string;
 }
 
+
+// export interface AVMeetupResponse {
+//   _id?: string;
+//   id?: string;
+//   uid: string;
+//   title?: string;
+//   description?: string;
+//   type: AVMeetupType;
+//   participants: AVParticipant[];
+//   creatorId: string;
+//   status: AVMeetupModeStatus;
+//   startTime?: Date;
+//   endTime?: Date;
+//   duration?: number;
+//   durationUnit?: DurationUnit;
+//   spaceId: string;
+//   tenantId: string;
+//   roomId?: string;
+//   everyone: boolean;
+//   session?: AVMeetupSession | string; // If it's populated, it's an AVMeetupSession, otherwise just the ID
+//   recurring: boolean;
+//   shortId: string;
+//   recurrence?: MeetupRecurrence;
+//   activityStatus: ActivityStatusEnum;
+//   occurrences: MeetupOccurrence[];
+//   waitingRoom?: WaitingRoomDto;
+//   meetingAccess?: MeetingAccessDto;
+//   metadata?: Record<string, any>;
+// }
 export interface AVMeetupSession {
   _id?: string;
-  sid: string;
+  sid?: string;
   meetup?: AVMeetup;
   occurrence?: string;
   state: MeetupSessionStateEnum;
@@ -86,6 +119,7 @@ export interface AVMeetupSession {
   requests?: AVSessionRequests[];
   activeParticipants?: AVParticipant[];
 }
+
 
 export interface AVMeetupWithSession {
   meetup: AVMeetup;

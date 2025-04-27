@@ -354,6 +354,7 @@ export type BasicMeetup = {
   scheduleMeetMembers?: Maybe<Array<ScheduleMessageMemberType>>;
   scheduleMemberAcceptanceChart?: Maybe<ScheduleMemberAcceptanceChart>;
   scheduleMessageSetting?: Maybe<ScheduleMessageSetting>;
+  shelfVersions?: Maybe<Array<ShelfVersion>>;
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceId?: Maybe<Scalars["ID"]["output"]>;
   startedTime?: Maybe<Scalars["AWSDateTime"]["output"]>;
@@ -411,6 +412,7 @@ export type BasicSpaceArchive = {
   _id: Scalars["ID"]["output"];
   alreadyExists?: Maybe<Scalars["Boolean"]["output"]>;
   archiveName: Scalars["String"]["output"];
+  archiveSettingInfo?: Maybe<ArchiveSettingData>;
   archiveType?: Maybe<ArchiveTypeEnum>;
   source?: Maybe<Scalars["String"]["output"]>;
   sourceFrom?: Maybe<ShelfTypeEnum>;
@@ -678,6 +680,7 @@ export type CreateEditMediaFileInput = {
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   pricing?: InputMaybe<MediaPricingInput>;
+  stopThrowError?: InputMaybe<Scalars["Boolean"]["input"]>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
@@ -693,6 +696,7 @@ export type CreateEditMeetStreamInput = {
   participants?: InputMaybe<Array<Scalars["String"]["input"]>>;
   scheduleMeetMembers?: InputMaybe<Array<ScheduleMessageMemberInput>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
+  shelfIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
@@ -710,12 +714,20 @@ export type CreateEditMeetup = {
 
 export type CreateEditProject = {
   access?: InputMaybe<SpaceAccessEnum>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
+  content?: InputMaybe<Scalars["String"]["input"]>;
   cover?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  effortEstimate?: InputMaybe<Scalars["String"]["input"]>;
+  effortMethod?: InputMaybe<EffortMethodEnum>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+  owner?: InputMaybe<Scalars["ID"]["input"]>;
+  parentId?: InputMaybe<Scalars["ID"]["input"]>;
+  participants?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   projectKey?: InputMaybe<ProjectKeyInput>;
-  slug?: InputMaybe<Scalars["String"]["input"]>;
+  projectType?: InputMaybe<ProjectTypeEnum>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  tenantId?: InputMaybe<Scalars["ID"]["input"]>;
   thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -760,6 +772,7 @@ export type CreateEditSpaceArchive = {
   archiveName?: InputMaybe<Scalars["String"]["input"]>;
   archiveSlug?: InputMaybe<Scalars["String"]["input"]>;
   archiveType?: InputMaybe<ArchiveTypeEnum>;
+  defaultMediaAccess?: InputMaybe<SpaceAccessEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -836,12 +849,42 @@ export type CreateEditSpaceRoom = {
 };
 
 export type CreateEditSprint = {
+  activatedAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["String"]["input"]>;
   endDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  endTime?: InputMaybe<Scalars["String"]["input"]>;
   isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<Scalars["Int"]["input"]>;
+  sprintGoal?: InputMaybe<Scalars["String"]["input"]>;
   startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  startTime?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type CreateEditStory = {
+  access?: InputMaybe<SpaceAccessEnum>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
+  content?: InputMaybe<Scalars["String"]["input"]>;
+  cover?: InputMaybe<Scalars["String"]["input"]>;
+  criteria?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  effortEstimate?: InputMaybe<Scalars["String"]["input"]>;
+  effortMethod?: InputMaybe<EffortMethodEnum>;
+  goal?: InputMaybe<Scalars["String"]["input"]>;
+  mission?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  owner?: InputMaybe<Scalars["ID"]["input"]>;
+  parentId?: InputMaybe<Scalars["ID"]["input"]>;
+  participants?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  projectKey?: InputMaybe<ProjectKeyInput>;
+  projectType?: InputMaybe<ProjectTypeEnum>;
+  story?: InputMaybe<Scalars["String"]["input"]>;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  tenantId?: InputMaybe<Scalars["ID"]["input"]>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
+  type?: InputMaybe<Scalars["String"]["input"]>;
+  vision?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateEditTask = {
@@ -849,12 +892,20 @@ export type CreateEditTask = {
   assignee?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   dueDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
-  effort?: InputMaybe<TaskLevelEnum>;
-  name: Scalars["String"]["input"];
+  effort?: InputMaybe<Scalars["String"]["input"]>;
+  energy?: InputMaybe<TaskLevelEnum>;
+  labels?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
   order?: InputMaybe<Scalars["Int"]["input"]>;
   priority?: InputMaybe<TaskLevelEnum>;
+  projectStateId?: InputMaybe<Scalars["ID"]["input"]>;
   reporter?: InputMaybe<Scalars["ID"]["input"]>;
+  space?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  sprintId?: InputMaybe<Scalars["ID"]["input"]>;
+  sprintOrder?: InputMaybe<Scalars["Int"]["input"]>;
   startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  storyId?: InputMaybe<Scalars["ID"]["input"]>;
   type?: InputMaybe<IssueEnum>;
 };
 
@@ -918,17 +969,24 @@ export type CreateNewMeetupInput = {
 
 export type CreateNewProjectInput = {
   access?: InputMaybe<SpaceAccessEnum>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
   cover?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  effortEstimate?: InputMaybe<Scalars["String"]["input"]>;
+  effortMethod?: InputMaybe<EffortMethodEnum>;
   name: Scalars["String"]["input"];
+  owner?: InputMaybe<Scalars["ID"]["input"]>;
+  parentId?: InputMaybe<Scalars["ID"]["input"]>;
   participants?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   projectKey: ProjectKeyInput;
+  projectType?: InputMaybe<ProjectTypeEnum>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
+  storyType?: InputMaybe<StoryTypeEnum>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tenantId?: InputMaybe<Scalars["ID"]["input"]>;
   thumbnail?: InputMaybe<Scalars["String"]["input"]>;
@@ -991,6 +1049,7 @@ export type CreateNewSpaceArchive = {
   archiveType?: InputMaybe<ArchiveTypeEnum>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
+  defaultMediaAccess?: InputMaybe<SpaceAccessEnum>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode?: InputMaybe<Scalars["String"]["input"]>;
   enablingAddingMembers?: InputMaybe<Scalars["String"]["input"]>;
@@ -1080,8 +1139,44 @@ export type CreateNewSpaceRoom = {
 export type CreateNewSprintInput = {
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  endDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  endTime?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
   projectId: Scalars["ID"]["input"];
+  sprintGoal?: InputMaybe<Scalars["String"]["input"]>;
+  startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  startTime?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type CreateNewStoryInput = {
+  access?: InputMaybe<SpaceAccessEnum>;
+  author?: InputMaybe<Scalars["ID"]["input"]>;
+  cover?: InputMaybe<Scalars["String"]["input"]>;
+  createdBy?: InputMaybe<Scalars["ID"]["input"]>;
+  criteria?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  effortEstimate?: InputMaybe<Scalars["String"]["input"]>;
+  effortMethod?: InputMaybe<EffortMethodEnum>;
+  goal?: InputMaybe<Scalars["String"]["input"]>;
+  mission?: InputMaybe<Scalars["String"]["input"]>;
+  name: Scalars["String"]["input"];
+  owner?: InputMaybe<Scalars["ID"]["input"]>;
+  parentId?: InputMaybe<Scalars["ID"]["input"]>;
+  participants?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  projectKey?: InputMaybe<ProjectKeyInput>;
+  projectType?: InputMaybe<ProjectTypeEnum>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["ID"]["input"]>;
+  space: Scalars["String"]["input"];
+  spaceId?: InputMaybe<Scalars["ID"]["input"]>;
+  story?: InputMaybe<Scalars["String"]["input"]>;
+  storyId?: InputMaybe<Scalars["ID"]["input"]>;
+  storyType: StoryTypeEnum;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  tenantId?: InputMaybe<Scalars["ID"]["input"]>;
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
+  type?: InputMaybe<Scalars["String"]["input"]>;
+  vision?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateNewTaskInput = {
@@ -1090,13 +1185,20 @@ export type CreateNewTaskInput = {
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   dueDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
-  effort?: InputMaybe<TaskLevelEnum>;
+  effort?: InputMaybe<Scalars["String"]["input"]>;
+  energy?: InputMaybe<TaskLevelEnum>;
+  labels?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name: Scalars["String"]["input"];
   order?: InputMaybe<Scalars["Int"]["input"]>;
   priority?: InputMaybe<TaskLevelEnum>;
+  projectStateId?: InputMaybe<Scalars["ID"]["input"]>;
   reporter?: InputMaybe<Scalars["ID"]["input"]>;
+  space?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
   sprintId: Scalars["ID"]["input"];
   startDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  storyId?: InputMaybe<Scalars["ID"]["input"]>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<IssueEnum>;
 };
 
@@ -1323,6 +1425,11 @@ export type EditSprint = {
   editId: Scalars["String"]["input"];
 };
 
+export type EditStoryInput = {
+  createEditStory: CreateEditStory;
+  editId: Scalars["String"]["input"];
+};
+
 export type EditTenant = {
   editId: Scalars["String"]["input"];
   editableObject: CreateEditTenant;
@@ -1334,6 +1441,12 @@ export type EditUser = {
   editableObject: CreateEditUser;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export enum EffortMethodEnum {
+  Degree = "DEGREE",
+  Fibonacci = "FIBONACCI",
+  TShirtSizing = "T_SHIRT_SIZING",
+}
 
 export type Emoji = {
   __typename?: "Emoji";
@@ -1621,6 +1734,7 @@ export type GetAllSpaceBlogInput = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetAllSpaceRoomInput = {
@@ -1637,6 +1751,12 @@ export type GetAllSubmittedToHubBlogInput = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllTasksForMyProjectsInput = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  projectIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 };
 
 export type GetApplicationSettingIdInput = {
@@ -1991,10 +2111,10 @@ export type InviteUserWhileCreatingSpaceInput = {
 
 export enum IssueEnum {
   Bug = "BUG",
-  Epic = "EPIC",
   Story = "STORY",
   Subtask = "SUBTASK",
   Task = "TASK",
+  Todo = "TODO",
 }
 
 export type JoinDateFilterObject = {
@@ -2395,6 +2515,7 @@ export type MeetForStreamInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
+  shelfIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenant?: InputMaybe<Scalars["String"]["input"]>;
@@ -2477,6 +2598,7 @@ export type MeetupSolutionsInput = {
 export enum MeetupTypeEnum {
   All = "ALL",
   Broadcast = "BROADCAST",
+  DirectCall = "DIRECT_CALL",
   Meet = "MEET",
   Meeting = "MEETING",
   MeetNow = "MEET_NOW",
@@ -2516,8 +2638,10 @@ export type Member = {
   lastAccess?: Maybe<Scalars["AWSDateTime"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
+  online?: Maybe<Scalars["Boolean"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
   postCount?: Maybe<Scalars["Float"]["output"]>;
+  quietHours?: Maybe<QuietHours>;
   role?: Maybe<RoleType>;
   tenantId?: Maybe<Tenant>;
   timeZone?: Maybe<Scalars["String"]["output"]>;
@@ -2648,6 +2772,8 @@ export type Message = ICommonMessage & {
   space?: Maybe<Scalars["String"]["output"]>;
   /**  Don't remove and its related for subscription */
   spaceInfo?: Maybe<BasicSpace>;
+  storyInfo?: Maybe<SimpleStory>;
+  taskInfo?: Maybe<SimpleTask>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
   totalReplies?: Maybe<Scalars["Int"]["output"]>;
   /**  Don't remove and its related for subscription */
@@ -2699,6 +2825,8 @@ export type MessageInput = {
   replySiblingParentId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+  storyId?: InputMaybe<Scalars["String"]["input"]>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MessageInputSubscription = {
@@ -2868,6 +2996,8 @@ export type Mutation = {
   createNewSpaceRoom: SpaceRoomPopulated;
   /**   Sprint */
   createNewSprint: Sprint;
+  /**   Story */
+  createNewStory: Story;
   /**   Task */
   createNewTask: Task;
   /**   Tenant User */
@@ -2884,6 +3014,7 @@ export type Mutation = {
   createThumbUploadNotification?: Maybe<ThumbUploadConfirmation>;
   deleteAGroup: Scalars["String"]["output"];
   deleteAMessage: Scalars["String"]["output"];
+  deleteAStory: Scalars["String"]["output"];
   deleteAnApplicationForAdmin: Scalars["String"]["output"];
   deleteAnApplicationForUser: Scalars["String"]["output"];
   deleteFileInfo: Scalars["String"]["output"];
@@ -2908,10 +3039,12 @@ export type Mutation = {
   editASpaceEvent: SimpleSpaceEvent;
   editASpaceRoom: SpaceRoomPopulated;
   editASprint: Sprint;
+  editAStory: Story;
   /**   Stream Control */
   editAStreamControlSetting: ControlSetting;
   editATask: Task;
   editATenant: Tenant;
+  editMultipleMediaData: Array<MediaVersion>;
   /**  editSpaceArchive(input: EditSpaceArchive!): SimpleSpaceArchive! */
   editSpaceArchive: ShelfVersion;
   editSpaceArchiveNameOrIcon: SimpleSpaceArchive;
@@ -2931,6 +3064,7 @@ export type Mutation = {
   removeMeetScheduleMembers: BasicMeetup;
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
+  removeMultipleVersionsFromShelf: Array<Scalars["String"]["output"]>;
   removeUserFromTenant: Scalars["String"]["output"];
   removeUsers: Scalars["String"]["output"];
   requestSpaceAccess: Scalars["String"]["output"];
@@ -3157,6 +3291,10 @@ export type MutationCreateNewSprintArgs = {
   input: CreateNewSprintInput;
 };
 
+export type MutationCreateNewStoryArgs = {
+  input: CreateNewStoryInput;
+};
+
 export type MutationCreateNewTaskArgs = {
   input: CreateNewTaskInput;
 };
@@ -3207,6 +3345,10 @@ export type MutationDeleteAGroupArgs = {
 
 export type MutationDeleteAMessageArgs = {
   messageId: Scalars["String"]["input"];
+};
+
+export type MutationDeleteAStoryArgs = {
+  storyId: Scalars["String"]["input"];
 };
 
 export type MutationDeleteAnApplicationForAdminArgs = {
@@ -3297,6 +3439,10 @@ export type MutationEditASprintArgs = {
   input: EditSprint;
 };
 
+export type MutationEditAStoryArgs = {
+  input: EditStoryInput;
+};
+
 export type MutationEditAStreamControlSettingArgs = {
   input: EditAStreamControlSetting;
 };
@@ -3307,6 +3453,10 @@ export type MutationEditATaskArgs = {
 
 export type MutationEditATenantArgs = {
   input: EditTenant;
+};
+
+export type MutationEditMultipleMediaDataArgs = {
+  input: Array<EditMediaFileInput>;
 };
 
 export type MutationEditSpaceArchiveArgs = {
@@ -3381,6 +3531,10 @@ export type MutationRemoveMemberFromASpaceRoomArgs = {
   input: RemoveMemberFromASpaceRoomInput;
 };
 
+export type MutationRemoveMultipleVersionsFromShelfArgs = {
+  input: RemoveMultipleVersionsFromShelfInput;
+};
+
 export type MutationRemoveUserFromTenantArgs = {
   userId: Scalars["String"]["input"];
 };
@@ -3418,6 +3572,7 @@ export type MutationTogglePinMessageArgs = {
 };
 
 export type MutationToggleUserOnlineStatusArgs = {
+  isInMeet: Scalars["Boolean"]["input"];
   online: Scalars["Boolean"]["input"];
   tenantId: Scalars["String"]["input"];
   userId: Scalars["String"]["input"];
@@ -3779,6 +3934,13 @@ export type ProfileVisibilityInput = {
   location: Scalars["Boolean"]["input"];
 };
 
+export type ProgressType = {
+  __typename?: "ProgressType";
+  done?: Maybe<Scalars["Int"]["output"]>;
+  percentage?: Maybe<Scalars["Float"]["output"]>;
+  total?: Maybe<Scalars["Int"]["output"]>;
+};
+
 export type Project = {
   __typename?: "Project";
   _id: Scalars["ID"]["output"];
@@ -3790,7 +3952,9 @@ export type Project = {
   name: Scalars["String"]["output"];
   participants: Array<UserProfile>;
   projectKey?: Maybe<ProjectKeyType>;
+  roomId?: Maybe<BasicRoom>;
   slug: Scalars["String"]["output"];
+  spaceId?: Maybe<BasicSpace>;
   tags?: Maybe<Array<Scalars["String"]["output"]>>;
   thumbnail?: Maybe<Scalars["String"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
@@ -3810,9 +3974,10 @@ export type ProjectKeyType = {
 
 export type ProjectState = {
   __typename?: "ProjectState";
+  _id: Scalars["ID"]["output"];
   createdBy?: Maybe<UserProfile>;
   order?: Maybe<Scalars["Int"]["output"]>;
-  projectId: Project;
+  projectId: Story;
   stateName: Scalars["String"]["output"];
 };
 
@@ -3822,9 +3987,20 @@ export type ProjectStateInput = {
   stateName: Scalars["String"]["input"];
 };
 
+export type ProjectStateWithTask = {
+  __typename?: "ProjectStateWithTask";
+  state: ProjectState;
+  tasks: Array<Task>;
+};
+
+export enum ProjectTypeEnum {
+  TeamAgile = "TEAM_AGILE",
+  TeamTimeBox = "TEAM_TIME_BOX",
+}
+
 export type ProjectsWithTotal = {
   __typename?: "ProjectsWithTotal";
-  projects: Array<Project>;
+  projects: Array<Story>;
   total: Scalars["Int"]["output"];
 };
 
@@ -3837,6 +4013,8 @@ export type Query = {
   checkTenantId: Scalars["Boolean"]["output"];
   checkUserExistence: StatusType;
   filterUser: UserProfileWithPagination;
+  /**  Board */
+  getABoardByProjectId: ProjectStateWithTask;
   getAChatInfo: ChatInfo;
   getAMediaData: MediaDataType;
   getAMediaVersionData: MediaVersion;
@@ -3860,6 +4038,8 @@ export type Query = {
   getASpaceHubSetting: HubSettingPopulated;
   /**   Sprint */
   getASprint: Sprint;
+  /**   Story */
+  getAStory: Story;
   /**   Stream Control */
   getAStreamControlSetting: StreamControlSetting;
   getATask: Task;
@@ -3894,7 +4074,7 @@ export type Query = {
   getAllNotificationsSounds: Array<NotificationSound>;
   getAllPopularBlogs: SpaceBlogsWithTotal;
   getAllProjectState: Array<ProjectState>;
-  getAllProjects: ProjectsWithTotal;
+  getAllProjects: StoriesWithTotal;
   getAllRecentAndFavoriteUsers: GetAllRecentAndFavoriteUsers;
   getAllRecentBlogs: SpaceBlogsWithTotal;
   getAllRecentEntities: EntitiesWithPagination;
@@ -3904,6 +4084,7 @@ export type Query = {
   /**   SpaceArchive */
   getAllSpaceArchives: Array<ShelfVersion>;
   getAllSpaceArchivesForCreatingVersion: Array<BasicSpaceArchive>;
+  getAllSpaceArchivesGlobal: Array<ShelfVersion>;
   /**   SpaceBlog */
   getAllSpaceBlogs: SpaceBlogsWithTotal;
   getAllSpaceEventSuggestions: Array<SimpleSpaceEvent>;
@@ -3921,10 +4102,13 @@ export type Query = {
   /**   Space */
   getAllSpacesGlobal: SpacesWithPagination;
   getAllSprintForAProject: SprintsWithTotal;
+  getAllStories: StoriesWithTotal;
   getAllSubmittedBlogsToHub: SpaceBlogsWithTotal;
   getAllTasksForAProject: Array<SprintTask>;
   /**   task */
   getAllTasksForASprint: Array<Task>;
+  getAllTasksForAnActiveSprint: Array<Task>;
+  getAllTasksForMyProjects: Array<Task>;
   /**   User Chat */
   getAllUsersFromAChatId: Array<Member>;
   getApplicationBySlugForAdmin: Application;
@@ -4040,6 +4224,10 @@ export type QueryFilterUserArgs = {
   input: UserFilterInput;
 };
 
+export type QueryGetABoardByProjectIdArgs = {
+  projectId: Scalars["ID"]["input"];
+};
+
 export type QueryGetAChatInfoArgs = {
   chatId: Scalars["String"]["input"];
 };
@@ -4106,6 +4294,10 @@ export type QueryGetASpaceHubSettingArgs = {
 
 export type QueryGetASprintArgs = {
   sprintId: Scalars["String"]["input"];
+};
+
+export type QueryGetAStoryArgs = {
+  storyId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type QueryGetAStreamControlSettingArgs = {
@@ -4224,6 +4416,10 @@ export type QueryGetAllSpaceArchivesForCreatingVersionArgs = {
   input: GetAllSpaceBlogInput;
 };
 
+export type QueryGetAllSpaceArchivesGlobalArgs = {
+  input: GetAllSpaceBlogInput;
+};
+
 export type QueryGetAllSpaceBlogsArgs = {
   input: GetAllSpaceBlogInput;
 };
@@ -4256,6 +4452,10 @@ export type QueryGetAllSprintForAProjectArgs = {
   input: GetAllSprintsInput;
 };
 
+export type QueryGetAllStoriesArgs = {
+  input: GetAllProjectInput;
+};
+
 export type QueryGetAllSubmittedBlogsToHubArgs = {
   input: GetAllSubmittedToHubBlogInput;
 };
@@ -4266,6 +4466,14 @@ export type QueryGetAllTasksForAProjectArgs = {
 
 export type QueryGetAllTasksForASprintArgs = {
   sprintId?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
+export type QueryGetAllTasksForAnActiveSprintArgs = {
+  projectId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllTasksForMyProjectsArgs = {
+  input: GetAllTasksForMyProjectsInput;
 };
 
 export type QueryGetAllUsersFromAChatIdArgs = {
@@ -4528,6 +4736,7 @@ export enum RecurringEnum {
 export type RemoveAVersionFromShelfInput = {
   mediaVersionId: Scalars["String"]["input"];
   shelfVersionId: Scalars["String"]["input"];
+  stopThrowError?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export type RemoveMeetScheduleMembersInput = {
@@ -4549,6 +4758,11 @@ export type RemoveMemberFromASpaceRoomInput = {
   spaceId: Scalars["String"]["input"];
   spaceRoomId: Scalars["String"]["input"];
   userId: Scalars["String"]["input"];
+};
+
+export type RemoveMultipleVersionsFromShelfInput = {
+  mediaVersionIds: Array<Scalars["String"]["input"]>;
+  shelfVersionId: Scalars["String"]["input"];
 };
 
 export type RemoveUsersInput = {
@@ -4696,6 +4910,8 @@ export type SearchContextInput = {
 
 export type SendAdminMessageInput = {
   content?: InputMaybe<Scalars["String"]["input"]>;
+  files?: InputMaybe<Array<MediaFileInput>>;
+  linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   meetId: Scalars["String"]["input"];
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -4728,12 +4944,15 @@ export type ShelfVersion = {
   archiveInfo: SimpleSpaceArchive;
   createAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<Scalars["ID"]["output"]>;
+  defaultMediaAccess?: Maybe<SpaceAccessEnum>;
   files?: Maybe<Array<Scalars["String"]["output"]>>;
   groupIds?: Maybe<Array<BasicGroup>>;
   hasAccess?: Maybe<Scalars["Boolean"]["output"]>;
   isSourceVersion?: Maybe<Scalars["Boolean"]["output"]>;
   mediaCount?: Maybe<Scalars["Int"]["output"]>;
   settings: ArchiveSettingData;
+  source?: Maybe<Scalars["String"]["output"]>;
+  sourceFrom?: Maybe<ShelfTypeEnum>;
 };
 
 export enum ShiftEnum {
@@ -4751,6 +4970,12 @@ export type SimpleEventTicket = {
   rooms?: Maybe<Array<Scalars["ID"]["output"]>>;
 };
 
+export type SimpleProjectState = {
+  __typename?: "SimpleProjectState";
+  _id: Scalars["ID"]["output"];
+  stateName: Scalars["String"]["output"];
+};
+
 export type SimpleSpace = {
   __typename?: "SimpleSpace";
   _id: Scalars["ID"]["output"];
@@ -4766,11 +4991,14 @@ export type SimpleSpaceArchive = {
   archiveType?: Maybe<ArchiveTypeEnum>;
   blogsCount: Scalars["Float"]["output"];
   createdBy?: Maybe<Scalars["ID"]["output"]>;
+  defaultMediaAccess?: Maybe<SpaceAccessEnum>;
   description: Scalars["String"]["output"];
   files?: Maybe<Array<Scalars["String"]["output"]>>;
   icon?: Maybe<Scalars["String"]["output"]>;
   meetId?: Maybe<BasicMeetup>;
   roomId?: Maybe<BasicRoom>;
+  source?: Maybe<Scalars["String"]["output"]>;
+  sourceFrom?: Maybe<ShelfTypeEnum>;
   spaceBlogs?: Maybe<Array<Scalars["ID"]["output"]>>;
   spaceId?: Maybe<BasicSpace>;
   viewOnly?: Maybe<Scalars["Boolean"]["output"]>;
@@ -4799,6 +5027,22 @@ export type SimpleSpaceRoom = {
   name: Scalars["String"]["output"];
   spaceId: Scalars["ID"]["output"];
   updatedAt: Scalars["AWSDateTime"]["output"];
+};
+
+export type SimpleStory = {
+  __typename?: "SimpleStory";
+  _id: Scalars["ID"]["output"];
+  id: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  storyType: StoryTypeEnum;
+};
+
+export type SimpleTask = {
+  __typename?: "SimpleTask";
+  _id: Scalars["ID"]["output"];
+  description?: Maybe<Scalars["String"]["output"]>;
+  name: Scalars["String"]["output"];
+  taskId: Scalars["String"]["output"];
 };
 
 export type SingleUserMessagesInput = {
@@ -5005,6 +5249,8 @@ export type SpaceMessageInput = {
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
+  storyId?: InputMaybe<Scalars["String"]["input"]>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -5125,10 +5371,14 @@ export type Sprint = {
   description?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["String"]["output"]>;
   endDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  endTime?: Maybe<Scalars["String"]["output"]>;
   isActive?: Maybe<Scalars["Boolean"]["output"]>;
   name: Scalars["String"]["output"];
-  projectId: Project;
+  projectId: Story;
+  sprintGoal?: Maybe<Scalars["String"]["output"]>;
   startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  startTime?: Maybe<Scalars["String"]["output"]>;
+  ticketCount?: Maybe<Scalars["Int"]["output"]>;
 };
 
 export type SprintTask = {
@@ -5147,6 +5397,53 @@ export enum StatusType {
   CurrentTenantExist = "CURRENT_TENANT_EXIST",
   DifferentTenantExist = "DIFFERENT_TENANT_EXIST",
   UserNotExist = "USER_NOT_EXIST",
+}
+
+export type StoriesWithTotal = {
+  __typename?: "StoriesWithTotal";
+  stories: Array<Story>;
+  total: Scalars["Int"]["output"];
+};
+
+export type Story = {
+  __typename?: "Story";
+  _id: Scalars["ID"]["output"];
+  access?: Maybe<SpaceAccessEnum>;
+  author?: Maybe<UserProfile>;
+  content?: Maybe<Scalars["String"]["output"]>;
+  cover?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<UserProfile>;
+  criteria?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  effortEstimate?: Maybe<Scalars["String"]["output"]>;
+  effortMethod?: Maybe<EffortMethodEnum>;
+  goal?: Maybe<Scalars["String"]["output"]>;
+  id?: Maybe<Scalars["String"]["output"]>;
+  mission?: Maybe<Scalars["String"]["output"]>;
+  name: Scalars["String"]["output"];
+  owner?: Maybe<UserProfile>;
+  parentId?: Maybe<SimpleStory>;
+  participants: Array<UserProfile>;
+  progress: ProgressType;
+  projectKey?: Maybe<ProjectKeyType>;
+  projectType?: Maybe<ProjectTypeEnum>;
+  roomId?: Maybe<BasicRoom>;
+  spaceId?: Maybe<BasicSpace>;
+  story?: Maybe<Scalars["String"]["output"]>;
+  storyType: StoryTypeEnum;
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
+  thumbnail?: Maybe<Scalars["String"]["output"]>;
+  type?: Maybe<Scalars["String"]["output"]>;
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  vision?: Maybe<Scalars["String"]["output"]>;
+};
+
+export enum StoryTypeEnum {
+  MegaDo = "MEGA_DO",
+  Project = "PROJECT",
+  Theme = "THEME",
+  Todo = "TODO",
 }
 
 export type StreamControlSetting = {
@@ -5286,20 +5583,26 @@ export type SubscriptionOnUserMessageCreatedByParticipantArgs = {
 export type Task = {
   __typename?: "Task";
   _id: Scalars["ID"]["output"];
-  access?: Maybe<SpaceAccessEnum>;
-  assignee?: Maybe<UserProfile>;
+  access: SpaceAccessEnum;
+  assignee: UserProfile;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<UserProfile>;
   description?: Maybe<Scalars["String"]["output"]>;
   dueDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
-  effort?: Maybe<TaskLevelEnum>;
+  effort?: Maybe<Scalars["String"]["output"]>;
+  energy?: Maybe<TaskLevelEnum>;
+  labels?: Maybe<Array<Scalars["String"]["output"]>>;
   name: Scalars["String"]["output"];
   order?: Maybe<Scalars["Int"]["output"]>;
   priority?: Maybe<TaskLevelEnum>;
-  reporter?: Maybe<UserProfile>;
-  sprintId?: Maybe<Sprint>;
+  projectStateId: Scalars["String"]["output"];
+  reporter: UserProfile;
+  space?: Maybe<BasicSpace>;
+  sprintId: Sprint;
   startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
-  type?: Maybe<IssueEnum>;
+  storyId?: Maybe<SimpleStory>;
+  taskId: Scalars["String"]["output"];
+  type: IssueEnum;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
 
@@ -5647,6 +5950,7 @@ export type UserMessageInput = {
 
 export type UserOnlineStatus = {
   __typename?: "UserOnlineStatus";
+  isInMeet?: Maybe<Scalars["Boolean"]["output"]>;
   online?: Maybe<Scalars["Boolean"]["output"]>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
   userId?: Maybe<Scalars["String"]["output"]>;
@@ -5855,6 +6159,7 @@ export type GetAllProjectInput = {
   page?: InputMaybe<Scalars["Int"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   space?: InputMaybe<Scalars["String"]["input"]>;
+  storyType?: InputMaybe<StoryTypeEnum>;
 };
 
 export type GetAllSprintsInput = {
@@ -6890,6 +7195,7 @@ export type ContentsQuery = {
       } | null;
       roomInfo?: {
         __typename?: "BasicRoom";
+        name: string;
         slug: string;
         _id?: string | null;
       } | null;
@@ -9611,6 +9917,25 @@ export type GetAScheduleMeetupInviteListQuery = {
       YES: number;
       invited: number;
     } | null;
+    shelfVersions?: Array<{
+      __typename?: "ShelfVersion";
+      _id: string;
+      archiveInfo: {
+        __typename?: "SimpleSpaceArchive";
+        _id: string;
+        archiveName: string;
+        archiveType?: ArchiveTypeEnum | null;
+        defaultMediaAccess?: SpaceAccessEnum | null;
+        description: string;
+        viewOnly?: boolean | null;
+        source?: string | null;
+        sourceFrom?: ShelfTypeEnum | null;
+      };
+      settings: {
+        __typename?: "ArchiveSettingData";
+        archiveAccess?: SpaceAccessEnum | null;
+      };
+    }> | null;
   };
 };
 
@@ -10158,6 +10483,7 @@ export type OnUserActivitySubscription = {
     __typename?: "UserOnlineStatus";
     userId?: string | null;
     online?: boolean | null;
+    isInMeet?: boolean | null;
   };
 };
 
@@ -10894,6 +11220,10 @@ export type ShelfDetailFragment = {
   createdBy?: string | null;
   archiveType?: ArchiveTypeEnum | null;
   viewOnly?: boolean | null;
+  defaultMediaAccess?: SpaceAccessEnum | null;
+  meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+  roomId?: { __typename?: "BasicRoom"; name: string } | null;
+  spaceId?: { __typename?: "BasicSpace"; name: string } | null;
 };
 
 export type ShelfFragment = {
@@ -10922,6 +11252,10 @@ export type ShelfFragment = {
     createdBy?: string | null;
     archiveType?: ArchiveTypeEnum | null;
     viewOnly?: boolean | null;
+    defaultMediaAccess?: SpaceAccessEnum | null;
+    meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+    roomId?: { __typename?: "BasicRoom"; name: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; name: string } | null;
   };
 };
 
@@ -10988,6 +11322,7 @@ export type MediaContentFragment = {
   roomInfo?: {
     __typename?: "BasicRoom";
     slug: string;
+    name: string;
     _id?: string | null;
   } | null;
   senderInfo?: {
@@ -11075,6 +11410,7 @@ export type MediaWithVersionFragment = {
     roomInfo?: {
       __typename?: "BasicRoom";
       slug: string;
+      name: string;
       _id?: string | null;
     } | null;
     senderInfo?: {
@@ -11120,6 +11456,10 @@ export type CreateArchiveMutation = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   };
 };
@@ -11156,6 +11496,10 @@ export type EditShelfMutation = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   };
 };
@@ -11201,6 +11545,10 @@ export type GetArchivesQuery = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   }>;
 };
@@ -11237,6 +11585,10 @@ export type GetArchiveQuery = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   };
 };
@@ -11339,6 +11691,7 @@ export type HubShelfContentQuery = {
         roomInfo?: {
           __typename?: "BasicRoom";
           slug: string;
+          name: string;
           _id?: string | null;
         } | null;
         senderInfo?: {
@@ -11449,6 +11802,7 @@ export type ShelfContentQuery = {
         roomInfo?: {
           __typename?: "BasicRoom";
           slug: string;
+          name: string;
           _id?: string | null;
         } | null;
         senderInfo?: {
@@ -11556,6 +11910,7 @@ export type CreateNewMediaDataMutation = {
         roomInfo?: {
           __typename?: "BasicRoom";
           slug: string;
+          name: string;
           _id?: string | null;
         } | null;
         senderInfo?: {
@@ -11652,6 +12007,7 @@ export type EditAMediaDataMutation = {
       roomInfo?: {
         __typename?: "BasicRoom";
         slug: string;
+        name: string;
         _id?: string | null;
       } | null;
       senderInfo?: {
@@ -11666,6 +12022,102 @@ export type EditAMediaDataMutation = {
   };
 };
 
+export type EditMultipleMediaDataMutationVariables = Exact<{
+  input: Array<EditMediaFileInput> | EditMediaFileInput;
+}>;
+
+export type EditMultipleMediaDataMutation = {
+  __typename?: "Mutation";
+  editMultipleMediaData: Array<{
+    __typename?: "MediaVersion";
+    _id: string;
+    access?: SpaceAccessEnum | null;
+    accessStatus?: InviteStatusType | null;
+    commentStatus?: CommentIconEnum | null;
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
+    mediaInfo?: {
+      __typename?: "MediaDataType";
+      _id: string;
+      name: string;
+      description?: string | null;
+      url: string;
+      type?: string | null;
+      image: string;
+      mediaType: MediaTypeEnum;
+      hash?: string | null;
+      thumbnail?: string | null;
+      downloadUrl?: string | null;
+      location?: string | null;
+      size?: string | null;
+      customThumbnail?: string | null;
+      linkType?: LinkTypeEnum | null;
+      blogId?: string | null;
+      averageRatings?: number | null;
+      myRating?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      tags?: Array<string> | null;
+      previewUrl?: string | null;
+      createdAt?: string | null;
+      modifiedAt?: string | null;
+      audioMetaData?: {
+        __typename?: "AudioMetaData";
+        duration?: string | null;
+      } | null;
+      videoMetaData?: {
+        __typename?: "VideoMetaData";
+        duration?: string | null;
+      } | null;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        canEmbed?: boolean | null;
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
+      } | null;
+      pricing?: {
+        __typename?: "PricingType";
+        cost: number;
+        currency: string;
+        discount: string;
+      } | null;
+      spaceInfo?: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+        _id: string;
+      } | null;
+      roomInfo?: {
+        __typename?: "BasicRoom";
+        slug: string;
+        name: string;
+        _id?: string | null;
+      } | null;
+      senderInfo?: {
+        __typename?: "Member";
+        image?: string | null;
+        displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
+        _id: string;
+      } | null;
+    } | null;
+  }>;
+};
+
 export type DeleteMediaMutationVariables = Exact<{
   input: RemoveAVersionFromShelfInput;
 }>;
@@ -11673,6 +12125,15 @@ export type DeleteMediaMutationVariables = Exact<{
 export type DeleteMediaMutation = {
   __typename?: "Mutation";
   removeAVersionFromShelf: string;
+};
+
+export type RemoveMultipleVersionsFromShelfMutationVariables = Exact<{
+  input: RemoveMultipleVersionsFromShelfInput;
+}>;
+
+export type RemoveMultipleVersionsFromShelfMutation = {
+  __typename?: "Mutation";
+  removeMultipleVersionsFromShelf: Array<string>;
 };
 
 export type LinkPreviewQueryVariables = Exact<{
@@ -11780,6 +12241,7 @@ export type MediaVersionQuery = {
       roomInfo?: {
         __typename?: "BasicRoom";
         slug: string;
+        name: string;
         _id?: string | null;
       } | null;
       senderInfo?: {
@@ -11878,6 +12340,7 @@ export type GetAMediaDataQuery = {
     roomInfo?: {
       __typename?: "BasicRoom";
       slug: string;
+      name: string;
       _id?: string | null;
     } | null;
   };
@@ -11912,6 +12375,10 @@ export type ShareShelfSuggestionsQuery = {
     alreadyExists?: boolean | null;
     archiveType?: ArchiveTypeEnum | null;
     sourceFrom?: ShelfTypeEnum | null;
+    archiveSettingInfo?: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    } | null;
   }>;
 };
 
@@ -11947,6 +12414,10 @@ export type CreateNewShelfVersionMutation = {
       createdBy?: string | null;
       archiveType?: ArchiveTypeEnum | null;
       viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
     };
   };
 };
@@ -12526,31 +12997,601 @@ export type GetSharedSpacesQuery = {
   };
 };
 
-export type GetAllProjectsQueryVariables = Exact<{
-  input: GetAllProjectInput;
+export type StorySummaryFragment = {
+  __typename?: "Story";
+  _id: string;
+  id?: string | null;
+  name: string;
+  storyType: StoryTypeEnum;
+  vision?: string | null;
+  story?: string | null;
+  createdAt?: any | null;
+  owner?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  parentId?: { __typename?: "SimpleStory"; _id: string; name: string } | null;
+};
+
+export type StoryFragment = {
+  __typename?: "Story";
+  _id: string;
+  id?: string | null;
+  name: string;
+  storyType: StoryTypeEnum;
+  updatedAt?: any | null;
+  createdAt?: any | null;
+  access?: SpaceAccessEnum | null;
+  owner?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  createdBy?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+  spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+};
+
+export type GetStoriesQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  space?: InputMaybe<Scalars["String"]["input"]>;
+  storyType?: InputMaybe<StoryTypeEnum>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
 }>;
 
-export type GetAllProjectsQuery = {
+export type GetStoriesQuery = {
   __typename?: "Query";
-  getAllProjects: {
-    __typename?: "ProjectsWithTotal";
-    projects: Array<{
-      __typename?: "Project";
+  getAllStories: {
+    __typename?: "StoriesWithTotal";
+    total: number;
+    stories: Array<{
+      __typename?: "Story";
       _id: string;
+      id?: string | null;
       name: string;
-      slug: string;
-      projectKey?: { __typename?: "ProjectKeyType"; key: string } | null;
+      storyType: StoryTypeEnum;
+      vision?: string | null;
+      story?: string | null;
+      createdAt?: any | null;
+      owner?: {
+        __typename?: "UserProfile";
+        _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        displayName: string;
+      } | null;
+      parentId?: {
+        __typename?: "SimpleStory";
+        _id: string;
+        name: string;
+      } | null;
     }>;
   };
 };
 
-export type CreateNewProjectMutationVariables = Exact<{
-  input: CreateNewProjectInput;
+export type StoryOptionsQueryVariables = Exact<{
+  getAllStoriesInput2: GetAllProjectInput;
 }>;
 
-export type CreateNewProjectMutation = {
+export type StoryOptionsQuery = {
+  __typename?: "Query";
+  getAllStories: {
+    __typename?: "StoriesWithTotal";
+    stories: Array<{ __typename?: "Story"; _id: string; name: string }>;
+  };
+};
+
+export type CreateStoryMutationVariables = Exact<{
+  input: CreateNewStoryInput;
+}>;
+
+export type CreateStoryMutation = {
   __typename?: "Mutation";
-  createNewProject: { __typename?: "Project"; _id: string };
+  createNewStory: {
+    __typename?: "Story";
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    vision?: string | null;
+    story?: string | null;
+    createdAt?: any | null;
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string; name: string } | null;
+  };
+};
+
+export type ThemeStoryFragment = {
+  __typename?: "Story";
+  vision?: string | null;
+  goal?: string | null;
+  mission?: string | null;
+  _id: string;
+  id?: string | null;
+  name: string;
+  storyType: StoryTypeEnum;
+  updatedAt?: any | null;
+  createdAt?: any | null;
+  access?: SpaceAccessEnum | null;
+  owner?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  createdBy?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+  spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+};
+
+export type ThemeQueryVariables = Exact<{
+  storyId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type ThemeQuery = {
+  __typename?: "Query";
+  getAStory: {
+    __typename?: "Story";
+    vision?: string | null;
+    goal?: string | null;
+    mission?: string | null;
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    updatedAt?: any | null;
+    createdAt?: any | null;
+    access?: SpaceAccessEnum | null;
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    createdBy?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+  };
+};
+
+export type EditThemeMutationVariables = Exact<{
+  input: EditStoryInput;
+}>;
+
+export type EditThemeMutation = {
+  __typename?: "Mutation";
+  editAStory: {
+    __typename?: "Story";
+    vision?: string | null;
+    goal?: string | null;
+    mission?: string | null;
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    updatedAt?: any | null;
+    createdAt?: any | null;
+    access?: SpaceAccessEnum | null;
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    createdBy?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+  };
+};
+
+export type MegadoStoryFragment = {
+  __typename?: "Story";
+  story?: string | null;
+  criteria?: string | null;
+  _id: string;
+  id?: string | null;
+  name: string;
+  storyType: StoryTypeEnum;
+  updatedAt?: any | null;
+  createdAt?: any | null;
+  access?: SpaceAccessEnum | null;
+  owner?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  createdBy?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+  spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+};
+
+export type MegadoQueryVariables = Exact<{
+  storyId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type MegadoQuery = {
+  __typename?: "Query";
+  getAStory: {
+    __typename?: "Story";
+    story?: string | null;
+    criteria?: string | null;
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    updatedAt?: any | null;
+    createdAt?: any | null;
+    access?: SpaceAccessEnum | null;
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    createdBy?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+  };
+};
+
+export type EditMegadoMutationVariables = Exact<{
+  input: EditStoryInput;
+}>;
+
+export type EditMegadoMutation = {
+  __typename?: "Mutation";
+  editAStory: {
+    __typename?: "Story";
+    story?: string | null;
+    criteria?: string | null;
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    updatedAt?: any | null;
+    createdAt?: any | null;
+    access?: SpaceAccessEnum | null;
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    createdBy?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+  };
+};
+
+export type ProjectStoryFragment = {
+  __typename?: "Story";
+  story?: string | null;
+  criteria?: string | null;
+  projectType?: ProjectTypeEnum | null;
+  effortMethod?: EffortMethodEnum | null;
+  _id: string;
+  id?: string | null;
+  name: string;
+  storyType: StoryTypeEnum;
+  updatedAt?: any | null;
+  createdAt?: any | null;
+  access?: SpaceAccessEnum | null;
+  owner?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  createdBy?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+  spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+};
+
+export type ProjectQueryVariables = Exact<{
+  storyId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type ProjectQuery = {
+  __typename?: "Query";
+  getAStory: {
+    __typename?: "Story";
+    story?: string | null;
+    criteria?: string | null;
+    projectType?: ProjectTypeEnum | null;
+    effortMethod?: EffortMethodEnum | null;
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    updatedAt?: any | null;
+    createdAt?: any | null;
+    access?: SpaceAccessEnum | null;
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    createdBy?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+  };
+};
+
+export type EditProjectMutationVariables = Exact<{
+  input: EditStoryInput;
+}>;
+
+export type EditProjectMutation = {
+  __typename?: "Mutation";
+  editAStory: {
+    __typename?: "Story";
+    story?: string | null;
+    criteria?: string | null;
+    projectType?: ProjectTypeEnum | null;
+    effortMethod?: EffortMethodEnum | null;
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    updatedAt?: any | null;
+    createdAt?: any | null;
+    access?: SpaceAccessEnum | null;
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    createdBy?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+  };
+};
+
+export type TodoStoryFragment = {
+  __typename?: "Story";
+  story?: string | null;
+  criteria?: string | null;
+  effortEstimate?: string | null;
+  _id: string;
+  id?: string | null;
+  name: string;
+  storyType: StoryTypeEnum;
+  updatedAt?: any | null;
+  createdAt?: any | null;
+  access?: SpaceAccessEnum | null;
+  progress: {
+    __typename?: "ProgressType";
+    done?: number | null;
+    percentage?: number | null;
+    total?: number | null;
+  };
+  owner?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  createdBy?: {
+    __typename?: "UserProfile";
+    _id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    displayName: string;
+  } | null;
+  parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+  spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+};
+
+export type TodoQueryVariables = Exact<{
+  storyId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type TodoQuery = {
+  __typename?: "Query";
+  getAStory: {
+    __typename?: "Story";
+    story?: string | null;
+    criteria?: string | null;
+    effortEstimate?: string | null;
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    updatedAt?: any | null;
+    createdAt?: any | null;
+    access?: SpaceAccessEnum | null;
+    progress: {
+      __typename?: "ProgressType";
+      done?: number | null;
+      percentage?: number | null;
+      total?: number | null;
+    };
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    createdBy?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+  };
+};
+
+export type EditTodoMutationVariables = Exact<{
+  input: EditStoryInput;
+}>;
+
+export type EditTodoMutation = {
+  __typename?: "Mutation";
+  editAStory: {
+    __typename?: "Story";
+    story?: string | null;
+    criteria?: string | null;
+    effortEstimate?: string | null;
+    _id: string;
+    id?: string | null;
+    name: string;
+    storyType: StoryTypeEnum;
+    updatedAt?: any | null;
+    createdAt?: any | null;
+    access?: SpaceAccessEnum | null;
+    progress: {
+      __typename?: "ProgressType";
+      done?: number | null;
+      percentage?: number | null;
+      total?: number | null;
+    };
+    owner?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    createdBy?: {
+      __typename?: "UserProfile";
+      _id: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      displayName: string;
+    } | null;
+    parentId?: { __typename?: "SimpleStory"; _id: string } | null;
+    spaceId?: { __typename?: "BasicSpace"; slug: string; name: string } | null;
+  };
+};
+
+export type ProjectStateQueryVariables = Exact<{
+  projectId: Scalars["ID"]["input"];
+}>;
+
+export type ProjectStateQuery = {
+  __typename?: "Query";
+  getAllProjectState: Array<{
+    __typename?: "ProjectState";
+    _id: string;
+    stateName: string;
+    order?: number | null;
+  }>;
+};
+
+export type EditAProjectStateMutationVariables = Exact<{
+  input: EditProjectState;
+}>;
+
+export type EditAProjectStateMutation = {
+  __typename?: "Mutation";
+  editAProjectState: {
+    __typename?: "ProjectState";
+    _id: string;
+    stateName: string;
+    order?: number | null;
+  };
+};
+
+export type SprintFragment = {
+  __typename?: "Sprint";
+  _id: string;
+  name: string;
+  startDate?: any | null;
+  endDate?: any | null;
+  isActive?: boolean | null;
+  sprintGoal?: string | null;
+  endTime?: string | null;
+  startTime?: string | null;
+  duration?: string | null;
 };
 
 export type SprintsQueryVariables = Exact<{
@@ -12568,6 +13609,10 @@ export type SprintsQuery = {
       startDate?: any | null;
       endDate?: any | null;
       isActive?: boolean | null;
+      sprintGoal?: string | null;
+      endTime?: string | null;
+      startTime?: string | null;
+      duration?: string | null;
     }>;
   };
 };
@@ -12578,18 +13623,131 @@ export type CreateSprintMutationVariables = Exact<{
 
 export type CreateSprintMutation = {
   __typename?: "Mutation";
-  createNewSprint: { __typename?: "Sprint"; _id: string };
+  createNewSprint: {
+    __typename?: "Sprint";
+    _id: string;
+    name: string;
+    startDate?: any | null;
+    endDate?: any | null;
+    isActive?: boolean | null;
+    sprintGoal?: string | null;
+    endTime?: string | null;
+    startTime?: string | null;
+    duration?: string | null;
+  };
+};
+
+export type EditSprintMutationVariables = Exact<{
+  input: EditSprint;
+}>;
+
+export type EditSprintMutation = {
+  __typename?: "Mutation";
+  editASprint: {
+    __typename?: "Sprint";
+    _id: string;
+    name: string;
+    startDate?: any | null;
+    endDate?: any | null;
+    isActive?: boolean | null;
+    sprintGoal?: string | null;
+    endTime?: string | null;
+    startTime?: string | null;
+    duration?: string | null;
+  };
 };
 
 export type TaskFragment = {
   __typename?: "Task";
   _id: string;
+  taskId: string;
   name: string;
-  type?: IssueEnum | null;
-  order?: number | null;
+  type: IssueEnum;
   priority?: TaskLevelEnum | null;
-  effort?: TaskLevelEnum | null;
-  assignee?: { __typename?: "UserProfile"; _id: string } | null;
+  order?: number | null;
+  projectStateId: string;
+  dueDate?: any | null;
+  assignee: {
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
+  };
+  sprintId: {
+    __typename?: "Sprint";
+    _id: string;
+    projectId: { __typename?: "Story"; _id: string; name: string };
+  };
+};
+
+export type TaskDetailFragment = {
+  __typename?: "Task";
+  description?: string | null;
+  access: SpaceAccessEnum;
+  labels?: Array<string> | null;
+  createdAt?: any | null;
+  updatedAt?: any | null;
+  _id: string;
+  taskId: string;
+  name: string;
+  type: IssueEnum;
+  priority?: TaskLevelEnum | null;
+  order?: number | null;
+  projectStateId: string;
+  dueDate?: any | null;
+  space?: { __typename?: "BasicSpace"; _id: string } | null;
+  storyId?: { __typename?: "SimpleStory"; _id: string } | null;
+  reporter: {
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
+  };
+  assignee: {
+    __typename?: "UserProfile";
+    _id: string;
+    displayName: string;
+    firstName?: string | null;
+    lastName?: string | null;
+  };
+  sprintId: {
+    __typename?: "Sprint";
+    _id: string;
+    projectId: { __typename?: "Story"; _id: string; name: string };
+  };
+};
+
+export type AllTasksQueryVariables = Exact<{
+  input: GetAllTasksForMyProjectsInput;
+}>;
+
+export type AllTasksQuery = {
+  __typename?: "Query";
+  getAllTasksForMyProjects: Array<{
+    __typename?: "Task";
+    _id: string;
+    taskId: string;
+    name: string;
+    type: IssueEnum;
+    priority?: TaskLevelEnum | null;
+    order?: number | null;
+    projectStateId: string;
+    dueDate?: any | null;
+    assignee: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Story"; _id: string; name: string };
+    };
+  }>;
 };
 
 export type TasksQueryVariables = Exact<{
@@ -12601,13 +13759,102 @@ export type TasksQuery = {
   getAllTasksForASprint: Array<{
     __typename?: "Task";
     _id: string;
+    taskId: string;
     name: string;
-    type?: IssueEnum | null;
-    order?: number | null;
+    type: IssueEnum;
     priority?: TaskLevelEnum | null;
-    effort?: TaskLevelEnum | null;
-    assignee?: { __typename?: "UserProfile"; _id: string } | null;
+    order?: number | null;
+    projectStateId: string;
+    dueDate?: any | null;
+    assignee: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Story"; _id: string; name: string };
+    };
   }>;
+};
+
+export type ActiveTasksQueryVariables = Exact<{
+  projectId: Scalars["ID"]["input"];
+}>;
+
+export type ActiveTasksQuery = {
+  __typename?: "Query";
+  getAllTasksForAnActiveSprint: Array<{
+    __typename?: "Task";
+    _id: string;
+    taskId: string;
+    name: string;
+    type: IssueEnum;
+    priority?: TaskLevelEnum | null;
+    order?: number | null;
+    projectStateId: string;
+    dueDate?: any | null;
+    assignee: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Story"; _id: string; name: string };
+    };
+  }>;
+};
+
+export type TaskQueryVariables = Exact<{
+  taskId: Scalars["ID"]["input"];
+}>;
+
+export type TaskQuery = {
+  __typename?: "Query";
+  getATask: {
+    __typename?: "Task";
+    description?: string | null;
+    access: SpaceAccessEnum;
+    labels?: Array<string> | null;
+    createdAt?: any | null;
+    updatedAt?: any | null;
+    _id: string;
+    taskId: string;
+    name: string;
+    type: IssueEnum;
+    priority?: TaskLevelEnum | null;
+    order?: number | null;
+    projectStateId: string;
+    dueDate?: any | null;
+    space?: { __typename?: "BasicSpace"; _id: string } | null;
+    storyId?: { __typename?: "SimpleStory"; _id: string } | null;
+    reporter: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    };
+    assignee: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Story"; _id: string; name: string };
+    };
+  };
 };
 
 export type CreateTaskMutationVariables = Exact<{
@@ -12619,12 +13866,56 @@ export type CreateTaskMutation = {
   createNewTask: {
     __typename?: "Task";
     _id: string;
+    taskId: string;
     name: string;
-    type?: IssueEnum | null;
-    order?: number | null;
+    type: IssueEnum;
     priority?: TaskLevelEnum | null;
-    effort?: TaskLevelEnum | null;
-    assignee?: { __typename?: "UserProfile"; _id: string } | null;
+    order?: number | null;
+    projectStateId: string;
+    dueDate?: any | null;
+    assignee: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Story"; _id: string; name: string };
+    };
+  };
+};
+
+export type EditATaskMutationVariables = Exact<{
+  input: EditATask;
+}>;
+
+export type EditATaskMutation = {
+  __typename?: "Mutation";
+  editATask: {
+    __typename?: "Task";
+    _id: string;
+    taskId: string;
+    name: string;
+    type: IssueEnum;
+    priority?: TaskLevelEnum | null;
+    order?: number | null;
+    projectStateId: string;
+    dueDate?: any | null;
+    assignee: {
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      firstName?: string | null;
+      lastName?: string | null;
+    };
+    sprintId: {
+      __typename?: "Sprint";
+      _id: string;
+      projectId: { __typename?: "Story"; _id: string; name: string };
+    };
   };
 };
 
@@ -17378,6 +18669,40 @@ export const ShelfDetailFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -17459,6 +18784,40 @@ export const ShelfFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -17584,6 +18943,7 @@ export const MediaContentFragmentDoc = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -17772,6 +19132,7 @@ export const MediaWithVersionFragmentDoc = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -17927,6 +19288,522 @@ export const SpaceListFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<SpaceListFragment, unknown>;
+export const StorySummaryFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "StorySummary" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          { kind: "Field", name: { kind: "Name", value: "vision" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<StorySummaryFragment, unknown>;
+export const StoryFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<StoryFragment, unknown>;
+export const ThemeStoryFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ThemeStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "vision" } },
+          { kind: "Field", name: { kind: "Name", value: "goal" } },
+          { kind: "Field", name: { kind: "Name", value: "mission" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ThemeStoryFragment, unknown>;
+export const MegadoStoryFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MegadoStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          { kind: "Field", name: { kind: "Name", value: "criteria" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MegadoStoryFragment, unknown>;
+export const ProjectStoryFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ProjectStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          { kind: "Field", name: { kind: "Name", value: "criteria" } },
+          { kind: "Field", name: { kind: "Name", value: "projectType" } },
+          { kind: "Field", name: { kind: "Name", value: "effortMethod" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ProjectStoryFragment, unknown>;
+export const TodoStoryFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "TodoStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          { kind: "Field", name: { kind: "Name", value: "criteria" } },
+          { kind: "Field", name: { kind: "Name", value: "effortEstimate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "progress" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "done" } },
+                { kind: "Field", name: { kind: "Name", value: "percentage" } },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TodoStoryFragment, unknown>;
+export const SprintFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Sprint" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Sprint" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "startDate" } },
+          { kind: "Field", name: { kind: "Name", value: "endDate" } },
+          { kind: "Field", name: { kind: "Name", value: "isActive" } },
+          { kind: "Field", name: { kind: "Name", value: "sprintGoal" } },
+          { kind: "Field", name: { kind: "Name", value: "endTime" } },
+          { kind: "Field", name: { kind: "Name", value: "startTime" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SprintFragment, unknown>;
 export const TaskFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -17941,8 +19818,12 @@ export const TaskFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "assignee" },
@@ -17950,17 +19831,151 @@ export const TaskFragmentDoc = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "order" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effort" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
         ],
       },
     },
   ],
 } as unknown as DocumentNode<TaskFragment, unknown>;
+export const TaskDetailFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "TaskDetail" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Task" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "labels" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "space" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "storyId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "reporter" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TaskDetailFragment, unknown>;
 export const MessageFragmentFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -22245,6 +24260,10 @@ export const ContentsDocument = {
                           selections: [
                             {
                               kind: "Field",
+                              name: { kind: "Name", value: "name" },
+                            },
+                            {
+                              kind: "Field",
                               name: { kind: "Name", value: "slug" },
                             },
                             {
@@ -26434,6 +28453,73 @@ export const GetAScheduleMeetupInviteListDocument = {
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "shelfVersions" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "archiveInfo" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "archiveName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "archiveType" },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "defaultMediaAccess",
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "description" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "viewOnly" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "source" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "sourceFrom" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "archiveAccess" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -28601,6 +30687,7 @@ export const OnUserActivityDocument = {
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "userId" } },
                 { kind: "Field", name: { kind: "Name", value: "online" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
               ],
             },
           },
@@ -30607,6 +32694,40 @@ export const CreateArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -30740,6 +32861,40 @@ export const EditShelfDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -30915,6 +33070,40 @@ export const GetArchivesDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -31042,6 +33231,40 @@ export const GetArchiveDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -31460,6 +33683,7 @@ export const HubShelfContentDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -31872,6 +34096,7 @@ export const ShelfContentDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -32169,6 +34394,7 @@ export const CreateNewMediaDataDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -32409,6 +34635,7 @@ export const EditAMediaDataDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -32480,6 +34707,253 @@ export const EditAMediaDataDocument = {
   EditAMediaDataMutation,
   EditAMediaDataMutationVariables
 >;
+export const EditMultipleMediaDataDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditMultipleMediaData" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: {
+                  kind: "NamedType",
+                  name: { kind: "Name", value: "EditMediaFileInput" },
+                },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editMultipleMediaData" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MediaWithVersion" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaContent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "hash" } },
+          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "location" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "linkType" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "tags" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "audioMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "videoMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "canEmbed" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "pricing" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "cost" } },
+                { kind: "Field", name: { kind: "Name", value: "currency" } },
+                { kind: "Field", name: { kind: "Name", value: "discount" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaWithVersion" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "commentStatus" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MediaContent" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  EditMultipleMediaDataMutation,
+  EditMultipleMediaDataMutationVariables
+>;
 export const DeleteMediaDocument = {
   kind: "Document",
   definitions: [
@@ -32525,6 +34999,57 @@ export const DeleteMediaDocument = {
     },
   ],
 } as unknown as DocumentNode<DeleteMediaMutation, DeleteMediaMutationVariables>;
+export const RemoveMultipleVersionsFromShelfDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RemoveMultipleVersionsFromShelf" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: {
+                kind: "Name",
+                value: "RemoveMultipleVersionsFromShelfInput",
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "removeMultipleVersionsFromShelf" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RemoveMultipleVersionsFromShelfMutation,
+  RemoveMultipleVersionsFromShelfMutationVariables
+>;
 export const LinkPreviewDocument = {
   kind: "Document",
   definitions: [
@@ -32755,6 +35280,7 @@ export const MediaVersionDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -33082,6 +35608,7 @@ export const GetAMediaDataDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
               ],
             },
@@ -33234,6 +35761,19 @@ export const ShareShelfSuggestionsDocument = {
                 },
                 { kind: "Field", name: { kind: "Name", value: "archiveType" } },
                 { kind: "Field", name: { kind: "Name", value: "sourceFrom" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "archiveSettingInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "archiveAccess" },
+                      },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -33314,6 +35854,40 @@ export const CreateNewShelfVersionDocument = {
           { kind: "Field", name: { kind: "Name", value: "createdBy" } },
           { kind: "Field", name: { kind: "Name", value: "archiveType" } },
           { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
         ],
       },
     },
@@ -35554,19 +38128,191 @@ export const GetSharedSpacesDocument = {
   GetSharedSpacesQuery,
   GetSharedSpacesQueryVariables
 >;
-export const GetAllProjectsDocument = {
+export const GetStoriesDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetAllProjects" },
+      name: { kind: "Name", value: "GetStories" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "input" },
+            name: { kind: "Name", value: "limit" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Int" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "space" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "storyType" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "StoryTypeEnum" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "room" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllStories" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "limit" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "limit" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "page" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "page" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "space" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "space" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "storyType" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "storyType" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "room" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "room" },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "stories" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "StorySummary" },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "StorySummary" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          { kind: "Field", name: { kind: "Name", value: "vision" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetStoriesQuery, GetStoriesQueryVariables>;
+export const StoryOptionsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "StoryOptions" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "getAllStoriesInput2" },
           },
           type: {
             kind: "NonNullType",
@@ -35582,7 +38328,68 @@ export const GetAllProjectsDocument = {
         selections: [
           {
             kind: "Field",
-            name: { kind: "Name", value: "getAllProjects" },
+            name: { kind: "Name", value: "getAllStories" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "getAllStoriesInput2" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "stories" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<StoryOptionsQuery, StoryOptionsQueryVariables>;
+export const CreateStoryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateStory" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateNewStoryInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewStory" },
             arguments: [
               {
                 kind: "Argument",
@@ -35597,29 +38404,8 @@ export const GetAllProjectsDocument = {
               kind: "SelectionSet",
               selections: [
                 {
-                  kind: "Field",
-                  name: { kind: "Name", value: "projects" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
-                      { kind: "Field", name: { kind: "Name", value: "slug" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "projectKey" },
-                        selectionSet: {
-                          kind: "SelectionSet",
-                          selections: [
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "key" },
-                            },
-                          ],
-                        },
-                      },
-                    ],
-                  },
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "StorySummary" },
                 },
               ],
             },
@@ -35627,15 +38413,191 @@ export const GetAllProjectsDocument = {
         ],
       },
     },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "StorySummary" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          { kind: "Field", name: { kind: "Name", value: "vision" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+        ],
+      },
+    },
   ],
-} as unknown as DocumentNode<GetAllProjectsQuery, GetAllProjectsQueryVariables>;
-export const CreateNewProjectDocument = {
+} as unknown as DocumentNode<CreateStoryMutation, CreateStoryMutationVariables>;
+export const ThemeDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Theme" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "storyId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAStory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "storyId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "storyId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ThemeStory" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ThemeStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "vision" } },
+          { kind: "Field", name: { kind: "Name", value: "goal" } },
+          { kind: "Field", name: { kind: "Name", value: "mission" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ThemeQuery, ThemeQueryVariables>;
+export const EditThemeDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "mutation",
-      name: { kind: "Name", value: "CreateNewProject" },
+      name: { kind: "Name", value: "EditTheme" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -35647,7 +38609,7 @@ export const CreateNewProjectDocument = {
             kind: "NonNullType",
             type: {
               kind: "NamedType",
-              name: { kind: "Name", value: "CreateNewProjectInput" },
+              name: { kind: "Name", value: "EditStoryInput" },
             },
           },
         },
@@ -35657,7 +38619,1029 @@ export const CreateNewProjectDocument = {
         selections: [
           {
             kind: "Field",
-            name: { kind: "Name", value: "createNewProject" },
+            name: { kind: "Name", value: "editAStory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ThemeStory" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ThemeStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "vision" } },
+          { kind: "Field", name: { kind: "Name", value: "goal" } },
+          { kind: "Field", name: { kind: "Name", value: "mission" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditThemeMutation, EditThemeMutationVariables>;
+export const MegadoDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Megado" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "storyId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAStory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "storyId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "storyId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MegadoStory" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MegadoStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          { kind: "Field", name: { kind: "Name", value: "criteria" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MegadoQuery, MegadoQueryVariables>;
+export const EditMegadoDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditMegado" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditStoryInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAStory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MegadoStory" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MegadoStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          { kind: "Field", name: { kind: "Name", value: "criteria" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditMegadoMutation, EditMegadoMutationVariables>;
+export const ProjectDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Project" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "storyId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAStory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "storyId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "storyId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ProjectStory" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ProjectStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          { kind: "Field", name: { kind: "Name", value: "criteria" } },
+          { kind: "Field", name: { kind: "Name", value: "projectType" } },
+          { kind: "Field", name: { kind: "Name", value: "effortMethod" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ProjectQuery, ProjectQueryVariables>;
+export const EditProjectDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditProject" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditStoryInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAStory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ProjectStory" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ProjectStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          { kind: "Field", name: { kind: "Name", value: "criteria" } },
+          { kind: "Field", name: { kind: "Name", value: "projectType" } },
+          { kind: "Field", name: { kind: "Name", value: "effortMethod" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditProjectMutation, EditProjectMutationVariables>;
+export const TodoDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Todo" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "storyId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAStory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "storyId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "storyId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "TodoStory" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "TodoStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          { kind: "Field", name: { kind: "Name", value: "criteria" } },
+          { kind: "Field", name: { kind: "Name", value: "effortEstimate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "progress" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "done" } },
+                { kind: "Field", name: { kind: "Name", value: "percentage" } },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TodoQuery, TodoQueryVariables>;
+export const EditTodoDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditTodo" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditStoryInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAStory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "TodoStory" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Story" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "owner" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "parentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "storyType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "TodoStory" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Story" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Story" } },
+          { kind: "Field", name: { kind: "Name", value: "story" } },
+          { kind: "Field", name: { kind: "Name", value: "criteria" } },
+          { kind: "Field", name: { kind: "Name", value: "effortEstimate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "progress" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "done" } },
+                { kind: "Field", name: { kind: "Name", value: "percentage" } },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditTodoMutation, EditTodoMutationVariables>;
+export const ProjectStateDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ProjectState" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "projectId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllProjectState" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "projectId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "projectId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+                { kind: "Field", name: { kind: "Name", value: "order" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ProjectStateQuery, ProjectStateQueryVariables>;
+export const EditAProjectStateDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditAProjectState" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditProjectState" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editAProjectState" },
             arguments: [
               {
                 kind: "Argument",
@@ -35672,6 +39656,8 @@ export const CreateNewProjectDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "stateName" } },
+                { kind: "Field", name: { kind: "Name", value: "order" } },
               ],
             },
           },
@@ -35680,8 +39666,8 @@ export const CreateNewProjectDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  CreateNewProjectMutation,
-  CreateNewProjectMutationVariables
+  EditAProjectStateMutation,
+  EditAProjectStateMutationVariables
 >;
 export const SprintsDocument = {
   kind: "Document",
@@ -35731,19 +39717,9 @@ export const SprintsDocument = {
                   selectionSet: {
                     kind: "SelectionSet",
                     selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      { kind: "Field", name: { kind: "Name", value: "name" } },
                       {
-                        kind: "Field",
-                        name: { kind: "Name", value: "startDate" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "endDate" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "isActive" },
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Sprint" },
                       },
                     ],
                   },
@@ -35751,6 +39727,28 @@ export const SprintsDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Sprint" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Sprint" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "startDate" } },
+          { kind: "Field", name: { kind: "Name", value: "endDate" } },
+          { kind: "Field", name: { kind: "Name", value: "isActive" } },
+          { kind: "Field", name: { kind: "Name", value: "sprintGoal" } },
+          { kind: "Field", name: { kind: "Name", value: "endTime" } },
+          { kind: "Field", name: { kind: "Name", value: "startTime" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
         ],
       },
     },
@@ -35798,10 +39796,35 @@ export const CreateSprintDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Sprint" },
+                },
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Sprint" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Sprint" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "startDate" } },
+          { kind: "Field", name: { kind: "Name", value: "endDate" } },
+          { kind: "Field", name: { kind: "Name", value: "isActive" } },
+          { kind: "Field", name: { kind: "Name", value: "sprintGoal" } },
+          { kind: "Field", name: { kind: "Name", value: "endTime" } },
+          { kind: "Field", name: { kind: "Name", value: "startTime" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
         ],
       },
     },
@@ -35810,6 +39833,191 @@ export const CreateSprintDocument = {
   CreateSprintMutation,
   CreateSprintMutationVariables
 >;
+export const EditSprintDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditSprint" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditSprint" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editASprint" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Sprint" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Sprint" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Sprint" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "startDate" } },
+          { kind: "Field", name: { kind: "Name", value: "endDate" } },
+          { kind: "Field", name: { kind: "Name", value: "isActive" } },
+          { kind: "Field", name: { kind: "Name", value: "sprintGoal" } },
+          { kind: "Field", name: { kind: "Name", value: "endTime" } },
+          { kind: "Field", name: { kind: "Name", value: "startTime" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditSprintMutation, EditSprintMutationVariables>;
+export const AllTasksDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "AllTasks" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllTasksForMyProjectsInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllTasksForMyProjects" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Task" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AllTasksQuery, AllTasksQueryVariables>;
 export const TasksDocument = {
   kind: "Document",
   definitions: [
@@ -35867,8 +40075,12 @@ export const TasksDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "assignee" },
@@ -35876,17 +40088,303 @@ export const TasksDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "order" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effort" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
         ],
       },
     },
   ],
 } as unknown as DocumentNode<TasksQuery, TasksQueryVariables>;
+export const ActiveTasksDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ActiveTasks" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "projectId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllTasksForAnActiveSprint" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "projectId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "projectId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Task" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<ActiveTasksQuery, ActiveTasksQueryVariables>;
+export const TaskDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "Task" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "taskId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getATask" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "taskId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "taskId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "TaskDetail" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "TaskDetail" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "FragmentSpread", name: { kind: "Name", value: "Task" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "labels" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "space" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "storyId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "reporter" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TaskQuery, TaskQueryVariables>;
 export const CreateTaskDocument = {
   kind: "Document",
   definitions: [
@@ -35950,8 +40448,12 @@ export const CreateTaskDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "assignee" },
@@ -35959,17 +40461,148 @@ export const CreateTaskDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
               ],
             },
           },
-          { kind: "Field", name: { kind: "Name", value: "order" } },
-          { kind: "Field", name: { kind: "Name", value: "priority" } },
-          { kind: "Field", name: { kind: "Name", value: "effort" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
         ],
       },
     },
   ],
 } as unknown as DocumentNode<CreateTaskMutation, CreateTaskMutationVariables>;
+export const EditATaskDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "EditATask" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EditATask" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "editATask" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Task" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Task" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Task" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "taskId" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "order" } },
+          { kind: "Field", name: { kind: "Name", value: "projectStateId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "assignee" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "sprintId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "projectId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "dueDate" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<EditATaskMutation, EditATaskMutationVariables>;
 export const CreateTenantDocument = {
   kind: "Document",
   definitions: [

@@ -1,7 +1,7 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton, {
   IconButtonProps,
-} from "@atomic/atoms/IconButton/IconButton.component";
+} from "@atomic/ui/button/icon/IconButton.component";
 import {
   faLocationDot,
   faStar,
@@ -149,7 +149,7 @@ const Drawer = ({
                 <li>
                   <Avatar
                     // statusPosition="top-right"
-                    status={status[user._id] ? "online" : "offline"}
+                    status={status[user._id]?.online ? "online" : "offline"}
                     src={user?.image}
                     avatarClick={() =>
                       user?._id !== userId && startConversation([user?._id!])
@@ -158,7 +158,7 @@ const Drawer = ({
                   />
 
                   <span> {getUserName(user)}</span>
-                  {user?.isInMeet && (
+                  {status[user._id]?.isInMeet && (
                     <Icon
                       icon={faWifi}
                       size={16}
@@ -198,7 +198,7 @@ const Drawer = ({
                     src={user?.image}
                   />{" "}
                   <span> {getUserName(user)}</span>
-                  {user?.isInMeet && (
+                  {status[user?._id]?.isInMeet && (
                     <Icon
                       icon={faWifi}
                       size={16}

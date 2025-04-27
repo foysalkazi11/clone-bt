@@ -9,6 +9,16 @@ gql(`
     createdBy
     archiveType
     viewOnly
+    defaultMediaAccess
+    meetId {
+      name
+    }
+    roomId {
+      name
+    }
+    spaceId {
+      name
+    }
   }
 
   fragment Shelf on ShelfVersion {
@@ -28,6 +38,7 @@ gql(`
     }
     isSourceVersion
     mediaCount
+    
   }
 `);
 
@@ -83,6 +94,7 @@ gql(`
     }
     roomInfo {
       slug
+      name
       _id
     }
     senderInfo {
@@ -250,11 +262,23 @@ export const EDIT_A_MEDIA_DATA = gql(`
     }
   }
 `);
+export const EDIT_MULTIPLE_MEDIA_DATA = gql(`
+  mutation EditMultipleMediaData($input: [EditMediaFileInput!]!) {
+  editMultipleMediaData(input: $input) {
+    ...MediaWithVersion
+  }
+}
+`);
 
 export const DELETE_MEDIA = gql(`
   mutation DeleteMedia($input: RemoveAVersionFromShelfInput!) {
     removeAVersionFromShelf(input: $input)
   }
+`);
+export const DELETE_MULTIPLE_MEDIA = gql(`
+ mutation RemoveMultipleVersionsFromShelf($input: RemoveMultipleVersionsFromShelfInput!) {
+  removeMultipleVersionsFromShelf(input: $input)
+}
 `);
 
 export const LINK_PREVIEW = gql(`
@@ -356,6 +380,9 @@ export const GET_SHARE_SHELF_SUGGESTIONS = gql(`
       alreadyExists
       archiveType
       sourceFrom
+      archiveSettingInfo{
+			archiveAccess
+		}
     }
   }
 `);

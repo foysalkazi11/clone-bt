@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./ScheduleMeetup.module.scss";
 import { MeetupPanel } from "../../page";
-import { TabContent, TabMenu } from "@atomic/molecules/Tab/Tabmenu.component";
+import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import Schedule from "./partials/schedule/Schedule.component";
 import Invite from "./partials/invitation/Invite.component";
 import {
@@ -40,14 +40,18 @@ import {
   MeetStatusEnum,
   CreateEditMeetStreamInput,
   DurationUnitEnum,
+  CreateNewShelfVersionMutation,
+  ShelfVersion,
+  BasicSpaceArchive,
 } from "@type/graphql";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import ScheduleMeetingSettings from "./partials/settings/ScheduleMeetingSettings.component";
 import useLocalStorage from "hooks/utils/useLocalStorage";
+import useGetScheduleMeetupInfo from "./partials/useGetScheduleMeetupInfo";
 
 export enum MonthlyWeekEnum {
   First = "First",
@@ -225,6 +229,10 @@ const ScheduleMeetup = ({
   const [tabValue, setTabValue] = useState<ScheduleMeetupTab>("Details");
   const { space, room } = useParams();
   const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
+  const [meetupShelf, setMeetupShelf] = React.useState<
+    (BasicSpaceArchive & { [key: string]: any })[]
+  >([]); // Explicitly define the type
+
   const methods = useForm({
     defaultValues: defaultMeetupDetails,
     resolver: zodResolver(meetupDetailsSchema),
@@ -237,12 +245,37 @@ const ScheduleMeetup = ({
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
   const handleUpdateMeetupStream = useUpdateMeetStream();
   const { currentMeetups } = useMeetupContext();
+  const { data: scheduleMeetingInviteListData } =
+    useGetScheduleMeetupInfo(editMeetupId);
   //const { currentMeetup } = currentMeetups;
+  // console.log({ scheduleMeetingInviteListData });
+
+  useEffect(() => {
+    if (scheduleMeetingInviteListData?.getAMeetInfo?.shelfVersions) {
+      const shelfVersions =
+        scheduleMeetingInviteListData?.getAMeetInfo?.shelfVersions;
+      setMeetupShelf(
+        shelfVersions?.map((shelf) => {
+          const { __typename, ...rest } = shelf.archiveInfo; // Exclude __typename
+          return {
+            //  _id: shelf.archiveInfo?._id,
+            //  archiveName: shelf?.archiveInfo?.archiveName,
+            // archiveType: shelf?.archiveInfo?.archiveType,
+            // source: shelf?.archiveInfo?.source,
+            // sourceFrom: shelf?.archiveInfo?.sourceFrom,
+            archiveAccess: shelf?.settings?.archiveAccess,
+            shelfId: shelf?._id,
+            ...rest, // Spread the rest of the properties
+          };
+        }) || [],
+      );
+    }
+  }, [scheduleMeetingInviteListData?.getAMeetInfo?.shelfVersions]);
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(editMeetupId),
     [currentMeetups, editMeetupId],
   );
-  console.log({ currentMeetupEdit: currentMeetup });
+
   const menu = React.useMemo(
     () => [
       { menu: "Details", disable: false },
@@ -540,9 +573,11 @@ const ScheduleMeetup = ({
         space: space as string,
         room: isRoom ? (room as string) : null,
         meetId: response.id || "",
+        shelfIds: meetupShelf?.map((shelf) => shelf?._id) || [],
       };
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
+        shelfIds: meetupShelf?.map((shelf) => shelf?._id) || [],
         //users: selectedUsers?.map((user) => user?._id),
         // meetStatus: MeetStatusEnum.Created,
       };
@@ -649,6 +684,9 @@ const ScheduleMeetup = ({
                 // selectedUsers={selectedUsers}
                 // setSelectedUsers={setSelectedUsers}
                 createMeetupLoading={createMeetupLoading}
+                meetupShelf={meetupShelf}
+                setMeetupShelf={setMeetupShelf}
+                editMeetupId={editMeetupId}
               />
               {/* </form> */}
             </FormProvider>
@@ -667,6 +705,7 @@ const ScheduleMeetup = ({
               setSelectedUsers={setSelectedUsers}
               editMeetupId={editMeetupId}
               message={methods.watch("description") || ""}
+              scheduleMeetingInviteListData={scheduleMeetingInviteListData}
               // role={SPACE_USER_TYPE}
             />
           </TabContent>

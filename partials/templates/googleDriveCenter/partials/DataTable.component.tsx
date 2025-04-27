@@ -13,8 +13,7 @@ import Viewer, {
   useModal,
 } from "@atomic/molecules/Docviewer/Viewer.component";
 import { format } from "date-fns";
-import Menu from "@atomic/atoms/Menu/Menu.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faEllipsisV } from "@fortawesome/pro-light-svg-icons";
 import {
   faBarsStaggered,
@@ -39,6 +38,7 @@ import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import getPreviewLink from "../utils/getPreviewLink";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 
 type DataTableProps = {
   files: FileData[];

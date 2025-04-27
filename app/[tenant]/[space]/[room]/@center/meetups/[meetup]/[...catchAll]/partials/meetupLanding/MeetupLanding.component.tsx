@@ -10,9 +10,9 @@ import {
   faCalendarDays,
   faMagnifyingGlass,
 } from "@fortawesome/pro-regular-svg-icons";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useJoinMeetup from "../hooks/useJoinMeetup";
-import Button from "@atomic/atoms/Button/Button.component";
+import Button from "@atomic/ui/button/default/Button.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { faCircleChevronRight } from "@fortawesome/pro-regular-svg-icons";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
@@ -28,7 +28,6 @@ import { AVMeetupType, DurationUnit } from "@av-meetup-core/enums";
 import { AVMeetupSession } from "@av-meetup-core/types";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
-import { RecurringMeetupDate } from "@av-meetup-react/components";
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
