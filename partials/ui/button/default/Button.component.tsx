@@ -13,11 +13,11 @@ interface ButtonProps extends InputHTMLAttributes<HTMLButtonElement> {
 
 const Button: React.FC<ButtonProps> = (props) => {
   let {
-    variant,
+    variant = "contained",
     color = "",
     width,
     fullWidth,
-    className,
+    className = "",
     children,
     type,
     disabled,
@@ -54,11 +54,11 @@ const Button: React.FC<ButtonProps> = (props) => {
   );
 };
 
-Button.defaultProps = {
-  variant: "contained",
-  color: "primary",
-  className: "",
-};
+// Button.defaultProps = {
+//   variant: "contained",
+//   color: "primary",
+//   className: "",
+// };
 
 export default Button;
 
