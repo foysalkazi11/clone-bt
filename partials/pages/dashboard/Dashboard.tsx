@@ -15,6 +15,7 @@ import RecentSpaces from "./dashboardComponents/RecentSpaces.component";
 import { format } from "date-fns";
 import RecentContract from "./dashboardComponents/RecentContract.component";
 import DoToday from "./dashboardComponents/DoToday.component";
+import { useWeather } from "hooks/api/useWeather";
 
 type DashboardProps = {
   dashboardContainerClassName?: string;
@@ -86,6 +87,7 @@ const ActionButton = ({
 
 const Header = () => {
   const [time, setTime] = useState(new Date());
+  const { weather } = useWeather();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -101,7 +103,10 @@ const Header = () => {
         icon={faCalendarDays}
         label={format(new Date(), "EEEE, MMMM d")}
       />
-      <IconWithText icon={faTemperatureThreeQuarters} label="62 F" />
+      <IconWithText
+        icon={faTemperatureThreeQuarters}
+        label={weather?.current?.tempF.toString() + " F" || ""}
+      />
     </div>
   );
 };
