@@ -1,11 +1,6 @@
-import {
-    PropsWithChildren,
-    useEffect,
-    useRef,
-    useState,
-  } from "react";
-  import Pusher from "pusher-js";
-  import { PusherContext } from "./pusher-context";  
+import { PropsWithChildren, useEffect, useRef, useState } from "react";
+import Pusher, { Channel } from "pusher-js";
+import { PusherContext } from "./pusher-context";
 
 const pusherAuthenticationURL = new URL(
   "/meetup/pusher-authentication",
@@ -21,50 +16,59 @@ interface Props {
 const PusherProvider = (props: PropsWithChildren<Props>) => {
   const { tenantId, userId, idToken, children } = props;
   const [pusher, setPusher] = useState<Pusher | undefined>(undefined);
+  const [channel, setChannel] = useState<Channel | undefined>(undefined);
 
-  const initPusher = useRef((tenant?: string, token?: string) => {
-    if (pusher) {
-      pusher.disconnect();
-    }
-    const pusherInstance = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
-      cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
-      userAuthentication:
-        tenant && token
-          ? {
-              transport: "ajax",
-              endpoint: pusherAuthenticationURL.href,
-              params: {
-                authorization: token,
-                tenantId: tenant,
-              },
-            }
-          : undefined,
-      channelAuthorization:
-        tenant && token
-          ? {
-              transport: "ajax",
-              endpoint: pusherAuthenticationURL.href,
-              params: {
-                authorization: token,
-                tenantId: tenant,
-              },
-            }
-          : undefined,
-    });
-    pusherInstance.signin();
-    setPusher(pusherInstance);
-  });
+  const initPusher = useRef(
+    (tenant?: string, token?: string, identity?: string) => {
+      if (pusher) {
+        pusher.disconnect();
+      }
+      if (channel) {
+        channel.disconnect();
+      }
+      const pusherInstance = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
+        cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+        userAuthentication:
+          tenant && token
+            ? {
+                transport: "ajax",
+                endpoint: pusherAuthenticationURL.href,
+                params: {
+                  authorization: token,
+                  tenantId: tenant,
+                },
+              }
+            : undefined,
+        channelAuthorization:
+          tenant && token
+            ? {
+                transport: "ajax",
+                endpoint: pusherAuthenticationURL.href,
+                params: {
+                  authorization: token,
+                  tenantId: tenant,
+                },
+              }
+            : undefined,
+      });
+      pusherInstance.signin();
+      const currentChannel = pusherInstance.subscribe(`user-${identity}`);
+      setPusher(pusherInstance);
+      setChannel(currentChannel);
+    },
+  );
 
   useEffect(() => {
-    initPusher.current(tenantId, idToken);
-  }, [tenantId, idToken, setPusher]);
+    initPusher.current(tenantId, idToken, userId);
+  }, [tenantId, idToken, userId, setPusher]);
 
   return (
     <PusherContext.Provider
       value={{
         instance: pusher,
+        channel: channel,
         update: initPusher.current,
-        userId: props.userId
+        userId: props.userId,
       }}
     >
       {children}
