@@ -139,23 +139,6 @@ const MeetupDirectMeet = () => {
           }
         },
 
-        onMeetRejected: (data) => {
-          endRingtone();
-          console.log("onMeetRejected", data);
-          setDirectMeetState((pre) => ({
-            ...pre,
-            currentStatus: DMMeetEventEnum.REJECTED,
-            currentFeedbackData: pre?.currentFeedbackData
-              ? { ...pre?.currentFeedbackData, ...data }
-              : data,
-          }));
-          setTimeout(() => {
-            setDirectMeetState((pre) => ({
-              ...pre,
-              ...directMeetDefaultData,
-            }));
-          }, 3000);
-        },
         // onMeetNotAnswered: (data) => {
         //   endRingtone();
         //   console.log("onMeetNotAnswered", data);
@@ -334,7 +317,6 @@ const MeetupDirectMeet = () => {
             // callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
-            reason: "Can't Join now",
           });
           setDirectMeetState((pre) => ({
             ...pre,
@@ -356,7 +338,7 @@ const MeetupDirectMeet = () => {
         endRingtone();
         await end({
           meetupId: currentFeedbackData?.meetupId,
-          callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
           receiverId:
             receiverData?.userId || currentFeedbackData?.receiver?.userId,
         });
@@ -393,7 +375,7 @@ const MeetupDirectMeet = () => {
         try {
           await end({
             meetupId: currentFeedbackData?.meetupId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
           });
@@ -430,7 +412,6 @@ const MeetupDirectMeet = () => {
             // callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
-            reason: "Join later",
           });
           setDirectMeetState((pre) => ({
             ...pre,

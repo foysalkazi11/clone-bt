@@ -37,10 +37,11 @@ import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import { ConnectionState } from "livekit-client";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
-  const { actions, service } = useMeetup();
+  const {state, actions, service } = useMeetup();
   const { space, room, meetup: meetupId } = useParams();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
   const { meetupDirectCall } = useMeetupContext();
@@ -66,6 +67,7 @@ const MeetupDirectCall = () => {
     accept,
     reject,
     end,
+    hangup,
     hold,
     joinSoon,
     joincall,
@@ -119,6 +121,7 @@ const MeetupDirectCall = () => {
           const joinmeetup = await actions.joinMeetup(
             data?.callId || "",
             (space as string) || "",
+            {audio:true}
           );
 
           const stream = await navigator.mediaDevices.getUserMedia({
@@ -351,7 +354,7 @@ const MeetupDirectCall = () => {
       },
       onHangup: async () => {
         endRingtone();
-        await end({
+        await hangup({
           callId: currentFeedbackData?.callId,
           callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
           receiverId:
@@ -456,6 +459,7 @@ const MeetupDirectCall = () => {
     callerData?._id,
     callerData?.displayName,
     joincall,
+    hangup,
     currentFeedbackData?.callId,
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,

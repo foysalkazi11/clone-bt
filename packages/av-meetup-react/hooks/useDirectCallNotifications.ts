@@ -50,11 +50,7 @@ type UseDirectCallNotificationsProps = {
       callerId: string;
       reason: string;
     }) => void;
-    onMeetHangup?: (data: {
-      callId: string;
-      userId: string;
-      reason?: string;
-    }) => void;
+    onMeetHangup?: (data: HangupDirectCallArgs) => void;
   };
 };
 

@@ -211,6 +211,14 @@ import {
   GetAllSessionsResponse,
   GetAllSessionsVariables,
 } from "@av-meetup-core/schemas/mutations/get-all-sessions.graphql";
+import {
+  HANGUP_DM_MEET,
+  HangupDMMeetArgs,
+} from "@av-meetup-core/schemas/mutations/hangup-dm-meet.graphql";
+import {
+  ACCEPT_DM_MEET,
+  AcceptDMMeetArgs,
+} from "@av-meetup-core/schemas/mutations/accept-dm-meet.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -647,12 +655,12 @@ export class MeetupService {
   async rejectDMMeet({
     meetupId,
     receiverId,
-    reason,
+    initiatorId,
   }: RejectDMMeetArgs): Promise<boolean> {
     try {
       const { data } = await this.client.mutate({
         mutation: REJECT_DM_MEET,
-        variables: { meetupId, receiverId, reason },
+        variables: { meetupId, receiverId, initiatorId },
       });
 
       return data?.rejectDMMeet ?? false;
@@ -680,20 +688,60 @@ export class MeetupService {
     }
   }
 
+  async acceptDmMeet({
+    meetupId,
+    receiverId,
+    initiatorId,
+  }: AcceptDMMeetArgs): Promise<boolean> {
+    try {
+      const { data } = await this.client.mutate({
+        mutation: ACCEPT_DM_MEET,
+        variables: {
+          meetupId,
+          initiatorId,
+          receiverId,
+        },
+      });
+
+      return data?.onMeetAccepted ?? false;
+    } catch (error) {
+      console.error("❌ Error calling onMeetAccepted:", error);
+      return false;
+    }
+  }
+
   async endDMMeet({
     meetupId,
-    callerId,
+    initiatorId,
     receiverId,
   }: EndDMMeetArgs): Promise<boolean> {
     try {
       const { data } = await this.client.mutate({
         mutation: END_DM_MEET,
-        variables: { meetupId, callerId, receiverId },
+        variables: { meetupId, initiatorId, receiverId },
       });
 
       return data?.endDMMeet ?? false;
     } catch (error) {
       console.error("❌ Error calling endDMMeet:", error);
+      return false;
+    }
+  }
+
+  async hangUpDMMeet({
+    meetupId,
+    initiatorId,
+    receiverId,
+  }: HangupDMMeetArgs): Promise<boolean> {
+    try {
+      const { data } = await this.client.mutate({
+        mutation: HANGUP_DM_MEET,
+        variables: { meetupId, initiatorId, receiverId },
+      });
+
+      return data?.hangupDmMeet ?? false;
+    } catch (error) {
+      console.error("❌ Error calling hangupDmMeet:", error);
       return false;
     }
   }

@@ -13,14 +13,17 @@ import { HoldDMMeetArgs } from "@av-meetup-core/schemas/mutations/hold-dm-meet.g
 import { JoinDMMeetArgs } from "@av-meetup-core/schemas/mutations/join-dm-meet.graphql";
 import { EndDMMeetArgs } from "@av-meetup-core/schemas/mutations/end-dm-meet.graphql";
 import { DMMeetJoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon-dm-meet.graphql";
+import { HangupDMMeetArgs } from "@av-meetup-core/schemas/mutations/hangup-dm-meet.graphql";
+import { AcceptDMMeetArgs } from "@av-meetup-core/schemas/mutations/accept-dm-meet.graphql";
 
 type UseuseDmMeetNotificationsProps = {
   callbacks: {
     onMeetInitiated?: (data: InitiateDMMeetArgs) => void;
-
+    onMeetAccepted?: (data: AcceptDMMeetArgs) => void;
     onMeetRejected?: (data: RejectDMMeetArgs) => void;
     onMeetJoinSoon?: (data: DMMeetJoinSoonArgs) => void;
     onMeetEnded?: (data: EndDMMeetArgs) => void;
+    onMeetHang?: (data: HangupDMMeetArgs) => void;
     onMeetJoined?: (data: JoinDMMeetArgs) => void;
     onMeetOnHold?: (data: HoldDMMeetArgs) => void;
     onMeetResumeRequired?: (data: ResumeDMMeetArgs) => void;
@@ -48,11 +51,13 @@ export function useDmMeetNotifications({
   useEffect(() => {
     if (callbacks.onMeetInitiated)
       channel?.bind(DMMeetEventEnum.INITIATED, callbacks.onMeetInitiated);
-    // console.log("On meet initiated triggered:", callbacks);
-    // if (callbacks.onMeetAccepted)
-    //   channel?.bind( DMMeetEventEnum.JOINED, callbacks.onMeetAccepted);
+    console.log("On meet initiated triggered:", callbacks);
+    if (callbacks.onMeetAccepted)
+      channel?.bind(DMMeetEventEnum.ACCEPTED, callbacks.onMeetAccepted);
     if (callbacks.onMeetRejected)
       channel?.bind(DMMeetEventEnum.REJECTED, callbacks.onMeetRejected);
+    if (callbacks.onMeetHang)
+      channel?.bind(DMMeetEventEnum.HANG, callbacks.onMeetHang);
     if (callbacks.onMeetEnded)
       channel?.bind(DMMeetEventEnum.ENDED, callbacks.onMeetEnded);
     if (callbacks.onMeetJoined)
@@ -67,10 +72,12 @@ export function useDmMeetNotifications({
     return () => {
       if (callbacks.onMeetInitiated)
         channel?.unbind(DMMeetEventEnum.INITIATED, callbacks.onMeetInitiated);
-      // if (callbacks.onMeetAccepted)
-      //   channel?.unbind(DMMeetEventEnum.Accepted, callbacks.onMeetAccepted);
+      if (callbacks.onMeetAccepted)
+        channel?.unbind(DMMeetEventEnum.ACCEPTED, callbacks.onMeetAccepted);
       if (callbacks.onMeetRejected)
         channel?.unbind(DMMeetEventEnum.REJECTED, callbacks.onMeetRejected);
+      if (callbacks.onMeetHang)
+        channel?.unbind(DMMeetEventEnum.HANG, callbacks.onMeetHang);
       if (callbacks.onMeetJoined)
         channel?.unbind(DMMeetEventEnum.JOINED, callbacks.onMeetJoined);
       if (callbacks.onMeetEnded)
@@ -87,6 +94,12 @@ export function useDmMeetNotifications({
     };
   }, [callbacks, channel]);
 
+  const accept = useCallback(
+    (data: AcceptDMMeetArgs) => {
+      return service?.acceptDmMeet(data);
+    },
+    [service],
+  );
   const join = useCallback(
     (data: JoinDMMeetArgs) => {
       return service?.joinDMMeet(data);
@@ -106,19 +119,31 @@ export function useDmMeetNotifications({
     [service],
   );
   const reject = useCallback(
-    (data: RejectDMMeetArgs) => {
-      return service?.rejectDMMeet(data);
-    },
-    [service],
-  );
+    (data: Omit<RejectDMMeetArgs, "initiatorId">) => {
+      if (!service) return;
 
+      const initiatorId = userId as string; // or wherever you are storing the current user's ID
+
+      return service.rejectDMMeet({ ...data, initiatorId });
+    },
+    [service, userId],
+  );
+  const hang = useCallback(
+    (data: Omit<HangupDMMeetArgs, "initiatorId">) => {
+      if (!service) return;
+
+      const initiatorId = userId as string; // or wherever you are storing the current user's ID
+
+      return service.hangUpDMMeet({ ...data, initiatorId });
+    },
+    [service, userId],
+  );
   const joinSoon = useCallback(
     (data: DMMeetJoinSoonArgs) => {
       return service?.joinSoonDMMeet(data);
     },
     [service],
   );
-
   const end = useCallback(
     (data: EndDMMeetArgs) => {
       return service?.endDMMeet(data);
@@ -128,7 +153,8 @@ export function useDmMeetNotifications({
 
   return {
     subscribe,
-
+    hang,
+    accept,
     reject,
     hold,
     end,
