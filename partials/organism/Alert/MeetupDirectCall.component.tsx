@@ -746,9 +746,6 @@ const {
     return menu;
   }, [actions, endCall, endCallForAll, state.isMicrophoneEnabled]);
 
-  console.log("MeetupDurationWithMenu rendered", MeetupDurationWithMenu);
-
-
   return (
     <div
       className={`${styles.durationBox} ${styles["durationBox--durationContainerWidth"]}`}
