@@ -1,6 +1,5 @@
 "use client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import IconButton from "@atomic/atoms/IconButton/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faEllipsisV,
@@ -30,7 +29,6 @@ import {
 } from "@dnd-kit/sortable";
 import Column from "./partials/Column";
 import TaskMenu from "@atomic/pages/toolbox/tasks/partials/Menu";
-import Menu from "@atomic/ui/button/Menu/Menu.component";
 import { useMutation, useQuery } from "@apollo/client";
 import {
   EDIT_PROJECT_STATE,
@@ -44,6 +42,8 @@ import { createPortal } from "react-dom";
 import Ticket from "./partials/Ticket";
 import { Toast } from "node_modules/react-toastify/dist/components";
 import { toastError } from "library/toast";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 
 const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
   const [columns, setColumns] = useState<TProjectStatus[]>([]);
