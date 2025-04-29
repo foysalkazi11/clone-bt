@@ -208,10 +208,10 @@ export const DirectCallActionButtons = (
 };
 
 type ActionButtonType = IconButtonProps & {
-  label: string;
+  label?: string;
   showLabel?: boolean;
 };
-const ActionButton = ({
+export const ActionButton = ({
   label,
   showLabel = true,
   ...rest
@@ -227,7 +227,7 @@ const ActionButton = ({
         variant="none"
         {...rest}
       />
-      {showLabel && <span>{label}</span>}
+      {showLabel && label && <span>{label}</span>}
     </div>
   );
 };
