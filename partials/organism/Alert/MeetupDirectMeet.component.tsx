@@ -85,7 +85,7 @@ const MeetupDirectMeet = () => {
     },
     setDirectMeetState,
   } = meetupDirectMeet;
-  const { subscribe, reject, hold, end, joinSoon, resume, join } =
+  const { subscribe, reject, hold, end, joinSoon, resume, join, accept } =
     useDmMeetNotifications({
       callbacks: {
         onMeetInitiated: (data) => {
@@ -113,19 +113,25 @@ const MeetupDirectMeet = () => {
               : data,
           }));
         },
+
         onMeetAccepted: async (data) => {
           console.log("onMeetAccepted", data);
           endRingtone();
+
           setDirectMeetState((pre) => ({
             ...pre,
-            callViewType: "Banner",
+            // callViewType: "Banner",
             currentStatus: DMMeetEventEnum.ACCEPTED,
             currentFeedbackData: pre?.currentFeedbackData
               ? { ...pre?.currentFeedbackData, ...data }
               : data,
           }));
+        },
 
+        onMeetJoined: async (data) => {
           console.log("onMeetJoined", data);
+          endRingtone();
+
           setDirectMeetState((pre) => ({
             ...pre,
             // callViewType: "Banner",
@@ -147,6 +153,42 @@ const MeetupDirectMeet = () => {
             );
           }
         },
+
+
+        // onMeetJoined: async (data) => {
+        //   console.log("onMeetAccepted", data);
+        //   endRingtone();
+        
+        //   // Prepare merged feedback data
+        //   const mergedFeedbackData = currentFeedbackData
+        //     ? { ...currentFeedbackData, ...data }
+        //     : data;
+        
+        //   let chatId = mergedFeedbackData?.chatId;
+        
+        //   if (!chatId) {
+        //     try {
+        //       const chatResponse = await handleCreateChatId([callerData?.userId || ""]);
+        //       chatId = chatResponse?.createNewChat || "";
+        //     } catch (error) {
+        //       console.error("Error creating chat ID:", error);
+        //     }
+        //   }
+        
+        //   // Redirect after resolving chatId
+        //   if (mergedFeedbackData?.meetupId && chatId) {
+        //     redirectMirrorPage(mergedFeedbackData.meetupId, chatId);
+        //   }
+        
+        //   // Now set state synchronously
+        //   setDirectMeetState((pre) => ({
+        //     ...pre,
+        //     currentStatus: DMMeetEventEnum.JOINED,
+        //     currentFeedbackData: mergedFeedbackData,
+        //   }));
+        
+        //   console.log("onMeetJoined", data);
+        // },             
 
         // onMeetNotAnswered: (data) => {
         //   endRingtone();
@@ -295,35 +337,47 @@ const MeetupDirectMeet = () => {
         userSide === "Caller"
           ? "You are voice calling"
           : "is Voice calling you",
-      onJoin:
-        userSide === "Caller"
-          ? async () => {
+          onJoin: async () => {
+            console.log("OnJoin Triggered ==> ", userSide, currentFeedbackData, receiverData);
+          
+            if (userSide === "Caller") {
+              // Trigger the accept function first
+              await accept({
+                meetupId: currentFeedbackData?.callId,
+                initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
+                receiverId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
+              });
+          
+              // Now proceed with the join flow
               endRingtone();
               await join({
                 meetupId: currentFeedbackData?.meetupId,
-                userId: callerData?.userId,
+                userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
+              });
+          
+            } else {
+              // Trigger the accept function first
+              await accept({
+                meetupId: currentFeedbackData?.callId,
+                initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
+                receiverId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
+              });
+          
+              // Now proceed with the join flow
+              endRingtone();
+              await join({
+                meetupId: currentFeedbackData?.meetupId,
+                userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
               });
             }
-          : async () => {
-              endRingtone();
-              await join({
-                meetupId: currentFeedbackData?.meetupId,
-                userId: receiverData?.userId,
-              });
-              // await accept({
-              //   callId: currentFeedbackData?.callId,
-              //   callerId:
-              //     callerData?.userId || currentFeedbackData?.caller?.userId,
-              //   receiverId:
-              //     receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              // });
-            },
+          },
+          
       onReject: async () => {
         endRingtone();
         try {
           await reject({
             meetupId: currentFeedbackData?.meetupId,
-            // callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
           });
@@ -418,7 +472,7 @@ const MeetupDirectMeet = () => {
           endRingtone();
           await reject({
             meetupId: currentFeedbackData?.meetupId,
-            // callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
           });

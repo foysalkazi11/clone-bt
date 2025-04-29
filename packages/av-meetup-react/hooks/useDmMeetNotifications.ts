@@ -98,24 +98,12 @@ export function useDmMeetNotifications({
     async (data: AcceptDMMeetArgs) => {
       if (!service) throw new Error("Service not available");
       const acceptdirect = await service.acceptDmMeet(data);
-
-      const meetupInfo = await service?.getMeetup(data?.meetupId);
-
-      await actions.joinMeetup(
-        meetupInfo.id as string,
-        meetupInfo.spaceId as string,
-        {
-          audio: true, // or false, depending on user choice
-        },
-      );
-
-      return acceptdirect;
     },
-    [service, actions],
+    [service],
   );
 
   const join = useCallback(
-    async (data: AcceptDMMeetArgs) => {
+    async (data: JoinDMMeetArgs) => {
       if (!service) throw new Error("Service not available");
 
       try {
@@ -146,14 +134,11 @@ export function useDmMeetNotifications({
     [service],
   );
   const reject = useCallback(
-    (data: Omit<RejectDMMeetArgs, "initiatorId">) => {
+    (data: RejectDMMeetArgs) => {
       if (!service) return;
-
-      const initiatorId = userId as string; // or wherever you are storing the current user's ID
-
-      return service.rejectDMMeet({ ...data, initiatorId });
+      return service.rejectDMMeet(data);
     },
-    [service, userId],
+    [service],
   );
   const hang = useCallback(
     (data: Omit<HangupDMMeetArgs, "initiatorId">) => {
