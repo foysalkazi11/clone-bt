@@ -1,9 +1,5 @@
-import { useCallback, useEffect, useRef } from "react";
-import {
-  useMeetupService,
-  usePusher,
-  usePusherChannel,
-} from "@av-meetup-react/contexts";
+import { useCallback, useEffect } from "react";
+import { useMeetupService, usePusher } from "@av-meetup-react/contexts";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
 import { InitiateDirectCallArgs } from "@av-meetup-core/schemas/mutations/initate-direct-call.graphql";
 import { AcceptDirectCallArgs } from "@av-meetup-core/schemas/mutations/accept-direct-call.graphql";
@@ -15,13 +11,7 @@ import {
 } from "@av-meetup-core/schemas/mutations/end-direct-call.graphql";
 import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import { AVParticipant } from "@av-meetup-core/types";
-import useJoinMeetup from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
-import {
-  useMeetup,
-  useMeetupGuestSocket,
-  useMeetupGuestSocketListener,
-  usePreview,
-} from "@av-meetup-react/contexts";
+import { useMeetup } from "@av-meetup-react/contexts";
 type UseDirectCallNotificationsProps = {
   callbacks: {
     onMeetInitiated?: (data: {
@@ -42,7 +32,7 @@ type UseDirectCallNotificationsProps = {
     onMeetJoinSoon?: (data: { callId: string; delayMinutes: number }) => void;
     onMeetEnded?: (data: { callId: string }) => void;
     onMeetJoined?: (data: any) => void;
-    onMeetOnHold?: (data: { callId: string; userId: string }) => void;
+    onMeetOnHold?: (data: HoldDirectCallArgs) => void;
     onMeetResumeRequired?: (data: any) => void;
     onMeetNotAnswered?: (data: {
       callId: string;
@@ -61,11 +51,9 @@ type UseDirectCallNotificationsProps = {
 export function useDirectCallNotifications({
   callbacks,
 }: UseDirectCallNotificationsProps) {
-  const { userId, instance } = usePusher();
+  const { userId, instance, channel } = usePusher();
   const service = useMeetupService();
   const { actions } = useMeetup();
-  const channel = usePusherChannel(`user-${userId}`);
-  const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
 
   const sendMessage = useCallback(
     (message: string) => {

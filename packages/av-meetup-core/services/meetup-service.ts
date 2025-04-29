@@ -519,11 +519,15 @@ export class MeetupService {
   //   }
   // }
 
-  async onMeetOnHold({ callId, userId }: HoldDirectCallArgs): Promise<boolean> {
+  async onMeetOnHold({
+    callId,
+    userId,
+    otherUserId,
+  }: HoldDirectCallArgs): Promise<boolean> {
     try {
       const { data } = await this.client.mutate({
         mutation: HOLD_DIRECT_CALL,
-        variables: { callId, userId },
+        variables: { callId, userId, otherUserId },
       });
 
       return data?.holdCall ?? false;

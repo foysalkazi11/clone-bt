@@ -12,6 +12,17 @@ export function usePusher() {
   return state;
 }
 
+export function usePusherEvents(event: string, callback: Function) {
+  const pusher = usePusher();
+
+  useEffect(() => {
+    pusher.instance?.bind(event, callback);
+    return () => {
+      pusher.instance?.unbind(event, callback);
+    };
+  }, [pusher.instance, event, callback]);
+}
+
 export function usePusherChannel(channel_name: string) {
   const [channel, setChannel] = useState<Channel | undefined>(undefined);
   const pusher = usePusher();
