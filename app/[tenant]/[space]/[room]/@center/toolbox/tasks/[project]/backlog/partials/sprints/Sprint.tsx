@@ -5,7 +5,7 @@ import {
   faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
 import React, { Fragment, useState } from "react";
-import Tickets from "../tickets/Tickets";
+import Tickets from "../tickets/Tasks";
 import { SprintsQuery } from "@type/graphql";
 import Menu from "@atomic/ui/button/menu/Menu.component";
 import ActiveSprint from "./ActiveSprint";
