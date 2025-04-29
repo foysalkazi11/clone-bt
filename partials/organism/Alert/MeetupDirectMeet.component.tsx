@@ -113,10 +113,19 @@ const MeetupDirectMeet = () => {
               : data,
           }));
         },
-        onMeetJoined: async (data) => {
-          console.log("onMeetJoined", data);
+        onMeetAccepted: async (data) => {
+          console.log("onMeetAccepted", data);
           endRingtone();
+          setDirectMeetState((pre) => ({
+            ...pre,
+            callViewType: "Banner",
+            currentStatus: DMMeetEventEnum.ACCEPTED,
+            currentFeedbackData: pre?.currentFeedbackData
+              ? { ...pre?.currentFeedbackData, ...data }
+              : data,
+          }));
 
+          console.log("onMeetJoined", data);
           setDirectMeetState((pre) => ({
             ...pre,
             // callViewType: "Banner",

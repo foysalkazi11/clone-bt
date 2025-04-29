@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from "react";
 import {
+  useMeetup,
   useMeetupService,
   usePusher,
   usePusherChannel,
@@ -35,7 +36,7 @@ export function useDmMeetNotifications({
 }: UseuseDmMeetNotificationsProps) {
   const { userId, instance } = usePusher();
   const service = useMeetupService();
-
+  const { actions } = useMeetup();
   const channel = usePusherChannel(`user-${userId}`);
 
   const subscribe = useCallback(
@@ -51,7 +52,6 @@ export function useDmMeetNotifications({
   useEffect(() => {
     if (callbacks.onMeetInitiated)
       channel?.bind(DMMeetEventEnum.INITIATED, callbacks.onMeetInitiated);
-    console.log("On meet initiated triggered:", callbacks);
     if (callbacks.onMeetAccepted)
       channel?.bind(DMMeetEventEnum.ACCEPTED, callbacks.onMeetAccepted);
     if (callbacks.onMeetRejected)
@@ -95,17 +95,44 @@ export function useDmMeetNotifications({
   }, [callbacks, channel]);
 
   const accept = useCallback(
-    (data: AcceptDMMeetArgs) => {
-      return service?.acceptDmMeet(data);
+    async (data: AcceptDMMeetArgs) => {
+      if (!service) throw new Error("Service not available");
+      const acceptdirect = await service.acceptDmMeet(data);
+
+      const meetupInfo = await service?.getMeetup(data?.meetupId);
+
+      await actions.joinMeetup(
+        meetupInfo.id as string,
+        meetupInfo.spaceId as string,
+        {
+          audio: true, // or false, depending on user choice
+        },
+      );
+
+      return acceptdirect;
     },
-    [service],
+    [service, actions],
   );
+
   const join = useCallback(
-    (data: JoinDMMeetArgs) => {
-      return service?.joinDMMeet(data);
+    async (data: AcceptDMMeetArgs) => {
+      if (!service) throw new Error("Service not available");
+
+      try {
+        const meetupInfo = await service.getMeetup(data.meetupId);
+
+        if (!meetupInfo?.id || !meetupInfo?.spaceId) {
+          throw new Error("Invalid meetup info received");
+        }
+
+        await actions.joinMeetup(meetupInfo.id, meetupInfo.spaceId);
+      } catch (error) {
+        console.error("Error joining call:", error);
+      }
     },
-    [service],
+    [service, actions],
   );
+
   const resume = useCallback(
     (data: ResumeDMMeetArgs) => {
       return service?.resumeDMMeet(data);
