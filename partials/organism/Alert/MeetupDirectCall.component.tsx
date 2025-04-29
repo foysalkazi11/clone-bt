@@ -433,6 +433,8 @@ const MeetupDirectCall = () => {
         await hold({
           callId: currentFeedbackData?.callId,
           userId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          otherUserId:
+            receiverData?.userId || currentFeedbackData?.receiver?.userId,
         });
       },
 
