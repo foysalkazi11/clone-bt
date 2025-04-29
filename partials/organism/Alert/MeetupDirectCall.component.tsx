@@ -666,7 +666,7 @@ const Banner = (props: BannerProps) => {
         // isSelected: "TIMER" === meetupTimer,
         // handler: () => setMeetupTimer("TIMER"),
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
-        isSelected: state.isMicrophoneEnabled,
+        // isSelected: state.isMicrophoneEnabled,
         handler: () =>
           state.isMicrophoneEnabled
             ? actions.disableMicrophone()
