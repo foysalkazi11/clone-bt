@@ -416,6 +416,7 @@ const MeetupDirectCall = () => {
         await hold({
           callId: currentFeedbackData?.callId,
           userId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          otherUserId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
         });
       },
 
@@ -744,9 +745,6 @@ const {
     ];
     return menu;
   }, [actions, endCall, endCallForAll, state.isMicrophoneEnabled]);
-
-  console.log("MeetupDurationWithMenu rendered", MeetupDurationWithMenu);
-
 
   return (
     <div

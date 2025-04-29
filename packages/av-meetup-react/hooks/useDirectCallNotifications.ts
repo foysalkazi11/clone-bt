@@ -32,7 +32,7 @@ type UseDirectCallNotificationsProps = {
     onMeetJoinSoon?: (data: { callId: string; delayMinutes: number }) => void;
     onMeetEnded?: (data: { callId: string }) => void;
     onMeetJoined?: (data: any) => void;
-    onMeetOnHold?: (data: { callId: string; userId: string }) => void;
+    onMeetOnHold?: (data: HoldDirectCallArgs) => void;
     onMeetResumeRequired?: (data: any) => void;
     onMeetNotAnswered?: (data: {
       callId: string;
