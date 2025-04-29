@@ -13,7 +13,7 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faMagnifyingGlass, faTimes } from "@fortawesome/pro-regular-svg-icons";
 
 import { useRoom } from "context/Room.context";
-import { ShareShelfSuggestionsQuery } from "@type/graphql";
+import { BasicSpaceArchive, ShareShelfSuggestionsQuery } from "@type/graphql";
 
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
@@ -95,6 +95,7 @@ const AddSharedShelf = (props: AddSharedShelfProps) => {
       defaultShelfType={shelfData.settings.archiveAccess!}
       defaultViewOnly={shelfData.archiveInfo.viewOnly!}
       defaultFlowType={shelfData.archiveInfo.archiveType!}
+      contentDefaultAccess={shelfData?.archiveInfo?.defaultMediaAccess!}
       hideModal={onHideForm}
     />
   ) : (
@@ -110,21 +111,23 @@ export default AddSharedShelf;
 
 type ArchiveFormProps = {
   selectedState: [string, Dispatch<string>];
-  showForm: (shelf: string) => void;
+  showForm: (shelf: string, data?: BasicSpaceArchive) => void;
   hideModal?: ModalProps["hideModal"];
 };
 
 type Suggestion =
   ShareShelfSuggestionsQuery["getAllSpaceArchivesForCreatingVersion"][number];
 
-const ShareShelf = (props: ArchiveFormProps) => {
+export const ShareShelf = (props: ArchiveFormProps) => {
   const { selectedState, hideModal, showForm } = props;
   const { space: spaceId } = useParams<Params>();
   const { slug: roomSlug } = useRoom();
   const [query, setQuery] = useState("");
   const [archive, setArchive] = useState<string>("");
   const [sorting, setSorting] = useState<SortingState>([]);
-
+  const [singleSpaceArchive, setSingleSpaceArchive] = useState<
+    BasicSpaceArchive | undefined
+  >();
   const { meetupId, currentMeetups, isMeetup } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
 
@@ -152,9 +155,12 @@ const ShareShelf = (props: ArchiveFormProps) => {
     fetchPolicy: "no-cache",
   });
 
-  const onSelectShelf = (id: string) => {
-    console.log(id);
+  const onSelectShelf = (id: string, data?: BasicSpaceArchive) => {
+    console.log(id, data);
     setArchive(id);
+    if (data) {
+      setSingleSpaceArchive(data);
+    }
   };
 
   const rows = useMemo(
@@ -217,7 +223,7 @@ const ShareShelf = (props: ArchiveFormProps) => {
       <button
         className={styles.shelf__btn}
         disabled={!archive}
-        onClick={() => showForm(archive)}
+        onClick={() => showForm(archive, singleSpaceArchive)}
       >
         Next
       </button>
@@ -227,15 +233,19 @@ const ShareShelf = (props: ArchiveFormProps) => {
 
 const columnHelper = createColumnHelper<Suggestion>();
 
-const getColumns = (selected: string, onSelectShelf: (id: string) => void) => [
+const getColumns = (
+  selected: string,
+  onSelectShelf: (id: string, data?: BasicSpaceArchive) => void,
+) => [
   columnHelper.accessor("_id", {
     header: "",
     size: 30,
     enableSorting: false,
 
     cell: (info) => {
-      const id = info.row.original._id!;
-      const isExist = info.row.original.alreadyExists!;
+      const original = info.row.original;
+      const id = original._id!;
+      const isExist = original.alreadyExists!;
       return (
         <label htmlFor={id} className={`${styles.custom_radio}`}>
           <input
@@ -246,7 +256,7 @@ const getColumns = (selected: string, onSelectShelf: (id: string) => void) => [
             checked={selected === id}
             disabled={isExist}
             onChange={(e) => {
-              onSelectShelf(e.target.value);
+              onSelectShelf(e.target.value, original);
             }}
           />
           <div

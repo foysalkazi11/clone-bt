@@ -7,10 +7,6 @@ import { MeetupParticipantAudio } from "@av-meetup-react/components/meetup-parti
 
 export const MeetupAudioStreams = memo(() => {
   const { state } = useMeetup();
-
-  useEffect(() => {
-    console.log("MeetupAudioStreams ==> ", state);
-  }, [state]);
   return (
     <div id="meetup-audio-streams" style={{ display: "none" }}>
       {state.remoteParticipant.map((participant) => {

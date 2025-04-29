@@ -72,6 +72,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
     variables: {
       input: { spaceId, filter: { searchTerm: query }, sortBy },
     },
+    fetchPolicy: "cache-and-network",
   });
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const [onCancelRequest] = useMutation(CANCEL_JOIN_REQUEST);
@@ -80,17 +81,21 @@ const RoomList = ({ showForm }: RoomListProps) => {
   const showJoinRoomModal = (room: TRoom) => setRequestingRoom(room);
 
   const onDeleteRoom = (roomSlug: string) => {
-    deleteRoom({
-      variables: {
-        input: {
-          spaceId,
-          spaceRoomId: roomSlug,
+    try {
+      deleteRoom({
+        variables: {
+          input: {
+            spaceId,
+            spaceRoomId: roomSlug,
+          },
         },
-      },
-      update: (cache) => {
-        cache.evict({ id: `SpaceRoomPopulated:${roomSlug}` });
-      },
-    });
+        update: (cache) => {
+          cache.evict({ id: `SpaceRoomPopulated:${roomSlug}` });
+        },
+      });
+    } catch (error) {
+      console.log(error);
+    }
   };
   const onJoinPrivateRoom = (notes: string) => {
     onRequestPrivate({
@@ -255,7 +260,7 @@ const Room = (props: RoomProps & TRoom) => {
     }
   };
   return (
-    <article className={styles.room} onClick={onRoomEnter}>
+    <article className={styles.room}>
       <aside className={styles.room__image}>
         <img
           src={roomImage?.url || "/assets/images/placeholder/blog.png"}
@@ -264,7 +269,7 @@ const Room = (props: RoomProps & TRoom) => {
       </aside>
       <div className={styles.room__content}>
         <header className={styles.room__header}>
-          <h3>
+          <h3 className="cursor-pointer" onClick={onRoomEnter}>
             {name}
             {hubSettingInfo?.settings.spaceAccess === SpaceAccessEnum.Private &&
               accessStatus !== InviteStatusType.Accepted && (
@@ -281,18 +286,18 @@ const Room = (props: RoomProps & TRoom) => {
           <span className={styles.room__action}>
             <Menu
               items={[
-                {
-                  title: "Edit",
-                  icon: faPen,
-                  handler(value) {},
-                },
-                {
-                  title: "Delete",
-                  icon: faTrash,
-                  handler(value) {
-                    onDeleteRoom(_id);
-                  },
-                },
+                // {
+                //   title: "Edit",
+                //   icon: faPen,
+                //   handler(value) {},
+                // },
+                // {
+                //   title: "Delete",
+                //   icon: faTrash,
+                //   handler(value) {
+                //     onDeleteRoom(_id);
+                //   },
+                // },
                 ...(accessStatus === InviteStatusType.Pending
                   ? [
                       {
@@ -313,9 +318,12 @@ const Room = (props: RoomProps & TRoom) => {
                 },
               ]}
             >
-              <button onClick={(e) => e.stopPropagation()}>
-                <Icon icon={faEllipsisV} />
-              </button>
+              <Icon
+                onClick={(e) => e?.stopPropagation()}
+                className="cursor-pointer"
+                icon={faEllipsisV}
+              />
+
               {/* <IconButton icon={faEllipsisV} /> */}
             </Menu>
           </span>

@@ -10,15 +10,12 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
   faCirclePlay,
   faCalendarDays as faCalendarDaysLight,
-  faCameraWeb,
   faEllipsisV,
-  faCalendarClock,
   faCopy,
   faCalendarLinesPen,
   faPenRuler,
   faCalendarCircleMinus,
   faEye,
-  faLink,
   faLinkSimple,
 } from "@fortawesome/pro-light-svg-icons";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
@@ -29,7 +26,6 @@ import {
   AVMeetupSession,
   CreatePermaLinkDto,
   AVMeetup as MeetupType,
-  ParticipantInput,
 } from "@av-meetup-core/types";
 import useNavigation from "hooks/useNavigation";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
@@ -50,20 +46,12 @@ import {
 import { useUser } from "../../../../../../../context/Auth.context";
 import { meetingJoinStatus } from "../scheduleMeetup/partials/sentInvitationList/table/TableColumns";
 import { useMeetupService } from "@av-meetup-react/contexts";
-import { MeetupNowInvitesType } from "data/spaces";
 import copyToClipboard from "utils/string/copyToClipboard";
 import notification, {
   notificationDismiss,
   notificationLoading,
 } from "library/notification";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
-import {
-  MeetForStreamInput,
-  MeetStatusEnum,
-  MeetupTypeEnum,
-  MeetUsersTypeEnum,
-} from "@type/graphql";
-import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { meetIcon, meetsDisplayCriteria } from "utils/meetup/meetupFilter";
 
 type MeetupProps = {

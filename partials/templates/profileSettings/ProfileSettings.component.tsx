@@ -5,7 +5,7 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import { faTimes } from "@fortawesome/pro-light-svg-icons";
+import { faTimes, faTrash, faTrashCan } from "@fortawesome/pro-light-svg-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -15,6 +15,7 @@ import { uploadImage, uploadImageByPath } from "utils/image/uploadImage";
 import { z } from "zod";
 import styles from "./ProfileSettings.module.scss";
 import getImage from "utils/image/getImage";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 const spaceProfileSchema = z.object({
   name: z.string(),
   description: z.string(),
@@ -25,7 +26,7 @@ const spaceProfileDefault: TSpaceProfile = {
   description: "",
 };
 
-type TEditableObject = {
+export type TEditableObject = {
   image: Image;
   discoveryImage: string;
   name: string;
@@ -44,6 +45,8 @@ export type ProfileSettingsProps = {
   profileUpdateLoading: boolean;
   headerTitle: string;
   contentTitle: string;
+  onDelete?: () => void;
+  onDeleteLoading?: boolean;
 };
 
 const ProfileSettings = (props: ProfileSettingsProps) => {
@@ -134,9 +137,9 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
             onClick={methods.handleSubmit(onSpaceChange)}
           /> 
         </Actionbar> */}
-        <form
+        <div
           className={styles.form}
-          onSubmit={methods.handleSubmit(onSpaceChange)}
+          // onSubmit={methods.handleSubmit(onSpaceChange)}
         >
           <div className={styles.form__contentContainer}>
             <div>
@@ -152,96 +155,144 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
                 className="mb-10"
               />
             </div>
-
-            <div className={styles.uploadFileContainer}>
-              <div>
-                <fieldset className={styles.upload}>
-                  <h3 className={styles.form__title}>Banner</h3>
-                  <p>
-                    Recommended <strong>1200x360</strong>
-                  </p>
-                  <div className={styles.upload__banner}>
-                    {banner ? (
-                      <div className={styles.upload__preview}>
-                        <IconButton
-                          icon={faTimes}
-                          variant="primary"
-                          size={20}
-                          iconSize={12}
-                          onClick={() => setBanner("")}
-                        />
-                        <img src={getImage(banner)} alt="" />
-                      </div>
-                    ) : (
-                      <label>
-                        <p>
-                          Drag and drop file here or <i>browse</i> to choose
-                          file
-                        </p>
-                        <input
-                          type="file"
-                          onChange={(e) => setBanner(e.target.files?.[0]!)}
-                        />
-                      </label>
-                    )}
-                  </div>
-                </fieldset>
+            <div>
+              <div className={styles.uploadFileContainer}>
+                <div>
+                  <fieldset className={styles.upload}>
+                    <h3 className={styles.form__title}>Banner</h3>
+                    <p>
+                      Recommended <strong>1200x360</strong>
+                    </p>
+                    <div className={styles.upload__banner}>
+                      {banner ? (
+                        <div className={styles.upload__preview}>
+                          <IconButton
+                            icon={faTimes}
+                            variant="primary"
+                            size={20}
+                            iconSize={12}
+                            onClick={() => setBanner("")}
+                          />
+                          <img src={getImage(banner)} alt="" />
+                        </div>
+                      ) : (
+                        <label>
+                          <p>
+                            Drag and drop file here or <i>browse</i> to choose
+                            file
+                          </p>
+                          <input
+                            type="file"
+                            onChange={(e) => setBanner(e.target.files?.[0]!)}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </fieldset>
+                </div>
+                <div>
+                  <fieldset className={styles.upload}>
+                    <h3 className={styles.form__title}>Thumbnail</h3>
+                    <p>
+                      Recommended <strong>640x360</strong>
+                    </p>
+                    <div className={styles.upload__discovery}>
+                      {image ? (
+                        <div className={styles.upload__preview}>
+                          <IconButton
+                            type="button"
+                            icon={faTimes}
+                            variant="primary"
+                            size={20}
+                            iconSize={12}
+                            onClick={() => setImage(null)}
+                          />
+                          <img src={getImage(image)} alt="" />
+                        </div>
+                      ) : (
+                        <label>
+                          <p>
+                            Drag and drop file here or <i>browse</i> to choose
+                            file
+                          </p>
+                          <input
+                            type="file"
+                            onChange={(e) => setImage(e.target.files?.[0]!)}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </fieldset>
+                </div>
               </div>
-              <div>
-                <fieldset className={styles.upload}>
-                  <h3 className={styles.form__title}>Thumbnail</h3>
-                  <p>
-                    Recommended <strong>640x360</strong>
-                  </p>
-                  <div className={styles.upload__discovery}>
-                    {image ? (
-                      <div className={styles.upload__preview}>
-                        <IconButton
-                          type="button"
-                          icon={faTimes}
-                          variant="primary"
-                          size={20}
-                          iconSize={12}
-                          onClick={() => setImage(null)}
-                        />
-                        <img src={getImage(image)} alt="" />
-                      </div>
-                    ) : (
-                      <label>
-                        <p>
-                          Drag and drop file here or <i>browse</i> to choose
-                          file
-                        </p>
-                        <input
-                          type="file"
-                          onChange={(e) => setImage(e.target.files?.[0]!)}
-                        />
-                      </label>
-                    )}
-                  </div>
-                </fieldset>
-              </div>
+              {/* <div className={styles.submitBtn}>
+                <Button
+                  type="submit"
+                  align="center"
+                  variant="contained"
+                  color="primary"
+                  butSize="md"
+                  style={{ backgroundColor: "var(--color-warning)" }}
+                  // onClick={handleInvite}
+                  disabled={props.profileUpdateLoading}
+                >
+                  {props.profileUpdateLoading ? (
+                    <Spinner size={24} />
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <Icon icon={faTrashCan} color="white" />
+                      <span> Delete</span>
+                    </div>
+                  )}
+                </Button>
+              </div> */}
             </div>
           </div>
 
           <div className={styles.submitBtn}>
             <Button
-              type="submit"
+              type="button"
+              align="center"
+              variant="contained"
+              color="primary"
+              butSize="md"
+              style={{ backgroundColor: "var(--color-warning)" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                props?.onDelete && props?.onDelete();
+              }}
+              disabled={props.onDeleteLoading}
+            >
+              {props?.onDeleteLoading ? (
+                <span>
+                  <Spinner size={24} />
+                </span>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Icon icon={faTrashCan} color="white" />
+                  <span> Delete</span>
+                </div>
+              )}
+            </Button>
+            <Button
+              type="button"
               align="center"
               variant="contained"
               color="secondary"
               width={220}
-              // onClick={handleInvite}
+              onClick={methods.handleSubmit(onSpaceChange)}
               disabled={props.profileUpdateLoading}
             >
               {props.profileUpdateLoading ? (
-                <Spinner size={24} />
+                <span>
+                  <Spinner size={24} />
+                </span>
               ) : (
                 "Save Profile"
               )}
             </Button>
           </div>
-        </form>
+        </div>
       </FormProvider>
     </SpaceWrapper>
   );

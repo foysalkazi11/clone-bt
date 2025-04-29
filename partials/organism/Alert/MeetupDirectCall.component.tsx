@@ -1,10 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useUser } from "context/Auth.context";
-import useCallNotification from "context/Notification/useCallNotification";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import useNavigation from "hooks/useNavigation";
-import routes from "routes";
+import { useParams, useRouter } from "next/navigation";
 import { playRingtone } from "utils/ui/playNotification";
 import {
   directCallDefaultData,
@@ -14,9 +10,9 @@ import {
 import { useMeetup } from "@av-meetup-react/contexts";
 import MeetupCallCard, {
   DirectCallActionButtons,
-  DirectCallProps,
   FeedbackText,
   FeedbackTextProps,
+  MeetupCallCardProps,
 } from "./MeetupCallCard.component";
 import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
@@ -33,7 +29,6 @@ import {
   faUserPlus,
   faWebcam,
 } from "@fortawesome/pro-light-svg-icons";
-import { useBanner } from "context/Banner.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ReactDOM from "react-dom";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
@@ -41,8 +36,9 @@ import styles from "./MeetupDirectCall.module.scss";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
-import { MeetStatusEnum } from "@type/graphql";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import useCountUp from "hooks/utils/useCountUp";
+import useCountDown from "hooks/utils/useCountDown";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
@@ -104,7 +100,7 @@ const MeetupDirectCall = () => {
       },
       onMeetAccepted: async (data) => {
         console.log("onMeetAccepted", data);
-
+        endRingtone();
         setDirectCallState((pre) => ({
           ...pre,
           callViewType: "Banner",
@@ -145,6 +141,7 @@ const MeetupDirectCall = () => {
       },
 
       onMeetRejected: (data) => {
+        endRingtone();
         console.log("onMeetRejected", data);
         setDirectCallState((pre) => ({
           ...pre,
@@ -161,7 +158,8 @@ const MeetupDirectCall = () => {
         }, 3000);
       },
       onMeetNotAnswered: (data) => {
-        console.log("onMeetRejected", data);
+        endRingtone();
+        console.log("onMeetNotAnswered", data);
         setDirectCallState((pre) => ({
           ...pre,
           currentStatus: DirectCallEventEnum.NotAnswered,
@@ -177,6 +175,7 @@ const MeetupDirectCall = () => {
         }, 3000);
       },
       onMeetJoinSoon: (data) => {
+        endRingtone();
         console.log("onMeetJoinSoon", data);
         setDirectCallState((pre) => ({
           ...pre,
@@ -201,7 +200,7 @@ const MeetupDirectCall = () => {
       },
       onMeetHangup: (data) => {
         console.log("onMeetHangup", data);
-
+        endRingtone();
         setDirectCallState((pre) => ({
           ...pre,
           ...directCallDefaultData,
@@ -209,9 +208,11 @@ const MeetupDirectCall = () => {
       },
 
       onMeetJoined: (data) => {
+        endRingtone();
         console.log("onMeetJoined", data);
       },
       onMeetOnHold: (data) => {
+        endRingtone();
         console.log("onMeetOnHold", data);
         setDirectCallState((pre) => ({
           ...pre,
@@ -224,6 +225,11 @@ const MeetupDirectCall = () => {
       },
       onMeetResumeRequired: (data) => {
         console.log("onMeetResumeRequired", data);
+        if (userSide === "Receiver") {
+          if (ringtone) {
+            playRingtone(ringtone, 5000, () => {});
+          }
+        }
         setDirectCallState((pre) => ({
           ...pre,
           currentStatus: DirectCallEventEnum.Resumed,
@@ -231,9 +237,6 @@ const MeetupDirectCall = () => {
             ? { ...pre?.currentFeedbackData, ...data }
             : data,
         }));
-        if (ringtone && !callerData) {
-          playRingtone(ringtone, 5000, () => {});
-        }
       },
     },
   });
@@ -279,7 +282,7 @@ const MeetupDirectCall = () => {
     return feedback;
   }, [currentStatus, joiningSoonDelayMinutes]);
 
-  const directCallProps: DirectCallProps = useMemo(() => {
+  const directCallProps: MeetupCallCardProps = useMemo(() => {
     return {
       feedBackText: <FeedbackText {...feedBackText} />,
       startRingTone: userSide === "Caller" ? false : true,
@@ -326,6 +329,7 @@ const MeetupDirectCall = () => {
               });
             },
       onReject: async () => {
+        endRingtone();
         try {
           await reject({
             callId: currentFeedbackData?.callId,
@@ -337,18 +341,17 @@ const MeetupDirectCall = () => {
             ...pre,
             ...directCallDefaultData,
           }));
-          endRingtone();
         } catch (error) {
           console.log(error);
         }
       },
-      onJoiningSoon: (delayMinutes: number) => {
-        joinSoon({
+      onJoiningSoon: async (delayMinutes: number) => {
+        endRingtone();
+        await joinSoon({
           callId: currentFeedbackData?.callId,
           userId: currentFeedbackData?.receiverId || receiverData?.userId,
           delayMinutes,
         });
-        endRingtone();
       },
       onHangup: async () => {
         endRingtone();
@@ -491,6 +494,19 @@ const MeetupDirectCall = () => {
           };
         }
         break;
+      case DirectCallEventEnum.Resumed:
+        if (userSide === "Caller") {
+          info = {
+            title: `You are on a call with ${receiverData?.displayName}`,
+            description: "Call is Active",
+          };
+        } else {
+          info = {
+            title: `You are on a call with ${callerData?.displayName}`,
+            description: "Call is Active",
+          };
+        }
+        break;
       case DirectCallEventEnum.OnHold:
         if (userSide === "Caller") {
           info = {
@@ -580,7 +596,7 @@ interface BannerProps {
   banners: TBanner[];
   // removeBanner: (id: string) => void;
   directCallData: DirectCallState;
-  directCallProps: DirectCallProps;
+  directCallProps: MeetupCallCardProps;
 }
 const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
   const [mounted, setMounted] = React.useState(false);
@@ -600,38 +616,120 @@ const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
 const Banner = (props: BannerProps) => {
   const { banners, directCallData, directCallProps } = props;
   const router = useRouter();
+  const {
+    time: countUpTime,
+    start: startCountUp,
+    stop: stopCountUp,
+    reset: resetCountUp,
+  } = useCountUp();
+  const {
+    time: countDownTime,
+    start: startCountDown,
+    stop: stopCountDown,
+    reset: resetCountDown,
+  } = useCountDown(directCallData?.joiningSoonDelayMinutes || 0);
 
-  const actions = (bannerVariant: DirectCallEventEnum) => {
-    let jsx: React.ReactNode = null;
-    switch (bannerVariant) {
-      case DirectCallEventEnum.Accepted:
-        const timeStamp = directCallData?.meetInfo?.session?.startedAt;
+  // Use useEffect hooks to control timer state changes
+  // useEffect(() => {
+  //   const hasOnHoldBanner = banners.some(
+  //     (banner) => banner.variant === DirectCallEventEnum.OnHold,
+  //   );
 
-        jsx = (
-          <MeetupDurationWithMenu
-            startTime={timeStamp ? timeStamp.toString() : Date.now().toString()}
-            endCall={directCallProps?.onLeaveMeeting}
-            endCallForAll={directCallProps?.onLeaveMeetingForAll}
-          />
-        );
-        break;
-      case DirectCallEventEnum.OnHold || DirectCallEventEnum.JoinSoon:
-        jsx = (
-          <div className="border border-[var(--border)] border-solid w-auto max-w-[190px]">
+  //   if (hasOnHoldBanner) {
+  //     startCountUp();
+  //   } else {
+  //     stopCountUp();
+  //   }
+
+  //   return () => {
+  //     stopCountUp();
+  //   };
+  // }, [banners, startCountUp, stopCountUp]);
+
+  // useEffect(() => {
+  //   const joinSoonBanner = banners.find(
+  //     (banner) => banner.variant === DirectCallEventEnum.JoinSoon,
+  //   );
+
+  //   if (joinSoonBanner) {
+  //     resetCountDown(directCallData?.joiningSoonDelayMinutes || 0);
+  //     startCountDown();
+  //   } else {
+  //     stopCountDown();
+  //   }
+
+  //   return () => {
+  //     stopCountDown();
+  //   };
+  // }, [
+  //   banners,
+  //   directCallData?.joiningSoonDelayMinutes,
+  //   resetCountDown,
+  //   startCountDown,
+  //   stopCountDown,
+  // ]);
+
+  // Extract action rendering to a memoized function
+  const renderActions = React.useCallback(
+    (banner: TBanner) => {
+      if (!banner?.variant) return null;
+
+      switch (banner.variant) {
+        case DirectCallEventEnum.Accepted:
+          const timeStamp = directCallData?.meetInfo?.session?.startedAt;
+          return (
+            <MeetupDurationWithMenu
+              startTime={
+                timeStamp ? timeStamp.toString() : Date.now().toString()
+              }
+              endCall={directCallProps?.onLeaveMeeting}
+              endCallForAll={directCallProps?.onLeaveMeetingForAll}
+            />
+          );
+
+        case DirectCallEventEnum.JoinSoon:
+          return (
+            <div className="flex items-center gap-4">
+              <DirectCallActionButtons
+                {...directCallProps}
+                showActionBtnLabel={false}
+                className="bg-[var(--color-warning-light)]"
+              />
+              <span className="text-sm">{countDownTime}</span>
+            </div>
+          );
+
+        case DirectCallEventEnum.OnHold:
+          return (
+            <div className="flex items-center gap-4">
+              <DirectCallActionButtons
+                {...directCallProps}
+                showActionBtnLabel={false}
+                className="bg-[var(--color-warning-light)]"
+              />
+              <span className="text-sm">{countUpTime}</span>
+            </div>
+          );
+        case DirectCallEventEnum.Resumed:
+          return (
             <DirectCallActionButtons
               {...directCallProps}
               showActionBtnLabel={false}
+              className="bg-[var(--color-warning-light)]"
             />
-          </div>
-        );
-        break;
+          );
 
-      default:
-        break;
-    }
-
-    return jsx;
-  };
+        default:
+          return null;
+      }
+    },
+    [
+      countDownTime,
+      countUpTime,
+      directCallData?.meetInfo?.session?.startedAt,
+      directCallProps,
+    ],
+  );
   return (
     <ul>
       {banners.map((banner) => (
@@ -647,7 +745,7 @@ const Banner = (props: BannerProps) => {
               <p>{banner.description}</p>
             </div>
             <div className="banner__actions">
-              {actions(banner?.variant)}
+              {renderActions(banner)}
               {/* {banner.actions?.map((action) => (
                 <button
                   key={action.label}
@@ -687,9 +785,18 @@ const MeetupDurationWithMenu = ({
   endCall = () => {},
   endCallForAll = () => {},
 }: MeetupDurationWithMenuProps) => {
-  const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
-    useTimeTracker(new Date(Number(startTime) || Date.now()));
+  const stableStartTime = React.useRef(new Date(Number(startTime) || Date.now()));
+const {
+  clock,
+  timer,
+  duration,
+  resetTimer,
+  timerRunning,
+  toggleTimer,
+} = useTimeTracker(stableStartTime.current);
+
   const { state, actions } = useMeetup();
+  
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
       {
@@ -736,6 +843,9 @@ const MeetupDurationWithMenu = ({
     ];
     return menu;
   }, [actions, endCall, endCallForAll, state.isMicrophoneEnabled]);
+
+  console.log("MeetupDurationWithMenu rendered", MeetupDurationWithMenu);
+
 
   return (
     <div

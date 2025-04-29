@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import {
   useMeetupService,
   usePusher,
@@ -8,7 +8,7 @@ import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
 import { InitiateDirectCallArgs } from "@av-meetup-core/schemas/mutations/initate-direct-call.graphql";
 import { AcceptDirectCallArgs } from "@av-meetup-core/schemas/mutations/accept-direct-call.graphql";
 import { RejectDirectCallArgs } from "@av-meetup-core/schemas/mutations/reject-direct-call.graphql";
-import { HoldCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
+import { HoldDirectCallArgs } from "@av-meetup-core/schemas/mutations/hold-direct-call.graphql";
 import {
   EndDirectCallArgs,
   HangupDirectCallArgs,
@@ -66,6 +66,7 @@ export function useDirectCallNotifications({
   const { actions } = useMeetup();
   const channel = usePusherChannel(`user-${userId}`);
   const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
+
   const sendMessage = useCallback(
     (message: string) => {
       const event_name = DirectCallEventEnum.Message;
@@ -99,9 +100,18 @@ export function useDirectCallNotifications({
   );
 
   useEffect(() => {
+    if (channel) {
+      const events = ["resume-joined", "notAnswered", "intitated"];
+      events.forEach((event) => {
+        channel.bind(event, (data: any) => console.log(`🔔 ${event}:`, data));
+      });
+    }
+  }, [channel]);
+
+  useEffect(() => {
     if (callbacks.onMeetInitiated)
       channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
-    console.log("On meet initiated triggered:", callbacks);
+    // console.log("On meet initiated triggered:", callbacks);
     if (callbacks.onMeetAccepted)
       channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
     if (callbacks.onMeetRejected)
@@ -110,20 +120,20 @@ export function useDirectCallNotifications({
       channel?.bind(DirectCallEventEnum.Ended, callbacks.onMeetEnded);
     if (callbacks.onMeetJoined)
       channel?.bind(DirectCallEventEnum.Joined, callbacks.onMeetJoined);
-    // if (callbacks.onMeetJoinSoon)
-    //   channel?.bind(DirectCallEventEnum.JoinSoon, callbacks.onMeetJoinSoon);
+    if (callbacks.onMeetJoinSoon)
+      channel?.bind(DirectCallEventEnum.JoinSoon, callbacks.onMeetJoinSoon);
     if (callbacks.onMeetOnHold)
       channel?.bind(DirectCallEventEnum.OnHold, callbacks.onMeetOnHold);
     if (callbacks.onMeetResumeRequired)
-      channel?.bind(
-        DirectCallEventEnum.Resumed,
-        callbacks.onMeetResumeRequired,
-      );
+      channel?.bind(DirectCallEventEnum.Resumed, (data: any) => {
+        console.log("🔄 onMeetResumeRequired event received -- :", data);
+        callbacks.onMeetResumeRequired?.(data);
+      });
     if (callbacks.onMeetNotAnswered)
-      channel?.bind(
-        DirectCallEventEnum.NotAnswered,
-        callbacks.onMeetNotAnswered,
-      );
+      channel?.bind(DirectCallEventEnum.NotAnswered, (data: any) => {
+        console.log("📵 onMeetNotAnswered event received  -- :", data);
+        callbacks.onMeetNotAnswered?.(data);
+      });
     if (callbacks.onMeetHangup)
       channel?.bind(DirectCallEventEnum.Hangup, callbacks.onMeetHangup);
 
@@ -226,11 +236,10 @@ export function useDirectCallNotifications({
         }
 
         await actions.joinMeetup(meetupInfo.id, meetupInfo.spaceId, {
-          audio: true, // or false, depending on user choice
+          audio: true,
         });
       } catch (error) {
         console.error("Error joining call:", error);
-        // optionally show user error UI or toast
       }
     },
     [service, actions],
@@ -244,8 +253,9 @@ export function useDirectCallNotifications({
   );
 
   const hold = useCallback(
-    (data: HoldCallArgs) => {
-      return service?.holdCall(data);
+    (data: HoldDirectCallArgs) => {
+      console.log("Hold called with:", data);
+      return service?.onMeetOnHold(data);
     },
     [service],
   );

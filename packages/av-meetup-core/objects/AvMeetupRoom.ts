@@ -473,34 +473,52 @@ export class AvMeetupRoom extends Room {
   }
 
   private async getScreenShareTrack(options?: ScreenShareCaptureOptions) {
+    console.log("📥 Attempting to get screen share track...");
+
     const screenTracks =
       await this.localParticipant.createScreenTracks(options);
-    return screenTracks.find(
+    console.log("🎥 Available screen tracks:", screenTracks);
+
+    const screenTrack = screenTracks.find(
       (item) => item.source === Track.Source.ScreenShare,
     );
+
+    console.log("✅ Selected screen share track:", screenTrack);
+    return screenTrack;
   }
 
-  private publishTrack = async (track: LocalTrack) => {
+  private async publishTrack(track: LocalTrack) {
     if (track) {
+      console.log("📤 Publishing track:", track);
       this.localTracks.push(track);
       await this.localParticipant.publishTrack(track);
+      console.log("✅ Track published");
+    } else {
+      console.warn("⚠️ Tried to publish undefined track");
     }
-  };
+  }
 
-  private unpublishTrack = async (track: LocalTrack) => {
+  private async unpublishTrack(track: LocalTrack) {
     if (track) {
+      console.log("🗑️ Unpublishing track:", track);
       await this.localParticipant.unpublishTrack(track);
       this.localTracks = this.localTracks.filter((item) => item !== track);
       track.stop();
+      console.log("✅ Track unpublished and stopped");
     }
-  };
+  }
 
   private getActivePresenters = () => {
     const presenters: Participant[] = [];
     if (this.localParticipant.isScreenShareEnabled) {
+      console.log(
+        "🧑‍💻 Local participant is sharing screen:",
+        this.localParticipant.identity,
+      );
       presenters.push(this.localParticipant);
     }
     presenters.push(...Array.from(this.remoteParticipants.values()));
+
     return presenters;
   };
 }

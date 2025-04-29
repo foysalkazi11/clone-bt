@@ -4,10 +4,10 @@ import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCache
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import {
-  
   CreateMeetupInput,
   CreateMeetupParticipantInput,
-  MeetupUpdateInput,CreateDirectCallDto
+  MeetupUpdateInput,
+  CreateDirectCallDto,
 } from "@av-meetup-core/types";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { addDirectMessageToThread } from "@graphql/cache/_message";
@@ -27,6 +27,7 @@ import { useParams, useRouter } from "next/navigation";
 import React from "react";
 import routes from "routes";
 import { useCreateChatId } from "../direct-message/useStartConversation";
+import { useMeetupContext } from "context/Meetup.context";
 
 export const useToCreateNewMeetup = () => {
   const { service } = useMeetup();
@@ -154,26 +155,42 @@ export type TOneToOneMeetupInput = {
 
 export const useToCreateOneToOneMeetup = () => {
   const handleCreateNewMeetup = useToCreateNewMeetup();
- //const handleGetAllSessions=useToGetAllSessions();
-    //const handledirectcallmeetup = useToCreateNewMeetdiresctcallup();
+  //const handleGetAllSessions=useToGetAllSessions();
+  //const handledirectcallmeetup = useToCreateNewMeetdiresctcallup();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const { space, room } = useParams();
   const [crateMeetupLoading, setCreateMeetupLoading] = React.useState(false);
-  const { id: receiverId, name } = useUser();
+  const user = useUser();
   const router = useRouter();
   const navigation = useNavigation();
   const isRoom = room !== "room";
   const handleCreateChatId = useCreateChatId();
+  const { meetupDirectMeet } = useMeetupContext();
 
   const handleCreateOneToOneMeetup = async (
     member: Member,
     participants?: CreateMeetupParticipantInput[] | undefined,
   ) => {
+    meetupDirectMeet.setDirectMeetState({
+      ...meetupDirectMeet?.state,
+      show: true,
+      userSide: "Caller",
+      callerData: {
+        userId: user?.id,
+        displayName: user?.name,
+        ...user,
+      },
+      receiverData: {
+        ...member,
+        userId: member?._id,
+      },
+    });
+
     const dataToSend: CreateMeetupInput = {
       spaceId: (space as string) || "",
       roomId: isRoom ? (room as string) : "",
-      title: `${member?.displayName || ""} and ${name || ""} `,
-      description: `Meeting with ${member?.displayName} and ${name || ""}`,
+      title: `${member?.displayName || ""} and ${user?.name || ""} `,
+      description: `Meeting with ${member?.displayName} and ${user?.name || ""}`,
       type: AVMeetupType.DMMeet,
       participants: participants?.length
         ? [...participants]
@@ -209,12 +226,13 @@ export const useToCreateOneToOneMeetup = () => {
         meetStatus: MeetStatusEnum.Created,
         chatId: chatId?.createNewChat || "",
         receiverId: chatId?.createNewChat || "",
+        // shelfIds: [],
       };
 
       const data = await handleCreateMeetupForStream(
         input,
         (cache, message) => {
-          const isMyMessage = message.senderId === receiverId;
+          const isMyMessage = message.senderId === user?.id;
           // console.log(message, isMyMessage);
 
           if (isMyMessage) {
@@ -224,21 +242,29 @@ export const useToCreateOneToOneMeetup = () => {
       );
 
       setCreateMeetupLoading(false);
+      meetupDirectMeet.setDirectMeetState((pre) => ({
+        ...pre,
+        currentFeedbackData: {
+          ...pre?.currentFeedbackData,
+          meetupId: input?.meetId,
+          ...input,
+        },
+      }));
       // return response;
-      router.push(
-        navigation.toSpace({
-          space: "home",
-          page: routes.library.messages,
-          extension: [
-            chatId?.createNewChat || data?.chatId || "",
-            "conversation",
-            "mirror",
-          ],
-          queryParams: {
-            meetup: response?.id || "",
-          },
-        }),
-      );
+      // router.push(
+      //   navigation.toSpace({
+      //     space: "home",
+      //     page: routes.library.messages,
+      //     extension: [
+      //       chatId?.createNewChat || data?.chatId || "",
+      //       "conversation",
+      //       "mirror",
+      //     ],
+      //     queryParams: {
+      //       meetup: response?.id || "",
+      //     },
+      //   }),
+      // );
 
       // router.push(
       //   navigation.toSpace({
@@ -260,107 +286,106 @@ export const useToCreateOneToOneMeetup = () => {
     }
   };
 
-//     member: Member,
-//     participants?: CreateMeetupParticipantInput[] | undefined,
-//   ) => {
+  //     member: Member,
+  //     participants?: CreateMeetupParticipantInput[] | undefined,
+  //   ) => {
 
+  // //    const participant: CreateParticipantDto = {
 
-// //    const participant: CreateParticipantDto = {
- 
-// //   email: member.email,
-// //   id: member._id,
-  
-// // };
-// handleGetAllSessions();
-// handleGetAllSessions("6780bee03058ece8e8183c34");
-    
-//     const dataToSend: CreateDirectCallDto = {
-//       spaceId: (space as string) || "",
-//       roomId: isRoom ? (room as string) : "",
-//       to:  participants?.length
-//         ? [...participants]
-//         : [
-//             {
-//               id: member?._id || "",
-//               email: member?.email || "",
-//             },
-//           ],
-//     };
-// console.log("member",member,dataToSend);
-//     setCreateMeetupLoading(true);
-//     try {
-//       const response = await handledirectcallmeetup(dataToSend);
-//       const chatId = await handleCreateChatId(
-//         participants?.length
-//           ? participants?.map((participant) => participant.id)
-//           : [member?._id!],
-//       );
+  // //   email: member.email,
+  // //   id: member._id,
 
-//       const input: MeetForStreamInput = {
-//         meetId: response.id || "",
-//         name: response.title,
-//         description: response.description || "",
-//         // tenant: tenant as string,
-//         space: space as string,
-//         // spaceId: "",
-//         room: isRoom ? (room as string) : null,
-//         // createdBy: userId,
-//         meetUsersType: MeetUsersTypeEnum.OneToOne,
-//         meetupType: MeetupTypeEnum.Meet,
-//         //    users: selectedUsers?.map((user) => user?._id),
-//         meetStatus: MeetStatusEnum.Created,
-//         chatId: chatId?.createNewChat || "",
-//         receiverId: chatId?.createNewChat || "",
-//       };
+  // // };
+  // handleGetAllSessions();
+  // handleGetAllSessions("6780bee03058ece8e8183c34");
 
-//       const data = await handleCreateMeetupForStream(
-//         input,
-//         (cache, message) => {
-//           const isMyMessage = message.senderId === receiverId;
-//           // console.log(message, isMyMessage);
+  //     const dataToSend: CreateDirectCallDto = {
+  //       spaceId: (space as string) || "",
+  //       roomId: isRoom ? (room as string) : "",
+  //       to:  participants?.length
+  //         ? [...participants]
+  //         : [
+  //             {
+  //               id: member?._id || "",
+  //               email: member?.email || "",
+  //             },
+  //           ],
+  //     };
+  // console.log("member",member,dataToSend);
+  //     setCreateMeetupLoading(true);
+  //     try {
+  //       const response = await handledirectcallmeetup(dataToSend);
+  //       const chatId = await handleCreateChatId(
+  //         participants?.length
+  //           ? participants?.map((participant) => participant.id)
+  //           : [member?._id!],
+  //       );
 
-//           if (isMyMessage) {
-//             addDirectMessageToThread(cache, message);
-//           }
-//         },
-//       );
+  //       const input: MeetForStreamInput = {
+  //         meetId: response.id || "",
+  //         name: response.title,
+  //         description: response.description || "",
+  //         // tenant: tenant as string,
+  //         space: space as string,
+  //         // spaceId: "",
+  //         room: isRoom ? (room as string) : null,
+  //         // createdBy: userId,
+  //         meetUsersType: MeetUsersTypeEnum.OneToOne,
+  //         meetupType: MeetupTypeEnum.Meet,
+  //         //    users: selectedUsers?.map((user) => user?._id),
+  //         meetStatus: MeetStatusEnum.Created,
+  //         chatId: chatId?.createNewChat || "",
+  //         receiverId: chatId?.createNewChat || "",
+  //       };
 
-//       setCreateMeetupLoading(false);
-//       // return response;
-//       router.push(
-//         navigation.toSpace({
-//           space: "home",
-//           page: routes.library.messages,
-//           extension: [
-//             chatId?.createNewChat || data?.chatId || "",
-//             "conversation",
-//             "mirror",
-//           ],
-//           queryParams: {
-//             meetup: response?.id || "",
-//           },
-//         }),
-//       );
+  //       const data = await handleCreateMeetupForStream(
+  //         input,
+  //         (cache, message) => {
+  //           const isMyMessage = message.senderId === receiverId;
+  //           // console.log(message, isMyMessage);
 
-//       // router.push(
-//       //   navigation.toSpace({
-//       //     page: routes.library.participants,
-//       //     extension: [member?._id!, "mirror"],
-//       //     queryParams: {
-//       //       [SearchParams.MEMBER_NAME]: member?.displayName!,
-//       //       meetup: response?.id || "",
-//       //       chatId: data?.chatId || "",
-//       //     },
-//       //   }),
-//       // );
-//     } catch (error: any) {
-//       setCreateMeetupLoading(false);
-//       console.log(error);
+  //           if (isMyMessage) {
+  //             addDirectMessageToThread(cache, message);
+  //           }
+  //         },
+  //       );
 
-//       //throw new Error(error);
-//       notification("error", error?.message || "Create Meetup Failed");
-//     }
-//   };
+  //       setCreateMeetupLoading(false);
+  //       // return response;
+  //       router.push(
+  //         navigation.toSpace({
+  //           space: "home",
+  //           page: routes.library.messages,
+  //           extension: [
+  //             chatId?.createNewChat || data?.chatId || "",
+  //             "conversation",
+  //             "mirror",
+  //           ],
+  //           queryParams: {
+  //             meetup: response?.id || "",
+  //           },
+  //         }),
+  //       );
+
+  //       // router.push(
+  //       //   navigation.toSpace({
+  //       //     page: routes.library.participants,
+  //       //     extension: [member?._id!, "mirror"],
+  //       //     queryParams: {
+  //       //       [SearchParams.MEMBER_NAME]: member?.displayName!,
+  //       //       meetup: response?.id || "",
+  //       //       chatId: data?.chatId || "",
+  //       //     },
+  //       //   }),
+  //       // );
+  //     } catch (error: any) {
+  //       setCreateMeetupLoading(false);
+  //       console.log(error);
+
+  //       //throw new Error(error);
+  //       notification("error", error?.message || "Create Meetup Failed");
+  //     }
+  //   };
   return { handleCreateOneToOneMeetup, crateMeetupLoading };
 };
 
