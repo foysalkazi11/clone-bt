@@ -164,7 +164,7 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
             toggler={toggleTab}
             setTogglerFunc={setToggleTab}
             leftToggleHeading="Details"
-            rightToggleHeading="Comments"
+            rightToggleHeading="Stream"
             headingStyle={{
               padding: "15px 5px",
             }}

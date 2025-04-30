@@ -8,8 +8,7 @@
     flex-grow: 1;
     margin: 0 3.125rem;
   }
-  & > div,
-  main {
+  & > main {
     min-height: 100vh;
     padding-top: 3.75rem;
     @include respond(md) {
