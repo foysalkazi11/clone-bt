@@ -138,10 +138,10 @@ export type AdminMessageFilter = {
   inviteCategory?: InputMaybe<InviteCategoryEnum>;
   inviteIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   inviteRole?: InputMaybe<Array<RoleType>>;
-  inviteSentDate?: InputMaybe<JoinDateFilterObject>;
+  inviteSentDate?: InputMaybe<DateFilterObject>;
   searchText?: InputMaybe<Scalars["String"]["input"]>;
   status?: InputMaybe<Array<InviteStatusType>>;
-  statusUpdateDate?: InputMaybe<JoinDateFilterObject>;
+  statusUpdateDate?: InputMaybe<DateFilterObject>;
 };
 
 export type AdminMessageSendData = {
@@ -467,6 +467,18 @@ export enum BlogApproveStatusEnum {
   Published = "PUBLISHED",
   Scheduled = "SCHEDULED",
   Submitted = "SUBMITTED",
+}
+
+export enum BlogStatusEnum {
+  Draft = "DRAFT",
+  Published = "PUBLISHED",
+  Scheduled = "SCHEDULED",
+}
+
+export enum BlogTypeEnum {
+  All = "ALL",
+  Blog = "BLOG",
+  Doc = "DOC",
 }
 
 export type BreadCrumb = {
@@ -1248,6 +1260,13 @@ export type CreateUserReferenceInput = {
   roleType: RoleType;
 };
 
+export type DateFilterObject = {
+  after?: InputMaybe<Scalars["String"]["input"]>;
+  at?: InputMaybe<Scalars["String"]["input"]>;
+  before?: InputMaybe<Scalars["String"]["input"]>;
+  between?: InputMaybe<BetweenObjet>;
+};
+
 export type DeleteSpaceArchiveInput = {
   archiveId: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1540,11 +1559,15 @@ export type FacilitatorInput = {
 };
 
 export type FileBundleFilter = {
+  blogStatus?: InputMaybe<BlogStatusEnum>;
+  blogType?: InputMaybe<BlogTypeEnum>;
+  date?: InputMaybe<DateFilterObject>;
   /**   sortBy: FileBundleSortEnum */
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   mediaType?: InputMaybe<MediaTypeEnum>;
   onlineStatus?: InputMaybe<OnlineStatusEnum>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  smartCollection?: InputMaybe<SmartCollectionEnum>;
   spaceObjectIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1642,7 +1665,7 @@ export type FileType = {
 
 export type FilterInviteInput = {
   inviteRole?: InputMaybe<Array<RoleType>>;
-  inviteSentDate?: InputMaybe<JoinDateFilterObject>;
+  inviteSentDate?: InputMaybe<DateFilterObject>;
   order?: InputMaybe<ModelSortDirection>;
   searchText?: InputMaybe<Scalars["String"]["input"]>;
   status?: InputMaybe<Array<InviteStatusType>>;
@@ -1727,6 +1750,7 @@ export type GetAllSpaceBlogInput = {
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   filter?: InputMaybe<FileBundleFilter>;
   forCard?: InputMaybe<Scalars["Boolean"]["input"]>;
+  getAll?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -1812,7 +1836,7 @@ export type GetSpaceInput = {
   /**  done */
   isFeatured?: InputMaybe<Scalars["Boolean"]["input"]>;
   /**  done */
-  joinDate?: InputMaybe<JoinDateFilterObject>;
+  joinDate?: InputMaybe<DateFilterObject>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
   searchText?: InputMaybe<Scalars["String"]["input"]>;
@@ -2116,13 +2140,6 @@ export enum IssueEnum {
   Task = "TASK",
   Todo = "TODO",
 }
-
-export type JoinDateFilterObject = {
-  after?: InputMaybe<Scalars["String"]["input"]>;
-  at?: InputMaybe<Scalars["String"]["input"]>;
-  before?: InputMaybe<Scalars["String"]["input"]>;
-  between?: InputMaybe<BetweenObjet>;
-};
 
 export type LastMessage = {
   __typename?: "LastMessage";
@@ -4115,6 +4132,7 @@ export type Query = {
   getBasicSpaceInfoById: BasicSpace;
   getBasicSpaceRoomById: SpaceRoom;
   getBlogMuteStatus: Scalars["Boolean"]["output"];
+  getBlogStatusInfo: BlogStatus;
   getBreadCrumb: BreadCrumb;
   getChatIdForAdminMessage: AdminMessageSendData;
   /**   getSoundControlSetting: SoundControlSetting! */
@@ -4497,6 +4515,10 @@ export type QueryGetBasicSpaceRoomByIdArgs = {
 
 export type QueryGetBlogMuteStatusArgs = {
   blogId: Scalars["String"]["input"];
+};
+
+export type QueryGetBlogStatusInfoArgs = {
+  input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetBreadCrumbArgs = {
@@ -5052,6 +5074,13 @@ export type SingleUserMessagesInput = {
   space: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export enum SmartCollectionEnum {
+  NewSinceLastVisit = "NEW_SINCE_LAST_VISIT",
+  Popular = "POPULAR",
+  RecentlyViewed = "RECENTLY_VIEWED",
+  Recommended = "RECOMMENDED",
+}
 
 export type SoundControlInput = {
   settings: SoundControlSettingType;
@@ -5902,7 +5931,7 @@ export type UserFilterInput = {
   /**  done */
   individualSpace?: InputMaybe<Scalars["String"]["input"]>;
   /**  done */
-  joinDate?: InputMaybe<JoinDateFilterObject>;
+  joinDate?: InputMaybe<DateFilterObject>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   membership?: InputMaybe<Array<Scalars["String"]["input"]>>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -6154,6 +6183,13 @@ export type WithdrawInviteInput = {
   roomId?: InputMaybe<Scalars["Boolean"]["input"]>;
   shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type BlogStatus = {
+  __typename?: "blogStatus";
+  draftCount: Scalars["Int"]["output"];
+  publishedCount: Scalars["Int"]["output"];
+  scheduleCount: Scalars["Int"]["output"];
 };
 
 export type GetAllProjectInput = {
@@ -6835,6 +6871,20 @@ export type PublishBlogForHubMutationVariables = Exact<{
 export type PublishBlogForHubMutation = {
   __typename?: "Mutation";
   publishBlogForHub: string;
+};
+
+export type BlogStatusQueryVariables = Exact<{
+  input: GetAllSpaceBlogInput;
+}>;
+
+export type BlogStatusQuery = {
+  __typename?: "Query";
+  getBlogStatusInfo: {
+    __typename?: "blogStatus";
+    draftCount: number;
+    publishedCount: number;
+    scheduleCount: number;
+  };
 };
 
 export type GetAllGroupsForATenantQueryVariables = Exact<{
@@ -22901,6 +22951,65 @@ export const PublishBlogForHubDocument = {
   PublishBlogForHubMutation,
   PublishBlogForHubMutationVariables
 >;
+export const BlogStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "BlogStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getBlogStatusInfo" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "draftCount" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "publishedCount" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleCount" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<BlogStatusQuery, BlogStatusQueryVariables>;
 export const GetAllGroupsForATenantDocument = {
   kind: "Document",
   definitions: [

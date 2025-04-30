@@ -34,27 +34,37 @@ const ToggleOption = (props: ToggleOptionProps) => {
   );
 };
 
+interface ToggleOption {
+  value: string;
+  label: string;
+  icon: React.ReactNode;
+}
+
 interface ToggleProps {
   size: number;
-  options: [
-    { value: string; label: string; icon: React.ReactNode },
-    { value: string; label: string; icon: React.ReactNode },
-  ];
+  options: ToggleOption[];
   activeOption: string;
   onChange: (value: string) => void;
+  fluid?: boolean;
 }
 
 function ToggleButton(props: ToggleProps) {
-  const { options, activeOption, onChange } = props;
+  const { options, activeOption, onChange, size, fluid = false } = props;
 
   // Calculate the active index for animation
   const activeIndex = options.findIndex(
     (option) => option.value === activeOption,
   );
-  const leftPosition = activeIndex === 0 ? "2.5%" : "47.5%";
+
+  // Calculate width percentage and position based on number of options
+  const optionWidth = 100 / options.length;
+  const leftPosition = `${activeIndex * optionWidth + optionWidth * 0.05}%`;
+  const backgroundWidth = `${optionWidth * 0.9}%`;
 
   return (
-    <div className="inline-flex relative rounded-full bg-gray-100 p-0.5 w-auto">
+    <div
+      className={`relative rounded-full bg-gray-100 p-0.5 ${fluid ? "flex w-full" : "inline-flex w-auto"}`}
+    >
       {/* Animated background for active option */}
       <motion.div
         className="absolute bg-white rounded-full shadow-sm"
@@ -62,7 +72,7 @@ function ToggleButton(props: ToggleProps) {
         initial={false}
         transition={{ type: "spring", stiffness: 500, damping: 30 }}
         style={{
-          width: "50%", // Assuming equal widths for options
+          width: backgroundWidth,
           height: "85%",
           top: "7.5%",
         }}
@@ -71,13 +81,13 @@ function ToggleButton(props: ToggleProps) {
         }}
       />
 
-      {/* Render options with equal width */}
+      {/* Render all options with equal width */}
       {options.map((option) => (
         <ToggleOption
           key={option.value}
           icon={option.icon}
           label={option.label}
-          size={props.size}
+          size={size}
           isActive={activeOption === option.value}
           onClick={() => onChange(option.value)}
         />

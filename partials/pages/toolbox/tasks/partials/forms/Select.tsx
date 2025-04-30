@@ -1,54 +1,96 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faChevronDown, faChevronUp } from "@fortawesome/pro-regular-svg-icons";
+import { faChevronDown } from "@fortawesome/pro-regular-svg-icons";
 import Tippy from "@tippyjs/react";
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 
 export type TOption = {
   value: string;
   label: React.JSX.Element | string;
 };
+
 interface SelectProps {
-  label: string;
-  name: string;
+  label?: string;
+  name?: string;
   options: TOption[];
   placeholder?: string;
+  value?: string;
+  className?: string;
+  onChange?: (value: string) => void;
 }
-const Select = (props: SelectProps) => {
-  const { label, name, options, placeholder = "None" } = props;
-  const [visible, setVisible] = useState(false);
 
-  const { watch, setValue } = useFormContext();
-  const value = watch(name);
+const Select = (props: SelectProps) => {
+  const {
+    label,
+    name = "",
+    options,
+    placeholder = "None",
+    value: propValue,
+    onChange: propOnChange,
+    className = "p-2 rounded-md",
+  } = props;
+  const [visible, setVisible] = useState(false);
+  const [localValue, setLocalValue] = useState("");
+
+  // Check if we're inside a react-hook-form context
+  const formContext = useFormContext();
+  const isFormControlled = !!formContext;
+
+  // Initialize the value based on form context or props
+  useEffect(() => {
+    if (!isFormControlled && propValue !== undefined) {
+      setLocalValue(propValue);
+    }
+  }, [isFormControlled, propValue]);
+
+  // Get the current value (either from form or props/local)
+  const getValue = () => {
+    if (isFormControlled) {
+      return formContext.watch(name);
+    }
+    return propValue !== undefined ? propValue : localValue;
+  };
+
+  // Handle value changes
+  const handleChange = (newValue: string) => {
+    if (isFormControlled) {
+      formContext.setValue(name, newValue, { shouldDirty: true });
+    } else if (propOnChange) {
+      propOnChange(newValue);
+    } else {
+      setLocalValue(newValue);
+    }
+    setVisible(false);
+  };
+
   const getSelectedLabel = () => {
-    const selected = options.find((option) => option.value === value);
-    console.log({ selected, options, value });
+    const currentValue = getValue();
+    const selected = options.find((option) => option.value === currentValue);
     return selected ? selected.label : placeholder;
   };
 
-  const onSelectOption = (value: any) => {
-    setValue(name, value, { shouldDirty: true });
-    setVisible(false);
-  };
   return (
     <fieldset>
-      <label className="block mb-1 ml-2 text-black text-base font-medium">
-        {label}
-      </label>
+      {label && (
+        <label className="block mb-1 ml-2 text-black text-base font-medium">
+          {label}
+        </label>
+      )}
       <Tippy
         interactive
         className="w-full"
         placement="bottom-start"
         visible={visible}
         onClickOutside={() => setVisible(false)}
-        content={<Options values={options} onChange={onSelectOption} />}
+        content={<Options values={options} onChange={handleChange} />}
       >
         <button
-          className={`group flex items-center justify-between gap-1 p-2 hover:bg-gray-100 rounded-md ${
+          className={`${className} group flex items-center justify-between gap-1 hover:bg-gray-100  ${
             visible ? "bg-gray-100" : ""
           }`}
           onClick={() => setVisible(!visible)}
+          type="button"
         >
           {getSelectedLabel()}
 
@@ -61,7 +103,23 @@ const Select = (props: SelectProps) => {
           </span>
         </button>
       </Tippy>
-      <select className="overflow-hidden h-0 w-0 opacity-0"></select>
+      <select
+        name={name}
+        value={getValue()}
+        className="overflow-hidden h-0 w-0 opacity-0"
+        onChange={(e) => handleChange(e.target.value)}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {typeof option.label === "string" ? option.label : "Option"}
+          </option>
+        ))}
+      </select>
+
+      {/* Register with react-hook-form if in form context */}
+      {isFormControlled && (
+        <input type="hidden" {...formContext.register(name)} />
+      )}
     </fieldset>
   );
 };
@@ -70,8 +128,9 @@ export default Select;
 
 interface OptionsProps {
   values: TOption[];
-  onChange: (value: any) => void;
+  onChange: (value: string) => void;
 }
+
 const Options = (props: OptionsProps) => {
   const { values, onChange } = props;
   return (
