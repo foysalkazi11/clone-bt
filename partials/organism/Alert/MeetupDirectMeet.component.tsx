@@ -154,6 +154,23 @@ const MeetupDirectMeet = () => {
           }
         },
 
+        onMeetRejected: (data) => {
+          endRingtone();
+          console.log("onMeetRejected", data);
+          setDirectMeetState((pre) => ({
+            ...pre,
+            currentStatus: DMMeetEventEnum.REJECTED,
+            currentFeedbackData: pre?.currentFeedbackData
+              ? { ...pre?.currentFeedbackData, ...data }
+              : data,
+          }));
+          setTimeout(() => {
+            setDirectMeetState((pre) => ({
+              ...pre,
+              ...directMeetDefaultData,
+            }));
+          }, 3000);
+        },
 
         // onMeetJoined: async (data) => {
         //   console.log("onMeetAccepted", data);
@@ -343,7 +360,7 @@ const MeetupDirectMeet = () => {
             if (userSide === "Caller") {
               // Trigger the accept function first
               await accept({
-                meetupId: currentFeedbackData?.callId,
+                meetupId: currentFeedbackData?.meetupId,
                 initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
                 receiverId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
               });
@@ -358,7 +375,7 @@ const MeetupDirectMeet = () => {
             } else {
               // Trigger the accept function first
               await accept({
-                meetupId: currentFeedbackData?.callId,
+                meetupId: currentFeedbackData?.meetupId,
                 initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
                 receiverId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
               });
@@ -463,7 +480,8 @@ const MeetupDirectMeet = () => {
         endRingtone();
         await hold({
           meetupId: currentFeedbackData?.meetupId,
-          userId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          receiverId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
         });
       },
 
@@ -495,20 +513,16 @@ const MeetupDirectMeet = () => {
     };
   }, [
     feedBackText,
+    accept,
     userSide,
     show,
-    receiverData?.userId,
-    receiverData?._id,
-    receiverData?.displayName,
-    callerData?.userId,
+    receiverData,
     callerData?._id,
     callerData?.displayName,
     endRingtone,
+    callerData?.userId,
     join,
-    currentFeedbackData?.meetupId,
-    currentFeedbackData?.caller?.userId,
-    currentFeedbackData?.receiver?.userId,
-    currentFeedbackData?.receiverId,
+    currentFeedbackData,
     reject,
     setDirectMeetState,
     joinSoon,

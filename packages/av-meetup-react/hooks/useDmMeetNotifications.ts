@@ -97,7 +97,9 @@ export function useDmMeetNotifications({
   const accept = useCallback(
     async (data: AcceptDMMeetArgs) => {
       if (!service) throw new Error("Service not available");
-      const acceptdirect = await service.acceptDmMeet(data);
+      console.log("accept() input data:", data);
+      const acceptDMMeet = await service.acceptDmMeet(data);
+      return acceptDMMeet;
     },
     [service],
   );
@@ -105,20 +107,9 @@ export function useDmMeetNotifications({
   const join = useCallback(
     async (data: JoinDMMeetArgs) => {
       if (!service) throw new Error("Service not available");
-
-      try {
-        const meetupInfo = await service.getMeetup(data.meetupId);
-
-        if (!meetupInfo?.id || !meetupInfo?.spaceId) {
-          throw new Error("Invalid meetup info received");
-        }
-
-        await actions.joinMeetup(meetupInfo.id, meetupInfo.spaceId);
-      } catch (error) {
-        console.error("Error joining call:", error);
-      }
+      return service?.joinDMMeet(data);
     },
-    [service, actions],
+    [service],
   );
 
   const resume = useCallback(

@@ -613,13 +613,18 @@ export class MeetupService {
     }
   }
 
-  async holdDMMeet({ meetupId, userId }: HoldDMMeetArgs): Promise<boolean> {
+  async holdDMMeet({
+    meetupId,
+    initiatorId,
+    receiverId,
+  }: HoldDMMeetArgs): Promise<boolean> {
     try {
       const { data } = await this.client.mutate({
         mutation: HOLD_DM_MEET,
         variables: {
           meetupId,
-          userId,
+          initiatorId,
+          receiverId,
         },
       });
 
@@ -694,6 +699,12 @@ export class MeetupService {
     initiatorId,
   }: AcceptDMMeetArgs): Promise<boolean> {
     try {
+      console.log("Calling acceptDmMeet with:", {
+        meetupId,
+        initiatorId,
+        receiverId,
+      });
+
       const { data } = await this.client.mutate({
         mutation: ACCEPT_DM_MEET,
         variables: {
