@@ -17,6 +17,7 @@ import getCenterWidth, {
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { usePathname } from "next/navigation";
 import AppsView from "./partials/appsView/AppsView.component";
+import useSwipe from "library/swipeable";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
@@ -25,6 +26,10 @@ const MeetupLayout = (props: PageProps) => {
   const isMd = useMediaQuery("md");
   const isLg = useMediaQuery("lg");
   const { left, right, toggle, closePanel, openPanel } = usePanel();
+  const centerPanel = useSwipe({
+    onSwipedLeft: () => toggle("right"),
+    onSwipedRight: () => toggle("left"),
+  });
   const pathName = usePathname();
   if (viewStatus === "past") {
     return (
@@ -39,9 +44,10 @@ const MeetupLayout = (props: PageProps) => {
   if (!userMeetupStatus.isPreviewed) return <MeetupLanding />;
 
   return (
-    <main
-      style={getCenterWidthForMeetup(left, right, isMd, isLg)}
-      className={styles.meetup}
+    <
+      // style={getCenterWidthForMeetup(left, right, isMd, isLg)}
+      // {...centerPanel}
+      // className={styles.meetup}
     >
       {toolbarPosition === "Show - Hide" && <Toolbar />}
       {toolbarPosition === "Dock Top" && <Toolbar />}
@@ -58,7 +64,7 @@ const MeetupLayout = (props: PageProps) => {
         // NotionEmbed={NotionEmbed}
         // GoogleDrive={GoogleDrive}
       />
-    </main>
+    </>
   );
 };
 

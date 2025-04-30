@@ -75,6 +75,7 @@ const MeetupMirror = ({ params }: PageProps) => {
     updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
     router.push(streamRoute);
     if (isMd) closePanel("right");
+    closePanel("right");
   };
 
   const backRoute = navigate.toSpace(

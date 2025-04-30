@@ -1,0 +1,124 @@
+@import "mixins";
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--background-light);
+  position: fixed;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  height: var(--header);
+  padding: 0 2.1875rem;
+  gap: 1.25rem;
+  @include respond(md) {
+    z-index: 998;
+  }
+  &--space {
+    @include respond(md) {
+      display: none;
+    }
+  }
+  &__wrapper {
+    display: flex;
+    align-items: center;
+    // @include respond(md) {
+    //   display: none;
+    // }
+  }
+  &__logo {
+    @include flex(center);
+    & > img {
+      height: 3rem;
+      object-fit: contain;
+      max-width: 3rem;
+    }
+    & > h2 {
+      margin-left: 0.625rem;
+      font-size: 1.5rem;
+      color: var(--primary);
+      font-weight: 400;
+    }
+  }
+
+  &__middle {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+.headerMiddleInfo {
+  width: 100%;
+  max-width: 56.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  &__title {
+    font-size: 1.5rem;
+    color: var(--foreground-dark);
+    font-weight: 500;
+    @include respond(sm) {
+      max-width: 9.375rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  &__timerBox {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    background-color: var(--primary);
+    color: var(--color-white);
+    font-size: 1.25rem;
+    padding: 0.3125rem 0.625rem;
+    border-radius: 0.3125rem;
+    &--durationContainerWidth {
+      width: auto;
+      min-width: 8.75rem;
+    }
+    &--durationTimerWidth {
+      width: auto;
+      min-width: 5.625rem;
+    }
+    &--durationClockWidth {
+      width: auto;
+      min-width: 6.25rem;
+    }
+    &--durationWatchWidth {
+      width: auto;
+      min-width: 3.75rem;
+    }
+  }
+}
+
+.user {
+  height: 2.1875rem;
+  width: 2.1875rem;
+  border-radius: 50%;
+  position: relative;
+  > img {
+    height: 100%;
+    width: 100%;
+    border-radius: 50%;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    height: 10px;
+    width: 10px;
+    border-radius: 50%;
+    background-color: var(--secondary);
+  }
+}
+
+.active {
+  font-weight: 450;
+}

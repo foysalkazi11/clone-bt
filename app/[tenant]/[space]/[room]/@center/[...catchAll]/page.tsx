@@ -54,7 +54,9 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
   }, [discoveryImage, isRoom, space.banner]);
 
   return (
-    <div style={getCenterWidth(left, right, isMd, isLg)} {...centerPanel}>
+    <div
+    // style={getCenterWidth(left, right, isMd, isLg)} {...centerPanel}
+    >
       <div className={styles.thread}>
         <div className={styles.thread__container}>
           <ThreadHeader memberName="" />
