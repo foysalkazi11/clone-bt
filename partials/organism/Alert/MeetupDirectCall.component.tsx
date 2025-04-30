@@ -9,6 +9,7 @@ import {
 } from "context/Meetup.context";
 import { useMeetup } from "@av-meetup-react/contexts";
 import MeetupCallCard, {
+  ActionButton,
   DirectCallActionButtons,
   FeedbackText,
   FeedbackTextProps,
@@ -22,7 +23,6 @@ import {
   faInfoCircle,
   faMicrophone,
   faMicrophoneSlash,
-  faPause,
   faPhone,
   faRectangleXmark,
   faTimes,
@@ -37,7 +37,16 @@ import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
-import { ConnectionState } from "livekit-client";
+import useCountUp from "hooks/utils/useCountUp";
+import useCountDown from "hooks/utils/useCountDown";
+import {
+  faDesktop,
+  faEnvelope,
+  faPause,
+  faPhoneHangup,
+} from "@fortawesome/pro-solid-svg-icons";
+import TippyTooltip from "library/tippy";
+import { faStopwatch } from "@fortawesome/pro-regular-svg-icons";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
@@ -71,6 +80,7 @@ const MeetupDirectCall = () => {
     hold,
     joinSoon,
     joincall,
+    hangup,
   } = useDirectCallNotifications({
     callbacks: {
       onMeetInitiated: (data) => {
@@ -226,6 +236,11 @@ const MeetupDirectCall = () => {
       },
       onMeetResumeRequired: (data) => {
         console.log("onMeetResumeRequired", data);
+        if (userSide === "Receiver") {
+          if (ringtone) {
+            playRingtone(ringtone, 5000, () => {});
+          }
+        }
         setDirectCallState((pre) => ({
           ...pre,
           currentStatus: DirectCallEventEnum.Resumed,
@@ -233,9 +248,6 @@ const MeetupDirectCall = () => {
             ? { ...pre?.currentFeedbackData, ...data }
             : data,
         }));
-        if (ringtone && !callerData) {
-          playRingtone(ringtone, 5000, () => {});
-        }
       },
     },
   });
@@ -354,16 +366,20 @@ const MeetupDirectCall = () => {
       },
       onHangup: async () => {
         endRingtone();
-        await hangup({
-          callId: currentFeedbackData?.callId,
-          callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-          receiverId:
-            receiverData?.userId || currentFeedbackData?.receiver?.userId,
-        });
-        setDirectCallState((pre) => ({
-          ...pre,
-          ...directCallDefaultData,
-        }));
+        try {
+          await hangup({
+            callId: currentFeedbackData?.callId,
+            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          });
+          setDirectCallState((pre) => ({
+            ...pre,
+            ...directCallDefaultData,
+          }));
+        } catch (error) {
+          console.log(error);
+        }
       },
       onLeaveMeeting: async () => {
         endRingtone();
@@ -419,6 +435,8 @@ const MeetupDirectCall = () => {
         await hold({
           callId: currentFeedbackData?.callId,
           userId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          otherUserId:
+            receiverData?.userId || currentFeedbackData?.receiver?.userId,
         });
       },
 
@@ -458,19 +476,20 @@ const MeetupDirectCall = () => {
     callerData?.userId,
     callerData?._id,
     callerData?.displayName,
+    endRingtone,
     joincall,
     hangup,
     currentFeedbackData?.callId,
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,
     currentFeedbackData?.receiverId,
-    endRingtone,
     accept,
     reject,
     setDirectCallState,
     joinSoon,
-    end,
+    hangup,
     actions,
+    end,
     hold,
     startConversation,
   ]);
@@ -486,6 +505,19 @@ const MeetupDirectCall = () => {
           info = {
             title: `You are on a call with ${receiverData?.displayName}`,
             description: "Call action within timmer menu",
+          };
+        } else {
+          info = {
+            title: `You are on a call with ${callerData?.displayName}`,
+            description: "Call is Active",
+          };
+        }
+        break;
+      case DirectCallEventEnum.Resumed:
+        if (userSide === "Caller") {
+          info = {
+            title: `You are on a call with ${receiverData?.displayName}`,
+            description: "Call is Active",
           };
         } else {
           info = {
@@ -533,6 +565,7 @@ const MeetupDirectCall = () => {
     userSide,
   ]);
 
+  if (!show) return null;
   if (callViewType === "Banner") {
     return (
       <DCBannerPortal
@@ -602,111 +635,20 @@ const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
 
 const Banner = (props: BannerProps) => {
   const { banners, directCallData, directCallProps } = props;
-  const router = useRouter();
-
-  const actions = (bannerVariant: DirectCallEventEnum) => {
-    let jsx: React.ReactNode = null;
-    switch (bannerVariant) {
-      case DirectCallEventEnum.Accepted:
-        const timeStamp = directCallData?.meetInfo?.session?.startedAt;
-
-        jsx = (
-          <MeetupDurationWithMenu
-            startTime={timeStamp ? timeStamp.toString() : Date.now().toString()}
-            endCall={directCallProps?.onLeaveMeeting}
-            endCallForAll={directCallProps?.onLeaveMeetingForAll}
-          />
-        );
-        break;
-      case DirectCallEventEnum.OnHold || DirectCallEventEnum.JoinSoon:
-        jsx = (
-          <div className="border border-[var(--border)] border-solid w-auto max-w-[190px]">
-            <DirectCallActionButtons
-              {...directCallProps}
-              showActionBtnLabel={false}
-            />
-          </div>
-        );
-        break;
-
-      default:
-        break;
-    }
-
-    return jsx;
-  };
-  return (
-    <ul>
-      {banners.map((banner) => (
-        <li key={banner.id} className="banner">
-          <div className="banner__main">
-            <Icon
-              icon={banner?.icon || faInfoCircle}
-              size={30}
-              className="banner__icon ml-5"
-            />
-            <div className="banner__content">
-              <h3>{banner.title}</h3>
-              <p>{banner.description}</p>
-            </div>
-            <div className="banner__actions">
-              {actions(banner?.variant)}
-              {/* {banner.actions?.map((action) => (
-                <button
-                  key={action.label}
-                  className="banner__action"
-                  onClick={() =>
-                    typeof action.handler === "string"
-                      ? router.push(action.handler)
-                      : action.handler()
-                  }
-                >
-                  {action.label}
-                </button>
-              ))} */}
-              <button
-                title="button"
-                className="ml-5"
-                // onClick={() => banner?.onClose && banner?.onClose(banner.id)}
-                onClick={directCallProps?.onLeaveMeeting}
-              >
-                <Icon icon={faTimes} size={20} color="grey" />
-              </button>
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-};
-
-type MeetupDurationWithMenuProps = {
-  startTime: string;
-  endCall?: () => void;
-  endCallForAll?: () => void;
-};
-const MeetupDurationWithMenu = ({
-  startTime,
-  endCall = () => {},
-  endCallForAll = () => {},
-}: MeetupDurationWithMenuProps) => {
-  const stableStartTime = React.useRef(new Date(Number(startTime) || Date.now()));
-const {
-  clock,
-  timer,
-  duration,
-  resetTimer,
-  timerRunning,
-  toggleTimer,
-} = useTimeTracker(stableStartTime.current);
 
   const { state, actions } = useMeetup();
-  
+
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
       {
         title: "Switch to Video",
         icon: faWebcam,
+        // isSelected: "TIMER" === meetupTimer,
+        // handler: () => setMeetupTimer("TIMER"),
+      },
+      {
+        title: "Screen Share",
+        icon: faDesktop,
         // isSelected: "TIMER" === meetupTimer,
         // handler: () => setMeetupTimer("TIMER"),
       },
@@ -727,7 +669,7 @@ const {
         // isSelected: "TIMER" === meetupTimer,
         // handler: () => setMeetupTimer("TIMER"),
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
-        isSelected: state.isMicrophoneEnabled,
+        // isSelected: state.isMicrophoneEnabled,
         handler: () =>
           state.isMicrophoneEnabled
             ? actions.disableMicrophone()
@@ -737,20 +679,316 @@ const {
         title: "Leave Call",
         icon: faRectangleXmark,
         // isSelected: "TIMER" === meetupTimer,
-        handler: endCall,
+        handler: directCallProps?.onLeaveMeeting,
       },
       {
-        title: "End Call",
+        title: "End For All",
         icon: faRectangleXmark,
         // isSelected: "TIMER" === meetupTimer,
-        handler: endCallForAll,
+        handler: directCallProps?.onLeaveMeetingForAll,
       },
     ];
     return menu;
-  }, [actions, endCall, endCallForAll, state.isMicrophoneEnabled]);
+  }, [
+    actions,
+    directCallProps?.onLeaveMeeting,
+    directCallProps?.onLeaveMeetingForAll,
+    state.isMicrophoneEnabled,
+  ]);
 
-  console.log("MeetupDurationWithMenu rendered", MeetupDurationWithMenu);
+  // Extract action rendering to a memoized function
+  const renderActions = React.useCallback(
+    (banner: TBanner) => {
+      if (!banner?.variant) return null;
 
+      switch (banner.variant) {
+        case DirectCallEventEnum.Accepted:
+          const timeStamp = directCallData?.meetInfo?.session?.startedAt;
+          return (
+            <MeetupDurationWithMenu
+              startTime={
+                timeStamp ? timeStamp.toString() : Date.now().toString()
+              }
+              endCall={directCallProps?.onLeaveMeeting}
+              endCallForAll={directCallProps?.onLeaveMeetingForAll}
+            />
+          );
+
+        case DirectCallEventEnum.JoinSoon:
+          return (
+            <div className="flex items-center gap-4">
+              {directCallData?.userSide === "Receiver" ? (
+                <>
+                  <ActionButton
+                    icon={faEnvelope}
+                    color="#22C55E"
+                    onClick={directCallProps?.onMessage}
+                  />
+
+                  <ActionButton
+                    icon={faPhoneHangup}
+                    color="#EF4444"
+                    onClick={directCallProps?.onReject}
+                  />
+                </>
+              ) : (
+                <>
+                  <ActionButton
+                    icon={faEnvelope}
+                    color="#22C55E"
+                    onClick={directCallProps?.onMessage}
+                  />
+
+                  <ActionButton
+                    icon={faPhoneHangup}
+                    color="#EF4444"
+                    onClick={directCallProps?.onHangup}
+                  />
+                </>
+              )}
+              {/* <DirectCallActionButtons
+                {...directCallProps}
+                showActionBtnLabel={false}
+                className="bg-[var(--color-warning-light)]"
+              /> */}
+            </div>
+          );
+
+        case DirectCallEventEnum.OnHold:
+          return (
+            <div className="flex items-center gap-4">
+              {directCallData?.userSide === "Receiver" ? (
+                <>
+                  <TippyTooltip content="Message">
+                    <ActionButton
+                      icon={faEnvelope}
+                      color="#22C55E"
+                      onClick={directCallProps?.onMessage}
+                    />
+                  </TippyTooltip>
+                  <TippyTooltip content="Decline">
+                    <ActionButton
+                      icon={faPhoneHangup}
+                      color="#EF4444"
+                      onClick={directCallProps?.onReject}
+                    />
+                  </TippyTooltip>
+                </>
+              ) : (
+                <>
+                  <TippyTooltip content="Message">
+                    <ActionButton
+                      icon={faEnvelope}
+                      color="#22C55E"
+                      onClick={directCallProps?.onMessage}
+                    />
+                  </TippyTooltip>
+                  <TippyTooltip content="Hangup">
+                    <ActionButton
+                      icon={faPhoneHangup}
+                      color="#EF4444"
+                      onClick={directCallProps?.onHangup}
+                    />
+                  </TippyTooltip>
+                </>
+              )}
+            </div>
+          );
+        case DirectCallEventEnum.Resumed:
+          return (
+            <div className="flex items-center gap-4">
+              {directCallData?.userSide === "Receiver" ? (
+                <>
+                  <TippyTooltip content="Answer">
+                    <ActionButton
+                      icon={faPhone}
+                      color="#22C55E"
+                      onClick={directCallProps?.onJoin}
+                    />
+                  </TippyTooltip>
+                  <Menu
+                    items={[
+                      // {
+                      //   title: "2 Min",
+                      //   icon: faStopwatch,
+                      //   handler: () =>
+                      //     directCallProps?.onJoiningSoon &&
+                      //     directCallProps?.onJoiningSoon(2),
+                      // },
+                      {
+                        title: "5 Min",
+                        icon: faStopwatch,
+                        handler: () =>
+                          directCallProps?.onJoiningSoon &&
+                          directCallProps?.onJoiningSoon(5),
+                      },
+                      {
+                        title: "10 Min",
+                        icon: faStopwatch,
+                        handler: () =>
+                          directCallProps?.onJoiningSoon &&
+                          directCallProps?.onJoiningSoon(10),
+                      },
+                      {
+                        title: "15 Min",
+                        icon: faStopwatch,
+                        handler: () =>
+                          directCallProps?.onJoiningSoon &&
+                          directCallProps?.onJoiningSoon(15),
+                      },
+                    ]}
+                  >
+                    <TippyTooltip content="Join Soon">
+                      <ActionButton
+                        icon={faPause}
+                        color="#EAB308"
+                        // onClick={onJoiningSoon}
+                      />
+                    </TippyTooltip>
+                  </Menu>
+
+                  <TippyTooltip content="Decline">
+                    <ActionButton
+                      icon={faPhoneHangup}
+                      color="#EF4444"
+                      onClick={directCallProps?.onReject}
+                    />
+                  </TippyTooltip>
+                </>
+              ) : (
+                <>
+                  <TippyTooltip content="Message">
+                    <ActionButton
+                      icon={faEnvelope}
+                      color="#22C55E"
+                      onClick={directCallProps?.onMessage}
+                    />
+                  </TippyTooltip>
+                  <TippyTooltip content="Wait">
+                    <ActionButton
+                      icon={faPause}
+                      color="#EAB308"
+                      onClick={directCallProps?.onWait}
+                    />
+                  </TippyTooltip>
+
+                  <TippyTooltip content="Hangup">
+                    <ActionButton
+                      icon={faPhoneHangup}
+                      color="#EF4444"
+                      onClick={directCallProps?.onHangup}
+                    />
+                  </TippyTooltip>
+                </>
+              )}
+            </div>
+          );
+
+        default:
+          return null;
+      }
+    },
+    [
+      directCallData?.meetInfo?.session?.startedAt,
+      directCallData?.userSide,
+      directCallProps,
+    ],
+  );
+  return (
+    <ul>
+      {banners.map((banner) => (
+        <li
+          key={banner.id}
+          className={`banner   top-[var(--header)] md:top-0 w-full  lg:w-1/2 lg:translate-x-1/2`}
+        >
+          <div
+            className={`banner__main pr-4 flex items-center justify-between`}
+          >
+            <div className="flex items-center gap-8">
+              <div className="flex items-center">
+                <Icon
+                  icon={banner?.icon || faInfoCircle}
+                  size={30}
+                  className="banner__icon ml-5"
+                />
+                <div className={`banner__content hidden md:block`}>
+                  <h3>{banner.title}</h3>
+                  <p>{banner.description}</p>
+                </div>
+              </div>
+
+              <div className="banner__actions">
+                {renderActions(banner)}
+                {/* {banner.actions?.map((action) => (
+                <button
+                  key={action.label}
+                  className="banner__action"
+                  onClick={() =>
+                    typeof action.handler === "string"
+                      ? router.push(action.handler)
+                      : action.handler()
+                  }
+                >
+                  {action.label}
+                </button>
+              ))} */}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-6">
+              {directCallData?.currentStatus ===
+                DirectCallEventEnum.Accepted && (
+                <Menu items={timerMenu} placement="bottom-end">
+                  <Icon
+                    className="cursor-pointer"
+                    size={20}
+                    color="grey"
+                    icon={faEllipsisVertical}
+                  />
+                </Menu>
+              )}
+              {directCallData?.currentStatus ===
+                DirectCallEventEnum.JoinSoon && (
+                <CountDownTimer
+                  initialMinutes={directCallData?.joiningSoonDelayMinutes || 5}
+                />
+              )}
+              {directCallData?.currentStatus === DirectCallEventEnum.OnHold && (
+                <CountUpTimer />
+              )}
+
+              <Icon
+                onClick={directCallProps?.onLeaveMeeting}
+                className="cursor-pointer"
+                icon={faTimes}
+                size={20}
+                color="grey"
+              />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+type MeetupDurationWithMenuProps = {
+  startTime: string;
+  endCall?: () => void;
+  endCallForAll?: () => void;
+};
+const MeetupDurationWithMenu = ({
+  startTime,
+  endCall = () => {},
+  endCallForAll = () => {},
+}: MeetupDurationWithMenuProps) => {
+  const stableStartTime = React.useRef(
+    new Date(Number(startTime) || Date.now()),
+  );
+  const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
+    useTimeTracker(stableStartTime.current);
+
+  // console.log("MeetupDurationWithMenu rendered", MeetupDurationWithMenu);
 
   return (
     <div
@@ -759,10 +997,35 @@ const {
       <span className={` ${styles["durationBox--durationTimerWidth"]}`}>
         {duration}
       </span>
-
-      <Menu items={timerMenu} placement="bottom-end">
-        <IconButton size={24} variant="primary" icon={faEllipsisVertical} />
-      </Menu>
     </div>
   );
+};
+
+const CountDownTimer = ({ initialMinutes = 0 }: { initialMinutes: number }) => {
+  const {
+    time: countDownTime,
+    start: startCountDown,
+    stop: stopCountDown,
+    reset: resetCountDown,
+  } = useCountDown(0);
+  useEffect(() => {
+    resetCountDown(initialMinutes);
+    startCountDown();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return <span className="text-sm">{countDownTime}</span>;
+};
+const CountUpTimer = () => {
+  const {
+    time: countUpTime,
+    start: startCountUp,
+    stop: stopCountUp,
+    reset: resetCountUp,
+  } = useCountUp();
+  useEffect(() => {
+    startCountUp();
+  }, [startCountUp]);
+
+  return <span className="text-sm">{countUpTime}</span>;
 };

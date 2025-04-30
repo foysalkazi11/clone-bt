@@ -106,7 +106,10 @@ const MeetupCallCard: React.FC<MeetupCallCardProps> = (props) => {
 };
 
 export const DirectCallActionButtons = (
-  props: MeetupCallCardProps & { showActionBtnLabel?: boolean },
+  props: MeetupCallCardProps & {
+    showActionBtnLabel?: boolean;
+    className?: string;
+  },
 ) => {
   const {
     onJoin = () => {},
@@ -120,9 +123,10 @@ export const DirectCallActionButtons = (
     cardUser = "Receiver",
     isInAlreadyMeetup = false,
     showActionBtnLabel = true,
+    className = "",
   } = props;
   return (
-    <footer className={styles.call__actions}>
+    <footer className={`${styles.call__actions} ${className}`}>
       {cardUser === "Receiver" && (
         <>
           <ActionButton
@@ -134,6 +138,11 @@ export const DirectCallActionButtons = (
           />
           <Menu
             items={[
+              {
+                title: "2 Min",
+                icon: faStopwatch,
+                handler: () => onJoiningSoon(2),
+              },
               {
                 title: "5 Min",
                 icon: faStopwatch,
@@ -199,10 +208,10 @@ export const DirectCallActionButtons = (
 };
 
 type ActionButtonType = IconButtonProps & {
-  label: string;
+  label?: string;
   showLabel?: boolean;
 };
-const ActionButton = ({
+export const ActionButton = ({
   label,
   showLabel = true,
   ...rest
@@ -218,7 +227,7 @@ const ActionButton = ({
         variant="none"
         {...rest}
       />
-      {showLabel && <span>{label}</span>}
+      {showLabel && label && <span>{label}</span>}
     </div>
   );
 };

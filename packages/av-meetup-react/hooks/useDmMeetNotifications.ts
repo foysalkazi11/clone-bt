@@ -1,10 +1,5 @@
 import { useCallback, useEffect } from "react";
-import {
-  useMeetup,
-  useMeetupService,
-  usePusher,
-  usePusherChannel,
-} from "@av-meetup-react/contexts";
+import { useMeetupService, usePusher } from "@av-meetup-react/contexts";
 
 import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-Meet-event";
 import { InitiateDMMeetArgs } from "@av-meetup-core/schemas/mutations/initate-dm-meet.graphql";
@@ -34,10 +29,8 @@ type UseuseDmMeetNotificationsProps = {
 export function useDmMeetNotifications({
   callbacks,
 }: UseuseDmMeetNotificationsProps) {
-  const { userId, instance } = usePusher();
+  const { channel } = usePusher();
   const service = useMeetupService();
-  const { actions } = useMeetup();
-  const channel = usePusherChannel(`user-${userId}`);
 
   const subscribe = useCallback(
     (eventName: string, callback: Function, context?: any) => {

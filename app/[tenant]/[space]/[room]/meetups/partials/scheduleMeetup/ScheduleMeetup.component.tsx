@@ -573,11 +573,11 @@ const ScheduleMeetup = ({
         space: space as string,
         room: isRoom ? (room as string) : null,
         meetId: response.id || "",
-        shelfIds: meetupShelf?.map((shelf) => shelf?._id) || [],
+        // shelfIds: [],
       };
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
-        shelfIds: meetupShelf?.map((shelf) => shelf?._id) || [],
+        // shelfIds: [],
         //users: selectedUsers?.map((user) => user?._id),
         // meetStatus: MeetStatusEnum.Created,
       };

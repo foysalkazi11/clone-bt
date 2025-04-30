@@ -1,3 +1,4 @@
+import { useLazyQuery, useMutation } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { ShareShelf } from "@atomic/organism/Shelf/ShareShelf.organism";
@@ -5,6 +6,12 @@ import ShelfForm from "@atomic/organism/Shelf/ShelfForm.organism";
 import { faSharedShelf } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { faPen, faPencil, faTrash } from "@fortawesome/pro-light-svg-icons";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
+import {
+  CREATE_SHELF_VERSION,
+  DELETE_MEDIA,
+  DELETE_SHELF,
+  GET_ARCHIVE,
+} from "@graphql/shelf.graphql";
 import { BasicSpaceArchive } from "@type/graphql";
 import { FlowDict, IconDict } from "data/shelf";
 import { useParams } from "next/navigation";
@@ -24,52 +31,86 @@ const AddMeetupShelf = ({
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showSharedForm, setShowSharedForm] = useState(false);
   const [shelf, setShelf] = useState<string>("");
-  const [showForm, setShowForm] = useState(false);
+  // const [showForm, setShowForm] = useState(false);
   const params = useParams();
   const isRoom = params?.room !== "room";
   const [editShelf, setEditShelf] = useState<ShelfType>();
-
-  const onHideForm = () => {
-    setShowForm(false);
-    //   hideModal!();
-  };
+  const [createShelfVersion, { loading }] = useMutation(CREATE_SHELF_VERSION);
+  // const [getArchive, { data }] = useLazyQuery(GET_ARCHIVE);
+  const [deleteShelf] = useMutation(DELETE_SHELF);
 
   const handleEditShelf = (shelf: ShelfType) => {
     setEditShelf(shelf);
     setShowCreateForm(true);
   };
 
-  const onShowForm = async (shelf: string, data?: ShelfType) => {
-    if (!shelf) return;
-    setShowForm(true);
-    if (data) {
-      setMeetupShelf((pre) => {
-        const findOne = pre?.find((preShelf) => preShelf?._id === shelf);
-        if (findOne) {
-          return pre;
-        } else {
-          return [...pre, data];
-        }
+  const removeShelf = async (
+    mediaVersionId: string,
+    shelfVersionId: string,
+  ) => {
+    if (!mediaVersionId) return;
+    try {
+      await deleteShelf({
+        variables: {
+          input: {
+            archiveId: mediaVersionId,
+            spaceId: params?.space as string,
+          },
+        },
       });
+      setMeetupShelf((pre) =>
+        pre?.filter((preShelf) => preShelf?._id !== shelfVersionId),
+      );
+    } catch (error) {
+      console.log(error);
     }
-    setShowSharedForm(false);
-    // const { data } = await createShelfVersion({
-    //   variables: {
-    //     input: {
-    //       spaceSlug: params?.space,
-    //       roomSlug: isRoom ? params?.room : "",
-    //       archiveId: shelf,
-    //       meetId: scheduleMeetId || "",
-    //     },
-    //   },
-    // });
+  };
 
-    // if (!data?.createNewShelfVersion._id) return;
-    // await getArchive({
-    //   variables: {
-    //     archiveId: data?.createNewShelfVersion._id,
-    //   },
-    // });
+  const onShowForm = async (shelf: string, existingData?: ShelfType) => {
+    if (!shelf) return;
+    const findOne = meetupShelf?.find((preShelf) => preShelf?._id === shelf);
+    if (findOne) return;
+
+    // setShowForm(true);
+
+    try {
+      const { data } = await createShelfVersion({
+        variables: {
+          input: {
+            spaceSlug: params?.space as string,
+            roomSlug: isRoom ? (params?.room as string) : "",
+            archiveId: shelf,
+            meetId: editMeetupId || "",
+          },
+        },
+      });
+
+      // if (!data?.createNewShelfVersion._id) return;
+      // const { data: resArchive } = await getArchive({
+      //   variables: {
+      //     archiveId: data?.createNewShelfVersion._id,
+      //   },
+      // });
+      const shelfData = data?.createNewShelfVersion!;
+      const { __typename, ...rest } = shelfData.archiveInfo; // Exclude __typename
+      const arrangeData: ShelfType = {
+        shelfId: shelfData?._id,
+        archiveAccess: shelfData?.settings?.archiveAccess,
+        source: existingData?.source,
+        sourceFrom: existingData?.sourceFrom,
+        alreadyExists: existingData?.alreadyExists,
+        archiveSettingInfo: existingData?.archiveSettingInfo,
+        ...rest,
+      };
+      setMeetupShelf((pre) => {
+        return [...pre, arrangeData];
+      });
+
+      setShowSharedForm(false);
+      handleEditShelf(arrangeData);
+    } catch (error) {
+      console.log(error);
+    }
   };
   return (
     <div className="flex flex-col gap-2 pb-2">
@@ -80,15 +121,17 @@ const AddMeetupShelf = ({
         </div>
         <button
           onClick={() => setShowSharedForm(true)}
-          className="flex items-center gap-1 cursor-pointer outline-none border-none"
+          className={`flex items-center gap-1 cursor-pointer outline-none border-none ${!editMeetupId ? "opacity-50 !cursor-not-allowed" : ""}`} // Add styles for disabled state
+          disabled={!editMeetupId} // Disable button if editMeetupId is not present
         >
           <Icon icon={faPlus} size={12} color="primary" />
           <span className="text-primary text-sm">Add Shelf</span>
         </button>
       </div>
       <p className="text-sm">
-        Add shared shelf to make content available during this meeting. Only
-        flow-enable shelves from parent spaces and rooms can be added.
+        {editMeetupId
+          ? "Add shared shelf to make content available during this meeting. Only flow-enable shelves from parent spaces and rooms can be added."
+          : "Add shared shelf to make content available during this meeting after created meetup"}
       </p>
 
       <div className="flex flex-col gap-2">
@@ -127,7 +170,7 @@ const AddMeetupShelf = ({
                     ""
                   ).toLowerCase(),
                 )}
-                {editMeetupId && (
+                {editMeetupId && shelf?.shelfId && (
                   <Icon
                     onClick={() => handleEditShelf(shelf)}
                     className="opacity-0 group-hover:opacity-100 transition-opacity duration-200  cursor-pointer"
@@ -136,11 +179,7 @@ const AddMeetupShelf = ({
                   />
                 )}
                 <Icon
-                  onClick={() =>
-                    setMeetupShelf((pre) =>
-                      pre?.filter((preShelf) => preShelf?._id !== _id),
-                    )
-                  }
+                  onClick={() => removeShelf(shelf?.shelfId, _id)}
                   className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pr-2 cursor-pointer"
                   icon={faTrash}
                   color="primary"

@@ -2515,7 +2515,6 @@ export type MeetForStreamInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
-  shelfIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenant?: InputMaybe<Scalars["String"]["input"]>;
@@ -4812,6 +4811,7 @@ export enum RoleType {
   All = "ALL",
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
+  GuestUser = "GUEST_USER",
   Member = "MEMBER",
   Moderator = "MODERATOR",
   Organizer = "ORGANIZER",
@@ -5257,6 +5257,7 @@ export type SpaceMessageInput = {
 export enum SpaceRoleType {
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
+  GuestUser = "GUEST_USER",
   Moderator = "MODERATOR",
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
@@ -5317,6 +5318,7 @@ export type SpaceRoomPopulated = {
 export enum SpaceRoomRoleType {
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
+  GuestUser = "GUEST_USER",
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
 }
