@@ -137,7 +137,6 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
 
   const onCreateDirectCall = async (member: Member) => {
     try {
-      await handleCreateDirectCallMeetup(member);
       meetupDirectCall.setDirectCallState({
         ...meetupDirectCall?.state,
         show: true,
@@ -152,6 +151,7 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
           userId: member?._id,
         },
       });
+      await handleCreateDirectCallMeetup(member);
     } catch (error) {
       console.log(error);
       notification("error", "Not able to create Direct Call");

@@ -54,6 +54,9 @@ import useLocalStorage from "hooks/utils/useLocalStorage";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
+  const [callerRingtone, setCallerRingtone] = useState<HTMLAudioElement | null>(
+    null,
+  );
   const { actions, service } = useMeetup();
   const { space, room, meetup: meetupId } = useParams();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
@@ -90,6 +93,9 @@ const MeetupDirectCall = () => {
         console.log("onMeetInitiated", data);
         if (ringtone && !callerData) {
           playRingtone(ringtone, 5000, () => {});
+        }
+        if (callerRingtone && callerData) {
+          playRingtone(callerRingtone, 5000, () => {});
         }
         setDirectCallState((pre) => ({
           ...pre,
@@ -242,6 +248,11 @@ const MeetupDirectCall = () => {
             playRingtone(ringtone, 5000, () => {});
           }
         }
+        if (userSide === "Caller") {
+          if (callerRingtone) {
+            playRingtone(callerRingtone, 5000, () => {});
+          }
+        }
         setDirectCallState((pre) => ({
           ...pre,
           currentStatus: DirectCallEventEnum.Resumed,
@@ -258,11 +269,16 @@ const MeetupDirectCall = () => {
       ringtone.pause();
       ringtone.currentTime = 0;
     }
-  }, [ringtone]);
+    if (callerRingtone) {
+      callerRingtone.pause();
+      callerRingtone.currentTime = 0;
+    }
+  }, [ringtone, callerRingtone]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       setRingtone(new Audio(`/assets/audio/call.mp3`));
+      setCallerRingtone(new Audio("/assets/audio/phone-calling-caller.mp3"));
     }
   }, []);
 
@@ -721,7 +737,7 @@ const Banner = (props: BannerProps) => {
                   <ActionButton
                     icon={faPhoneHangup}
                     color="#EF4444"
-                    onClick={directCallProps?.onReject}
+                    onClick={directCallProps?.onLeaveMeeting}
                     tooltipContent="Decline"
                   />
                 </>
@@ -737,7 +753,7 @@ const Banner = (props: BannerProps) => {
                   <ActionButton
                     icon={faPhoneHangup}
                     color="#EF4444"
-                    onClick={directCallProps?.onHangup}
+                    onClick={directCallProps?.onLeaveMeeting}
                     tooltipContent="Hangup"
                   />
                 </>
