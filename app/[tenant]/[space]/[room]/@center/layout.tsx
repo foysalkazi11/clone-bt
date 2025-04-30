@@ -22,7 +22,7 @@ const CenterLayout = (props: React.PropsWithChildren) => {
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
 
   const containerClassName = React.useMemo(
-    () => (isMeetup ? styles.meetup : ""),
+    () => (isMeetup ? styles.meetup : "pt-[3.75rem]"),
     [isMeetup],
   );
 

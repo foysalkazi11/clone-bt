@@ -385,12 +385,12 @@ const MeetupDirectCall = () => {
       onLeaveMeeting: async () => {
         endRingtone();
         try {
-          await end({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          // await end({
+          //   callId: currentFeedbackData?.callId,
+          //   callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          //   receiverId:
+          //     receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          // });
 
           await actions.leaveMeetup();
           await actions.disableCamera();
