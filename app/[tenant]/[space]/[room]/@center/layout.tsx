@@ -22,7 +22,7 @@ const CenterLayout = (props: React.PropsWithChildren) => {
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
 
   const containerClassName = React.useMemo(
-    () => (isMeetup ? styles.meetup : "pt-[3.75rem]"),
+    () => (isMeetup ? styles.meetup : ""),
     [isMeetup],
   );
 
@@ -44,9 +44,9 @@ const CenterLayout = (props: React.PropsWithChildren) => {
       {...centerPanel}
       className={containerClassName}
     >
-      <div className={directCallClassName}>
+      <section className={directCallClassName}>
         <MeetupDirectCall />
-      </div>
+      </section>
 
       {props.children}
     </div>

@@ -7,7 +7,7 @@ import {
   faTags,
   faTimes,
 } from "@fortawesome/pro-light-svg-icons";
-import { JoinDateFilterObject } from "@type/graphql";
+import { DateFilterObject } from "@type/graphql";
 import Tag from "@atomic/atoms/Tag/Tag.component";
 
 type TagProps = {
@@ -69,7 +69,7 @@ interface ChipProps {
 }
 
 // arrange tag for join date
-const arrangeTagForJoinDate = (value: JoinDateFilterObject) => {
+const arrangeTagForJoinDate = (value: DateFilterObject) => {
   let tag = "";
   if (value["after"]) tag = `After : ${value["after"]}`;
   if (value["before"]) tag = `Before : ${value["before"]}`;

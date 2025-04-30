@@ -23,7 +23,7 @@ import {
 import {
   FilterInviteInput,
   InviteStatusType,
-  JoinDateFilterObject,
+  DateFilterObject,
   RoleType,
 } from "@type/graphql";
 import { useRouter } from "next/navigation";
@@ -161,7 +161,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
       }
 
       if (tag.filterCriteria === "Join Date") {
-        userFilterInput.inviteSentDate = tag.value as JoinDateFilterObject;
+        userFilterInput.inviteSentDate = tag.value as DateFilterObject;
       }
 
       if (tag.filterCriteria === "Search Text") {
