@@ -132,7 +132,7 @@ const Comments = (props: CommentsProps) => {
           id="Blog"
           key={"Blog"}
           ref={editorRef}
-          placeholder={`Comment on ${mediaName}`}
+          placeholder={`Engage on ${mediaName}`}
           onClick={handlePost}
         />
       </div>

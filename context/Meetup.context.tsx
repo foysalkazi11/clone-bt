@@ -24,7 +24,6 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
-import MeetupDirectCall from "@atomic/organism/Alert/MeetupDirectCall.component";
 
 export type DirectCallState = {
   show: boolean;
@@ -582,7 +581,7 @@ const MeetupContextProvider: React.FC<{
     >
       {/* <Call /> */}
       <MeetupDirectMeet />
-      <MeetupDirectCall />
+      {/* <MeetupDirectCall /> */}
       {children}
     </MeetupContext.Provider>
   );

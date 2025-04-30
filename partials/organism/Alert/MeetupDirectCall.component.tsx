@@ -385,13 +385,12 @@ const MeetupDirectCall = () => {
       onLeaveMeeting: async () => {
         endRingtone();
         try {
-          //  await end({
-          //    callId: currentFeedbackData?.callId,
-          //    callerId:
-          //      callerData?.userId || currentFeedbackData?.caller?.userId,
-          //    receiverId:
-          //      receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          //  });
+          await end({
+            callId: currentFeedbackData?.callId,
+            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          });
 
           await actions.leaveMeetup();
           await actions.disableCamera();
@@ -673,7 +672,7 @@ const Banner = (props: BannerProps) => {
         // isSelected: "TIMER" === meetupTimer,
         // handler: () => setMeetupTimer("TIMER"),
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
-        // isSelected: state.isMicrophoneEnabled,
+        isSelected: !state.isMicrophoneEnabled,
         handler: () =>
           state.isMicrophoneEnabled
             ? actions.disableMicrophone()
