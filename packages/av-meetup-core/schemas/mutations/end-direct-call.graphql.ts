@@ -18,13 +18,13 @@ export type EndDirectCallArgs = {
 };
 
 export const HANGUP_DIRECT_CALL = gql`
-    mutation EndDirectCall(
-        $callId: String!
-        $callerId: String!
-        $receiverId: String!
-    ) {
-        hangup(callId: $callId, userId: $callerId, otherUserId: $receiverId)
-    }
+  mutation HangDirectCall(
+    $callId: String!
+    $callerId: String!
+    $receiverId: String!
+  ) {
+    hangup(callId: $callId, userId: $callerId, otherUserId: $receiverId)
+  }
 `;
 
 export type HangupDirectCallArgs = {
@@ -32,4 +32,3 @@ export type HangupDirectCallArgs = {
   callerId: string;
   receiverId: string;
 };
-

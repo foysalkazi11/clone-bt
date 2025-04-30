@@ -5,12 +5,12 @@ export const REJECT_DM_MEET = gql`
   mutation RejectDMMeet(
     $meetupId: String!
     $receiverId: String!
-    $reason: String!
+    $initiatorId: String!
   ) {
     rejectDmMeet(
       meetupId: $meetupId
       receiverId: $receiverId
-      reason: $reason
+      initiatorId: $initiatorId
     )
   }
 `;
@@ -18,5 +18,5 @@ export const REJECT_DM_MEET = gql`
 export type RejectDMMeetArgs = {
   meetupId: string;
   receiverId: string;
-  reason: string;
+  initiatorId: string;
 };
