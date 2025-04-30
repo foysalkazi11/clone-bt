@@ -37,7 +37,6 @@ import {
 
 const BlogHubRight = ({ params }: { params: Params }) => {
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const initialFilters = {
