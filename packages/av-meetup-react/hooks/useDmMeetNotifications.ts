@@ -125,14 +125,11 @@ export function useDmMeetNotifications({
     [service],
   );
   const hang = useCallback(
-    (data: Omit<HangupDMMeetArgs, "initiatorId">) => {
+    (data: HangupDMMeetArgs) => {
       if (!service) return;
-
-      const initiatorId = userId as string; // or wherever you are storing the current user's ID
-
-      return service.hangUpDMMeet({ ...data, initiatorId });
+      return service.hangUpDMMeet(data);
     },
-    [service, userId],
+    [service],
   );
   const joinSoon = useCallback(
     (data: DMMeetJoinSoonArgs) => {
