@@ -71,7 +71,7 @@ const Select = (props: SelectProps) => {
   };
 
   return (
-    <fieldset>
+    <fieldset className="h-fit">
       {label && (
         <label className="block mb-1 ml-2 text-black text-base font-medium">
           {label}
@@ -106,7 +106,7 @@ const Select = (props: SelectProps) => {
       <select
         name={name}
         value={getValue()}
-        className="overflow-hidden h-0 w-0 opacity-0"
+        className="overflow-hidde hidden h-0 w-0 opacity-0"
         onChange={(e) => handleChange(e.target.value)}
       >
         {options.map((option) => (

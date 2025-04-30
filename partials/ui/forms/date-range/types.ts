@@ -23,6 +23,7 @@ export interface DateRangePickerProps {
   maxDate?: Date;
   /** Custom class name for root element */
   className?: string;
+  inputClassName?: string;
   /** Whether the picker is disabled */
   disabled?: boolean;
   /** Whether to show quick selection options */

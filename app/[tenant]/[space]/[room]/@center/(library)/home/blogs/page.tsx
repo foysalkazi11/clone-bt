@@ -9,37 +9,35 @@ import { useQuery } from "@apollo/client";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import { FileBundleSortEnum, GetAllFeaturedBlogsQuery } from "@type/graphql";
+import {
+  BlogTypeEnum,
+  FileBundleSortEnum,
+  GetAllFeaturedBlogsQuery,
+  SmartCollectionEnum,
+} from "@type/graphql";
 import { useRouter, useSearchParams } from "next/navigation";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import Blog from "./partials/Blog";
 import { parseISO } from "date-fns";
+import { useBlogFilters } from "@atomic/pages/toolbox/posts/hooks/useBlogFilter";
+import Select from "@atomic/pages/toolbox/tasks/partials/forms/Select";
+import {
+  getCollections,
+  getPostType,
+  getStatus,
+  getUsers,
+  POST_TYPE,
+} from "@atomic/pages/toolbox/posts/data/filter";
+import { GET_USER_LIST } from "@graphql/user.graphql";
+import DateRangePicker from "@atomic/ui/forms/date-range";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
-const BlogHub = () => {
+const BlogHub = ({ params }: { params: Params }) => {
   const router = useRouter();
   const navigate = useNavigation();
-  const searchParams = useSearchParams();
-
-  const initialFilters = useMemo(
-    () => ({
-      search: searchParams.get("search") || "",
-      user: searchParams.get("user") || "",
-      type: searchParams.get("type") || "",
-      status: searchParams.getAll("status") || [],
-      collection: searchParams.get("collection") || "",
-      date: {
-        startDate: searchParams.get("date.startDate")
-          ? parseISO(searchParams.get("date.startDate")!)
-          : null,
-        endDate: searchParams.get("date.endDate")
-          ? parseISO(searchParams.get("date.endDate")!)
-          : null,
-      },
-    }),
-    [searchParams],
-  );
+  const { filters, dispatch } = useBlogFilters();
+  console.log(filters);
 
   const [view, setView] = useState<"list" | "card">("card");
 
@@ -50,8 +48,21 @@ const BlogHub = () => {
         spaceId: "home",
         limit: 20,
         filter: {
-          searchTerm: initialFilters.search,
+          searchTerm: filters.search,
+          blogType: filters.type,
+          userId: filters.user,
+          smartCollection: filters.collection,
         },
+      },
+    },
+  });
+
+  const { data: users } = useQuery(GET_USER_LIST, {
+    variables: {
+      input: {
+        spaceId: params.space,
+        roomId: params.room !== "" ? params.room : "",
+        getAll: true,
       },
     },
   });
@@ -88,7 +99,54 @@ const BlogHub = () => {
           </div>
           <SortBy sortBy={FileBundleSortEnum.Ascending} onChange={() => {}} />
         </div>
-        <ul className="grid grid-cols-3 gap-4 mt-6">
+        <div className="flex flex-wrap gap-2 my-6">
+          {filters.date.startDate && filters.date.endDate && (
+            <DateRangePicker
+              inputClassName="p-2"
+              value={filters.date}
+              onChange={(date) => dispatch({ type: "SET_DATE", payload: date })}
+            />
+          )}
+          {filters.type && (
+            <Select
+              className="bg-gray-100 py-2 px-2"
+              options={getPostType()}
+              value={filters.type}
+              onChange={(type) =>
+                dispatch({ type: "SET_TYPE", payload: type as BlogTypeEnum })
+              }
+            />
+          )}
+          {filters.status.length > 0 && (
+            <Select
+              className="bg-gray-100 py-2 px-2"
+              options={getStatus()}
+              value={filters.status[0]}
+            />
+          )}
+          {filters.user && (
+            <Select
+              className="p-2 bg-gray-100 "
+              options={getUsers(users)}
+              value={filters.user}
+              onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
+            />
+          )}
+          {filters.collection && (
+            <Select
+              className="p-2 bg-gray-100 "
+              options={getCollections()}
+              value={filters.collection}
+              onChange={(colletion) =>
+                dispatch({
+                  type: "SET_COLLECTION",
+                  payload: colletion as SmartCollectionEnum,
+                })
+              }
+            />
+          )}
+        </div>
+        <ul className="grid grid-cols-3 gap-4">
           {data?.getAllSpaceBlogs.blogs.map((blog) => (
             <Blog
               key={blog._id}

@@ -13,6 +13,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   minDate,
   maxDate,
   className = "",
+  inputClassName = "",
   disabled = false,
   showPresets = true,
   dateFormat = "MM/dd/yyyy",
@@ -80,13 +81,6 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     return `${formatDate(dateRange.startDate, dateFormat)} - ${formatDate(dateRange.endDate, dateFormat)}`;
   };
 
-  // Clear selection
-  const handleClear = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    handleChange({ startDate: null, endDate: null });
-    setCurrentPreset("custom");
-  };
-
   // Toggle dropdown
   const toggleDropdown = () => {
     if (!disabled) {
@@ -99,8 +93,8 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
       {/* Input field */}
       <div
         className={`
-          flex items-center justify-between w-full py-2 px-4 rounded-full 
-           cursor-pointer transition-all duration-200 bg-gray-100
+          flex items-center justify-between w-full
+           cursor-pointer transition-all duration-200 bg-gray-100 ${inputClassName}
           ${disabled ? "opacity-60 cursor-not-allowed" : "hover:border-secondary"}
           ${isOpen ? "border-secondary ring-1 ring-secondary" : ""}
         `}
@@ -130,7 +124,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute mt-2 bg-white rounded-lg shadow-lg border border-gray-200 animate-fadeIn w-full z-[100]">
+        <div className="absolute mt-2 bg-white rounded-lg shadow-lg border border-gray-200 animate-fadeIn w-full max-w-[520px] z-[100]">
           <div className="flex p-4">
             {/* Quick selections */}
             {showPresets && (
