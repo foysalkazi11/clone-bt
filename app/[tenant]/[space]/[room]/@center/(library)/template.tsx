@@ -18,11 +18,13 @@ const StreamTemplate = ({ children }: { children: React.ReactNode }) => {
   });
 
   return (
-    <div style={getCenterWidth(left, right, isMd)} {...centerPanel}>
+    <
+      // style={getCenterWidth(left, right, isMd)} {...centerPanel}
+    >
       <div className={styles.thread}>
         <div className={styles.thread__container}>{children}</div>
       </div>
-    </div>
+    </>
   );
 };
 

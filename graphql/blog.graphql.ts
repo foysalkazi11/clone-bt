@@ -193,6 +193,16 @@ export const PUBLISH_BLOG = gql(`
   }
 `);
 
+export const BLOG_STATUS = gql(`
+  query BlogStatus($input: GetAllSpaceBlogInput!) {
+    getBlogStatusInfo(input: $input) {
+      draftCount
+      publishedCount
+      scheduleCount
+    }
+  }
+`);
+
 // export const GET_BLOG_MUTE_STATUS = gql(`
 //  query GetBlogMuteStatus($blogId: String!){
 //   getBlogMuteStatus(blogId: $blogId)

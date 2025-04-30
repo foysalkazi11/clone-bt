@@ -41,56 +41,6 @@ const useJoinMeetup = () => {
   const { currentMeetup } = currentMeetups;
   const hasJoinedRef = React.useRef(false);
 
-  // // Listener for join request acceptance
-  // useMeetupGuestSocketListener("join-request-accepted", async (data) => {
-  //   console.log("Join request accepted:", data);
-  //   if (hasJoinedRef.current) return; // Skip if already joined
-  //   if (!meetup) return notification("error", "Meetup not found");
-  //   if (!passcode) return notification("error", "passcode not found");
-  //   try {
-  //     hasJoinedRef.current = true; // Mark as joined before the async operation
-  //     await actions.joinMeetupAsGuest({
-  //       email: data.email,
-  //       id: (meetup as string) || "",
-  //       passcode,
-  //     });
-  //     updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
-  //   } catch (error) {
-  //     hasJoinedRef.current = false; // Reset if join fails
-  //   }
-  // });
-
-  // // Listener for join request denial
-  // useMeetupGuestSocketListener("join-request-denied", (data) => {
-  //   try {
-  //     console.log("Join request denied:", data);
-  //     notification("error", "Join request denied");
-  //     handleRedirect();
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // });
-  // const handleMeetInitiated = (data: any) => {
-  //   alert(`Meeting Initiated: ${JSON.stringify(data)}`);
-  //   console.log("Events received from Direct Call dm meet Notification", data);
-  // };
-
-  // useDirectCallNotifications({
-  //   callbacks: {
-  //     onMeetInitiated: handleMeetInitiated,
-  //   },
-  // });
-  //     useDmMeetNotifications({
-  //     callbacks: {
-  //        onMeetInitiated: (data) => console.log("Meet Initiated with ID:", data.id),
-
-  //     },
-  //   });
-  // const { triggerEvent } = useDmMeetNotifications({
-  //     callbacks: {
-  //       onMeetInitiated: (data) => console.log("Meet Initiated:", data),
-  //     },
-  //   });
   const handleRedirect = React.useCallback(() => {
     if (chatId) {
       if (meetupCalling?.calling) {
@@ -155,10 +105,10 @@ const useJoinMeetup = () => {
     // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
     try {
       await previewActions.exitPreview();
-    await actions.joinMeetup(
-  (meetup as string) || "",
-  (space as string) || "",
-);
+      await actions.joinMeetup(
+        (meetup as string) || "",
+        (space as string) || "",
+      );
       // setJoin(true);
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       handleUpdateMeetStatus({

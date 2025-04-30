@@ -18,6 +18,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import WaveAnimation from "@atomic/atoms/svg/WaveAnimation.component";
 import DotAnimation from "@atomic/atoms/svg/DotAnimation.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
+import TippyTooltip, { TippyPopover } from "library/tippy";
 
 export interface MeetupCallCardProps {
   show: boolean;
@@ -210,25 +211,29 @@ export const DirectCallActionButtons = (
 type ActionButtonType = IconButtonProps & {
   label?: string;
   showLabel?: boolean;
+  tooltipContent?: React.ReactNode;
 };
 export const ActionButton = ({
   label,
   showLabel = true,
+  tooltipContent = "",
   ...rest
 }: ActionButtonType) => {
   return (
-    <div className="flex flex-col justify-center items-center text-center">
-      <IconButton
-        // icon={faPhone}
-        // color="#22c55e"
-        iconColor="#fff"
-        size={36}
-        iconSize={20}
-        variant="none"
-        {...rest}
-      />
-      {showLabel && label && <span>{label}</span>}
-    </div>
+    <TippyTooltip arrow={false} content={tooltipContent}>
+      <div className="flex flex-col justify-center items-center text-center">
+        <IconButton
+          // icon={faPhone}
+          // color="#22c55e"
+          iconColor="#fff"
+          size={36}
+          iconSize={20}
+          variant="none"
+          {...rest}
+        />
+        {showLabel && label && <span>{label}</span>}
+      </div>
+    </TippyTooltip>
   );
 };
 
