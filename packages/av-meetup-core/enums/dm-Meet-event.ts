@@ -1,11 +1,12 @@
 export enum DMMeetEventEnum {
   INITIATED = "dm-meet.initiated",
   JOINED = "dm-meet.joined",
-  HANG = "dm-meet.hung_up",
   RESUMED = "dm-meet.resumed",
-  ON_HOLD = "dm-meet.on_hold",
-  ACCEPTED = "dm-meet.accepted",
   REJECTED = "dm-meet.rejected",
-  JOIN_SOON = "dm-meet.join_soon",
   ENDED = "dm-meet.ended",
+  HANG = "dm-meet.hung_up",
+  NOT_ANSWERED = "dm-meet.not-answered",
+  ACCEPTED = "dm-meet.accepted",
+  ON_HOLD = "dm-meet.on-hold",
+  JOIN_SOON = "dm-meet.join-soon",
 }
