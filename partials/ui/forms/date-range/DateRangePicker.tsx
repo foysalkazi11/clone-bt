@@ -13,6 +13,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   minDate,
   maxDate,
   className = "",
+  inputClassName = "",
   disabled = false,
   showPresets = true,
   dateFormat = "MM/dd/yyyy",
@@ -80,13 +81,6 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     return `${formatDate(dateRange.startDate, dateFormat)} - ${formatDate(dateRange.endDate, dateFormat)}`;
   };
 
-  // Clear selection
-  const handleClear = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    handleChange({ startDate: null, endDate: null });
-    setCurrentPreset("custom");
-  };
-
   // Toggle dropdown
   const toggleDropdown = () => {
     if (!disabled) {
@@ -95,19 +89,19 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   };
 
   return (
-    <div className={`relative inline-block ${className}`} ref={dropdownRef}>
+    <div className={` inline-block ${className}`} ref={dropdownRef}>
       {/* Input field */}
       <div
         className={`
-          flex items-center justify-between w-full p-2 border border-gray-300 rounded-md 
-          bg-white cursor-pointer transition-all duration-200
-          ${disabled ? "opacity-60 cursor-not-allowed" : "hover:border-blue-400"}
-          ${isOpen ? "border-blue-500 ring-2 ring-blue-100" : ""}
+          flex items-center justify-between w-full
+           cursor-pointer transition-all duration-200 bg-gray-100 ${inputClassName}
+          ${disabled ? "opacity-60 cursor-not-allowed" : "hover:border-secondary"}
+          ${isOpen ? "border-secondary ring-1 ring-secondary" : ""}
         `}
         onClick={toggleDropdown}
       >
         <div className="flex items-center">
-          <Icon icon={faCalendar} size={18} className="text-gray-500 mr-2" />
+          {/* <Icon icon={faCalendar} size={18} className="text-gray-500 mr-2" /> */}
           <span
             className={`
             ${!dateRange.startDate ? "text-gray-400" : "text-gray-800"}
@@ -117,7 +111,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           </span>
         </div>
 
-        {(dateRange.startDate || dateRange.endDate) && (
+        {/* {(dateRange.startDate || dateRange.endDate) && (
           <button
             onClick={handleClear}
             className="p-1 rounded-full hover:bg-gray-100 transition-colors"
@@ -125,12 +119,12 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
           >
             <Icon icon={faTimes} size={16} className="text-gray-500" />
           </button>
-        )}
+        )} */}
       </div>
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute z-10 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 animate-fadeIn">
+        <div className="absolute mt-2 bg-white rounded-lg shadow-lg border border-gray-200 animate-fadeIn w-full max-w-[520px] z-[100]">
           <div className="flex p-4">
             {/* Quick selections */}
             {showPresets && (

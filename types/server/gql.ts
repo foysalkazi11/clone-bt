@@ -37,6 +37,7 @@ type Documents = {
   "\n  query BlogForm($input: GetASpaceBlogById!) {\n    getASpaceBlogById(input: $input) {\n      _id\n      title\n      draftBody\n      description\n      blogAccess\n      accessStatus\n      keywords\n      customThumbnail\n      coverImage\n      publishDate\n      approveStatus {\n        submittedAt\n        publishedAt\n        currentStatus\n        approvedAt\n      }\n      author {\n        _id\n        firstName\n        lastName\n        displayName\n      }\n    }\n  }\n": typeof types.BlogFormDocument;
   "\n  mutation ApproveBlogForHub($input: ApproveBlogForHub!) {\n    approveBlogForHub(input: $input)\n  }\n": typeof types.ApproveBlogForHubDocument;
   "\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n": typeof types.PublishBlogForHubDocument;
+  "\n  query BlogStatus($input: GetAllSpaceBlogInput!) {\n    getBlogStatusInfo(input: $input) {\n      draftCount\n      publishedCount\n      scheduleCount\n    }\n  }\n": typeof types.BlogStatusDocument;
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n": typeof types.GetAllGroupsForATenantDocument;
   "\n  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!) {\n  getAllGroupsForASpace(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n": typeof types.GetAllGroupsForASpaceDocument;
   "\n  mutation CreateNewGroup($input: GroupInput!) {\n  createNewGroup(input: $input) {\n    _id\n    description\n    groupName\n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n": typeof types.CreateNewGroupDocument;
@@ -295,6 +296,8 @@ const documents: Documents = {
     types.ApproveBlogForHubDocument,
   "\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n":
     types.PublishBlogForHubDocument,
+  "\n  query BlogStatus($input: GetAllSpaceBlogInput!) {\n    getBlogStatusInfo(input: $input) {\n      draftCount\n      publishedCount\n      scheduleCount\n    }\n  }\n":
+    types.BlogStatusDocument,
   "\n  query GetAllGroupsForATenant {\n  getAllGroupsForATenant {\n    _id\n    description\n    groupName \n    itemCount\n    items\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
     types.GetAllGroupsForATenantDocument,
   "\n  query GetAllGroupsForASpace($input: GetAllGroupsForASpaceInput!) {\n  getAllGroupsForASpace(input: $input) {\n    _id\n    description\n    groupName\n    items\n    itemCount\n    liveFilters\n    slug\n    dynamicFilter {\n      dynamicFilterClient\n      dynamicFilterServer\n    }\n  }\n}\n":
@@ -869,6 +872,12 @@ export function gql(
 export function gql(
   source: "\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n",
 ): (typeof documents)["\n  mutation PublishBlogForHub($input: ApproveBlogForHub!) {\n    publishBlogForHub(input: $input)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query BlogStatus($input: GetAllSpaceBlogInput!) {\n    getBlogStatusInfo(input: $input) {\n      draftCount\n      publishedCount\n      scheduleCount\n    }\n  }\n",
+): (typeof documents)["\n  query BlogStatus($input: GetAllSpaceBlogInput!) {\n    getBlogStatusInfo(input: $input) {\n      draftCount\n      publishedCount\n      scheduleCount\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
