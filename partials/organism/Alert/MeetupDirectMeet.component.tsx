@@ -85,7 +85,7 @@ const MeetupDirectMeet = () => {
     },
     setDirectMeetState,
   } = meetupDirectMeet;
-  const { subscribe, reject, hold, end, joinSoon, resume, join, accept } =
+  const { subscribe, reject, hold, end, joinSoon, accept } =
     useDmMeetNotifications({
       callbacks: {
         onMeetInitiated: (data) => {
@@ -126,10 +126,10 @@ const MeetupDirectMeet = () => {
               ? { ...pre?.currentFeedbackData, ...data }
               : data,
           }));
-        },
+        // },
 
-        onMeetJoined: async (data) => {
-          console.log("onMeetJoined", data);
+        // onMeetJoined: async (data) => {
+          // console.log("onMeetJoined", data);
           endRingtone();
 
           setDirectMeetState((pre) => ({
@@ -224,6 +224,64 @@ const MeetupDirectMeet = () => {
         //     }));
         //   }, 3000);
         // },
+
+        onMeetResumeRequired: (data) => {
+          console.log("[onMeetResumeRequired] Event received with data:", data);
+          console.log("[onMeetResumeRequired] userSide:", userSide);
+        
+          if (userSide === "Receiver") {
+            if (ringtone) {
+              console.log("[onMeetResumeRequired] Playing ringtone...");
+              playRingtone(ringtone, 5000, () => {
+                console.log("[onMeetResumeRequired] Ringtone playback finished.");
+              });
+            } else {
+              console.warn("[onMeetResumeRequired] No ringtone available to play.");
+            }
+          }
+        
+          setDirectMeetState((pre) => {
+            const updatedState = {
+              ...pre,
+              currentStatus: DMMeetEventEnum.RESUMED,
+              currentFeedbackData: pre?.currentFeedbackData
+                ? { ...pre?.currentFeedbackData, ...data }
+                : data,
+            };
+            console.log("[onMeetResumeRequired] State updated to:", updatedState);
+            return updatedState;
+          });
+        },
+
+      onMeetNotAnswered: (data) => {
+        console.log("[onMeetNotAnswered] Event received with data:", data);
+      
+        endRingtone();
+        console.log("[onMeetNotAnswered] Ringtone stopped.");
+      
+        setDirectMeetState((pre) => {
+          const updatedState = {
+            ...pre,
+            currentStatus: DMMeetEventEnum.NOT_ANSWERED,
+            currentFeedbackData: pre?.currentFeedbackData
+              ? { ...pre?.currentFeedbackData, ...data }
+              : data,
+          };
+          console.log("[onMeetNotAnswered] State updated to:", updatedState);
+          return updatedState;
+        });
+      
+        setTimeout(() => {
+          setDirectMeetState((pre) => {
+            console.log("[onMeetNotAnswered] Resetting state to default after timeout.");
+            return {
+              ...pre,
+              ...directMeetDefaultData,
+            };
+          });
+        }, 3000);
+      },     
+        
         onMeetJoinSoon: (data) => {
           endRingtone();
           console.log("onMeetJoinSoon", data);
@@ -273,19 +331,6 @@ const MeetupDirectMeet = () => {
               : data,
           }));
         },
-        onMeetResumeRequired: (data) => {
-          console.log("onMeetResumeRequired", data);
-          setDirectMeetState((pre) => ({
-            ...pre,
-            currentStatus: DMMeetEventEnum.RESUMED,
-            currentFeedbackData: pre?.currentFeedbackData
-              ? { ...pre?.currentFeedbackData, ...data }
-              : data,
-          }));
-          if (ringtone && !callerData) {
-            playRingtone(ringtone, 5000, () => {});
-          }
-        },
       },
     });
 
@@ -305,9 +350,9 @@ const MeetupDirectMeet = () => {
   const feedBackText = React.useMemo(() => {
     let feedback: FeedbackTextProps = { notificationType: "", text: "" };
     switch (currentStatus) {
-      // case DMMeetEventEnum.NotAnswered:
-      //   feedback = { notificationType: "Reject", text: "NO ANSWER" };
-      //   break;
+      case DMMeetEventEnum.NOT_ANSWERED:
+        feedback = { notificationType: "Reject", text: "NO ANSWER" };
+        break;
       case DMMeetEventEnum.REJECTED:
         feedback = { notificationType: "Reject", text: "DECLINE" };
         break;
@@ -367,10 +412,10 @@ const MeetupDirectMeet = () => {
           
               // Now proceed with the join flow
               endRingtone();
-              await join({
-                meetupId: currentFeedbackData?.meetupId,
-                userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
+              // await join({
+              //   meetupId: currentFeedbackData?.meetupId,
+              //   userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
+              // });
           
             } else {
               // Trigger the accept function first
@@ -382,10 +427,10 @@ const MeetupDirectMeet = () => {
           
               // Now proceed with the join flow
               endRingtone();
-              await join({
-                meetupId: currentFeedbackData?.meetupId,
-                userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
+              // await join({
+              //   meetupId: currentFeedbackData?.meetupId,
+              //   userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
+              // });
             }
           },
           
@@ -409,7 +454,7 @@ const MeetupDirectMeet = () => {
       onJoiningSoon: async (delayMinutes: number) => {
         endRingtone();
         await joinSoon({
-          meetupId: currentFeedbackData?.meetupId,
+          callId: currentFeedbackData?.meetupId,
           userId: receiverData?.userId || currentFeedbackData?.receiverId,
           delayMinutes,
         });
@@ -521,7 +566,6 @@ const MeetupDirectMeet = () => {
     callerData?.displayName,
     endRingtone,
     callerData?.userId,
-    join,
     currentFeedbackData,
     reject,
     setDirectMeetState,
@@ -551,6 +595,19 @@ const MeetupDirectMeet = () => {
           };
         }
         break;
+      case DMMeetEventEnum.RESUMED:
+              if (userSide === "Caller") {
+                info = {
+                  title: `You are on a call with ${receiverData?.displayName}`,
+                  description: "Call is Active",
+                };
+              } else {
+                info = {
+                  title: `You are on a call with ${callerData?.displayName}`,
+                  description: "Call is Active",
+                };
+              }
+              break;
       case DMMeetEventEnum.ON_HOLD:
         if (userSide === "Caller") {
           info = {

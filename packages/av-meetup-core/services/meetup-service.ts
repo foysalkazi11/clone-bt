@@ -680,14 +680,14 @@ export class MeetupService {
   }
 
   async joinSoonDMMeet({
-    meetupId,
+    callId,
     userId,
     delayMinutes,
   }: DMMeetJoinSoonArgs): Promise<boolean> {
     try {
       const { data } = await this.client.mutate({
         mutation: DM_MEET_JOIN_SOON,
-        variables: { meetupId, userId, delayMinutes },
+        variables: { callId, userId, delayMinutes },
       });
 
       return data?.joinSoonDMMeet ?? false;

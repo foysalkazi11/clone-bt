@@ -23,6 +23,12 @@ type UseuseDmMeetNotificationsProps = {
     onMeetJoined?: (data: JoinDMMeetArgs) => void;
     onMeetOnHold?: (data: HoldDMMeetArgs) => void;
     onMeetResumeRequired?: (data: ResumeDMMeetArgs) => void;
+    onMeetNotAnswered?: (data: {
+      callId: string;
+      receiverId: string;
+      callerId: string;
+      reason: string;
+    }) => void;
   };
 };
 
@@ -59,8 +65,15 @@ export function useDmMeetNotifications({
       channel?.bind(DMMeetEventEnum.JOIN_SOON, callbacks.onMeetJoinSoon);
     if (callbacks.onMeetOnHold)
       channel?.bind(DMMeetEventEnum.ON_HOLD, callbacks.onMeetOnHold);
-    if (callbacks.onMeetResumeRequired)
+    if (callbacks.onMeetResumeRequired) {
+      console.log("Binding RESUMED event");
       channel?.bind(DMMeetEventEnum.RESUMED, callbacks.onMeetResumeRequired);
+    }
+
+    if (callbacks.onMeetNotAnswered) {
+      console.log("Binding NOT_ANSWERED event");
+      channel?.bind(DMMeetEventEnum.NOT_ANSWERED, callbacks.onMeetNotAnswered);
+    }
 
     return () => {
       if (callbacks.onMeetInitiated)
@@ -75,15 +88,24 @@ export function useDmMeetNotifications({
         channel?.unbind(DMMeetEventEnum.JOINED, callbacks.onMeetJoined);
       if (callbacks.onMeetEnded)
         channel?.unbind(DMMeetEventEnum.ENDED, callbacks.onMeetEnded);
-      if (callbacks.onMeetOnHold)
+      if (callbacks.onMeetJoinSoon)
         channel?.unbind(DMMeetEventEnum.JOIN_SOON, callbacks.onMeetJoinSoon);
       if (callbacks.onMeetOnHold)
         channel?.unbind(DMMeetEventEnum.ON_HOLD, callbacks.onMeetOnHold);
-      if (callbacks.onMeetResumeRequired)
+      if (callbacks.onMeetNotAnswered) {
+        console.log("Unbinding NOT_ANSWERED event");
+        channel?.unbind(
+          DMMeetEventEnum.NOT_ANSWERED,
+          callbacks.onMeetNotAnswered,
+        );
+      }
+      if (callbacks.onMeetResumeRequired) {
+        console.log("Unbinding RESUMED event");
         channel?.unbind(
           DMMeetEventEnum.RESUMED,
           callbacks.onMeetResumeRequired,
         );
+      }
     };
   }, [callbacks, channel]);
 
@@ -97,20 +119,14 @@ export function useDmMeetNotifications({
     [service],
   );
 
-  const join = useCallback(
-    async (data: JoinDMMeetArgs) => {
-      if (!service) throw new Error("Service not available");
-      return service?.joinDMMeet(data);
-    },
-    [service],
-  );
+  // const join = useCallback(
+  //   async (data: JoinDMMeetArgs) => {
+  //     if (!service) throw new Error("Service not available");
+  //     return service?.joinDMMeet(data);
+  //   },
+  //   [service],
+  // );
 
-  const resume = useCallback(
-    (data: ResumeDMMeetArgs) => {
-      return service?.resumeDMMeet(data);
-    },
-    [service],
-  );
   const hold = useCallback(
     (data: HoldDMMeetArgs) => {
       return service?.holdDMMeet(data);
@@ -152,7 +168,5 @@ export function useDmMeetNotifications({
     hold,
     end,
     joinSoon,
-    resume,
-    join,
   };
 }
