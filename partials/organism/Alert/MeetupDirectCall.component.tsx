@@ -50,7 +50,7 @@ import { faStopwatch } from "@fortawesome/pro-regular-svg-icons";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
-  const { actions, service } = useMeetup();
+  const {state, actions, service } = useMeetup();
   const { space, room, meetup: meetupId } = useParams();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
   const { meetupDirectCall } = useMeetupContext();
@@ -130,6 +130,7 @@ const MeetupDirectCall = () => {
           const joinmeetup = await actions.joinMeetup(
             data?.callId || "",
             (space as string) || "",
+            {audio:true}
           );
 
           const stream = await navigator.mediaDevices.getUserMedia({
@@ -476,6 +477,7 @@ const MeetupDirectCall = () => {
     callerData?.displayName,
     endRingtone,
     joincall,
+    hangup,
     currentFeedbackData?.callId,
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,
@@ -484,7 +486,6 @@ const MeetupDirectCall = () => {
     reject,
     setDirectCallState,
     joinSoon,
-    hangup,
     actions,
     end,
     hold,
