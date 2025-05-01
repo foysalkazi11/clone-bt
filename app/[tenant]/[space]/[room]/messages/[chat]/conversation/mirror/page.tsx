@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
-// import Mirror from "./mirror/Mirror.component";
 // import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
 import useNavigation from "hooks/useNavigation";
@@ -18,6 +17,7 @@ import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider"
 import { usePanel } from "context/Panel.context";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import useJoinMeetup from "app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -63,6 +63,12 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   });
   const isMd = useMediaQuery("md");
 
+  const {
+    handleJoinMeet: handleJoinMeetup,
+    loading,
+    handleJoinMeetForGuest,
+  } = useJoinMeetup(meetup);
+
   const handleJoinMeet = async () => {
     if (!chat) return notification("error", "chat not found !!!");
 
@@ -74,20 +80,24 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
     //   isRoom,
     //   isMeetup,
     // );
+    try {
+      await handleJoinMeetup();
+      const streamRoute = navigate.toSpace(
+        {
+          page: routes.library.meetups,
+          extension: [meetup, "stream"],
+          queryParams: { chatId: chat },
+        },
+        isRoom,
+        isMeetup,
+      );
 
-    const streamRoute = navigate.toSpace(
-      {
-        page: routes.library.meetups,
-        extension: [meetup, "stream"],
-        queryParams: { chatId: chat },
-      },
-      isRoom,
-      isMeetup,
-    );
-
-    updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
-    router.push(streamRoute);
-    if (isMd) closePanel("right");
+      updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+      router.push(streamRoute);
+      if (isMd) closePanel("right");
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   // const backRoute = navigate.toSpace(
@@ -131,7 +141,7 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
       <Actionbar onCustomBack={() => router.back()} title="Mirror" />
       <div className={styles.meetupMirrorContainer}>
         <PreviewProvider>
-          <Mirror joinNow={handleJoinMeet} />
+          <Mirror joinNow={handleJoinMeet} joinNowLoading={loading} />
         </PreviewProvider>
       </div>
     </React.Fragment>

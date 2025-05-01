@@ -328,14 +328,11 @@ export const MeetupButton = ({
     <button
       {...props}
       className={`${styles.meetupButton} ${styles[`meetupButton--${variant}`]}  ${props?.className}`}
+      disabled={loading}
     >
       <div className="flex items-center gap-2">
         <span>{butText}</span>
-        {loading ? (
-          <Spinner variant="gray" size={20} />
-        ) : (
-          <Icon icon={icon} size={20} />
-        )}
+        {loading ? <Spinner size={20} /> : <Icon icon={icon} size={20} />}
       </div>
     </button>
   );
