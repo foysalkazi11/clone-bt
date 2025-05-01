@@ -152,7 +152,7 @@ type Documents = {
   "\n  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n": typeof types.GetAllMediaTagsForAArchiveDocument;
   "\n  query GetAllMembersOfAContent($input: GetAllMembersOfAContent!) {\n    getAllMembersOfAContent(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n    }\n  }\n": typeof types.GetAllMembersOfAContentDocument;
   "\n  query CheckExistenceOfAMediaInShelves(\n    $checkExistenceOfAMediaInShelvesInput2: CheckExistenceOfAMediaInShelfInput!\n  ) {\n    checkExistenceOfAMediaInShelves(\n      input: $checkExistenceOfAMediaInShelvesInput2\n    ) {\n      isExists\n      name\n      _id: shelfId\n    }\n  }\n": typeof types.CheckExistenceOfAMediaInShelvesDocument;
-  "\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n        }\n        shelfVersion {\n          _id\n        }\n      }\n    }\n  }\n": typeof types.ShelfThumbnailsDocument;
+  "\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n          customThumbnail\n        thumbnail\n        _id\n        }\n        shelfVersion {\n          _id\n        }\n      }\n      nextToken\n      prevToken\n    }\n  }\n": typeof types.ShelfThumbnailsDocument;
   "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n": typeof types.SpaceFragmentDoc;
   "\n  fragment SpaceDiscovery on Space {\n    _id\n    name\n    description\n    slug\n    image: spaceImage {\n      hash\n      url\n    }\n    hubSettingInfo {\n      settings {\n        spaceAccess\n      }\n    }\n    spaceType\n    members {\n      email\n    }\n  }\n": typeof types.SpaceDiscoveryFragmentDoc;
   "\n  query Space($spaceId: String!) {\n    getSpaceById(spaceId: $spaceId) {\n      ...Space\n      description\n      accessStatus\n      hubSettingInfo {\n        settings {\n          spaceAccess\n          profileVisibility {\n            directMessage\n            directMeet\n            location\n            isTurnedOn\n            latestPostAndContent\n          }\n          participantAccess {\n            creatingRoom\n            invitingParticipants\n            publishingPosts\n            libraryCollection\n          }\n        }\n      }\n      meetupSolutions {\n        broadCast\n        meet\n        meetings\n        webinars\n      }\n    }\n  }\n": typeof types.SpaceDocument;
@@ -526,7 +526,7 @@ const documents: Documents = {
     types.GetAllMembersOfAContentDocument,
   "\n  query CheckExistenceOfAMediaInShelves(\n    $checkExistenceOfAMediaInShelvesInput2: CheckExistenceOfAMediaInShelfInput!\n  ) {\n    checkExistenceOfAMediaInShelves(\n      input: $checkExistenceOfAMediaInShelvesInput2\n    ) {\n      isExists\n      name\n      _id: shelfId\n    }\n  }\n":
     types.CheckExistenceOfAMediaInShelvesDocument,
-  "\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n        }\n        shelfVersion {\n          _id\n        }\n      }\n    }\n  }\n":
+  "\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n          customThumbnail\n        thumbnail\n        _id\n        }\n        shelfVersion {\n          _id\n        }\n      }\n      nextToken\n      prevToken\n    }\n  }\n":
     types.ShelfThumbnailsDocument,
   "\n  fragment Space on Space {\n    _id\n    name\n    description\n    slug\n    banner: discoveryImage\n    image: spaceImage {\n      hash\n      url\n    }\n    spaceType\n  }\n":
     types.SpaceFragmentDoc,
@@ -1566,8 +1566,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n        }\n        shelfVersion {\n          _id\n        }\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n        }\n        shelfVersion {\n          _id\n        }\n      }\n    }\n  }\n"];
+  source: "\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n          customThumbnail\n        thumbnail\n        _id\n        }\n        shelfVersion {\n          _id\n        }\n      }\n      nextToken\n      prevToken\n    }\n  }\n",
+): (typeof documents)["\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n          customThumbnail\n        thumbnail\n        _id\n        }\n        shelfVersion {\n          _id\n        }\n      }\n      nextToken\n      prevToken\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

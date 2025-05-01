@@ -13,6 +13,7 @@ import { useParams } from "next/navigation";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import ImageUpload from "@atomic/organism/Upload/ImageUpload/ImageUpload.component";
 import { uploadImage } from "utils/image/uploadImage";
+import { GET_SHELF_THUMBNAILS } from "@graphql/shelf.graphql";
 
 type MediaInlineEditProps = {
   media: MediaDataType;
@@ -47,12 +48,56 @@ const MediaInlineEdit = ({
           file: image,
           folderName: params.tenant as string,
         });
-        onUpdateMedia({
-          editId: (mediaId as string) || "",
-          editableObject: {
-            customThumbnail: result.data.data.file_url || thumbnail,
+        onUpdateMedia(
+          {
+            editId: (mediaId as string) || "",
+            editableObject: {
+              customThumbnail: result.data.data.file_url || thumbnail,
+            },
           },
-        });
+          (cache, { data }) => {
+            cache.updateQuery(
+              {
+                query: GET_SHELF_THUMBNAILS,
+                variables: {
+                  input: {
+                    archiveIds:
+                      params.space === "home"
+                        ? []
+                        : [params.archiveId as string],
+                    mediaId: params.mediaId as string,
+                    limit: 10,
+                    nextToken: "",
+                    prevToken: "",
+                  },
+                },
+              },
+              (previous) => {
+                if (!previous) return;
+                if (!data?.editAMediaData) return;
+                const newMediaInfo = data.editAMediaData.mediaInfo;
+                return {
+                  ...previous,
+                  getAllMediaWithPointer: {
+                    ...previous.getAllMediaWithPointer,
+                    medias: previous.getAllMediaWithPointer.medias?.map(
+                      (media) =>
+                        media?.mediaInfo?._id === newMediaInfo?._id
+                          ? {
+                              ...media,
+                              mediaInfo: {
+                                ...media?.mediaInfo!,
+                                customThumbnail: newMediaInfo?.customThumbnail,
+                              },
+                            }
+                          : media,
+                    ),
+                  },
+                };
+              },
+            );
+          },
+        );
         //  spaceImage = {
         //    hash: result.data.data.blurhash_code,
         //    url: result.data.data.file_url,

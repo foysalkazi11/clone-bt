@@ -67,6 +67,14 @@ const cache: InMemoryCacheConfig = {
             };
           },
         },
+        // getAllMediaWithPointer: {
+        //   keyArgs: false,
+        //   merge(existing, incoming) {
+        //     console.log({ existing, incoming });
+
+        //     return existing;
+        //   },
+        // },
         getAllMediaDataByArchiveId: {
           keyArgs: [
             "$archiveId",
