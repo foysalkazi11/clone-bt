@@ -9,6 +9,7 @@ import getCenterWidth, {
 import React from "react";
 import { useParams } from "next/navigation";
 import styles from "./layout.module.scss";
+import { useMeetupContext } from "context/Meetup.context";
 
 const CenterLayout = (props: React.PropsWithChildren) => {
   const isMd = useMediaQuery("md");
@@ -20,6 +21,7 @@ const CenterLayout = (props: React.PropsWithChildren) => {
   });
   const isLg = useMediaQuery("lg");
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
+  const { userMeetupStatus } = useMeetupContext();
 
   const containerClassName = React.useMemo(
     () => (isMeetup ? styles.meetup : ""),
@@ -34,16 +36,18 @@ const CenterLayout = (props: React.PropsWithChildren) => {
     [isMeetup],
   );
 
-  return (
-    <div
-      style={
-        isMeetup
+  const containerStyle: React.CSSProperties = React.useMemo(
+    () =>
+      isMeetup
+        ? userMeetupStatus?.isJoined
           ? getCenterWidthForMeetup(left, right, isMd, isLg)
-          : getCenterWidth(left, right, isMd)
-      }
-      {...centerPanel}
-      className={containerClassName}
-    >
+          : { width: "100%" }
+        : getCenterWidth(left, right, isMd),
+    [isLg, isMd, isMeetup, left, right, userMeetupStatus?.isJoined],
+  );
+
+  return (
+    <div style={containerStyle} {...centerPanel} className={containerClassName}>
       <section className={directCallClassName}>
         <MeetupDirectCall />
       </section>

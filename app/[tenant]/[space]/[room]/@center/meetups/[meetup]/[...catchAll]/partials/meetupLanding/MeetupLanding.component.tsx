@@ -117,17 +117,24 @@ const MeetupLanding = () => {
         </div>
       )}
       <div className={styles.meetupLandingContainer__joinBtn}>
-        <Button disabled={loading} onClick={handleJoinMeetup} butSize="lg">
-          {loading ? (
-            <Spinner variant="white" size={20} />
-          ) : (
-            <div className="flex items-center gap-2">
-              <span>Enter Meetup</span>
+        <MeetupButton
+          butText="Enter Meetup"
+          onClick={handleJoinMeetup}
+          // className="mb-5"
+          variant={"primaryContain"}
+          loading={loading}
+        />
 
+        {/* <Button disabled={loading} onClick={handleJoinMeetup} butSize="lg">
+          <div className="flex items-center gap-2">
+            <span>Enter Meetup</span>
+            {loading ? (
+              <Spinner variant="white" size={20} />
+            ) : (
               <Icon icon={faCircleChevronRight} size={20} />
-            </div>
-          )}
-        </Button>
+            )}
+          </div>
+        </Button> */}
       </div>
       {/* <MeetupButton
         className={styles.meetupLandingContainer__joinBtn}

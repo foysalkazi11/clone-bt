@@ -20,12 +20,14 @@ type MirrorProps = {
   applyChanges?: () => void;
   showJoinButton?: boolean;
   showApplyChangeButton?: boolean;
+  joinNowLoading?: boolean;
 };
 const Mirror = ({
   joinNow = () => {},
   applyChanges = () => {},
   showJoinButton = true,
   showApplyChangeButton = false,
+  joinNowLoading = false,
 }: MirrorProps) => {
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Settings");
@@ -38,6 +40,8 @@ const Mirror = ({
           butText="Enter Meetup"
           onClick={joinNow}
           className="mb-5"
+          variant={joinNowLoading ? "primaryContain" : "primary"}
+          loading={joinNowLoading}
         />
       )}
       {showApplyChangeButton && (

@@ -34,6 +34,7 @@ import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
 import UpdateProfile from "./partials/UpdateProfile/UpdateProfile.component";
 import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
+import useJoinMeetup from "app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 
 const meetupEmailAccessSchema = z.object({
   firstName: z.string().trim().min(1, { message: "First name required" }),
@@ -112,6 +113,12 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     resolver: zodResolver(meetupEmailAccessSchema),
   });
 
+  const {
+    handleJoinMeet: handleJoinMeetup,
+    loading: meetupJoinLoading,
+    handleJoinMeetForGuest,
+  } = useJoinMeetup(meetupId);
+
   // for accept space invite first need to login tenant (if not already)
   const signupRedirectLink = () => {
     const redirectUrl = `/${tenant}/user/invite/meetup/guest?meetupId=${meetupId}&space=${space || params.space}&email=${email}&passcode=${passcode}`;
@@ -125,31 +132,41 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
 
   const handleScheduleMeetingSetup = React.useCallback(
     (value: { isPreviewed: boolean; isJoined: boolean }) => {
-      updateUserMeetupStatus(value);
+      // updateUserMeetupStatus(value);
       // let meetupLink = window.location.origin;
-      let meetupLink = "";
 
-      if (!space || space === "home") {
-        meetupLink = `/${tenant}/home/meetups/${meetupId}/stream?email=${email}&passcode=${passcode}`;
-      }
-      if (space && !roomId) {
-        meetupLink = `/${tenant}/${space}/meetups/${meetupId}/stream?email=${email}&passcode=${passcode}`;
-      }
-      if (space && roomId) {
-        meetupLink = `/${tenant}/${space}/rooms/${roomId}/meetups/${meetupId}/stream?email=${email}&passcode=${passcode}`;
-      }
+      try {
+        if (user?.id) {
+          handleJoinMeetup();
+        } else {
+          handleJoinMeetForGuest();
+        }
+        let meetupLink = "";
 
-      router.push(meetupLink);
+        if (!space || space === "home") {
+          meetupLink = `/${tenant}/home/meetups/${meetupId}/stream?email=${email}&passcode=${passcode}`;
+        }
+        if (space && !roomId) {
+          meetupLink = `/${tenant}/${space}/meetups/${meetupId}/stream?email=${email}&passcode=${passcode}`;
+        }
+        if (space && roomId) {
+          meetupLink = `/${tenant}/${space}/rooms/${roomId}/meetups/${meetupId}/stream?email=${email}&passcode=${passcode}`;
+        }
+
+        router.push(meetupLink);
+      } catch (error) {}
     },
     [
       email,
+      handleJoinMeetForGuest,
+      handleJoinMeetup,
       meetupId,
       passcode,
       roomId,
       router,
       space,
       tenant,
-      updateUserMeetupStatus,
+      user?.id,
     ],
   );
 
@@ -269,6 +286,8 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
             butText="Enter Meetup"
             type="submit"
             variant="primaryContain"
+            loading={meetupJoinLoading}
+            disabled={meetupJoinLoading}
           />
         </form>
       </FormProvider>

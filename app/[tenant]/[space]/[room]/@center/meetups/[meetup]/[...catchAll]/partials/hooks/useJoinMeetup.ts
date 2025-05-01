@@ -20,7 +20,7 @@ import {
   useDmMeetNotifications,
 } from "@av-meetup-react/hooks";
 
-const useJoinMeetup = () => {
+const useJoinMeetup = (meetId?: string) => {
   const { actions, service } = useMeetup();
   const { actions: previewActions } = usePreview();
   const { space, room, meetup: meetupId } = useParams();
@@ -35,7 +35,7 @@ const useJoinMeetup = () => {
   const chatId = queryParams.get("chatId");
   const email = queryParams.get("email");
   const passcode = queryParams.get("passcode");
-  const meetup = meetupId || queryParams.get("meetupId");
+  const meetup = meetId || meetupId || queryParams.get("meetupId");
   const isRoom = room !== "room";
   const socket = useMeetupGuestSocket();
   const { currentMeetup } = currentMeetups;
