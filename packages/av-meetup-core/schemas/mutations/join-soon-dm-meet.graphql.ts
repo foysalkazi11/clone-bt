@@ -2,13 +2,21 @@
 import { gql } from "@apollo/client";
 
 export const DM_MEET_JOIN_SOON = gql`
-  mutation DMMeetJoinSoon($meetupId: String!, $userId: String!, $delayMinutes: Int!) {
-    dmMeetJoinSoon(meetupId: $meetupId, userId: $userId, delayMinutes: $delayMinutes)
+  mutation dmMeetJoinSoon(
+    $callId: String!
+    $userId: String!
+    $delayMinutes: Int!
+  ) {
+    dmMeetJoinSoon(
+      callId: $callId
+      userId: $userId
+      delayMinutes: $delayMinutes
+    )
   }
 `;
 
 export type DMMeetJoinSoonArgs = {
-  meetupId: string;
+  callId: string;
   userId: string;
   delayMinutes: number;
 };
