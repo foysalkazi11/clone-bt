@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faFolders, faLock, faPlus } from "@fortawesome/pro-solid-svg-icons";
@@ -13,6 +12,7 @@ import {
   ArchiveTypeEnum,
   GetArchivesQuery,
   InviteType,
+  MediaTypeEnum,
   SpaceAccessEnum,
 } from "@type/graphql";
 import {
@@ -23,7 +23,6 @@ import { FlowDict } from "data/shelf";
 import { getAvatarPath } from "configs/images";
 import { useTenant } from "context/Tenant.context";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
-import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { useSpace } from "context/Space.context";
@@ -38,13 +37,12 @@ import TippyTooltip from "library/tippy";
 import getEntitySource from "utils/server/getSource";
 import { useMeetupContext } from "context/Meetup.context";
 import { COLLECTIONS } from "@atomic/pages/toolbox/posts/data/filter";
-import { useBlogFilters } from "@atomic/pages/toolbox/posts/hooks/useBlogFilter";
 import Select from "@atomic/pages/toolbox/tasks/partials/forms/Select";
 import DateRangePicker from "@atomic/ui/forms/date-range";
-import { GET_USER_LIST } from "@graphql/user.graphql";
 import { useShelfFilters } from "../hooks/useShelfFilters";
 import getContentTypes from "../utils/getContentType";
 import UserSelect from "@atomic/ui/users/Select";
+import { faSearch } from "@fortawesome/pro-regular-svg-icons";
 
 type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
 const ArchiveDiscovery = () => {
@@ -57,11 +55,9 @@ const ArchiveDiscovery = () => {
   const { closePanel } = usePanel();
   const isMobile = useMediaQuery("md");
 
-  const router = useRouter();
-  const navigate = useNavigation();
   const params = useParams<Params & { archiveId: string }>();
   const searchParams = useSearchParams();
-  const activeArchiveId = params.archiveId || searchParams.get("archiveId");
+  const activeArchiveId = searchParams.get("shelves");
   const isRoom = params?.room !== "room";
   const { scheduleMeetId } = useMeetupContext();
   const chatId = searchParams?.get("chatId");
@@ -77,7 +73,15 @@ const ArchiveDiscovery = () => {
       },
     },
   });
-  const { data: tags } = useQuery(MEDIA_TAGS);
+  const { data: tags } = useQuery(MEDIA_TAGS, {
+    variables: {
+      input: {
+        spaceId,
+        roomSlug: isRoom ? params?.room : "",
+        chatId: params.chat || chatId ? userId : "",
+      },
+    },
+  });
 
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const onJoinPrivateSpace = (notes: string) => {
@@ -113,6 +117,17 @@ const ArchiveDiscovery = () => {
         <AddToArchive />
       </Actionbar>
       <section className="p-6">
+        <fieldset className="border rounded-md flex items-center gap-2 px-2 focus-within:outline focus-within:outline-2 focus-within:outline-secondary mb-8">
+          <Icon icon={faSearch} />
+          <input
+            className="flex-1 h-full focus:outline-none py-3"
+            placeholder="Search media..."
+            value={filters.search}
+            onChange={(e) =>
+              dispatch({ type: "SET_SEARCH", payload: e.target.value })
+            }
+          />
+        </fieldset>
         <div className="relative flex flex-wrap gap-4 mb-8">
           <DateRangePicker
             inputClassName="py-2 px-4 rounded-full"
@@ -130,14 +145,25 @@ const ArchiveDiscovery = () => {
             className="py-2 px-4 bg-gray-100 text-gray-400 rounded-full"
             placeholder="Type"
             options={getContentTypes()}
-            value={filters.user}
-            onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
+            value={filters.type}
+            onChange={(type) =>
+              dispatch({ type: "SET_TYPE", payload: type as MediaTypeEnum })
+            }
           />
           <Select
             multiple
             maxDisplayItems={1}
             placeholder="Tags"
-            options={getContentTypes()}
+            options={
+              tags?.getAllMediaTags.map((tag) => ({
+                value: tag,
+                label: `#${tag}`,
+              })) || []
+            }
+            values={filters.tags}
+            onChangeMultiple={(tags) =>
+              dispatch({ type: "SET_TAGS", payload: tags })
+            }
             className="py-2 px-4 bg-gray-100 text-gray-400 rounded-full"
           />
         </div>
@@ -183,25 +209,7 @@ const ArchiveDiscovery = () => {
                       if (isMobile) {
                         closePanel("right");
                       }
-                      if (activeArchiveId === shelf._id) {
-                        router.push(
-                          navigate.toSpace({
-                            page: routes.library.shelves,
-                            extension: [""],
-                            keepContext: true,
-                            keepConversationContext: true,
-                          }),
-                        );
-                      } else {
-                        router.push(
-                          navigate.toSpace({
-                            page: routes.library.shelves,
-                            extension: [shelf._id],
-                            keepContext: true,
-                            keepConversationContext: true,
-                          }),
-                        );
-                      }
+                      dispatch({ type: "SET_SHELVES", payload: shelf._id });
                     }}
                   >
                     <td className="py-2">
@@ -274,12 +282,12 @@ const ArchiveDiscovery = () => {
               <li
                 key={collection.label}
                 className="flex items-center gap-2 hover:bg-gray-100 cursor-pointer py-2 mb-1"
-                // onClick={() =>
-                //   dispatch({
-                //     type: "SET_COLLECTION",
-                //     payload: collection.value,
-                //   })
-                // }
+                onClick={() =>
+                  dispatch({
+                    type: "SET_COLLECTION",
+                    payload: collection.value,
+                  })
+                }
               >
                 <span className="h-10 w-10 bg-gray-200 rounded-md" />
                 <div>

@@ -7,28 +7,35 @@ import { useReducer, useEffect } from "react";
 import useDebounce from "hooks/useDebounce";
 import { parseISO } from "date-fns";
 import { DateRange } from "@atomic/ui/forms/date-range";
-import { BlogTypeEnum, SmartCollectionEnum } from "@type/graphql";
+import { MediaTypeEnum, SmartCollectionEnum } from "@type/graphql";
 
-export interface BlogFilters {
+export interface ShelfFilters {
   search: string;
   user: string;
-  type: BlogTypeEnum;
-  status: string[];
-  collection: SmartCollectionEnum;
+  type: MediaTypeEnum | undefined;
+  fileType: string;
+  shelves: string;
+  tags: string[];
+  collection: SmartCollectionEnum | undefined;
   date: DateRange;
 }
 
 export type FilterAction =
   | { type: "SET_SEARCH"; payload: string }
   | { type: "SET_USER"; payload: string }
-  | { type: "SET_TYPE"; payload: BlogTypeEnum }
-  | { type: "SET_STATUS"; payload: string[] }
+  | { type: "SET_TYPE"; payload: MediaTypeEnum }
+  | { type: "SET_FILETYPE"; payload: string }
+  | { type: "SET_SHELVES"; payload: string }
+  | { type: "SET_TAGS"; payload: string[] }
   | { type: "SET_COLLECTION"; payload: SmartCollectionEnum }
   | { type: "SET_DATE"; payload: DateRange }
   | { type: "RESET_FILTERS" }
-  | { type: "SET_ALL_FILTERS"; payload: BlogFilters };
+  | { type: "SET_ALL_FILTERS"; payload: ShelfFilters };
 
-function filterReducer(state: BlogFilters, action: FilterAction): BlogFilters {
+function filterReducer(
+  state: ShelfFilters,
+  action: FilterAction,
+): ShelfFilters {
   switch (action.type) {
     case "SET_SEARCH":
       return { ...state, search: action.payload };
@@ -36,8 +43,12 @@ function filterReducer(state: BlogFilters, action: FilterAction): BlogFilters {
       return { ...state, user: action.payload };
     case "SET_TYPE":
       return { ...state, type: action.payload };
-    case "SET_STATUS":
-      return { ...state, status: action.payload };
+    case "SET_FILETYPE":
+      return { ...state, fileType: action.payload };
+    case "SET_SHELVES":
+      return { ...state, shelves: action.payload };
+    case "SET_TAGS":
+      return { ...state, tags: action.payload };
     case "SET_COLLECTION":
       return { ...state, collection: action.payload };
     case "SET_DATE":
@@ -51,13 +62,14 @@ function filterReducer(state: BlogFilters, action: FilterAction): BlogFilters {
   }
 }
 
-// Default initial state - will be overridden with URL params when available
-const initialState: BlogFilters = {
+const initialState: ShelfFilters = {
   search: "",
   user: "",
-  type: BlogTypeEnum.All,
-  status: [],
-  collection: SmartCollectionEnum.Recommended,
+  type: undefined,
+  fileType: "",
+  tags: [],
+  collection: undefined,
+  shelves: "",
   date: {
     startDate: null,
     endDate: null,
@@ -95,10 +107,16 @@ export function useShelfFilters() {
     if (filters.type) params.set("type", filters.type);
     else params.delete("type");
 
-    if (filters.status.length > 0) {
-      filters.status.forEach((s) => params.append("status", s));
+    if (filters.fileType) params.set("fileType", filters.fileType);
+    else params.delete("fileType");
+
+    if (filters.shelves) params.set("shelves", filters.shelves);
+    else params.delete("shelves");
+
+    if (filters.tags.length > 0) {
+      filters.tags.forEach((s) => params.append("tags", s));
     } else {
-      params.delete("status");
+      params.delete("tags");
     }
 
     if (filters.collection) params.set("collection", filters.collection);
@@ -125,12 +143,14 @@ export function useShelfFilters() {
 
 function getSearchParamState(
   searchParams: ReadonlyURLSearchParams,
-): BlogFilters {
+): ShelfFilters {
   return {
     search: searchParams.get("search") || initialState.search,
     user: searchParams.get("user") || initialState.user,
-    type: (searchParams.get("type") as BlogTypeEnum) || initialState.type,
-    status: searchParams.getAll("status") || initialState.status,
+    type: (searchParams.get("type") as MediaTypeEnum) || initialState.type,
+    fileType: searchParams.get("fileType") || initialState.fileType,
+    shelves: searchParams.get("shelves") || initialState.shelves,
+    tags: searchParams.getAll("tags") || initialState.tags,
     collection:
       (searchParams.get("collection") as SmartCollectionEnum) ||
       initialState.collection,

@@ -3,7 +3,7 @@ import React, { Fragment, useMemo, useState } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { faGrid, faList } from "@fortawesome/pro-solid-svg-icons";
+import { faBars, faGrid2 } from "@fortawesome/pro-regular-svg-icons";
 import { faEllipsisV } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
@@ -83,8 +83,8 @@ const BlogHub = ({ params }: { params: Params }) => {
         <div className="flex justify-between items-center">
           <span>{data?.getAllSpaceBlogs.total} Results</span>
           <div>
-            <Icon icon={faList} className="mr-2" />
-            <Icon icon={faGrid} color="primary" />
+            <Icon icon={faBars} className="mr-2" />
+            <Icon icon={faGrid2} color="primary" />
           </div>
           <SortBy sortBy={FileBundleSortEnum.Ascending} onChange={() => {}} />
         </div>

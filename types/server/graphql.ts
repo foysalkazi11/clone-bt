@@ -1709,11 +1709,16 @@ export type GetAllMediaDataByArchiveId = {
 
 export type GetAllMediaDataByArchiveIdForHub = {
   archiveIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
   filter?: InputMaybe<FileBundleFilter>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
+  personalMessageId?: InputMaybe<Scalars["String"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetAllMeetupsForASpaceInput = {
@@ -4084,6 +4089,7 @@ export type Query = {
    */
   getAllMediaDataByArchiveId: MediaVersionTypesWithNextToken;
   getAllMediaDataByArchiveIdsForHub: MediaVersionTypesWithNextToken;
+  getAllMediaTags: Array<Scalars["String"]["output"]>;
   getAllMediaTagsForAArchive: Array<Scalars["String"]["output"]>;
   getAllMediaWithPointer: MediaVersionWithPrevAndNextToken;
   getAllMembersOfAContent: Array<UserProfile>;
@@ -4369,6 +4375,10 @@ export type QueryGetAllMediaDataByArchiveIdArgs = {
 
 export type QueryGetAllMediaDataByArchiveIdsForHubArgs = {
   input: GetAllMediaDataByArchiveIdForHub;
+};
+
+export type QueryGetAllMediaTagsArgs = {
+  input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetAllMediaTagsForAArchiveArgs = {
@@ -12477,13 +12487,22 @@ export type CreateNewShelfVersionMutation = {
   };
 };
 
-export type MediaTagsQueryVariables = Exact<{
+export type MediaTagByArchiveQueryVariables = Exact<{
   spaceArchiveId: Scalars["ID"]["input"];
+}>;
+
+export type MediaTagByArchiveQuery = {
+  __typename?: "Query";
+  getAllMediaTagsForAArchive: Array<string>;
+};
+
+export type MediaTagsQueryVariables = Exact<{
+  input: GetAllSpaceBlogInput;
 }>;
 
 export type MediaTagsQuery = {
   __typename?: "Query";
-  getAllMediaTagsForAArchive: Array<string>;
+  getAllMediaTags: Array<string>;
 };
 
 export type GetAllMembersOfAContentQueryVariables = Exact<{
@@ -36066,13 +36085,13 @@ export const CreateNewShelfVersionDocument = {
   CreateNewShelfVersionMutation,
   CreateNewShelfVersionMutationVariables
 >;
-export const MediaTagsDocument = {
+export const MediaTagByArchiveDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "MediaTags" },
+      name: { kind: "Name", value: "MediaTagByArchive" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -36099,6 +36118,54 @@ export const MediaTagsDocument = {
                 value: {
                   kind: "Variable",
                   name: { kind: "Name", value: "spaceArchiveId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  MediaTagByArchiveQuery,
+  MediaTagByArchiveQueryVariables
+>;
+export const MediaTagsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "MediaTags" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMediaTags" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
                 },
               },
             ],

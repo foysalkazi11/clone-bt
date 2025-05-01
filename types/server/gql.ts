@@ -149,7 +149,8 @@ type Documents = {
   "\n  mutation AddMediaRating($input: AddMediaRatingInput!) {\n    addMediaRating(input: $input) {\n      totalRatings\n      ratingsCount\n      myRating\n      averageRatings\n    }\n  }\n": typeof types.AddMediaRatingDocument;
   "\n  query ShareShelfSuggestions(\n    $getAllSpaceArchivesForCreatingVersionInput2: GetAllSpaceBlogInput!\n  ) {\n    getAllSpaceArchivesForCreatingVersion(\n      input: $getAllSpaceArchivesForCreatingVersionInput2\n    ) {\n      _id\n      archiveName\n      source\n      alreadyExists\n      archiveType\n      sourceFrom\n      archiveSettingInfo{\n\t\t\tarchiveAccess\n\t\t}\n    }\n  }\n": typeof types.ShareShelfSuggestionsDocument;
   "\n  mutation CreateNewShelfVersion($input: CreateNewShelfVersionInput!) {\n    createNewShelfVersion(input: $input) {\n      ...Shelf\n    }\n  }\n": typeof types.CreateNewShelfVersionDocument;
-  "\n  query MediaTags($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n": typeof types.MediaTagsDocument;
+  "\n  query MediaTagByArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n": typeof types.MediaTagByArchiveDocument;
+  "\n  query MediaTags($input: GetAllSpaceBlogInput!) {\n    getAllMediaTags(input: $input)\n  }\n": typeof types.MediaTagsDocument;
   "\n  query GetAllMembersOfAContent($input: GetAllMembersOfAContent!) {\n    getAllMembersOfAContent(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n    }\n  }\n": typeof types.GetAllMembersOfAContentDocument;
   "\n  query CheckExistenceOfAMediaInShelves(\n    $checkExistenceOfAMediaInShelvesInput2: CheckExistenceOfAMediaInShelfInput!\n  ) {\n    checkExistenceOfAMediaInShelves(\n      input: $checkExistenceOfAMediaInShelvesInput2\n    ) {\n      isExists\n      name\n      _id: shelfId\n    }\n  }\n": typeof types.CheckExistenceOfAMediaInShelvesDocument;
   "\n  query ShelfThumbnails($input: PointerMediaInput!) {\n    getAllMediaWithPointer(input: $input) {\n      medias {\n        _id\n        mediaInfo {\n          name\n          image\n        }\n        shelfVersion {\n          _id\n        }\n      }\n    }\n  }\n": typeof types.ShelfThumbnailsDocument;
@@ -520,7 +521,9 @@ const documents: Documents = {
     types.ShareShelfSuggestionsDocument,
   "\n  mutation CreateNewShelfVersion($input: CreateNewShelfVersionInput!) {\n    createNewShelfVersion(input: $input) {\n      ...Shelf\n    }\n  }\n":
     types.CreateNewShelfVersionDocument,
-  "\n  query MediaTags($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n":
+  "\n  query MediaTagByArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n":
+    types.MediaTagByArchiveDocument,
+  "\n  query MediaTags($input: GetAllSpaceBlogInput!) {\n    getAllMediaTags(input: $input)\n  }\n":
     types.MediaTagsDocument,
   "\n  query GetAllMembersOfAContent($input: GetAllMembersOfAContent!) {\n    getAllMembersOfAContent(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n    }\n  }\n":
     types.GetAllMembersOfAContentDocument,
@@ -1548,8 +1551,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query MediaTags($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n",
-): (typeof documents)["\n  query MediaTags($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n"];
+  source: "\n  query MediaTagByArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n",
+): (typeof documents)["\n  query MediaTagByArchive($spaceArchiveId: ID!) {\n    getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query MediaTags($input: GetAllSpaceBlogInput!) {\n    getAllMediaTags(input: $input)\n  }\n",
+): (typeof documents)["\n  query MediaTags($input: GetAllSpaceBlogInput!) {\n    getAllMediaTags(input: $input)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
