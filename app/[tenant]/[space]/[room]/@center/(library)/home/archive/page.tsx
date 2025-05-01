@@ -33,6 +33,11 @@ import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { faGrid, faList } from "@fortawesome/pro-regular-svg-icons";
+import { FileBundleSortEnum } from "@type/graphql";
+import { useShelfFilters } from "@atomic/pages/shelves/hooks/useShelfFilters";
+import Select from "@atomic/pages/toolbox/tasks/partials/forms/Select";
+import UserSelect from "@atomic/ui/users/Select";
 
 const ArchiveHub = (props: PageProps) => {
   const { searchParams } = props;
@@ -45,6 +50,7 @@ const ArchiveHub = (props: PageProps) => {
 
   const { menuItems, mediaFilterCriteria, updateFilterCriteria } =
     useFilterContent();
+  const { filters, dispatch } = useShelfFilters();
   const toggleShelf = useShelf({});
 
   const query = useDebounce(searchTerm, 500);
@@ -99,20 +105,7 @@ const ArchiveHub = (props: PageProps) => {
     <Fragment>
       <Actionbar
         // backIcon={faClose}
-        onCustomBack={() =>
-          router.push(
-            navigation.toSpace({
-              page: routes.library.stream,
-              keepContext: true,
-            }),
-          )
-        }
-        backIconProps={{
-          icon: faClose,
-          variant: "outline",
-          iconColor: undefined,
-        }}
-        title="All Shelf Content"
+        title="Shelves"
         hasSearch
         searchboxProps={{
           value: searchTerm,
@@ -122,38 +115,37 @@ const ArchiveHub = (props: PageProps) => {
         titlePrefix={
           <Icon icon={faFolders} color="primary" className="mr-2" size={32} />
         }
+        onCustomBack={() =>
+          router.push(
+            navigation.toSpace({
+              page: routes.library.stream,
+              keepContext: true,
+            }),
+          )
+        }
       >
         <IconButton icon={faEllipsisV} variant="outline" />
       </Actionbar>
-      <section className={`pl-5 pr-5 pt-5 pb-5 ${styles.container}`}>
-        <header className={styles.actions}>
-          <span>
-            {data?.getAllMediaDataByArchiveIdsForHub?.mediaData?.length} Results
-          </span>
-          <Menu placement="bottom-end" items={menuItems}>
-            <button className={styles.actions__filter}>
-              {capitalizeFirstLetter(
-                mediaFilterCriteria.mediaSelectedType.toLowerCase(),
-              ) ||
-                capitalizeFirstLetter(
-                  mediaFilterCriteria.mediaType.toLowerCase(),
-                )}
-              <Icon icon={faChevronDown} size={15} />
-            </button>
-          </Menu>
-          <div className="flex items-center gap-2">
-            <FilterByTags
-              archiveId={archiveId}
-              onSelectTag={(value) => updateFilterCriteria("tags", value)}
-              isActiveTag={(value) => mediaFilterCriteria.tags.includes(value)}
-              activeTagLength={mediaFilterCriteria.tags.length}
-            />
-            <SortBy
-              sortBy={mediaFilterCriteria.sortBy}
-              onChange={(sortBy) => updateFilterCriteria("sortBy", sortBy)}
-            />
+      <section
+        className={`p-5 h-[calc(100vh-var(--header)*2)] overflow-auto scrollbar scrollbar-1`}
+      >
+        <div className="flex justify-between items-center">
+          <span>{data?.getAllMediaDataByArchiveIdsForHub.total} Results</span>
+          <div>
+            <Icon icon={faList} className="mr-2" />
+            <Icon icon={faGrid} color="primary" />
           </div>
-        </header>
+          <SortBy sortBy={FileBundleSortEnum.Ascending} onChange={() => {}} />
+        </div>
+        <div className="flex flex-wrap gap-2 my-6">
+          {filters.user && (
+            <UserSelect
+              className="p-2 bg-gray-100"
+              value={filters.user}
+              onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
+            />
+          )}
+        </div>
         <ContentList
           className="grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3"
           inheritArchiveId={archiveId}

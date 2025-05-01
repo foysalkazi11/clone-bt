@@ -14,7 +14,7 @@ export type TOption = {
 interface BaseSelectProps {
   label?: string;
   name?: string;
-  options: TOption[];
+  options?: TOption[];
   placeholder?: string;
   className?: string;
   /** Maximum number of selected items to display before showing "+X more" */
@@ -40,13 +40,13 @@ interface MultiSelectProps extends BaseSelectProps {
 }
 
 // Union type for all possible prop combinations
-type SelectProps = SingleSelectProps | MultiSelectProps;
+export type SelectProps = SingleSelectProps | MultiSelectProps;
 
 const Select = (props: SelectProps) => {
   const {
     label,
     name = "",
-    options,
+    options = [],
     placeholder = "None",
     className = "p-2 rounded-md",
     maxDisplayItems = 2,

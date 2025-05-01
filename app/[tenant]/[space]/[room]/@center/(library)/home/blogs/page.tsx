@@ -26,11 +26,10 @@ import {
   getCollections,
   getPostType,
   getStatus,
-  getUsers,
-  POST_TYPE,
 } from "@atomic/pages/toolbox/posts/data/filter";
 import { GET_USER_LIST } from "@graphql/user.graphql";
 import DateRangePicker from "@atomic/ui/forms/date-range";
+import UserSelect from "@atomic/ui/users/Select";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
 const BlogHub = ({ params }: { params: Params }) => {
@@ -53,16 +52,6 @@ const BlogHub = ({ params }: { params: Params }) => {
           userId: filters.user,
           smartCollection: filters.collection,
         },
-      },
-    },
-  });
-
-  const { data: users } = useQuery(GET_USER_LIST, {
-    variables: {
-      input: {
-        spaceId: params.space,
-        roomId: params.room !== "" ? params.room : "",
-        getAll: true,
       },
     },
   });
@@ -125,9 +114,8 @@ const BlogHub = ({ params }: { params: Params }) => {
             />
           )}
           {filters.user && (
-            <Select
+            <UserSelect
               className="p-2 bg-gray-100 "
-              options={getUsers(users)}
               value={filters.user}
               onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
             />

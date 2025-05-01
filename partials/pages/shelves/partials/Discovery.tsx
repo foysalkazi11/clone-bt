@@ -6,7 +6,7 @@ import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faFolders, faLock, faPlus } from "@fortawesome/pro-solid-svg-icons";
-import { GET_ARCHIVES } from "@graphql/shelf.graphql";
+import { GET_ARCHIVES, MEDIA_TAGS } from "@graphql/shelf.graphql";
 import React, { Fragment, useState } from "react";
 import {
   AccessStatus,
@@ -37,13 +37,14 @@ import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
 import TippyTooltip from "library/tippy";
 import getEntitySource from "utils/server/getSource";
 import { useMeetupContext } from "context/Meetup.context";
-import { COLLECTIONS, getUsers } from "@atomic/pages/toolbox/posts/data/filter";
+import { COLLECTIONS } from "@atomic/pages/toolbox/posts/data/filter";
 import { useBlogFilters } from "@atomic/pages/toolbox/posts/hooks/useBlogFilter";
 import Select from "@atomic/pages/toolbox/tasks/partials/forms/Select";
 import DateRangePicker from "@atomic/ui/forms/date-range";
 import { GET_USER_LIST } from "@graphql/user.graphql";
 import { useShelfFilters } from "../hooks/useShelfFilters";
 import getContentTypes from "../utils/getContentType";
+import UserSelect from "@atomic/ui/users/Select";
 
 type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
 const ArchiveDiscovery = () => {
@@ -76,15 +77,7 @@ const ArchiveDiscovery = () => {
       },
     },
   });
-  const { data: users } = useQuery(GET_USER_LIST, {
-    variables: {
-      input: {
-        spaceId: params.space,
-        roomId: params.room !== "" ? params.room : "",
-        getAll: true,
-      },
-    },
-  });
+  const { data: tags } = useQuery(MEDIA_TAGS);
 
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const onJoinPrivateSpace = (notes: string) => {
@@ -116,10 +109,10 @@ const ArchiveDiscovery = () => {
         onSubmit={onJoinPrivateSpace}
         hideModal={() => setRequestingShelf(null)}
       />
-      <Actionbar title="Shelves">
+      <Actionbar title="Discovery">
         <AddToArchive />
       </Actionbar>
-      <section className="p-6 lg:px-10 lg:py-10">
+      <section className="p-6">
         <div className="relative flex flex-wrap gap-4 mb-8">
           <DateRangePicker
             inputClassName="py-2 px-4 rounded-full"
@@ -127,10 +120,9 @@ const ArchiveDiscovery = () => {
             value={filters.date}
             onChange={(date) => dispatch({ type: "SET_DATE", payload: date })}
           />
-          <Select
+          <UserSelect
             className="py-2 px-4 bg-gray-100 text-gray-400 rounded-full"
             placeholder="User"
-            options={getUsers(users)}
             value={filters.user}
             onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
           />
@@ -145,8 +137,6 @@ const ArchiveDiscovery = () => {
             multiple
             maxDisplayItems={1}
             placeholder="Tags"
-            // value={filters.user}
-            // onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
             options={getContentTypes()}
             className="py-2 px-4 bg-gray-100 text-gray-400 rounded-full"
           />
@@ -215,7 +205,7 @@ const ArchiveDiscovery = () => {
                     }}
                   >
                     <td className="py-2">
-                      <h4 className="flex items-center gap-2 text-sm pl-6 min-w-[6.25rem]">
+                      <h4 className="flex items-center gap-2 text-sm pl-2 min-w-[6.25rem]">
                         <span className="text-[var(--primary)]">
                           <Icon
                             icon={
@@ -257,8 +247,8 @@ const ArchiveDiscovery = () => {
                     <td className="py-2 min-w-[3.75rem]">
                       <span>{shelf.mediaCount || 0}</span>
                     </td>
-                    <td className="py-2 pr-6">
-                      <div className="w-6 h-6">
+                    <td className="py-2 pr-4">
+                      <div className="w-6 h-6 m-auto">
                         <Avatar
                           src={
                             getAvatarPath(slug, shelf.archiveInfo.createdBy!, {
