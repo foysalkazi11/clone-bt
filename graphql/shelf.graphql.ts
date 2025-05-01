@@ -435,11 +435,16 @@ export const GET_SHELF_THUMBNAILS = gql(`
         mediaInfo {
           name
           image
+          customThumbnail
+        thumbnail
+        _id
         }
         shelfVersion {
           _id
         }
       }
+      nextToken
+      prevToken
     }
   }
 `);

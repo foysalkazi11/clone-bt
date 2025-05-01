@@ -1709,11 +1709,16 @@ export type GetAllMediaDataByArchiveId = {
 
 export type GetAllMediaDataByArchiveIdForHub = {
   archiveIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
   filter?: InputMaybe<FileBundleFilter>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
+  personalMessageId?: InputMaybe<Scalars["String"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetAllMeetupsForASpaceInput = {
@@ -4084,6 +4089,7 @@ export type Query = {
    */
   getAllMediaDataByArchiveId: MediaVersionTypesWithNextToken;
   getAllMediaDataByArchiveIdsForHub: MediaVersionTypesWithNextToken;
+  getAllMediaTags: Array<Scalars["String"]["output"]>;
   getAllMediaTagsForAArchive: Array<Scalars["String"]["output"]>;
   getAllMediaWithPointer: MediaVersionWithPrevAndNextToken;
   getAllMembersOfAContent: Array<UserProfile>;
@@ -4369,6 +4375,10 @@ export type QueryGetAllMediaDataByArchiveIdArgs = {
 
 export type QueryGetAllMediaDataByArchiveIdsForHubArgs = {
   input: GetAllMediaDataByArchiveIdForHub;
+};
+
+export type QueryGetAllMediaTagsArgs = {
+  input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetAllMediaTagsForAArchiveArgs = {
@@ -12524,6 +12534,8 @@ export type ShelfThumbnailsQuery = {
   __typename?: "Query";
   getAllMediaWithPointer: {
     __typename?: "MediaVersionWithPrevAndNextToken";
+    nextToken: string;
+    prevToken: string;
     medias?: Array<{
       __typename?: "MediaVersion";
       _id: string;
@@ -12531,6 +12543,9 @@ export type ShelfThumbnailsQuery = {
         __typename?: "MediaDataType";
         name: string;
         image: string;
+        customThumbnail?: string | null;
+        thumbnail?: string | null;
+        _id: string;
       } | null;
       shelfVersion?: { __typename?: "ShelfVersion"; _id: string } | null;
     }> | null;
@@ -36301,6 +36316,18 @@ export const ShelfThumbnailsDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "image" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "customThumbnail" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "thumbnail" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
                           ],
                         },
                       },
@@ -36320,6 +36347,8 @@ export const ShelfThumbnailsDocument = {
                     ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "prevToken" } },
               ],
             },
           },

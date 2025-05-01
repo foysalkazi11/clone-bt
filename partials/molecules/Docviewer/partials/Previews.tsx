@@ -22,7 +22,7 @@ const Thumbnails = () => {
   const [isRolling, setIsRolling] = useState(false);
   const [showPreviews, setShowPreviews] = useState(false);
   const params = useParams<Params & { archiveId: string; mediaId: string }>();
-  const { data } = useQuery(GET_SHELF_THUMBNAILS, {
+  const { data, loading, fetchMore } = useQuery(GET_SHELF_THUMBNAILS, {
     variables: {
       input: {
         archiveIds: params.space === "home" ? [] : [params.archiveId],
@@ -33,6 +33,9 @@ const Thumbnails = () => {
       },
     },
   });
+
+  // console.log({ data: data?.getAllMediaWithPointer });
+
   const [emblaRef, emblaApi] = useEmblaCarousel({
     dragFree: true,
     slidesToScroll: 1,
@@ -47,6 +50,44 @@ const Thumbnails = () => {
   const scrollNext = useCallback(() => {
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
+
+  // const onFetchMore = React.useCallback(async () => {
+  //   if (loading || !data) return;
+  //   const hasMoreData = data.getAllMediaWithPointer.nextToken !== "";
+  //   if (data.getAllMediaWithPointer && hasMoreData) {
+  //     const moreDate = await fetchMore({
+  //       variables: {
+  //         nextToken: data.getAllMediaWithPointer.nextToken,
+  //       },
+  //     });
+  //   }
+  // }, [data, fetchMore, loading]);
+
+  // This is the key part - monitor scroll progress and fetch more data when needed
+  // React.useEffect(() => {
+  //   if (!emblaApi) return;
+
+  //   const onScroll = () => {
+  //     // Get the current index and the total number of slides
+  //     const currentIndex = emblaApi.selectedScrollSnap();
+  //     const totalSlides = emblaApi.slideNodes().length;
+
+  //     // If we're approaching the end (e.g., within 3 slides of the end)
+  //     // Adjust this threshold based on your needs
+  //     if (totalSlides - currentIndex <= 3) {
+
+  //       onFetchMore();
+  //     }
+  //   };
+
+  //   // Subscribe to scroll events
+  //   emblaApi.on("scroll", onScroll);
+
+  //   // Clean up
+  //   return () => {
+  //     emblaApi.off("scroll", onScroll);
+  //   };
+  // }, [emblaApi, onFetchMore]);
 
   return (
     <Fragment>
@@ -119,7 +160,12 @@ const Thumbnails = () => {
                   key={media._id}
                 >
                   <img
-                    src={media.mediaInfo?.image}
+                    src={
+                      media.mediaInfo?.customThumbnail! ||
+                      media.mediaInfo?.thumbnail! ||
+                      media.mediaInfo?.image! ||
+                      "/assets/images/placeholder/view.png"
+                    }
                     alt="thumbnail"
                     className="h-28 w-full object-cover"
                   />
