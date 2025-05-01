@@ -395,8 +395,8 @@ export const CREATE_SHELF_VERSION = gql(`
   }
 `);
 
-export const GET_ALL_MEDIA_TAGS_FOR_A_ARCHIVE = gql(`
-  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {
+export const MEDIA_TAGS = gql(`
+  query MediaTags($spaceArchiveId: ID!) {
     getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)
   }
 `);

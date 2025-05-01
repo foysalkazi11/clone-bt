@@ -62,11 +62,12 @@ const BlogHubRight = ({ params }: { params: Params }) => {
         <div className="relative flex gap-4 mb-8">
           <DateRangePicker
             inputClassName="py-2 px-4 rounded-full"
+            placeholder="Date"
             value={filters.date}
             onChange={(date) => dispatch({ type: "SET_DATE", payload: date })}
           />
           <Select
-            className="py-2 px-4 bg-gray-100 rounded-full"
+            className="py-2 px-4 bg-gray-100 text-gray-400 rounded-full"
             options={getUsers(data)}
             value={filters.user}
             onChange={(user) => dispatch({ type: "SET_USER", payload: user })}

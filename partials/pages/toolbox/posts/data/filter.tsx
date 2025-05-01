@@ -78,7 +78,9 @@ export function getUsers(users?: GetAllUsersQuery): TOption[] {
     label: (
       <button className="flex items-center gap-1">
         <Avatar userId={user._id} className="mr-2" />
-        <span className="text-left line-clamp-1">{getUserName(user)}</span>
+        <span className="text-left line-clamp-1 text-fg-dark">
+          {getUserName(user)}
+        </span>
       </button>
     ),
   }));

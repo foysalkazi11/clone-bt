@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client";
-import { GET_ALL_MEDIA_TAGS_FOR_A_ARCHIVE } from "@graphql/shelf.graphql";
+import { MEDIA_TAGS } from "@graphql/shelf.graphql";
 import React from "react";
 import styles from "./FilterByTags.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -33,7 +33,7 @@ const FilterByTags = ({
   const isMount = useIsMounted();
   //   const suggestionBoxRef = useHideOnClickOutside(closeSuggestionBox);
 
-  const { data } = useQuery(GET_ALL_MEDIA_TAGS_FOR_A_ARCHIVE, {
+  const { data } = useQuery(MEDIA_TAGS, {
     variables: { spaceArchiveId: archiveId },
   });
   //   const [showSuggestion, setShowSuggestion] = React.useState(false);

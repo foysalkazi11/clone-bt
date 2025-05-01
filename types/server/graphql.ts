@@ -822,6 +822,7 @@ export type CreateEditSpaceBlog = {
   removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogType?: InputMaybe<SpaceBlogTypeEnum>;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
   users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
@@ -1112,6 +1113,7 @@ export type CreateNewSpaceBlog = {
   spaceBlogType?: InputMaybe<SpaceBlogTypeEnum>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
@@ -5195,6 +5197,7 @@ export type SpaceBlog = {
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceBlogType?: Maybe<SpaceBlogTypeEnum>;
   spaceId?: Maybe<BasicSpace>;
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
   title: Scalars["String"]["output"];
   totalRatings?: Maybe<Scalars["Float"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
@@ -12474,11 +12477,11 @@ export type CreateNewShelfVersionMutation = {
   };
 };
 
-export type GetAllMediaTagsForAArchiveQueryVariables = Exact<{
+export type MediaTagsQueryVariables = Exact<{
   spaceArchiveId: Scalars["ID"]["input"];
 }>;
 
-export type GetAllMediaTagsForAArchiveQuery = {
+export type MediaTagsQuery = {
   __typename?: "Query";
   getAllMediaTagsForAArchive: Array<string>;
 };
@@ -36063,13 +36066,13 @@ export const CreateNewShelfVersionDocument = {
   CreateNewShelfVersionMutation,
   CreateNewShelfVersionMutationVariables
 >;
-export const GetAllMediaTagsForAArchiveDocument = {
+export const MediaTagsDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetAllMediaTagsForAArchive" },
+      name: { kind: "Name", value: "MediaTags" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -36104,10 +36107,7 @@ export const GetAllMediaTagsForAArchiveDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<
-  GetAllMediaTagsForAArchiveQuery,
-  GetAllMediaTagsForAArchiveQueryVariables
->;
+} as unknown as DocumentNode<MediaTagsQuery, MediaTagsQueryVariables>;
 export const GetAllMembersOfAContentDocument = {
   kind: "Document",
   definitions: [
