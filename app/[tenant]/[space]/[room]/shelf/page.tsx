@@ -8,8 +8,15 @@ import { faFolders as faFoldersSolid } from "@fortawesome/pro-regular-svg-icons"
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useSwipe from "library/swipeable";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
+
+const MediaDetails = dynamic(
+  () => import("@atomic/pages/archive/details/page"),
+  {
+    ssr: false,
+  },
+);
 
 const ShelfDiscovery = (props: PageProps) => {
   const { right, left, toggle } = usePanel();
@@ -24,6 +31,8 @@ const ShelfDiscovery = (props: PageProps) => {
     onSwipedRight: () => toggle("right"),
   });
 
+  const [showComments, setShowComments] = useState(false);
+
   return (
     <Fragment>
       <main
@@ -31,7 +40,7 @@ const ShelfDiscovery = (props: PageProps) => {
         className="bg-white border border-bor-regular h-full max-h-[calc(100vh-60px)]"
         {...centerPanel}
       >
-        <MediaList {...props} />
+        <MediaList {...props} onShowComments={() => setShowComments(true)} />
       </main>
       <Panel
         always
@@ -46,7 +55,7 @@ const ShelfDiscovery = (props: PageProps) => {
           className="h-full w-full overflow-auto scrollbar scrollbar-1"
           {...rightPanel}
         >
-          <Discovery />
+          {showComments ? <MediaDetails {...props} /> : <Discovery />}
         </div>
       </Panel>
     </Fragment>

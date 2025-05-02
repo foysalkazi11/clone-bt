@@ -54,8 +54,11 @@ const MediaUpload = dynamic(
   },
 );
 
-const MediaList = (props: PageProps) => {
-  const { searchParams } = props;
+interface MediaListProps extends PageProps {
+  onShowComments: () => void;
+}
+const MediaList = (props: MediaListProps) => {
+  const { searchParams, onShowComments } = props;
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
   const archiveId = searchParams["shelves"] || "";
   const chatId = searchParams["chatId"] || "";
