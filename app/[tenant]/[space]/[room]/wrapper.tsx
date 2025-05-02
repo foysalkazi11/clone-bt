@@ -57,6 +57,7 @@ const StreamLayout = ({ children }: any) => {
   const isMobile = useMediaQuery("md");
 
   if (isMeetup && !userMeetupStatus?.isJoined) return null;
+  if (pathname.includes("/shelf")) return children;
 
   const togglePanel = () => {
     if (isMeetup && pathname.includes("/mirror") && right) {

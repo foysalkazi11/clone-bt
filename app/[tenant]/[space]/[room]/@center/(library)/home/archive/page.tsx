@@ -1,27 +1,12 @@
 "use client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import Menu from "@atomic/ui/button/menu/Menu.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import FilterByTags from "@atomic/pages/archive/partials/filterByTags/FilterByTags.component";
-import {
-  faChevronDown,
-  faClose,
-  faEllipsisV,
-  faFolders,
-  faSearch,
-} from "@fortawesome/pro-light-svg-icons";
-import data from "intl-tel-input/data";
+import { faEllipsisV, faFolders } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment, useState } from "react";
-import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
-import useDebounce from "hooks/useDebounce";
-
-import styles from "./page.module.scss";
-import useFilterContent from "hooks/api/useFilterContent";
 import {
   GET_ARCHIVES,
-  GET_SHELF_CONTENT,
   GET_SHELF_HUB_CONTENT,
   MEDIA_TAGS,
 } from "@graphql/shelf.graphql";
@@ -29,12 +14,7 @@ import { useQuery } from "@apollo/client";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import useShelf from "@atomic/pages/archive/hooks/useShelf";
 import ContentList from "@atomic/pages/archive/partials/contents/ContentList.component";
-import {
-  useParams,
-  usePathname,
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -56,7 +36,6 @@ import getContentTypes from "@atomic/pages/shelves/utils/getContentType";
 import { getCollections } from "@atomic/pages/toolbox/posts/data/filter";
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
-import { FlowDict } from "data/shelf";
 import {
   faSharedShelf,
   faSourceShelf,
