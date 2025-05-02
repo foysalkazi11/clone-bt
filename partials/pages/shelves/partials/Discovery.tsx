@@ -42,10 +42,14 @@ import DateRangePicker from "@atomic/ui/forms/date-range";
 import { useShelfFilters } from "../hooks/useShelfFilters";
 import getContentTypes from "../utils/getContentType";
 import UserSelect from "@atomic/ui/users/Select";
-import { faSearch } from "@fortawesome/pro-regular-svg-icons";
+import { faEdit, faSearch } from "@fortawesome/pro-regular-svg-icons";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import dynamic from "next/dynamic";
+
+const ShelfEditForm = dynamic(() => import("./ShelfEdit"), { ssr: false });
 
 type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
-const ArchiveDiscovery = () => {
+const ShelfDiscovery = () => {
   const { filters, dispatch } = useShelfFilters();
 
   const { slug } = useTenant();
@@ -63,6 +67,7 @@ const ArchiveDiscovery = () => {
   const chatId = searchParams?.get("chatId");
 
   const [requestingShelf, setRequestingShelf] = useState<TShelf | null>(null);
+  const [showShelfEditForm, setShowShelfEditForm] = useState(false);
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       input: {
@@ -104,6 +109,16 @@ const ArchiveDiscovery = () => {
       },
     });
   };
+
+  if (showShelfEditForm) {
+    return (
+      <ShelfEditForm
+        spaceId={spaceId}
+        shelfId={filters.shelves}
+        onClose={() => setShowShelfEditForm(false)}
+      />
+    );
+  }
   return (
     <Fragment>
       <RequestAccess
@@ -114,7 +129,15 @@ const ArchiveDiscovery = () => {
         hideModal={() => setRequestingShelf(null)}
       />
       <Actionbar title="Discovery">
-        <AddToArchive />
+        {filters.shelves ? (
+          <IconButton
+            icon={faEdit}
+            variant="outline"
+            onClick={() => setShowShelfEditForm(true)}
+          />
+        ) : (
+          <AddToArchive />
+        )}
       </Actionbar>
       <section className="p-6">
         <fieldset className="border rounded-md flex items-center gap-2 px-2 focus-within:outline focus-within:outline-2 focus-within:outline-secondary mb-8">
@@ -307,7 +330,7 @@ const ArchiveDiscovery = () => {
   );
 };
 
-export default ArchiveDiscovery;
+export default ShelfDiscovery;
 
 const SHELVE_TYPE = [
   {
