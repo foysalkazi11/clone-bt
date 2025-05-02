@@ -3,8 +3,9 @@
 
 .blog {
   font-family: var(--font-roboto);
+  height: calc(100vh - (120px + 2px));
+  overflow: hidden;
   &__details {
-    height: calc(100vh - (var(--center-panel-header) + var(--header)));
     background-color: var(--background-light);
     padding: 1.875rem 2.5rem;
 

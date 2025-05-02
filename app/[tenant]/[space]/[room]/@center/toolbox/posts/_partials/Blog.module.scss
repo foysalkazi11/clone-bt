@@ -1,0 +1,69 @@
+@import "mixins";
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #fff;
+  // box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  &__image-container {
+    width: 100%;
+    overflow: hidden;
+    background-color: #f0f0f0;
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__title {
+    font-size: 1.125rem;
+    font-weight: bold;
+    color: var(--foreground-dark);
+    line-height: 1.25rem;
+    margin-bottom: 0.625rem;
+  }
+
+  &__description {
+    font-size: 0.875rem;
+    margin: 0 0 16px;
+    line-height: 1.25rem;
+    height: 2.5rem;
+    flex-grow: 1;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--foreground-light);
+  }
+
+  &__date {
+    font-style: italic;
+  }
+
+  &__summary {
+    display: flex;
+    span {
+      display: flex;
+      align-items: center;
+      color: var(--foreground-light);
+      &:not(:last-child) {
+        margin-right: 0.625rem;
+      }
+    }
+  }
+}
