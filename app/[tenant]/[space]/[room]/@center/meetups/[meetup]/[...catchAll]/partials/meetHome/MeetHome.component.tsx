@@ -21,6 +21,11 @@ import {
   faExpand,
   faArrowDownLeftAndArrowUpRightToCenter,
   faEllipsis,
+  faUserSlash,
+  faUsersSlash,
+  faScreenUsers,
+  faUsersViewfinder,
+  faEllipsisVertical,
 } from "@fortawesome/pro-light-svg-icons";
 import { MeetupParticipantLayout, useMeetupLayout } from "../../layout";
 import { useParams, usePathname } from "next/navigation";
@@ -34,7 +39,15 @@ import {
 } from "livekit-client";
 import { DEFAULT_IMAGE, getAvatarPath } from "configs/images";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
+// import _ from "lodash";
+import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 
+type HideTilesState = {
+  hidMe?: boolean;
+  hideAll?: boolean;
+  hideVideoTilesOnly?: boolean;
+  float?: boolean;
+};
 const MeetHome = () => {
   const { userMeetupStatus } = useMeetupContext();
   const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
@@ -71,6 +84,16 @@ const Layout = () => {
   const gridRef = React.useRef<HTMLDivElement>(null);
   // console.log("presenters", state.presenters);
   const [activePresenter, setActivePresenter] = React.useState("");
+  const [hideTilesState, setHideTileState] = React.useState<HideTilesState>({
+    hidMe: false,
+    hideAll: false,
+    hideVideoTilesOnly: false,
+    float: false,
+  });
+
+  const updateHideTiles = (value: HideTilesState) => {
+    setHideTileState((pre) => ({ ...pre, ...value }));
+  };
 
   const {
     toolbarPosition,
@@ -108,17 +131,8 @@ const Layout = () => {
       setActivePresenter(""); // No presenter
     }
   }, [state.presenters]);
-  //@ts-ignore
-  const allParticipant: (LocalParticipant | RemoteParticipant | undefined)[] =
-    React.useMemo(
-      () => [
-        { ...state.localParticipant, isHide: false },
-        ...(state.remoteParticipant.map((p) => ({ ...p, isHide: false })) ||
-          []),
-      ],
-      [state.localParticipant, state.remoteParticipant],
-    );
 
+  // [state.localParticipant, ...(state.remoteParticipant || [])]
   if (state.presenters.length) {
     const activeScreenShareParticipant =
       state.presenters?.find(
@@ -195,21 +209,25 @@ const Layout = () => {
           </div> */}
           {[
             // Screen sharing participants first
-            ...allParticipant.filter(Boolean).filter((p) => {
-              try {
-                return p?.isScreenShareEnabled;
-              } catch {
-                return false;
-              }
-            }),
+            ...[state.localParticipant, ...(state.remoteParticipant || [])]
+              .filter(Boolean)
+              .filter((p) => {
+                try {
+                  return p?.isScreenShareEnabled;
+                } catch {
+                  return false;
+                }
+              }),
             // Non-screen sharing participants after
-            ...allParticipant.filter(Boolean).filter((p) => {
-              try {
-                return !p?.isScreenShareEnabled;
-              } catch {
-                return false;
-              }
-            }),
+            ...[state.localParticipant, ...(state.remoteParticipant || [])]
+              .filter(Boolean)
+              .filter((p) => {
+                try {
+                  return !p?.isScreenShareEnabled;
+                } catch {
+                  return false;
+                }
+              }),
           ].map((participant) => (
             <MeetupParticipantProvider
               key={participant?.identity}
@@ -223,6 +241,8 @@ const Layout = () => {
                 setActivePresenter={setActivePresenter}
                 layoutMode={actualLayoutMode}
                 isFullScreenView={isFullScreenView}
+                hideTilesState={hideTilesState}
+                setHideTileState={setHideTileState}
               />
             </MeetupParticipantProvider>
           ))}
@@ -257,6 +277,8 @@ type ParticipantViewContainerProps = {
   isActiveScreenShare?: boolean;
   setActivePresenter?: (value: React.SetStateAction<string>) => void;
   isFullScreenView?: boolean;
+  hideTilesState?: HideTilesState;
+  setHideTileState?: React.Dispatch<React.SetStateAction<HideTilesState>>;
 };
 
 const ParticipantViewContainer = ({
@@ -265,12 +287,47 @@ const ParticipantViewContainer = ({
   isActiveScreenShare,
   setActivePresenter = () => {},
   isFullScreenView = false,
+  hideTilesState,
+  setHideTileState = () => {},
 }: ParticipantViewContainerProps) => {
   const params = useParams();
   const { state } = useMeetupParticipant();
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
+
+  const participantShowHideMenu: TMenu[] = React.useMemo(
+    () => [
+      {
+        title: "Hide Me",
+        icon: faUserSlash,
+        handler: () =>
+          setHideTileState((pre) => ({ ...pre, hidMe: !pre?.hidMe })),
+      },
+      {
+        title: "Hide All",
+        icon: faUsersSlash,
+        handler: () =>
+          setHideTileState((pre) => ({ ...pre, hideAll: !pre?.hideAll })),
+      },
+      {
+        title: "Video Tiles Only",
+        icon: faScreenUsers,
+        handler: () =>
+          setHideTileState((pre) => ({
+            ...pre,
+            hideVideoTilesOnly: !pre?.hideVideoTilesOnly,
+          })),
+      },
+      {
+        title: "Hide Me",
+        icon: faUsersViewfinder,
+        handler: () =>
+          setHideTileState((pre) => ({ ...pre, float: !pre?.float })),
+      },
+    ],
+    [setHideTileState],
+  );
 
   return (
     <>
@@ -312,6 +369,15 @@ const ParticipantViewContainer = ({
             color="#E7942D"
           />
         )}
+        {/* {isFullScreenView && (
+            <Menu items={participantShowHideMenu}>
+              <IconButton
+                className={styles.meetupGridContainer__userMenuIcon}
+                icon={faEllipsisVertical}
+              />
+            </Menu>
+          )} */}
+
         {state.isScreenShared && (
           <Icon
             icon={faDesktop}

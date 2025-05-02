@@ -309,6 +309,12 @@ $toolbar-height: 72px;
     top: 0.3125rem;
     left: 0.3125rem;
   }
+  &__userMenuIcon {
+    position: absolute;
+    // background-color: rgba(0, 0, 0, 0.5);
+    top: 0.3125rem;
+    right: 0.3125rem;
+  }
   &__userScreenShareIcon {
     position: absolute;
     // background-color: rgba(0, 0, 0, 0.5);
