@@ -1126,7 +1126,7 @@ export class MeetupProvider extends Component<
 
       if (audioTrack) {
         await room.localParticipant.publishTrack(audioTrack);
-        // await room.localParticipant.setMicrophoneEnabled(true);
+        await room.localParticipant.setMicrophoneEnabled(true);
 
         this.updateSessionState({ isMicrophoneEnabled: true });
         this.setState((prevState) => ({
