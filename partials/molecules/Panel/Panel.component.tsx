@@ -66,7 +66,7 @@ const Panel: React.FC<PanelProps> = (props) => {
 
   return (
     <aside
-      className={`${styles.tray} ${pathname.includes("shelf") ? "pt-[60px]" : ""}  ${styles[direction!]} ${
+      className={`${styles.tray} ${pathname.includes("shelves") ? "pt-[60px]" : ""}  ${styles[direction!]} ${
         open ? styles.open : styles.close
       } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""} ${isKeyboardOpen ? styles["tray--keyboard-open"] : ""}`}
       {...swiperHandlers}
