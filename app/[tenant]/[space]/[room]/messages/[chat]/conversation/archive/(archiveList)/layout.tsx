@@ -1,8 +1,8 @@
 "use client";
-import ArchiveFilters from "@atomic/pages/archive/archiveFilter/ArchiveFilters.component";
+import ShelfFilter from "@atomic/pages/shelves/partials/Filter";
 
 const ArchiveLayout = () => {
-  return <ArchiveFilters />;
+  return <ShelfFilter />;
 };
 
 export default ArchiveLayout;

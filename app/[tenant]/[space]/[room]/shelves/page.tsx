@@ -1,7 +1,7 @@
 "use client";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import dynamic from "next/dynamic";
-import Discovery from "@atomic/pages/shelves/partials/Discovery";
+import Discovery from "@atomic/pages/shelves/partials/Filter";
 import MediaList from "@atomic/pages/shelves/partials/MediaList";
 import { faFolders } from "@fortawesome/pro-regular-svg-icons";
 import { faFolders as faFoldersSolid } from "@fortawesome/pro-regular-svg-icons";

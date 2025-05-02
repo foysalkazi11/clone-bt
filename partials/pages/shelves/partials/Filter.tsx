@@ -49,7 +49,7 @@ import dynamic from "next/dynamic";
 const ShelfEditForm = dynamic(() => import("./ShelfEdit"), { ssr: false });
 
 type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
-const ShelfDiscovery = () => {
+const ShelfFilter = () => {
   const { filters, dispatch } = useShelfFilters();
 
   const { slug } = useTenant();
@@ -330,7 +330,7 @@ const ShelfDiscovery = () => {
   );
 };
 
-export default ShelfDiscovery;
+export default ShelfFilter;
 
 const SHELVE_TYPE = [
   {

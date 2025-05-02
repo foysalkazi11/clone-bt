@@ -1,5 +1,5 @@
 "use client";
-import ArchiveDiscovery from "@atomic/pages/shelves/partials/Discovery";
+import ArchiveDiscovery from "@atomic/pages/shelves/partials/Filter";
 
 const ArchiveLayout = () => {
   return <ArchiveDiscovery />;

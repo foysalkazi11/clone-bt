@@ -2,7 +2,7 @@
 import React from "react";
 import { useSearchParams } from "next/navigation";
 import MediaDetails from "@atomic/pages/archive/details/page";
-import ArchiveDiscovery from "@atomic/pages/shelves/partials/Discovery";
+import ArchiveDiscovery from "@atomic/pages/shelves/partials/Filter";
 
 const HomeArchive = (props: PageProps) => {
   const searchparams = useSearchParams();
