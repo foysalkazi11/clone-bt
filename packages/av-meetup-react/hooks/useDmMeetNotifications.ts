@@ -66,12 +66,10 @@ export function useDmMeetNotifications({
     if (callbacks.onMeetOnHold)
       channel?.bind(DMMeetEventEnum.ON_HOLD, callbacks.onMeetOnHold);
     if (callbacks.onMeetResumeRequired) {
-      console.log("Binding RESUMED event");
       channel?.bind(DMMeetEventEnum.RESUMED, callbacks.onMeetResumeRequired);
     }
 
     if (callbacks.onMeetNotAnswered) {
-      console.log("Binding NOT_ANSWERED event");
       channel?.bind(DMMeetEventEnum.NOT_ANSWERED, callbacks.onMeetNotAnswered);
     }
 
@@ -93,14 +91,12 @@ export function useDmMeetNotifications({
       if (callbacks.onMeetOnHold)
         channel?.unbind(DMMeetEventEnum.ON_HOLD, callbacks.onMeetOnHold);
       if (callbacks.onMeetNotAnswered) {
-        console.log("Unbinding NOT_ANSWERED event");
         channel?.unbind(
           DMMeetEventEnum.NOT_ANSWERED,
           callbacks.onMeetNotAnswered,
         );
       }
       if (callbacks.onMeetResumeRequired) {
-        console.log("Unbinding RESUMED event");
         channel?.unbind(
           DMMeetEventEnum.RESUMED,
           callbacks.onMeetResumeRequired,

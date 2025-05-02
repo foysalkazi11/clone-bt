@@ -102,6 +102,7 @@ export class AVWhisperParticipant {
 
       if (audioTrack) {
         const senders = this.peer.getSenders();
+
         if (!senders.some((sender) => sender.track?.id === audioTrack.id)) {
           // audioTrack.enabled = false;
           this.peer.addTrack(audioTrack, stream);
@@ -250,9 +251,7 @@ export class AVWhisperParticipant {
       this.audioElement.muted = false;
       console.log(" Audio element unmuted:", this.audioElement);
     } else {
-      console.warn(
-        " Audio element is missing a media stream. Reattaching...",
-      );
+      console.warn(" Audio element is missing a media stream. Reattaching...");
       if (this.remoteMediaStream.getTracks().length > 0) {
         this.audioElement.srcObject = this.remoteMediaStream;
         this.audioElement.muted = false;
