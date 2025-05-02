@@ -57,7 +57,7 @@ const MeetupDirectCall = () => {
   const [callerRingtone, setCallerRingtone] = useState<HTMLAudioElement | null>(
     null,
   );
-  const {state, actions, service } = useMeetup();
+  const { state, actions, service } = useMeetup();
 
   const { space, room, meetup: meetupId } = useParams();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
@@ -133,7 +133,7 @@ const MeetupDirectCall = () => {
           const joinmeetup = await actions.joinMeetup(
             data?.callId || "",
             (space as string) || "",
-            {audio:true}
+            { audio: true },
           );
 
           const stream = await navigator.mediaDevices.getUserMedia({
@@ -403,12 +403,12 @@ const MeetupDirectCall = () => {
       onLeaveMeeting: async () => {
         endRingtone();
         try {
-          // await end({
-          //   callId: currentFeedbackData?.callId,
-          //   callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-          //   receiverId:
-          //     receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          // });
+          await end({
+            callId: currentFeedbackData?.callId,
+            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          });
 
           await actions.leaveMeetup();
           await actions.disableCamera();
