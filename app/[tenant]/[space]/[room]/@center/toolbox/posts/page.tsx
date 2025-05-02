@@ -18,7 +18,7 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
-import Blog from "./partials/Blog";
+import Blog from "./_partials/Blog";
 import { parseISO } from "date-fns";
 import { useBlogFilters } from "@atomic/pages/toolbox/posts/hooks/useBlogFilter";
 import Select from "@atomic/pages/toolbox/tasks/partials/forms/Select";
@@ -44,7 +44,8 @@ const BlogHub = ({ params }: { params: Params }) => {
     variables: {
       input: {
         forCard: true,
-        spaceId: "home",
+        spaceId: params.space,
+        roomSlug: params.room !== "room" ? params.room : "",
         limit: 20,
         filter: {
           searchTerm: filters.search,
@@ -141,7 +142,7 @@ const BlogHub = ({ params }: { params: Params }) => {
               {...blog}
               href={navigate.toSpace({
                 page: routes.library.blogs,
-                extension: [blog._id, "comments"],
+                extension: [blog._id],
               })}
             />
           ))}
