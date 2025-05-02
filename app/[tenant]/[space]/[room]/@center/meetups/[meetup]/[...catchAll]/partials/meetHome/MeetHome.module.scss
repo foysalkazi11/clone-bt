@@ -58,7 +58,7 @@ $toolbar-height: 72px;
     margin: 0 0.625rem;
     display: flex;
     align-items: center;
-    overflow: auto;
+    // overflow: auto;
     gap: 1.875rem;
     border-radius: 12px 12px 0 0;
     transition: all 0.3s;
@@ -74,6 +74,10 @@ $toolbar-height: 72px;
         bottom: -1.25rem;
         top: auto;
       }
+    }
+    &__presenter {
+      width: 100%;
+      max-width: 10rem;
     }
 
     &--whenToolbarBottom {
@@ -186,7 +190,7 @@ $toolbar-height: 72px;
       grid-row: 1;
       width: 100%;
       height: 100%;
-      position: absolute;
+      // position: absolute;
       top: 0;
       left: 0;
       z-index: 1;

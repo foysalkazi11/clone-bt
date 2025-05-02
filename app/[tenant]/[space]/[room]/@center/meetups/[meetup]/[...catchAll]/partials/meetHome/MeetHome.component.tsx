@@ -20,14 +20,20 @@ import {
 import {
   faExpand,
   faArrowDownLeftAndArrowUpRightToCenter,
+  faEllipsis,
 } from "@fortawesome/pro-light-svg-icons";
 import { MeetupParticipantLayout, useMeetupLayout } from "../../layout";
 import { useParams, usePathname } from "next/navigation";
 import { useUser } from "context/Auth.context";
 import { useGridLayout } from "hooks/interface/meet/useGridLayout";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { Participant } from "livekit-client";
+import {
+  LocalParticipant,
+  Participant,
+  RemoteParticipant,
+} from "livekit-client";
 import { DEFAULT_IMAGE, getAvatarPath } from "configs/images";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 const MeetHome = () => {
   const { userMeetupStatus } = useMeetupContext();
@@ -102,6 +108,16 @@ const Layout = () => {
       setActivePresenter(""); // No presenter
     }
   }, [state.presenters]);
+  //@ts-ignore
+  const allParticipant: (LocalParticipant | RemoteParticipant | undefined)[] =
+    React.useMemo(
+      () => [
+        { ...state.localParticipant, isHide: false },
+        ...(state.remoteParticipant.map((p) => ({ ...p, isHide: false })) ||
+          []),
+      ],
+      [state.localParticipant, state.remoteParticipant],
+    );
 
   if (state.presenters.length) {
     const activeScreenShareParticipant =
@@ -154,6 +170,7 @@ const Layout = () => {
                       <ParticipantScreenShareContainer
                         layoutMode={actualLayoutMode}
                         activeScreen={false}
+                        showFullScreenIcon={false}
                       />
                     </MeetupParticipantProvider>
                   </div>
@@ -172,27 +189,27 @@ const Layout = () => {
           ${isFullScreenView ? styles[`meetupGridContainer__participantContainer--inColumn--fullScreen`] : ""}`}
         >
           {/* Combined participant loop */}
+          {/* <div className="w-[140px] p-2 m-[5px] rounded-md bg-[var(--background-light)] flex items-center justify-between">
+            <p className=" text-sm">Options </p>
+            <IconButton size={24} icon={faEllipsis} variant="outline" />
+          </div> */}
           {[
             // Screen sharing participants first
-            ...[state.localParticipant, ...(state.remoteParticipant || [])]
-              .filter(Boolean)
-              .filter((p) => {
-                try {
-                  return p?.isScreenShareEnabled;
-                } catch {
-                  return false;
-                }
-              }),
+            ...allParticipant.filter(Boolean).filter((p) => {
+              try {
+                return p?.isScreenShareEnabled;
+              } catch {
+                return false;
+              }
+            }),
             // Non-screen sharing participants after
-            ...[state.localParticipant, ...(state.remoteParticipant || [])]
-              .filter(Boolean)
-              .filter((p) => {
-                try {
-                  return !p?.isScreenShareEnabled;
-                } catch {
-                  return false;
-                }
-              }),
+            ...allParticipant.filter(Boolean).filter((p) => {
+              try {
+                return !p?.isScreenShareEnabled;
+              } catch {
+                return false;
+              }
+            }),
           ].map((participant) => (
             <MeetupParticipantProvider
               key={participant?.identity}
@@ -317,7 +334,11 @@ const ParticipantScreenShareContainer = ({
   containerStyle = {},
   layoutMode = "normal",
   activeScreen = false,
-}: ParticipantViewContainerProps & { activeScreen: boolean }) => {
+  showFullScreenIcon,
+}: ParticipantViewContainerProps & {
+  activeScreen: boolean;
+  showFullScreenIcon?: boolean;
+}) => {
   const { state } = useMeetupParticipant();
 
   const userInfo: ScreenShareUserInfoProps = React.useMemo(
@@ -350,7 +371,11 @@ const ParticipantScreenShareContainer = ({
           `}
           className={styles.meetupGridContainer__participant}
         >
-          <ScreenShareUserInfo {...userInfo} activeScreen={activeScreen} />
+          <ScreenShareUserInfo
+            {...userInfo}
+            activeScreen={activeScreen}
+            showFullScreenIcon={showFullScreenIcon}
+          />
         </ScreenShareView>
       )}
     </>
@@ -362,6 +387,7 @@ type ScreenShareUserInfoProps = {
   parentClassName?: string;
   childClassName?: string;
   info?: string;
+  showFullScreenIcon?: boolean;
 };
 
 const ScreenShareUserInfo = ({
@@ -369,6 +395,7 @@ const ScreenShareUserInfo = ({
   childClassName = "",
   parentClassName = "",
   info = "",
+  showFullScreenIcon = true,
 }: ScreenShareUserInfoProps) => {
   const { meetupParticipantLayout, setMeetupParticipantLayout } =
     useMeetupLayout();
@@ -377,19 +404,21 @@ const ScreenShareUserInfo = ({
     <div className={`${parentClassName} flex items-center gap-2`}>
       <Icon icon={faDesktop} />
       <span className={childClassName}>{info}</span>
-      <Icon
-        className="cursor-pointer"
-        onClick={() =>
-          isFullScreenView
-            ? setMeetupParticipantLayout("screenShare")
-            : setMeetupParticipantLayout("fullScreenShare")
-        }
-        icon={
-          isFullScreenView ? faArrowDownLeftAndArrowUpRightToCenter : faExpand
-        }
-        // size={24}
-        color="primary"
-      />
+      {showFullScreenIcon && (
+        <Icon
+          className="cursor-pointer"
+          onClick={() =>
+            isFullScreenView
+              ? setMeetupParticipantLayout("screenShare")
+              : setMeetupParticipantLayout("fullScreenShare")
+          }
+          icon={
+            isFullScreenView ? faArrowDownLeftAndArrowUpRightToCenter : faExpand
+          }
+          // size={24}
+          color="primary"
+        />
+      )}
     </div>
   );
 };
