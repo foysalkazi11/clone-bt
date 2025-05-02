@@ -15,7 +15,7 @@ const routes = Object.freeze({
   },
   library: {
     stream: "stream",
-    shelves: "archive",
+    shelves: "shelves",
     meetups: "meetups",
     rooms: "rooms",
     participants: "participants",

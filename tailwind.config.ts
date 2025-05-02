@@ -119,9 +119,9 @@ const config: Config = {
             )`,
           },
         },
-        ".scrollbar-1": createScrollbarSize("0.25rem"),
-        ".scrollbar-2": createScrollbarSize("0.5rem"),
-        ".scrollbar-3": createScrollbarSize("0.75rem"),
+        ".scrollbar-1": createScrollbarSize("5px"),
+        ".scrollbar-2": createScrollbarSize("10px"),
+        ".scrollbar-3": createScrollbarSize("15px"),
       };
 
       addUtilities(scrollbarUtilities);

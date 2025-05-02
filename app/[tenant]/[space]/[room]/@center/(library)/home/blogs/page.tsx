@@ -3,7 +3,7 @@ import React, { Fragment, useMemo, useState } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { faGrid, faList } from "@fortawesome/pro-solid-svg-icons";
+import { faBars, faGrid2 } from "@fortawesome/pro-regular-svg-icons";
 import { faEllipsisV } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
@@ -26,11 +26,10 @@ import {
   getCollections,
   getPostType,
   getStatus,
-  getUsers,
-  POST_TYPE,
 } from "@atomic/pages/toolbox/posts/data/filter";
 import { GET_USER_LIST } from "@graphql/user.graphql";
 import DateRangePicker from "@atomic/ui/forms/date-range";
+import UserSelect from "@atomic/ui/users/Select";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
 const BlogHub = ({ params }: { params: Params }) => {
@@ -53,16 +52,6 @@ const BlogHub = ({ params }: { params: Params }) => {
           userId: filters.user,
           smartCollection: filters.collection,
         },
-      },
-    },
-  });
-
-  const { data: users } = useQuery(GET_USER_LIST, {
-    variables: {
-      input: {
-        spaceId: params.space,
-        roomId: params.room !== "" ? params.room : "",
-        getAll: true,
       },
     },
   });
@@ -94,8 +83,8 @@ const BlogHub = ({ params }: { params: Params }) => {
         <div className="flex justify-between items-center">
           <span>{data?.getAllSpaceBlogs.total} Results</span>
           <div>
-            <Icon icon={faList} className="mr-2" />
-            <Icon icon={faGrid} color="primary" />
+            <Icon icon={faBars} className="mr-2" />
+            <Icon icon={faGrid2} color="primary" />
           </div>
           <SortBy sortBy={FileBundleSortEnum.Ascending} onChange={() => {}} />
         </div>
@@ -125,9 +114,8 @@ const BlogHub = ({ params }: { params: Params }) => {
             />
           )}
           {filters.user && (
-            <Select
+            <UserSelect
               className="p-2 bg-gray-100 "
-              options={getUsers(users)}
               value={filters.user}
               onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
             />
