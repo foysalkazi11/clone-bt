@@ -27,7 +27,11 @@ import {
   faUsersViewfinder,
   faEllipsisVertical,
 } from "@fortawesome/pro-light-svg-icons";
-import { MeetupParticipantLayout, useMeetupLayout } from "../../layout";
+import {
+  MeetupParticipantLayout,
+  showHideTilesDefaultValue,
+  useMeetupLayout,
+} from "../../layout";
 import { useParams, usePathname } from "next/navigation";
 import { useUser } from "context/Auth.context";
 import { useGridLayout } from "hooks/interface/meet/useGridLayout";
@@ -41,13 +45,8 @@ import { DEFAULT_IMAGE, getAvatarPath } from "configs/images";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 // import _ from "lodash";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
+const collapseTilesHeight = "34px";
 
-type HideTilesState = {
-  hidMe?: boolean;
-  hideAll?: boolean;
-  hideVideoTilesOnly?: boolean;
-  float?: boolean;
-};
 const MeetHome = () => {
   const { userMeetupStatus } = useMeetupContext();
   const { handleJoinMeet, loading, handleJoinMeetForGuest } = useJoinMeetup();
@@ -84,16 +83,35 @@ const Layout = () => {
   const gridRef = React.useRef<HTMLDivElement>(null);
   // console.log("presenters", state.presenters);
   const [activePresenter, setActivePresenter] = React.useState("");
-  const [hideTilesState, setHideTileState] = React.useState<HideTilesState>({
-    hidMe: false,
-    hideAll: false,
-    hideVideoTilesOnly: false,
-    float: false,
-  });
+  const { showHideTilesState, setShowHideTileState } = useMeetupLayout();
 
-  const updateHideTiles = (value: HideTilesState) => {
-    setHideTileState((pre) => ({ ...pre, ...value }));
-  };
+  const participantShowHideMenu: TMenu[] = React.useMemo(
+    () => [
+      {
+        title: showHideTilesState.hideAll ? "Show All" : "Hide All",
+        icon: faUsersSlash,
+        handler: () =>
+          setShowHideTileState((pre) => ({ ...pre, hideAll: !pre?.hideAll })),
+        isSelected: showHideTilesState.hideAll,
+      },
+      {
+        title: "Video Tiles Only",
+        icon: faScreenUsers,
+        handler: () =>
+          setShowHideTileState((pre) => ({
+            ...pre,
+            hideVideoTilesOnly: !pre?.hideVideoTilesOnly,
+          })),
+      },
+      {
+        title: "Float",
+        icon: faUsersViewfinder,
+        handler: () =>
+          setShowHideTileState((pre) => ({ ...pre, float: !pre?.float })),
+      },
+    ],
+    [setShowHideTileState, showHideTilesState.hideAll],
+  );
 
   const {
     toolbarPosition,
@@ -203,10 +221,19 @@ const Layout = () => {
           ${isFullScreenView ? styles[`meetupGridContainer__participantContainer--inColumn--fullScreen`] : ""}`}
         >
           {/* Combined participant loop */}
-          {/* <div className="w-[140px] p-2 m-[5px] rounded-md bg-[var(--background-light)] flex items-center justify-between">
-            <p className=" text-sm">Options </p>
-            <IconButton size={24} icon={faEllipsis} variant="outline" />
-          </div> */}
+          {isFullScreenView && (
+            <div className=" m-[5px] w-[calc(100%-10px)] px-2 h-9 rounded-md bg-[var(--background-light)] flex items-center justify-between">
+              <p className="text-sm">
+                participant{" "}
+                <span className="px-1 text-[12px] rounded-full bg-[var(--background-dark)]">
+                  {state?.remoteParticipant?.length + 1}
+                </span>
+              </p>
+              <Menu items={participantShowHideMenu} placement="bottom-end">
+                <IconButton size={24} icon={faEllipsis} variant="outline" />
+              </Menu>
+            </div>
+          )}
           {[
             // Screen sharing participants first
             ...[state.localParticipant, ...(state.remoteParticipant || [])]
@@ -241,8 +268,6 @@ const Layout = () => {
                 setActivePresenter={setActivePresenter}
                 layoutMode={actualLayoutMode}
                 isFullScreenView={isFullScreenView}
-                hideTilesState={hideTilesState}
-                setHideTileState={setHideTileState}
               />
             </MeetupParticipantProvider>
           ))}
@@ -277,8 +302,7 @@ type ParticipantViewContainerProps = {
   isActiveScreenShare?: boolean;
   setActivePresenter?: (value: React.SetStateAction<string>) => void;
   isFullScreenView?: boolean;
-  hideTilesState?: HideTilesState;
-  setHideTileState?: React.Dispatch<React.SetStateAction<HideTilesState>>;
+  isCollapseView?: boolean;
 };
 
 const ParticipantViewContainer = ({
@@ -287,48 +311,14 @@ const ParticipantViewContainer = ({
   isActiveScreenShare,
   setActivePresenter = () => {},
   isFullScreenView = false,
-  hideTilesState,
-  setHideTileState = () => {},
+  isCollapseView = false,
 }: ParticipantViewContainerProps) => {
   const params = useParams();
   const { state } = useMeetupParticipant();
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
-
-  const participantShowHideMenu: TMenu[] = React.useMemo(
-    () => [
-      {
-        title: "Hide Me",
-        icon: faUserSlash,
-        handler: () =>
-          setHideTileState((pre) => ({ ...pre, hidMe: !pre?.hidMe })),
-      },
-      {
-        title: "Hide All",
-        icon: faUsersSlash,
-        handler: () =>
-          setHideTileState((pre) => ({ ...pre, hideAll: !pre?.hideAll })),
-      },
-      {
-        title: "Video Tiles Only",
-        icon: faScreenUsers,
-        handler: () =>
-          setHideTileState((pre) => ({
-            ...pre,
-            hideVideoTilesOnly: !pre?.hideVideoTilesOnly,
-          })),
-      },
-      {
-        title: "Hide Me",
-        icon: faUsersViewfinder,
-        handler: () =>
-          setHideTileState((pre) => ({ ...pre, float: !pre?.float })),
-      },
-    ],
-    [setHideTileState],
-  );
-
+  const { showHideTilesState } = useMeetupLayout();
   return (
     <>
       <ParticipantView
@@ -336,29 +326,37 @@ const ParticipantViewContainer = ({
           ${styles.meetupGridContainer__participantContainer} 
           ${state?.isSpeaking && styles["meetupGridContainer__participantContainer--isSpeaking"]}
           ${isFullScreenView && styles["meetupGridContainer__participantContainer--fullScreenView"]}
-        `}
+          ${isCollapseView && "!h-9"}
+          ${showHideTilesState?.hideAll && "!opacity-0 pointer-events-none"}
+         `}
         containerStyle={containerStyle}
         className={styles.meetupGridContainer__participant}
         style={{ objectFit: "cover" }}
         noVideoOverlay={
-          <div
-            className={`${styles.meetupGridContainer__userPlaceholder}  ${isFullScreenView && styles["meetupGridContainer__userPlaceholderFullScreen"]}`}
-          >
-            <Avatar
-              src={
-                userInfo?.userId
-                  ? getAvatarPath(params?.tenant as string, userInfo?.userId, {
-                      domain: true,
-                      version: false,
-                    }) ||
-                    userInfo?.image ||
-                    DEFAULT_IMAGE
-                  : "/assets/images/placeholder/guestUser.png"
-              }
-              className="mr-1"
-              size={isFullScreenView ? 80 : 120}
-            />
-          </div>
+          isCollapseView ? null : (
+            <div
+              className={`${styles.meetupGridContainer__userPlaceholder}  ${isFullScreenView && styles["meetupGridContainer__userPlaceholderFullScreen"]} `}
+            >
+              <Avatar
+                src={
+                  userInfo?.userId
+                    ? getAvatarPath(
+                        params?.tenant as string,
+                        userInfo?.userId,
+                        {
+                          domain: true,
+                          version: false,
+                        },
+                      ) ||
+                      userInfo?.image ||
+                      DEFAULT_IMAGE
+                    : "/assets/images/placeholder/guestUser.png"
+                }
+                className="mr-1"
+                size={isFullScreenView ? 80 : 120}
+              />
+            </div>
+          )
         }
       >
         {state.isPaused && (
@@ -370,13 +368,13 @@ const ParticipantViewContainer = ({
           />
         )}
         {/* {isFullScreenView && (
-            <Menu items={participantShowHideMenu}>
-              <IconButton
-                className={styles.meetupGridContainer__userMenuIcon}
-                icon={faEllipsisVertical}
-              />
-            </Menu>
-          )} */}
+          <Menu items={participantShowHideMenu}>
+            <IconButton
+              className={styles.meetupGridContainer__userMenuIcon}
+              icon={faEllipsisVertical}
+            />
+          </Menu>
+        )} */}
 
         {state.isScreenShared && (
           <Icon
@@ -463,8 +461,11 @@ const ScreenShareUserInfo = ({
   info = "",
   showFullScreenIcon = true,
 }: ScreenShareUserInfoProps) => {
-  const { meetupParticipantLayout, setMeetupParticipantLayout } =
-    useMeetupLayout();
+  const {
+    meetupParticipantLayout,
+    setMeetupParticipantLayout,
+    setShowHideTileState,
+  } = useMeetupLayout();
   const isFullScreenView = meetupParticipantLayout === "fullScreenShare";
   return (
     <div className={`${parentClassName} flex items-center gap-2`}>
@@ -473,11 +474,14 @@ const ScreenShareUserInfo = ({
       {showFullScreenIcon && (
         <Icon
           className="cursor-pointer"
-          onClick={() =>
-            isFullScreenView
-              ? setMeetupParticipantLayout("screenShare")
-              : setMeetupParticipantLayout("fullScreenShare")
-          }
+          onClick={() => {
+            if (isFullScreenView) {
+              setMeetupParticipantLayout("screenShare");
+              setShowHideTileState(showHideTilesDefaultValue);
+            } else {
+              setMeetupParticipantLayout("fullScreenShare");
+            }
+          }}
           icon={
             isFullScreenView ? faArrowDownLeftAndArrowUpRightToCenter : faExpand
           }
