@@ -5,7 +5,6 @@ import {
   RoomEvent,
 } from "livekit-client";
 import { DataPacket_Kind } from "@livekit/protocol";
-import { Subject } from "rxjs";
 import { AVWhisperParticipant } from "./AVWhisperParticipant";
 import { RxTypedEmitter } from "@av-meetup-core/utility";
 import {
@@ -17,7 +16,7 @@ import {
 } from "@av-meetup-react/types";
 //import { WhisperControlActions } from "@av-meetup-react/types";
 
-import { useMeetupActions, useMeetupState } from "@av-meetup-react/contexts";
+import { useMeetupActions } from "@av-meetup-react/contexts";
 export interface IWhisperParticipant {
   id: string;
   unmute(): void;
@@ -138,7 +137,6 @@ export class AVWhisperRoom {
       return;
     }
 
-
     //  Ensure participant is unmuted
     participant.unmute();
 
@@ -177,7 +175,6 @@ export class AVWhisperRoom {
       console.error(` No participant found with ID: ${id}`);
       return;
     }
-
 
     //  Ensure participant is unmuted
     participant.unmute();
