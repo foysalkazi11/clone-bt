@@ -691,10 +691,11 @@ const Banner = (props: BannerProps) => {
         // handler: () => setMeetupTimer("TIMER"),
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
         isSelected: !state.isMicrophoneEnabled,
-        handler: () =>
-          state.isMicrophoneEnabled
+        handler: () => {
+          return state.isMicrophoneEnabled
             ? actions.disableMicrophone()
-            : actions.enableMicrophone(),
+            : actions.enableMicrophone();
+        },
       },
       {
         title: "Leave Call",
@@ -711,10 +712,10 @@ const Banner = (props: BannerProps) => {
     ];
     return menu;
   }, [
+    state.isMicrophoneEnabled,
     actions,
     directCallProps?.onLeaveMeeting,
     directCallProps?.onLeaveMeetingForAll,
-    state.isMicrophoneEnabled,
   ]);
 
   // Extract action rendering to a memoized function

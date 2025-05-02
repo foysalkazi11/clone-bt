@@ -182,7 +182,7 @@ export class AVWhisperRoom {
     this.currentWhisperTarget = null;
   }
 
-  /** Handles Room Connection Events */
+  // Handles Room Connection Events
   private onConnect = () => {
     console.log("Handles Room Connection Events");
     this.room
@@ -198,7 +198,7 @@ export class AVWhisperRoom {
       .once(RoomEvent.Disconnected, this.onDisconnect);
   };
 
-  /** Handles Room Disconnection */
+  // Handles Room Disconnection
   public onDisconnect = () => {
     this.room
       .off(RoomEvent.ParticipantConnected, this.onParticipantConnected)
@@ -207,14 +207,14 @@ export class AVWhisperRoom {
     this.close();
   };
 
-  /** When a new participant joins */
+  // When a new participant joins
   private onParticipantConnected = (participant: RemoteParticipant) => {
     this.addParticipant(participant.identity);
 
     // console.log("startWhisper onParticipantConnected");
   };
 
-  /** When a participant leaves */
+  // When a participant leaves
   private onParticipantDisconnected = (participant: RemoteParticipant) => {
     this.removeParticipant(participant.identity);
   };
