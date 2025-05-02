@@ -71,19 +71,6 @@ export const POST_TYPE = [
   },
 ];
 
-export function getUsers(users?: GetAllUsersQuery): TOption[] {
-  if (!users || !users.getAllMembersOfASpace?.users) return [];
-  return users.getAllMembersOfASpace?.users.map(({ member: user }) => ({
-    value: user._id,
-    label: (
-      <button className="flex items-center gap-1">
-        <Avatar userId={user._id} className="mr-2" />
-        <span className="text-left line-clamp-1">{getUserName(user)}</span>
-      </button>
-    ),
-  }));
-}
-
 export function getPostType(): TOption[] {
   return POST_TYPE.map((type) => ({
     value: type.value,

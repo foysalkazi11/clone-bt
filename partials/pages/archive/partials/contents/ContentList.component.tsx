@@ -66,6 +66,7 @@ interface ContentListProps {
   contentFrom?: "archive" | "pageContent";
   onAvatarClick?: (value: string) => void;
   onFileIconClick?: (value: string, mediaType: MediaTypeEnum) => void;
+  onToggleCommentPanel?: () => void;
   toggleShelf?: any;
   className?: string;
 }
@@ -79,6 +80,7 @@ const ContentList = (props: ContentListProps) => {
     onFileIconClick = () => {},
     toggleShelf,
     className = "grid grid-cols-3 gap-3",
+    onToggleCommentPanel = () => {},
   } = props;
   const params = useParams<
     Params & {
@@ -272,11 +274,7 @@ const ContentList = (props: ContentListProps) => {
                     <Link
                       href={
                         contentFrom === "archive"
-                          ? true
-                            ? navigation.toSpace({
-                                page: routes.library.shelves,
-                              })
-                            : `?panel=comments&archiveId=${entity._id}&mediaId=${_id}`
+                          ? `onToggleCommentPanel()`
                           : navigation.toSpace(
                               {
                                 page: routes.library.contents,

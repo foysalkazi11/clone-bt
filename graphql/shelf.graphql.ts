@@ -395,9 +395,15 @@ export const CREATE_SHELF_VERSION = gql(`
   }
 `);
 
-export const GET_ALL_MEDIA_TAGS_FOR_A_ARCHIVE = gql(`
-  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {
+export const MEDIA_TAGS_BY_SHELF = gql(`
+  query MediaTagByArchive($spaceArchiveId: ID!) {
     getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)
+  }
+`);
+
+export const MEDIA_TAGS = gql(`
+  query MediaTags($input: GetAllSpaceBlogInput!) {
+    getAllMediaTags(input: $input)
   }
 `);
 

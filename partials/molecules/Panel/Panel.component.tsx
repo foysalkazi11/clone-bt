@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import useHover from "hooks/interface/useHover";
+import { usePathname } from "next/navigation";
 
 interface PanelProps {
   open?: boolean;
@@ -47,6 +48,8 @@ const Panel: React.FC<PanelProps> = (props) => {
   const [hoverRef, hover] = useHover();
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
+  const pathname = usePathname();
+
   useEffect(() => {
     const handleResize = () => {
       if (window.visualViewport) {
@@ -62,8 +65,8 @@ const Panel: React.FC<PanelProps> = (props) => {
   }, []);
 
   return (
-    <div
-      className={`${styles.tray}  ${styles[direction!]} ${
+    <aside
+      className={`${styles.tray} ${pathname.includes("shelves") ? "pt-[60px]" : ""}  ${styles[direction!]} ${
         open ? styles.open : styles.close
       } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""} ${isKeyboardOpen ? styles["tray--keyboard-open"] : ""}`}
       {...swiperHandlers}
@@ -85,7 +88,7 @@ const Panel: React.FC<PanelProps> = (props) => {
       <div className={styles.overlay} ref={hoverRef}>
         {children}
       </div>
-    </div>
+    </aside>
   );
 };
 

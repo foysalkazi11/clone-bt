@@ -4,7 +4,6 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import React, { Fragment } from "react";
-import styles from "./page.module.scss";
 import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
@@ -33,37 +32,15 @@ import {
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
-  const { room, meetup } = useParams<Params & { archiveId: string }>();
-  const navigate = useNavigation();
   const [toggler, setToggler] = React.useState(true);
-  const router = useRouter();
-  const { toSpace } = useNavigation();
   const addToNewMediaData = useCreateNewMediaData();
   const [uploadedFiles, setUploadedFiles] = React.useState<TFileInfo[]>([]);
   const [linkInfo, setLinkInfo] = React.useState<TLinkInfo[]>([]);
-  const isRoom = room !== "room";
-  const isMeetup = meetup ? meetup !== "meetup" : false;
-  const paramsMediaId = searchParams?.mediaId;
 
   const { data: shelfdata } = useQuery(GET_ARCHIVE, {
     variables: { archiveId },
   });
 
-  const backRoute = toSpace(
-    {
-      page: "archive",
-      extension: [archiveId],
-      queryParams: paramsMediaId
-        ? {
-            [SearchParams.MEDIA_ID]: paramsMediaId,
-          }
-        : {},
-    },
-    isRoom,
-    isMeetup,
-  );
-
-  // link upload to backend
   const onLinkUploadToBacked = async (linkInfos: TLinkInfo[]) => {
     const links: NewMediaDataInput["files"] = linkInfos?.map((linkInfo) => {
       const {
@@ -196,7 +173,7 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
             </h4>
           </div>
         </Actionbar>
-        <div className={styles.addContentContainer__toggle}>
+        <div className="px-5">
           <ToggleCard
             noRoute
             toggler={toggler}
@@ -208,7 +185,7 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
             }}
           />
         </div>
-        <div className={styles.addContentContainer__content}>
+        <div className="py-4 px-7">
           {toggler ? (
             <FileUpload
               imageUploadFolder={archiveId}

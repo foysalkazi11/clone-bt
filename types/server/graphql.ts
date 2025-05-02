@@ -12487,13 +12487,22 @@ export type CreateNewShelfVersionMutation = {
   };
 };
 
-export type GetAllMediaTagsForAArchiveQueryVariables = Exact<{
+export type MediaTagByArchiveQueryVariables = Exact<{
   spaceArchiveId: Scalars["ID"]["input"];
 }>;
 
-export type GetAllMediaTagsForAArchiveQuery = {
+export type MediaTagByArchiveQuery = {
   __typename?: "Query";
   getAllMediaTagsForAArchive: Array<string>;
+};
+
+export type MediaTagsQueryVariables = Exact<{
+  input: GetAllSpaceBlogInput;
+}>;
+
+export type MediaTagsQuery = {
+  __typename?: "Query";
+  getAllMediaTags: Array<string>;
 };
 
 export type GetAllMembersOfAContentQueryVariables = Exact<{
@@ -36081,13 +36090,13 @@ export const CreateNewShelfVersionDocument = {
   CreateNewShelfVersionMutation,
   CreateNewShelfVersionMutationVariables
 >;
-export const GetAllMediaTagsForAArchiveDocument = {
+export const MediaTagByArchiveDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetAllMediaTagsForAArchive" },
+      name: { kind: "Name", value: "MediaTagByArchive" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -36123,9 +36132,54 @@ export const GetAllMediaTagsForAArchiveDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  GetAllMediaTagsForAArchiveQuery,
-  GetAllMediaTagsForAArchiveQueryVariables
+  MediaTagByArchiveQuery,
+  MediaTagByArchiveQueryVariables
 >;
+export const MediaTagsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "MediaTags" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMediaTags" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MediaTagsQuery, MediaTagsQueryVariables>;
 export const GetAllMembersOfAContentDocument = {
   kind: "Document",
   definitions: [

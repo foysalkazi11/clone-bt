@@ -8,30 +8,18 @@ import { useQuery } from "@apollo/client";
 import { BLOG_STATUS } from "@graphql/blog.graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleButton from "@atomic/ui/button/Toggle.component";
-import Select from "@atomic/pages/toolbox/tasks/partials/forms/Select";
-import { GET_USER_LIST } from "@graphql/user.graphql";
 import DateRangePicker from "@atomic/ui/forms/date-range";
 import {
   COLLECTIONS,
-  getUsers,
   POST_TYPE,
   STATES,
 } from "@atomic/pages/toolbox/posts/data/filter";
 import { useBlogFilters } from "@atomic/pages/toolbox/posts/hooks/useBlogFilter";
 import { BlogTypeEnum } from "@type/graphql";
+import UserSelect from "@atomic/ui/users/Select";
 
 const BlogHubRight = ({ params }: { params: Params }) => {
   const { filters, dispatch } = useBlogFilters();
-
-  const { data } = useQuery(GET_USER_LIST, {
-    variables: {
-      input: {
-        spaceId: params.space,
-        roomId: params.room !== "" ? params.room : "",
-        getAll: true,
-      },
-    },
-  });
 
   const { data: blogStatus } = useQuery(BLOG_STATUS, {
     variables: {
@@ -62,12 +50,12 @@ const BlogHubRight = ({ params }: { params: Params }) => {
         <div className="relative flex gap-4 mb-8">
           <DateRangePicker
             inputClassName="py-2 px-4 rounded-full"
+            placeholder="Date"
             value={filters.date}
             onChange={(date) => dispatch({ type: "SET_DATE", payload: date })}
           />
-          <Select
-            className="py-2 px-4 bg-gray-100 rounded-full"
-            options={getUsers(data)}
+          <UserSelect
+            className="py-2 px-4 bg-gray-100 text-gray-400 rounded-full"
             value={filters.user}
             onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
           />
