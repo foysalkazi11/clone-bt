@@ -5,7 +5,6 @@ import {
   RoomEvent,
 } from "livekit-client";
 import { DataPacket_Kind } from "@livekit/protocol";
-import { Subject } from "rxjs";
 import { AVWhisperParticipant } from "./AVWhisperParticipant";
 import { RxTypedEmitter } from "@av-meetup-core/utility";
 import {
@@ -17,7 +16,7 @@ import {
 } from "@av-meetup-react/types";
 //import { WhisperControlActions } from "@av-meetup-react/types";
 
-import { useMeetupActions, useMeetupState } from "@av-meetup-react/contexts";
+import { useMeetupActions } from "@av-meetup-react/contexts";
 export interface IWhisperParticipant {
   id: string;
   unmute(): void;
@@ -138,7 +137,6 @@ export class AVWhisperRoom {
       return;
     }
 
-
     //  Ensure participant is unmuted
     participant.unmute();
 
@@ -178,14 +176,13 @@ export class AVWhisperRoom {
       return;
     }
 
-
     //  Ensure participant is unmuted
     participant.unmute();
     //  Clear active whisper target
     this.currentWhisperTarget = null;
   }
 
-  /** Handles Room Connection Events */
+  // Handles Room Connection Events
   private onConnect = () => {
     console.log("Handles Room Connection Events");
     this.room
@@ -201,7 +198,7 @@ export class AVWhisperRoom {
       .once(RoomEvent.Disconnected, this.onDisconnect);
   };
 
-  /** Handles Room Disconnection */
+  // Handles Room Disconnection
   public onDisconnect = () => {
     this.room
       .off(RoomEvent.ParticipantConnected, this.onParticipantConnected)
@@ -210,14 +207,14 @@ export class AVWhisperRoom {
     this.close();
   };
 
-  /** When a new participant joins */
+  // When a new participant joins
   private onParticipantConnected = (participant: RemoteParticipant) => {
     this.addParticipant(participant.identity);
 
     // console.log("startWhisper onParticipantConnected");
   };
 
-  /** When a participant leaves */
+  // When a participant leaves
   private onParticipantDisconnected = (participant: RemoteParticipant) => {
     this.removeParticipant(participant.identity);
   };
