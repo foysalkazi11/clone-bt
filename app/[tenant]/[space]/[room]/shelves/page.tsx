@@ -31,7 +31,11 @@ const ShelfDiscovery = (props: PageProps) => {
     onSwipedRight: () => toggle("right"),
   });
 
-  const [showComments, setShowComments] = useState(false);
+  const [showComments, setShowComments] = useState<{
+    shelfId: string;
+    mediaId: string;
+    defaultPanel: string;
+  } | null>(null);
 
   return (
     <Fragment>
@@ -40,7 +44,12 @@ const ShelfDiscovery = (props: PageProps) => {
         className="bg-white border border-bor-regular h-full max-h-[calc(100vh-60px)]"
         {...centerPanel}
       >
-        <MediaList {...props} onShowComments={() => setShowComments(true)} />
+        <MediaList
+          {...props}
+          onShowComments={(shelfId, mediaId) =>
+            setShowComments({ shelfId, mediaId, defaultPanel: "comments" })
+          }
+        />
       </main>
       <Panel
         always
@@ -55,7 +64,11 @@ const ShelfDiscovery = (props: PageProps) => {
           className="h-full w-full overflow-auto scrollbar scrollbar-1"
           {...rightPanel}
         >
-          {showComments ? <MediaDetails {...props} /> : <Discovery />}
+          {showComments ? (
+            <MediaDetails searchParams={showComments} params={props.params} />
+          ) : (
+            <Discovery />
+          )}
         </div>
       </Panel>
     </Fragment>

@@ -26,7 +26,7 @@ const MediaPage = (props: PageProps) => {
     onSwipedRight: () => toggle("right"),
   });
 
-  const { data } = useGetAMediaData(props.params.media);
+  const { data } = useGetAMediaData(props.params.mediaId);
   return (
     <Fragment>
       <main

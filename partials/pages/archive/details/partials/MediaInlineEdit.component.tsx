@@ -17,6 +17,8 @@ import { GET_SHELF_THUMBNAILS } from "@graphql/shelf.graphql";
 
 type MediaInlineEditProps = {
   media: MediaDataType;
+  shelfId: string;
+  mediaId: string;
   thumbnail: string;
   setIsAccessView?: React.Dispatch<React.SetStateAction<boolean>>;
 };
@@ -27,19 +29,22 @@ interface EditableMediaState {
   tags: string[];
 }
 
-const MediaInlineEdit = ({
-  media,
-  thumbnail,
-  setIsAccessView = () => {},
-}: MediaInlineEditProps) => {
+const MediaInlineEdit = (props: MediaInlineEditProps) => {
+  const {
+    media,
+    shelfId,
+    mediaId,
+    thumbnail,
+    setIsAccessView = () => {},
+  } = props;
+
+  const params = useParams<Params>();
   const [editableState, setEditableState] = useState<EditableMediaState>({
     name: media?.name || "",
     description: media?.description || "",
     tags: media?.tags || [],
   });
   const { onMediaUpdate: onUpdateMedia, loading } = useToUpdateMediaData();
-  const params = useParams();
-  const mediaId = params?.mediaId;
 
   const onImageChange = async (image: File | string | null) => {
     try {
@@ -61,11 +66,8 @@ const MediaInlineEdit = ({
                 query: GET_SHELF_THUMBNAILS,
                 variables: {
                   input: {
-                    archiveIds:
-                      params.space === "home"
-                        ? []
-                        : [params.archiveId as string],
-                    mediaId: params.mediaId as string,
+                    archiveIds: params.space === "home" ? [] : [shelfId],
+                    mediaId: mediaId,
                     limit: 10,
                     nextToken: "",
                     prevToken: "",

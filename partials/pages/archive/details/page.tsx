@@ -48,10 +48,10 @@ const mediaEditDefault: TMediaEdit = {
 };
 
 const MediaDetails = ({ params, searchParams }: PageProps) => {
-  const panelType = searchParams.panel;
-  const archiveId = params.archiveId || searchParams.archiveId;
+  const shelfId = params.shelfId || searchParams.shelfId;
   const mediaId = params.mediaId || searchParams.mediaId;
-  const [toggleTab, setToggleTab] = useState(true);
+  const defaultPanel = searchParams.defaultPanel;
+  const [toggleTab, setToggleTab] = useState(defaultPanel !== "comments");
   const [isAccessView, setIsAccessView] = useState(false);
   const [accessType, setAccessType] = useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
@@ -60,7 +60,6 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
   const [groups, setGroups] = useState<any[]>([]);
   const { onMediaUpdate: updateAMediaData, loading: mediaDateEditLoading } =
     useToUpdateMediaData();
-  console.log(archiveId, mediaId);
 
   const methods = useForm({
     resolver: zodResolver(mediaEditSchema),
@@ -172,6 +171,8 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
           {toggleTab ? (
             <MediaInlineEdit
               media={media}
+              shelfId={shelfId}
+              mediaId={mediaId}
               thumbnail={thumbnail}
               setIsAccessView={setIsAccessView}
             />
@@ -183,93 +184,6 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
           )}
         </>
       )}
-
-      {/* <Tabs
-        centered
-        ariaLabel="Media details"
-        initialTab={panelType === "comments" ? 1 : 0}
-        layout={
-          <MediaDetailsHeader
-            icon={icon}
-            thumbnail={thumbnail}
-            name={media?.name || ""}
-            userImage={userImage || ""}
-            userName={userName || ""}
-            isPrivate={mediaVersion?.access === SpaceAccessEnum.Private}
-          />
-        }
-        tabs={[
-          {
-            label: "Info",
-            content: (
-              <div>
-                <div className={styles.mediaDetailsContainer}>
-                  <div>
-                    <h4 className={styles.mediaDetailsContainer__title}>
-                      Description
-                    </h4>
-                    <p
-                      className={styles.mediaDetailsContainer__descriptionBody}
-                    >
-                      {media?.description}
-                    </p>
-                  </div>
-                  {media?.tags && media?.tags?.length > 0 && (
-                    <div>
-                      <h4 className={styles.mediaDetailsContainer__title}>
-                        Tags
-                      </h4>
-                      <div
-                        className={styles.mediaDetailsContainer__tagsContainer}
-                      >
-                        {media?.tags?.map((tag, index) => (
-                          <Tag key={tag} text={tag} />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                   <div>
-                    <h4 className={styles.mediaDetailsContainer__title}>
-                      Pricing
-                    </h4>
-                    <div
-                      className={styles.mediaDetailsContainer__pricingContainer}
-                    >
-                      <Textfield
-                        label="Cost"
-                        readOnly
-                        value={media?.pricing?.cost}
-                      />
-                      <Textfield
-                        label="Discount"
-                        readOnly
-                        value={media?.pricing?.discount}
-                      />
-                    </div>
-                  </div> 
-                  <div>
-                    <h4 className={styles.mediaDetailsContainer__title}>
-                      Properties
-                    </h4>
-                    <div>
-                      <MediaInfo info={getMediaMetadata(media)} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ),
-          },
-          {
-            label: "Comments",
-            content: (
-              <Comments
-                version={media?._id || ""}
-                mediaName={media?.name || ""}
-              />
-            ),
-          },
-        ]}
-      /> */}
     </FormProvider>
   );
 };
