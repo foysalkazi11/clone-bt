@@ -66,7 +66,7 @@ const Panel: React.FC<PanelProps> = (props) => {
   //pt-[60px]
   return (
     <aside
-      className={`${styles.tray} ${styles[direction!]} ${
+      className={`${styles.tray} pt-[60px] ${styles[direction!]} ${
         open ? styles.open : styles.close
       } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""} ${isKeyboardOpen ? styles["tray--keyboard-open"] : ""}`}
       {...swiperHandlers}

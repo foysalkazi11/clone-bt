@@ -47,9 +47,7 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
   );
 
   return (
-    <div
-      className={`flex pt-0 md:pt-[${meetupDirectCall?.state?.callViewType === "Modal" ? "60px" : "0px"}]`}
-    >
+    <div className={`flex`}>
       <div className={` ${left ? "w-[17%]" : "w-0"}`}></div>
       <div
         style={containerStyle}
