@@ -44,10 +44,10 @@ const MeetupLayout = (props: PageProps) => {
   if (!userMeetupStatus.isPreviewed) return <MeetupLanding />;
 
   return (
-    <
-      // style={getCenterWidthForMeetup(left, right, isMd, isLg)}
-      // {...centerPanel}
-      // className={styles.meetup}
+    <div
+      style={getCenterWidthForMeetup(left, right, isMd, isLg)}
+      {...centerPanel}
+      className={styles.meetup}
     >
       {toolbarPosition === "Show - Hide" && <Toolbar />}
       {toolbarPosition === "Dock Top" && <Toolbar />}
@@ -64,7 +64,7 @@ const MeetupLayout = (props: PageProps) => {
         // NotionEmbed={NotionEmbed}
         // GoogleDrive={GoogleDrive}
       />
-    </>
+    </div>
   );
 };
 
