@@ -45,6 +45,9 @@ import routes from "routes";
 
 const MeetupDirectMeet = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
+  const [callerRingtone, setCallerRingtone] = useState<HTMLAudioElement | null>(
+    null,
+  );
   const { actions, service } = useMeetup();
   const { space, room, meetup: meetupId } = useParams();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
@@ -93,6 +96,10 @@ const MeetupDirectMeet = () => {
           if (ringtone && !callerData) {
             playRingtone(ringtone, 5000, () => {});
           }
+          if (callerRingtone && callerData) {
+            playRingtone(callerRingtone, 5000, () => {});
+          }
+
           setDirectMeetState((pre) => ({
             ...pre,
             userSide: callerData?.userId ? "Caller" : "Receiver",
@@ -122,20 +129,6 @@ const MeetupDirectMeet = () => {
             ...pre,
             // callViewType: "Banner",
             currentStatus: DMMeetEventEnum.ACCEPTED,
-            currentFeedbackData: pre?.currentFeedbackData
-              ? { ...pre?.currentFeedbackData, ...data }
-              : data,
-          }));
-        // },
-
-        // onMeetJoined: async (data) => {
-          // console.log("onMeetJoined", data);
-          endRingtone();
-
-          setDirectMeetState((pre) => ({
-            ...pre,
-            // callViewType: "Banner",
-            currentStatus: DMMeetEventEnum.JOINED,
             currentFeedbackData: pre?.currentFeedbackData
               ? { ...pre?.currentFeedbackData, ...data }
               : data,
@@ -175,14 +168,14 @@ const MeetupDirectMeet = () => {
         // onMeetJoined: async (data) => {
         //   console.log("onMeetAccepted", data);
         //   endRingtone();
-        
+
         //   // Prepare merged feedback data
         //   const mergedFeedbackData = currentFeedbackData
         //     ? { ...currentFeedbackData, ...data }
         //     : data;
-        
+
         //   let chatId = mergedFeedbackData?.chatId;
-        
+
         //   if (!chatId) {
         //     try {
         //       const chatResponse = await handleCreateChatId([callerData?.userId || ""]);
@@ -191,21 +184,21 @@ const MeetupDirectMeet = () => {
         //       console.error("Error creating chat ID:", error);
         //     }
         //   }
-        
+
         //   // Redirect after resolving chatId
         //   if (mergedFeedbackData?.meetupId && chatId) {
         //     redirectMirrorPage(mergedFeedbackData.meetupId, chatId);
         //   }
-        
+
         //   // Now set state synchronously
         //   setDirectMeetState((pre) => ({
         //     ...pre,
         //     currentStatus: DMMeetEventEnum.JOINED,
         //     currentFeedbackData: mergedFeedbackData,
         //   }));
-        
+
         //   console.log("onMeetJoined", data);
-        // },             
+        // },
 
         // onMeetNotAnswered: (data) => {
         //   endRingtone();
@@ -226,20 +219,18 @@ const MeetupDirectMeet = () => {
         // },
 
         onMeetResumeRequired: (data) => {
-          console.log("[onMeetResumeRequired] Event received with data:", data);
-          console.log("[onMeetResumeRequired] userSide:", userSide);
-        
+          console.log("onMeetResumeRequired", data);
+
           if (userSide === "Receiver") {
             if (ringtone) {
-              console.log("[onMeetResumeRequired] Playing ringtone...");
-              playRingtone(ringtone, 5000, () => {
-                console.log("[onMeetResumeRequired] Ringtone playback finished.");
-              });
-            } else {
-              console.warn("[onMeetResumeRequired] No ringtone available to play.");
+              playRingtone(ringtone, 5000, () => {});
             }
           }
-        
+          if (userSide === "Caller") {
+            if (callerRingtone) {
+              playRingtone(callerRingtone, 5000, () => {});
+            }
+          }
           setDirectMeetState((pre) => {
             const updatedState = {
               ...pre,
@@ -248,40 +239,34 @@ const MeetupDirectMeet = () => {
                 ? { ...pre?.currentFeedbackData, ...data }
                 : data,
             };
-            console.log("[onMeetResumeRequired] State updated to:", updatedState);
             return updatedState;
           });
         },
+        onMeetNotAnswered: (data) => {
+          console.log("onMeetNotAnswered", data);
+          endRingtone();
 
-      onMeetNotAnswered: (data) => {
-        console.log("[onMeetNotAnswered] Event received with data:", data);
-      
-        endRingtone();
-        console.log("[onMeetNotAnswered] Ringtone stopped.");
-      
-        setDirectMeetState((pre) => {
-          const updatedState = {
-            ...pre,
-            currentStatus: DMMeetEventEnum.NOT_ANSWERED,
-            currentFeedbackData: pre?.currentFeedbackData
-              ? { ...pre?.currentFeedbackData, ...data }
-              : data,
-          };
-          console.log("[onMeetNotAnswered] State updated to:", updatedState);
-          return updatedState;
-        });
-      
-        setTimeout(() => {
           setDirectMeetState((pre) => {
-            console.log("[onMeetNotAnswered] Resetting state to default after timeout.");
-            return {
+            const updatedState = {
               ...pre,
-              ...directMeetDefaultData,
+              currentStatus: DMMeetEventEnum.NOT_ANSWERED,
+              currentFeedbackData: pre?.currentFeedbackData
+                ? { ...pre?.currentFeedbackData, ...data }
+                : data,
             };
+            return updatedState;
           });
-        }, 3000);
-      },     
-        
+
+          setTimeout(() => {
+            setDirectMeetState((pre) => {
+              return {
+                ...pre,
+                ...directMeetDefaultData,
+              };
+            });
+          }, 3000);
+        },
+
         onMeetJoinSoon: (data) => {
           endRingtone();
           console.log("onMeetJoinSoon", data);
@@ -339,11 +324,16 @@ const MeetupDirectMeet = () => {
       ringtone.pause();
       ringtone.currentTime = 0;
     }
-  }, [ringtone]);
+    if (callerRingtone) {
+      callerRingtone.pause();
+      callerRingtone.currentTime = 0;
+    }
+  }, [ringtone, callerRingtone]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       setRingtone(new Audio(`/assets/audio/call.mp3`));
+      setCallerRingtone(new Audio("/assets/audio/phone-calling-caller.mp3"));
     }
   }, []);
 
@@ -399,47 +389,56 @@ const MeetupDirectMeet = () => {
         userSide === "Caller"
           ? "You are voice calling"
           : "is Voice calling you",
-          onJoin: async () => {
-            console.log("OnJoin Triggered ==> ", userSide, currentFeedbackData, receiverData);
-          
-            if (userSide === "Caller") {
-              // Trigger the accept function first
-              await accept({
-                meetupId: currentFeedbackData?.meetupId,
-                initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
-                receiverId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
-          
-              // Now proceed with the join flow
-              endRingtone();
-              // await join({
-              //   meetupId: currentFeedbackData?.meetupId,
-              //   userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              // });
-          
-            } else {
-              // Trigger the accept function first
-              await accept({
-                meetupId: currentFeedbackData?.meetupId,
-                initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
-                receiverId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
-          
-              // Now proceed with the join flow
-              endRingtone();
-              // await join({
-              //   meetupId: currentFeedbackData?.meetupId,
-              //   userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              // });
-            }
-          },
-          
+      onJoin: async () => {
+        console.log(
+          "OnJoin Triggered ==> ",
+          userSide,
+          currentFeedbackData,
+          receiverData,
+        );
+        endRingtone();
+
+        if (userSide === "Caller") {
+          // Trigger the accept function first
+          await accept({
+            meetupId: currentFeedbackData?.meetupId,
+            initiatorId:
+              callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          });
+
+          // Now proceed with the join flow
+
+          // await join({
+          //   meetupId: currentFeedbackData?.meetupId,
+          //   userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          // });
+        } else {
+          // Trigger the accept function first
+          await accept({
+            meetupId: currentFeedbackData?.meetupId,
+            initiatorId:
+              callerData?.userId || currentFeedbackData?.caller?.userId,
+            receiverId:
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          });
+
+          // Now proceed with the join flow
+          // await join({
+          //   meetupId: currentFeedbackData?.meetupId,
+          //   userId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          // });
+        }
+      },
+
       onReject: async () => {
         endRingtone();
         try {
           await reject({
             meetupId: currentFeedbackData?.meetupId,
-            initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            initiatorId:
+              callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
           });
@@ -463,7 +462,8 @@ const MeetupDirectMeet = () => {
         endRingtone();
         await end({
           meetupId: currentFeedbackData?.meetupId,
-          initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          initiatorId:
+            callerData?.userId || currentFeedbackData?.caller?.userId,
           receiverId:
             receiverData?.userId || currentFeedbackData?.receiver?.userId,
         });
@@ -500,7 +500,8 @@ const MeetupDirectMeet = () => {
         try {
           await end({
             meetupId: currentFeedbackData?.meetupId,
-            initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            initiatorId:
+              callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
           });
@@ -525,8 +526,10 @@ const MeetupDirectMeet = () => {
         endRingtone();
         await hold({
           meetupId: currentFeedbackData?.meetupId,
-          receiverId: receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          receiverId:
+            receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          initiatorId:
+            callerData?.userId || currentFeedbackData?.caller?.userId,
         });
       },
 
@@ -535,7 +538,8 @@ const MeetupDirectMeet = () => {
           endRingtone();
           await reject({
             meetupId: currentFeedbackData?.meetupId,
-            initiatorId: callerData?.userId || currentFeedbackData?.caller?.userId,
+            initiatorId:
+              callerData?.userId || currentFeedbackData?.caller?.userId,
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
           });
@@ -596,18 +600,18 @@ const MeetupDirectMeet = () => {
         }
         break;
       case DMMeetEventEnum.RESUMED:
-              if (userSide === "Caller") {
-                info = {
-                  title: `You are on a call with ${receiverData?.displayName}`,
-                  description: "Call is Active",
-                };
-              } else {
-                info = {
-                  title: `You are on a call with ${callerData?.displayName}`,
-                  description: "Call is Active",
-                };
-              }
-              break;
+        if (userSide === "Caller") {
+          info = {
+            title: `You are on a call with ${receiverData?.displayName}`,
+            description: "Call is Active",
+          };
+        } else {
+          info = {
+            title: `You are on a call with ${callerData?.displayName}`,
+            description: "Call is Active",
+          };
+        }
+        break;
       case DMMeetEventEnum.ON_HOLD:
         if (userSide === "Caller") {
           info = {
@@ -646,7 +650,7 @@ const MeetupDirectMeet = () => {
     receiverData?.displayName,
     userSide,
   ]);
-
+  if (!show) return null;
   if (callViewType === "Banner") {
     return (
       <DCBannerPortal
