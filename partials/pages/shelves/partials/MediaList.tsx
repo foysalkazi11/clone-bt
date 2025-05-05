@@ -55,7 +55,7 @@ const MediaUpload = dynamic(
 );
 
 interface MediaListProps extends PageProps {
-  onShowComments: () => void;
+  onShowComments: (shelfId: string, mediaId: string) => void;
 }
 const MediaList = (props: MediaListProps) => {
   const { searchParams, onShowComments } = props;
@@ -276,6 +276,7 @@ const MediaList = (props: MediaListProps) => {
             }
           }}
           toggleShelf={toggleShelf}
+          onToggleCommentPanel={onShowComments}
         />
       </section>
     </Fragment>

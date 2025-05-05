@@ -14,31 +14,24 @@ import {
   faClipboard,
   faArrowDownToLine,
   faPencil,
-} from "@fortawesome/pro-light-svg-icons";
+  faComment,
+} from "@fortawesome/pro-regular-svg-icons";
 import {
   CommentIconEnum,
-  ContentsQuery,
-  LinkTypeEnum,
   MediaContentFragment,
   MediaTypeEnum,
   MediaWithVersionFragment,
 } from "@type/graphql";
-import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";
 import styles from "./ContentList.module.scss";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
 import { useSpace } from "context/Space.context";
-import useShelf, { useShelves } from "hooks/api/useShelf";
+import { useShelves } from "hooks/api/useShelf";
 import createNumArray from "utils/arrar/createNumArray";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
-import {
-  useParams,
-  usePathname,
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import getFileExtension from "utils/string/getFileExtension";
 import TippyTooltip from "library/tippy";
 import getUserName from "utils/string/userName";
@@ -52,7 +45,11 @@ import { getImage } from "@atomic/templates/contents/ContentList.component";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
 import MediaRollOverInfo from "@atomic/organism/MediaInfo/MediaInfo.organism";
-import { faComment } from "@fortawesome/pro-solid-svg-icons";
+import IconWithVariant from "@atomic/ui/button/icon/IconWithVariant";
+import {
+  faComment as faCommentSolid,
+  faCommentLines as faCommentLinesSolid,
+} from "@fortawesome/pro-solid-svg-icons";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
@@ -66,7 +63,7 @@ interface ContentListProps {
   contentFrom?: "archive" | "pageContent";
   onAvatarClick?: (value: string) => void;
   onFileIconClick?: (value: string, mediaType: MediaTypeEnum) => void;
-  onToggleCommentPanel?: () => void;
+  onToggleCommentPanel?: (shelfId: string, mediaId: string) => void;
   toggleShelf?: any;
   className?: string;
 }
@@ -84,7 +81,7 @@ const ContentList = (props: ContentListProps) => {
   } = props;
   const params = useParams<
     Params & {
-      archiveId: string;
+      shelfId: string;
     }
   >();
   const router = useRouter();
@@ -140,8 +137,7 @@ const ContentList = (props: ContentListProps) => {
     [spaceId, toggleShelf],
   );
 
-  const id =
-    inheritArchiveId || searchParams.get("archive") || params.archiveId;
+  const id = inheritArchiveId || searchParams.get("shelfId") || params.shelfId;
 
   return (
     <section className={`grid ${className}`}>
@@ -173,7 +169,6 @@ const ContentList = (props: ContentListProps) => {
             createdAt && getLocaleDateString(new Date(createdAt || ""));
           const isLastItem = index + 1 === contents.length;
           const userName = getUserName(senderInfo);
-
           return (
             <figure
               key={_id + media.url + Math.random()}
@@ -270,12 +265,14 @@ const ContentList = (props: ContentListProps) => {
                     </TippyTooltip>
                   </div>
 
-                  <span>
-                    <Link
-                      href={
-                        contentFrom === "archive"
-                          ? `onToggleCommentPanel()`
-                          : navigation.toSpace(
+                  <span className="flex items-center">
+                    {contentFrom === "pageContent" ? (
+                      <Icon
+                        icon={faBarsStaggered}
+                        size={16}
+                        onClick={() =>
+                          router.push(
+                            navigation.toSpace(
                               {
                                 page: routes.library.contents,
                                 space: spaceInfo?.slug,
@@ -286,24 +283,20 @@ const ContentList = (props: ContentListProps) => {
                               },
                               isRoom,
                               isMeetup,
-                            )
-                      }
-                      // className="mr-1"
-                    >
-                      <Icon icon={getIcon(status!, contentFrom)} size={16} />
-                      {/* <IconButton
-                        variant="fade"
-                        icon={}
-                        size={20}
-                        iconSize={16}
-                        color={
-                          status === CommentIconEnum.NotSeenComment
-                            ? "primary"
-                            : "#707070"
+                            ),
+                          )
                         }
-                      /> */}
-                    </Link>
-
+                      />
+                    ) : (
+                      <IconWithVariant
+                        {...getIcon(status!, contentFrom)}
+                        className="text-primary"
+                        fontSize={16}
+                        onClick={() => {
+                          onToggleCommentPanel(archiveId, entity._id);
+                        }}
+                      />
+                    )}
                     <Menu
                       items={[
                         ...(shelves?.length
@@ -399,12 +392,7 @@ const ContentList = (props: ContentListProps) => {
                           : []),
                       ]}
                     >
-                      <IconButton
-                        variant="fade"
-                        icon={faEllipsisV}
-                        size={20}
-                        iconSize={16}
-                      />
+                      <Icon icon={faEllipsisV} size={16} className="ml-1" />
                     </Menu>
                   </span>
                 </div>
@@ -499,17 +487,17 @@ function getIcon(
   status: CommentIconEnum,
   contentFrom: ContentListProps["contentFrom"],
 ) {
-  if (contentFrom === "pageContent") return faBarsStaggered;
+  // if (contentFrom === "pageContent") return faBarsStaggered;
 
   switch (status) {
     case CommentIconEnum.NoComment:
-      return faComment;
+      return { regular: faComment, hover: faCommentSolid };
     case CommentIconEnum.Comment:
-      return faCommentLines;
+      return { regular: faCommentLines, hover: faCommentLinesSolid };
     case CommentIconEnum.NotSeenComment:
-      return faCommentLines;
+      return { regular: faCommentLines, hover: faCommentLinesSolid };
     default:
-      return faComment;
+      return { regular: faComment, hover: faCommentSolid };
   }
 }
 const ImageLoading = () =>

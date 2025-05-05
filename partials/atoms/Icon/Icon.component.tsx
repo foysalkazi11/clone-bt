@@ -22,7 +22,7 @@ import React, { HTMLAttributes } from "react";
 // };
 
 //@ts-ignore
-interface IconProps
+export interface IconProps
   extends Partial<HTMLAttributes<HTMLImageElement>>,
     FontAwesomeIconProps {
   /** For accessibility and testing */
