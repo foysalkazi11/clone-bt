@@ -11,7 +11,7 @@
   & > div,
   main {
     min-height: 100vh;
-    padding-top: 3.75rem;
+    //padding-top: 3.75rem;
     @include respond(md) {
       padding-top: 0;
     }
