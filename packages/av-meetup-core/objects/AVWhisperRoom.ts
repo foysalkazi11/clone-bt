@@ -49,6 +49,7 @@ export class AVWhisperRoom {
   //private actions = useMeetupActions();\
   private dataChannel: RTCDataChannel | null = null; // WebRTC DataChannel
   private currentWhisperTarget: string | null = null; //  Track active whisper target
+  private remoteMediaStream: MediaStream; // Declare it as a class property
   private peerConnections: Map<string, RTCPeerConnection> = new Map();
   private receivedWhisperOffers: Set<string> = new Set();
 
@@ -60,7 +61,7 @@ export class AVWhisperRoom {
     actions: ReturnType<typeof useMeetupActions>, // Inject actions
   ) {
     this.actions = actions; //  Explicitly assign actions inside constructor
-
+    this.remoteMediaStream = new MediaStream();
     this.room.on(RoomEvent.Connected, this.onConnect);
     this.room.remoteParticipants.forEach((item) => {
       this.addParticipant(item.identity);
@@ -75,6 +76,7 @@ export class AVWhisperRoom {
     console.log(" Starting Whisper with:", id);
 
     let participant = this.participants.get(id);
+    console.log("participant in av whisper room for whisper --", participant);
 
     if (!participant) {
       console.error(` No participant found with ID: ${id}`);
@@ -346,32 +348,43 @@ export class AVWhisperRoom {
 
           //  Store ICE candidates that arrive before remoteDescription is set
           this.pendingIceCandidates.set(participant.identity, []);
+          const whisperParticipant = new AVWhisperParticipant(
+            participant.identity,
+            this.container,
+          );
 
-          //  Handle Remote Track
+          whisperParticipant.offerSubject.subscribe((offer) =>
+            this.onOfferGenerate(participant.identity, offer),
+          );
           peerConnection.ontrack = (event) => {
             console.log(" Remote audio track received:", event.track);
 
             if (event.track.kind === "audio") {
+              const identity = participant?.identity || event.track.id;
               let audioElement = document.getElementById(
-                `whisper-audio-${participant.identity}`,
+                `whisper-audio-${identity}`,
               ) as HTMLAudioElement;
 
               if (!audioElement) {
                 audioElement = document.createElement("audio");
-                audioElement.id = `whisper-audio-${participant.identity}`;
+                audioElement.id = `whisper-audio-${identity}`;
+                audioElement.autoplay = true;
+                audioElement.muted = false;
+                audioElement.setAttribute("playsinline", "true");
                 document.body.appendChild(audioElement);
               }
 
-              //  Ensure only one audio stream is attached
-              const mediaStream = new MediaStream([event.track]);
-              audioElement.srcObject = mediaStream;
-              audioElement.autoplay = true;
-              audioElement.muted = true;
+              const remoteMediaStream = new MediaStream([event.track]);
+              audioElement.srcObject = remoteMediaStream;
+              this.remoteMediaStream.addTrack(event.track);
 
-              console.log(
-                "🎧 Playing whisper audio from:",
-                participant.identity,
-              );
+              try {
+                audioElement.play();
+              } catch (err) {
+                console.warn("Failed to autoplay audio:", err);
+              }
+
+              console.log("🎧 Playing whisper audio from:", identity);
             }
           };
 

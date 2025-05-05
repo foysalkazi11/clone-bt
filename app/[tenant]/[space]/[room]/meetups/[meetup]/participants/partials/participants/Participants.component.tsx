@@ -20,6 +20,7 @@ import {
 import {
   faCircleCheck as faCircleCheckBold,
   faCircleXmark as faCircleXmarkBold,
+  faEarDeaf,
   faThumbTack as faThumbTackSolid,
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { useEffect, useRef } from "react";
@@ -457,6 +458,15 @@ const SingleParticipant = ({
                     size={25}
                     iconSize={15}
                     onClick={() => handleStartWhisperTest(participant.identity)}
+                  />
+                </TippyTooltip>
+
+                <TippyTooltip content="Stop Whisper">
+                  <IconButton
+                    icon={faEarDeaf}
+                    size={25}
+                    iconSize={15}
+                    onClick={() => handleStopWhisperTest(participant.identity)}
                   />
                 </TippyTooltip>
 
