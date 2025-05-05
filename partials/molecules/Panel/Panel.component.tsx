@@ -63,10 +63,10 @@ const Panel: React.FC<PanelProps> = (props) => {
     return () =>
       window.visualViewport?.removeEventListener("resize", handleResize);
   }, []);
-
+  //pt-[60px]
   return (
     <aside
-      className={`${styles.tray} pt-[60px] ${styles[direction!]} ${
+      className={`${styles.tray} ${styles[direction!]} ${
         open ? styles.open : styles.close
       } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""} ${isKeyboardOpen ? styles["tray--keyboard-open"] : ""}`}
       {...swiperHandlers}

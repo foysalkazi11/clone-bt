@@ -11,6 +11,7 @@ import React from "react";
 import RoomProvider from "context/Room.context";
 import MuteStatusProvider from "context/Mute.context";
 import getUser from "utils/server/getUser";
+import DirectCallWrapper from "@atomic/ui/meetup/directCallWrapper/DirectCallWrapper.component";
 // import { useUser } from "context/Auth.context";
 
 interface SpaceLayoutProps {
@@ -71,9 +72,11 @@ async function SpaceLayout(props: SpaceLayoutProps) {
         <PanelProvider>
           {/* <MeetupContextProvider> */}
           <MuteStatusProvider>
+            <DirectCallWrapper />
             <div className={styles.container}>
               {sidemenu}
               {center}
+
               <StreamLayout>{children}</StreamLayout>
             </div>
           </MuteStatusProvider>
