@@ -3,7 +3,7 @@ import React, { Fragment, useMemo, useState } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { faBars, faGrid2 } from "@fortawesome/pro-regular-svg-icons";
+import { faBars, faGrid2 } from "@fortawesome/pro-solid-svg-icons";
 import { faEllipsisV } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
@@ -26,6 +26,7 @@ import {
   getCollections,
   getPostType,
   getStatus,
+  STATE_DICTIONARY,
 } from "@atomic/pages/toolbox/posts/data/filter";
 import { GET_USER_LIST } from "@graphql/user.graphql";
 import DateRangePicker from "@atomic/ui/forms/date-range";
@@ -50,6 +51,7 @@ const BlogHub = ({ params }: { params: Params }) => {
         filter: {
           searchTerm: filters.search,
           blogType: filters.type,
+          blogStatus: filters.status[0],
           userId: filters.user,
           smartCollection: filters.collection,
         },
