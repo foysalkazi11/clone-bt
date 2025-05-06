@@ -20,7 +20,6 @@ import {
 import {
   faCircleCheck as faCircleCheckBold,
   faCircleXmark as faCircleXmarkBold,
-  faEarDeaf,
   faThumbTack as faThumbTackSolid,
 } from "@fortawesome/pro-solid-svg-icons";
 import React, { useEffect, useRef } from "react";
@@ -338,8 +337,8 @@ const CurrentParticipant = () => {
 };
 
 const SingleParticipant = ({
-  participant,
-}: {
+                             participant,
+                           }: {
   participant: RemoteParticipant;
 }) => {
   const { state, actions } = useMeetup();
@@ -422,15 +421,15 @@ const SingleParticipant = ({
     }
     participantState?.isPinned
       ? menu.push({
-          title: "Unpin Speaker",
-          icon: faThumbTack,
-          handler: handleUnPinParticipant,
-        })
+        title: "Unpin Speaker",
+        icon: faThumbTack,
+        handler: handleUnPinParticipant,
+      })
       : menu.push({
-          title: "Pin Speaker",
-          icon: faThumbTack,
-          handler: handlePinParticipant,
-        });
+        title: "Pin Speaker",
+        icon: faThumbTack,
+        handler: handlePinParticipant,
+      });
 
     return menu;
   }, [
@@ -458,15 +457,6 @@ const SingleParticipant = ({
                     size={25}
                     iconSize={15}
                     onClick={() => handleStartWhisperTest(participant.identity)}
-                  />
-                </TippyTooltip>
-
-                <TippyTooltip content="Stop Whisper">
-                  <IconButton
-                    icon={faEarDeaf}
-                    size={25}
-                    iconSize={15}
-                    onClick={() => handleStopWhisperTest(participant.identity)}
                   />
                 </TippyTooltip>
 

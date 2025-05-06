@@ -27,6 +27,15 @@ export function useWhiperDataChannel() {
     [actions, state?.remoteParticipant],
   );
 
+  const handleStopWhisper = (participantId: string) => {
+    console.log("🛑 Stopping Whisper for:", participantId);
+    if (!actions.stopWhisper) {
+      console.error("🚨 stopWhisper function not available in context!");
+      return;
+    }
+    actions.stopWhisper(participantId);
+  };
+
   const initiate = useCallback(
     async (receiverId: string) => {
       if (!state.localParticipant) return;
@@ -63,7 +72,7 @@ export function useWhiperDataChannel() {
 
       const receiverId = state.localParticipant.identity;
       const message: WhisperRejected = { callerId, receiverId };
-
+      handleStopWhisper(state.localParticipant.identity);
       await emit("rejected", message);
     },
     [state.localParticipant, emit],
@@ -75,7 +84,7 @@ export function useWhiperDataChannel() {
 
       const callerId = state.localParticipant.identity;
       const message: WhisperHanged = { callerId, receiverId };
-
+      handleStopWhisper(state.localParticipant.identity);
       await emit("hanged", message);
     },
     [state.localParticipant, emit],
