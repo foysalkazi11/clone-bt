@@ -337,8 +337,8 @@ const CurrentParticipant = () => {
 };
 
 const SingleParticipant = ({
-  participant,
-}: {
+                             participant,
+                           }: {
   participant: RemoteParticipant;
 }) => {
   const { state, actions } = useMeetup();
@@ -421,15 +421,15 @@ const SingleParticipant = ({
     }
     participantState?.isPinned
       ? menu.push({
-          title: "Unpin Speaker",
-          icon: faThumbTack,
-          handler: handleUnPinParticipant,
-        })
+        title: "Unpin Speaker",
+        icon: faThumbTack,
+        handler: handleUnPinParticipant,
+      })
       : menu.push({
-          title: "Pin Speaker",
-          icon: faThumbTack,
-          handler: handlePinParticipant,
-        });
+        title: "Pin Speaker",
+        icon: faThumbTack,
+        handler: handlePinParticipant,
+      });
 
     return menu;
   }, [
