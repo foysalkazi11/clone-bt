@@ -46,6 +46,7 @@ import {
   faSourceShelf,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import dynamic from "next/dynamic";
+import Unselect from "@atomic/ui/forms/select/Unselect";
 
 const MediaUpload = dynamic(
   () => import("@atomic/pages/shelves/partials/MediaUpload"),
@@ -191,71 +192,114 @@ const MediaList = (props: MediaListProps) => {
         </div>
         <div className="flex flex-wrap gap-2 pt-4 pb-6">
           {filters.shelves && (
-            <Select
-              className="p-2 bg-gray-100"
-              options={getShelves(shelves)}
-              value={filters.shelves}
-              onChange={(shelves) =>
-                dispatch({ type: "SET_SHELVES", payload: shelves })
-              }
-            />
+            <Unselect
+              onClose={() => dispatch({ type: "SET_SHELVES", payload: "" })}
+            >
+              <Select
+                className="p-2 bg-gray-100"
+                options={getShelves(shelves)}
+                value={filters.shelves}
+                onChange={(shelves) =>
+                  dispatch({ type: "SET_SHELVES", payload: shelves })
+                }
+              />
+            </Unselect>
           )}
           {filters.user && (
-            <UserSelect
-              className="p-2 bg-gray-100"
-              value={filters.user}
-              onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
-            />
+            <Unselect
+              onClose={() => dispatch({ type: "SET_USER", payload: "" })}
+            >
+              <UserSelect
+                className="p-2 bg-gray-100"
+                value={filters.user}
+                onChange={(user) =>
+                  dispatch({ type: "SET_USER", payload: user })
+                }
+              />
+            </Unselect>
           )}
           {filters.date.startDate && filters.date.endDate && (
-            <DateRangePicker
-              inputClassName="py-2 px-2"
-              placeholder="Date"
-              value={filters.date}
-              onChange={(date) => dispatch({ type: "SET_DATE", payload: date })}
-            />
-          )}
-          {filters.type && (
-            <Select
-              className="p-2 bg-gray-100"
-              options={getContentTypes()}
-              value={filters.type}
-              onChange={(type) =>
-                dispatch({ type: "SET_TYPE", payload: type as MediaTypeEnum })
-              }
-            />
-          )}
-          {filters.collection && (
-            <Select
-              className="p-2 bg-gray-100 "
-              options={getCollections()}
-              value={filters.collection}
-              onChange={(colletion) =>
+            <Unselect
+              onClose={() =>
                 dispatch({
-                  type: "SET_COLLECTION",
-                  payload: colletion as SmartCollectionEnum,
+                  type: "SET_DATE",
+                  payload: {
+                    startDate: null,
+                    endDate: null,
+                  },
                 })
               }
-            />
+            >
+              <DateRangePicker
+                inputClassName="py-2 px-2"
+                placeholder="Date"
+                value={filters.date}
+                onChange={(date) =>
+                  dispatch({ type: "SET_DATE", payload: date })
+                }
+              />
+            </Unselect>
+          )}
+          {filters.type && (
+            <Unselect
+              onClose={() =>
+                dispatch({ type: "SET_TYPE", payload: MediaTypeEnum.All })
+              }
+            >
+              <Select
+                className="p-2 bg-gray-100"
+                options={getContentTypes()}
+                value={filters.type}
+                onChange={(type) =>
+                  dispatch({ type: "SET_TYPE", payload: type as MediaTypeEnum })
+                }
+              />
+            </Unselect>
+          )}
+          {filters.collection && (
+            <Unselect
+              onClose={() =>
+                dispatch({
+                  type: "SET_COLLECTION",
+                  payload: SmartCollectionEnum.Recommended,
+                })
+              }
+            >
+              <Select
+                className="p-2 bg-gray-100 "
+                options={getCollections()}
+                value={filters.collection}
+                onChange={(colletion) =>
+                  dispatch({
+                    type: "SET_COLLECTION",
+                    payload: colletion as SmartCollectionEnum,
+                  })
+                }
+              />
+            </Unselect>
           )}
 
           {filters.tags && filters.tags.length > 0 && (
-            <Select
-              multiple
-              maxDisplayItems={1}
-              placeholder="Tags"
-              options={
-                tags?.getAllMediaTags.map((tag) => ({
-                  value: tag,
-                  label: `#${tag}`,
-                })) || []
-              }
-              values={filters.tags}
-              onChangeMultiple={(tags) =>
-                dispatch({ type: "SET_TAGS", payload: tags })
-              }
-              className="p-2 bg-gray-100 text-gray-400 "
-            />
+            <Unselect
+              onClose={() => dispatch({ type: "SET_TAGS", payload: [] })}
+            >
+              <Select
+                multiple
+                maxDisplayItems={1}
+                placeholder="Tags"
+                options={
+                  tags?.getAllMediaTags.map((tag) => ({
+                    value: tag,
+                    label: `#${tag}`,
+                  })) || []
+                }
+                values={filters.tags}
+                onChangeMultiple={(tags) =>
+                  dispatch({ type: "SET_TAGS", payload: tags })
+                }
+                className="p-2 bg-gray-100 text-gray-400 "
+              />
+            </Unselect>
           )}
         </div>
         <ContentList
