@@ -20,11 +20,11 @@ export class AVWhisperParticipant {
     this.remoteMediaStream = new MediaStream();
     this.audioElement = document.createElement("audio");
 
-    this.audioElement.id = `whisper-audio`;
+    this.audioElement.id = `whisper-audio-${identity}`;
     this.audioElement.srcObject = this.remoteMediaStream;
     this.audioElement.autoplay = true; //  Ensure remote audio auto-plays
     this.audioElement.style.display = "none";
-    this.audioElement.muted = true;
+    this.audioElement.muted = false;
 
     this.container.append(this.audioElement);
     console.log(
@@ -97,6 +97,8 @@ export class AVWhisperParticipant {
     try {
       //  Get local audio track
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      console.log("Local stream tracks:", stream.getAudioTracks());
+
       this.localMediaStream = stream;
       const audioTrack = stream.getAudioTracks()[0];
 
@@ -260,6 +262,8 @@ export class AVWhisperParticipant {
         console.error(" No available tracks to attach.");
       }
     }
+
+    console.log("Remote Stream:", this.remoteMediaStream);
     setTimeout(() => {
       this.audioElement
         .play()
@@ -295,12 +299,17 @@ export class AVWhisperParticipant {
 
     if (event.track.kind === "audio") {
       this.remoteAudioTrack = event.track; //  Store the track reference
-      event.track.enabled = false; //  Initially mute the track
+      // event.track.enabled = false; //  Initially mute the track
+      this.remoteMediaStream.addTrack(event.track); // <== REQUIRED
 
       console.log(" Muted remote audio track on arrival.", event.track);
     }
 
     this.remoteMediaStream.addTrack(event.track);
+    console.log(
+      "Remote media stream tracks:",
+      this.remoteMediaStream.getAudioTracks(),
+    );
   };
   /** Handles ICE Candidate */
   private onIceCandidate = (event: RTCPeerConnectionIceEvent) => {
