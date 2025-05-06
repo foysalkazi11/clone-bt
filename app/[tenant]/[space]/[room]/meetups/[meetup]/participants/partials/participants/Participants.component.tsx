@@ -52,6 +52,7 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
+import { useWhiperDataChannel } from "@av-meetup-react/hooks/useWhisperCalling";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -337,11 +338,12 @@ const CurrentParticipant = () => {
 };
 
 const SingleParticipant = ({
-  participant,
-}: {
+                             participant,
+                           }: {
   participant: RemoteParticipant;
 }) => {
   const { state, actions } = useMeetup();
+  const { initiate } = useWhiperDataChannel();
   const { state: participantState } = useMeetupParticipant();
   const participants = state?.remoteParticipant || [];
   const { mute, unmute } = useMuteControl(participants);
@@ -368,23 +370,23 @@ const SingleParticipant = ({
     }
   }, [unpinParticipant]);
 
-  const handleStartWhisperTest = (participantId: string) => {
-    console.log("🔹 Initiating Whisper for:", participants);
-    if (!actions.startWhisper) {
-      console.error("🚨 startWhisper function not available in context!");
-      return;
-    }
-    actions.startWhisper(participantId);
-  };
-
-  const handleStopWhisperTest = (participantId: string) => {
-    console.log("🛑 Stopping Whisper for:", participantId);
-    if (!actions.stopWhisper) {
-      console.error("🚨 stopWhisper function not available in context!");
-      return;
-    }
-    actions.stopWhisper(participantId);
-  };
+  // const handleStartWhisperTest = (participantId: string) => {
+  //   console.log("🔹 Initiating Whisper for:", participants);
+  //   if (!actions.startWhisper) {
+  //     console.error("🚨 startWhisper function not available in context!");
+  //     return;
+  //   }
+  //   actions.startWhisper(participantId);
+  // };
+  //
+  // const handleStopWhisperTest = (participantId: string) => {
+  //   console.log("🛑 Stopping Whisper for:", participantId);
+  //   if (!actions.stopWhisper) {
+  //     console.error("🚨 stopWhisper function not available in context!");
+  //     return;
+  //   }
+  //   actions.stopWhisper(participantId);
+  // };
 
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -421,15 +423,15 @@ const SingleParticipant = ({
     }
     participantState?.isPinned
       ? menu.push({
-          title: "Unpin Speaker",
-          icon: faThumbTack,
-          handler: handleUnPinParticipant,
-        })
+        title: "Unpin Speaker",
+        icon: faThumbTack,
+        handler: handleUnPinParticipant,
+      })
       : menu.push({
-          title: "Pin Speaker",
-          icon: faThumbTack,
-          handler: handlePinParticipant,
-        });
+        title: "Pin Speaker",
+        icon: faThumbTack,
+        handler: handlePinParticipant,
+      });
 
     return menu;
   }, [
@@ -456,7 +458,7 @@ const SingleParticipant = ({
                     icon={faEar}
                     size={25}
                     iconSize={15}
-                    onClick={() => handleStartWhisperTest(participant.identity)}
+                    onClick={() => initiate(participant.identity)}
                   />
                 </TippyTooltip>
 

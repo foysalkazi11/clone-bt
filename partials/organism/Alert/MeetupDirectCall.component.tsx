@@ -658,13 +658,13 @@ const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
   // };
 
   React.useEffect(() => setMounted(true), []);
-  return mounted
-    ? ReactDOM.createPortal(
-        <Banner {...bannerProps} />,
-        document?.getElementById("banner-portal")!,
-      )
-    : null;
-  // return <Banner {...bannerProps} />;
+  // return mounted
+  //   ? ReactDOM.createPortal(
+  //       <Banner {...bannerProps} />,
+  //       document?.getElementById("banner-portal")!,
+  //     )
+  //   : null;
+  return <Banner {...bannerProps} />;
 };
 
 const Banner = withMeetupParticipantProvider((props: BannerProps) => {
@@ -687,8 +687,11 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
       {
         title: "Screen Share",
         icon: faDesktop,
-        // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
+        isSelected: state.isScreenShared,
+        handler: () =>
+          state.isScreenShared
+            ? actions.stopScreenShare()
+            : actions.startScreenShare(),
       },
       {
         title: "Add User",
@@ -701,14 +704,14 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         icon: faCirclePause,
         handler: () =>
           participantState.isPaused ? actions.resume() : actions.pause(true),
-        active: participantState.isPaused,
+        isSelected: participantState.isPaused,
       },
       {
         title: state.isMicrophoneEnabled ? "Mute" : "UnMute",
         // isSelected: "TIMER" === meetupTimer,
         // handler: () => setMeetupTimer("TIMER"),
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
-        isSelected: !state.isMicrophoneEnabled,
+        isSelected: state.isMicrophoneEnabled,
         handler: () => {
           return state.isMicrophoneEnabled
             ? actions.disableMicrophone()
@@ -730,8 +733,9 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     ];
     return menu;
   }, [
-    participantState.isPaused,
+    state.isScreenShared,
     state.isMicrophoneEnabled,
+    participantState.isPaused,
     directCallProps?.onLeaveMeeting,
     directCallProps?.onLeaveMeetingForAll,
     actions,
@@ -980,7 +984,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
   return (
     <ul>
       {banners.map((banner) => (
-        <li key={banner.id} className={`banner`}>
+        <li key={banner.id} className={`banner relative`}>
           <div
             className={`banner__main pr-8 pl-4 md:pl-0 md:pr-4 flex items-center justify-between gap-4`}
           >

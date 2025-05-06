@@ -8,8 +8,9 @@ export enum WhisperControlActions {
   Answer = "answer",
   IceCandidate = "ice-candidate",
   End = "end",
-  Start = "whisper-start",  
-  Stop = "whisper-stop"     }
+  Start = "whisper-start",
+  Stop = "whisper-stop",
+}
 
 /**
  * 🔹 Whisper Control Events Interfaces (Updated with participantId)
@@ -63,19 +64,22 @@ export interface MeetupDataChannelwhisperEvents {
   "whisper-answer": WhisperAnswerEvent;
   "whisper-ice": WhisperIceCandidateEvent;
   "whisper-end": WhisperEndEvent;
-  "whisper-start": WhisperStartEvent; 
-  "whisper-stop": WhisperStopEvent;   
+  "whisper-start": WhisperStartEvent;
+  "whisper-stop": WhisperStopEvent;
 }
 
 export type MeetupDataChannelEventswhisperMessage = {
-  [K in keyof MeetupDataChannelwhisperEvents]: DataChannelMessage<MeetupDataChannelwhisperEvents[K]>;
+  [K in keyof MeetupDataChannelwhisperEvents]: DataChannelMessage<
+    MeetupDataChannelwhisperEvents[K]
+  >;
 };
 
 /**
  * 🔹 Generic Data Message Interface for DataChannel Communication
  */
 export interface DataMessagewhisperInterface<
-  EventType extends keyof MeetupDataChannelwhisperEvents = keyof MeetupDataChannelwhisperEvents,
+  EventType extends
+    keyof MeetupDataChannelwhisperEvents = keyof MeetupDataChannelwhisperEvents,
 > {
   event: EventType;
   data: MeetupDataChannelwhisperEvents[EventType];

@@ -14,14 +14,14 @@ export type MeetupParticipantLayout =
 type ShowHideTilesState = {
   hidMe?: boolean;
   hideAll?: boolean;
-  hideVideoTilesOnly?: boolean;
+  showVideoTilesOnly?: boolean;
   float?: boolean;
 };
 
 export const showHideTilesDefaultValue: ShowHideTilesState = {
   hidMe: false,
   hideAll: false,
-  hideVideoTilesOnly: false,
+  showVideoTilesOnly: false,
   float: false,
 };
 
