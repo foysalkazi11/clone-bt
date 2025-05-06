@@ -687,8 +687,11 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
       {
         title: "Screen Share",
         icon: faDesktop,
-        // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
+        isSelected: state.isScreenShared,
+        handler: () =>
+          state.isScreenShared
+            ? actions.stopScreenShare()
+            : actions.startScreenShare(),
       },
       {
         title: "Add User",
@@ -701,14 +704,14 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         icon: faCirclePause,
         handler: () =>
           participantState.isPaused ? actions.resume() : actions.pause(true),
-        active: participantState.isPaused,
+        isSelected: participantState.isPaused,
       },
       {
         title: state.isMicrophoneEnabled ? "Mute" : "UnMute",
         // isSelected: "TIMER" === meetupTimer,
         // handler: () => setMeetupTimer("TIMER"),
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
-        isSelected: !state.isMicrophoneEnabled,
+        isSelected: state.isMicrophoneEnabled,
         handler: () => {
           return state.isMicrophoneEnabled
             ? actions.disableMicrophone()
@@ -730,8 +733,9 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     ];
     return menu;
   }, [
-    participantState.isPaused,
+    state.isScreenShared,
     state.isMicrophoneEnabled,
+    participantState.isPaused,
     directCallProps?.onLeaveMeeting,
     directCallProps?.onLeaveMeetingForAll,
     actions,
