@@ -572,7 +572,7 @@ const MeetupContextProvider: React.FC<{
     >
       {/* <Call /> */}
       <MeetupDirectMeet />
-      <MeetupDirectCall />
+      {/* <MeetupDirectCall /> */}
       {children}
     </MeetupContext.Provider>
   );
