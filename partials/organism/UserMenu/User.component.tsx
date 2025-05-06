@@ -152,6 +152,10 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
         },
       });
       await handleCreateDirectCallMeetup(member);
+      meetupDirectCall.setDirectCallState((pre) => ({
+        ...pre,
+        actionButDisable: false,
+      }));
     } catch (error) {
       console.log(error);
       notification("error", "Not able to create Direct Call");

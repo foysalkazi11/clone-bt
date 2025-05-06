@@ -7,7 +7,7 @@ import {
   DirectCallState,
   useMeetupContext,
 } from "context/Meetup.context";
-import { useMeetup } from "@av-meetup-react/contexts";
+import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
 import MeetupCallCard, {
   ActionButton,
   DirectCallActionButtons,
@@ -45,12 +45,14 @@ import {
   faPause,
   faPhoneHangup,
   faPhone as faPhoneSolid,
+  faPlay,
 } from "@fortawesome/pro-solid-svg-icons";
 import { faStopwatch } from "@fortawesome/pro-regular-svg-icons";
 import MeetupTimerDuration, {
   TMeetupTimer,
 } from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
 import useLocalStorage from "hooks/utils/useLocalStorage";
+import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
@@ -74,6 +76,7 @@ const MeetupDirectCall = () => {
       currentFeedbackData,
       joiningSoonDelayMinutes,
       callViewType,
+      actionButDisable,
     },
     setDirectCallState,
   } = meetupDirectCall;
@@ -102,6 +105,7 @@ const MeetupDirectCall = () => {
           ...pre,
           userSide: callerData?.userId ? "Caller" : "Receiver",
           show: true,
+          actionButDisable: false,
           currentStatus: DirectCallEventEnum.Initiated,
           receiverData: {
             ...pre?.receiverData,
@@ -208,15 +212,19 @@ const MeetupDirectCall = () => {
         }));
       },
       onMeetEnded: async (data) => {
-        endRingtone();
-        console.log("onMeetEnded", data);
-        await actions.leaveMeetup();
-        await actions.disableCamera();
-        await actions.disableMicrophone();
-        setDirectCallState((pre) => ({
-          ...pre,
-          ...directCallDefaultData,
-        }));
+        try {
+          endRingtone();
+          console.log("onMeetEnded", data);
+          await actions.leaveMeetup();
+          await actions.disableCamera();
+          await actions.disableMicrophone();
+          setDirectCallState((pre) => ({
+            ...pre,
+            ...directCallDefaultData,
+          }));
+        } catch (error) {
+          console.log(error);
+        }
       },
       onMeetHangup: (data) => {
         console.log("onMeetHangup", data);
@@ -317,6 +325,7 @@ const MeetupDirectCall = () => {
       feedBackText: <FeedbackText {...feedBackText} />,
       startRingTone: userSide === "Caller" ? false : true,
       show: show,
+      isCardDisable: actionButDisable,
       users:
         userSide === "Caller"
           ? [
@@ -467,14 +476,20 @@ const MeetupDirectCall = () => {
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
           });
+          if (userSide === "Caller") {
+            startConversation([
+              receiverData?.userId || currentFeedbackData?.receiver?.userId,
+            ]);
+          }
+          if (userSide === "Receiver") {
+            startConversation([
+              callerData?.userId || currentFeedbackData?.caller?.userId,
+            ]);
+          }
           setDirectCallState((pre) => ({
             ...pre,
             ...directCallDefaultData,
           }));
-
-          startConversation([
-            receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          ]);
         } catch (error) {
           console.log(error);
         }
@@ -509,6 +524,7 @@ const MeetupDirectCall = () => {
     end,
     hold,
     startConversation,
+    actionButDisable,
   ]);
 
   const bannerInfo = useMemo(() => {
@@ -642,22 +658,23 @@ const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
   // };
 
   React.useEffect(() => setMounted(true), []);
-  // return mounted
-  //   ? ReactDOM.createPortal(
-  //       <Banner {...bannerProps} />,
-  //       document?.getElementById("banner-portal")!,
-  //     )
-  //   : null;
-  return <Banner {...bannerProps} />;
+  return mounted
+    ? ReactDOM.createPortal(
+        <Banner {...bannerProps} />,
+        document?.getElementById("banner-portal")!,
+      )
+    : null;
+  // return <Banner {...bannerProps} />;
 };
 
-const Banner = (props: BannerProps) => {
+const Banner = withMeetupParticipantProvider((props: BannerProps) => {
   const { banners, directCallData, directCallProps } = props;
   const [meetupTimer, setMeetupTimer] = useLocalStorage<TMeetupTimer>(
     "meetupTimer",
     "DURATION",
   );
   const { state, actions } = useMeetup();
+  const { state: participantState } = useMeetupParticipant();
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
@@ -682,8 +699,9 @@ const Banner = (props: BannerProps) => {
       {
         title: "Pause",
         icon: faCirclePause,
-        // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
+        handler: () =>
+          participantState.isPaused ? actions.resume() : actions.pause(true),
+        active: participantState.isPaused,
       },
       {
         title: state.isMicrophoneEnabled ? "Mute" : "UnMute",
@@ -712,10 +730,11 @@ const Banner = (props: BannerProps) => {
     ];
     return menu;
   }, [
+    participantState.isPaused,
     state.isMicrophoneEnabled,
-    actions,
     directCallProps?.onLeaveMeeting,
     directCallProps?.onLeaveMeetingForAll,
+    actions,
   ]);
 
   // Extract action rendering to a memoized function
@@ -725,16 +744,20 @@ const Banner = (props: BannerProps) => {
 
       switch (banner.variant) {
         case DirectCallEventEnum.Accepted:
-          const timeStamp = directCallData?.meetInfo?.session?.startedAt;
+          // const timeStamp = directCallData?.meetInfo?.session?.startedAt;
           return (
             <div className="flex items-center gap-4">
               {directCallData?.userSide === "Receiver" ? (
                 <>
                   <ActionButton
-                    icon={faPause}
+                    icon={participantState.isPaused ? faPlay : faPause}
                     color="#EAB308"
-                    onClick={directCallProps?.onWait}
-                    tooltipContent="Wait"
+                    onClick={() =>
+                      participantState.isPaused
+                        ? actions.resume()
+                        : actions.pause(true)
+                    }
+                    tooltipContent="Hold"
                   />
 
                   <ActionButton
@@ -774,6 +797,12 @@ const Banner = (props: BannerProps) => {
                     color="#22C55E"
                     onClick={directCallProps?.onMessage}
                     tooltipContent="Message"
+                  />
+                  <ActionButton
+                    icon={faPhoneSolid}
+                    color="#22C55E"
+                    onClick={directCallProps?.onJoin}
+                    tooltipContent="Answer"
                   />
 
                   <ActionButton
@@ -830,10 +859,10 @@ const Banner = (props: BannerProps) => {
               ) : (
                 <>
                   <ActionButton
-                    icon={faEnvelope}
+                    icon={faPhoneSolid}
                     color="#22C55E"
-                    onClick={directCallProps?.onMessage}
-                    tooltipContent="Message"
+                    onClick={directCallProps?.onJoin}
+                    tooltipContent="Answer"
                   />
 
                   <ActionButton
@@ -937,9 +966,10 @@ const Banner = (props: BannerProps) => {
       }
     },
     [
-      directCallData?.meetInfo?.session?.startedAt,
+      actions,
       directCallData?.userSide,
       directCallProps,
+      participantState.isPaused,
     ],
   );
   const timeStamp = React.useMemo(
@@ -950,9 +980,9 @@ const Banner = (props: BannerProps) => {
   return (
     <ul>
       {banners.map((banner) => (
-        <li key={banner.id} className={`banner relative `}>
+        <li key={banner.id} className={`banner`}>
           <div
-            className={`banner__main pr-8 pl-4 md:pl-0 md:pr-4  flex items-center justify-between gap-4`}
+            className={`banner__main pr-8 pl-4 md:pl-0 md:pr-4 flex items-center justify-between gap-4`}
           >
             <div className="flex items-center gap-4 md:gap-8">
               <div className="flex items-center">
@@ -967,22 +997,7 @@ const Banner = (props: BannerProps) => {
                 </div>
               </div>
 
-              <div className="banner__actions">
-                {renderActions(banner)}
-                {/* {banner.actions?.map((action) => (
-                <button
-                  key={action.label}
-                  className="banner__action"
-                  onClick={() =>
-                    typeof action.handler === "string"
-                      ? router.push(action.handler)
-                      : action.handler()
-                  }
-                >
-                  {action.label}
-                </button>
-              ))} */}
-              </div>
+              <div className="banner__actions">{renderActions(banner)}</div>
             </div>
 
             <div className="flex items-center gap-6">
@@ -1027,7 +1042,7 @@ const Banner = (props: BannerProps) => {
       ))}
     </ul>
   );
-};
+});
 
 type MeetupDurationWithMenuProps = {
   startTime: string;
