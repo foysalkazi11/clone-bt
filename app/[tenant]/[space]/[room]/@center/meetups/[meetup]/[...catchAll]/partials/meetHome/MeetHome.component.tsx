@@ -83,7 +83,13 @@ const Layout = () => {
   const gridRef = React.useRef<HTMLDivElement>(null);
   // console.log("presenters", state.presenters);
   const [activePresenter, setActivePresenter] = React.useState("");
-  const { showHideTilesState, setShowHideTileState } = useMeetupLayout();
+  const {
+    showHideTilesState,
+    setShowHideTileState,
+    meetupParticipantLayout,
+    setMeetupParticipantLayout,
+    toolbarPosition,
+  } = useMeetupLayout();
 
   const participantShowHideMenu: TMenu[] = React.useMemo(
     () => [
@@ -91,7 +97,11 @@ const Layout = () => {
         title: showHideTilesState.hideAll ? "Show All" : "Hide All",
         icon: faUsersSlash,
         handler: () =>
-          setShowHideTileState((pre) => ({ ...pre, hideAll: !pre?.hideAll })),
+          setShowHideTileState((pre) => ({
+            ...pre,
+            showVideoTilesOnly: false,
+            hideAll: !pre?.hideAll,
+          })),
         isSelected: showHideTilesState.hideAll,
       },
       {
@@ -100,8 +110,10 @@ const Layout = () => {
         handler: () =>
           setShowHideTileState((pre) => ({
             ...pre,
-            hideVideoTilesOnly: !pre?.hideVideoTilesOnly,
+            hideAll: false,
+            showVideoTilesOnly: !pre?.showVideoTilesOnly,
           })),
+        isSelected: showHideTilesState.showVideoTilesOnly,
       },
       {
         title: "Float",
@@ -110,15 +122,13 @@ const Layout = () => {
           setShowHideTileState((pre) => ({ ...pre, float: !pre?.float })),
       },
     ],
-    [setShowHideTileState, showHideTilesState.hideAll],
+    [
+      setShowHideTileState,
+      showHideTilesState.hideAll,
+      showHideTilesState.showVideoTilesOnly,
+    ],
   );
 
-  const {
-    toolbarPosition,
-    setToolbarPosition,
-    meetupParticipantLayout,
-    setMeetupParticipantLayout,
-  } = useMeetupLayout();
   const { layout } = useGridLayout(
     gridRef,
     1 + state?.remoteParticipant?.length,
@@ -136,8 +146,13 @@ const Layout = () => {
       setMeetupParticipantLayout("screenShare");
     } else {
       setMeetupParticipantLayout("normal");
+      setShowHideTileState(showHideTilesDefaultValue);
     }
-  }, [setMeetupParticipantLayout, state?.presenters?.length]);
+  }, [
+    setMeetupParticipantLayout,
+    setShowHideTileState,
+    state?.presenters?.length,
+  ]);
 
   useEffect(() => {
     if (state?.presenters?.length) {
@@ -222,17 +237,10 @@ const Layout = () => {
         >
           {/* Combined participant loop */}
           {isFullScreenView && (
-            <div className=" m-[5px] w-[calc(100%-10px)] px-2 h-9 rounded-md bg-[var(--background-light)] flex items-center justify-between">
-              <p className="text-sm">
-                participant{" "}
-                <span className="px-1 text-[12px] rounded-full bg-[var(--background-dark)]">
-                  {state?.remoteParticipant?.length + 1}
-                </span>
-              </p>
-              <Menu items={participantShowHideMenu} placement="bottom-end">
-                <IconButton size={24} icon={faEllipsis} variant="outline" />
-              </Menu>
-            </div>
+            <MenuTiles
+              participantLength={state?.remoteParticipant?.length + 1}
+              showHideMenu={participantShowHideMenu}
+            />
           )}
           {[
             // Screen sharing participants first
@@ -302,7 +310,7 @@ type ParticipantViewContainerProps = {
   isActiveScreenShare?: boolean;
   setActivePresenter?: (value: React.SetStateAction<string>) => void;
   isFullScreenView?: boolean;
-  isCollapseView?: boolean;
+  isTilesCollapseView?: boolean;
 };
 
 const ParticipantViewContainer = ({
@@ -311,7 +319,6 @@ const ParticipantViewContainer = ({
   isActiveScreenShare,
   setActivePresenter = () => {},
   isFullScreenView = false,
-  isCollapseView = false,
 }: ParticipantViewContainerProps) => {
   const params = useParams();
   const { state } = useMeetupParticipant();
@@ -319,6 +326,10 @@ const ParticipantViewContainer = ({
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
   const { showHideTilesState } = useMeetupLayout();
+
+  const isTilesCollapseView =
+    showHideTilesState.showVideoTilesOnly && !state.isVideoEnabled;
+  const isHideAllView = showHideTilesState?.hideAll;
   return (
     <>
       <ParticipantView
@@ -326,14 +337,14 @@ const ParticipantViewContainer = ({
           ${styles.meetupGridContainer__participantContainer} 
           ${state?.isSpeaking && styles["meetupGridContainer__participantContainer--isSpeaking"]}
           ${isFullScreenView && styles["meetupGridContainer__participantContainer--fullScreenView"]}
-          ${isCollapseView && "!h-9"}
-          ${showHideTilesState?.hideAll && "!opacity-0 pointer-events-none"}
+          ${isTilesCollapseView && "!h-9"}
+          ${isHideAllView && "!opacity-0 pointer-events-none !h-0"}
          `}
         containerStyle={containerStyle}
         className={styles.meetupGridContainer__participant}
         style={{ objectFit: "cover" }}
         noVideoOverlay={
-          isCollapseView ? null : (
+          isTilesCollapseView ? null : (
             <div
               className={`${styles.meetupGridContainer__userPlaceholder}  ${isFullScreenView && styles["meetupGridContainer__userPlaceholderFullScreen"]} `}
             >
@@ -388,6 +399,7 @@ const ParticipantViewContainer = ({
 
         <MeetupUserInfoBar
           className={styles.meetupGridContainer__userInfoBar}
+          showUserImage={isTilesCollapseView}
         />
       </ParticipantView>
     </>
@@ -489,6 +501,28 @@ const ScreenShareUserInfo = ({
           color="primary"
         />
       )}
+    </div>
+  );
+};
+
+const MenuTiles = ({
+  participantLength,
+  showHideMenu,
+}: {
+  participantLength: number;
+  showHideMenu: TMenu[];
+}) => {
+  return (
+    <div className=" m-[5px] w-[calc(100%-10px)] px-2 h-9 rounded-md bg-[var(--background-light)] flex items-center justify-between">
+      <p className="text-sm">
+        participant{" "}
+        <span className="px-1 text-[12px] rounded-full bg-[var(--background-dark)]">
+          {participantLength}
+        </span>
+      </p>
+      <Menu items={showHideMenu} placement="bottom-end">
+        <IconButton size={24} icon={faEllipsis} variant="outline" />
+      </Menu>
     </div>
   );
 };
