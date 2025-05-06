@@ -72,7 +72,7 @@ async function SpaceLayout(props: SpaceLayoutProps) {
         <PanelProvider>
           {/* <MeetupContextProvider> */}
           <MuteStatusProvider>
-            {/* <DirectCallWrapper /> */}
+            <DirectCallWrapper />
             <div className={styles.container}>
               {sidemenu}
               {center}

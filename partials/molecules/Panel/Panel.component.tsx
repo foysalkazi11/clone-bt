@@ -63,7 +63,7 @@ const Panel: React.FC<PanelProps> = (props) => {
     return () =>
       window.visualViewport?.removeEventListener("resize", handleResize);
   }, []);
-  //pt-[60px]
+  //-mt-0 md:-mt-[60px]
   return (
     <aside
       className={`${styles.tray} pt-[60px] ${styles[direction!]} ${

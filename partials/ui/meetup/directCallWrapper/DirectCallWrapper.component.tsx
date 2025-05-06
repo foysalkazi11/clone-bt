@@ -31,8 +31,8 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
   const directCallClassName = React.useMemo(
     () =>
       isMeetup
-        ? ""
-        : "mx-0 md:mx-[3.125rem] border-l border-r border-[var(--border)] border-solid",
+        ? "mx-10 md:mx-[3.125rem]"
+        : "mx-10 md:mx-[3.125rem] border-l border-r border-[var(--border)] border-solid",
     [isMeetup],
   );
 
@@ -45,16 +45,14 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
         : getCenterWidth(left, right, isMd),
     [isLg, isMd, isMeetup, left, right, userMeetupStatus?.isJoined],
   );
-
+  //pt-0 md:pt-[60px]
   return (
-    <div className={`flex`}>
+    <div className={`flex `}>
       <div className={` ${left ? "w-[17%]" : "w-0"}`}></div>
-      <div
-        style={containerStyle}
-        {...centerPanel}
-        // className={`${containerClassName} `}
-      >
-        <section className={directCallClassName}>
+      <div style={containerStyle} {...centerPanel} className={`relative `}>
+        <section
+          className={`${directCallClassName}  absolute top-0 md:top-[60px] left-0 right-0`}
+        >
           <MeetupDirectCall />
         </section>
       </div>
