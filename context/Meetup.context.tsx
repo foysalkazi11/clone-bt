@@ -35,21 +35,7 @@ export type DirectCallState = {
   currentFeedbackData?: any;
   meetInfo?: AVMeetup | null;
   callViewType?: "Modal" | "Banner";
-  // methods?: {
-  //   subscribe?: (
-  //     eventName: string,
-  //     callback: Function,
-  //     context?: any,
-  //   ) => () => void;
-  //   sendMessage?: (message: string) => void;
-  //   initiate?: (data: InitiateDirectCallArgs) => Promise<any> | undefined;
-  //   accept?: (data: AcceptDirectCallArgs) => Promise<any> | undefined;
-  //   reject?: (data: RejectDirectCallArgs) => Promise<any> | undefined;
-  //   hold?: (data: HoldCallArgs) => Promise<any> | undefined;
-  //   end?: (data: EndDirectCallArgs) => Promise<any> | undefined;
-  //   joinSoon?: (data: JoinSoonArgs) => Promise<any> | undefined;
-  //   [key: string]: any;
-  // };
+  actionButDisable: boolean;
 };
 
 export type DirectMeetState = {
@@ -62,6 +48,7 @@ export type DirectMeetState = {
   currentFeedbackData?: any;
   meetInfo?: AVMeetup | null;
   callViewType?: "Modal" | "Banner";
+  actionButDisable: boolean;
 };
 
 export const directCallDefaultData: DirectCallState = {
@@ -74,6 +61,7 @@ export const directCallDefaultData: DirectCallState = {
   currentFeedbackData: {},
   meetInfo: null,
   callViewType: "Modal",
+  actionButDisable: true,
 };
 export const directMeetDefaultData: DirectMeetState = {
   show: false,
@@ -85,11 +73,13 @@ export const directMeetDefaultData: DirectMeetState = {
   currentFeedbackData: {},
   meetInfo: null,
   callViewType: "Modal",
+  actionButDisable: true,
 };
 
 import { InitiateDMMeetArgs } from "@av-meetup-core/schemas/mutations/initate-dm-meet.graphql";
 import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-Meet-event";
 import MeetupDirectMeet from "@atomic/organism/Alert/MeetupDirectMeet.component";
+import MeetupDirectCall from "@atomic/organism/Alert/MeetupDirectCall.component";
 interface IMeetupContext {
   userMeetupStatus: {
     isPreviewed: boolean;
@@ -582,7 +572,7 @@ const MeetupContextProvider: React.FC<{
     >
       {/* <Call /> */}
       <MeetupDirectMeet />
-      {/* <MeetupDirectCall /> */}
+      <MeetupDirectCall />
       {children}
     </MeetupContext.Provider>
   );

@@ -41,6 +41,7 @@ export interface MeetupCallCardProps {
   isInAlreadyMeetup?: boolean;
   feedBackText?: React.ReactNode;
   startRingTone?: boolean;
+  isCardDisable?: boolean;
 }
 
 const MeetupCallCard: React.FC<MeetupCallCardProps> = (props) => {
@@ -60,6 +61,7 @@ const MeetupCallCard: React.FC<MeetupCallCardProps> = (props) => {
     isInAlreadyMeetup = false,
     feedBackText = "",
     startRingTone = true,
+    isCardDisable = false,
   } = props;
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
   const endRingtone = () => {
@@ -85,7 +87,9 @@ const MeetupCallCard: React.FC<MeetupCallCardProps> = (props) => {
 
   return (
     <Modal show={show} width={305} height={200} className={styles.call}>
-      <div className={styles.call__contentContainer}>
+      <div
+        className={`${styles.call__contentContainer} ${isCardDisable && "opacity-80 pointer-events-none"}`}
+      >
         <span className={styles.call__avatar}>
           <AvatarGrid size={60} participants={users} />
         </span>
