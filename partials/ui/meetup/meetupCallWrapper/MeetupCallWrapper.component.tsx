@@ -8,8 +8,9 @@ import getCenterWidth, {
 } from "utils/ui/getCenterWidth";
 import React from "react";
 import { useParams } from "next/navigation";
-import styles from "./DirectCallWrapper.module.scss";
+import styles from "./MeetupCallWrapper.module.scss";
 import { useMeetupContext } from "context/Meetup.context";
+import MeetupDirectMeet from "@atomic/organism/Alert/MeetupDirectMeet.component";
 
 const DirectCallWrapper = (props: React.PropsWithChildren) => {
   const isMd = useMediaQuery("md");
@@ -21,7 +22,7 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
   });
   const isLg = useMediaQuery("lg");
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
-  const { userMeetupStatus, meetupDirectCall } = useMeetupContext();
+  const { userMeetupStatus, isMeetupShowInCenterPanel } = useMeetupContext();
 
   const containerClassName = React.useMemo(
     () => (isMeetup ? styles.meetup : ""),
@@ -47,17 +48,18 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
   );
   //pt-0 md:pt-[60px]
   return (
-    <div className={`flex `}>
+    <div className={`flex ${isMeetupShowInCenterPanel ? "pt-[60px]" : "pt-0"}`}>
       <div className={` ${left ? "w-[17%]" : "w-0"}`}></div>
-      <div style={containerStyle} {...centerPanel} className={`relative `}>
+      <div style={containerStyle} {...centerPanel} className={`relative`}>
         <section
-          className={`${directCallClassName}  absolute top-0 md:top-[60px] left-0 right-0`}
+          className={`${directCallClassName} absolute top-0  left-0 right-0`}
         >
+          <MeetupDirectMeet />
           <MeetupDirectCall />
         </section>
       </div>
 
-      <div className={` ${right ? "w-[33%]" : "w-0"}`}></div>
+      <div className={`${right ? "w-[33%]" : "w-0"}`}></div>
     </div>
   );
 };

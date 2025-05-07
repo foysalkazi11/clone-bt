@@ -16,7 +16,7 @@ import {
   useSearchParams,
   useRouter,
 } from "next/navigation";
-import React, { use, useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { createContext, useContext } from "react";
 import { useTenant } from "./Tenant.context";
 import { useUser } from "./Auth.context";
@@ -24,11 +24,24 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
+import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-Meet-event";
 
-export type DirectCallState = {
+export enum WhisperMeetEventEnum {
+  INITIATED = "whisper.initiated",
+  JOINED = "whisper.joined",
+  RESUMED = "whisper.resumed",
+  REJECTED = "whisper.rejected",
+  ENDED = "whisper.ended",
+  HANG = "whisper.hung_up",
+  NOT_ANSWERED = "whisper.not-answered",
+  ACCEPTED = "whisper.accepted",
+  ON_HOLD = "whisper.on-hold",
+  JOIN_SOON = "whisper.join-soon",
+}
+
+export type BaseMeetState = {
   show: boolean;
   userSide: "Caller" | "Receiver";
-  currentStatus: DirectCallEventEnum | null;
   callerData?: Member | null;
   receiverData?: Member | null;
   joiningSoonDelayMinutes?: number | null;
@@ -38,17 +51,16 @@ export type DirectCallState = {
   actionButDisable: boolean;
 };
 
-export type DirectMeetState = {
-  show: boolean;
-  userSide: "Caller" | "Receiver";
+export type DirectCallState = BaseMeetState & {
+  currentStatus: DirectCallEventEnum | null;
+};
+
+export type DirectMeetState = BaseMeetState & {
   currentStatus: DMMeetEventEnum | null;
-  callerData?: Member | null;
-  receiverData?: Member | null;
-  joiningSoonDelayMinutes?: number | null;
-  currentFeedbackData?: any;
-  meetInfo?: AVMeetup | null;
-  callViewType?: "Modal" | "Banner";
-  actionButDisable: boolean;
+};
+
+export type WhisperMeetState = BaseMeetState & {
+  currentStatus: WhisperMeetEventEnum | null;
 };
 
 export const directCallDefaultData: DirectCallState = {
@@ -75,11 +87,19 @@ export const directMeetDefaultData: DirectMeetState = {
   callViewType: "Modal",
   actionButDisable: true,
 };
+export const whisperMeetDefaultData: WhisperMeetState = {
+  show: false,
+  userSide: "Caller",
+  currentStatus: null,
+  callerData: null,
+  receiverData: null,
+  joiningSoonDelayMinutes: 0,
+  currentFeedbackData: {},
+  meetInfo: null,
+  callViewType: "Modal",
+  actionButDisable: true,
+};
 
-import { InitiateDMMeetArgs } from "@av-meetup-core/schemas/mutations/initate-dm-meet.graphql";
-import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-Meet-event";
-import MeetupDirectMeet from "@atomic/organism/Alert/MeetupDirectMeet.component";
-import MeetupDirectCall from "@atomic/organism/Alert/MeetupDirectCall.component";
 interface IMeetupContext {
   userMeetupStatus: {
     isPreviewed: boolean;
@@ -87,6 +107,7 @@ interface IMeetupContext {
   };
   updateUserMeetupStatus: (value: IMeetupContext["userMeetupStatus"]) => void;
   isMeetup: boolean;
+  isMeetupShowInCenterPanel?: boolean;
   meetupId: string;
   scheduleMeetId: string;
   currentMeetups: {
@@ -103,12 +124,6 @@ interface IMeetupContext {
   pastMeetups: {
     meetups: AVMeetup[];
     setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
-    // findMeetup: (meetupId: string) => AVMeetup | undefined | null;
-    // handleGetMeetups: () => void;
-    // updateMeetup: (meetup: AVMeetup) => void;
-    // createMeetup: (meetup: AVMeetup) => void;
-    // getMeetupById: (id: string) => void;
-    // currentMeetup: AVMeetup | undefined;
   };
   meetupCalling: {
     calling: ICall | null;
@@ -121,6 +136,10 @@ interface IMeetupContext {
   meetupDirectMeet: {
     state: DirectMeetState;
     setDirectMeetState: React.Dispatch<React.SetStateAction<DirectMeetState>>;
+  };
+  meetupWhisperMeet: {
+    state: WhisperMeetState;
+    setWhisperMeetState: React.Dispatch<React.SetStateAction<WhisperMeetState>>;
   };
 }
 const MeetupContext = createContext<IMeetupContext>({
@@ -161,6 +180,10 @@ const MeetupContext = createContext<IMeetupContext>({
   meetupDirectMeet: {
     state: directMeetDefaultData,
     setDirectMeetState: () => {},
+  },
+  meetupWhisperMeet: {
+    state: whisperMeetDefaultData,
+    setWhisperMeetState: () => {},
   },
 });
 
@@ -223,6 +246,9 @@ const MeetupContextProvider: React.FC<{
   const [directMeetState, setDirectMeetState] = useState<DirectMeetState>(
     directMeetDefaultData,
   );
+  const [whisperMeetState, setWhisperMeetState] = useState<WhisperMeetState>(
+    whisperMeetDefaultData,
+  );
   //   const handleMeetInitiated = (data: any) => {
   //     alert(`Meeting Initiated: ${JSON.stringify(data)}`);
   //     console.log("Events received from Direct Call Notification", data);
@@ -247,6 +273,23 @@ const MeetupContextProvider: React.FC<{
   //   onMeetInitiated: (payload) => {
   //     console.log("Meet Initiated from backend:", payload);}}
   // });
+
+  // is meetup banner call active
+
+  const isMeetupShowInCenterPanel = React.useMemo(
+    () =>
+      (directCallState?.show && directCallState.callViewType === "Banner") ||
+      (directMeetState?.show && directMeetState?.callViewType === "Banner") ||
+      (whisperMeetState?.show && whisperMeetState?.callViewType === "Banner"),
+    [
+      directCallState.callViewType,
+      directCallState?.show,
+      directMeetState?.callViewType,
+      directMeetState?.show,
+      whisperMeetState?.callViewType,
+      whisperMeetState?.show,
+    ],
+  );
 
   const handleGetMeetups = React.useCallback(async () => {
     if (service) {
@@ -539,6 +582,7 @@ const MeetupContextProvider: React.FC<{
         userMeetupStatus,
         updateUserMeetupStatus,
         isMeetup,
+        isMeetupShowInCenterPanel,
         meetupId,
         scheduleMeetId,
         currentMeetups: {
@@ -568,11 +612,12 @@ const MeetupContextProvider: React.FC<{
           state: directMeetState,
           setDirectMeetState,
         },
+        meetupWhisperMeet: {
+          state: whisperMeetState,
+          setWhisperMeetState,
+        },
       }}
     >
-      {/* <Call /> */}
-      <MeetupDirectMeet />
-      {/* <MeetupDirectCall /> */}
       {children}
     </MeetupContext.Provider>
   );

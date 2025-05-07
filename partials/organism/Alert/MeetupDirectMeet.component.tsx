@@ -713,12 +713,13 @@ const DCBannerPortal: React.FC<BannerProps> = (bannerProps) => {
   // };
 
   React.useEffect(() => setMounted(true), []);
-  return mounted
-    ? ReactDOM.createPortal(
-        <Banner {...bannerProps} />,
-        document?.getElementById("banner-portal")!,
-      )
-    : null;
+  // return mounted
+  //   ? ReactDOM.createPortal(
+  //       <Banner {...bannerProps} />,
+  //       document?.getElementById("banner-portal")!,
+  //     )
+  //   : null;
+  return <Banner {...bannerProps} />;
 };
 
 const Banner = (props: BannerProps) => {
@@ -909,7 +910,7 @@ const Banner = (props: BannerProps) => {
   return (
     <ul>
       {banners.map((banner) => (
-        <li key={banner.id} className="banner">
+        <li key={banner.id} className={`banner relative`}>
           <div
             className={`banner__main pr-8 pl-4 md:pl-0 md:pr-4 flex items-center justify-between gap-4`}
           >
