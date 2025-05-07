@@ -51,7 +51,7 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
-import { useWhiperDataChannel } from "@av-meetup-react/hooks/useWhisperCalling";
+import { useWhisperDataChannel } from "@av-meetup-react/hooks/useWhisperCalling";
 import {
   JoinRequestActionVariables,
   MeetupGuestRequestActionEnum,
