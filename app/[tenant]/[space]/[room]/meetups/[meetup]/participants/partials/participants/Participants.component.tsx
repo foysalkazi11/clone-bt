@@ -52,7 +52,7 @@ import {
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
-import { useWhiperDataChannel } from "@av-meetup-react/hooks/useWhisperCalling";
+import { useWhisperDataChannel } from "@av-meetup-react/hooks/useWhisperCalling";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -342,8 +342,14 @@ const SingleParticipant = ({
                            }: {
   participant: RemoteParticipant;
 }) => {
-  const { state, actions } = useMeetup();
-  const { initiate } = useWhiperDataChannel();
+  const { state } = useMeetup();const {
+    initiate,
+  } = useWhisperDataChannel({
+    onInitiated: (e) => {
+      console.log("🔔 Whisper initiated from:", e.callerId);
+      // You could show an incoming whisper UI here
+    },
+  });
   const { state: participantState } = useMeetupParticipant();
   const participants = state?.remoteParticipant || [];
   const { mute, unmute } = useMuteControl(participants);
