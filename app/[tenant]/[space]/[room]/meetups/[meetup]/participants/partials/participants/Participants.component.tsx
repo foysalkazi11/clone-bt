@@ -74,10 +74,10 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
   const { muteAll, unmuteAll } = useMuteControl(participants);
 
   const handleGuestRequestAction = React.useCallback(
-    async (data: JoinRequestActionVariables) => {
+    async (data: GuestRequestActionTypes) => {
       if (!service) return;
       try {
-        await service?.joinRequestAction(data);
+        await service?.guestRequestAction(data);
         notification("success", `Requested successfully`);
       } catch (error) {
         notification("error", `Failed to request`);
@@ -111,8 +111,8 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           icon: faCircleCheck,
           handler: () =>
             handleGuestRequestAction({
-              id: currentMeetup.id || "",
-              spaceId: currentMeetup?.spaceId,
+              meetup: currentMeetup.id || "",
+              session: currentMeetup?.session?._id || "",
               action: MeetupGuestRequestActionEnum.AcceptAll,
             }),
         },
@@ -121,8 +121,8 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           icon: faCircleXmark,
           handler: () =>
             handleGuestRequestAction({
-              id: currentMeetup.id || "",
-              spaceId: currentMeetup?.spaceId,
+              meetup: currentMeetup.id || "",
+              session: currentMeetup?.session?._id || "",
               action: MeetupGuestRequestActionEnum.DenyAll,
             }),
         },
