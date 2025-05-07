@@ -1,5 +1,18 @@
+export interface ParticipantMetadata {
+  displayName: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  id: string;
+  image: string;
+  title: string;
+  uid: string;
+  userId: string;
+}
+
 export interface WhisperInitiated {
   receiverId: string;
+  metadata?: ParticipantMetadata; // or define a specific type
   callerId: string;
 }
 

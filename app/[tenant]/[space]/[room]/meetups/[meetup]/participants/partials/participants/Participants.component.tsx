@@ -47,12 +47,15 @@ import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import { GuestRequestActionTypes } from "@av-meetup-core/types/guest-request-action.types";
 import {
   AVMeetupParticipantRoleType,
-  MeetupGuestRequestActionEnum,
 } from "@av-meetup-core/enums";
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
 import { useWhisperDataChannel } from "@av-meetup-react/hooks/useWhisperCalling";
+import {
+  JoinRequestActionVariables,
+  MeetupGuestRequestActionEnum,
+} from "@av-meetup-core/schemas/mutations/join-request-action.graphql";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -75,9 +78,9 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
       if (!service) return;
       try {
         await service?.guestRequestAction(data);
-        notification("success", `Requested ${data.action} successfully`);
+        notification("success", `Requested successfully`);
       } catch (error) {
-        notification("error", `Failed to request ${data.action}`);
+        notification("error", `Failed to request`);
       }
     },
     [service],
@@ -108,9 +111,9 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           icon: faCircleCheck,
           handler: () =>
             handleGuestRequestAction({
-              action: MeetupGuestRequestActionEnum.AcceptAll,
               meetup: currentMeetup.id || "",
-              session: currentMeetup.session?._id || "",
+              session: currentMeetup?.session?._id || "",
+              action: MeetupGuestRequestActionEnum.AcceptAll,
             }),
         },
         {
@@ -118,9 +121,9 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           icon: faCircleXmark,
           handler: () =>
             handleGuestRequestAction({
-              action: MeetupGuestRequestActionEnum.DenyAll,
               meetup: currentMeetup.id || "",
-              session: currentMeetup.session?._id || "",
+              session: currentMeetup?.session?._id || "",
+              action: MeetupGuestRequestActionEnum.DenyAll,
             }),
         },
       );
@@ -181,7 +184,7 @@ const WaitingRoomParticipants = () => {
 
   const userInfo = JSON.parse(state?.localParticipant?.metadata || "");
   if (!currentMeetup) return null;
-  const { id: meetupId, session } = currentMeetup;
+  const { id: meetupId, spaceId, session } = currentMeetup;
   console.log({ waitingParticipant: session?.requests });
   if (!session?.requests?.length) return null;
   if (userInfo?.role !== AVMeetupParticipantRoleType.Host) return null;
@@ -275,10 +278,8 @@ const WaitingRoomParticipants = () => {
                     className="pointer"
                     onClick={() =>
                       handleAcceptOrRejectGuestJoinRequest(
-                        uuid || "",
-                        participant?.email || "",
-                        session?._id || "",
                         meetupId || "",
+                        spaceId || "",
                         true,
                       )
                     }
@@ -296,10 +297,8 @@ const WaitingRoomParticipants = () => {
                     className="pointer mr-5"
                     onClick={() =>
                       handleAcceptOrRejectGuestJoinRequest(
-                        uuid || "",
-                        participant?.email || "",
-                        session?._id || "",
                         meetupId || "",
+                        spaceId || "",
                         false,
                       )
                     }

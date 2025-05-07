@@ -8,31 +8,23 @@ export const useAcceptOrDenyJoinRequest = () => {
   const [rejectLoading, rejectSetLoading] = useState(false);
 
   const handleAcceptOrRejectGuestJoinRequest = async (
-    uuid: string,
-    guestEmail: string,
-    sessionId: string,
     meetupId: string,
-    acceptJoinRequest: boolean = true,
+    spaceId: string,
+    acceptJoinRequest: boolean
   ) => {
-    if (!uuid || !sessionId) return notification("error", "No session found");
     if (!meetupId) return notification("error", "No Meetup found");
-    if (!guestEmail) return notification("error", "Guest email not found");
-    acceptJoinRequest ? acceptSetLoading(true) : rejectSetLoading(true);
-
+    if (!spaceId) return notification("error", "Incorrect Space Id");
+  console.log("Meetup Id and Space ID ----> ", meetupId, spaceId);
     try {
       if (acceptJoinRequest) {
-        await service?.acceptGuestJoinRequest({
-          uuid,
-          session: sessionId,
-          meetup: meetupId,
-          email: guestEmail,
+        await service?.acceptJoinRequest({
+          id: meetupId,
+          spaceId: spaceId,
         });
       } else {
-        await service?.denyGuestJoinRequest({
-          uuid,
-          session: sessionId,
-          meetup: meetupId,
-          email: guestEmail,
+        await service?.denyJoinRequest({
+          id: meetupId,
+          spaceId: spaceId,
         });
       }
       acceptJoinRequest ? acceptSetLoading(false) : rejectSetLoading(false);
