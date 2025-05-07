@@ -7,6 +7,7 @@ import {
   faSquareKanban,
 } from "@fortawesome/pro-solid-svg-icons";
 import {
+  BlogStatusEnum,
   BlogTypeEnum,
   GetAllUsersQuery,
   SmartCollectionEnum,
@@ -22,7 +23,25 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import { title } from "process";
 
-export const STATES = ["Published", "Draft", "Scheduled"];
+export const STATE_DICTIONARY = {
+  PUBLISHED: BlogStatusEnum.Published,
+  DRAFT: BlogStatusEnum.Draft,
+  SCHEDULED: BlogStatusEnum.Scheduled,
+};
+export const STATES = [
+  {
+    label: "Published",
+    value: BlogStatusEnum.Published,
+  },
+  {
+    label: "Draft",
+    value: BlogStatusEnum.Draft,
+  },
+  {
+    label: "Scheduled",
+    value: BlogStatusEnum.Scheduled,
+  },
+];
 export const COLLECTIONS = [
   {
     icon: faGear,
@@ -85,11 +104,11 @@ export function getPostType(): TOption[] {
 
 export function getStatus(): TOption[] {
   return STATES.map((state) => ({
-    value: state,
+    value: state.value,
     label: (
       <button className="flex items-center gap-1">
         <Icon icon={faCheckSquare} color="primary" className="mr-2" />
-        <span className="text-left line-clamp-1">{state}</span>
+        <span className="text-left line-clamp-1">{state.label}</span>
       </button>
     ),
   }));

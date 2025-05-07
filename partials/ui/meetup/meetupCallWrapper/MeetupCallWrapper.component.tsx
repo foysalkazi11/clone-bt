@@ -8,8 +8,9 @@ import getCenterWidth, {
 } from "utils/ui/getCenterWidth";
 import React from "react";
 import { useParams } from "next/navigation";
-import styles from "./DirectCallWrapper.module.scss";
+import styles from "./MeetupCallWrapper.module.scss";
 import { useMeetupContext } from "context/Meetup.context";
+import MeetupDirectMeet from "@atomic/organism/Alert/MeetupDirectMeet.component";
 
 const DirectCallWrapper = (props: React.PropsWithChildren) => {
   const isMd = useMediaQuery("md");
@@ -21,7 +22,7 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
   });
   const isLg = useMediaQuery("lg");
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
-  const { userMeetupStatus, meetupDirectCall } = useMeetupContext();
+  const { userMeetupStatus, isMeetupShowInCenterPanel } = useMeetupContext();
 
   const containerClassName = React.useMemo(
     () => (isMeetup ? styles.meetup : ""),
@@ -31,8 +32,8 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
   const directCallClassName = React.useMemo(
     () =>
       isMeetup
-        ? ""
-        : "mx-0 md:mx-[3.125rem] border-l border-r border-[var(--border)] border-solid",
+        ? "mx-10 md:mx-[3.125rem]"
+        : "mx-10 md:mx-[3.125rem] border-l border-r border-[var(--border)] border-solid",
     [isMeetup],
   );
 
@@ -45,21 +46,20 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
         : getCenterWidth(left, right, isMd),
     [isLg, isMd, isMeetup, left, right, userMeetupStatus?.isJoined],
   );
-
+  //pt-0 md:pt-[60px]
   return (
-    <div className={`flex`}>
+    <div className={`flex ${isMeetupShowInCenterPanel ? "pt-[60px]" : "pt-0"}`}>
       <div className={` ${left ? "w-[17%]" : "w-0"}`}></div>
-      <div
-        style={containerStyle}
-        {...centerPanel}
-        // className={`${containerClassName} `}
-      >
-        <section className={directCallClassName}>
+      <div style={containerStyle} {...centerPanel} className={`relative`}>
+        <section
+          className={`${directCallClassName} absolute top-0  left-0 right-0`}
+        >
+          <MeetupDirectMeet />
           <MeetupDirectCall />
         </section>
       </div>
 
-      <div className={` ${right ? "w-[33%]" : "w-0"}`}></div>
+      <div className={`${right ? "w-[33%]" : "w-0"}`}></div>
     </div>
   );
 };

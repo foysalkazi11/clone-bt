@@ -7,6 +7,7 @@ import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import useHover from "hooks/interface/useHover";
 import { usePathname } from "next/navigation";
+import { useMeetupContext } from "context/Meetup.context";
 
 interface PanelProps {
   open?: boolean;
@@ -47,6 +48,7 @@ const Panel: React.FC<PanelProps> = (props) => {
 
   const [hoverRef, hover] = useHover();
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const { isMeetupShowInCenterPanel } = useMeetupContext();
 
   const pathname = usePathname();
 
@@ -63,10 +65,10 @@ const Panel: React.FC<PanelProps> = (props) => {
     return () =>
       window.visualViewport?.removeEventListener("resize", handleResize);
   }, []);
-  //pt-[60px]
+
   return (
     <aside
-      className={`${styles.tray} pt-[60px] ${styles[direction!]} ${
+      className={`${styles.tray} pt-[60px] ${isMeetupShowInCenterPanel ? "-mt-[60px]" : "-mt-0"} ${styles[direction!]} ${
         open ? styles.open : styles.close
       } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""} ${isKeyboardOpen ? styles["tray--keyboard-open"] : ""}`}
       {...swiperHandlers}

@@ -95,7 +95,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         type={type}
         aria-label={title}
         title={title}
-        className={`${variantClass} ${className} ${active ? styles["btn-icon-active"] : ""} ${
+        className={`${className} ${variantClass} ${active ? styles["btn-icon-active"] : ""} ${
           disabled ? styles["btn-icon-disabled"] : ""
         }`}
         onClick={onClick}

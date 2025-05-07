@@ -2,6 +2,7 @@
 .meetup {
   position: relative;
   min-height: 100vh;
+  //min-height: calc(100vh - var(--header) * 2) !important;
   width: 100%;
   padding-top: 3.75rem;
   margin: 0 3.125rem;

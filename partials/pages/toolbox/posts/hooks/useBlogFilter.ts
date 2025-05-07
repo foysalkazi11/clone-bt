@@ -7,13 +7,18 @@ import { useReducer, useEffect } from "react";
 import useDebounce from "hooks/useDebounce";
 import { parseISO } from "date-fns";
 import { DateRange } from "@atomic/ui/forms/date-range";
-import { BlogTypeEnum, SmartCollectionEnum } from "@type/graphql";
+import {
+  BlogStatusEnum,
+  BlogTypeEnum,
+  SmartCollectionEnum,
+} from "@type/graphql";
+import { STATE_DICTIONARY } from "../data/filter";
 
 export interface BlogFilters {
   search: string;
   user: string;
   type: BlogTypeEnum;
-  status: string[];
+  status: BlogStatusEnum[];
   collection: SmartCollectionEnum;
   date: DateRange;
 }
@@ -22,7 +27,7 @@ export type FilterAction =
   | { type: "SET_SEARCH"; payload: string }
   | { type: "SET_USER"; payload: string }
   | { type: "SET_TYPE"; payload: BlogTypeEnum }
-  | { type: "SET_STATUS"; payload: string[] }
+  | { type: "SET_STATUS"; payload: BlogStatusEnum[] }
   | { type: "SET_COLLECTION"; payload: SmartCollectionEnum }
   | { type: "SET_DATE"; payload: DateRange }
   | { type: "RESET_FILTERS" }
@@ -130,7 +135,10 @@ function getSearchParamState(
     search: searchParams.get("search") || initialState.search,
     user: searchParams.get("user") || initialState.user,
     type: (searchParams.get("type") as BlogTypeEnum) || initialState.type,
-    status: searchParams.getAll("status") || initialState.status,
+    status:
+      (searchParams.getAll("status") as BlogStatusEnum[]).map(
+        (s) => STATE_DICTIONARY[s],
+      ) || initialState.status,
     collection:
       (searchParams.get("collection") as SmartCollectionEnum) ||
       initialState.collection,

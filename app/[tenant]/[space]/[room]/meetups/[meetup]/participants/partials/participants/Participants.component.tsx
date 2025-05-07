@@ -341,8 +341,14 @@ const SingleParticipant = ({
                            }: {
   participant: RemoteParticipant;
 }) => {
-  const { state, actions } = useMeetup();
-  const { initiate } = useWhiperDataChannel();
+  const { state } = useMeetup();const {
+    initiate,
+  } = useWhisperDataChannel({
+    onInitiated: (e) => {
+      console.log("🔔 Whisper initiated from:", e.callerId);
+      // You could show an incoming whisper UI here
+    },
+  });
   const { state: participantState } = useMeetupParticipant();
   const participants = state?.remoteParticipant || [];
   const { mute, unmute } = useMuteControl(participants);
