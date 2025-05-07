@@ -1,5 +1,6 @@
 export interface WhisperInitiated {
   receiverId: string;
+  metadata?: Record<string, any>; // or define a specific type
   callerId: string;
 }
 
