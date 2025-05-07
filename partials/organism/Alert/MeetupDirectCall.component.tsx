@@ -7,7 +7,7 @@ import {
   DirectCallState,
   useMeetupContext,
 } from "context/Meetup.context";
-import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
+import { useMeetup, useMeetupParticipant, useMeetupService } from "@av-meetup-react/contexts";
 import MeetupCallCard, {
   ActionButton,
   DirectCallActionButtons,
@@ -53,6 +53,9 @@ import MeetupTimerDuration, {
 } from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
+import useJoinMeetup
+  from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
+import router from "next/router";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
@@ -673,8 +676,15 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     "meetupTimer",
     "DURATION",
   );
+  const { space, tenant, room, meetup: meetupId } = useParams();
   const { state, actions } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
+
+  const screenShare = () => {
+    router.push(
+      `/${tenant}/${space}/meetups/${meetupId}/stream`,
+    );
+  };
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
@@ -688,11 +698,16 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         title: "Screen Share",
         icon: faDesktop,
         isSelected: state.isScreenShared,
-        handler: () =>
-          state.isScreenShared
-            ? actions.stopScreenShare()
-            : actions.startScreenShare(),
+        handler: async () => {
+          if (state.isScreenShared) {
+            actions.stopScreenShare();
+          } else {
+            screenShare()
+            actions.startScreenShare();
+          }
+        },
       },
+
       {
         title: "Add User",
         icon: faUserPlus,
