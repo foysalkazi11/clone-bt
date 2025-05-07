@@ -219,6 +219,25 @@ import {
   ACCEPT_DM_MEET,
   AcceptDMMeetArgs,
 } from "@av-meetup-core/schemas/mutations/accept-dm-meet.graphql";
+import {
+  ACCEPT_JOIN_REQUEST,
+  AcceptJoinRequestResponse,
+  AcceptJoinRequestTypes, AcceptJoinRequestVariables,
+} from "@av-meetup-core/schemas/mutations/accept-join-request.graphql";
+import {
+  DENY_JOIN_REQUEST,
+  DenyJoinRequestResponse,
+  DenyJoinRequestVariables,
+} from "@av-meetup-core/schemas/mutations/deny-join-request.graphql";
+import {
+  JOIN_REQUEST_ACTION, JoinRequestActionResponse,
+  JoinRequestActionVariables,
+} from "@av-meetup-core/schemas/mutations/join-request-action.graphql";
+import {
+  REQUEST_MEETUP_JOIN,
+  RequestMeetupJoinResponse,
+  RequestMeetupJoinVariables,
+} from "@av-meetup-core/schemas/mutations/request-meetup-join.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -373,6 +392,80 @@ export class MeetupService {
       throw new ApolloError(error as ApolloError);
     }
   }
+
+  async requestMeetupJoin(
+    data: RequestMeetupJoinVariables
+  ): Promise<string> {
+    const response = await this.client.mutate<
+      RequestMeetupJoinResponse,
+      RequestMeetupJoinVariables
+    >({
+      mutation: REQUEST_MEETUP_JOIN,
+      variables: data,
+    });
+
+    if (response.data?.requestMeetupJoin) {
+      return response.data.requestMeetupJoin;
+    }
+
+    throw response.errors;
+  }
+
+  async acceptJoinRequest(
+    data: AcceptJoinRequestVariables
+  ): Promise<string> {
+    const response = await this.client.mutate<
+      AcceptJoinRequestResponse,
+      AcceptJoinRequestVariables
+    >({
+      mutation: ACCEPT_JOIN_REQUEST,
+      variables: data,
+    });
+
+    if (response.data?.acceptJoinRequest) {
+      return response.data.acceptJoinRequest;
+    }
+
+    throw response.errors;
+  }
+
+  async joinRequestAction(
+    data: JoinRequestActionVariables
+  ): Promise<string> {
+    const response = await this.client.mutate<
+      JoinRequestActionResponse,
+      JoinRequestActionVariables
+    >({
+      mutation: JOIN_REQUEST_ACTION,
+      variables: data,
+    });
+
+    if (response.data?.joinRequestAction) {
+      return response.data.joinRequestAction;
+    }
+
+    throw response.errors;
+  }
+
+  async denyJoinRequest(
+    data: DenyJoinRequestVariables
+  ): Promise<string> {
+    const response = await this.client.mutate<
+      DenyJoinRequestResponse,
+      DenyJoinRequestVariables
+    >({
+      mutation: DENY_JOIN_REQUEST,
+      variables: data,
+    });
+
+    if (response.data?.denyJoinRequest) {
+      return response.data.denyJoinRequest;
+    }
+
+    throw response.errors;
+  }
+
+
 
   async getAllSessions(sessionId?: string): Promise<AVMeetupSession[]> {
     try {
