@@ -10,7 +10,15 @@ import {
 } from "@av-meetup-core/types/meetup-data-channel";
 import { useObservable } from "./useObservable";
 
-export function useWhiperDataChannel() {
+interface WhisperDataChannel {
+  onInitiated?:(e:WhisperInitiated)=>void;
+  onAccepted?:(e:WhisperAccepted)=>void;
+  onHanged?:(e:WhisperHanged)=>void;
+  onRejected?:(e:WhisperRejected)=>void;
+
+}
+
+export function useWhisperDataChannel(args:WhisperDataChannel) {
   const { state, actions } = useMeetup();
   const { emit, events } = useMeetupDataChannel("whisper");
 
@@ -90,38 +98,45 @@ export function useWhiperDataChannel() {
     [state.localParticipant, emit],
   );
 
-  const notAnswer = useCallback(
-    async (callerId: string) => {
-      if (!state.localParticipant) return;
-
-      const receiverId = state.localParticipant.identity;
-      const message: WhisperNotAnswered = { callerId, receiverId };
-
-      await emit("not-answered", message);
-    },
-    [state.localParticipant, emit],
-  );
+  // const notAnswer = useCallback(
+  //   async (callerId: string) => {
+  //     if (!state.localParticipant) return;
+  //
+  //     const receiverId = state.localParticipant.identity;
+  //     const message: WhisperNotAnswered = { callerId, receiverId };
+  //
+  //     await emit("not-answered", message);
+  //   },
+  //   [state.localParticipant, emit],
+  // );
 
   useObservable(events.on("initiated"), (e) => {
     console.log(e);
+    if(typeof args.onInitiated === "function") {
+      args.onInitiated(e);
+    }
   });
 
   useObservable(events.on("accepted"), (data) => {
+    if(typeof args.onAccepted === "function") {
+      args.onAccepted(data);
+    }
     handleStartWhisper(data.receiverId);
-
     console.log(data);
   });
 
   useObservable(events.on("rejected"), (e) => {
     console.log(e);
-  });
-
-  useObservable(events.on("not-answered"), (e) => {
-    console.log(e);
+    if(typeof args.onRejected === "function") {
+      args.onRejected(e);
+    }
   });
 
   useObservable(events.on("hanged"), (e) => {
     console.log(e);
+    if(typeof args.onHanged === "function") {
+      args.onHanged(e);
+    }
   });
 
   return {
@@ -129,6 +144,5 @@ export function useWhiperDataChannel() {
     accept,
     reject,
     hang,
-    notAnswer,
   };
 }
