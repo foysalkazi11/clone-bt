@@ -1,14 +1,3 @@
-interface ParticipantPermissions {
-  _id: string;
-  type: string;
-  role: string;
-  roleType: string;
-  canAddParticipants: boolean;
-  canManageParticipants?: boolean;
-  canRecord?: boolean;
-  [key: string]: any; // Optional: extend with more dynamic permissions if needed
-}
-
 export interface ParticipantMetadata {
   displayName: string;
   email: string;
@@ -16,15 +5,10 @@ export interface ParticipantMetadata {
   lastName: string;
   id: string;
   image: string;
-  isPaused: boolean;
-  isPinned: boolean;
-  permissions: ParticipantPermissions;
-  role: string;
   title: string;
   uid: string;
   userId: string;
 }
-
 
 export interface WhisperInitiated {
   receiverId: string;
