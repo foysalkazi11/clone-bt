@@ -1,7 +1,8 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { playRingtone } from "utils/ui/playNotification";
+import { useRouter } from 'next/navigation';
 import {
   directCallDefaultData,
   DirectCallState,
@@ -55,7 +56,7 @@ import useLocalStorage from "hooks/utils/useLocalStorage";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 import useJoinMeetup
   from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
-import router from "next/router";
+import { useAcceptOrDenyJoinRequest } from "../../../hooks/api/meetup/useAcceptOrDenyJoinRequest";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
@@ -540,7 +541,7 @@ const MeetupDirectCall = () => {
         if (userSide === "Caller") {
           info = {
             title: `You are on a call with ${receiverData?.displayName}`,
-            description: "Call action within timmer menu",
+            description: "Call action within timer menu",
           };
         } else {
           info = {
@@ -676,13 +677,14 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     "meetupTimer",
     "DURATION",
   );
-  const { space, tenant, room, meetup: meetupId } = useParams();
+  const router = useRouter();
+  const { space, tenant, meetup: meetupId } = useParams();
   const { state, actions } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
 
   const screenShare = () => {
     router.push(
-      `/${tenant}/${space}/meetups/${meetupId}/stream`,
+      `/${tenant}/${space}/meetups/${directCallData.currentFeedbackData.callId}/stream`,
     );
   };
 
@@ -698,12 +700,12 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         title: "Screen Share",
         icon: faDesktop,
         isSelected: state.isScreenShared,
-        handler: async () => {
+        handler: () => {
           if (state.isScreenShared) {
             actions.stopScreenShare();
           } else {
-            screenShare()
             actions.startScreenShare();
+            screenShare();
           }
         },
       },
