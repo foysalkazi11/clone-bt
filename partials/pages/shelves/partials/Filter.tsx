@@ -151,7 +151,7 @@ const ShelfFilter = () => {
             }
           />
         </fieldset>
-        <div className="relative flex flex-wrap gap-4 mb-8">
+        <div className="relative flex flex-wrap gap-4 mb-4">
           <DateRangePicker
             inputClassName="py-2 px-4 rounded-full"
             placeholder="Date"
@@ -190,111 +190,121 @@ const ShelfFilter = () => {
             className="py-2 px-4 bg-gray-100 text-gray-400 rounded-full"
           />
         </div>
-        <div className="p-2 pb-4 relative border border-gray-200 rounded-lg">
-          <table className="w-full border-separate border-spacing-0">
-            <thead className="h-4">
-              <tr>
-                <th className="relative text-left font-semibold text-sm whitespace-nowrap bg-white pl-6 min-w-[6.25rem]">
-                  <span className="absolute -top-5 bg-white px-1.5">
-                    Shelf Name
-                  </span>
-                </th>
-                <th className="relative text-left font-semibold text-sm whitespace-nowrap bg-white min-w-[3.75rem]">
-                  <span className="absolute -top-5 bg-white px-1.5">Flow</span>
-                </th>
-                <th className="relative text-left font-semibold text-sm whitespace-nowrap bg-white min-w-[3.75rem]">
-                  <span className="absolute -top-5 bg-white px-1.5">
-                    Content
-                  </span>
-                </th>
-                <th className="relative text-left font-semibold text-sm whitespace-nowrap bg-white pr-6">
-                  <span className="absolute -top-5 bg-white px-1.5">Owner</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data?.getAllSpaceArchives.map((shelf) => {
-                const isPrivate =
-                  shelf.settings.archiveAccess === SpaceAccessEnum.Private;
-                const accessStatus = shelf.accessStatus;
-                const isActive = shelf._id === activeArchiveId;
+        <div className="h-[400px] pt-4 overflow-auto scrollbar scrollbar-1 rounded-br-lg rounded-bl-lg  border-b border-gray-200">
+          <div className="p-2 pb-4 relative border border-gray-200 border-b-0 rounded-lg">
+            <table className="w-full border-separate border-spacing-0">
+              <thead className="h-4">
+                <tr>
+                  <th className="relative text-left font-semibold text-sm whitespace-nowrap bg-white pl-6 min-w-[6.25rem]">
+                    <span className="absolute -top-5 bg-white px-1.5">
+                      Shelf Name
+                    </span>
+                  </th>
+                  <th className="relative text-left font-semibold text-sm whitespace-nowrap bg-white min-w-[3.75rem]">
+                    <span className="absolute -top-5 bg-white px-1.5">
+                      Flow
+                    </span>
+                  </th>
+                  <th className="relative text-left font-semibold text-sm whitespace-nowrap bg-white min-w-[3.75rem]">
+                    <span className="absolute -top-5 bg-white px-1.5">
+                      Content
+                    </span>
+                  </th>
+                  <th className="relative text-left font-semibold text-sm whitespace-nowrap bg-white pr-6">
+                    <span className="absolute -top-5 bg-white px-1.5">
+                      Owner
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {data?.getAllSpaceArchives.map((shelf) => {
+                  const isPrivate =
+                    shelf.settings.archiveAccess === SpaceAccessEnum.Private;
+                  const accessStatus = shelf.accessStatus;
+                  const isActive = shelf._id === activeArchiveId;
 
-                return (
-                  <tr
-                    key={shelf._id}
-                    className={`border-b border-[var(--background-dark)] transition-colors cursor-pointer select-none hover:bg-[var(--background-dark)] ${
-                      isActive ? "bg-[var(--background-dark)]" : ""
-                    }`}
-                    onClick={() => {
-                      if (isPrivate && accessStatus === null) {
-                        return setRequestingShelf(shelf);
-                      }
-                      if (isMobile) {
-                        closePanel("right");
-                      }
-                      dispatch({ type: "SET_SHELVES", payload: shelf._id });
-                    }}
-                  >
-                    <td className="py-2">
-                      <h4 className="flex items-center gap-2 text-sm pl-2 min-w-[6.25rem]">
-                        <span className="text-[var(--primary)]">
-                          <Icon
-                            icon={
-                              shelf.archiveInfo.archiveType ===
-                              ArchiveTypeEnum.NoFlow
-                                ? faFolders
-                                : shelf.isSourceVersion
-                                  ? faSourceShelf
-                                  : faSharedShelf
-                            }
-                            size={20}
-                          />
-                        </span>
-                        {shelf.archiveInfo.archiveName}
-                        {isPrivate && (
-                          <i>
+                  return (
+                    <tr
+                      key={shelf._id}
+                      className={`border-b border-[var(--background-dark)] transition-colors cursor-pointer select-none hover:bg-[var(--background-dark)] ${
+                        isActive ? "bg-[var(--background-dark)]" : ""
+                      }`}
+                      onClick={() => {
+                        if (isPrivate && accessStatus === null) {
+                          return setRequestingShelf(shelf);
+                        }
+                        if (isMobile) {
+                          closePanel("right");
+                        }
+                        dispatch({ type: "SET_SHELVES", payload: shelf._id });
+                      }}
+                    >
+                      <td className="py-2">
+                        <h4 className="flex items-center gap-2 text-sm pl-2 min-w-[6.25rem]">
+                          <span className="text-[var(--primary)]">
                             <Icon
-                              icon={faLock}
-                              size={12}
-                              color={theme.status[accessStatus || "default"]}
-                              className="translate-y-[-1px]"
+                              icon={
+                                shelf.archiveInfo.archiveType ===
+                                ArchiveTypeEnum.NoFlow
+                                  ? faFolders
+                                  : shelf.isSourceVersion
+                                    ? faSourceShelf
+                                    : faSharedShelf
+                              }
+                              size={20}
                             />
-                          </i>
-                        )}
-                      </h4>
-                    </td>
-                    <td className="py-2 min-w-[3.75rem]">
-                      <TippyTooltip
-                        content={getEntitySource(shelf.archiveInfo)}
-                      >
-                        <span>
-                          <Icon
-                            icon={FlowDict[shelf?.archiveInfo.archiveType!]}
-                            size={20}
+                          </span>
+                          {shelf.archiveInfo.archiveName}
+                          {isPrivate && (
+                            <i>
+                              <Icon
+                                icon={faLock}
+                                size={12}
+                                color={theme.status[accessStatus || "default"]}
+                                className="translate-y-[-1px]"
+                              />
+                            </i>
+                          )}
+                        </h4>
+                      </td>
+                      <td className="py-2 min-w-[3.75rem]">
+                        <TippyTooltip
+                          content={getEntitySource(shelf.archiveInfo)}
+                        >
+                          <span>
+                            <Icon
+                              icon={FlowDict[shelf?.archiveInfo.archiveType!]}
+                              size={20}
+                            />
+                          </span>
+                        </TippyTooltip>
+                      </td>
+                      <td className="py-2 min-w-[3.75rem]">
+                        <span>{shelf.mediaCount || 0}</span>
+                      </td>
+                      <td className="py-2 pr-4">
+                        <div className="w-6 h-6 m-auto">
+                          <Avatar
+                            src={
+                              getAvatarPath(
+                                slug,
+                                shelf.archiveInfo.createdBy!,
+                                {
+                                  domain: true,
+                                },
+                              ) || ""
+                            }
+                            size={24}
                           />
-                        </span>
-                      </TippyTooltip>
-                    </td>
-                    <td className="py-2 min-w-[3.75rem]">
-                      <span>{shelf.mediaCount || 0}</span>
-                    </td>
-                    <td className="py-2 pr-4">
-                      <div className="w-6 h-6 m-auto">
-                        <Avatar
-                          src={
-                            getAvatarPath(slug, shelf.archiveInfo.createdBy!, {
-                              domain: true,
-                            }) || ""
-                          }
-                          size={24}
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
         <div className="mt-4">
           <h4 className="uppercase font-medium text-fg-light">

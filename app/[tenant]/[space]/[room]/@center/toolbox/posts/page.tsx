@@ -3,13 +3,14 @@ import React, { Fragment, useMemo, useState } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { faBars, faGrid2 } from "@fortawesome/pro-regular-svg-icons";
+import { faBars, faGrid2, faTimes } from "@fortawesome/pro-solid-svg-icons";
 import { faEllipsisV } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import {
+  BlogStatusEnum,
   BlogTypeEnum,
   FileBundleSortEnum,
   GetAllFeaturedBlogsQuery,
@@ -26,10 +27,12 @@ import {
   getCollections,
   getPostType,
   getStatus,
+  STATE_DICTIONARY,
 } from "@atomic/pages/toolbox/posts/data/filter";
 import { GET_USER_LIST } from "@graphql/user.graphql";
 import DateRangePicker from "@atomic/ui/forms/date-range";
 import UserSelect from "@atomic/ui/users/Select";
+import Unselect from "@atomic/ui/forms/select/Unselect";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
 const BlogHub = ({ params }: { params: Params }) => {
@@ -50,6 +53,7 @@ const BlogHub = ({ params }: { params: Params }) => {
         filter: {
           searchTerm: filters.search,
           blogType: filters.type,
+          blogStatus: filters.status[0],
           userId: filters.user,
           smartCollection: filters.collection,
         },
@@ -91,48 +95,95 @@ const BlogHub = ({ params }: { params: Params }) => {
         </div>
         <div className="flex flex-wrap gap-2 my-6">
           {filters.date.startDate && filters.date.endDate && (
-            <DateRangePicker
-              inputClassName="p-2"
-              value={filters.date}
-              onChange={(date) => dispatch({ type: "SET_DATE", payload: date })}
-            />
-          )}
-          {filters.type && (
-            <Select
-              className="bg-gray-100 py-2 px-2"
-              options={getPostType()}
-              value={filters.type}
-              onChange={(type) =>
-                dispatch({ type: "SET_TYPE", payload: type as BlogTypeEnum })
-              }
-            />
-          )}
-          {filters.status.length > 0 && (
-            <Select
-              className="bg-gray-100 py-2 px-2"
-              options={getStatus()}
-              value={filters.status[0]}
-            />
-          )}
-          {filters.user && (
-            <UserSelect
-              className="p-2 bg-gray-100 "
-              value={filters.user}
-              onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
-            />
-          )}
-          {filters.collection && (
-            <Select
-              className="p-2 bg-gray-100 "
-              options={getCollections()}
-              value={filters.collection}
-              onChange={(colletion) =>
+            <Unselect
+              onClose={() =>
                 dispatch({
-                  type: "SET_COLLECTION",
-                  payload: colletion as SmartCollectionEnum,
+                  type: "SET_DATE",
+                  payload: {
+                    startDate: null,
+                    endDate: null,
+                  },
                 })
               }
-            />
+            >
+              <DateRangePicker
+                inputClassName="p-2"
+                value={filters.date}
+                onChange={(date) =>
+                  dispatch({ type: "SET_DATE", payload: date })
+                }
+              />
+            </Unselect>
+          )}
+          {filters.type && (
+            <Unselect
+              onClose={() =>
+                dispatch({ type: "SET_TYPE", payload: BlogTypeEnum.All })
+              }
+            >
+              <Select
+                className="bg-gray-100 py-2 px-2"
+                options={getPostType()}
+                value={filters.type}
+                onChange={(type) =>
+                  dispatch({ type: "SET_TYPE", payload: type as BlogTypeEnum })
+                }
+              />
+            </Unselect>
+          )}
+          {filters.status.length > 0 && (
+            <Unselect
+              onClose={() => dispatch({ type: "SET_STATUS", payload: [] })}
+            >
+              <Select
+                multiple
+                maxDisplayItems={1}
+                className="bg-gray-100 py-2 px-2"
+                options={getStatus()}
+                values={filters.status}
+                onChangeMultiple={(statuses) => {
+                  dispatch({
+                    type: "SET_STATUS",
+                    payload: statuses as BlogStatusEnum[],
+                  });
+                }}
+              />
+            </Unselect>
+          )}
+          {filters.user && (
+            <Unselect
+              onClose={() => dispatch({ type: "SET_USER", payload: "" })}
+            >
+              <UserSelect
+                className="p-2 bg-gray-100 "
+                value={filters.user}
+                onChange={(user) =>
+                  dispatch({ type: "SET_USER", payload: user })
+                }
+              />
+            </Unselect>
+          )}
+          {filters.collection && (
+            <Unselect
+              onClose={() =>
+                dispatch({
+                  type: "SET_COLLECTION",
+                  payload: SmartCollectionEnum.Recommended,
+                })
+              }
+            >
+              <Select
+                className="p-2 bg-gray-100 "
+                options={getCollections()}
+                value={filters.collection}
+                onChange={(colletion) =>
+                  dispatch({
+                    type: "SET_COLLECTION",
+                    payload: colletion as SmartCollectionEnum,
+                  })
+                }
+              />
+            </Unselect>
           )}
         </div>
         <ul className="grid grid-cols-4 gap-4">

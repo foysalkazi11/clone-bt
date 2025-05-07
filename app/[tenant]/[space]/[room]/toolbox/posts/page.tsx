@@ -55,6 +55,7 @@ const BlogHubRight = ({ params }: { params: Params }) => {
             onChange={(date) => dispatch({ type: "SET_DATE", payload: date })}
           />
           <UserSelect
+            placeholder="Author"
             className="py-2 px-4 bg-gray-100 text-gray-400 rounded-full"
             value={filters.user}
             onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
@@ -76,21 +77,21 @@ const BlogHubRight = ({ params }: { params: Params }) => {
           <h4 className="uppercase font-medium text-fg-light mb-2">Status</h4>
           <div className="flex justify-center items-center gap-6">
             {STATES.map((state) => (
-              <span key={state} className="flex items-center gap-1">
+              <span key={state.value} className="flex items-center gap-1">
                 <Checkbox
-                  label={state}
-                  checked={filters.status.includes(state)}
+                  label={state.label}
+                  checked={filters.status.includes(state.value)}
                   onChange={(e) => {
                     const updated = e.target.checked
-                      ? [...filters.status, state]
-                      : filters.status.filter((s) => s !== state);
+                      ? [...filters.status, state.value]
+                      : filters.status.filter((s) => s !== state.value);
                     dispatch({ type: "SET_STATUS", payload: updated });
                   }}
                 />
                 <i className="text-xs block h-4 px-1 text-center bg-gray-200 rounded-md">
                   {(blogStatus &&
                     (blogStatus.getBlogStatusInfo as any)[
-                      `${state.toLowerCase()}Count`
+                      `${state.label.toLowerCase()}Count`
                     ]) ||
                     0}
                 </i>
