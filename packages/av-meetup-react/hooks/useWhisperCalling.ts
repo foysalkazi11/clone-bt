@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useMeetupDataChannel } from "./useMeetupDataChannel";
 import {
+  ParticipantMetadata,
   WhisperAccepted,
   WhisperHanged,
   WhisperInitiated,
@@ -51,10 +52,10 @@ export function useWhisperDataChannel(args:WhisperDataChannel) {
       console.log("📤 Initiating whisper event");
 
       const callerId = state.localParticipant.identity;
-      let metadata: Record<string, any> | undefined;
+      let metadata: ParticipantMetadata | undefined;
 
       try {
-        metadata = JSON.parse(state.localParticipant.metadata || '{}');
+        metadata = JSON.parse(state.localParticipant.metadata || '{}') as ParticipantMetadata;
       } catch (e) {
         console.warn("⚠️ Failed to parse participant metadata:", e);
       }
@@ -70,6 +71,7 @@ export function useWhisperDataChannel(args:WhisperDataChannel) {
     },
     [state.localParticipant, emit],
   );
+
 
 
   const accept = useCallback(
