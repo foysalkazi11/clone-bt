@@ -337,13 +337,12 @@ const CurrentParticipant = () => {
 };
 
 const SingleParticipant = ({
-                             participant,
-                           }: {
+  participant,
+}: {
   participant: RemoteParticipant;
 }) => {
-  const { state } = useMeetup();const {
-    initiate,
-  } = useWhisperDataChannel({
+  const { state } = useMeetup();
+  const { initiate } = useWhisperDataChannel({
     onInitiated: (e) => {
       console.log("🔔 Whisper initiated from:", e.callerId);
       // You could show an incoming whisper UI here
@@ -428,15 +427,15 @@ const SingleParticipant = ({
     }
     participantState?.isPinned
       ? menu.push({
-        title: "Unpin Speaker",
-        icon: faThumbTack,
-        handler: handleUnPinParticipant,
-      })
+          title: "Unpin Speaker",
+          icon: faThumbTack,
+          handler: handleUnPinParticipant,
+        })
       : menu.push({
-        title: "Pin Speaker",
-        icon: faThumbTack,
-        handler: handlePinParticipant,
-      });
+          title: "Pin Speaker",
+          icon: faThumbTack,
+          handler: handlePinParticipant,
+        });
 
     return menu;
   }, [

@@ -164,7 +164,7 @@ const MeetupDirectCall = () => {
         }
       },
 
-      onMeetRejected: (data) => {
+      onMeetRejected: async (data) => {
         endRingtone();
         console.log("onMeetRejected", data);
         setDirectCallState((pre) => ({
@@ -180,6 +180,18 @@ const MeetupDirectCall = () => {
             ...directCallDefaultData,
           }));
         }, 3000);
+        // try {
+        //     await reject({
+        //       callId: currentFeedbackData?.callId,
+        //       callerId:
+        //         callerData?.userId || currentFeedbackData?.caller?.userId,
+        //       receiverId:
+        //         receiverData?.userId || currentFeedbackData?.receiver?.userId,
+        //     });
+        // } catch (error) {
+        //   console.log(error);
+
+        // }
       },
       onMeetNotAnswered: (data) => {
         endRingtone();
@@ -776,8 +788,12 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
                   <ActionButton
                     icon={faPause}
                     color="#EAB308"
-                    onClick={directCallProps?.onWait}
-                    tooltipContent="Wait"
+                    onClick={() =>
+                      participantState.isPaused
+                        ? actions.resume()
+                        : actions.pause(true)
+                    }
+                    tooltipContent="Hold"
                   />
 
                   <ActionButton
@@ -893,13 +909,13 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
 
                   <Menu
                     items={[
-                      // {
-                      //   title: "2 Min",
-                      //   icon: faStopwatch,
-                      //   handler: () =>
-                      //     directCallProps?.onJoiningSoon &&
-                      //     directCallProps?.onJoiningSoon(2),
-                      // },
+                      {
+                        title: "2 Min",
+                        icon: faStopwatch,
+                        handler: () =>
+                          directCallProps?.onJoiningSoon &&
+                          directCallProps?.onJoiningSoon(2),
+                      },
                       {
                         title: "5 Min",
                         icon: faStopwatch,
