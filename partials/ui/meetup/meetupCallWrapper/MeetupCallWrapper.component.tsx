@@ -11,6 +11,7 @@ import { useParams } from "next/navigation";
 import styles from "./MeetupCallWrapper.module.scss";
 import { useMeetupContext } from "context/Meetup.context";
 import MeetupDirectMeet from "@atomic/organism/Alert/MeetupDirectMeet.component";
+import MeetupWhisperCall from "@atomic/organism/Alert/MeetupWhisperCall.component";
 
 const DirectCallWrapper = (props: React.PropsWithChildren) => {
   const isMd = useMediaQuery("md");
@@ -56,6 +57,7 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
         >
           <MeetupDirectMeet />
           <MeetupDirectCall />
+          <MeetupWhisperCall />
         </section>
       </div>
 
