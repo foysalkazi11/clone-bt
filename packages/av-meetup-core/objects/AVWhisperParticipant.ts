@@ -37,7 +37,6 @@ export class AVWhisperParticipant {
     return this.peer;
   }
 
-
   async connect() {
     console.log(`🔹 Connecting Whisper Participant: ${this.identity}`);
 
@@ -86,7 +85,7 @@ export class AVWhisperParticipant {
       if (audioTrack) {
         const senders = peer.getSenders();
 
-        if (!senders.some(sender => sender.track?.id === audioTrack.id)) {
+        if (!senders.some((sender) => sender.track?.id === audioTrack.id)) {
           // Optionally disable the track: audioTrack.enabled = false;
           peer.addTrack(audioTrack, stream);
           console.log("Local Audio Track Added for Whisper");
@@ -150,12 +149,10 @@ export class AVWhisperParticipant {
   }
 
   /** Handles SDP Answer */
-  async addAnswer(sdp: string) {
-    console.log(" Received SDP Answer:", sdp);
+  async addAnswer(answer: RTCSessionDescriptionInit) {
+    console.log(" Received SDP Answer:", answer);
     try {
-      await this.peer?.setRemoteDescription(
-        new RTCSessionDescription({ type: "answer", sdp }),
-      );
+      await this.peer?.setRemoteDescription(new RTCSessionDescription(answer));
       console.log(" SDP Answer Set as Remote Description");
 
       //  Process pending ICE candidates
@@ -299,7 +296,10 @@ export class AVWhisperParticipant {
       console.log("Remote audio track added to media stream", event.track);
     }
 
-    console.log("Remote Audio Tracks:", this.remoteMediaStream.getAudioTracks());
+    console.log(
+      "Remote Audio Tracks:",
+      this.remoteMediaStream.getAudioTracks(),
+    );
 
     //
     // this.remoteMediaStream.addTrack(event.track);

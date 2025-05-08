@@ -1,51 +1,7 @@
-export interface ParticipantMetadata {
-  displayName: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  id: string;
-  image: string;
-  title: string;
-  uid: string;
-  userId: string;
-}
-
-export interface WhisperInitiated {
-  receiverId: string;
-  metadata?: ParticipantMetadata; // or define a specific type
-  callerId: string;
-}
-
-export interface WhisperAccepted {
-  receiverId: string;
-  callerId: string;
-}
-
-export interface WhisperRejected {
-  receiverId: string;
-  callerId: string;
-}
-
-export interface WhisperHanged {
-  receiverId: string;
-  callerId: string;
-}
-
-export interface WhisperNotAnswered {
-  receiverId: string;
-  callerId: string;
-}
-
-export interface WhisperDataChannel {
-  accepted: WhisperAccepted;
-  rejected: WhisperRejected;
-  hanged: WhisperHanged;
-  "not-answered": WhisperNotAnswered;
-  initiated: WhisperInitiated;
-}
+import { MeetupDataChannelWhisperEvents } from "@av-meetup-react/types";
 
 export interface MeetupDataChannels {
-  whisper: WhisperDataChannel;
+  whisper: MeetupDataChannelWhisperEvents;
 }
 
 export type MeetupEventsOfDataChannel<

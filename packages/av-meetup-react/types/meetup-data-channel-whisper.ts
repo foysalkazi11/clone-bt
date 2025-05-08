@@ -1,86 +1,102 @@
 import { DataChannelMessage } from "./meetup-data-channel-types";
 
-/**
- * 🔹 Whisper Control Actions Enum
- */
-export enum WhisperControlActions {
-  Offer = "offer",
-  Answer = "answer",
-  IceCandidate = "ice-candidate",
-  End = "end",
-  Start = "whisper-start",
-  Stop = "whisper-stop",
+export interface ParticipantMetadata {
+  displayName: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  id: string;
+  image: string;
+  title: string;
+  uid: string;
+  userId: string;
 }
 
-/**
- * 🔹 Whisper Control Events Interfaces (Updated with participantId)
- */
+export interface WhisperInitiatedEvent {
+  receiverId: string;
+  metadata?: ParticipantMetadata; // or define a specific type
+  callerId: string;
+}
+
 export interface WhisperOfferEvent {
-  action: WhisperControlActions.Offer;
-  offer: string; // Base64-encoded SDP Offer
+  offer: RTCSessionDescriptionInit; // Base64-encoded SDP Offer
   participantId?: string;
 }
 
 export interface WhisperAnswerEvent {
-  action: WhisperControlActions.Answer;
-  answer: string; // Base64-encoded SDP Answer
+  answer: RTCSessionDescriptionInit; // Base64-encoded SDP Answer
   participantId?: string;
 }
 
 export interface WhisperIceCandidateEvent {
-  action: WhisperControlActions.IceCandidate;
   candidate: RTCIceCandidateInit;
   participantId?: string;
 }
 
-/**
- * 🔹 Whisper Start Event Interface
- */
 export interface WhisperStartEvent {
-  action: WhisperControlActions.Start;
-  targetId: string; // The participant to whisper with
+  participantId: string;
 }
 
-/**
- * 🔹 Whisper Stop Event Interface
- */
 export interface WhisperStopEvent {
-  action: WhisperControlActions.Stop;
+  participantId: string;
 }
 
-/**
- * 🔹 Whisper End Event Interface
- */
 export interface WhisperEndEvent {
-  action: WhisperControlActions.End;
   participantId?: string;
 }
 
-/**
- * 🔹 Main Data Channel Events Interface (Merged)
- */
-export interface MeetupDataChannelwhisperEvents {
+export interface WhisperMessageEvent {
+  participantId?: string;
+  text?: string;
+}
+
+export interface WhisperHangedEvent {
+  receiverId: string;
+  callerId: string;
+}
+
+export interface WhisperAcceptedEvent {
+  receiverId: string;
+  callerId: string;
+}
+
+export interface WhisperRejectedEvent {
+  receiverId: string;
+  callerId: string;
+}
+
+export interface WhisperNotAnsweredEvent {
+  receiverId: string;
+  callerId: string;
+}
+
+export interface MeetupDataChannelWhisperEvents {
   "whisper-offer": WhisperOfferEvent;
   "whisper-answer": WhisperAnswerEvent;
   "whisper-ice": WhisperIceCandidateEvent;
   "whisper-end": WhisperEndEvent;
   "whisper-start": WhisperStartEvent;
   "whisper-stop": WhisperStopEvent;
+  "whisper-message": WhisperMessageEvent;
+  "whisper-initiated": WhisperInitiatedEvent;
+  "whisper-hanged": WhisperHangedEvent;
+  "whisper-accepted": WhisperAcceptedEvent;
+  "whisper-rejected": WhisperRejectedEvent;
+  "whisper-not-answered": WhisperNotAnsweredEvent;
 }
 
-export type MeetupDataChannelEventswhisperMessage = {
-  [K in keyof MeetupDataChannelwhisperEvents]: DataChannelMessage<
-    MeetupDataChannelwhisperEvents[K]
+export type MeetupDataChannelEventsWhisperMessage = {
+  [K in keyof MeetupDataChannelWhisperEvents]: DataChannelMessage<
+    MeetupDataChannelWhisperEvents[K]
   >;
 };
 
 /**
  * 🔹 Generic Data Message Interface for DataChannel Communication
  */
-export interface DataMessagewhisperInterface<
-  EventType extends
-    keyof MeetupDataChannelwhisperEvents = keyof MeetupDataChannelwhisperEvents,
-> {
-  event: EventType;
-  data: MeetupDataChannelwhisperEvents[EventType];
-}
+export type DataMessageWhisperInterface = {
+  [K in keyof MeetupDataChannelWhisperEvents]: {
+    event: K;
+    data: MeetupDataChannelWhisperEvents[K];
+  };
+}[keyof MeetupDataChannelWhisperEvents];
