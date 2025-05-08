@@ -20,6 +20,7 @@ import { useDirectCallNotifications } from "@av-meetup-react/hooks";
 
 import {
   faCirclePause,
+  faEarListen,
   faEllipsisVertical,
   faInfoCircle,
   faMicrophone,
@@ -54,19 +55,16 @@ import MeetupTimerDuration, {
 } from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
+import { useWhisperDataChannel } from "@av-meetup-react/hooks/useWhisperCalling";
+import { useUser } from "context/Auth.context";
 
 const MeetupWhisperCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
   const [callerRingtone, setCallerRingtone] = useState<HTMLAudioElement | null>(
     null,
   );
-  const { state, actions, service } = useMeetup();
-
-  const { space, room, meetup: meetupId } = useParams();
-  const handleUpdateMeetStatus = useUpdateMeetStatus();
+  const user = useUser();
   const { meetupWhisperMeet } = useMeetupContext();
-  const { startConversation, loading: startConversationLoading } =
-    useStartConversation();
   const {
     state: {
       show,
@@ -81,197 +79,74 @@ const MeetupWhisperCall = () => {
     },
     setWhisperMeetState,
   } = meetupWhisperMeet;
-  const {
-    sendMessage,
-    subscribe,
-    initiate,
-    accept,
-    reject,
-    end,
-    hold,
-    joinSoon,
-    joincall,
-    hangup,
-  } = useDirectCallNotifications({
-    callbacks: {
-      onMeetInitiated: (data) => {
-        console.log("onMeetInitiated", data);
-        if (ringtone && !callerData) {
-          playRingtone(ringtone, 5000, () => {});
-        }
-        if (callerRingtone && callerData) {
-          playRingtone(callerRingtone, 5000, () => {});
-        }
-        setWhisperMeetState((pre) => ({
-          ...pre,
-          userSide: callerData?.userId ? "Caller" : "Receiver",
-          show: true,
-          actionButDisable: false,
-          currentStatus: WhisperMeetEventEnum.INITIATED,
-          receiverData: {
-            ...pre?.receiverData,
-            userId: data.receiver.userId,
-            ...data?.receiver,
-          },
-          callerData: {
-            ...pre?.callerData,
-            userId: data.caller.userId,
-            ...data?.caller,
-          },
-          currentFeedbackData: pre?.currentFeedbackData
-            ? { ...pre?.currentFeedbackData, ...data }
-            : data,
-        }));
-      },
-      onMeetAccepted: async (data) => {
-        console.log("onMeetAccepted", data);
-        endRingtone();
-        setWhisperMeetState((pre) => ({
-          ...pre,
-          callViewType: "Banner",
-          currentStatus: WhisperMeetEventEnum.ACCEPTED,
-          currentFeedbackData: pre?.currentFeedbackData
-            ? { ...pre?.currentFeedbackData, ...data }
-            : data,
-        }));
-        try {
-          const joinmeetup = await actions.joinMeetup(
-            data?.callId || "",
-            (space as string) || "",
-            { audio: true },
-          );
 
-          const stream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-          });
-          const audioTrack = stream.getAudioTracks()[0];
-
-          if (joinmeetup) {
-            setWhisperMeetState((pre) => ({
-              audio: true,
-              ...pre,
-              joinmeetup: { ...joinmeetup },
-            }));
-          }
-          const meetupInfo = await service?.getMeetup(data?.callId);
-          if (meetupInfo) {
-            setWhisperMeetState((pre) => ({
-              ...pre,
-              meetInfo: { ...meetupInfo },
-            }));
-          }
-        } catch (error) {
-          console.log(error);
-        }
-      },
-
-      onMeetRejected: (data) => {
-        endRingtone();
-        console.log("onMeetRejected", data);
-        setWhisperMeetState((pre) => ({
-          ...pre,
-          currentStatus: WhisperMeetEventEnum.REJECTED,
-          currentFeedbackData: pre?.currentFeedbackData
-            ? { ...pre?.currentFeedbackData, ...data }
-            : data,
-        }));
-        setTimeout(() => {
-          setWhisperMeetState((pre) => ({
-            ...pre,
-            ...whisperMeetDefaultData,
-          }));
-        }, 3000);
-      },
-      onMeetNotAnswered: (data) => {
-        endRingtone();
-        console.log("onMeetNotAnswered", data);
-        setWhisperMeetState((pre) => ({
-          ...pre,
-          currentStatus: WhisperMeetEventEnum.NOT_ANSWERED,
-          currentFeedbackData: pre?.currentFeedbackData
-            ? { ...pre?.currentFeedbackData, ...data }
-            : data,
-        }));
-        setTimeout(() => {
-          setWhisperMeetState((pre) => ({
-            ...pre,
-            ...whisperMeetDefaultData,
-          }));
-        }, 3000);
-      },
-      onMeetJoinSoon: (data) => {
-        endRingtone();
-        console.log("onMeetJoinSoon", data);
-        setWhisperMeetState((pre) => ({
-          ...pre,
-          callViewType: "Banner",
-          currentStatus: WhisperMeetEventEnum.JOIN_SOON,
-          currentFeedbackData: pre?.currentFeedbackData
-            ? { ...pre?.currentFeedbackData, ...data }
-            : data,
-          joiningSoonDelayMinutes: data?.delayMinutes,
-        }));
-      },
-      onMeetEnded: async (data) => {
-        try {
-          endRingtone();
-          console.log("onMeetEnded", data);
-          await actions.leaveMeetup();
-          await actions.disableCamera();
-          await actions.disableMicrophone();
-          setWhisperMeetState((pre) => ({
-            ...pre,
-            ...whisperMeetDefaultData,
-          }));
-        } catch (error) {
-          console.log(error);
-        }
-      },
-      onMeetHangup: (data) => {
-        console.log("onMeetHangup", data);
-        endRingtone();
+  const { initiate, accept, reject, hang } = useWhisperDataChannel({
+    onInitiated: (data) => {
+      console.log("onMeetInitiated", data);
+      if (ringtone && !callerData) {
+        playRingtone(ringtone, 5000, () => {});
+      }
+      if (callerRingtone && callerData) {
+        playRingtone(callerRingtone, 5000, () => {});
+      }
+      setWhisperMeetState((pre) => ({
+        ...pre,
+        userSide: callerData?.userId ? "Caller" : "Receiver",
+        show: true,
+        actionButDisable: false,
+        currentStatus: WhisperMeetEventEnum.INITIATED,
+        receiverData: {
+          ...pre?.receiverData,
+          identity: data.receiverId,
+          userId: pre?.receiverData?.userId || user?.id,
+          // ...data?.receiver,
+        },
+        callerData: {
+          ...pre?.callerData,
+          identity: data.callerId,
+          ...data?.metadata,
+        },
+        currentFeedbackData: pre?.currentFeedbackData
+          ? { ...pre?.currentFeedbackData, ...data }
+          : data,
+      }));
+    },
+    onAccepted: (data) => {
+      console.log("onMeetAccepted", data);
+      endRingtone();
+      setWhisperMeetState((pre) => ({
+        ...pre,
+        callViewType: "Banner",
+        currentStatus: WhisperMeetEventEnum.ACCEPTED,
+        currentFeedbackData: pre?.currentFeedbackData
+          ? { ...pre?.currentFeedbackData, ...data }
+          : data,
+      }));
+    },
+    onRejected: (data) => {
+      endRingtone();
+      console.log("onMeetRejected", data);
+      setWhisperMeetState((pre) => ({
+        ...pre,
+        currentStatus: WhisperMeetEventEnum.REJECTED,
+        currentFeedbackData: pre?.currentFeedbackData
+          ? { ...pre?.currentFeedbackData, ...data }
+          : data,
+      }));
+      setTimeout(() => {
         setWhisperMeetState((pre) => ({
           ...pre,
           ...whisperMeetDefaultData,
         }));
-      },
-
-      onMeetJoined: (data) => {
-        endRingtone();
-        console.log("onMeetJoined", data);
-      },
-      onMeetOnHold: (data) => {
-        endRingtone();
-        console.log("onMeetOnHold", data);
-        setWhisperMeetState((pre) => ({
-          ...pre,
-          callViewType: "Banner",
-          currentStatus: WhisperMeetEventEnum.ON_HOLD,
-          currentFeedbackData: pre?.currentFeedbackData
-            ? { ...pre?.currentFeedbackData, ...data }
-            : data,
-        }));
-      },
-      onMeetResumeRequired: (data) => {
-        console.log("onMeetResumeRequired", data);
-        if (userSide === "Receiver") {
-          if (ringtone) {
-            playRingtone(ringtone, 5000, () => {});
-          }
-        }
-        if (userSide === "Caller") {
-          if (callerRingtone) {
-            playRingtone(callerRingtone, 5000, () => {});
-          }
-        }
-        setWhisperMeetState((pre) => ({
-          ...pre,
-          currentStatus: WhisperMeetEventEnum.RESUMED,
-          currentFeedbackData: pre?.currentFeedbackData
-            ? { ...pre?.currentFeedbackData, ...data }
-            : data,
-        }));
-      },
+      }, 3000);
+    },
+    onHanged(data) {
+      console.log("onMeetHangup", data);
+      endRingtone();
+      setWhisperMeetState((pre) => ({
+        ...pre,
+        ...whisperMeetDefaultData,
+      }));
     },
   });
 
@@ -343,40 +218,30 @@ const MeetupWhisperCall = () => {
             ],
       cardUser: userSide,
       subText:
-        userSide === "Caller"
-          ? "You are voice calling"
-          : "is Voice calling you",
-      onJoin:
-        userSide === "Caller"
-          ? async () => {
-              endRingtone();
-              await joincall({
-                callId: currentFeedbackData?.callId,
-                callerId:
-                  callerData?.userId || currentFeedbackData?.caller?.userId,
-                receiverId:
-                  receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
-            }
-          : async () => {
-              endRingtone();
-              await accept({
-                callId: currentFeedbackData?.callId,
-                callerId:
-                  callerData?.userId || currentFeedbackData?.caller?.userId,
-                receiverId:
-                  receiverData?.userId || currentFeedbackData?.receiver?.userId,
-              });
-            },
+        userSide === "Caller" ? "You are Whispering to" : "whispering to you",
+      onJoin: async () => {
+        endRingtone();
+        try {
+          await accept(
+            callerData?.userId,
+            //callerData?.identity,
+          );
+          setWhisperMeetState((pre) => ({
+            ...pre,
+            callViewType: "Banner",
+            currentStatus: WhisperMeetEventEnum.ACCEPTED,
+          }));
+        } catch (error) {
+          console.log(error);
+        }
+      },
       onReject: async () => {
         endRingtone();
         try {
-          await reject({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          await reject(
+            callerData?.userId,
+            //callerData?.identity,
+          );
           setWhisperMeetState((pre) => ({
             ...pre,
             ...whisperMeetDefaultData,
@@ -384,108 +249,38 @@ const MeetupWhisperCall = () => {
         } catch (error) {
           console.log(error);
         }
-      },
-      onJoiningSoon: async (delayMinutes: number) => {
-        endRingtone();
-        await joinSoon({
-          callId: currentFeedbackData?.callId,
-          userId: currentFeedbackData?.receiverId || receiverData?.userId,
-          delayMinutes,
-        });
       },
       onHangup: async () => {
         endRingtone();
         try {
-          await hangup({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
-          setWhisperMeetState((pre) => ({
-            ...pre,
-            ...whisperMeetDefaultData,
-          }));
-        } catch (error) {
-          console.log(error);
-        }
-      },
-      onLeaveMeeting: async () => {
-        endRingtone();
-        try {
-          await end({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
-
-          await actions.leaveMeetup();
-          await actions.disableCamera();
-          await actions.disableMicrophone();
-
-          setWhisperMeetState((pre) => ({
-            ...pre,
-            ...whisperMeetDefaultData,
-          }));
-        } catch (error) {
-          console.log(error);
-        }
-      },
-      onLeaveMeetingForAll: async () => {
-        endRingtone();
-        try {
-          await end({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
-          await actions.exitForAll(
-            (currentFeedbackData?.callId as string) || "",
+          await hang(
+            receiverData?.userId,
+            //receiverData?.identity,
           );
-          await actions.disableCamera();
-          await actions.disableMicrophone();
-          // handleUpdateMeetStatus({
-          //   createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
-          //   editId: (currentFeedbackData?.callId as string) || "",
-          // });
-
           setWhisperMeetState((pre) => ({
             ...pre,
             ...whisperMeetDefaultData,
           }));
-        } catch (error) {}
+        } catch (error) {
+          console.log(error);
+        }
       },
-
-      onWait: async () => {
-        endRingtone();
-        await hold({
-          callId: currentFeedbackData?.callId,
-          userId: callerData?.userId || currentFeedbackData?.caller?.userId,
-          otherUserId:
-            receiverData?.userId || currentFeedbackData?.receiver?.userId,
-        });
-      },
-
       onMessage: async () => {
         try {
           endRingtone();
-          await reject({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          await reject(
+            callerData?.userId,
+            //callerData?.identity,
+          );
           if (userSide === "Caller") {
-            startConversation([
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-            ]);
+            // startConversation([
+            //   receiverData?.userId || currentFeedbackData?.receiver?.userId,
+            // ]);
           }
           if (userSide === "Receiver") {
-            startConversation([
-              callerData?.userId || currentFeedbackData?.caller?.userId,
-            ]);
+            // startConversation([
+            //   callerData?.userId || currentFeedbackData?.caller?.userId,
+            // ]);
           }
           setWhisperMeetState((pre) => ({
             ...pre,
@@ -496,14 +291,24 @@ const MeetupWhisperCall = () => {
         }
         // sendMessage("Message");
       },
+      // onLeaveMeeting: async () => {
+      //   endRingtone();
+
+      //     setWhisperMeetState((pre) => ({
+      //       ...pre,
+      //       ...whisperMeetDefaultData,
+      //     }));
+
+      // },
 
       isInAlreadyMeetup: false,
-      indicatorIcon: faPhone,
+      indicatorIcon: faEarListen,
     };
   }, [
     feedBackText,
     userSide,
     show,
+    actionButDisable,
     receiverData?.userId,
     receiverData?._id,
     receiverData?.displayName,
@@ -511,21 +316,10 @@ const MeetupWhisperCall = () => {
     callerData?._id,
     callerData?.displayName,
     endRingtone,
-    joincall,
-    hangup,
-    currentFeedbackData?.callId,
-    currentFeedbackData?.caller?.userId,
-    currentFeedbackData?.receiver?.userId,
-    currentFeedbackData?.receiverId,
     accept,
     reject,
     setWhisperMeetState,
-    joinSoon,
-    actions,
-    end,
-    hold,
-    startConversation,
-    actionButDisable,
+    hang,
   ]);
 
   const bannerInfo = useMemo(() => {
@@ -537,52 +331,13 @@ const MeetupWhisperCall = () => {
       case WhisperMeetEventEnum.ACCEPTED:
         if (userSide === "Caller") {
           info = {
-            title: `You are on a call with ${receiverData?.displayName}`,
-            description: "Call action within timmer menu",
+            title: `You are whispering with ${receiverData?.displayName}`,
+            description: "",
           };
         } else {
           info = {
-            title: `You are on a call with ${callerData?.displayName}`,
-            description: "Call is Active",
-          };
-        }
-        break;
-      case WhisperMeetEventEnum.RESUMED:
-        if (userSide === "Caller") {
-          info = {
-            title: `You are on a call with ${receiverData?.displayName}`,
-            description: "Call is Active",
-          };
-        } else {
-          info = {
-            title: `You are on a call with ${callerData?.displayName}`,
-            description: "Call is Active",
-          };
-        }
-        break;
-      case WhisperMeetEventEnum.ON_HOLD:
-        if (userSide === "Caller") {
-          info = {
-            title: `You called ${receiverData?.displayName}`,
-            description: "Call is hold for some time",
-          };
-        } else {
-          info = {
-            title: `You Received a call from ${callerData?.displayName}`,
-            description: "Call is hold for some time",
-          };
-        }
-        break;
-      case WhisperMeetEventEnum.JOIN_SOON:
-        if (userSide === "Caller") {
-          info = {
-            title: `You called ${receiverData?.displayName}`,
-            description: `He/She will be joining the call in ${joiningSoonDelayMinutes} minutes`,
-          };
-        } else {
-          info = {
-            title: `You Received a call from ${callerData?.displayName}`,
-            description: `You will be joining the call in ${joiningSoonDelayMinutes} minutes`,
+            title: `You received a call from ${callerData?.displayName}`,
+            description: "",
           };
         }
         break;
@@ -594,7 +349,6 @@ const MeetupWhisperCall = () => {
   }, [
     callerData?.displayName,
     currentStatus,
-    joiningSoonDelayMinutes,
     receiverData?.displayName,
     userSide,
   ]);
@@ -680,12 +434,6 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
       {
-        title: "Switch to Video",
-        icon: faWebcam,
-        // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
-      },
-      {
         title: "Screen Share",
         icon: faDesktop,
         isSelected: state.isScreenShared,
@@ -694,12 +442,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
             ? actions.stopScreenShare()
             : actions.startScreenShare(),
       },
-      {
-        title: "Add User",
-        icon: faUserPlus,
-        // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
-      },
+
       {
         title: "Pause",
         icon: faCirclePause,
@@ -709,8 +452,6 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
       },
       {
         title: state.isMicrophoneEnabled ? "Mute" : "UnMute",
-        // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
         isSelected: state.isMicrophoneEnabled,
         handler: () => {
@@ -719,26 +460,12 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
             : actions.enableMicrophone();
         },
       },
-      {
-        title: "Leave Call",
-        icon: faRectangleXmark,
-        // isSelected: "TIMER" === meetupTimer,
-        handler: directCallProps?.onLeaveMeeting,
-      },
-      {
-        title: "End For All",
-        icon: faRectangleXmark,
-        // isSelected: "TIMER" === meetupTimer,
-        handler: directCallProps?.onLeaveMeetingForAll,
-      },
     ];
     return menu;
   }, [
     state.isScreenShared,
     state.isMicrophoneEnabled,
     participantState.isPaused,
-    directCallProps?.onLeaveMeeting,
-    directCallProps?.onLeaveMeetingForAll,
     actions,
   ]);
 
@@ -755,206 +482,14 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
               {directCallData?.userSide === "Receiver" ? (
                 <>
                   <ActionButton
-                    icon={participantState.isPaused ? faPlay : faPause}
-                    color="#EAB308"
-                    onClick={() =>
-                      participantState.isPaused
-                        ? actions.resume()
-                        : actions.pause(true)
-                    }
-                    tooltipContent="Hold"
-                  />
-
-                  <ActionButton
-                    icon={faPhoneHangup}
-                    color="#EF4444"
-                    onClick={directCallProps?.onLeaveMeeting}
-                    tooltipContent="Decline"
-                  />
-                </>
-              ) : (
-                <>
-                  <ActionButton
-                    icon={faPause}
-                    color="#EAB308"
-                    onClick={directCallProps?.onWait}
-                    tooltipContent="Wait"
-                  />
-
-                  <ActionButton
-                    icon={faPhoneHangup}
-                    color="#EF4444"
-                    onClick={directCallProps?.onLeaveMeeting}
-                    tooltipContent="Hangup"
-                  />
-                </>
-              )}
-            </div>
-          );
-
-        case WhisperMeetEventEnum.JOIN_SOON:
-          return (
-            <div className="flex items-center gap-4">
-              {directCallData?.userSide === "Receiver" ? (
-                <>
-                  <ActionButton
-                    icon={faEnvelope}
-                    color="#22C55E"
-                    onClick={directCallProps?.onMessage}
-                    tooltipContent="Message"
-                  />
-                  <ActionButton
-                    icon={faPhoneSolid}
-                    color="#22C55E"
-                    onClick={directCallProps?.onJoin}
-                    tooltipContent="Answer"
-                  />
-
-                  <ActionButton
                     icon={faPhoneHangup}
                     color="#EF4444"
                     onClick={directCallProps?.onReject}
-                    tooltipContent="Decline"
+                    tooltipContent="End"
                   />
                 </>
               ) : (
                 <>
-                  <ActionButton
-                    icon={faEnvelope}
-                    color="#22C55E"
-                    onClick={directCallProps?.onMessage}
-                    tooltipContent="Message"
-                  />
-
-                  <ActionButton
-                    icon={faPhoneHangup}
-                    color="#EF4444"
-                    onClick={directCallProps?.onHangup}
-                    tooltipContent="Hangup"
-                  />
-                </>
-              )}
-              {/* <DirectCallActionButtons
-                {...directCallProps}
-                showActionBtnLabel={false}
-                className="bg-[var(--color-warning-light)]"
-              /> */}
-            </div>
-          );
-
-        case WhisperMeetEventEnum.ON_HOLD:
-          return (
-            <div className="flex items-center gap-4">
-              {directCallData?.userSide === "Receiver" ? (
-                <>
-                  <ActionButton
-                    icon={faEnvelope}
-                    color="#22C55E"
-                    onClick={directCallProps?.onMessage}
-                    tooltipContent="Message"
-                  />
-
-                  <ActionButton
-                    icon={faPhoneHangup}
-                    color="#EF4444"
-                    onClick={directCallProps?.onReject}
-                    tooltipContent="Decline"
-                  />
-                </>
-              ) : (
-                <>
-                  <ActionButton
-                    icon={faPhoneSolid}
-                    color="#22C55E"
-                    onClick={directCallProps?.onJoin}
-                    tooltipContent="Answer"
-                  />
-
-                  <ActionButton
-                    icon={faPhoneHangup}
-                    color="#EF4444"
-                    onClick={directCallProps?.onHangup}
-                    tooltipContent="Hangup"
-                  />
-                </>
-              )}
-            </div>
-          );
-        case WhisperMeetEventEnum.RESUMED:
-          return (
-            <div className="flex items-center gap-4">
-              {directCallData?.userSide === "Receiver" ? (
-                <>
-                  <ActionButton
-                    icon={faPhoneSolid}
-                    color="#22C55E"
-                    onClick={directCallProps?.onJoin}
-                    tooltipContent="Answer"
-                  />
-
-                  <Menu
-                    items={[
-                      // {
-                      //   title: "2 Min",
-                      //   icon: faStopwatch,
-                      //   handler: () =>
-                      //     directCallProps?.onJoiningSoon &&
-                      //     directCallProps?.onJoiningSoon(2),
-                      // },
-                      {
-                        title: "5 Min",
-                        icon: faStopwatch,
-                        handler: () =>
-                          directCallProps?.onJoiningSoon &&
-                          directCallProps?.onJoiningSoon(5),
-                      },
-                      {
-                        title: "10 Min",
-                        icon: faStopwatch,
-                        handler: () =>
-                          directCallProps?.onJoiningSoon &&
-                          directCallProps?.onJoiningSoon(10),
-                      },
-                      {
-                        title: "15 Min",
-                        icon: faStopwatch,
-                        handler: () =>
-                          directCallProps?.onJoiningSoon &&
-                          directCallProps?.onJoiningSoon(15),
-                      },
-                    ]}
-                  >
-                    <ActionButton
-                      icon={faPause}
-                      color="#EAB308"
-                      // onClick={onJoiningSoon}
-                      tooltipContent="Join Soon"
-                    />
-                  </Menu>
-
-                  <ActionButton
-                    icon={faPhoneHangup}
-                    color="#EF4444"
-                    onClick={directCallProps?.onReject}
-                    tooltipContent="Decline"
-                  />
-                </>
-              ) : (
-                <>
-                  <ActionButton
-                    icon={faEnvelope}
-                    color="#22C55E"
-                    onClick={directCallProps?.onMessage}
-                    tooltipContent="Message"
-                  />
-
-                  <ActionButton
-                    icon={faPause}
-                    color="#EAB308"
-                    onClick={directCallProps?.onWait}
-                    tooltipContent="Wait"
-                  />
-
                   <ActionButton
                     icon={faPhoneHangup}
                     color="#EF4444"
@@ -970,12 +505,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
           return null;
       }
     },
-    [
-      actions,
-      directCallData?.userSide,
-      directCallProps,
-      participantState.isPaused,
-    ],
+    [directCallData?.userSide, directCallProps],
   );
   const timeStamp = React.useMemo(
     () => directCallData?.meetInfo?.session?.startedAt,
@@ -1009,11 +539,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
               {directCallData?.currentStatus ===
                 WhisperMeetEventEnum.ACCEPTED && (
                 <>
-                  <MeetupTimerDuration
-                    timeStamp={timeStamp}
-                    meetupTimer={meetupTimer}
-                    setMeetupTimer={setMeetupTimer}
-                  />
+                  <CountUpTimer />
                   <Menu items={timerMenu} placement="bottom-end">
                     <Icon
                       className="cursor-pointer"

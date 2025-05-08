@@ -14,7 +14,7 @@ import AudioPlay, {
 
 const IdleReminder = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const { handleRedirect } = useJoinMeetup();
+  const { handleRedirect, handleLeaveMeetup } = useJoinMeetup();
   const [count, { startCountdown, stopCountdown, resetCountdown }] =
     useCountdown({
       countStart: 120,
@@ -33,6 +33,15 @@ const IdleReminder = () => {
   //     audioRef.current.pause();
   //   }
   // }, []);
+
+  const leaveMeetup = () => {
+    try {
+      handleLeaveMeetup();
+      handleRedirect();
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const hideModal = () => {
     pause();
@@ -53,7 +62,7 @@ const IdleReminder = () => {
 
   React.useEffect(() => {
     if (count === 0) {
-      handleRedirect();
+      leaveMeetup();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count]);
@@ -105,7 +114,7 @@ const IdleReminder = () => {
             <Button
               variant="text"
               butSize="sm"
-              onClick={handleRedirect}
+              onClick={leaveMeetup}
               color="default"
             >
               Leave
