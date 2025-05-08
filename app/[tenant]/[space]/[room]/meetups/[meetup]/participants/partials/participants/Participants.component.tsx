@@ -45,9 +45,7 @@ import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import { GuestRequestActionTypes } from "@av-meetup-core/types/guest-request-action.types";
-import {
-  AVMeetupParticipantRoleType,
-} from "@av-meetup-core/enums";
+import { AVMeetupParticipantRoleType } from "@av-meetup-core/enums";
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
@@ -56,6 +54,7 @@ import {
   JoinRequestActionVariables,
   MeetupGuestRequestActionEnum,
 } from "@av-meetup-core/schemas/mutations/join-request-action.graphql";
+import { useUser } from "context/Auth.context";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -342,19 +341,47 @@ const SingleParticipant = ({
   participant: RemoteParticipant;
 }) => {
   const { state } = useMeetup();
-  const { initiate } = useWhisperDataChannel({
-    onInitiated: (e) => {
-      console.log("🔔 Whisper initiated from:", e.callerId);
-      // You could show an incoming whisper UI here
-    },
-  });
+  const { initiate } = useWhisperDataChannel({});
   const { state: participantState } = useMeetupParticipant();
   const participants = state?.remoteParticipant || [];
   const { mute, unmute } = useMuteControl(participants);
   const {
     actions: { pinParticipant, unpinParticipant },
   } = useMeetupParticipant();
+  const { meetupWhisperMeet } = useMeetupContext();
+  const user = useUser();
 
+  // on create whisper call
+  const onCreateWhisperCall = async (member: Member) => {
+    try {
+      meetupWhisperMeet.setWhisperMeetState((pre) => ({
+        ...pre,
+        show: true,
+        userSide: "Caller",
+        callerData: {
+          userId: user?.id,
+          displayName: user?.name,
+          identity: state.localParticipant?.identity,
+          ...user,
+        },
+        receiverData: {
+          ...member,
+          userId: member?.userId,
+          identity: member?.id,
+        },
+      }));
+      await initiate(member?.id);
+      meetupWhisperMeet.setWhisperMeetState((pre) => ({
+        ...pre,
+        actionButDisable: false,
+      }));
+    } catch (error) {
+      console.log(error);
+      notification("error", "Not able to create Direct Call");
+    }
+  };
+
+  // handle pin participant
   const handlePinParticipant = React.useCallback(async () => {
     try {
       await pinParticipant();
@@ -364,6 +391,8 @@ const SingleParticipant = ({
       notification("error", "Not able to pin participant");
     }
   }, [pinParticipant]);
+
+  // handle unpin participant
   const handleUnPinParticipant = React.useCallback(async () => {
     try {
       await unpinParticipant();
@@ -462,7 +491,7 @@ const SingleParticipant = ({
                     icon={faEar}
                     size={25}
                     iconSize={15}
-                    onClick={() => initiate(participant.identity)}
+                    onClick={() => onCreateWhisperCall(userInfo)}
                   />
                 </TippyTooltip>
 
@@ -510,7 +539,7 @@ const SingleParticipant = ({
                 style={{ rotate: "320deg" }}
               />
             ) : null}{" "}
-            {participant?.name || userInfo?.name}
+            {getUserName(userInfo)}
           </p>
         </div>
       </header>

@@ -41,6 +41,25 @@ const useJoinMeetup = (meetId?: string) => {
   const { currentMeetup } = currentMeetups;
   const hasJoinedRef = React.useRef(false);
 
+  const handleLeaveMeetup = async () => {
+    try {
+      await actions.leaveMeetup();
+      await actions.disableCamera();
+      await actions.disableMicrophone();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  const handleEndMeetupForAll = async () => {
+    try {
+      await actions.exitForAll((meetup as string) || "");
+      await actions.disableCamera();
+      await actions.disableMicrophone();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   const handleRedirect = React.useCallback(() => {
     if (chatId) {
       if (meetupCalling?.calling) {
@@ -174,7 +193,14 @@ const useJoinMeetup = (meetId?: string) => {
     }
   }, [meetup, email, currentMeetup?.session?._id, socket]);
 
-  return { loading, handleJoinMeet, handleRedirect, handleJoinMeetForGuest };
+  return {
+    loading,
+    handleJoinMeet,
+    handleRedirect,
+    handleJoinMeetForGuest,
+    handleLeaveMeetup,
+    handleEndMeetupForAll,
+  };
 };
 
 export default useJoinMeetup;

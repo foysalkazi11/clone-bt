@@ -56,19 +56,15 @@ import MeetupTimerDuration, {
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 import { useWhisperDataChannel } from "@av-meetup-react/hooks/useWhisperCalling";
+import { useUser } from "context/Auth.context";
 
 const MeetupWhisperCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
   const [callerRingtone, setCallerRingtone] = useState<HTMLAudioElement | null>(
     null,
   );
-  const { state, actions, service } = useMeetup();
-
-  const { space, room, meetup: meetupId } = useParams();
-  const handleUpdateMeetStatus = useUpdateMeetStatus();
+  const user = useUser();
   const { meetupWhisperMeet } = useMeetupContext();
-  const { startConversation, loading: startConversationLoading } =
-    useStartConversation();
   const {
     state: {
       show,
@@ -99,16 +95,17 @@ const MeetupWhisperCall = () => {
         show: true,
         actionButDisable: false,
         currentStatus: WhisperMeetEventEnum.INITIATED,
-        // receiverData: {
-        //   ...pre?.receiverData,
-        //   userId: data.receiver.userId,
-        //   ...data?.receiver,
-        // },
-        // callerData: {
-        //   ...pre?.callerData,
-        //   userId: data.caller.userId,
-        //   ...data?.caller,
-        // },
+        receiverData: {
+          ...pre?.receiverData,
+          identity: data.receiverId,
+          userId: pre?.receiverData?.userId || user?.id,
+          // ...data?.receiver,
+        },
+        callerData: {
+          ...pre?.callerData,
+          identity: data.callerId,
+          ...data?.metadata,
+        },
         currentFeedbackData: pre?.currentFeedbackData
           ? { ...pre?.currentFeedbackData, ...data }
           : data,
@@ -224,13 +221,26 @@ const MeetupWhisperCall = () => {
         userSide === "Caller" ? "You are Whispering to" : "whispering to you",
       onJoin: async () => {
         endRingtone();
-        await accept(callerData?.userId || currentFeedbackData?.caller?.userId);
+        try {
+          await accept(
+            callerData?.userId,
+            //callerData?.identity,
+          );
+          setWhisperMeetState((pre) => ({
+            ...pre,
+            callViewType: "Banner",
+            currentStatus: WhisperMeetEventEnum.ACCEPTED,
+          }));
+        } catch (error) {
+          console.log(error);
+        }
       },
       onReject: async () => {
         endRingtone();
         try {
           await reject(
-            callerData?.userId || currentFeedbackData?.caller?.userId,
+            callerData?.userId,
+            //callerData?.identity,
           );
           setWhisperMeetState((pre) => ({
             ...pre,
@@ -244,7 +254,8 @@ const MeetupWhisperCall = () => {
         endRingtone();
         try {
           await hang(
-            receiverData?.userId || currentFeedbackData?.receiver?.userId,
+            receiverData?.userId,
+            //receiverData?.identity,
           );
           setWhisperMeetState((pre) => ({
             ...pre,
@@ -258,7 +269,8 @@ const MeetupWhisperCall = () => {
         try {
           endRingtone();
           await reject(
-            callerData?.userId || currentFeedbackData?.caller?.userId,
+            callerData?.userId,
+            //callerData?.identity,
           );
           if (userSide === "Caller") {
             // startConversation([
@@ -305,8 +317,6 @@ const MeetupWhisperCall = () => {
     callerData?.displayName,
     endRingtone,
     accept,
-    currentFeedbackData?.caller?.userId,
-    currentFeedbackData?.receiver?.userId,
     reject,
     setWhisperMeetState,
     hang,
@@ -424,12 +434,6 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
       {
-        title: "Switch to Video",
-        icon: faWebcam,
-        // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
-      },
-      {
         title: "Screen Share",
         icon: faDesktop,
         isSelected: state.isScreenShared,
@@ -438,12 +442,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
             ? actions.stopScreenShare()
             : actions.startScreenShare(),
       },
-      {
-        title: "Add User",
-        icon: faUserPlus,
-        // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
-      },
+
       {
         title: "Pause",
         icon: faCirclePause,
@@ -453,8 +452,6 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
       },
       {
         title: state.isMicrophoneEnabled ? "Mute" : "UnMute",
-        // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
         isSelected: state.isMicrophoneEnabled,
         handler: () => {
@@ -463,26 +460,12 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
             : actions.enableMicrophone();
         },
       },
-      {
-        title: "Leave Call",
-        icon: faRectangleXmark,
-        // isSelected: "TIMER" === meetupTimer,
-        handler: directCallProps?.onLeaveMeeting,
-      },
-      {
-        title: "End For All",
-        icon: faRectangleXmark,
-        // isSelected: "TIMER" === meetupTimer,
-        handler: directCallProps?.onLeaveMeetingForAll,
-      },
     ];
     return menu;
   }, [
     state.isScreenShared,
     state.isMicrophoneEnabled,
     participantState.isPaused,
-    directCallProps?.onLeaveMeeting,
-    directCallProps?.onLeaveMeetingForAll,
     actions,
   ]);
 
@@ -556,11 +539,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
               {directCallData?.currentStatus ===
                 WhisperMeetEventEnum.ACCEPTED && (
                 <>
-                  <MeetupTimerDuration
-                    timeStamp={timeStamp}
-                    meetupTimer={meetupTimer}
-                    setMeetupTimer={setMeetupTimer}
-                  />
+                  <CountUpTimer />
                   <Menu items={timerMenu} placement="bottom-end">
                     <Icon
                       className="cursor-pointer"
