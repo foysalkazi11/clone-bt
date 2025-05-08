@@ -1,13 +1,14 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { playRingtone } from "utils/ui/playNotification";
+import { useRouter } from 'next/navigation';
 import {
   directCallDefaultData,
   DirectCallState,
   useMeetupContext,
 } from "context/Meetup.context";
-import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
+import { useMeetup, useMeetupParticipant, useMeetupService } from "@av-meetup-react/contexts";
 import MeetupCallCard, {
   ActionButton,
   DirectCallActionButtons,
@@ -53,6 +54,9 @@ import MeetupTimerDuration, {
 } from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
+import useJoinMeetup
+  from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
+import { useAcceptOrDenyJoinRequest } from "../../../hooks/api/meetup/useAcceptOrDenyJoinRequest";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
@@ -549,7 +553,7 @@ const MeetupDirectCall = () => {
         if (userSide === "Caller") {
           info = {
             title: `You are on a call with ${receiverData?.displayName}`,
-            description: "Call action within timmer menu",
+            description: "Call action within timer menu",
           };
         } else {
           info = {
@@ -685,8 +689,16 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     "meetupTimer",
     "DURATION",
   );
+  const router = useRouter();
+  const { space, tenant, meetup: meetupId } = useParams();
   const { state, actions } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
+
+  const screenShare = () => {
+    router.push(
+      `/${tenant}/${space}/meetups/${directCallData.currentFeedbackData.callId}/stream`,
+    );
+  };
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
@@ -700,11 +712,16 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         title: "Screen Share",
         icon: faDesktop,
         isSelected: state.isScreenShared,
-        handler: () =>
-          state.isScreenShared
-            ? actions.stopScreenShare()
-            : actions.startScreenShare(),
+        handler: () => {
+          if (state.isScreenShared) {
+            actions.stopScreenShare();
+          } else {
+            actions.startScreenShare();
+            screenShare();
+          }
+        },
       },
+
       {
         title: "Add User",
         icon: faUserPlus,
