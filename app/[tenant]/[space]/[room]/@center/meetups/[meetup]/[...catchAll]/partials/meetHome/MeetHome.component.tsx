@@ -81,7 +81,6 @@ const MeetHome = () => {
 const Layout = () => {
   const { state } = useMeetup();
   const gridRef = React.useRef<HTMLDivElement>(null);
-  // console.log("presenters", state.presenters);
   const [activePresenter, setActivePresenter] = React.useState("");
   const {
     showHideTilesState,
@@ -137,33 +136,25 @@ const Layout = () => {
 
   useEffect(() => {
     if (state?.presenters?.length) {
-      setActivePresenter(state.presenters[0]?.identity);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => {
-    if (state?.presenters?.length) {
       setMeetupParticipantLayout("screenShare");
+      const match = state.presenters.find(
+        (p) => p.identity === activePresenter,
+      );
+      if (!match) {
+        setActivePresenter(state.presenters[0]?.identity);
+        setShowHideTileState(showHideTilesDefaultValue);
+      }
     } else {
+      setActivePresenter(""); // No presenter
       setMeetupParticipantLayout("normal");
       setShowHideTileState(showHideTilesDefaultValue);
     }
   }, [
+    activePresenter,
     setMeetupParticipantLayout,
     setShowHideTileState,
-    state?.presenters?.length,
+    state.presenters,
   ]);
-
-  useEffect(() => {
-    if (state?.presenters?.length) {
-      setActivePresenter((prev) => {
-        const match = state.presenters.find((p) => p.identity === prev);
-        return match?.identity || state.presenters[0]?.identity;
-      });
-    } else {
-      setActivePresenter(""); // No presenter
-    }
-  }, [state.presenters]);
 
   // [state.localParticipant, ...(state.remoteParticipant || [])]
   if (state.presenters.length) {
@@ -205,24 +196,25 @@ const Layout = () => {
               ${toolbarPosition === "Dock Bottom" && styles[`meetupGridContainer__presentersBottomView--whenToolbarBottom`]}
              `}
           >
-            {state.presenters.map(
-              (screenShare, index) =>
-                screenShare?.identity !== activePresenter && (
-                  <div
-                    key={screenShare?.identity}
-                    className={`${styles[`meetupGridContainer__presentersBottomView__presenter`]}`}
-                    onClick={() => setActivePresenter(screenShare?.identity)}
-                  >
-                    <MeetupParticipantProvider participant={screenShare}>
-                      <ParticipantScreenShareContainer
-                        layoutMode={actualLayoutMode}
-                        activeScreen={false}
-                        showFullScreenIcon={false}
-                      />
-                    </MeetupParticipantProvider>
-                  </div>
-                ),
-            )}
+            {state.presenters
+              ?.filter(
+                (screenShare) => screenShare?.identity !== activePresenter,
+              )
+              .map((screenShare, index) => (
+                <div
+                  key={screenShare?.identity}
+                  className={`${styles[`meetupGridContainer__presentersBottomView__presenter`]}`}
+                  onClick={() => setActivePresenter(screenShare?.identity)}
+                >
+                  <MeetupParticipantProvider participant={screenShare}>
+                    <ParticipantScreenShareContainer
+                      layoutMode={actualLayoutMode}
+                      activeScreen={false}
+                      showFullScreenIcon={false}
+                    />
+                  </MeetupParticipantProvider>
+                </div>
+              ))}
             <Icon
               className={styles.meetupGridContainer__horizontalLine}
               icon={faHorizontalRule}
