@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useMeetupDataChannel } from "./useMeetupDataChannel";
 import {
+  MeetupDataChannels,
   ParticipantMetadata,
   WhisperAccepted,
   WhisperHanged,
@@ -10,18 +11,27 @@ import {
   WhisperRejected,
 } from "@av-meetup-core/types/meetup-data-channel";
 import { useObservable } from "./useObservable";
+import { AVWhisperParticipant } from "@av-meetup-core/objects";
 
-interface WhisperDataChannel {
-  onInitiated?:(e:WhisperInitiated)=>void;
-  onAccepted?:(e:WhisperAccepted)=>void;
-  onHanged?:(e:WhisperHanged)=>void;
-  onRejected?:(e:WhisperRejected)=>void;
+type WhisperEmitEvent =
+  | "whisper-offer"
+  | "whisper-answer"
+  | "whisper-ice"
+  | "initiated"
+  | "accepted"
+  | "rejected"
+  | "hanged";
 
+interface WhisperEventHandlers {
+  onInitiated?: (e: WhisperInitiated) => void;
+  onAccepted?: (e: WhisperAccepted) => void;
+  onHanged?: (e: WhisperHanged) => void;
+  onRejected?: (e: WhisperRejected) => void;
 }
 
-export function useWhisperDataChannel(args:WhisperDataChannel) {
+export function useWhisperDataChannel(args:WhisperEventHandlers) {
   const { state, actions } = useMeetup();
-  const { emit, events } = useMeetupDataChannel("whisper");
+  const { emit, events } = useMeetupDataChannel<MeetupDataChannels, "whisper">("whisper");
 
   const handleStartWhisper = useCallback(
     (participantId: string) => {
@@ -49,40 +59,68 @@ export function useWhisperDataChannel(args:WhisperDataChannel) {
     async (receiverId: string) => {
       if (!state.localParticipant) return;
 
-      console.log("📤 Initiating whisper event");
-
       const callerId = state.localParticipant.identity;
-      let metadata: ParticipantMetadata | undefined;
+      const peer = new RTCPeerConnection();
 
-      try {
-        metadata = JSON.parse(state.localParticipant.metadata || '{}') as ParticipantMetadata;
-      } catch (e) {
-        console.warn("⚠️ Failed to parse participant metadata:", e);
-      }
+      peer.onicecandidate = (event) => {
+        if (event.candidate) {
+          emit("whisper-ice", {
+            event: "whisper-ice",
+            data: { candidate: event.candidate.toJSON() },
+            senderId: callerId,
+            receiverId,
+          });
+        }
+      };
 
-      const message: WhisperInitiated = { callerId, receiverId, metadata };
+      const offer = await peer.createOffer();
+      await peer.setLocalDescription(offer);
 
-      try {
-        emit("initiated", message);
-        console.log("✅ Whisper initiated:", message);
-      } catch (error) {
-        console.error("❌ Error emitting whisper:", error);
-      }
+      emit("whisper-offer", {
+        event: "whisper-offer",
+        data: { offer: JSON.stringify(offer) },
+        senderId: callerId,
+        receiverId,
+      });
+
+      // Store peer locally if needed (map[receiverId] = peer)
     },
     [state.localParticipant, emit],
   );
 
-
-
   const accept = useCallback(
-    async (callerId: string) => {
+    async (callerId: string, offer: string) => {
       if (!state.localParticipant) return;
 
       const receiverId = state.localParticipant.identity;
-      const message: WhisperAccepted = { callerId, receiverId };
+      const peer = new RTCPeerConnection();
 
-      await emit("accepted", message);
+      peer.onicecandidate = (event) => {
+        if (event.candidate) {
+          emit("whisper-ice", {
+            event: "whisper-ice",
+            data: { candidate: event.candidate.toJSON() },
+            senderId: receiverId,
+            receiverId: callerId,
+          });
+        }
+      };
+
+      await peer.setRemoteDescription(new RTCSessionDescription(JSON.parse(offer)));
+
+      const answer = await peer.createAnswer();
+      await peer.setLocalDescription(answer);
+
+      emit("whisper-answer", {
+        event: "whisper-answer",
+        data: { answer: JSON.stringify(answer) },
+        senderId: receiverId,
+        receiverId: callerId,
+      });
+
       handleStartWhisper(callerId);
+
+      // Store peer locally if needed
     },
     [state.localParticipant, emit, handleStartWhisper],
   );
@@ -94,7 +132,7 @@ export function useWhisperDataChannel(args:WhisperDataChannel) {
       const receiverId = state.localParticipant.identity;
       const message: WhisperRejected = { callerId, receiverId };
       handleStopWhisper(state.localParticipant.identity);
-      await emit("rejected", message);
+      emit("rejected", message);
     },
     [state.localParticipant, emit],
   );
@@ -106,7 +144,7 @@ export function useWhisperDataChannel(args:WhisperDataChannel) {
       const callerId = state.localParticipant.identity;
       const message: WhisperHanged = { callerId, receiverId };
       handleStopWhisper(state.localParticipant.identity);
-      await emit("hanged", message);
+      emit("hanged", message);
     },
     [state.localParticipant, emit],
   );
