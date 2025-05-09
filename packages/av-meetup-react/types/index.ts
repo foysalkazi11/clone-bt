@@ -6,4 +6,4 @@ export * from "./preview-context.types";
 export * from "./peek-context.types";
 export * from "./meetup-data-channel";
 export * from "./meetup-data-channel-types";
-export * from "./meetup-data-channel-whisper";
+export * from "./meetup-text-streams-whisper";

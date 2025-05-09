@@ -97,14 +97,14 @@ const MeetupWhisperCall = () => {
         currentStatus: WhisperMeetEventEnum.INITIATED,
         receiverData: {
           ...pre?.receiverData,
-          identity: data.receiverId,
+          identity: data.payload.receiverIdentity,
           userId: pre?.receiverData?.userId || user?.id,
           // ...data?.receiver,
         },
         callerData: {
           ...pre?.callerData,
-          identity: data.callerId,
-          ...data?.metadata,
+          identity: data.payload.callerIdentity,
+          ...data?.payload.metadata,
         },
         currentFeedbackData: pre?.currentFeedbackData
           ? { ...pre?.currentFeedbackData, ...data }

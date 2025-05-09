@@ -63,7 +63,6 @@ export interface MeetupContextType {
   subjects: MeetupLiveSubject;
   observers: MeetupLiveObservable;
   service?: Omit<MeetupService, "joinMeetup" | "exitForAll" | "changeLayout">;
-  whisperRoom?: AVWhisperRoom; // ✅ Added Whisper Room support
 }
 
 // ✅ Default Actions Implementation
@@ -76,7 +75,11 @@ const defaultActions: MeetupActions = {
     console.log("changeLayout:", data);
     return {} as AVMeetup;
   },
-  joinMeetup: async (meetupId: string, spaceId: string,   options?: {audio?:boolean, video?:boolean}) => {
+  joinMeetup: async (
+    meetupId: string,
+    spaceId: string,
+    options?: { audio?: boolean; video?: boolean },
+  ) => {
     console.log("joinMeetup:", meetupId, spaceId);
     return {} as JoinMeetupResponse["joinMeetup"];
   },
@@ -153,5 +156,4 @@ export const MeetupContext = createContext<MeetupContextType>({
     activityObserver: new Observable<boolean>(),
     meetupEndObserver: new Observable<MeetupEndReminder>(),
   },
-  whisperRoom: undefined, // ✅ Default to `undefined`, will be initialized in `MeetupProvider`
 });

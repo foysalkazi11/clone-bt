@@ -32,6 +32,7 @@ import {
   MeetupDataChannelEvents,
   MeetupDataChannelEventsMessage,
 } from "@av-meetup-react/types/meetup-data-channel";
+import { AVWhisperRoom } from "@av-meetup-core/objects";
 
 export interface RoomInput {
   name: string;
@@ -61,6 +62,7 @@ export interface MeetupState {
   localParticipant?: LocalParticipant;
   remoteParticipant: RemoteParticipant[];
   room?: Room;
+  whisperRoom?: AVWhisperRoom;
   activeDeviceMap: Partial<ActiveDeviceMap>;
   localTracks: LocalTrack<Track.Kind>[];
   layout: string;
@@ -88,7 +90,7 @@ export interface MeetupActions {
   joinMeetup: (
     meetupId: string,
     spaceId: string,
-       options?: {audio?:boolean, video?:boolean}
+    options?: { audio?: boolean; video?: boolean },
   ) => Promise<JoinMeetupResponse["joinMeetup"]>;
   joinMeetupAsGuest: (
     data: GuestJoinMeetupInput,
@@ -136,7 +138,7 @@ export interface MeetupActions {
     options?: DataPublishOptions,
   ): Promise<void>;
   startWhisper(participantId: string): void; // ✅ Added Whisper function
-  stopWhisper(participantId: string): void; 
+  stopWhisper(participantId: string): void;
 }
 
 export type Identifier = {
