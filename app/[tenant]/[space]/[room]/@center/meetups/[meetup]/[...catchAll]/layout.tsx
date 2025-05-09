@@ -3,6 +3,7 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import React, { PropsWithChildren, useEffect, useState } from "react";
 import styles from "./layout.module.scss";
+import { usePathname } from "next/navigation";
 export type ToolbarPositionType = "Show - Hide" | "Dock Top" | "Dock Bottom";
 export type MeetupParticipantLayout =
   | "normal"
@@ -36,16 +37,24 @@ export type MeetupLayoutContentProps = {
   setShowHideTileState: React.Dispatch<
     React.SetStateAction<ShowHideTilesState>
   >;
+  isArchivePage: boolean;
+  isShelfDetailsPage: boolean;
 };
 
-const MeetupLayoutContext = React.createContext<MeetupLayoutContentProps>({
+const meetupLayoutContentDefaultData: MeetupLayoutContentProps = {
   setToolbarPosition: () => {},
   toolbarPosition: "Show - Hide",
   meetupParticipantLayout: "normal",
   setMeetupParticipantLayout: () => {},
   showHideTilesState: showHideTilesDefaultValue,
   setShowHideTileState: () => {},
-});
+  isArchivePage: false,
+  isShelfDetailsPage: false,
+};
+
+const MeetupLayoutContext = React.createContext<MeetupLayoutContentProps>(
+  meetupLayoutContentDefaultData,
+);
 
 const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
   const { children } = props;
@@ -56,6 +65,16 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
   const [showHideTilesState, setShowHideTileState] =
     React.useState<ShowHideTilesState>(showHideTilesDefaultValue);
   const isMd = useMediaQuery("md");
+  const pathName = usePathname();
+  const isArchivePage = React.useMemo(
+    () => pathName.includes("archive"),
+    [pathName],
+  );
+  const isShelfDetailsPage = React.useMemo(
+    () => pathName.includes("shelves") && pathName.includes("media"),
+    [pathName],
+  );
+
   return (
     <MeetupLayoutContext.Provider
       value={{
@@ -65,6 +84,8 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
         meetupParticipantLayout,
         showHideTilesState,
         setShowHideTileState,
+        isArchivePage,
+        isShelfDetailsPage,
       }}
     >
       {children}

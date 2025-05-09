@@ -56,7 +56,7 @@ const MediaUpload = dynamic(
 );
 
 interface MediaListProps extends PageProps {
-  onShowComments: (shelfId: string, mediaId: string) => void;
+  onShowComments?: (shelfId: string, mediaId: string) => void;
 }
 const MediaList = (props: MediaListProps) => {
   const { searchParams, onShowComments } = props;

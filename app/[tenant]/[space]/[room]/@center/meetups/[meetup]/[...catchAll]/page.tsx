@@ -15,13 +15,14 @@ import getCenterWidth, {
   getCenterWidthForMeetup,
 } from "utils/ui/getCenterWidth";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import AppsView from "./partials/appsView/AppsView.component";
 import useSwipe from "library/swipeable";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
-  const { toolbarPosition } = useMeetupLayout();
+  const { toolbarPosition, isArchivePage, isShelfDetailsPage } =
+    useMeetupLayout();
   const viewStatus = props?.searchParams["viewStatus"];
   const isMd = useMediaQuery("md");
   const isLg = useMediaQuery("lg");
@@ -43,32 +44,75 @@ const MeetupLayout = (props: PageProps) => {
 
   if (!userMeetupStatus.isPreviewed) return <MeetupLanding />;
 
+  const isMeetupHide = isArchivePage || isShelfDetailsPage;
+
   return (
     <div
       style={getCenterWidthForMeetup(left, right, isMd, isLg)}
       {...centerPanel}
-      className={styles.meetup}
+      className={`${styles.meetup} ${isMeetupHide && "!pt-0"}`}
     >
-      {toolbarPosition === "Show - Hide" && <Toolbar />}
-      {toolbarPosition === "Dock Top" && <Toolbar />}
+      <div className={` ${isMeetupHide && "!h-0 !overflow-hidden"}`}>
+        {!isMeetupHide && toolbarPosition === "Show - Hide" && <Toolbar />}
+        {!isMeetupHide && toolbarPosition === "Dock Top" && <Toolbar />}
 
-      <MeetHome />
-      {toolbarPosition === "Dock Bottom" && <Toolbar />}
-      <IdleReminder />
-      <EdnReminder />
-      <AcceptOrRejectGuestRequestReminder />
+        <MeetHome />
+        {!isMeetupHide && toolbarPosition === "Dock Bottom" && <Toolbar />}
+        <IdleReminder />
+        <EdnReminder />
+        <AcceptOrRejectGuestRequestReminder />
 
-      <AppsView
-        pageProps={props}
-        pathName={pathName}
-        // NotionEmbed={NotionEmbed}
-        // GoogleDrive={GoogleDrive}
-      />
+        <AppsView
+          pageProps={props}
+          pathName={pathName}
+          // NotionEmbed={NotionEmbed}
+          // GoogleDrive={GoogleDrive}
+        />
+      </div>
+      {isArchivePage && <ShelfPageContent pageProps={props} />}
+      {isShelfDetailsPage && <ShelfDetailsContent pageProps={props} />}
     </div>
   );
 };
 
 export default MeetupLayout;
+
+import MediaList from "@atomic/pages/shelves/partials/MediaList";
+import useGetAMediaData from "hooks/interface/useGetAMediaData";
+import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
+
+const ShelfPageContent = ({ pageProps }: { pageProps: PageProps }) => {
+  return (
+    <main className="bg-[var(--background-light)] border border-bor-regular border-t-0 h-full max-h-[calc(100vh-60px)]">
+      <MediaList {...pageProps} />
+    </main>
+  );
+};
+const ShelfDetailsContent = ({ pageProps }: { pageProps: PageProps }) => {
+  const pathName = usePathname();
+  const shelvesId = pathName.match(/\/shelves\/([^/]+)/)?.[1];
+  const mediaId = pathName.match(/\/media\/([^/]+)/)?.[1];
+
+  const { data } = useGetAMediaData(mediaId || "");
+  const router = useRouter();
+  return (
+    <main className="bg-[var(--background-light)] border border-bor-regular border-t-0 h-full max-h-[calc(100vh-60px)] relative overflow-hidden">
+      <EmbedViewer
+        content={{
+          ...data?.getAMediaVersionData.mediaInfo!,
+          contentFrom: "archive",
+          versionId: data?.getAMediaVersionData._id!,
+          // mediaId: mediaId // Commented out to avoid error
+        }}
+        contentFrom="archive"
+        // mediaId={mediaId} // Commented out to avoid error
+        show={false}
+        onShow={() => {}}
+        onHide={() => router.back()}
+      />
+    </main>
+  );
+};
 
 // import NotionEmbed from "@atomic/templates/notionCenter/page";
 // import GoogleDrive from "@atomic/templates/googleDriveCenter/page";
