@@ -1,8 +1,8 @@
 import { Subject } from "rxjs";
+import { RefObject } from "react";
 
 export class AVWhisperParticipant {
   readonly iceCandidateSubject: Subject<RTCIceCandidate> = new Subject();
-  readonly offerSubject: Subject<RTCSessionDescriptionInit> = new Subject();
   private terminated: boolean = false;
   public peer?: RTCPeerConnection;
   private pendingIceCandidates: RTCIceCandidateInit[] = [];
@@ -14,7 +14,7 @@ export class AVWhisperParticipant {
   public remoteAudioTrack?: MediaStreamTrack;
   constructor(
     public readonly identity: string,
-    private readonly container: HTMLDivElement,
+    private readonly container: RefObject<HTMLDivElement>,
     private readonly configuration?: RTCConfiguration,
   ) {
     this.remoteMediaStream = new MediaStream();
@@ -26,10 +26,10 @@ export class AVWhisperParticipant {
     this.audioElement.style.display = "none";
     this.audioElement.muted = false;
 
-    this.container.append(this.audioElement);
+    this.container.current?.append(this.audioElement);
     console.log(
       ` Audio element created for participant: ${this.identity}`,
-      this.container,
+      this.container.current,
     );
   }
 
@@ -68,12 +68,15 @@ export class AVWhisperParticipant {
       this.onIceConnectionStateChange,
     );
 
+    await this.createTracks(this.peer);
+
     // //  Create and store DataChannel for Messaging
     this.dataChannel = this.peer.createDataChannel("messaging");
     this.dataChannel.addEventListener("message", console.log);
     this.setupDataChannel(this.dataChannel);
     console.log("create datachannel");
   }
+
   async createTracks(peer: RTCPeerConnection) {
     try {
       // Get local audio track
@@ -83,17 +86,19 @@ export class AVWhisperParticipant {
       const audioTrack = stream.getAudioTracks()[0];
 
       if (audioTrack) {
-        const senders = peer.getSenders();
+        // 🔇 Disable the local track before adding it if needed
+        audioTrack.enabled = false; // <--- 👈 This is what you wanted to do
 
+        const senders = peer.getSenders();
         if (!senders.some((sender) => sender.track?.id === audioTrack.id)) {
-          // Optionally disable the track: audioTrack.enabled = false;
           peer.addTrack(audioTrack, stream);
-          console.log("Local Audio Track Added for Whisper");
+          console.log("🔇 Local Audio Track Added but Muted for Whisper");
         } else {
           console.warn("Audio track already exists in the peer connection.");
         }
-      } else {
-        console.warn("No audio track found in local stream.");
+
+        // Save local stream reference for mute/unmute toggling
+        this.localMediaStream = stream;
       }
 
       return stream; // Optional: return stream for external use
@@ -103,15 +108,25 @@ export class AVWhisperParticipant {
     }
   }
 
-  async createOffer(peer: RTCPeerConnection, offerSubject: any) {
+  async createOffer(options?: RTCOfferOptions) {
     try {
-      const offer = await peer?.createOffer();
-      await peer?.setLocalDescription(offer);
-      // Optionally log the SDP: console.log("Sending SDP Offer:", offer.sdp);
-      offerSubject.next(offer);
+      const offer = await this.peer?.createOffer(options);
+      if(offer){
+        await this.peer?.setLocalDescription(offer);
+      }
+      return offer;
     } catch (error) {
       console.error("Error creating SDP Offer:", error);
+      return
     }
+  }
+
+  public async addLocalTracksToPeerConnection() {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((track) => {
+      this.getPeerConnection()?.addTrack(track, stream);
+    });
+    this.localMediaStream = stream;
   }
 
   /** Clears previous remote tracks */
@@ -148,9 +163,35 @@ export class AVWhisperParticipant {
     }
   }
 
+  async addOffer(offer: RTCSessionDescriptionInit) {
+    try {
+      await this.peer?.setRemoteDescription(new RTCSessionDescription(offer))
+      //  Process pending ICE candidates
+      this.pendingIceCandidates.forEach((candidate) => {
+        console.log("🔹 Adding Pending ICE Candidate:", candidate);
+        this.peer?.addIceCandidate(new RTCIceCandidate(candidate));
+      });
+      this.pendingIceCandidates = [];
+    } catch (e) {
+      return
+    }
+  }
+
+  async createAnswer(options?: RTCAnswerOptions) {
+    try {
+      const answer = await this.peer?.createAnswer(options)
+      if(answer){
+        await this.peer?.setLocalDescription(answer)
+      }
+      return answer
+    } catch (e) {
+      return
+    }
+  }
+
   /** Handles SDP Answer */
   async addAnswer(answer: RTCSessionDescriptionInit) {
-    console.log(" Received SDP Answer:", answer);
+    console.log(`📥 [${this.identity}] Received SDP Answer:`, answer);
     try {
       await this.peer?.setRemoteDescription(new RTCSessionDescription(answer));
       console.log(" SDP Answer Set as Remote Description");
@@ -203,7 +244,7 @@ export class AVWhisperParticipant {
     }
 
     //  Find and mute the audio element in the container
-    const audioElement = this.container.querySelector(
+    const audioElement = this.container.current?.querySelector(
       "audio",
     ) as HTMLAudioElement;
     console.log(" Audio element unmuted. before", audioElement);
@@ -246,17 +287,6 @@ export class AVWhisperParticipant {
     }
 
     console.log("Remote Stream:", this.remoteMediaStream);
-    // Output
-    // Remote Stream:
-    //   MediaStream {id: '1489bba5-4737-4153-858b-b1b0b85eeb12', active: false, onaddtrack: null, onremovetrack: null, onactive: null, …}
-    // active:false
-    // id:"1489bba5-4737-4153-858b-b1b0b85eeb12"
-    // onactive:null
-    // onaddtrack:null
-    // oninactive:null
-    // onremovetrack:null
-    // [[Prototype]]:MediaStream
-
     setTimeout(() => {
       this.audioElement
         .play()
@@ -281,10 +311,13 @@ export class AVWhisperParticipant {
     this.peer?.close();
   }
 
-  private reconnect() {
+  private async reconnect() {
     if (this.terminated) return;
-    console.log("Reconnecting...");
+
+    console.log("🔁 Reconnecting Whisper...");
     this.pendingIceCandidates = [];
+
+    await this.connect(); // optionally reuse `connect()` logic
   }
 
   onTrack = (event: RTCTrackEvent) => {
@@ -296,27 +329,17 @@ export class AVWhisperParticipant {
       console.log("Remote audio track added to media stream", event.track);
     }
 
-    console.log(
-      "Remote Audio Tracks:",
-      this.remoteMediaStream.getAudioTracks(),
-    );
-
-    //
-    // this.remoteMediaStream.addTrack(event.track);
-    // console.log(
-    //   "Remote media stream tracks:",
-    //   this.remoteMediaStream.getAudioTracks(),
-    // );
+    console.log("Remote Audio Tracks:", this.remoteMediaStream.getAudioTracks());
   };
   /** Handles ICE Candidate */
   private onIceCandidate = (event: RTCPeerConnectionIceEvent) => {
-    if (event.candidate) {
-      console.log("📡 ICE Candidate Generated:", event.candidate);
-      this.iceCandidateSubject.next(event.candidate);
-    } else {
-      console.log(" ICE Candidate gathering complete.");
-    }
-  };
+      if (event.candidate) {
+        console.log(`🔷 [${this.identity}] ICE Candidate Found:`, event.candidate);
+        this.iceCandidateSubject.next(event.candidate);
+      } else {
+        console.log(`🔷 [${this.identity}] ICE Gathering Complete`);
+      }
+    };
 
   private onIceConnectionStateChange = () => {
     if (!this.peer) {

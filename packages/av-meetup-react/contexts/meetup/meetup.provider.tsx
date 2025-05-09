@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, PropsWithChildren } from "react";
+import { Component, createRef, PropsWithChildren } from "react";
 import { AVWhisperRoom } from "@av-meetup-core/objects";
 import {
   createLocalAudioTrack,
@@ -18,7 +18,6 @@ import {
 
 import {
   BehaviorSubject,
-  debounceTime,
   distinctUntilChanged,
   map,
   startWith,
@@ -160,6 +159,8 @@ export class MeetupProvider extends Component<
     ),
     meetupEndObserver: this.meetupEndStatus$.asObservable(),
   };
+
+  whisperContaierRef = createRef<HTMLDivElement>()
 
   constructor(props: MeetupProviderProps) {
     super(props);
@@ -652,8 +653,9 @@ export class MeetupProvider extends Component<
   ) {
     try {
       const { room, localTracks } = await this.setupRoomAndTracks();
-
       if (room) {
+        this.whisperRoom = new AVWhisperRoom(room, this.whisperContaierRef, this.actions);
+        console.log("✅ WhisperRoom connectRoom initialized successfully.");
         this.roomConnectListeners(room);
         await room.connect(serverUri, token, { autoSubscribe: true });
 
@@ -677,15 +679,7 @@ export class MeetupProvider extends Component<
 
         // ✅ After successful connection, initialize Whisper Room
         console.log("✅ Room connected! Creating WhisperRoom...");
-        const container = document.getElementById(
-          "audio-container",
-        ) as HTMLDivElement;
-        if (container) {
-          this.whisperRoom = new AVWhisperRoom(room, container, this.actions);
-          console.log("✅ WhisperRoom connectRoom initialized successfully.");
-        } else {
-          console.error("🚨 Error: 'audio-container' not found!");
-        }
+
 
         this.setState((prevState) => ({
           externalState: {
@@ -714,12 +708,25 @@ export class MeetupProvider extends Component<
     this.dataChannel.reset();
   };
 
+  onParticipantsConnected = (participant: RemoteParticipant)=>{
+    console.log("onParticipantsConnected");
+    this.onParticipantsChanged()
+    this.whisperRoom?.onParticipantConnected(participant);
+  }
+
+  onParticipantsDisconnected = (participant: RemoteParticipant)=>{
+    console.log("onParticipantsDisconnected");
+    this.onParticipantsChanged()
+    this.whisperRoom?.onParticipantDisconnected(participant);
+
+  }
+
   attachRoomListeners(room: Room) {
     room
       .on(RoomEvent.Connected, this.onParticipantsChanged)
       .on(RoomEvent.Disconnected, this.disconnectHandler)
-      .on(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
-      .on(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
+      .on(RoomEvent.ParticipantConnected, this.onParticipantsConnected)
+      .on(RoomEvent.ParticipantDisconnected, this.onParticipantsDisconnected)
       .on(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackPublished, this.onParticipantsChanged)
@@ -745,8 +752,8 @@ export class MeetupProvider extends Component<
     room
       .off(RoomEvent.Connected, this.onParticipantsChanged)
       .off(RoomEvent.Disconnected, this.disconnectHandler)
-      .off(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
-      .off(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
+      .off(RoomEvent.ParticipantConnected, this.onParticipantsConnected)
+      .off(RoomEvent.ParticipantDisconnected, this.onParticipantsDisconnected)
       .off(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackPublished, this.onParticipantsChanged)
@@ -813,7 +820,10 @@ export class MeetupProvider extends Component<
     kind?: DataPacket_Kind,
     topic?: string,
   ) => {
-    if (topic === AvRoomDataChannelTopics.RoomEvents) {
+    console.log("onDataReceived", payload, participant, kind, topic);
+    if(topic === AvRoomDataChannelTopics.WhisperEvents) {
+      this.whisperRoom?.onDataReceived(payload, participant, kind, topic);
+    } else if (topic === AvRoomDataChannelTopics.RoomEvents) {
       try {
         const decodedMessage = new TextDecoder().decode(payload);
         const message: DataMessageInterface<any> = JSON.parse(decodedMessage);
@@ -1763,9 +1773,9 @@ export class MeetupProvider extends Component<
           whisperRoom: this.whisperRoom, // ✅ Expose WhisperRoom
         }}
       >
-        <div id="audio-container" /> {/* ✅ Whisper audio container */}
+        <div ref={this.whisperContaierRef} id="audio-container" />
         <MeetupAudioStreams />
-        {this.props.children}
+        {children}
       </MeetupContext.Provider>
     );
   }
