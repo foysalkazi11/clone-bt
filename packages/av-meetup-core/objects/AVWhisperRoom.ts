@@ -8,11 +8,13 @@ import { AVWhisperParticipant } from "./AVWhisperParticipant";
 import {
   MeetupActions,
   MeetupTextStreamEvents,
+  WhisperAcceptedEvent,
   WhisperAnswerEvent,
   WhisperHangedEvent,
   WhisperIceCandidateEvent,
   WhisperMessageEvent,
   WhisperOfferEvent,
+  WhisperRejectedEvent,
 } from "@av-meetup-react/types";
 import { RefObject } from "react";
 import {
@@ -574,6 +576,26 @@ export class AVWhisperRoom {
     }
   }
 
+  private handleWhisperAccepted(
+    data: WhisperAcceptedEvent,
+    participantInfo: { identity: string },
+  ) {
+    console.log(" Whisper Message Received:", data, participantInfo);
+    if (participantInfo?.identity) {
+      this.startWhisperReceiver(participantInfo?.identity);
+    }
+  }
+
+  private handleWhisperRejected(
+    data: WhisperRejectedEvent,
+    participantInfo: { identity: string },
+  ) {
+    console.log(" Whisper Message Received:", data, participantInfo);
+    if (participantInfo?.identity) {
+      this.stopWhisperReceiver(participantInfo?.identity);
+    }
+  }
+
   async emitData<EventType extends keyof MeetupTextStreamWhisperEvents>(
     event: EventType,
     data: MeetupTextStreamWhisperEvents[EventType],
@@ -586,6 +608,7 @@ export class AVWhisperRoom {
     sendTextOptions.onProgress = (progress) => {
       console.log("emitData progress", progress);
     };
+    console.log("Options: ", sendTextOptions);
     const message = JSON.stringify({ event, data });
 
     console.log("emitDataMessage", message, sendTextOptions);
@@ -618,7 +641,7 @@ export class AVWhisperRoom {
 
     switch (message.event) {
       case "offer":
-        this.handleWhisperOffer(message.data, participantInfo);
+        await this.handleWhisperOffer(message.data, participantInfo);
         break;
       case "answer":
         this.handleWhisperAnswer(message.data, participantInfo);
@@ -628,6 +651,12 @@ export class AVWhisperRoom {
         break;
       case "hanged":
         this.handleWhisperHanged(message.data, participantInfo);
+        break;
+      case "accepted":
+        this.handleWhisperAccepted(message.data, participantInfo);
+        break;
+      case "rejected":
+        this.handleWhisperRejected(message.data, participantInfo);
         break;
     }
   };

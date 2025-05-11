@@ -28,30 +28,10 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
     return state.whisperRoom?.emitter;
   }, [state.whisperRoom]);
 
-  const handleStartWhisper = useCallback(
-    (participantId: string) => {
-      if (!actions.startWhisper) {
-        console.error("🚨 startWhisper function not available in context!");
-        return;
-      }
-      actions.startWhisper(participantId);
-    },
-    [actions, state?.remoteParticipant],
-  );
-
-  const handleStopWhisper = (participantId: string) => {
-    console.log("🛑 Stopping Whisper for:", participantId);
-    if (!actions.stopWhisper) {
-      console.error("🚨 stopWhisper function not available in context!");
-      return;
-    }
-    actions.stopWhisper(participantId);
-  };
-
   const initiate = useCallback(
     async (identity: string) => {
       if (!state.localParticipant) return;
-
+      console.log("🤝 Initiating whisper call with:", identity);
       console.log("📤 Initiating whisper event");
 
       let metadata: ParticipantMetadata | undefined;
@@ -75,6 +55,8 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
         state.whisperRoom?.emitData("initiated", message, {
           destinationIdentities: [identity],
         });
+        console.log("destinationIdentities: ", identity);
+
         console.log("✅ Whisper initiated:", message);
       } catch (error) {
         console.error("❌ Error emitting whisper:", error);
@@ -92,9 +74,9 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
       state.whisperRoom?.emitData("accepted", message, {
         destinationIdentities: [identity],
       });
-      handleStartWhisper(identity);
+      state.whisperRoom?.startWhisper(identity);
     },
-    [state.localParticipant, state.whisperRoom, handleStartWhisper],
+    [state.localParticipant, state.whisperRoom],
   );
 
   const reject = useCallback(
@@ -104,10 +86,10 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
       const message: WhisperRejectedEvent = {
         participantId: identity,
       };
-      handleStopWhisper(state.localParticipant.identity);
+      state.whisperRoom?.stopWhisper(state.localParticipant.identity);
       state.whisperRoom?.emitData("rejected", message);
     },
-    [handleStopWhisper, state.localParticipant, state.whisperRoom],
+    [state.localParticipant, state.whisperRoom],
   );
 
   const hang = useCallback(
@@ -117,10 +99,10 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
       const message: WhisperHangedEvent = {
         participantId: identity,
       };
-      handleStopWhisper(state.localParticipant.identity);
+      state.whisperRoom?.stopWhisper(state.localParticipant.identity);
       state.whisperRoom?.emitData("hanged", message);
     },
-    [handleStopWhisper, state.localParticipant, state.whisperRoom],
+    [state.localParticipant, state.whisperRoom],
   );
 
   // const notAnswer = useCallback(
@@ -146,7 +128,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
     if (typeof args.onAccepted === "function") {
       args.onAccepted(data);
     }
-    handleStartWhisper(data.identity);
+    state.whisperRoom?.startWhisper(data.identity);
     console.log(data);
   });
 

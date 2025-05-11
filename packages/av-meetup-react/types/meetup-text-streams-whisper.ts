@@ -49,6 +49,14 @@ export interface WhisperRejectedEvent {
   participantId: string;
 }
 
+export interface WhisperAcceptedEvent {
+  participantId: string;
+}
+
+export interface WhisperRejectedEvent {
+  participantId: string;
+}
+
 export interface WhisperNotAnsweredEvent {
   participantId: string;
 }

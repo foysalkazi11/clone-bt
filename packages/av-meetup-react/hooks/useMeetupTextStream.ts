@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { RxTypedEmitter } from "@av-meetup-core/utility";
 import { useMeetup } from "@av-meetup-react/contexts";
-import {  SendTextOptions, TextStreamReader } from "livekit-client";
+import { SendTextOptions, TextStreamReader } from "livekit-client";
 import { MeetupTextStreamEvents } from "@av-meetup-react/types/meetup-text-streams-whisper";
 import { MeetupEventsOTextStream } from "@av-meetup-react/types/meetup-text-stream.types";
-import {  TextStreamWhisperInterface } from "@av-meetup-react/types";
+import { TextStreamWhisperInterface } from "@av-meetup-react/types";
 
 export function useMeetupTextStream<
   Events extends MeetupTextStreamEvents = MeetupTextStreamEvents,
@@ -16,20 +16,23 @@ export function useMeetupTextStream<
   );
   const { state } = useMeetup();
 
-  const onData = useCallback(async ( reader: TextStreamReader, participantInfo: { identity: string },) => {
-    const text:string = await reader.readAll()
-    const message: TextStreamWhisperInterface = JSON.parse(text);
-    emitter.emit(message.event, {
-      payload: message.data,
-      identity: participantInfo.identity,
-    } as MeetupEventsOTextStream<Events, Channel>[typeof message.event]);
-  },[])
+  const onData = useCallback(
+    async (reader: TextStreamReader, participantInfo: { identity: string }) => {
+      const text: string = await reader.readAll();
+      const message: TextStreamWhisperInterface = JSON.parse(text);
+      emitter.emit(message.event, {
+        payload: message.data,
+        identity: participantInfo.identity,
+      } as MeetupEventsOTextStream<Events, Channel>[typeof message.event]);
+    },
+    [],
+  );
 
-  useEffect(() => {
-    if (state.room) {
-      state.room.registerTextStreamHandler(channel as string, onData)
-    }
-  }, [channel, state.room]);
+  // useEffect(() => {
+  //   if (state.room) {
+  //     state.room.registerTextStreamHandler(channel as string, onData)
+  //   }
+  // }, [channel, state.room]);
 
   const emit = useCallback<
     <EventName extends keyof MeetupEventsOTextStream<Events, Channel>>(
@@ -45,11 +48,13 @@ export function useMeetupTextStream<
         topic: channel as string,
       },
     ) => {
-      const sendTextOptions = options ?? {}
+      const sendTextOptions = options ?? {};
       sendTextOptions.topic = channel as string;
       const message = JSON.stringify({ event, data });
-      await state?.room?.localParticipant.sendText(message, sendTextOptions)
-    },[])
+      await state?.room?.localParticipant.sendText(message, sendTextOptions);
+    },
+    [channel, state?.room?.localParticipant],
+  );
 
   return {
     events: emitter,
