@@ -180,7 +180,7 @@ const useJoinMeetup = (meetId?: string) => {
         email, // Guest's email address
         session: currentMeetup?.session?._id, // Session identifier
       });
-
+      updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       setLoading(false);
     } catch (error: any) {
       console.log(error);
@@ -191,7 +191,13 @@ const useJoinMeetup = (meetId?: string) => {
       );
       // handleRedirect();
     }
-  }, [meetup, email, currentMeetup?.session?._id, socket]);
+  }, [
+    meetup,
+    email,
+    currentMeetup?.session?._id,
+    socket,
+    updateUserMeetupStatus,
+  ]);
 
   return {
     loading,
