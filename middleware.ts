@@ -17,6 +17,8 @@ export async function middleware(request: NextRequest) {
   const space = searchParams.get("space") || pathnameSplit[2];
   // Extract meetupId from path if it follows after "meetups/"
   const meetupIdMatch = pathname.match(/\/meetups\/([^\/]+)/);
+  const shelfId = pathname.match(/\/shelves\/([^\/]+)/)?.[1] || "";
+  const mediaId = pathname.match(/\/media\/([^\/]+)/)?.[1] || "";
   const meetupId =
     searchParams.get("meetupId") || (meetupIdMatch ? meetupIdMatch[1] : "");
   const tenant = match[1];
@@ -67,14 +69,32 @@ export async function middleware(request: NextRequest) {
 
       return response;
     } else {
-      if (isPublicPath(pathname, tenant, space as string, meetupId as string))
+      if (
+        isPublicPath(
+          pathname,
+          tenant,
+          space as string,
+          meetupId as string,
+          shelfId,
+          mediaId,
+        )
+      )
         return response;
       else return tenantRedirect;
     }
   } else {
     if (process.env.NODE_ENV === "development") return;
     // If the user is accessing non-tenant specific public pages
-    if (isPublicPath(pathname, tenant, space as string, meetupId as string))
+    if (
+      isPublicPath(
+        pathname,
+        tenant,
+        space as string,
+        meetupId as string,
+        shelfId,
+        mediaId,
+      )
+    )
       return response;
     // If the user is accessing non-tenant specific restricted pages
     else if (GLOBAL_PROTECTED_PAGES.includes(pathname))
@@ -133,6 +153,8 @@ function isPublicPath(
   tenant: string,
   space: string = "",
   meetupId: string = "",
+  shelfId: string = "",
+  mediaId: string = "",
 ) {
   const publicPaths = [
     `/${tenant}`,
@@ -144,6 +166,8 @@ function isPublicPath(
     `/${tenant}/user/invite/meetup/guest`,
     `/${tenant}/${space}/meetups/${meetupId}/stream`,
     `/${tenant}/${space}/meetups/${meetupId}/mirror`,
+    `/${tenant}/${space}/meetups/${meetupId}/shelves`,
+    `/${tenant}/${space}/meetups/${meetupId}/shelves/${shelfId}/media/${mediaId}`,
   ];
   return (
     GLOBAL_AUTH_PAGES.includes(path) ||
