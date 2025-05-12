@@ -97,7 +97,8 @@ const Toolbar = () => {
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
 
-  const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
+  const { toolbarPosition, setToolbarPosition, isMeetupHide } =
+    useMeetupLayout();
 
   const leaveMeetup = React.useCallback(async () => {
     try {
@@ -273,7 +274,9 @@ const Toolbar = () => {
   //const isMd = false;
 
   return (
-    <div className={styles[`${toolbarClassName}`]}>
+    <div
+      className={`${styles[`${toolbarClassName}`]} ${isMeetupHide && "hover:!bg-[var(--background-dark)]"}`}
+    >
       {toolbarMenus?.map((menu) => (
         <TippyTooltip
           key={menu.name}

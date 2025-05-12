@@ -44,7 +44,9 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
             ? LIBRARY_MENU_FOR_MEETING.filter((menu) => menu.title !== "Stream")
             : id
               ? LIBRARY_MENU_FOR_MEETING
-              : LIBRARY_MENU_FOR_MEETING_FOR_GUEST;
+              : LIBRARY_MENU_FOR_MEETING.filter(
+                  (menu) => menu.title === "Stream",
+                );
         break;
 
       default:
