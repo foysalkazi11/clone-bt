@@ -414,3 +414,13 @@ export const SETTINGS_MENU_FOR_MEETUP: TLink[] = [
   //   icon: faLockKeyhole,
   // },
 ];
+export const LIBRARY_MENU_FOR_MEETING_FOR_GUEST: TLink[] = [
+  // { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
+  streamMenu,
+  {
+    link: routes.library_meetup.shelves,
+    title: "Shelves",
+    icon: faFoldersLight,
+    iconSolid: faFolder,
+  },
+];

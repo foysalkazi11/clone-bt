@@ -5,7 +5,7 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faFolders, faLock, faPlus } from "@fortawesome/pro-solid-svg-icons";
-import { GET_ARCHIVES, MEDIA_TAGS } from "@graphql/shelf.graphql";
+import { MEDIA_TAGS } from "@graphql/shelf.graphql";
 import React, { Fragment, useState } from "react";
 import {
   AccessStatus,
@@ -45,6 +45,7 @@ import UserSelect from "@atomic/ui/users/Select";
 import { faEdit, faSearch } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import dynamic from "next/dynamic";
+import { useShelves } from "hooks/api/useShelf";
 
 const ShelfEditForm = dynamic(() => import("./ShelfEdit"), { ssr: false });
 
@@ -65,19 +66,9 @@ const ShelfFilter = () => {
   const isRoom = params?.room !== "room";
   const { scheduleMeetId } = useMeetupContext();
   const chatId = searchParams?.get("chatId");
-
   const [requestingShelf, setRequestingShelf] = useState<TShelf | null>(null);
   const [showShelfEditForm, setShowShelfEditForm] = useState(false);
-  const { data } = useQuery(GET_ARCHIVES, {
-    variables: {
-      input: {
-        spaceId,
-        personalMessageId: params.chat || chatId ? userId : "",
-        roomSlug: isRoom ? params?.room : "",
-        meetId: scheduleMeetId,
-      },
-    },
-  });
+  const shelves = useShelves();
   const { data: tags } = useQuery(MEDIA_TAGS, {
     variables: {
       input: {
@@ -218,7 +209,7 @@ const ShelfFilter = () => {
                 </tr>
               </thead>
               <tbody>
-                {data?.getAllSpaceArchives.map((shelf) => {
+                {shelves?.map((shelf) => {
                   const isPrivate =
                     shelf.settings.archiveAccess === SpaceAccessEnum.Private;
                   const accessStatus = shelf.accessStatus;

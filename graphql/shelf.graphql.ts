@@ -153,6 +153,13 @@ export const GET_ARCHIVES = gql(`
     }
   }
 `);
+export const GET_ARCHIVES_GLOBAL = gql(`
+  query GetAllSpaceArchivesGlobal($input: GetAllSpaceBlogInput!) {
+  getAllSpaceArchivesGlobal(input: $input) {
+      ...Shelf
+    }
+  }
+`);
 
 export const GET_ARCHIVE = gql(`
   query GetArchive($archiveId: ID!) {

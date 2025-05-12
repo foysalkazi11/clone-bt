@@ -45,6 +45,29 @@ export type AcceptTenantInviteInput = {
   tenantId: Scalars["String"]["input"];
 };
 
+export type AccessControlInput = {
+  admin: RoleAccessEnum;
+  app: RoleAccessEnum;
+  meet: RoleAccessEnum;
+  participant: RoleAccessEnum;
+  room: RoleAccessEnum;
+  shelf: RoleAccessEnum;
+  space: RoleAccessEnum;
+  tenant: RoleAccessEnum;
+};
+
+export type AccessControlType = {
+  __typename?: "AccessControlType";
+  admin: RoleAccessEnum;
+  app: RoleAccessEnum;
+  meet: RoleAccessEnum;
+  participant: RoleAccessEnum;
+  room: RoleAccessEnum;
+  shelf: RoleAccessEnum;
+  space: RoleAccessEnum;
+  tenant: RoleAccessEnum;
+};
+
 export enum AccessStatus {
   /**  JOIN */
   Accepted = "ACCEPTED",
@@ -1006,6 +1029,13 @@ export type CreateNewProjectInput = {
   type?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type CreateNewRoleAccessInput = {
+  access: AccessControlInput;
+  entityType: EntityRoleEnum;
+  role: RoleTypeForRoleManager;
+  tenantId?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
 export type CreateNewShelfVersionInput = {
   access?: InputMaybe<SpaceAccessEnum>;
   archiveId: Scalars["String"]["input"];
@@ -1204,6 +1234,7 @@ export type CreateNewTaskInput = {
   labels?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name: Scalars["String"]["input"];
   order?: InputMaybe<Scalars["Int"]["input"]>;
+  parentId?: InputMaybe<Scalars["ID"]["input"]>;
   priority?: InputMaybe<TaskLevelEnum>;
   projectStateId?: InputMaybe<Scalars["ID"]["input"]>;
   reporter?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1242,6 +1273,15 @@ export type CreateNewTenantUserInput = {
 
 export type CreateReoccurringMeetInviteInput = {
   meetId: Scalars["String"]["input"];
+};
+
+export type CreateTaskRelationshipInput = {
+  relatedEntitySourceId: Scalars["ID"]["input"];
+  relatedEntityTaskType: TaskTypeEnum;
+  relationship: TaskRelationshipEnum;
+  sourceId: Scalars["ID"]["input"];
+  taskType: TaskTypeEnum;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type CreateUserChatInput = {
@@ -1516,6 +1556,13 @@ export enum EntityEnum {
   Space = "SPACE",
 }
 
+export enum EntityRoleEnum {
+  Meet = "MEET",
+  Room = "ROOM",
+  Space = "SPACE",
+  Tenant = "TENANT",
+}
+
 export type EntityType = {
   __typename?: "EntityType";
   _id: Scalars["ID"]["output"];
@@ -1561,7 +1608,7 @@ export type FacilitatorInput = {
 };
 
 export type FileBundleFilter = {
-  blogStatus?: InputMaybe<BlogStatusEnum>;
+  blogStatus?: InputMaybe<Array<BlogStatusEnum>>;
   blogType?: InputMaybe<BlogTypeEnum>;
   date?: InputMaybe<DateFilterObject>;
   /**   sortBy: FileBundleSortEnum */
@@ -1680,6 +1727,12 @@ export enum FlowEnum {
   None = "NONE",
   RepliedTo = "REPLIED_TO",
 }
+
+export type GetARoleAccessInput = {
+  entityType: EntityRoleEnum;
+  role: RoleTypeForRoleManager;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
 
 export type GetASpaceBlogById = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
@@ -2554,6 +2607,21 @@ export type MeetInfoGlobalInput = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type MeetRoleManager = {
+  __typename?: "MeetRoleManager";
+  _id: Scalars["ID"]["output"];
+  meetId: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  role: MeetRoleType;
+};
+
+export enum MeetRoleType {
+  Guest = "GUEST",
+  GuestUser = "GUEST_USER",
+  Participant = "PARTICIPANT",
+  Restricted = "RESTRICTED",
+}
+
 export enum MeetStatusEnum {
   Closed = "CLOSED",
   Created = "CREATED",
@@ -3023,6 +3091,8 @@ export type Mutation = {
   createNewStory: Story;
   /**   Task */
   createNewTask: Task;
+  /**  task relation */
+  createNewTaskRelation: Array<RelatedTaskData>;
   /**   Tenant User */
   createNewTenant: Tenant;
   createNewTenantUser: Scalars["String"]["output"];
@@ -3320,6 +3390,10 @@ export type MutationCreateNewStoryArgs = {
 
 export type MutationCreateNewTaskArgs = {
   input: CreateNewTaskInput;
+};
+
+export type MutationCreateNewTaskRelationArgs = {
+  input: CreateTaskRelationshipInput;
 };
 
 export type MutationCreateNewTenantArgs = {
@@ -4050,6 +4124,7 @@ export type Query = {
   getAProject: Project;
   /**   projectState */
   getAProjectState: ProjectState;
+  getARoleAccessInfoGlobal: AccessControlType;
   getASingleUserByEmail: UserProfile;
   /**   getASpaceArchiveById(spaceArchiveId: ID!): SimpleSpaceArchive! */
   getASpaceArchiveById: ShelfVersion;
@@ -4104,6 +4179,9 @@ export type Query = {
   getAllRecentEntities: EntitiesWithPagination;
   getAllRecentSpaces: SpacesWithPagination;
   getAllRecommendedApps: Array<ApplicationSetting>;
+  /**  task relation */
+  getAllRelatedEntities: Array<RelatedTaskData>;
+  getAllShapedTasks: Array<Task>;
   getAllSharedEntities: EntitiesWithPagination;
   /**   SpaceArchive */
   getAllSpaceArchives: Array<ShelfVersion>;
@@ -4126,6 +4204,7 @@ export type Query = {
   /**   Space */
   getAllSpacesGlobal: SpacesWithPagination;
   getAllSprintForAProject: SprintsWithTotal;
+  getAllSprintsInShapeForAProject: Array<Sprint>;
   getAllStories: StoriesWithTotal;
   getAllSubmittedBlogsToHub: SpaceBlogsWithTotal;
   getAllTasksForAProject: Array<SprintTask>;
@@ -4181,6 +4260,7 @@ export type Query = {
   getUserMentionList: Array<UserProfile>;
   getUserMuteAndFavoriteStatus: MuteAndFavorite;
   getUserMuteStatus: Scalars["Boolean"]["output"];
+  getUserRolesHierarchy: RoleManager;
   getUsersForSpaceInviteList: Array<UserProfileAndEmail>;
   /**
    *   dynamodb lambda resolver
@@ -4287,6 +4367,10 @@ export type QueryGetAProjectArgs = {
 
 export type QueryGetAProjectStateArgs = {
   projectStateId: Scalars["ID"]["input"];
+};
+
+export type QueryGetARoleAccessInfoGlobalArgs = {
+  input: GetARoleAccessInput;
 };
 
 export type QueryGetASingleUserByEmailArgs = {
@@ -4433,6 +4517,14 @@ export type QueryGetAllRecommendedAppsArgs = {
   input: ApplicationSettingInput;
 };
 
+export type QueryGetAllRelatedEntitiesArgs = {
+  sourceId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllShapedTasksArgs = {
+  projectId: Scalars["ID"]["input"];
+};
+
 export type QueryGetAllSharedEntitiesArgs = {
   input: GetSpaceInput;
 };
@@ -4479,6 +4571,10 @@ export type QueryGetAllSpacesGlobalArgs = {
 
 export type QueryGetAllSprintForAProjectArgs = {
   input: GetAllSprintsInput;
+};
+
+export type QueryGetAllSprintsInShapeForAProjectArgs = {
+  projectId: Scalars["String"]["input"];
 };
 
 export type QueryGetAllStoriesArgs = {
@@ -4766,6 +4862,16 @@ export enum RecurringEnum {
   Yearly = "YEARLY",
 }
 
+export type RelatedTaskData = {
+  __typename?: "RelatedTaskData";
+  _id: Scalars["ID"]["output"];
+  id: Scalars["String"]["output"];
+  relation: TaskRelationshipEnum;
+  status?: Maybe<Scalars["String"]["output"]>;
+  taskType: TaskTypeEnum;
+  title: Scalars["String"]["output"];
+};
+
 export type RemoveAVersionFromShelfInput = {
   mediaVersionId: Scalars["String"]["input"];
   shelfVersionId: Scalars["String"]["input"];
@@ -4840,6 +4946,26 @@ export type RequestShelfAccessInput = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export enum RoleAccessEnum {
+  Create = "CREATE",
+  Edit = "EDIT",
+  Na = "NA",
+  Read = "READ",
+}
+
+export type RoleAccessType = {
+  __typename?: "RoleAccessType";
+  access: AccessControlType;
+  entityType: EntityRoleEnum;
+  role: RoleTypeForRoleManager;
+};
+
+export type RoleManager = {
+  __typename?: "RoleManager";
+  spaces: Array<SpaceRoleManager>;
+  tenantRole: TenantRoleType;
+};
+
 export enum RoleType {
   Admin = "ADMIN",
   All = "ALL",
@@ -4853,6 +4979,21 @@ export enum RoleType {
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
   Unauthorized = "UNAUTHORIZED",
+  User = "USER",
+}
+
+export enum RoleTypeForRoleManager {
+  Admin = "ADMIN",
+  Facilitator = "FACILITATOR",
+  Guest = "GUEST",
+  GuestUnregistered = "GUEST_UNREGISTERED",
+  GuestUser = "GUEST_USER",
+  Member = "MEMBER",
+  Moderator = "MODERATOR",
+  Organizer = "ORGANIZER",
+  Owner = "OWNER",
+  Participant = "PARTICIPANT",
+  Restricted = "RESTRICTED",
   User = "USER",
 }
 
@@ -5296,6 +5437,16 @@ export type SpaceMessageInput = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type SpaceRoleManager = {
+  __typename?: "SpaceRoleManager";
+  _id: Scalars["ID"]["output"];
+  meets: Array<MeetRoleManager>;
+  name: Scalars["String"]["output"];
+  role: SpaceRoleType;
+  rooms: Array<SpaceRoomRoleManager>;
+  slug: Scalars["String"]["output"];
+};
+
 export enum SpaceRoleType {
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
@@ -5355,6 +5506,15 @@ export type SpaceRoomPopulated = {
   tenant?: Maybe<Tenant>;
   userIds?: Maybe<Array<UserInviteData>>;
   visitationCount?: Maybe<Scalars["Float"]["output"]>;
+};
+
+export type SpaceRoomRoleManager = {
+  __typename?: "SpaceRoomRoleManager";
+  _id: Scalars["ID"]["output"];
+  meets: Array<MeetRoleManager>;
+  name: Scalars["String"]["output"];
+  role: SpaceRoomRoleType;
+  slug: Scalars["String"]["output"];
 };
 
 export enum SpaceRoomRoleType {
@@ -5422,6 +5582,7 @@ export type Sprint = {
   sprintGoal?: Maybe<Scalars["String"]["output"]>;
   startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   startTime?: Maybe<Scalars["String"]["output"]>;
+  taskIds?: Maybe<Array<Scalars["ID"]["output"]>>;
   ticketCount?: Maybe<Scalars["Int"]["output"]>;
 };
 
@@ -5638,6 +5799,7 @@ export type Task = {
   labels?: Maybe<Array<Scalars["String"]["output"]>>;
   name: Scalars["String"]["output"];
   order?: Maybe<Scalars["Int"]["output"]>;
+  parentId?: Maybe<SimpleTask>;
   priority?: Maybe<TaskLevelEnum>;
   projectStateId: Scalars["String"]["output"];
   reporter: UserProfile;
@@ -5645,6 +5807,7 @@ export type Task = {
   sprintId: Sprint;
   startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   storyId?: Maybe<SimpleStory>;
+  subTaskIds?: Maybe<Array<Scalars["ID"]["output"]>>;
   taskId: Scalars["String"]["output"];
   type: IssueEnum;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
@@ -5654,6 +5817,25 @@ export enum TaskLevelEnum {
   High = "HIGH",
   Low = "LOW",
   Medium = "MEDIUM",
+}
+
+export enum TaskRelationshipEnum {
+  BlockedBy = "BLOCKED_BY",
+  Blocking = "BLOCKING",
+  CausedBy = "CAUSED_BY",
+  Causes = "CAUSES",
+  Epic = "EPIC",
+  RelatedTo = "RELATED_TO",
+  Story = "STORY",
+  Subtask = "SUBTASK",
+  Task = "TASK",
+}
+
+export enum TaskTypeEnum {
+  Epic = "EPIC",
+  Story = "STORY",
+  Subtask = "SUBTASK",
+  Task = "TASK",
 }
 
 export type Tenant = {
@@ -11585,6 +11767,46 @@ export type GetArchivesQueryVariables = Exact<{
 export type GetArchivesQuery = {
   __typename?: "Query";
   getAllSpaceArchives: Array<{
+    __typename?: "ShelfVersion";
+    _id: string;
+    accessStatus?: InviteStatusType | null;
+    hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
+    settings: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    };
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
+    archiveInfo: {
+      __typename?: "SimpleSpaceArchive";
+      _id: string;
+      archiveName: string;
+      description: string;
+      files?: Array<string> | null;
+      createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
+    };
+  }>;
+};
+
+export type GetAllSpaceArchivesGlobalQueryVariables = Exact<{
+  input: GetAllSpaceBlogInput;
+}>;
+
+export type GetAllSpaceArchivesGlobalQuery = {
+  __typename?: "Query";
+  getAllSpaceArchivesGlobal: Array<{
     __typename?: "ShelfVersion";
     _id: string;
     accessStatus?: InviteStatusType | null;
@@ -33303,6 +33525,173 @@ export const GetArchivesDocument = {
     },
   ],
 } as unknown as DocumentNode<GetArchivesQuery, GetArchivesQueryVariables>;
+export const GetAllSpaceArchivesGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllSpaceArchivesGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllSpaceArchivesGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Shelf" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ShelfDetail" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SimpleSpaceArchive" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ShelfVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "settings" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "archiveAccess" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ShelfDetail" },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllSpaceArchivesGlobalQuery,
+  GetAllSpaceArchivesGlobalQueryVariables
+>;
 export const GetArchiveDocument = {
   kind: "Document",
   definitions: [

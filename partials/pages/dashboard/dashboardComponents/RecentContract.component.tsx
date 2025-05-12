@@ -33,7 +33,6 @@ const RecentContract = () => {
   const { data, loading } = useQuery(LIST_RECENT_CONTRACTS, {
     variables: { input: { limit: 5 } },
   });
-  console.log({ data });
 
   return (
     <AccordionGeneral

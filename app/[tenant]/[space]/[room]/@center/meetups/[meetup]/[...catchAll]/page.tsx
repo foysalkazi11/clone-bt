@@ -32,6 +32,10 @@ const MeetupLayout = (props: PageProps) => {
     onSwipedRight: () => toggle("left"),
   });
   const pathName = usePathname();
+  const isMeetupHide = React.useMemo(
+    () => isArchivePage || isShelfDetailsPage,
+    [isArchivePage, isShelfDetailsPage],
+  );
   if (viewStatus === "past") {
     return (
       <main className={styles.thread}>
@@ -43,8 +47,6 @@ const MeetupLayout = (props: PageProps) => {
   }
 
   if (!userMeetupStatus.isPreviewed) return <MeetupLanding />;
-
-  const isMeetupHide = isArchivePage || isShelfDetailsPage;
 
   return (
     <div

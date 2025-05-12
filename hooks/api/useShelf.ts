@@ -3,6 +3,7 @@ import { notificationLoading, notificationUpdate } from "library/notification";
 import {
   GET_ADD_SHELF_SUGGESTION,
   GET_ARCHIVES,
+  GET_ARCHIVES_GLOBAL,
   UPDATE_SHELF,
 } from "@graphql/shelf.graphql";
 import {
@@ -15,6 +16,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useMeetupContext } from "context/Meetup.context";
 import { useMemo } from "react";
 import { AVMeetupType } from "@av-meetup-core/enums";
+import { useUser } from "context/Auth.context";
 
 interface AddToShelf {
   files: string[];
@@ -128,21 +130,44 @@ export default useShelf;
 export const useShelves = () => {
   const { space, room, profile, meetup } = useParams<Params>();
   const searchParams = useSearchParams();
+  const params = useParams();
   const isRoom = room !== "room";
   const { scheduleMeetId } = useMeetupContext();
   const chatId = searchParams.get("chatId");
+  const { id: userId } = useUser();
 
   const { data } = useQuery(GET_ARCHIVES, {
     variables: {
       input: {
+        tenantId: params?.tenant as string,
         spaceId: space,
+        personalMessageId: params.chat || chatId ? userId : "",
         roomSlug: isRoom ? room : "",
         meetId: scheduleMeetId,
       },
     },
-    skip: !!profile || !!chatId,
+    skip: !userId,
   });
-  return data?.getAllSpaceArchives || [];
+  const { data: archiveGlobalData } = useQuery(GET_ARCHIVES_GLOBAL, {
+    variables: {
+      input: {
+        spaceId: space,
+        personalMessageId: params.chat || chatId ? userId : "",
+        roomSlug: isRoom ? room : "",
+        meetId: scheduleMeetId,
+        tenantId: params?.tenant as string,
+      },
+    },
+    skip: userId ? true : false,
+  });
+  console.log({
+    archiveRegular: data?.getAllSpaceArchives,
+    archiveGlobal: archiveGlobalData?.getAllSpaceArchivesGlobal,
+  });
+
+  return userId
+    ? data?.getAllSpaceArchives || []
+    : archiveGlobalData?.getAllSpaceArchivesGlobal || [];
 };
 
 export const useShelfSuggestions = () => {
