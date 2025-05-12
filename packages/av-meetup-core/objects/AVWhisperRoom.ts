@@ -45,6 +45,7 @@ export class AVWhisperRoom {
       MeetupTextStreamTopics.WhisperEvents,
       this.onData,
     );
+    console.log("Registered TextStreamHandler for WhisperEvents");
   }
 
   async startWhisper(id: string) {
@@ -545,11 +546,38 @@ export class AVWhisperRoom {
     }
   }
 
-  private handleWhisperAnswer(
+  private async handleWhisperAnswer(
     data: WhisperAnswerEvent,
     participantInfo: { identity: string },
   ) {
     console.log(" Whisper Answer Received:", data, participantInfo);
+
+    const { answer } = data;
+    const identity = participantInfo?.identity;
+
+    if (
+      !identity ||
+      !answer ||
+      typeof answer !== "object" ||
+      !answer.sdp ||
+      !answer.type
+    ) {
+      console.error(" Invalid SDP Answer structure:", answer);
+      return;
+    }
+
+    const whisperParticipant = this.participants.get(identity);
+    if (!whisperParticipant) return;
+
+    try {
+      const peerConnection = whisperParticipant.getPeerConnection();
+      await peerConnection?.setRemoteDescription(
+        new RTCSessionDescription(answer),
+      );
+      console.log(`[📥 Answer] Set remote description from ${identity}`);
+    } catch (error) {
+      console.error(" Error setting remote description from answer:", error);
+    }
   }
 
   private handleWhisperCandidate(
