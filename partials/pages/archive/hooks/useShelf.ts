@@ -1,6 +1,6 @@
 import { Reference, useMutation, useQuery } from "@apollo/client";
 import { notificationLoading, notificationUpdate } from "library/notification";
-import { GET_ARCHIVES, UPDATE_SHELF } from "@graphql/shelf.graphql";
+import { UPDATE_SHELF } from "@graphql/shelf.graphql";
 import {
   AddOrRemoveBlogsToASpaceArchiveInput,
   GetArchivesQuery,
@@ -68,32 +68,7 @@ const useShelf = (args: ToggleShelf) => {
         //       },
         //     });
         //   }
-        //   // update shelf item
-        //   // client.writeQuery({
-        //   //   query: GET_ARCHIVES,
-        //   //   variables: { spaceId: spaceId || "" },
-        //   //   data: {
-        //   //     //@ts-ignore
-        //   //     getAllSpaceArchives:
-        //   //       shelves?.map(({ archiveInfo: archive }) =>
-        //   //         archive._id === archiveId
-        //   //           ? {
-        //   //               ...archive,
-        //   //               files: archive?.files?.includes(
-        //   //                 files?.[0]._id || "", // was file[0]?.mediaId before,
-        //   //               )
-        //   //                 ? archive.files?.filter(
-        //   //                     (file) => file !== files?.[0]._id || "", // was file[0]?.mediaId before,
-        //   //                   )
-        //   //                 : [
-        //   //                     ...(archive?.files || []),
-        //   //                     ...(files?.map((file) => file?._id) || []), // was file[0]?.mediaId before,
-        //   //                   ],
-        //   //             }
-        //   //           : archive,
-        //   //       ) || [],
-        //   //   },
-        //   // });
+
         // },
       });
       notificationUpdate(toastId, "Updated successfully", "success");

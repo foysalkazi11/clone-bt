@@ -295,6 +295,7 @@ const MeetupContextProvider: React.FC<{
     if (service) {
       try {
         setCurrentMeetupsLoading(true);
+        // const response = await service.getActiveMeetups(space as string);
         const response = await service.getMeetups({
           spaceId: space as string,
           type: [
@@ -305,7 +306,7 @@ const MeetupContextProvider: React.FC<{
           roomId: isRoom ? (room as string) : "",
           status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
         });
-        // const response = await service.getActiveMeetups();
+
         //AVMeetupType.DMMeet
         setCurrentMeetups(response);
         // const endMeetupStatus = await service.getMeetups({

@@ -53,7 +53,7 @@ const BlogHub = ({ params }: { params: Params }) => {
         filter: {
           searchTerm: filters.search,
           blogType: filters.type,
-          blogStatus: filters.status[0],
+          blogStatus: filters.status,
           userId: filters.user,
           smartCollection: filters.collection,
         },

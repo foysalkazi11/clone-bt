@@ -11,11 +11,7 @@ import {
   faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
 import React, { Fragment, useState } from "react";
-import {
-  GET_ARCHIVES,
-  GET_SHELF_HUB_CONTENT,
-  MEDIA_TAGS,
-} from "@graphql/shelf.graphql";
+import { GET_SHELF_HUB_CONTENT, MEDIA_TAGS } from "@graphql/shelf.graphql";
 import { useQuery } from "@apollo/client";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import useShelf from "@atomic/pages/archive/hooks/useShelf";
@@ -47,6 +43,7 @@ import {
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import dynamic from "next/dynamic";
 import Unselect from "@atomic/ui/forms/select/Unselect";
+import { useShelves } from "hooks/api/useShelf";
 
 const MediaUpload = dynamic(
   () => import("@atomic/pages/shelves/partials/MediaUpload"),
@@ -92,16 +89,8 @@ const MediaList = (props: MediaListProps) => {
       archiveIds: filters.shelves ? [filters.shelves] : [],
     },
   });
-  const { data: shelves } = useQuery(GET_ARCHIVES, {
-    variables: {
-      input: {
-        spaceId: params.space,
-        personalMessageId: params.chat || chatId ? userId : "",
-        roomSlug: params.room !== "room" ? params.room : "",
-        meetId: scheduleMeetId,
-      },
-    },
-  });
+
+  const shelves = useShelves();
 
   const { data: tags } = useQuery(MEDIA_TAGS, {
     variables: {
@@ -329,8 +318,8 @@ const MediaList = (props: MediaListProps) => {
 
 export default MediaList;
 
-function getShelves(data?: GetArchivesQuery) {
-  return data?.getAllSpaceArchives.map((shelf) => ({
+function getShelves(data?: GetArchivesQuery["getAllSpaceArchives"]) {
+  return data?.map((shelf) => ({
     value: shelf._id,
     label: (
       <button className="flex items-center gap-1">
