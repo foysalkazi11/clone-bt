@@ -8,21 +8,19 @@ import {
   WhisperInitiatedEvent,
   WhisperRejectedEvent,
 } from "@av-meetup-react/types";
-import { useMeetupTextStream } from "@av-meetup-react/hooks/useMeetupTextStream";
-import {
-  MeetupTextStreamTopics,
-  TextStreamPayload,
-} from "@av-meetup-react/types/meetup-text-stream.types";
+import { MeetupDataStreamEventsPayload } from "@av-meetup-react/types/meetup-data-stream.types";
 
 interface WhisperEventHandlers {
-  onInitiated?: (e: TextStreamPayload<WhisperInitiatedEvent>) => void;
-  onAccepted?: (e: TextStreamPayload<WhisperAcceptedEvent>) => void;
-  onHanged?: (e: TextStreamPayload<WhisperHangedEvent>) => void;
-  onRejected?: (e: TextStreamPayload<WhisperRejectedEvent>) => void;
+  onInitiated?: (
+    e: MeetupDataStreamEventsPayload<WhisperInitiatedEvent>,
+  ) => void;
+  onAccepted?: (e: MeetupDataStreamEventsPayload<WhisperAcceptedEvent>) => void;
+  onHanged?: (e: MeetupDataStreamEventsPayload<WhisperHangedEvent>) => void;
+  onRejected?: (e: MeetupDataStreamEventsPayload<WhisperRejectedEvent>) => void;
 }
 
 export function useWhisperDataChannel(args: WhisperEventHandlers) {
-  const { state, actions } = useMeetup();
+  const { state } = useMeetup();
 
   const events = useMemo(() => {
     return state.whisperRoom?.emitter;
@@ -52,9 +50,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
       };
 
       try {
-        state.whisperRoom?.emitData("initiated", message, {
-          destinationIdentities: [identity],
-        });
+        state.whisperRoom?.emitDataMessage("initiated", message, identity);
         console.log("destinationIdentities: ", identity);
 
         console.log("✅ Whisper initiated:", message);
@@ -71,9 +67,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
 
       const message: WhisperAcceptedEvent = { participantId: identity };
 
-      state.whisperRoom?.emitData("accepted", message, {
-        destinationIdentities: [identity],
-      });
+      state.whisperRoom?.emitDataMessage("accepted", message, identity);
       state.whisperRoom?.startWhisper(identity);
     },
     [state.localParticipant, state.whisperRoom],
@@ -87,7 +81,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
         participantId: identity,
       };
       state.whisperRoom?.stopWhisper(state.localParticipant.identity);
-      state.whisperRoom?.emitData("rejected", message);
+      state.whisperRoom?.emitDataMessage("rejected", message, identity);
     },
     [state.localParticipant, state.whisperRoom],
   );
@@ -100,7 +94,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
         participantId: identity,
       };
       state.whisperRoom?.stopWhisper(state.localParticipant.identity);
-      state.whisperRoom?.emitData("hanged", message);
+      state.whisperRoom?.emitDataMessage("hanged", message, identity);
     },
     [state.localParticipant, state.whisperRoom],
   );

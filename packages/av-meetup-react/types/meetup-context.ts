@@ -28,11 +28,11 @@ import {
 } from "@av-meetup-core/enums";
 import { MeetupParticipantMetadata } from "@av-meetup-react/types/meetup-participant-context";
 import { RxTypedEmitter } from "@av-meetup-core/utility";
-import {
-  MeetupDataChannelEvents,
-  MeetupDataChannelEventsMessage,
-} from "@av-meetup-react/types/meetup-data-channel";
 import { AVWhisperRoom } from "@av-meetup-core/objects";
+import {
+  MeetupDataStreamEventsRoomMessage,
+  MeetupDataStreamRoomEvents,
+} from "@av-meetup-react/types/meetup-data-streams-room";
 
 export interface RoomInput {
   name: string;
@@ -72,7 +72,7 @@ export interface MeetupState {
   participantsInfo: MeetupParticipantMetadata[];
   isPreviewActive: boolean;
   session?: AVMeetupSession;
-  dataChannel: Omit<RxTypedEmitter<MeetupDataChannelEventsMessage>, "emit">;
+  dataChannel: Omit<RxTypedEmitter<MeetupDataStreamEventsRoomMessage>, "emit">;
 }
 
 export interface CreateTokenResponse {
@@ -132,9 +132,9 @@ export interface MeetupActions {
 
   applyPreviewChanges(): void;
 
-  emitDataMessage<EventType extends keyof MeetupDataChannelEvents>(
+  emitDataMessage<EventType extends keyof MeetupDataStreamRoomEvents>(
     event: EventType,
-    data: MeetupDataChannelEvents[EventType],
+    data: MeetupDataStreamRoomEvents[EventType],
     options?: DataPublishOptions,
   ): Promise<void>;
   startWhisper(participantId: string): void; // ✅ Added Whisper function

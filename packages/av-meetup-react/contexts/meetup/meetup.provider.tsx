@@ -26,14 +26,14 @@ import {
   timer,
 } from "rxjs";
 import {
-  AvRoomDataChannelTopics,
+  MeetupDataStreamEventsTopics,
   AVSessionUpdateState,
   AVStorageMap,
-  DataMessageInterface,
+  DataStreamRoomInterface,
   LeaveMeetupResponse,
   MeetupActions,
-  MeetupDataChannelEvents,
-  MeetupDataChannelEventsMessage,
+  MeetupDataStreamRoomEvents,
+  MeetupDataStreamEventsRoomMessage,
   MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupParticipantMetadata,
@@ -65,10 +65,12 @@ import {
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 import { DataPacket_Kind } from "@livekit/protocol";
 import { MeetupAudioStreams } from "@av-meetup-react/components";
+import Pusher from "pusher-js";
 
 interface MeetupProviderProps {
   tenantId?: string;
   userId?: string;
+  pusher?: Pusher;
 }
 
 interface State {
@@ -80,7 +82,8 @@ export class MeetupProvider extends Component<
   PropsWithChildren<MeetupProviderProps>,
   State
 > {
-  dataChannel = new RxTypedEmitter<MeetupDataChannelEventsMessage>();
+  dataChannel = new RxTypedEmitter<MeetupDataStreamEventsRoomMessage>();
+  private whisperRoom?: AVWhisperRoom; // ✅ Step 1: Declare whisperRoom
 
   state: State = {
     externalState: {
@@ -650,6 +653,9 @@ export class MeetupProvider extends Component<
     token: string,
     options?: { audio?: boolean; video?: boolean },
   ) {
+    if (!this.props.pusher) {
+      return;
+    }
     try {
       const { room, localTracks } = await this.setupRoomAndTracks();
       if (room) {
@@ -685,11 +691,11 @@ export class MeetupProvider extends Component<
             isCameraEnabled: room.localParticipant.isCameraEnabled,
             isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
             room,
-            whisperRoom: new AVWhisperRoom(
-              room,
-              this.whisperContaierRef,
-              this.actions,
-            ),
+            whisperRoom: new AVWhisperRoom(room, this.whisperContaierRef, {
+              actions: this.actions,
+              service: this.meetupService,
+              pusher: this.props.pusher!,
+            }),
           },
         }));
       }
@@ -747,7 +753,8 @@ export class MeetupProvider extends Component<
       .on(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .on(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .on(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
+      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
+      .on(RoomEvent.DataReceived, this.onDataReceived);
   }
 
   detachRoomListeners(room: Room) {
@@ -773,7 +780,8 @@ export class MeetupProvider extends Component<
       .off(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .off(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .off(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
+      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
+      .off(RoomEvent.DataReceived, this.onDataReceived);
 
     this.state.externalState.localTracks.forEach((item) => item.stop());
 
@@ -815,33 +823,38 @@ export class MeetupProvider extends Component<
     return !hasActiveAudioOrVideo;
   }
 
-  // onDataReceived = (
-  //   payload: Uint8Array,
-  //   participant?: RemoteParticipant,
-  //   kind?: DataPacket_Kind,
-  //   topic?: string,
-  // ) => {
-  //   console.log("onDataReceived", payload, participant, kind, topic);
-  //   if(topic === AvRoomDataChannelTopics.WhisperEvents) {
-  //     this.whisperRoom?.onDataReceived(payload, participant, kind, topic);
-  //   } else if (topic === AvRoomDataChannelTopics.RoomEvents) {
-  //     try {
-  //       const decodedMessage = new TextDecoder().decode(payload);
-  //       const message: DataMessageInterface<any> = JSON.parse(decodedMessage);
-  //
-  //       if (this.dataChannel) {
-  //         this.dataChannel.emit(message.event, {
-  //           payload: message.data,
-  //           participant,
-  //           kind,
-  //           topic,
-  //         });
-  //       }
-  //     } catch (error) {
-  //       console.error("Error decoding DataChannel message:", error);
-  //     }
-  //   }
-  // };
+  onDataReceived = (
+    payload: Uint8Array,
+    participant?: RemoteParticipant,
+    kind?: DataPacket_Kind,
+    topic?: string,
+  ) => {
+    // console.log("onDataReceived", payload, participant, kind);
+    const decodedMessage = new TextDecoder().decode(payload);
+    console.log("decodedMessage", topic, decodedMessage, participant, kind);
+
+    if (topic === MeetupDataStreamEventsTopics.WhisperEvents) {
+      const message = JSON.parse(decodedMessage);
+      console.log("message", message, participant, kind);
+      this.whisperRoom?.onDataReceived(message, participant);
+    } else if (topic === MeetupDataStreamEventsTopics.RoomEvents) {
+      try {
+        const message: DataStreamRoomInterface = JSON.parse(decodedMessage);
+        console.log("message", message, participant, kind);
+
+        if (this.dataChannel) {
+          this.dataChannel.emit(message.event, {
+            payload: message.data,
+            participant,
+            kind,
+            topic,
+          });
+        }
+      } catch (error) {
+        console.error("Error decoding DataChannel message:", error);
+      }
+    }
+  };
 
   onParticipantsChanged = async () => {
     const { room } = this.state.externalState;
@@ -1151,17 +1164,17 @@ export class MeetupProvider extends Component<
     });
   }
 
-  async emitDataMessage<EventType extends keyof MeetupDataChannelEvents>(
+  async emitDataMessage<EventType extends keyof MeetupDataStreamRoomEvents>(
     event: EventType,
-    data: MeetupDataChannelEvents[EventType],
+    data: MeetupDataStreamRoomEvents[EventType],
     options: DataPublishOptions = {
       reliable: true,
-      topic: AvRoomDataChannelTopics.RoomEvents,
+      topic: MeetupDataStreamEventsTopics.RoomEvents,
     },
   ) {
     const message = JSON.stringify({ event, data });
     const { room } = this.state.externalState;
-    options.topic = AvRoomDataChannelTopics.RoomEvents;
+    options.topic = MeetupDataStreamEventsTopics.RoomEvents;
     if (room) {
       const { localParticipant } = room;
       try {

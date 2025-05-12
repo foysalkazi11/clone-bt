@@ -4,15 +4,14 @@ import { createContext } from "react";
 import { Observable, Subject } from "rxjs";
 import {
   MeetupActions,
-  MeetupDataChannelEvents,
-  MeetupDataChannelEventsMessage,
+  MeetupDataStreamRoomEvents,
+  MeetupDataStreamEventsRoomMessage,
   MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupState,
 } from "../../types";
 import { LocalTrack } from "livekit-client";
 
-import { AVWhisperRoom } from "@av-meetup-core/objects";
 import { MeetupService } from "@av-meetup-core/services";
 import {
   GuestJoinMeetupInput,
@@ -52,7 +51,7 @@ const defaultState: MeetupState = {
   presenters: [],
   isPreviewActive: false,
   participantsInfo: [],
-  dataChannel: new RxTypedEmitter<MeetupDataChannelEventsMessage>(),
+  dataChannel: new RxTypedEmitter<MeetupDataStreamEventsRoomMessage>(),
 };
 
 // ✅ Updated `MeetupContextType` with `whisperRoom`
@@ -109,9 +108,9 @@ const defaultActions: MeetupActions = {
     console.log("media stream paused", disableSpeaker),
   resume: () => console.log("media stream resumed"),
   applyPreviewChanges: () => console.log("preview changes applied"),
-  emitDataMessage: async <EventType extends keyof MeetupDataChannelEvents>(
+  emitDataMessage: async <EventType extends keyof MeetupDataStreamRoomEvents>(
     event: EventType,
-    data: MeetupDataChannelEvents[EventType],
+    data: MeetupDataStreamRoomEvents[EventType],
     options?: DataPublishOptions,
   ) => console.log("emitDataMessage:", event, data, options),
   startWhisper: (participantId: string) =>

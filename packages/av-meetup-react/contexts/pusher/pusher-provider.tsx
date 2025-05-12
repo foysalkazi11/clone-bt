@@ -3,7 +3,7 @@ import Pusher, { Channel } from "pusher-js";
 import { PusherContext } from "./pusher-context";
 
 const pusherAuthenticationURL = new URL(
-  "/meetup/pusher-authentication",
+  "/pusher/authentication",
   process.env.NEXT_PUBLIC_AV_MEETUP_URI,
 );
 

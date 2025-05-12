@@ -1,7 +1,4 @@
-import {
-  MeetupTextStreamTopics,
-  TextStreamPayload,
-} from "@av-meetup-react/types/meetup-text-stream.types";
+import { MeetupDataStreamEventsPayload } from "@av-meetup-react/types/meetup-data-stream.types";
 
 export interface ParticipantMetadata {
   displayName: string;
@@ -73,17 +70,13 @@ export interface MeetupTextStreamWhisperEvents {
   "not-answered": WhisperNotAnsweredEvent;
 }
 
-export type MeetupDataChannelEventsWhisperMessage = {
-  [K in keyof MeetupTextStreamWhisperEvents]: TextStreamPayload<
+export type MeetupDataStreamEventsWhisperMessage = {
+  [K in keyof MeetupTextStreamWhisperEvents]: MeetupDataStreamEventsPayload<
     MeetupTextStreamWhisperEvents[K]
   >;
 };
 
-export interface MeetupTextStreamEvents {
-  [MeetupTextStreamTopics.WhisperEvents]: MeetupDataChannelEventsWhisperMessage;
-}
-
-export type TextStreamWhisperInterface = {
+export type DataStreamWhisperInterface = {
   [K in keyof MeetupTextStreamWhisperEvents]: {
     event: K;
     data: MeetupTextStreamWhisperEvents[K];

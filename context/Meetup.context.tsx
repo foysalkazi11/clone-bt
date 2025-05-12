@@ -9,6 +9,7 @@ import {
   PusherProvider,
   useMeetup,
   useMeetupGuestSocketListener,
+  usePusher,
 } from "@av-meetup-react/contexts";
 import {
   useParams,
@@ -191,6 +192,7 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { slug } = useTenant();
+  const { instance } = usePusher();
 
   const user = useUser();
   return (
@@ -199,7 +201,11 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
       userId={user.id}
       idToken={user.token}
     >
-      <MeetupProvider tenantId={(slug as string) || ""} userId={user.id}>
+      <MeetupProvider
+        tenantId={(slug as string) || ""}
+        userId={user.id}
+        pusher={instance}
+      >
         <MeetupGuestSocketProvider>
           <MeetupContextProvider>{children}</MeetupContextProvider>
         </MeetupGuestSocketProvider>
