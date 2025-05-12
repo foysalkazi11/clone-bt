@@ -39,6 +39,7 @@ export type MeetupLayoutContentProps = {
   >;
   isArchivePage: boolean;
   isShelfDetailsPage: boolean;
+  isMeetupHide: boolean;
 };
 
 const meetupLayoutContentDefaultData: MeetupLayoutContentProps = {
@@ -50,6 +51,7 @@ const meetupLayoutContentDefaultData: MeetupLayoutContentProps = {
   setShowHideTileState: () => {},
   isArchivePage: false,
   isShelfDetailsPage: false,
+  isMeetupHide: false,
 };
 
 const MeetupLayoutContext = React.createContext<MeetupLayoutContentProps>(
@@ -75,6 +77,11 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
     [pathName],
   );
 
+  const isMeetupHide = React.useMemo(
+    () => isArchivePage || isShelfDetailsPage,
+    [isArchivePage, isShelfDetailsPage],
+  );
+
   return (
     <MeetupLayoutContext.Provider
       value={{
@@ -86,6 +93,7 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
         setShowHideTileState,
         isArchivePage,
         isShelfDetailsPage,
+        isMeetupHide,
       }}
     >
       {children}

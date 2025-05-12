@@ -21,7 +21,7 @@ import useSwipe from "library/swipeable";
 
 const MeetupLayout = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
-  const { toolbarPosition, isArchivePage, isShelfDetailsPage } =
+  const { toolbarPosition, isArchivePage, isShelfDetailsPage, isMeetupHide } =
     useMeetupLayout();
   const viewStatus = props?.searchParams["viewStatus"];
   const isMd = useMediaQuery("md");
@@ -32,10 +32,7 @@ const MeetupLayout = (props: PageProps) => {
     onSwipedRight: () => toggle("left"),
   });
   const pathName = usePathname();
-  const isMeetupHide = React.useMemo(
-    () => isArchivePage || isShelfDetailsPage,
-    [isArchivePage, isShelfDetailsPage],
-  );
+
   if (viewStatus === "past") {
     return (
       <main className={styles.thread}>
@@ -54,12 +51,11 @@ const MeetupLayout = (props: PageProps) => {
       {...centerPanel}
       className={`${styles.meetup} ${isMeetupHide && "!pt-0"}`}
     >
+      {(toolbarPosition === "Show - Hide" || isMeetupHide) && <Toolbar />}
+      {!isMeetupHide && toolbarPosition === "Dock Top" && <Toolbar />}
       <div className={` ${isMeetupHide && "!h-0 !overflow-hidden"}`}>
-        {!isMeetupHide && toolbarPosition === "Show - Hide" && <Toolbar />}
-        {!isMeetupHide && toolbarPosition === "Dock Top" && <Toolbar />}
-
         <MeetHome />
-        {!isMeetupHide && toolbarPosition === "Dock Bottom" && <Toolbar />}
+
         <IdleReminder />
         <EdnReminder />
         <AcceptOrRejectGuestRequestReminder />
@@ -73,6 +69,7 @@ const MeetupLayout = (props: PageProps) => {
       </div>
       {isArchivePage && <ShelfPageContent pageProps={props} />}
       {isShelfDetailsPage && <ShelfDetailsContent pageProps={props} />}
+      {!isMeetupHide && toolbarPosition === "Dock Bottom" && <Toolbar />}
     </div>
   );
 };

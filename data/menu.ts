@@ -313,12 +313,12 @@ export const LIBRARY_MENU_FOR_MEET_NOW: TLink[] = [
     iconSolid: faRocket,
   },
 
-  {
-    link: routes.library.blogs,
-    title: "Blogs",
-    icon: faMessagePenLight,
-    iconSolid: faMessagePen,
-  },
+  // {
+  //   link: routes.library.blogs,
+  //   title: "Blogs",
+  //   icon: faMessagePenLight,
+  //   iconSolid: faMessagePen,
+  // },
   {
     link: routes.library_meetup.layout,
     title: "Layout",

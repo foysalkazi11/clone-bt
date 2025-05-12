@@ -131,15 +131,15 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   //https://dev.bigtopa.com/blending/home/meetups/675f952ee81dd966d2b0c05f/stream
 
   const handleScheduleMeetingSetup = React.useCallback(
-    (value: { isPreviewed: boolean; isJoined: boolean }) => {
+    async (value: { isPreviewed: boolean; isJoined: boolean }) => {
       // updateUserMeetupStatus(value);
       // let meetupLink = window.location.origin;
 
       try {
         if (user?.id) {
-          handleJoinMeetup();
+          await handleJoinMeetup();
         } else {
-          handleJoinMeetForGuest();
+          await handleJoinMeetForGuest();
         }
         let meetupLink = "";
 
