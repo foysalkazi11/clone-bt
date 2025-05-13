@@ -1,6 +1,6 @@
 @import "mixins";
 .toolbarContainer {
-  z-index: 2;
+  z-index: 999;
   background-color: var(--background-dark);
   position: absolute;
   width: auto;

@@ -194,6 +194,7 @@ const BlogHub = ({ params }: { params: Params }) => {
               href={navigate.toSpace({
                 page: routes.library.blogs,
                 extension: [blog._id],
+                keepContext: true,
               })}
             />
           ))}

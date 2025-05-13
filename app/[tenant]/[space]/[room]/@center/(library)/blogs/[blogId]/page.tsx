@@ -47,7 +47,7 @@ const BlogDetailsPage = (props: BlogDetailsProps) => {
         spaceBlogObjectId: isHome ? blogId : "",
       },
     },
-    fetchPolicy: "network-only",
+    fetchPolicy: "cache-and-network",
   });
 
   const blog = data?.getASpaceBlogById ?? null;
@@ -146,6 +146,7 @@ const BlogDetailsPage = (props: BlogDetailsProps) => {
                   url: navigate.toSpace({
                     page: routes.library.blogs,
                     extension: [blogId, "edit"],
+                    keepContext: true,
                   }),
                 },
                 { title: "Delete", icon: faTrash, handler: onDeleteBlog },

@@ -42,6 +42,9 @@ export type MeetupLayoutContentProps = {
   isGoogleDrivePage: boolean;
   isNotionPage: boolean;
   isMeetupHide: boolean;
+  isPostListPage: boolean;
+  isPostDetailsPage: boolean;
+  isPostEditPage: boolean;
 };
 
 const meetupLayoutContentDefaultData: MeetupLayoutContentProps = {
@@ -56,6 +59,9 @@ const meetupLayoutContentDefaultData: MeetupLayoutContentProps = {
   isGoogleDrivePage: false,
   isNotionPage: false,
   isMeetupHide: false,
+  isPostListPage: false,
+  isPostDetailsPage: false,
+  isPostEditPage: false,
 };
 
 const MeetupLayoutContext = React.createContext<MeetupLayoutContentProps>(
@@ -72,6 +78,22 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
     React.useState<ShowHideTilesState>(showHideTilesDefaultValue);
   const isMd = useMediaQuery("md");
   const pathName = usePathname();
+  const isPostListPage = React.useMemo(
+    () => pathName.match(/\/[^/]+\/[^/]+\/toolbox\/posts$/) !== null,
+    [pathName],
+  );
+
+  const isPostDetailsPage = React.useMemo(
+    () => pathName.match(/\/[^/]+\/[^/]+\/toolbox\/posts\/[^/]+$/) !== null,
+    [pathName],
+  );
+  const isPostEditPage = React.useMemo(
+    () =>
+      pathName.match(/\/[^/]+\/[^/]+\/toolbox\/posts\/[^/]+\/edit$/) !== null,
+    [pathName],
+  );
+  console.log({ isPostListPage, isPostDetailsPage, isPostEditPage });
+
   const isArchivePage = React.useMemo(
     () => pathName.includes("archive"),
     [pathName],
@@ -85,8 +107,21 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
 
   const isMeetupHide = React.useMemo(
     () =>
-      isArchivePage || isShelfDetailsPage || isGoogleDrivePage || isNotionPage,
-    [isArchivePage, isGoogleDrivePage, isNotionPage, isShelfDetailsPage],
+      isArchivePage ||
+      isShelfDetailsPage ||
+      isGoogleDrivePage ||
+      isNotionPage ||
+      isPostDetailsPage ||
+      isPostEditPage ||
+      isPostListPage,
+    [
+      isArchivePage,
+      isGoogleDrivePage,
+      isNotionPage,
+      isPostDetailsPage,
+      isPostEditPage,
+      isPostListPage,
+    ],
   );
 
   return (
@@ -103,6 +138,9 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
         isGoogleDrivePage,
         isNotionPage,
         isMeetupHide,
+        isPostListPage,
+        isPostDetailsPage,
+        isPostEditPage,
       }}
     >
       {children}
