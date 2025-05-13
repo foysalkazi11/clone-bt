@@ -51,3 +51,4 @@ next-env.d.ts
 .codegpt
 
 public/service-worker.js
+public/workbox-*.js
