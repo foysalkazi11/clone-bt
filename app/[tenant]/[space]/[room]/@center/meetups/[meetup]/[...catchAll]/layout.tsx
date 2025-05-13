@@ -39,6 +39,8 @@ export type MeetupLayoutContentProps = {
   >;
   isArchivePage: boolean;
   isShelfDetailsPage: boolean;
+  isGoogleDrivePage: boolean;
+  isNotionPage: boolean;
   isMeetupHide: boolean;
 };
 
@@ -51,6 +53,8 @@ const meetupLayoutContentDefaultData: MeetupLayoutContentProps = {
   setShowHideTileState: () => {},
   isArchivePage: false,
   isShelfDetailsPage: false,
+  isGoogleDrivePage: false,
+  isNotionPage: false,
   isMeetupHide: false,
 };
 
@@ -76,10 +80,13 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
     () => pathName.includes("shelves") && pathName.includes("media"),
     [pathName],
   );
+  const isGoogleDrivePage = pathName.includes("/apps/google-drive");
+  const isNotionPage = pathName.includes("apps/notion");
 
   const isMeetupHide = React.useMemo(
-    () => isArchivePage || isShelfDetailsPage,
-    [isArchivePage, isShelfDetailsPage],
+    () =>
+      isArchivePage || isShelfDetailsPage || isGoogleDrivePage || isNotionPage,
+    [isArchivePage, isGoogleDrivePage, isNotionPage, isShelfDetailsPage],
   );
 
   return (
@@ -93,6 +100,8 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
         setShowHideTileState,
         isArchivePage,
         isShelfDetailsPage,
+        isGoogleDrivePage,
+        isNotionPage,
         isMeetupHide,
       }}
     >
