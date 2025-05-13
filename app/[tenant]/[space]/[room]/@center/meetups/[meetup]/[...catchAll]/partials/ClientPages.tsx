@@ -7,10 +7,20 @@ import GoogleDrive from "@atomic/templates/googleDriveCenter/page";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { usePathname, useRouter } from "next/navigation";
 import NotionEmbedClient from "@atomic/templates/notionCenter/NotionEmbedClient";
+import BlogHub from "../../../../toolbox/posts/page";
+import BlogDetailsPage from "../../../../(library)/blogs/[blogId]/page";
+import BlogCenterForm from "@atomic/pages/blog/form/page";
 
 const ClientPages = ({ pageProps }: { pageProps: PageProps }) => {
-  const { isArchivePage, isGoogleDrivePage, isShelfDetailsPage, isNotionPage } =
-    useMeetupLayout();
+  const {
+    isArchivePage,
+    isGoogleDrivePage,
+    isShelfDetailsPage,
+    isNotionPage,
+    isPostListPage,
+    isPostDetailsPage,
+    isPostEditPage,
+  } = useMeetupLayout();
 
   return (
     <section
@@ -20,6 +30,33 @@ const ClientPages = ({ pageProps }: { pageProps: PageProps }) => {
       {isShelfDetailsPage && <ShelfDetailsContent />}
       {isGoogleDrivePage && <GoogleDrive {...pageProps} />}
       {isNotionPage && <NotionEmbedClient />}
+      {isPostListPage && <BlogHub params={pageProps?.params} />}
+      {isPostDetailsPage && (
+        <BlogDetailsPage
+          params={{
+            ...pageProps?.params,
+            blogId:
+              pageProps?.params?.catchAll?.[
+                pageProps?.params?.catchAll?.length - 1
+              ] || "",
+          }}
+        />
+      )}
+      {isPostEditPage && (
+        <BlogCenterForm
+          params={{
+            ...pageProps?.params,
+            blogId:
+              pageProps?.params?.catchAll?.[
+                pageProps?.params?.catchAll?.length - 2
+              ] || "",
+            actionType:
+              pageProps?.params?.catchAll?.[
+                pageProps?.params?.catchAll?.length - 1
+              ] || "",
+          }}
+        />
+      )}
     </section>
   );
 };
