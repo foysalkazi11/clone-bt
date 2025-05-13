@@ -833,11 +833,7 @@ export class MeetupProvider extends Component<
     const decodedMessage = new TextDecoder().decode(payload);
     console.log("decodedMessage", topic, decodedMessage, participant, kind);
 
-    if (topic === MeetupDataStreamEventsTopics.WhisperEvents) {
-      const message = JSON.parse(decodedMessage);
-      console.log("message", message, participant, kind);
-      this.whisperRoom?.onDataReceived(message, participant);
-    } else if (topic === MeetupDataStreamEventsTopics.RoomEvents) {
+    if (topic === MeetupDataStreamEventsTopics.RoomEvents) {
       try {
         const message: DataStreamRoomInterface = JSON.parse(decodedMessage);
         console.log("message", message, participant, kind);

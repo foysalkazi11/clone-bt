@@ -261,7 +261,6 @@ export class MeetupService {
   private token?: string;
   private tenantId?: string;
   private userId?: string;
-  readonly pusherInstance: Pusher;
 
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
   private readonly authLink = setContext(async (_, con) => {
@@ -324,9 +323,7 @@ export class MeetupService {
   constructor(tenantId?: string, userId?: string) {
     this.tenantId = tenantId ?? this.tenantId;
     this.userId = userId ?? this.userId;
-    this.pusherInstance = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
-      cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
-    });
+
   }
 
   update(tenantId?: string, userId?: string) {

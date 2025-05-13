@@ -48,7 +48,7 @@ export interface WhisperPusherIceCandidateEvent {
   meetup: string;
   from: string;
   to: string;
-  candidate: RTCIceCandidateInit;
+  candidates: RTCIceCandidateInit[];
 }
 
 export interface WhisperPusherHangedEvent {

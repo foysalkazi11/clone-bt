@@ -6,6 +6,7 @@ import { AVMeetup, AVParticipant } from "@av-meetup-core/types";
 import {
   MeetupGuestSocketProvider,
   MeetupProvider,
+  PusherContext,
   PusherProvider,
   useMeetup,
   useMeetupGuestSocketListener,
@@ -192,7 +193,6 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { slug } = useTenant();
-  const { instance } = usePusher();
 
   const user = useUser();
   return (
@@ -201,15 +201,19 @@ const MeetupGlobalWarper: React.FC<{ children: React.ReactNode }> = ({
       userId={user.id}
       idToken={user.token}
     >
-      <MeetupProvider
-        tenantId={(slug as string) || ""}
-        userId={user.id}
-        pusher={instance}
-      >
-        <MeetupGuestSocketProvider>
-          <MeetupContextProvider>{children}</MeetupContextProvider>
-        </MeetupGuestSocketProvider>
-      </MeetupProvider>
+      <PusherContext.Consumer>
+        {(pusher) => (
+          <MeetupProvider
+            tenantId={(slug as string) || ""}
+            userId={user.id}
+            pusher={pusher?.instance}
+          >
+            <MeetupGuestSocketProvider>
+              <MeetupContextProvider>{children}</MeetupContextProvider>
+            </MeetupGuestSocketProvider>
+          </MeetupProvider>
+        )}
+      </PusherContext.Consumer>
     </PusherProvider>
   );
 };

@@ -8,7 +8,7 @@ export type PusherWhisperRequest = {
   to: string;
   meetup: string;
   answer?: RTCSessionDescriptionInit;
-  candidate?: RTCIceCandidateInit;
+  candidates?: RTCIceCandidateInit[];
   event: MeetupWhisperPusherEventsEnum;
   metadata?: ParticipantMetadata;
   offer?: RTCSessionDescriptionInit;
@@ -22,7 +22,7 @@ export const PUSHER_WHISPER_REQUEST: TypedDocumentNode<
     data: PusherWhisperRequest;
   }
 > = gql`
-  mutation PusherWhisperRequest($data: PusherWhisperRequest) {
-    pusherWhisperRequest(req: $data)
+  mutation PusherWhisper($data: PusherWhisperRequest!) {
+    pusherWhisper(req: $data)
   }
 `;
