@@ -1,3 +1,4 @@
+"use client";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import React, { useCallback, useRef } from "react";
 import styles from "./IdleReminder.module.scss";

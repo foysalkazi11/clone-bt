@@ -1,3 +1,4 @@
+"use client";
 import { format } from "date-fns";
 import React, { useEffect } from "react";
 import styles from "./MeetupLanding.module.scss";

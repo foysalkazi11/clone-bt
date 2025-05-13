@@ -1,3 +1,4 @@
+"use client";
 import React, { useCallback } from "react";
 import styles from "./Toolbar.module.scss";
 import {
