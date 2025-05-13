@@ -1,3 +1,4 @@
+"use client";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import React, { useEffect, useRef } from "react";
 import styles from "./GuestAcceptAndReject.module.scss";

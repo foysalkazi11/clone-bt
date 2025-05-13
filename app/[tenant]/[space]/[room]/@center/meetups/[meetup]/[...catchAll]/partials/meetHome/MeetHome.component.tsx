@@ -1,3 +1,4 @@
+"use client";
 import React, { useEffect } from "react";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import styles from "./MeetHome.module.scss";
