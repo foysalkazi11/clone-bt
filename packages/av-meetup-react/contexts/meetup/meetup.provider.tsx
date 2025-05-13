@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, PropsWithChildren } from "react";
+import { Component, createRef, PropsWithChildren } from "react";
 import { AVWhisperRoom } from "@av-meetup-core/objects";
 import {
   createLocalAudioTrack,
@@ -18,7 +18,6 @@ import {
 
 import {
   BehaviorSubject,
-  debounceTime,
   distinctUntilChanged,
   map,
   startWith,
@@ -27,14 +26,14 @@ import {
   timer,
 } from "rxjs";
 import {
-  AvRoomDataChannelTopics,
+  MeetupDataStreamEventsTopics,
   AVSessionUpdateState,
   AVStorageMap,
-  DataMessageInterface,
+  DataStreamRoomInterface,
   LeaveMeetupResponse,
   MeetupActions,
-  MeetupDataChannelEvents,
-  MeetupDataChannelEventsMessage,
+  MeetupDataStreamRoomEvents,
+  MeetupDataStreamEventsRoomMessage,
   MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupParticipantMetadata,
@@ -66,10 +65,12 @@ import {
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
 import { DataPacket_Kind } from "@livekit/protocol";
 import { MeetupAudioStreams } from "@av-meetup-react/components";
+import Pusher from "pusher-js";
 
 interface MeetupProviderProps {
   tenantId?: string;
   userId?: string;
+  pusher?: Pusher;
 }
 
 interface State {
@@ -81,7 +82,7 @@ export class MeetupProvider extends Component<
   PropsWithChildren<MeetupProviderProps>,
   State
 > {
-  dataChannel = new RxTypedEmitter<MeetupDataChannelEventsMessage>();
+  dataChannel = new RxTypedEmitter<MeetupDataStreamEventsRoomMessage>();
   private whisperRoom?: AVWhisperRoom; // ✅ Step 1: Declare whisperRoom
 
   state: State = {
@@ -160,6 +161,8 @@ export class MeetupProvider extends Component<
     ),
     meetupEndObserver: this.meetupEndStatus$.asObservable(),
   };
+
+  whisperContaierRef = createRef<HTMLDivElement>();
 
   constructor(props: MeetupProviderProps) {
     super(props);
@@ -449,7 +452,7 @@ export class MeetupProvider extends Component<
     this.cleanupLocalTracks();
     await this.disconnectRoom();
     this.state.externalState.dataChannel.reset();
-    this.whisperRoom?.close();
+    this.state.externalState?.whisperRoom?.close();
   }
 
   cleanupLocalTracks() {
@@ -650,10 +653,13 @@ export class MeetupProvider extends Component<
     token: string,
     options?: { audio?: boolean; video?: boolean },
   ) {
+    if (!this.props.pusher) {
+      return;
+    }
     try {
       const { room, localTracks } = await this.setupRoomAndTracks();
-
       if (room) {
+        console.log("✅ WhisperRoom connectRoom initialized successfully.");
         this.roomConnectListeners(room);
         await room.connect(serverUri, token, { autoSubscribe: true });
 
@@ -677,15 +683,6 @@ export class MeetupProvider extends Component<
 
         // ✅ After successful connection, initialize Whisper Room
         console.log("✅ Room connected! Creating WhisperRoom...");
-        const container = document.getElementById(
-          "audio-container",
-        ) as HTMLDivElement;
-        if (container) {
-          this.whisperRoom = new AVWhisperRoom(room, container, this.actions);
-          console.log("✅ WhisperRoom connectRoom initialized successfully.");
-        } else {
-          console.error("🚨 Error: 'audio-container' not found!");
-        }
 
         this.setState((prevState) => ({
           externalState: {
@@ -693,7 +690,12 @@ export class MeetupProvider extends Component<
             localParticipant: room.localParticipant,
             isCameraEnabled: room.localParticipant.isCameraEnabled,
             isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
-            room, // ✅ Ensure room is set
+            room,
+            whisperRoom: new AVWhisperRoom(room, this.whisperContaierRef, {
+              actions: this.actions,
+              service: this.meetupService,
+              pusher: this.props.pusher!,
+            }),
           },
         }));
       }
@@ -714,12 +716,26 @@ export class MeetupProvider extends Component<
     this.dataChannel.reset();
   };
 
+  onParticipantsConnected = (participant: RemoteParticipant) => {
+    console.log("onParticipantsConnected");
+    this.onParticipantsChanged();
+    this.state.externalState.whisperRoom?.onParticipantConnected(participant);
+  };
+
+  onParticipantsDisconnected = (participant: RemoteParticipant) => {
+    console.log("onParticipantsDisconnected");
+    this.onParticipantsChanged();
+    this.state.externalState.whisperRoom?.onParticipantDisconnected(
+      participant,
+    );
+  };
+
   attachRoomListeners(room: Room) {
     room
       .on(RoomEvent.Connected, this.onParticipantsChanged)
       .on(RoomEvent.Disconnected, this.disconnectHandler)
-      .on(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
-      .on(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
+      .on(RoomEvent.ParticipantConnected, this.onParticipantsConnected)
+      .on(RoomEvent.ParticipantDisconnected, this.onParticipantsDisconnected)
       .on(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackPublished, this.onParticipantsChanged)
@@ -745,8 +761,8 @@ export class MeetupProvider extends Component<
     room
       .off(RoomEvent.Connected, this.onParticipantsChanged)
       .off(RoomEvent.Disconnected, this.disconnectHandler)
-      .off(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
-      .off(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
+      .off(RoomEvent.ParticipantConnected, this.onParticipantsConnected)
+      .off(RoomEvent.ParticipantDisconnected, this.onParticipantsDisconnected)
       .off(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackPublished, this.onParticipantsChanged)
@@ -813,10 +829,14 @@ export class MeetupProvider extends Component<
     kind?: DataPacket_Kind,
     topic?: string,
   ) => {
-    if (topic === AvRoomDataChannelTopics.RoomEvents) {
+    // console.log("onDataReceived", payload, participant, kind);
+    const decodedMessage = new TextDecoder().decode(payload);
+    console.log("decodedMessage", topic, decodedMessage, participant, kind);
+
+    if (topic === MeetupDataStreamEventsTopics.RoomEvents) {
       try {
-        const decodedMessage = new TextDecoder().decode(payload);
-        const message: DataMessageInterface<any> = JSON.parse(decodedMessage);
+        const message: DataStreamRoomInterface = JSON.parse(decodedMessage);
+        console.log("message", message, participant, kind);
 
         if (this.dataChannel) {
           this.dataChannel.emit(message.event, {
@@ -1140,17 +1160,17 @@ export class MeetupProvider extends Component<
     });
   }
 
-  async emitDataMessage<EventType extends keyof MeetupDataChannelEvents>(
+  async emitDataMessage<EventType extends keyof MeetupDataStreamRoomEvents>(
     event: EventType,
-    data: MeetupDataChannelEvents[EventType],
+    data: MeetupDataStreamRoomEvents[EventType],
     options: DataPublishOptions = {
       reliable: true,
-      topic: AvRoomDataChannelTopics.RoomEvents,
+      topic: MeetupDataStreamEventsTopics.RoomEvents,
     },
   ) {
     const message = JSON.stringify({ event, data });
     const { room } = this.state.externalState;
-    options.topic = AvRoomDataChannelTopics.RoomEvents;
+    options.topic = MeetupDataStreamEventsTopics.RoomEvents;
     if (room) {
       const { localParticipant } = room;
       try {
@@ -1734,15 +1754,15 @@ export class MeetupProvider extends Component<
   /** Start whispering (Unmute participant) */
   startWhisper = (participantId: string) => {
     //console.log("inside");
-    if (this.whisperRoom) {
-      this.whisperRoom.startWhisper(participantId);
+    if (this.state.externalState.whisperRoom) {
+      this.state.externalState.whisperRoom.startWhisper(participantId);
     }
   };
 
   /**  Stop whispering (Mute participant) */
   stopWhisper = (participantId: string) => {
-    if (this.whisperRoom) {
-      this.whisperRoom.stopWhisper(participantId);
+    if (this.state.externalState.whisperRoom) {
+      this.state.externalState.whisperRoom.stopWhisper(participantId);
     }
   };
 
@@ -1760,12 +1780,11 @@ export class MeetupProvider extends Component<
           subjects: this.subjects,
           observers: this.observer,
           service: this.meetupService,
-          whisperRoom: this.whisperRoom, // ✅ Expose WhisperRoom
         }}
       >
-        <div id="audio-container" /> {/* ✅ Whisper audio container */}
+        <div ref={this.whisperContaierRef} id="audio-container" />
         <MeetupAudioStreams />
-        {this.props.children}
+        {children}
       </MeetupContext.Provider>
     );
   }

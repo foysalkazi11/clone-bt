@@ -3,7 +3,7 @@ import Pusher, { Channel } from "pusher-js";
 import { PusherContext } from "./pusher-context";
 
 const pusherAuthenticationURL = new URL(
-  "/meetup/pusher-authentication",
+  "/pusher/authentication",
   process.env.NEXT_PUBLIC_AV_MEETUP_URI,
 );
 
@@ -28,6 +28,9 @@ const PusherProvider = (props: PropsWithChildren<Props>) => {
       }
       const pusherInstance = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
         cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+        wsHost: process.env.NEXT_PUBLIC_PUSHER_HOST!,
+        forceTLS: true,
+        enabledTransports: ["ws", "wss"],
         userAuthentication:
           tenant && token
             ? {

@@ -97,13 +97,13 @@ const MeetupWhisperCall = () => {
         currentStatus: WhisperMeetEventEnum.INITIATED,
         receiverData: {
           ...pre?.receiverData,
-          identity: data.receiverId,
+          identity: data.to,
           userId: pre?.receiverData?.userId || user?.id,
           // ...data?.receiver,
         },
         callerData: {
           ...pre?.callerData,
-          identity: data.callerId,
+          identity: data.from,
           ...data?.metadata,
         },
         currentFeedbackData: pre?.currentFeedbackData
@@ -223,8 +223,8 @@ const MeetupWhisperCall = () => {
         endRingtone();
         try {
           await accept(
-            callerData?.userId,
-            //callerData?.identity,
+            // callerData?.userId,
+            callerData?.identity,
           );
           setWhisperMeetState((pre) => ({
             ...pre,
@@ -239,7 +239,7 @@ const MeetupWhisperCall = () => {
         endRingtone();
         try {
           await reject(
-            callerData?.userId,
+            callerData?.identity,
             //callerData?.identity,
           );
           setWhisperMeetState((pre) => ({
@@ -254,8 +254,8 @@ const MeetupWhisperCall = () => {
         endRingtone();
         try {
           await hang(
-            receiverData?.userId,
-            //receiverData?.identity,
+            // receiverData?.userId,
+            receiverData?.identity,
           );
           setWhisperMeetState((pre) => ({
             ...pre,

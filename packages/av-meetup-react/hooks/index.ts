@@ -9,4 +9,4 @@ export * from "./useMediaDevicesPermissions";
 export * from "./useMuteControl";
 export * from './useDirectCallNotifications'
 export * from './useDmMeetNotifications'
-
+export * from "./useWhisperCalling"

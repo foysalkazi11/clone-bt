@@ -4,7 +4,7 @@ import { useCallback, useEffect } from "react";
 import {
   AudioControlActions,
   AudioControlEvent,
-  DataChannelMessage,
+  MeetupDataStreamEventsDataChannelPayload,
 } from "@av-meetup-react/types";
 
 export function useMuteControl(participants: RemoteParticipant[]) {
@@ -12,7 +12,7 @@ export function useMuteControl(participants: RemoteParticipant[]) {
   const state = useMeetupState();
 
   const onAudioControlEvent = useCallback(
-    (event: DataChannelMessage<AudioControlEvent>) => {
+    (event: MeetupDataStreamEventsDataChannelPayload<AudioControlEvent>) => {
       switch (event.payload.action) {
         case AudioControlActions.Mute:
           actions.disableMicrophone();
@@ -43,19 +43,21 @@ export function useMuteControl(participants: RemoteParticipant[]) {
   };
 
   const muteAllExceptSpeaker = () => {
-    console.log("muteAllExceptSpeaker() called")
+    console.log("muteAllExceptSpeaker() called");
     // Identify the speaker (participant with the highest audio level)
     const speaker = participants.length
-      ? participants.reduce((prev, curr) =>
-        prev.audioLevel > curr.audioLevel ? prev : curr
-        , participants[0])
+      ? participants.reduce(
+          (prev, curr) => (prev.audioLevel > curr.audioLevel ? prev : curr),
+          participants[0],
+        )
       : null;
 
-      if (!speaker) return; // Avoid unnecessary operations
-
+    if (!speaker) return; // Avoid unnecessary operations
 
     // Filter out the speaker
-    const participantsToMute = participants.filter((p) => p.sid !== speaker.sid);
+    const participantsToMute = participants.filter(
+      (p) => p.sid !== speaker.sid,
+    );
 
     // Mute all except the speaker
     participantsToMute.forEach((participant) => {
@@ -67,15 +69,12 @@ export function useMuteControl(participants: RemoteParticipant[]) {
         {
           reliable: true,
           destinationIdentities: [participant.identity],
-        }
+        },
       );
     });
 
-    console.log("Muted all except",
-      speaker.name,
-      speaker.identity);
+    console.log("Muted all except", speaker.name, speaker.identity);
   };
-
 
   const unmuteAll = () => {
     console.log("unmuteAll emitDataMessage ");
@@ -118,6 +117,6 @@ export function useMuteControl(participants: RemoteParticipant[]) {
       );
     }
   };
-  
+
   return { muteAll, muteAllExceptSpeaker, unmuteAll, mute, unmute };
 }

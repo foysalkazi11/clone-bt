@@ -222,7 +222,8 @@ import {
 import {
   ACCEPT_JOIN_REQUEST,
   AcceptJoinRequestResponse,
-  AcceptJoinRequestTypes, AcceptJoinRequestVariables,
+  AcceptJoinRequestTypes,
+  AcceptJoinRequestVariables,
 } from "@av-meetup-core/schemas/mutations/accept-join-request.graphql";
 import {
   DENY_JOIN_REQUEST,
@@ -230,7 +231,8 @@ import {
   DenyJoinRequestVariables,
 } from "@av-meetup-core/schemas/mutations/deny-join-request.graphql";
 import {
-  JOIN_REQUEST_ACTION, JoinRequestActionResponse,
+  JOIN_REQUEST_ACTION,
+  JoinRequestActionResponse,
   JoinRequestActionVariables,
 } from "@av-meetup-core/schemas/mutations/join-request-action.graphql";
 import {
@@ -238,6 +240,10 @@ import {
   RequestMeetupJoinResponse,
   RequestMeetupJoinVariables,
 } from "@av-meetup-core/schemas/mutations/request-meetup-join.graphql";
+import {
+  PUSHER_WHISPER_REQUEST,
+  PusherWhisperRequest,
+} from "@av-meetup-core/schemas/mutations/pusher-whisper-request.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -255,7 +261,6 @@ export class MeetupService {
   private token?: string;
   private tenantId?: string;
   private userId?: string;
-  readonly pusherInstance: Pusher;
 
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
   private readonly authLink = setContext(async (_, con) => {
@@ -318,9 +323,7 @@ export class MeetupService {
   constructor(tenantId?: string, userId?: string) {
     this.tenantId = tenantId ?? this.tenantId;
     this.userId = userId ?? this.userId;
-    this.pusherInstance = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
-      cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
-    });
+
   }
 
   update(tenantId?: string, userId?: string) {
@@ -346,6 +349,21 @@ export class MeetupService {
       });
       if (response.data) {
         return response.data.joinMeetup;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async pusherWhisperRequest(data: PusherWhisperRequest) {
+    try {
+      const response = await this.client.mutate({
+        mutation: PUSHER_WHISPER_REQUEST,
+        variables: { data },
+      });
+      if (response.data) {
+        return response.data.pusherWhisperRequest;
       }
       throw response.errors;
     } catch (error) {
@@ -393,9 +411,7 @@ export class MeetupService {
     }
   }
 
-  async requestMeetupJoin(
-    data: RequestMeetupJoinVariables
-  ): Promise<string> {
+  async requestMeetupJoin(data: RequestMeetupJoinVariables): Promise<string> {
     const response = await this.client.mutate<
       RequestMeetupJoinResponse,
       RequestMeetupJoinVariables
@@ -411,9 +427,7 @@ export class MeetupService {
     throw response.errors;
   }
 
-  async acceptJoinRequest(
-    data: AcceptJoinRequestVariables
-  ): Promise<string> {
+  async acceptJoinRequest(data: AcceptJoinRequestVariables): Promise<string> {
     const response = await this.client.mutate<
       AcceptJoinRequestResponse,
       AcceptJoinRequestVariables
@@ -429,9 +443,7 @@ export class MeetupService {
     throw response.errors;
   }
 
-  async joinRequestAction(
-    data: JoinRequestActionVariables
-  ): Promise<string> {
+  async joinRequestAction(data: JoinRequestActionVariables): Promise<string> {
     const response = await this.client.mutate<
       JoinRequestActionResponse,
       JoinRequestActionVariables
@@ -447,9 +459,7 @@ export class MeetupService {
     throw response.errors;
   }
 
-  async denyJoinRequest(
-    data: DenyJoinRequestVariables
-  ): Promise<string> {
+  async denyJoinRequest(data: DenyJoinRequestVariables): Promise<string> {
     const response = await this.client.mutate<
       DenyJoinRequestResponse,
       DenyJoinRequestVariables
@@ -464,8 +474,6 @@ export class MeetupService {
 
     throw response.errors;
   }
-
-
 
   async getAllSessions(sessionId?: string): Promise<AVMeetupSession[]> {
     try {

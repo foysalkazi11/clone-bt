@@ -65,7 +65,7 @@
     "framer-motion": "^12.7.4",
     "graphql": "^16.10.0",
     "intl-tel-input": "^23.8.1",
-    "livekit-client": "^2.7.5",
+    "livekit-client": "^2.11.4",
     "lodash": "^4.17.21",
     "next": "^14.2.25",
     "next-nprogress-bar": "^2.3.5",
@@ -131,5 +131,5 @@
   "engines": {
     "node": "20.x"
   },
-  "packageManager": "yarn@3.8.5"
+  "packageManager": "yarn@4.9.1"
 }
