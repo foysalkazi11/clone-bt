@@ -27,7 +27,6 @@ interface AVWhisperRoomOptions {
 export class AVWhisperRoom {
   participants: Map<string, AVWhisperParticipant> = new Map();
   private channel: Channel;
-  private answeredParticipants = new Set<string>(); // Tracks participants that have received an answer
   private readonly emitter = new RxTypedEmitter<MeetupWhisperPusherEvents>();
 
   constructor(
@@ -35,7 +34,6 @@ export class AVWhisperRoom {
     private readonly container: RefObject<HTMLDivElement>,
     private readonly options: AVWhisperRoomOptions,
   ) {
-    console.log("AVWhisperRoom Initialized", this.room.state, this.room);
     this.channel = options.pusher.subscribe(
       this.GET_CHANNEL_NAME(this.room.localParticipant.identity),
     );
@@ -69,10 +67,7 @@ export class AVWhisperRoom {
   }
 
   startWhisper = async (id: string) => {
-    console.log(" Starting Whisper with:", id);
-
     let participant = this.participants.get(id);
-    console.log("participant in av whisper room for whisper --", participant);
 
     if (!participant) {
       console.error(` No participant found with ID: ${id}`);
@@ -82,15 +77,11 @@ export class AVWhisperRoom {
   };
 
   stopWhisper = async (id: string) => {
-    console.log(" Stopping Whisper with:", id);
-
     let participant = this.participants.get(id);
 
     if (!participant) {
-      console.error(` No participant found with ID: ${id}`);
       return;
     }
-    console.log(` Sending whisper-stop signal to: ${id}`);
     const sid = await this.room.getSid();
     return this.emitPusherEvent(MeetupWhisperPusherEventsEnum.HANGUP, {
       meetup: sid,
@@ -101,22 +92,28 @@ export class AVWhisperRoom {
 
   // When a new participant joins
   onParticipantConnected = async (participant: RemoteParticipant) => {
-    await this.addParticipant(participant.identity);
-    console.log(" New Participant Connected:", participant.identity);
+    const whisperParticipant = await this.addParticipant(participant.identity);
+    const offer = await whisperParticipant.createOffer();
+    if (offer) {
+      const sid = await this.room.getSid();
+      await this.emitPusherEvent(MeetupWhisperPusherEventsEnum.OFFER, {
+        meetup: sid,
+        from: this.room.localParticipant?.identity,
+        to: participant.identity,
+        offer: offer!,
+      });
+    }
   };
 
   // When a participant leaves
   onParticipantDisconnected = (participant: RemoteParticipant) => {
     this.removeParticipant(participant.identity);
-    console.log(" New Participant Connected:", participant.identity);
   };
 
   emitPusherEvent = async <EventType extends keyof MeetupWhisperPusherEvents>(
     event: EventType,
     data: MeetupWhisperPusherEvents[EventType],
   ) => {
-    console.log("emitPusherEvent", event, data);
-
     if (event === MeetupWhisperPusherEventsEnum.OFFER) {
       const message = data as WhisperPusherOfferEvent;
       await this.options.service.pusherWhisperRequest({
@@ -199,20 +196,13 @@ export class AVWhisperRoom {
       return;
     }
 
-    const participant = new AVWhisperParticipant(identity, this.container);
-    this.participants.set(identity, participant);
-    await participant.connect();
+    const participant = await this.addParticipant(identity);
 
-    console.log(`🔧 Adding offer to whisperParticipant [${identity}]`);
     await participant.addOffer(offer);
 
-    console.log(`⚙️ Creating answer for whisperParticipant [${identity}]`);
     const answer = await participant.createAnswer();
 
-    console.log(`📤 Sending answer to [${identity}]`, answer);
-
     if (answer) {
-      console.log(`✅ Answer created for [${identity}]:`, answer);
       const sid = await this.room.getSid();
       await this.emitPusherEvent(MeetupWhisperPusherEventsEnum.ANSWER, {
         meetup: sid,
@@ -220,7 +210,6 @@ export class AVWhisperRoom {
         to: identity,
         answer: answer,
       });
-      console.log(`📤 Sent answer to [${identity}]`);
     } else {
       console.warn(`⚠️ No answer generated for [${identity}]`);
     }
@@ -283,14 +272,6 @@ export class AVWhisperRoom {
 
   handleAccepted = async (data: WhisperPusherAcceptedEvent) => {
     this.emitter.emit(MeetupWhisperPusherEventsEnum.ACCEPTED, data);
-    if (this.answeredParticipants.has(data.from)) {
-      console.log(
-        "⚠️ Skipping answer creation, already handled for:",
-        data.from,
-      );
-      return;
-    }
-
     try {
       const participant = this.participants.get(data.from);
       if (!participant) {
@@ -298,25 +279,24 @@ export class AVWhisperRoom {
         return;
       }
 
-      // Handle offer and answer creation
-      await participant.addOffer(data.offer);
+      if (data.offer) {
+        await participant.addOffer(data.offer);
+        await participant.addLocalTracksToPeerConnection();
+        const answer = await participant.createAnswer({
+          offerToReceiveAudio: true,
+        });
 
-      const answer = await participant.createAnswer();
-      console.log("📥 Created Answer:", answer);
+        if (!answer) {
+          return;
+        }
 
-      if (!answer) {
-        console.log("empty answer ==> ");
-        return;
+        // Send the answer to the participant
+        await participant.addAnswer(answer);
+      } else {
+        await participant.addLocalTracksToPeerConnection();
       }
-
-      // Mark this participant as answered
-      this.answeredParticipants.add(data.from);
-
-      // Send the answer to the participant
-      await participant.addAnswer(answer);
-    } catch (error) {
-      console.error("❌ Error handling ACCEPTED event in room:", error);
-    }
+      // Handle offer and answer creation
+    } catch (error) {}
   };
 
   private handleRejected = (data: WhisperPusherRejectedEvent) => {
@@ -328,55 +308,54 @@ export class AVWhisperRoom {
   };
 
   private addParticipant = async (id: string) => {
-    console.log("Adding RemoteParticipant:", id);
-    console.log(
-      "Adding LocalParticipant:",
-      this.room.localParticipant?.identity,
-    );
-
-    if (!this.participants.has(id)) {
-      const participant = new AVWhisperParticipant(id, this.container);
-      this.participants.set(id, participant);
-      participant.iceCandidatesSubject.subscribe({
-        next: (candidate) => {
-          console.log("ICE Candidate Subject Next:", candidate);
-        },
-      });
-      participant.iceCandidatesSubject.subscribe(async (candidates) => {
-        await this.onIceCandidatesGenerate(id, candidates);
-      });
-      await participant.connect();
-
-      const offer = await participant.createOffer();
-      console.log("createOffer ==> ", offer);
-      if (offer) {
-        const sid = await this.room.getSid();
-        await this.emitPusherEvent(MeetupWhisperPusherEventsEnum.OFFER, {
-          meetup: sid,
-          from: this.room.localParticipant?.identity,
-          to: id,
-          offer: offer!,
-        });
-      }
+    const remote = this.participants.get(id);
+    if (remote) {
+      return remote;
     }
+    const participant = new AVWhisperParticipant(id, this.container);
+    this.participants.set(id, participant);
+    participant.iceCandidatesSubject.subscribe(async (candidates) => {
+      await this.onIceCandidatesGenerate(id, candidates);
+    });
+
+    participant.negotiationNeededSubject.subscribe(async () => {
+      await this.onNegotiationNeeded(id);
+    });
+    await participant.connect();
+    return participant;
   };
 
   private onIceCandidatesGenerate = async (
     id: string,
     candidates: RTCIceCandidateInit[],
   ) => {
-    console.log("onIceCandidatesGenerate", id, candidates);
     if (!candidates) {
-      console.warn(" No ICE Candidate to send.");
       return;
     }
-    console.log(` Sending ICE Candidate to ${id}:`, candidates);
     const sid = await this.room.getSid();
     return this.emitPusherEvent(MeetupWhisperPusherEventsEnum.CANDIDATE, {
       meetup: sid,
       from: this.room.localParticipant?.identity,
       to: id,
       candidates: candidates!,
+    });
+  };
+
+  private onNegotiationNeeded = async (id: string) => {
+    const participant = this.participants.get(id);
+    if (!participant) {
+      return;
+    }
+    const offer = await participant.createOffer();
+    if (!offer) {
+      return;
+    }
+    const sid = await this.room.getSid();
+    return this.emitPusherEvent(MeetupWhisperPusherEventsEnum.OFFER, {
+      meetup: sid,
+      from: this.room.localParticipant?.identity,
+      to: id,
+      offer: offer!,
     });
   };
 
