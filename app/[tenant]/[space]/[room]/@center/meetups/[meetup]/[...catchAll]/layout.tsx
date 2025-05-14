@@ -121,6 +121,7 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
       isPostDetailsPage,
       isPostEditPage,
       isPostListPage,
+      isShelfDetailsPage,
     ],
   );
 

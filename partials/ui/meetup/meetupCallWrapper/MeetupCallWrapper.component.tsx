@@ -33,8 +33,8 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
   const directCallClassName = React.useMemo(
     () =>
       isMeetup
-        ? "mx-10 md:mx-[3.125rem]"
-        : "mx-10 md:mx-[3.125rem] border-l border-r border-[var(--border)] border-solid",
+        ? "mx-0 md:mx-[3.125rem]"
+        : "mx-0 md:mx-[3.125rem] border-l border-r border-[var(--border)] border-solid ",
     [isMeetup],
   );
 
@@ -49,11 +49,13 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
   );
   //pt-0 md:pt-[60px]
   return (
-    <div className={`flex ${isMeetupShowInCenterPanel ? "pt-[60px]" : "pt-0"}`}>
-      <div className={` ${left ? "w-[17%]" : "w-0"}`}></div>
+    <div
+      className={`flex ${isMeetupShowInCenterPanel ? "pt-[var(--header)]" : "pt-0"}`}
+    >
+      <div className={` ${left && !isMd ? "w-[17%]" : "w-0"}`}></div>
       <div style={containerStyle} {...centerPanel} className={`relative`}>
         <section
-          className={`${directCallClassName} absolute top-0  left-0 right-0`}
+          className={`${directCallClassName} absolute left-0 right-0 ${isMd ? "-top-[var(--header)]" : "top-0"}`}
         >
           <MeetupDirectMeet />
           <MeetupDirectCall />
@@ -61,7 +63,7 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
         </section>
       </div>
 
-      <div className={`${right ? "w-[33%]" : "w-0"}`}></div>
+      <div className={`${right && !isMd ? "w-[33%]" : "w-0"}`}></div>
     </div>
   );
 };

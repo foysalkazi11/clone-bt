@@ -2,13 +2,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { playRingtone } from "utils/ui/playNotification";
-import { useRouter } from 'next/navigation';
+import { useRouter } from "next/navigation";
 import {
   directCallDefaultData,
   DirectCallState,
   useMeetupContext,
 } from "context/Meetup.context";
-import { useMeetup, useMeetupParticipant, useMeetupService } from "@av-meetup-react/contexts";
+import {
+  useMeetup,
+  useMeetupParticipant,
+  useMeetupService,
+} from "@av-meetup-react/contexts";
 import MeetupCallCard, {
   ActionButton,
   DirectCallActionButtons,
@@ -54,8 +58,7 @@ import MeetupTimerDuration, {
 } from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
-import useJoinMeetup
-  from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
+import useJoinMeetup from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 import { useAcceptOrDenyJoinRequest } from "../../../hooks/api/meetup/useAcceptOrDenyJoinRequest";
 
 const MeetupDirectCall = () => {
@@ -694,11 +697,11 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
   const { state, actions } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
 
-  const screenShare = () => {
+  const screenShare = React.useCallback(() => {
     router.push(
       `/${tenant}/${space}/meetups/${directCallData.currentFeedbackData.callId}/stream`,
     );
-  };
+  }, [directCallData.currentFeedbackData.callId, router, space, tenant]);
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
@@ -768,6 +771,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     directCallProps?.onLeaveMeeting,
     directCallProps?.onLeaveMeetingForAll,
     actions,
+    screenShare,
   ]);
 
   // Extract action rendering to a memoized function
@@ -1026,9 +1030,9 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
                 <Icon
                   icon={banner?.icon || faInfoCircle}
                   size={30}
-                  className="banner__icon ml-5"
+                  className="banner__icon ml-2 md:ml-4"
                 />
-                <div className={`banner__content hidden md:block`}>
+                <div className={`banner__content hidden lg:block`}>
                   <h3>{banner.title}</h3>
                   <p>{banner.description}</p>
                 </div>
