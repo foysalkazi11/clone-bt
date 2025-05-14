@@ -919,9 +919,9 @@ const Banner = (props: BannerProps) => {
                 <Icon
                   icon={banner?.icon || faInfoCircle}
                   size={30}
-                  className="banner__icon ml-5"
+                  className="banner__icon ml-2 md:ml-4"
                 />
-                <div className={`banner__content hidden md:block`}>
+                <div className={`banner__content hidden lg:block`}>
                   <h3>{banner.title}</h3>
                   <p>{banner.description}</p>
                 </div>
