@@ -27,6 +27,7 @@ interface AVWhisperRoomOptions {
 export class AVWhisperRoom {
   participants: Map<string, AVWhisperParticipant> = new Map();
   private channel: Channel;
+  private answeredParticipants = new Set<string>(); // Tracks participants that have received an answer
   private readonly emitter = new RxTypedEmitter<MeetupWhisperPusherEvents>();
 
   constructor(
@@ -78,7 +79,6 @@ export class AVWhisperRoom {
       return;
     }
     await participant.addLocalTracksToPeerConnection();
-    participant.unmute();
   };
 
   stopWhisper = async (id: string) => {
@@ -90,10 +90,6 @@ export class AVWhisperRoom {
       console.error(` No participant found with ID: ${id}`);
       return;
     }
-
-    //  Mute participant when whisper stops
-    participant.mute();
-
     console.log(` Sending whisper-stop signal to: ${id}`);
     const sid = await this.room.getSid();
     return this.emitPusherEvent(MeetupWhisperPusherEventsEnum.HANGUP, {
@@ -285,10 +281,41 @@ export class AVWhisperRoom {
     this.emitter.emit(MeetupWhisperPusherEventsEnum.HANGUP, data);
   };
 
-  private handleAccepted = (data: WhisperPusherAcceptedEvent) => {
+  handleAccepted = async (data: WhisperPusherAcceptedEvent) => {
     this.emitter.emit(MeetupWhisperPusherEventsEnum.ACCEPTED, data);
-    if (data.to) {
-      this.startWhisper(data.to);
+    if (this.answeredParticipants.has(data.from)) {
+      console.log(
+        "⚠️ Skipping answer creation, already handled for:",
+        data.from,
+      );
+      return;
+    }
+
+    try {
+      const participant = this.participants.get(data.from);
+      if (!participant) {
+        console.error("Participant not found for:", data.from);
+        return;
+      }
+
+      // Handle offer and answer creation
+      await participant.addOffer(data.offer);
+
+      const answer = await participant.createAnswer();
+      console.log("📥 Created Answer:", answer);
+
+      if (!answer) {
+        console.log("empty answer ==> ");
+        return;
+      }
+
+      // Mark this participant as answered
+      this.answeredParticipants.add(data.from);
+
+      // Send the answer to the participant
+      await participant.addAnswer(answer);
+    } catch (error) {
+      console.error("❌ Error handling ACCEPTED event in room:", error);
     }
   };
 

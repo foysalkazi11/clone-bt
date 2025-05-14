@@ -13,20 +13,19 @@ export class AVWhisperParticipant {
   private readonly remoteMediaStream: MediaStream;
   private localMediaStream?: MediaStream;
   public dataChannel?: RTCDataChannel;
-  public remoteAudioTrack?: MediaStreamTrack;
 
   constructor(
     public readonly identity: string,
     private readonly container: RefObject<HTMLDivElement>,
-    private readonly configuration?: RTCConfiguration,
   ) {
     this.remoteMediaStream = new MediaStream();
     this.audioElement = document.createElement("audio");
 
     this.audioElement.id = `whisper-audio-${identity}`;
-    this.audioElement.srcObject = this.remoteMediaStream;
+    // this.audioElement.srcObject = this.remoteMediaStream;
     this.audioElement.autoplay = true; //  Ensure remote audio auto-plays
-    this.audioElement.style.display = "none";
+    this.audioElement.controls = true;
+    // this.audioElement.style.display = "none";
     this.audioElement.muted = false;
 
     this.container.current?.append(this.audioElement);
@@ -51,7 +50,7 @@ export class AVWhisperParticipant {
     console.log(" Created RTCPeerConnection");
 
     //  Store peer connection in state
-    // this.peer.addTransceiver("audio", { direction: "sendrecv" });
+    this.peer.addTransceiver("audio", { direction: "sendrecv" });
     //  Handle ICE Candidate Events
     this.peer.addEventListener("icecandidate", this.onIceCandidate);
     this.peer.addEventListener("track", this.onTrack);
@@ -64,7 +63,7 @@ export class AVWhisperParticipant {
       this.onIceConnectionStateChange,
     );
 
-    // //  Create and store DataChannel for Messaging
+    // Create and store DataChannel for Messaging
     this.dataChannel = this.peer.createDataChannel("messaging");
     this.dataChannel.addEventListener("message", console.log);
     this.setupDataChannel(this.dataChannel);
@@ -82,6 +81,7 @@ export class AVWhisperParticipant {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     console.log("Adding local tracks to peer connection", stream);
     stream.getTracks().forEach((track) => {
+      track.enabled = true;
       this.peer?.addTrack(track, stream);
     });
     this.localMediaStream = stream;
@@ -195,10 +195,11 @@ export class AVWhisperParticipant {
     this.localMediaStream?.getAudioTracks().forEach((track) => {
       track.enabled = false;
     });
+    const audioTrack = this.localMediaStream?.getAudioTracks()[0];
 
     //  Mute the remote audio track if available
-    if (this.remoteAudioTrack) {
-      this.remoteAudioTrack.enabled = false;
+    if (audioTrack) {
+      audioTrack.enabled = false;
       console.log(" Muted remote audio track.");
     } else {
       console.warn(" No remote audio track found to mute.");
@@ -224,14 +225,15 @@ export class AVWhisperParticipant {
       ?.getAudioTracks()
       .forEach((track) => (track.enabled = true));
 
-    if (this.remoteAudioTrack) {
-      this.remoteAudioTrack.enabled = true;
-      console.log(" Unmuted remote audio track.", this.remoteAudioTrack);
+    const audioTrack = this.localMediaStream?.getAudioTracks()[0];
+    if (audioTrack) {
+      audioTrack.enabled = true;
+      console.log(" Unmuted remote audio track.", audioTrack);
     } else {
       console.warn(" No remote audio track found to unmute.");
     }
 
-    //  Check if audio element exists and has a track
+    //  Check if the audio element exists and has a track
     if (this.audioElement && this.audioElement.srcObject) {
       console.log(" Audio element before unmuting:", this.audioElement);
       this.audioElement.muted = false;
@@ -284,8 +286,10 @@ export class AVWhisperParticipant {
   onTrack = (event: RTCTrackEvent) => {
     console.log(" Remote Audio Track Received:", event.track);
 
+    this.remoteMediaStream.addTrack(event.track); // Add track to stream
+    this.audioElement.srcObject = this.remoteMediaStream;
+
     if (event.track.kind === "audio") {
-      this.remoteAudioTrack = event.track; //  Store the track reference
       this.remoteMediaStream.addTrack(event.track); // Add track to stream
       console.log("Remote audio track added to media stream", event.track);
     }

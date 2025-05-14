@@ -1,4 +1,4 @@
-import { RefObject, useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useObservable } from "./useObservable";
 
@@ -11,7 +11,6 @@ import {
   WhisperPusherInitiatedEvent,
   WhisperPusherRejectedEvent,
 } from "@av-meetup-react/types/meetup-whisper-pusher.events";
-import { AVWhisperParticipant } from "@av-meetup-core/objects";
 
 interface WhisperEventHandlers {
   onInitiated?: (e: WhisperPusherInitiatedEvent) => void;
@@ -22,7 +21,6 @@ interface WhisperEventHandlers {
 
 export function useWhisperDataChannel(args: WhisperEventHandlers) {
   const { state } = useMeetup();
-  const container = useRef<HTMLDivElement>(null);
 
   const events = useMemo(() => {
     return state.whisperRoom?.events;
@@ -114,7 +112,6 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
 
       if (!offer) {
         console.log("empty offer ==> ");
-
         return;
       }
 
