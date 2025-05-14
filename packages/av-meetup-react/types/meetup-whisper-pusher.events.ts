@@ -61,7 +61,7 @@ export interface WhisperPusherAcceptedEvent {
   meetup: string;
   from: string;
   to: string;
-  offer: RTCSessionDescriptionInit; // Base64-encoded SDP Offer
+  offer?: RTCSessionDescriptionInit; // Base64-encoded SDP Offer
 }
 
 export interface WhisperPusherRejectedEvent {

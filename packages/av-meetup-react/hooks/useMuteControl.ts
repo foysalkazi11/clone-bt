@@ -101,8 +101,6 @@ export function useMuteControl(participants: RemoteParticipant[]) {
   };
 
   const unmute = (participantId: string) => {
-    console.log("unmute");
-
     const participant = participants.find((p) => p.sid === participantId);
     if (participant) {
       actions.emitDataMessage(
