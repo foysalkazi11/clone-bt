@@ -269,7 +269,10 @@ export class AVWhisperRoom {
 
   private handleHangup = (data: WhisperPusherHangedEvent) => {
     this.emitter.emit(MeetupWhisperPusherEventsEnum.HANGUP, data);
-    this.stopWhisper(data.from);
+    const participant = this.participants.get(data.from);
+    if (participant) {
+      participant.removeLocalTracksFromPeerConnection();
+    }
   };
 
   handleAccepted = async (data: WhisperPusherAcceptedEvent) => {
