@@ -1,4 +1,4 @@
-import { RefObject, useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useObservable } from "./useObservable";
 
@@ -11,7 +11,6 @@ import {
   WhisperPusherInitiatedEvent,
   WhisperPusherRejectedEvent,
 } from "@av-meetup-react/types/meetup-whisper-pusher.events";
-import { AVWhisperParticipant } from "@av-meetup-core/objects";
 
 interface WhisperEventHandlers {
   onInitiated?: (e: WhisperPusherInitiatedEvent) => void;
@@ -22,7 +21,6 @@ interface WhisperEventHandlers {
 
 export function useWhisperDataChannel(args: WhisperEventHandlers) {
   const { state } = useMeetup();
-  const container = useRef<HTMLDivElement>(null);
 
   const events = useMemo(() => {
     return state.whisperRoom?.events;
@@ -31,8 +29,6 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   const initiate = useCallback(
     async (identity: string) => {
       if (!state.localParticipant) return;
-      console.log("🤝 Initiating whisper call with:", identity);
-      console.log("📤 Initiating whisper event");
 
       let metadata: ParticipantMetadata | undefined;
 
@@ -77,7 +73,6 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
           MeetupWhisperPusherEventsEnum.INITIATED,
           message,
         );
-        console.log("destinationIdentities: ", identity, message);
       } catch (error) {
         console.error("❌ Error emitting whisper:", error);
       }
@@ -88,44 +83,37 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   const accept = useCallback(
     async (identity: string) => {
       if (!state.localParticipant) return;
-      console.log("🤝 Accepting whisper call with:", identity);
       const sid = await state.room?.getSid(); // await the promise
       if (!sid) {
         throw new Error("Room SID is undefined");
       }
 
       const meetupId = sid;
-      console.log("🤝 Accepting whisper call with meetupId:", meetupId);
       // Instead of `this.container`
       const participant = state.whisperRoom?.participants.get(identity);
       if (!participant) {
         return;
       }
 
-      console.log("🤝 Accepting whisper call with participant:", participant);
-
       state.whisperRoom?.startWhisper(identity);
 
-      const offer = await participant.createOffer();
-      console.log("createOffer ==> ", offer);
+      // const offer = await participant.createOffer({
+      //   offerToReceiveAudio: true,
+      // });
       if (!state.room?.localParticipant) {
         return;
       }
 
-      if (!offer) {
-        console.log("empty offer ==> ");
-
-        return;
-      }
+      // if (!offer) {
+      //   return;
+      // }
 
       const message: WhisperPusherAcceptedEvent = {
         meetup: meetupId,
         from: state.localParticipant.identity,
         to: identity,
-        offer: offer,
+        // offer: offer,
       };
-
-      console.log("[ACCEPTED] message ==> ", message);
 
       state.whisperRoom?.emitPusherEvent(
         MeetupWhisperPusherEventsEnum.ACCEPTED,
