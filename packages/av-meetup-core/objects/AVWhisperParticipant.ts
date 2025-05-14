@@ -14,6 +14,7 @@ export class AVWhisperParticipant {
   private remoteMediaStream?: MediaStream;
   private localMediaStream?: MediaStream;
   public dataChannel?: RTCDataChannel;
+  private senders: RTCRtpSender[] = [];
 
   constructor(
     public readonly identity: string,
@@ -102,6 +103,14 @@ export class AVWhisperParticipant {
     console.warn("Negotiation Needed", this.peer);
   };
 
+  public removeLocalTracksFromPeerConnection = async () => {
+    this.senders.forEach((sender) => {
+      this.peer?.removeTrack(sender);
+    });
+    this.senders = [];
+    this.localMediaStream?.getTracks().forEach((track) => track.stop());
+    this.localMediaStream = undefined;
+  };
   public addLocalTracksToPeerConnection = async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     if (!stream.getAudioTracks().length) {
@@ -110,7 +119,10 @@ export class AVWhisperParticipant {
 
     stream.getTracks().forEach((track) => {
       track.enabled = true;
-      this.peer?.addTrack(track, stream);
+      const sender = this.peer?.addTrack(track, stream);
+      if (sender) {
+        this.senders.push(sender);
+      }
     });
     this.localMediaStream = stream;
   };

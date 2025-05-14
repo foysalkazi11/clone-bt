@@ -82,6 +82,7 @@ export class AVWhisperRoom {
     if (!participant) {
       return;
     }
+    await participant.removeLocalTracksFromPeerConnection();
     const sid = await this.room.getSid();
     return this.emitPusherEvent(MeetupWhisperPusherEventsEnum.HANGUP, {
       meetup: sid,
@@ -268,6 +269,7 @@ export class AVWhisperRoom {
 
   private handleHangup = (data: WhisperPusherHangedEvent) => {
     this.emitter.emit(MeetupWhisperPusherEventsEnum.HANGUP, data);
+    this.stopWhisper(data.from);
   };
 
   handleAccepted = async (data: WhisperPusherAcceptedEvent) => {
@@ -278,6 +280,8 @@ export class AVWhisperRoom {
         console.error("Participant not found for:", data.from);
         return;
       }
+
+      // this.startWhisper(data.from);
 
       if (data.offer) {
         await participant.addOffer(data.offer);
