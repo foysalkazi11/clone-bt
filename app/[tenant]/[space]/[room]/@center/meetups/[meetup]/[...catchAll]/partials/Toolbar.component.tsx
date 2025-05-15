@@ -83,12 +83,13 @@ const toolBoxMenus: {
 ];
 
 const Toolbar = () => {
-  const { handleRedirect } = useJoinMeetup();
   const navigation = useNavigation();
   const router = useRouter();
   const { meetup } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
+  const { handleRedirect, handleLeaveMeetup, handleEndMeetupForAll } =
+    useJoinMeetup(meetup as string);
 
   const pathname = usePathname();
   // const isRoom = room !== "room";
@@ -103,20 +104,16 @@ const Toolbar = () => {
 
   const leaveMeetup = React.useCallback(async () => {
     try {
-      await actions.leaveMeetup();
-      await actions.disableCamera();
-      await actions.disableMicrophone();
+      handleLeaveMeetup();
       handleRedirect();
     } catch (error) {
       handleRedirect();
     }
-  }, [actions, handleRedirect]);
+  }, [handleLeaveMeetup, handleRedirect]);
 
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
-      await actions.exitForAll((meetup as string) || "");
-      await actions.disableCamera();
-      await actions.disableMicrophone();
+      handleEndMeetupForAll();
       handleUpdateMeetStatus({
         createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
         editId: (meetup as string) || "",
@@ -130,7 +127,7 @@ const Toolbar = () => {
     } catch (error) {
       handleRedirect();
     }
-  }, [actions, meetup, handleUpdateMeetStatus, handleRedirect]);
+  }, [handleEndMeetupForAll, handleUpdateMeetStatus, meetup, handleRedirect]);
 
   const mirrorRoute = useCallback(() => {
     router.push(

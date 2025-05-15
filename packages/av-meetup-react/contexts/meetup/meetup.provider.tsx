@@ -1770,16 +1770,10 @@ export class MeetupProvider extends Component<
           service: this.meetupService,
         }}
       >
+
         <div
           ref={this.whisperContaierRef}
           style={{
-            // position: "absolute",
-            // left: 0,
-            // top: 0,
-            // height: "400px",
-            // width: "300px",
-            // background: "#ffb8b8",
-            // zIndex: 10000,
             display: "none",
           }}
           id="audio-container"

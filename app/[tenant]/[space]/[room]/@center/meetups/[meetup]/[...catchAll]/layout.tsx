@@ -92,7 +92,6 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
       pathName.match(/\/[^/]+\/[^/]+\/toolbox\/posts\/[^/]+\/edit$/) !== null,
     [pathName],
   );
-  console.log({ isPostListPage, isPostDetailsPage, isPostEditPage });
 
   const isArchivePage = React.useMemo(
     () => pathName.includes("archive"),
