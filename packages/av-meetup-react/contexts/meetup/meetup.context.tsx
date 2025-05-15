@@ -91,7 +91,7 @@ const defaultActions: MeetupActions = {
   enableCamera: () => console.log("camera enabled"),
   disableCamera: () => console.log("camera disabled"),
   enableMicrophone: () => console.log("microphone enabled"),
-  disableMicrophone: () => console.log("microphone disabled"),
+  disableMicrophone: async () => console.log("microphone disabled"),
   startScreenShare: () => console.log("screen share started"),
   stopScreenShare: () => console.log("screen share stopped"),
   enableCanvas: () => console.log("canvas enabled"),
@@ -113,10 +113,6 @@ const defaultActions: MeetupActions = {
     data: MeetupDataStreamRoomEvents[EventType],
     options?: DataPublishOptions,
   ) => console.log("emitDataMessage:", event, data, options),
-  startWhisper: (participantId: string) =>
-    console.log("Start whispering with:", participantId),
-  stopWhisper: (participantId: string) =>
-    console.log("Stop whispering with:", participantId),
 };
 
 // ✅ Default Permissions
