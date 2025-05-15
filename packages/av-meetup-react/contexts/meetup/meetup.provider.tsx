@@ -208,8 +208,6 @@ export class MeetupProvider extends Component<
       stay: this.stay.bind(this),
       leave: this.leave.bind(this),
       emitDataMessage: this.emitDataMessage.bind(this),
-      startWhisper: this.startWhisper.bind(this),
-      stopWhisper: this.stopWhisper.bind(this),
     };
   }
 
@@ -1755,21 +1753,6 @@ export class MeetupProvider extends Component<
   async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
     return this.meetupService.changeLayout(data);
   }
-
-  /** Start whispering (Unmute participant) */
-  startWhisper = (participantId: string) => {
-    //console.log("inside");
-    if (this.state.externalState.whisperRoom) {
-      this.state.externalState.whisperRoom.startWhisper(participantId);
-    }
-  };
-
-  /**  Stop whispering (Mute participant) */
-  stopWhisper = (participantId: string) => {
-    if (this.state.externalState.whisperRoom) {
-      this.state.externalState.whisperRoom.stopWhisper(participantId);
-    }
-  };
 
   private readonly actions: MeetupActions;
 

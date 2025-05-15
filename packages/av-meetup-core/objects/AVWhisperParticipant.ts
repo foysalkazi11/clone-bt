@@ -106,10 +106,12 @@ export class AVWhisperParticipant {
   removeLocalTracksFromPeerConnection = async () => {
     this.senders.forEach((sender) => {
       this.peer?.removeTrack(sender);
+      console.log("Track removed: ", sender);
     });
     this.senders = [];
     this.localMediaStream?.getTracks().forEach((track) => track.stop());
     this.localMediaStream = undefined;
+    console.log("Local Media Stream Stopped: ", this.localMediaStream);
   };
   addLocalTracksToPeerConnection = async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -120,11 +122,13 @@ export class AVWhisperParticipant {
     stream.getTracks().forEach((track) => {
       track.enabled = true;
       const sender = this.peer?.addTrack(track, stream);
+      console.log("Track sender: ", sender);
       if (sender) {
         this.senders.push(sender);
       }
     });
     this.localMediaStream = stream;
+    console.log("Local Media Stream: ", stream);
   };
 
   private setupDataChannel = (dataChannel: RTCDataChannel) => {
