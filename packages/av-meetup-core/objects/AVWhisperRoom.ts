@@ -70,21 +70,23 @@ export class AVWhisperRoom {
   }
 
   startWhisper = async (id: string) => {
-    console.log("start Whisper called with id", id);
-    let participant = this.participants.get(id);
+    const participant = this.participants.get(id);
     if (!participant) {
-      console.error(` No participant found with ID: ${id}`);
       return;
     }
-    // await this.actions.disableMicrophone();
-    console.log("Microphone disabled for ", id);
-    await participant.addLocalTracksToPeerConnection();
+
+    try {
+      await this.actions.disableMicrophone(); // Ensure this resolves first
+      await participant.addLocalTracksToPeerConnection();
+    } catch (err) {
+      console.error("❌ Error in startWhisper:", err);
+    }
   };
 
   stopWhisper = async (id: string) => {
     console.log("stop Whisper called with id", id);
     let participant = this.participants.get(id);
-    // this.actions.enableMicrophone();
+    this.actions.enableMicrophone();
     console.log("Microphone enabled for ", id);
     if (!participant) {
       return;
