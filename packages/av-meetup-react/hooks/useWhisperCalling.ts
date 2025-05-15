@@ -28,60 +28,44 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
 
   const initiate = useCallback(
     async (identity: string) => {
-      console.log("🔄 initiate called with identity:", identity);
-
-      if (!state.localParticipant) {
-        console.warn("⚠️ localParticipant not available");
-        return;
-      }
-
+      if (!state.localParticipant) return;
       let metadata: ParticipantMetadata | undefined;
 
       try {
         metadata = JSON.parse(
           state.localParticipant.metadata || "{}",
         ) as ParticipantMetadata;
-        console.log("✅ Parsed participant metadata:", metadata);
       } catch (e) {
         console.warn("⚠️ Failed to parse participant metadata:", e);
       }
 
       const callerIdentity = state.localParticipant.identity;
-      console.log("📞 Caller identity:", callerIdentity);
-
-      const sid = await state.room?.getSid();
-      console.log("📡 Room SID:", sid);
-
+      const sid = await state.room?.getSid(); // await the promise
       if (!sid) {
-        console.error("❌ Room SID is undefined");
         throw new Error("Room SID is undefined");
       }
-
-      const meetupId = sid;
+      const meetupId: string = sid;
       if (!metadata) {
-        console.warn("⚠️ Metadata is undefined, aborting initiate");
         return;
       }
 
       const message: MeetupWhisperPusherEvents[MeetupWhisperPusherEventsEnum.INITIATED] =
         {
           metadata: {
-            displayName: metadata.displayName,
-            email: metadata.email,
-            firstName: metadata.firstName,
-            lastName: metadata.lastName,
-            id: metadata.id,
-            image: metadata.image,
-            title: metadata.title,
-            uid: metadata.uid,
-            userId: metadata.userId,
+            displayName: metadata?.displayName,
+            email: metadata?.email,
+            firstName: metadata?.firstName,
+            lastName: metadata?.lastName,
+            id: metadata?.id,
+            image: metadata?.image,
+            title: metadata?.title,
+            uid: metadata?.uid,
+            userId: metadata?.userId,
           },
           meetup: meetupId,
           from: callerIdentity,
           to: identity,
         };
-
-      console.log("📤 Emitting INITIATED message:", message);
 
       try {
         state.whisperRoom?.emitPusherEvent(
@@ -89,7 +73,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
           message,
         );
       } catch (error) {
-        console.error("❌ Error emitting INITIATED whisper:", error);
+        console.error("❌ Error emitting whisper:", error);
       }
     },
     [state.localParticipant, state.room, state.whisperRoom],
@@ -97,35 +81,21 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
 
   const accept = useCallback(
     async (identity: string) => {
-      console.log("🔄 accept called with identity:", identity);
-
-      if (!state.localParticipant) {
-        console.warn("⚠️ localParticipant not available");
-        return;
-      }
-
-      const sid = await state.room?.getSid();
-      console.log("📡 Room SID:", sid);
-
+      if (!state.localParticipant) return;
+      const sid = await state.room?.getSid(); // await the promise
       if (!sid) {
-        console.error("❌ Room SID is undefined");
         throw new Error("Room SID is undefined");
       }
 
       const meetupId = sid;
+      // Instead of `this.container`
       const participant = state.whisperRoom?.participants.get(identity);
-      console.log("👥 Target participant:", participant);
-
       if (!participant) {
-        console.warn("⚠️ Target participant not found in whisperRoom");
         return;
       }
 
       state.whisperRoom?.startWhisper(identity);
-      console.log(`🎤 Started whisper with ${identity}`);
-
       if (!state.room?.localParticipant) {
-        console.warn("⚠️ Local participant not found in room");
         return;
       }
 
@@ -134,8 +104,6 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
         from: state.localParticipant.identity,
         to: identity,
       };
-
-      console.log("📤 Emitting ACCEPTED message:", message);
 
       state.whisperRoom?.emitPusherEvent(
         MeetupWhisperPusherEventsEnum.ACCEPTED,
@@ -147,30 +115,18 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
 
   const reject = useCallback(
     async (identity: string) => {
-      console.log("🔄 reject called with identity:", identity);
+      if (!state.localParticipant) return;
 
-      if (!state.localParticipant) {
-        console.warn("⚠️ localParticipant not available");
-        return;
-      }
-
-      const sid = await state.room?.getSid();
-      console.log("📡 Room SID:", sid);
-
+      const sid = await state.room?.getSid(); // await the promise
       if (!sid) {
-        console.error("❌ Room SID is undefined");
         throw new Error("Room SID is undefined");
       }
-
-      const meetupId = sid;
+      const meetupId: string = sid;
       const message: WhisperPusherRejectedEvent = {
         meetup: meetupId,
         from: state.localParticipant.identity,
         to: identity,
       };
-
-      console.log("📤 Emitting REJECTED message:", message);
-
       state.whisperRoom?.emitPusherEvent(
         MeetupWhisperPusherEventsEnum.REJECTED,
         message,
@@ -181,38 +137,19 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
 
   const hang = useCallback(
     async (identity: string) => {
-      console.log("🔄 hang called with identity:", identity);
-
-      if (!state.localParticipant) {
-        console.warn("⚠️ localParticipant not available");
-        return;
-      }
-
+      if (!state.localParticipant) return;
       await state.whisperRoom?.stopWhisper(identity);
-      console.log(
-        `🛑 Stopped whisper for self: ${state.localParticipant.identity}`,
-      );
-
-      const sid = await state.room?.getSid();
-      console.log("📡 Room SID:", sid);
-
+      const sid = await state.room?.getSid(); // await the promise
       if (!sid) {
-        console.error("❌ Room SID is undefined");
         throw new Error("Room SID is undefined");
       }
-
-      const meetupId = sid;
+      const meetupId: string = sid;
       state.whisperRoom?.stopWhisper(identity);
-      console.log(`🛑 Stopped whisper with target: ${identity}`);
-
       const message: WhisperPusherHangedEvent = {
         meetup: meetupId,
         from: state.localParticipant.identity,
         to: identity,
       };
-
-      console.log("📤 Emitting HANGUP message:", message);
-
       state.whisperRoom?.emitPusherEvent(
         MeetupWhisperPusherEventsEnum.HANGUP,
         message,
