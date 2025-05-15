@@ -139,7 +139,7 @@ const AddParticipant = ({ changePanel, chatId }: AddParticipantProps) => {
             type="button"
             align="center"
             variant="contained"
-            color="primary"
+            color="secondary"
             butSize="lg"
             disabled={loading}
             onClick={addNewParticipant}

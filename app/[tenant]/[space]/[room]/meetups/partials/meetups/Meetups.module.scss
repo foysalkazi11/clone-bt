@@ -20,7 +20,7 @@
 
     &__messagesContainer {
       // flex-grow: 1;
-      overflow: auto;
+      // overflow: auto;
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -28,6 +28,7 @@
       // @include sidePanelPaddingWrapper;
       @include autoScrollbar(5px);
       padding-right: 0.625rem;
+      padding-bottom: 2rem;
     }
     // &__messagesContainerWithoutColumnRevers {
     //   flex-grow: 1;

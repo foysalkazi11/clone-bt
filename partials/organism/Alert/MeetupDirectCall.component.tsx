@@ -31,6 +31,7 @@ import {
   faPhone,
   faTimes,
   faUserPlus,
+  faUsers,
   faWebcam,
 } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -708,6 +709,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
   const { handleLeaveMeetup } = useJoinMeetup(
     directCallData.currentFeedbackData?.callId,
   );
+  const [showAddParticipantForm, setShowAddParticipantForm] = useState(false);
 
   const switchToVideo = React.useCallback(
     async (meetupId: string) => {
@@ -794,7 +796,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         title: "Add User",
         icon: faUserPlus,
         // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
+        handler: () => setShowAddParticipantForm((pre) => !pre),
       },
       {
         title: "Pause",
@@ -1088,69 +1090,76 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
   );
   // top-[var(--header)] md:top-0 w-full  lg:w-1/2 lg:translate-x-1/2
   return (
-    <ul>
-      {banners.map((banner) => (
-        <li key={banner.id} className={`banner relative`}>
-          <div
-            className={`banner__main pr-8 pl-4 md:pl-0 md:pr-4 flex items-center justify-between gap-4`}
-          >
-            <div className="flex items-center gap-4 md:gap-8">
-              <div className="flex items-center">
-                <Icon
-                  icon={banner?.icon || faInfoCircle}
-                  size={30}
-                  className="banner__icon ml-2 md:ml-4"
-                />
-                <div className={`banner__content hidden lg:block`}>
-                  <h3>{banner.title}</h3>
-                  <p>{banner.description}</p>
+    <>
+      <ul>
+        {banners.map((banner) => (
+          <li key={banner.id} className={`banner relative`}>
+            <div
+              className={`banner__main pr-8 pl-4 md:pl-0 md:pr-4 flex items-center justify-between gap-4`}
+            >
+              <div className="flex items-center gap-4 md:gap-8">
+                <div className="flex items-center">
+                  <Icon
+                    icon={banner?.icon || faInfoCircle}
+                    size={30}
+                    className="banner__icon ml-2 md:ml-4"
+                  />
+                  <div className={`banner__content hidden lg:block`}>
+                    <h3>{banner.title}</h3>
+                    <p>{banner.description}</p>
+                  </div>
                 </div>
+
+                <div className="banner__actions">{renderActions(banner)}</div>
               </div>
 
-              <div className="banner__actions">{renderActions(banner)}</div>
-            </div>
-
-            <div className="flex items-center gap-6">
-              {directCallData?.currentStatus ===
-                DirectCallEventEnum.Accepted && (
-                <>
-                  <MeetupTimerDuration
-                    timeStamp={timeStamp}
-                    meetupTimer={meetupTimer}
-                    setMeetupTimer={setMeetupTimer}
-                  />
-                  <Menu items={timerMenu} placement="bottom-end">
-                    <Icon
-                      className="cursor-pointer"
-                      size={20}
-                      color="grey"
-                      icon={faEllipsisVertical}
+              <div className="flex items-center gap-6">
+                {directCallData?.currentStatus ===
+                  DirectCallEventEnum.Accepted && (
+                  <>
+                    <MeetupTimerDuration
+                      timeStamp={timeStamp}
+                      meetupTimer={meetupTimer}
+                      setMeetupTimer={setMeetupTimer}
                     />
-                  </Menu>
-                </>
-              )}
-              {directCallData?.currentStatus ===
-                DirectCallEventEnum.JoinSoon && (
-                <CountDownTimer
-                  initialMinutes={directCallData?.joiningSoonDelayMinutes || 5}
-                />
-              )}
-              {directCallData?.currentStatus === DirectCallEventEnum.OnHold && (
-                <CountUpTimer />
-              )}
+                    <Menu items={timerMenu} placement="bottom-end">
+                      <Icon
+                        className="cursor-pointer"
+                        size={20}
+                        color="grey"
+                        icon={faEllipsisVertical}
+                      />
+                    </Menu>
+                  </>
+                )}
+                {directCallData?.currentStatus ===
+                  DirectCallEventEnum.JoinSoon && (
+                  <CountDownTimer
+                    initialMinutes={
+                      directCallData?.joiningSoonDelayMinutes || 5
+                    }
+                  />
+                )}
+                {directCallData?.currentStatus ===
+                  DirectCallEventEnum.OnHold && <CountUpTimer />}
 
-              {/* <Icon
-                onClick={directCallProps?.onLeaveMeeting}
-                className="cursor-pointer"
-                icon={faTimes}
-                size={20}
-                color="grey"
-              /> */}
+                {/* <Icon
+                  onClick={directCallProps?.onLeaveMeeting}
+                  className="cursor-pointer"
+                  icon={faTimes}
+                  size={20}
+                  color="grey"
+                /> */}
+              </div>
             </div>
-          </div>
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+      <AddParticipant
+        showAddParticipantForm={showAddParticipantForm}
+        setShowAddParticipantForm={setShowAddParticipantForm}
+      />
+    </>
   );
 });
 
@@ -1210,4 +1219,94 @@ const CountUpTimer = () => {
   }, [startCountUp]);
 
   return <span className="text-sm">{countUpTime}</span>;
+};
+
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import Button from "@atomic/ui/button/default/Button.component";
+import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
+import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import useDebounce from "hooks/useDebounce";
+import useToGetMentionList from "hooks/api/useToGetMentionList";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+
+type AddParticipantProps = {
+  showAddParticipantForm: boolean;
+  setShowAddParticipantForm: React.Dispatch<React.SetStateAction<boolean>>;
+};
+
+const AddParticipant = ({
+  setShowAddParticipantForm,
+  showAddParticipantForm,
+}: AddParticipantProps) => {
+  const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
+  const [loading, setLoading] = React.useState(false);
+  const [inputValue, setInputValue] = useState<string>(""); // Input value
+  const debounceValue = useDebounce(inputValue, 300);
+  const { data } = useToGetMentionList(debounceValue, true);
+  const [message, setMessage] = useState("");
+  const addNewParticipant = async () => {};
+
+  const hideModal = () => {
+    setShowAddParticipantForm(false);
+  };
+  return (
+    <Modal
+      width={"37.5000rem"}
+      close={false}
+      show={showAddParticipantForm}
+      hideModal={hideModal}
+    >
+      <div className="p-6 ">
+        <div className="flex items-center justify-between mb-7">
+          <h3 className={"flex items-center"}>
+            <Icon icon={faUsers} size={24} className="mr-2" color="primary" />
+            Invite Participant
+          </h3>
+
+          <IconButton
+            size={24}
+            iconSize={16}
+            variant="gray"
+            iconColor="gray"
+            //className={styles.shelf__close}
+            icon={faTimes}
+            onClick={hideModal}
+          />
+        </div>
+        <div className={"flex flex-col gap-4"}>
+          <SearchParticipantWithCheckbox
+            selectedUsers={selectedUsers}
+            setSelectedUsers={setSelectedUsers}
+            //showIncludeMe
+            inputLabel="Add Participants"
+            tagAndInputInSameRow
+            users={data?.getUserMentionList}
+            inputValue={inputValue}
+            setInputValue={setInputValue}
+            canEnterUserWithoutLists
+          />
+          <Textarea
+            value={message}
+            label="Message"
+            name="message"
+            onChange={(e) => setMessage(e?.target?.value)}
+          />
+
+          <fieldset className=" flex justify-center mt-5">
+            <Button
+              type="button"
+              align="center"
+              variant="contained"
+              color="secondary"
+              butSize="lg"
+              disabled={loading}
+              onClick={addNewParticipant}
+            >
+              {loading ? <Spinner variant="white" /> : "Send Invitation"}
+            </Button>
+          </fieldset>
+        </div>
+      </div>
+    </Modal>
+  );
 };
