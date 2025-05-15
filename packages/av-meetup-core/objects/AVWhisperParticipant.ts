@@ -10,7 +10,7 @@ export class AVWhisperParticipant {
   public peer?: RTCPeerConnection;
   private pendingIceCandidates: RTCIceCandidateInit[] = [];
 
-  private audioElement?: HTMLAudioElement;
+  public audioElement?: HTMLAudioElement;
   private remoteMediaStream?: MediaStream;
   private localMediaStream?: MediaStream;
   public dataChannel?: RTCDataChannel;
@@ -103,15 +103,17 @@ export class AVWhisperParticipant {
     console.warn("Negotiation Needed", this.peer);
   };
 
-  public removeLocalTracksFromPeerConnection = async () => {
+  removeLocalTracksFromPeerConnection = async () => {
     this.senders.forEach((sender) => {
       this.peer?.removeTrack(sender);
+      console.log("Track removed: ", sender);
     });
     this.senders = [];
     this.localMediaStream?.getTracks().forEach((track) => track.stop());
     this.localMediaStream = undefined;
+    console.log("Local Media Stream Stopped: ", this.localMediaStream);
   };
-  public addLocalTracksToPeerConnection = async () => {
+  addLocalTracksToPeerConnection = async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     if (!stream.getAudioTracks().length) {
       console.warn("No audio tracks found in local stream");
@@ -120,11 +122,13 @@ export class AVWhisperParticipant {
     stream.getTracks().forEach((track) => {
       track.enabled = true;
       const sender = this.peer?.addTrack(track, stream);
+      console.log("Track sender: ", sender);
       if (sender) {
         this.senders.push(sender);
       }
     });
     this.localMediaStream = stream;
+    console.log("Local Media Stream: ", stream);
   };
 
   private setupDataChannel = (dataChannel: RTCDataChannel) => {

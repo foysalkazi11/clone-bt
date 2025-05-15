@@ -4,6 +4,7 @@ import { MeetupActions } from "@av-meetup-react/types";
 import { RefObject } from "react";
 import { RxTypedEmitter } from "@av-meetup-core/utility";
 import Pusher, { Channel } from "pusher-js";
+import { useMeetupActions } from "@av-meetup-react/contexts";
 import {
   MeetupWhisperPusherEvents,
   MeetupWhisperPusherEventsEnum,
@@ -27,13 +28,15 @@ interface AVWhisperRoomOptions {
 export class AVWhisperRoom {
   participants: Map<string, AVWhisperParticipant> = new Map();
   private channel: Channel;
+  private actions!: ReturnType<typeof useMeetupActions>;
   private readonly emitter = new RxTypedEmitter<MeetupWhisperPusherEvents>();
-
   constructor(
     private readonly room: Room,
     private readonly container: RefObject<HTMLDivElement>,
     private readonly options: AVWhisperRoomOptions,
+    actions: ReturnType<typeof useMeetupActions>, // Inject actions
   ) {
+    this.actions = actions;
     this.channel = options.pusher.subscribe(
       this.GET_CHANNEL_NAME(this.room.localParticipant.identity),
     );
@@ -47,7 +50,6 @@ export class AVWhisperRoom {
       MeetupWhisperPusherEventsEnum.INITIATED,
       this.handleInitiated,
     );
-    this.channel.bind(MeetupWhisperPusherEventsEnum.HANGUP, this.handleHangup);
     this.channel.bind(
       MeetupWhisperPusherEventsEnum.ACCEPTED,
       this.handleAccepted,
@@ -56,6 +58,7 @@ export class AVWhisperRoom {
       MeetupWhisperPusherEventsEnum.REJECTED,
       this.handleRejected,
     );
+    this.channel.bind(MeetupWhisperPusherEventsEnum.HANGUP, this.handleHangup);
     this.channel.bind(
       MeetupWhisperPusherEventsEnum.NOT_ANSWERED,
       this.handleNotAnswered,
@@ -67,28 +70,29 @@ export class AVWhisperRoom {
   }
 
   startWhisper = async (id: string) => {
-    let participant = this.participants.get(id);
-
+    const participant = this.participants.get(id);
     if (!participant) {
-      console.error(` No participant found with ID: ${id}`);
       return;
     }
-    await participant.addLocalTracksToPeerConnection();
+
+    try {
+      await this.actions.disableMicrophone(); // Ensure this resolves first
+      await participant.addLocalTracksToPeerConnection();
+    } catch (err) {
+      console.error("❌ Error in startWhisper:", err);
+    }
   };
 
   stopWhisper = async (id: string) => {
+    console.log("stop Whisper called with id", id);
     let participant = this.participants.get(id);
-
+    this.actions.enableMicrophone();
+    console.log("Microphone enabled for ", id);
     if (!participant) {
       return;
     }
+    participant.audioElement?.remove();
     await participant.removeLocalTracksFromPeerConnection();
-    const sid = await this.room.getSid();
-    return this.emitPusherEvent(MeetupWhisperPusherEventsEnum.HANGUP, {
-      meetup: sid,
-      from: this.room.localParticipant?.identity,
-      to: id,
-    });
   };
 
   // When a new participant joins
@@ -267,15 +271,13 @@ export class AVWhisperRoom {
     this.emitter.emit(MeetupWhisperPusherEventsEnum.INITIATED, data);
   };
 
-  private handleHangup = (data: WhisperPusherHangedEvent) => {
+  private handleHangup = async (data: WhisperPusherHangedEvent) => {
+    await this.stopWhisper(data.to);
+    console.log("stop whisper called for person", data.from);
     this.emitter.emit(MeetupWhisperPusherEventsEnum.HANGUP, data);
-    const participant = this.participants.get(data.from);
-    if (participant) {
-      participant.removeLocalTracksFromPeerConnection();
-    }
   };
 
-  handleAccepted = async (data: WhisperPusherAcceptedEvent) => {
+  private handleAccepted = async (data: WhisperPusherAcceptedEvent) => {
     this.emitter.emit(MeetupWhisperPusherEventsEnum.ACCEPTED, data);
     try {
       const participant = this.participants.get(data.from);
@@ -288,7 +290,7 @@ export class AVWhisperRoom {
 
       if (data.offer) {
         await participant.addOffer(data.offer);
-        await participant.addLocalTracksToPeerConnection();
+        await this.startWhisper(data.from);
         const answer = await participant.createAnswer({
           offerToReceiveAudio: true,
         });
@@ -300,13 +302,13 @@ export class AVWhisperRoom {
         // Send the answer to the participant
         await participant.addAnswer(answer);
       } else {
-        await participant.addLocalTracksToPeerConnection();
+        await this.startWhisper(data.from);
       }
       // Handle offer and answer creation
     } catch (error) {}
   };
 
-  private handleRejected = (data: WhisperPusherRejectedEvent) => {
+  private handleRejected = async (data: WhisperPusherRejectedEvent) => {
     this.emitter.emit(MeetupWhisperPusherEventsEnum.REJECTED, data);
   };
 
