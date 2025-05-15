@@ -106,7 +106,7 @@ export interface MeetupActions {
 
   enableMicrophone(): void;
 
-  disableMicrophone(): void;
+  disableMicrophone(): Promise<void>;
 
   startScreenShare(): void;
 
@@ -137,8 +137,6 @@ export interface MeetupActions {
     data: MeetupDataStreamRoomEvents[EventType],
     options?: DataPublishOptions,
   ): Promise<void>;
-  startWhisper(participantId: string): void; // ✅ Added Whisper function
-  stopWhisper(participantId: string): void;
 }
 
 export type Identifier = {

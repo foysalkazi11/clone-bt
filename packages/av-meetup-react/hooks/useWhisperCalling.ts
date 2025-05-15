@@ -29,7 +29,6 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   const initiate = useCallback(
     async (identity: string) => {
       if (!state.localParticipant) return;
-
       let metadata: ParticipantMetadata | undefined;
 
       try {
@@ -96,23 +95,14 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
       }
 
       state.whisperRoom?.startWhisper(identity);
-
-      // const offer = await participant.createOffer({
-      //   offerToReceiveAudio: true,
-      // });
       if (!state.room?.localParticipant) {
         return;
       }
-
-      // if (!offer) {
-      //   return;
-      // }
 
       const message: WhisperPusherAcceptedEvent = {
         meetup: meetupId,
         from: state.localParticipant.identity,
         to: identity,
-        // offer: offer,
       };
 
       state.whisperRoom?.emitPusherEvent(
@@ -132,8 +122,6 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
         throw new Error("Room SID is undefined");
       }
       const meetupId: string = sid;
-
-      state.whisperRoom?.stopWhisper(state.localParticipant.identity);
       const message: WhisperPusherRejectedEvent = {
         meetup: meetupId,
         from: state.localParticipant.identity,
@@ -150,14 +138,13 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   const hang = useCallback(
     async (identity: string) => {
       if (!state.localParticipant) return;
-
+      await state.whisperRoom?.stopWhisper(identity);
       const sid = await state.room?.getSid(); // await the promise
       if (!sid) {
         throw new Error("Room SID is undefined");
       }
       const meetupId: string = sid;
-
-      state.whisperRoom?.stopWhisper(state.localParticipant.identity);
+      state.whisperRoom?.stopWhisper(identity);
       const message: WhisperPusherHangedEvent = {
         meetup: meetupId,
         from: state.localParticipant.identity,
@@ -194,7 +181,6 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
     if (typeof args.onAccepted === "function") {
       args.onAccepted(data);
     }
-    state.whisperRoom?.startWhisper(data.to);
     console.log(data);
   });
 
