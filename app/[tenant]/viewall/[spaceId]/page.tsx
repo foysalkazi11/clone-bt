@@ -121,9 +121,9 @@ const ViewAll = ({ params, searchParams }: PageProps) => {
   }, [spaceId, viewAllDataObj]);
 
   const onFetchMore = useCallback(() => {
-    if (!viewAllData.data.length) return;
+    if (!viewAllData?.data?.length) return;
     //const fetched = data?.getAllMembersOfASpace?.users.length;
-    const total = viewAllData.total;
+    const total = viewAllData?.total;
     const hasMoreData = total > limit * page;
     if (hasMoreData) {
       viewAllData

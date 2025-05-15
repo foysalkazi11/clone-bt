@@ -102,24 +102,6 @@ const MeetupMirror = ({ params }: PageProps) => {
     // };
   }, [closePanel, openPanel]);
 
-  // try {
-  //   await actions.joinMeetup("66ed99fc1d4eeafa247468d3");
-  // } catch (error: any) {
-  //   notification(
-  //     "error",
-  //     error?.response?.data?.message || "Not able to join meeting",
-  //   );
-  // }
-
-  // const handleLeave = async () => {
-  //   try {
-  //     await actions.leaveMeetup();
-  //     console.log("Meeting left successfully");
-  //   } catch (error) {
-  //     console.error("Error leaving meeting:", error);
-  //   }
-  // };
-
   useEffect(() => {
     checkAndRequestPermissions();
   }, [checkAndRequestPermissions]);

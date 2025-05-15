@@ -29,7 +29,6 @@ import {
   faMicrophone,
   faMicrophoneSlash,
   faPhone,
-  faRectangleXmark,
   faTimes,
   faUserPlus,
   faWebcam,
@@ -41,16 +40,20 @@ import styles from "./MeetupDirectCall.module.scss";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
-import useStartConversation from "hooks/api/direct-message/useStartConversation";
+import useStartConversation, {
+  useCreateChatId,
+} from "hooks/api/direct-message/useStartConversation";
 import useCountUp from "hooks/utils/useCountUp";
 import useCountDown from "hooks/utils/useCountDown";
 import {
+  faCirclePhoneHangup,
   faDesktop,
   faEnvelope,
   faPause,
   faPhoneHangup,
   faPhone as faPhoneSolid,
   faPlay,
+  faRectangleXmark,
 } from "@fortawesome/pro-solid-svg-icons";
 import { faStopwatch } from "@fortawesome/pro-regular-svg-icons";
 import MeetupTimerDuration, {
@@ -60,6 +63,10 @@ import useLocalStorage from "hooks/utils/useLocalStorage";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 import useJoinMeetup from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 import { useAcceptOrDenyJoinRequest } from "../../../hooks/api/meetup/useAcceptOrDenyJoinRequest";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
+import { usePanel } from "context/Panel.context";
 
 const MeetupDirectCall = () => {
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
@@ -87,6 +94,9 @@ const MeetupDirectCall = () => {
     },
     setDirectCallState,
   } = meetupDirectCall;
+  const { handleLeaveMeetup, handleEndMeetupForAll } = useJoinMeetup(
+    currentFeedbackData?.callId,
+  );
   const {
     sendMessage,
     subscribe,
@@ -234,9 +244,7 @@ const MeetupDirectCall = () => {
         try {
           endRingtone();
           console.log("onMeetEnded", data);
-          await actions.leaveMeetup();
-          await actions.disableCamera();
-          await actions.disableMicrophone();
+          await handleLeaveMeetup();
           setDirectCallState((pre) => ({
             ...pre,
             ...directCallDefaultData,
@@ -431,16 +439,14 @@ const MeetupDirectCall = () => {
       onLeaveMeeting: async () => {
         endRingtone();
         try {
-          await end({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          // await end({
+          //   callId: currentFeedbackData?.callId,
+          //   callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+          //   receiverId:
+          //     receiverData?.userId || currentFeedbackData?.receiver?.userId,
+          // });
 
-          await actions.leaveMeetup();
-          await actions.disableCamera();
-          await actions.disableMicrophone();
+          await handleLeaveMeetup();
 
           setDirectCallState((pre) => ({
             ...pre,
@@ -459,11 +465,8 @@ const MeetupDirectCall = () => {
             receiverId:
               receiverData?.userId || currentFeedbackData?.receiver?.userId,
           });
-          await actions.exitForAll(
-            (currentFeedbackData?.callId as string) || "",
-          );
-          await actions.disableCamera();
-          await actions.disableMicrophone();
+          await handleEndMeetupForAll();
+
           // handleUpdateMeetStatus({
           //   createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
           //   editId: (currentFeedbackData?.callId as string) || "",
@@ -522,6 +525,7 @@ const MeetupDirectCall = () => {
     feedBackText,
     userSide,
     show,
+    actionButDisable,
     receiverData?.userId,
     receiverData?._id,
     receiverData?.displayName,
@@ -530,7 +534,6 @@ const MeetupDirectCall = () => {
     callerData?.displayName,
     endRingtone,
     joincall,
-    hangup,
     currentFeedbackData?.callId,
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,
@@ -539,11 +542,12 @@ const MeetupDirectCall = () => {
     reject,
     setDirectCallState,
     joinSoon,
-    actions,
+    hangup,
+    handleLeaveMeetup,
     end,
+    handleEndMeetupForAll,
     hold,
     startConversation,
-    actionButDisable,
   ]);
 
   const bannerInfo = useMemo(() => {
@@ -694,8 +698,68 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
   );
   const router = useRouter();
   const { space, tenant, meetup: meetupId } = useParams();
-  const { state, actions } = useMeetup();
+  const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
+  const { meetupDirectCall } = useMeetupContext();
+  const isMd = useMediaQuery("md");
+  const navigation = useNavigation();
+  const handleCreateChatId = useCreateChatId();
+  const { openPanel } = usePanel();
+  const { handleLeaveMeetup } = useJoinMeetup(
+    directCallData.currentFeedbackData?.callId,
+  );
+
+  const switchToVideo = React.useCallback(
+    async (meetupId: string) => {
+      if (!meetupId) return;
+
+      try {
+        const meetupInfo = await service?.getMeetup(meetupId);
+        console.log({ meetupInfo });
+        let participantIds: string[] =
+          meetupInfo?.session?.participants?.map(
+            (participant) => participant?.userId || "",
+          ) || [];
+        const chatId = await handleCreateChatId(
+          participantIds?.length
+            ? participantIds
+            : [
+                directCallData?.callerData?.userId || "",
+                directCallData?.receiverData?.userId || "",
+              ],
+        );
+        router.push(
+          navigation.toSpace({
+            space: "home",
+            page: routes.library.messages,
+            extension: [chatId?.createNewChat || "", "conversation", "mirror"],
+            queryParams: {
+              meetup: meetupId || "",
+            },
+          }),
+        );
+        if (isMd) openPanel("right");
+
+        meetupDirectCall?.setDirectCallState((pre) => ({
+          ...pre,
+          ...directCallDefaultData,
+        }));
+        handleLeaveMeetup();
+      } catch (error) {}
+    },
+    [
+      directCallData?.callerData?.userId,
+      directCallData?.receiverData?.userId,
+      handleCreateChatId,
+      handleLeaveMeetup,
+      isMd,
+      meetupDirectCall,
+      navigation,
+      openPanel,
+      router,
+      service,
+    ],
+  );
 
   const screenShare = React.useCallback(() => {
     router.push(
@@ -709,7 +773,8 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         title: "Switch to Video",
         icon: faWebcam,
         // isSelected: "TIMER" === meetupTimer,
-        // handler: () => setMeetupTimer("TIMER"),
+        handler: () =>
+          switchToVideo(directCallData.currentFeedbackData.callId || ""),
       },
       {
         title: "Screen Share",
@@ -739,11 +804,11 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         isSelected: participantState.isPaused,
       },
       {
-        title: state.isMicrophoneEnabled ? "Mute" : "UnMute",
+        title: "Mute",
         // isSelected: "TIMER" === meetupTimer,
         // handler: () => setMeetupTimer("TIMER"),
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
-        isSelected: state.isMicrophoneEnabled,
+        isSelected: !state.isMicrophoneEnabled,
         handler: () => {
           return state.isMicrophoneEnabled
             ? actions.disableMicrophone()
@@ -752,15 +817,17 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
       },
       {
         title: "Leave Call",
-        icon: faRectangleXmark,
+        icon: faCirclePhoneHangup,
         // isSelected: "TIMER" === meetupTimer,
         handler: directCallProps?.onLeaveMeeting,
+        iconColor: "#EF4444",
       },
       {
         title: "End For All",
         icon: faRectangleXmark,
         // isSelected: "TIMER" === meetupTimer,
         handler: directCallProps?.onLeaveMeetingForAll,
+        iconColor: "#EF4444",
       },
     ];
     return menu;
@@ -770,6 +837,8 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     participantState.isPaused,
     directCallProps?.onLeaveMeeting,
     directCallProps?.onLeaveMeetingForAll,
+    switchToVideo,
+    directCallData.currentFeedbackData.callId,
     actions,
     screenShare,
   ]);
