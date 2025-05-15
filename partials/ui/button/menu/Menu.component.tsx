@@ -20,6 +20,7 @@ export type TMenu = {
   submenu?: TMenu[];
   downloadable?: boolean;
   component?: React.JSX.Element;
+  iconColor?: string;
 };
 
 interface MenuProps {
@@ -37,7 +38,7 @@ const MenuItemContent = ({
   item: TMenu;
   hasSubmenu?: boolean;
 }) => {
-  const { icon, title } = item;
+  const { icon, title, iconColor = "" } = item;
 
   return (
     <Fragment>
@@ -46,9 +47,11 @@ const MenuItemContent = ({
       </span>
       {icon &&
         (typeof icon === "string" ? (
-          <Icon size={16}>{icon}</Icon>
+          <Icon color={iconColor} size={16}>
+            {icon}
+          </Icon>
         ) : (
-          <Icon icon={icon} size={16} />
+          <Icon color={iconColor} icon={icon} size={16} />
         ))}
     </Fragment>
   );

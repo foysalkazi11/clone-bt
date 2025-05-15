@@ -259,32 +259,6 @@ const MeetupContextProvider: React.FC<{
   const [whisperMeetState, setWhisperMeetState] = useState<WhisperMeetState>(
     whisperMeetDefaultData,
   );
-  //   const handleMeetInitiated = (data: any) => {
-  //     alert(`Meeting Initiated: ${JSON.stringify(data)}`);
-  //     console.log("Events received from Direct Call Notification", data);
-  //   };
-  //   useDirectCallNotifications({
-  //     callbacks: {
-  //       onMeetInitiated: handleMeetInitiated,
-  //     },
-  //   });
-  //   useDmMeetNotifications({
-  //   callbacks: {
-  //     onMeetInitiated: handleMeetInitiated,
-  //   },
-  // });
-  // useDmMeetNotifications({
-  //   callbacks: {
-  //     onMeetInitiated: handleMeetInitiated,
-  //   },
-  // });
-  //   useDmMeetNotifications({
-  //   callbacks: {
-  //   onMeetInitiated: (payload) => {
-  //     console.log("Meet Initiated from backend:", payload);}}
-  // });
-
-  // is meetup banner call active
 
   const isMeetupShowInCenterPanel = React.useMemo(
     () =>
