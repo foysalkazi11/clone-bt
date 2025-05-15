@@ -131,7 +131,9 @@ export interface MeetupActions {
   resume(): void;
 
   applyPreviewChanges(): void;
-
+  getIsMicrophoneEnabled(): boolean;
+  getIsCameraEnabled(): boolean;
+  getIsScreenShared(): boolean;
   emitDataMessage<EventType extends keyof MeetupDataStreamRoomEvents>(
     event: EventType,
     data: MeetupDataStreamRoomEvents[EventType],

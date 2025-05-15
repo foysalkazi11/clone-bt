@@ -139,6 +139,18 @@ export class MeetupProvider extends Component<
     updateParticipants: new Subject<boolean>(),
   };
 
+  getIsMicrophoneEnabled = () => {
+    return this.state.externalState.isMicrophoneEnabled;
+  };
+
+  getIsCameraEnabled = () => {
+    return this.state.externalState.isCameraEnabled;
+  };
+
+  getIsScreenShared = () => {
+    return this.state.externalState.isScreenShared;
+  };
+
   private isBrowser: Boolean = typeof window !== "undefined"; // Ensure we're on the client
   // private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
   private readonly storage = this.isBrowser
@@ -208,6 +220,9 @@ export class MeetupProvider extends Component<
       stay: this.stay.bind(this),
       leave: this.leave.bind(this),
       emitDataMessage: this.emitDataMessage.bind(this),
+      getIsMicrophoneEnabled: this.getIsMicrophoneEnabled,
+      getIsCameraEnabled: this.getIsCameraEnabled,
+      getIsScreenShared: this.getIsScreenShared,
     };
   }
 
@@ -1770,7 +1785,6 @@ export class MeetupProvider extends Component<
           service: this.meetupService,
         }}
       >
-
         <div
           ref={this.whisperContaierRef}
           style={{
