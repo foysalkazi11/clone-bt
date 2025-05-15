@@ -1782,7 +1782,8 @@ export class MeetupProvider extends Component<
           service: this.meetupService,
         }}
       >
-        <div ref={this.whisperContaierRef} id="audio-container" />
+        {/* its break frontend layout  */}
+        {/* <div ref={this.whisperContaierRef} id="audio-container" /> */}
         <MeetupAudioStreams />
         {children}
       </MeetupContext.Provider>
