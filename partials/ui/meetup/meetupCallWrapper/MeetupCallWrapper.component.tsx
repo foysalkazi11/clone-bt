@@ -42,7 +42,7 @@ const DirectCallWrapper = (props: React.PropsWithChildren) => {
     () =>
       isMeetup
         ? userMeetupStatus?.isJoined
-          ? getCenterWidthForMeetup(left, right, isMd, isLg)
+          ? getCenterWidth(left, right, isMd, isLg)
           : { width: "100%" }
         : getCenterWidth(left, right, isMd),
     [isLg, isMd, isMeetup, left, right, userMeetupStatus?.isJoined],

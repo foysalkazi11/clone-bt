@@ -32,13 +32,9 @@ import {
   faWebcam,
 } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import ReactDOM from "react-dom";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import styles from "./MeetupDirectCall.module.scss";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
-import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
-import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import useCountUp from "hooks/utils/useCountUp";
 import useCountDown from "hooks/utils/useCountDown";
 import {
@@ -49,7 +45,6 @@ import {
   faPhone as faPhoneSolid,
   faPlay,
 } from "@fortawesome/pro-solid-svg-icons";
-import { faStopwatch } from "@fortawesome/pro-regular-svg-icons";
 import MeetupTimerDuration, {
   TMeetupTimer,
 } from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
@@ -364,7 +359,7 @@ const MeetupWhisperCall = () => {
         // removeBanner={(id) => onDecline()}
         banners={[
           {
-            icon: faPhone,
+            icon: faEarListen,
             variant: currentStatus || WhisperMeetEventEnum.INITIATED,
             id: currentStatus?.toString() || "default-banner",
             // title: "Push Notification",
@@ -452,24 +447,19 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
           participantState.isPaused ? actions.resume() : actions.pause(true),
         isSelected: participantState.isPaused,
       },
-      {
-        title: state.isMicrophoneEnabled ? "Mute" : "UnMute",
-        icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
-        isSelected: state.isMicrophoneEnabled,
-        handler: () => {
-          return state.isMicrophoneEnabled
-            ? actions.disableMicrophone()
-            : actions.enableMicrophone();
-        },
-      },
+      // {
+      //   title: state.isMicrophoneEnabled ? "Mute" : "UnMute",
+      //   icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
+      //   isSelected: state.isMicrophoneEnabled,
+      //   handler: () => {
+      //     return state.isMicrophoneEnabled
+      //       ? actions.disableMicrophone()
+      //       : actions.enableMicrophone();
+      //   },
+      // },
     ];
     return menu;
-  }, [
-    state.isScreenShared,
-    state.isMicrophoneEnabled,
-    participantState.isPaused,
-    actions,
-  ]);
+  }, [state.isScreenShared, participantState.isPaused, actions]);
 
   // Extract action rendering to a memoized function
   const renderActions = React.useCallback(
@@ -486,7 +476,8 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
                   <ActionButton
                     icon={faPhoneHangup}
                     color="#EF4444"
-                    onClick={directCallProps?.onReject}
+                    // onClick={directCallProps?.onReject}
+                    onClick={directCallProps?.onHangup}
                     tooltipContent="End"
                   />
                 </>

@@ -340,7 +340,7 @@ const SingleParticipant = ({
 }: {
   participant: RemoteParticipant;
 }) => {
-  const { state } = useMeetup();
+  const { state, actions } = useMeetup();
   const { initiate } = useWhisperDataChannel({});
   const { state: participantState } = useMeetupParticipant();
   const participants = state?.remoteParticipant || [];
@@ -370,6 +370,8 @@ const SingleParticipant = ({
           identity: member?.id,
         },
       }));
+      state.isMicrophoneEnabled && (await actions.disableMicrophone());
+      state.isCameraEnabled && (await actions.disableCamera());
       await initiate(member?.id);
       meetupWhisperMeet.setWhisperMeetState((pre) => ({
         ...pre,
