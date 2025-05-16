@@ -113,6 +113,15 @@ const defaultActions: MeetupActions = {
     data: MeetupDataStreamRoomEvents[EventType],
     options?: DataPublishOptions,
   ) => console.log("emitDataMessage:", event, data, options),
+  getIsMicrophoneEnabled: () => {
+    return true;
+  },
+  getIsCameraEnabled: () => {
+    return true;
+  },
+  getIsScreenShared: () => {
+    return true;
+  },
 };
 
 // ✅ Default Permissions

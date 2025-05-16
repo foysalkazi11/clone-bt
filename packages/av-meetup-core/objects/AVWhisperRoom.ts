@@ -30,6 +30,7 @@ export class AVWhisperRoom {
   private channel: Channel;
   private actions!: ReturnType<typeof useMeetupActions>;
   private readonly emitter = new RxTypedEmitter<MeetupWhisperPusherEvents>();
+  private lastStateOfMicrophone: "enabled" | "disabled" | "idle" = "idle";
   constructor(
     private readonly room: Room,
     private readonly container: RefObject<HTMLDivElement>,
@@ -74,9 +75,13 @@ export class AVWhisperRoom {
     if (!participant) {
       return;
     }
-
+    const isMicrophoneEnabled = this.actions.getIsMicrophoneEnabled();
+    this.lastStateOfMicrophone = isMicrophoneEnabled ? "enabled" : "disabled";
     try {
-      await this.actions.disableMicrophone(); // Ensure this resolves first
+      console.log("Mic status", isMicrophoneEnabled);
+      if (isMicrophoneEnabled) {
+        await this.actions.disableMicrophone();
+      }
       await participant.addLocalTracksToPeerConnection();
     } catch (err) {
       console.error("❌ Error in startWhisper:", err);
@@ -86,7 +91,11 @@ export class AVWhisperRoom {
   stopWhisper = async (id: string) => {
     console.log("stop Whisper called with id", id);
     let participant = this.participants.get(id);
-    this.actions.enableMicrophone();
+    const isMicrophoneEnabled = this.lastStateOfMicrophone === "enabled";
+    console.log("Mic status", isMicrophoneEnabled);
+    if (isMicrophoneEnabled) {
+      this.actions.enableMicrophone();
+    }
     console.log("Microphone enabled for ", id);
     if (!participant) {
       return;
@@ -304,7 +313,7 @@ export class AVWhisperRoom {
       } else {
         await this.startWhisper(data.from);
       }
-      // Handle offer and answer creation
+      // Handle offer and answer creation+
     } catch (error) {}
   };
 
