@@ -88,7 +88,11 @@ const MeetupLanding = () => {
   const handleJoinMeetup = () => {
     if (id) {
       // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) {
-      handleJoinMeet();
+      try {
+        handleJoinMeet();
+      } catch (error) {
+        console.log(error);
+      }
     } else {
       notification("error", "Please sing in to join meetup");
       router.push(

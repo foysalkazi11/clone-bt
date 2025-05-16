@@ -5,8 +5,8 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useSwipe from "library/swipeable";
 import { usePathname } from "next/navigation";
 import { useUser } from "context/Auth.context";
-import getCenterWidthForMeetup from "utils/ui/getCenterWidth";
 import styles from "../page.module.scss";
+import { getCenterWidthForMeetup } from "utils/ui/getCenterWidth";
 
 interface ClientWrapperProps {
   children: React.ReactNode;

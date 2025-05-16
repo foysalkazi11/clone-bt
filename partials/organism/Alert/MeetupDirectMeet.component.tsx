@@ -9,7 +9,6 @@ import {
 } from "context/Meetup.context";
 import { useMeetup } from "@av-meetup-react/contexts";
 import MeetupCallCard, {
-  DirectCallActionButtons,
   MeetupCallCardProps,
   FeedbackText,
   FeedbackTextProps,
@@ -18,25 +17,12 @@ import MeetupCallCard, {
 import { useDmMeetNotifications } from "@av-meetup-react/hooks";
 
 import {
-  faCirclePause,
-  faEllipsisVertical,
   faInfoCircle,
-  faMicrophone,
-  faMicrophoneSlash,
-  faPhone,
-  faRectangleXmark,
   faStopwatch,
-  faTimes,
-  faUserPlus,
   faWebcam,
 } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import ReactDOM from "react-dom";
-import useTimeTracker from "hooks/interface/meet/useTimeTracker";
-import styles from "./MeetupDirectCall.module.scss";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
-import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import useStartConversation, {
   useCreateChatId,
 } from "hooks/api/direct-message/useStartConversation";
@@ -61,8 +47,6 @@ const MeetupDirectMeet = () => {
     null,
   );
   const { actions, service } = useMeetup();
-  const { space, room, meetup: meetupId } = useParams();
-  const handleUpdateMeetStatus = useUpdateMeetStatus();
   const { meetupDirectMeet } = useMeetupContext();
   const { startConversation, loading: startConversationLoading } =
     useStartConversation();
@@ -630,7 +614,7 @@ const MeetupDirectMeet = () => {
         // removeBanner={(id) => onDecline()}
         banners={[
           {
-            icon: faPhone,
+            icon: faWebcam,
             variant: currentStatus || DMMeetEventEnum.INITIATED,
             id: currentStatus?.toString() || "default-banner",
             // title: "Push Notification",

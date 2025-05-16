@@ -146,7 +146,9 @@ const useJoinMeetup = (meetId?: string) => {
         "error",
         error?.response?.data?.message || "Not able to join meeting",
       );
-      handleRedirect();
+      throw error;
+
+      // handleRedirect();
     }
   }, [
     meetup,
@@ -156,7 +158,6 @@ const useJoinMeetup = (meetId?: string) => {
     updateUserMeetupStatus,
     handleUpdateMeetStatus,
     id,
-    handleRedirect,
   ]);
 
   const handleJoinMeetForGuest = React.useCallback(async () => {
@@ -189,6 +190,7 @@ const useJoinMeetup = (meetId?: string) => {
         "error",
         error?.response?.data?.message || "Not able to join meeting",
       );
+      throw error;
       // handleRedirect();
     }
   }, [

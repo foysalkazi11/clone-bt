@@ -55,13 +55,15 @@ const MeetHome = () => {
   const { id } = useUser();
 
   useEffect(() => {
-    if (!userMeetupStatus?.isJoined) {
-      if (id) {
-        handleJoinMeet();
-      } else {
-        handleJoinMeetForGuest();
+    try {
+      if (!userMeetupStatus?.isJoined) {
+        if (id) {
+          handleJoinMeet();
+        } else {
+          handleJoinMeetForGuest();
+        }
       }
-    }
+    } catch (error) {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
