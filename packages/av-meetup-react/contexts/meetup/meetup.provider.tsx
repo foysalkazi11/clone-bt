@@ -734,26 +734,12 @@ export class MeetupProvider extends Component<
     this.dataChannel.reset();
   };
 
-  onParticipantsConnected = (participant: RemoteParticipant) => {
-    console.log("onParticipantsConnected");
-    this.onParticipantsChanged();
-    this.state.externalState.whisperRoom?.onParticipantConnected(participant);
-  };
-
-  onParticipantsDisconnected = (participant: RemoteParticipant) => {
-    console.log("onParticipantsDisconnected");
-    this.onParticipantsChanged();
-    this.state.externalState.whisperRoom?.onParticipantDisconnected(
-      participant,
-    );
-  };
-
   attachRoomListeners(room: Room) {
     room
       .on(RoomEvent.Connected, this.onParticipantsChanged)
       .on(RoomEvent.Disconnected, this.disconnectHandler)
-      .on(RoomEvent.ParticipantConnected, this.onParticipantsConnected)
-      .on(RoomEvent.ParticipantDisconnected, this.onParticipantsDisconnected)
+      .on(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
+      .on(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .on(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackPublished, this.onParticipantsChanged)
@@ -779,8 +765,8 @@ export class MeetupProvider extends Component<
     room
       .off(RoomEvent.Connected, this.onParticipantsChanged)
       .off(RoomEvent.Disconnected, this.disconnectHandler)
-      .off(RoomEvent.ParticipantConnected, this.onParticipantsConnected)
-      .off(RoomEvent.ParticipantDisconnected, this.onParticipantsDisconnected)
+      .off(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
+      .off(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .off(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackPublished, this.onParticipantsChanged)

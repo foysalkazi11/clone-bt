@@ -1,15 +1,15 @@
 import { useCallback, useMemo } from "react";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useObservable } from "./useObservable";
-
+import { v4 as uuidV4 } from "uuid";
 import {
   ParticipantMetadata,
-  MeetupWhisperPusherEvents,
   MeetupWhisperPusherEventsEnum,
   WhisperPusherAcceptedEvent,
   WhisperPusherHangedEvent,
   WhisperPusherInitiatedEvent,
   WhisperPusherRejectedEvent,
+  MeetupWhisperPusherEventsEmitter,
 } from "@av-meetup-react/types/meetup-whisper-pusher.events";
 
 interface WhisperEventHandlers {
@@ -40,16 +40,12 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
       }
 
       const callerIdentity = state.localParticipant.identity;
-      const sid = await state.room?.getSid(); // await the promise
-      if (!sid) {
-        throw new Error("Room SID is undefined");
-      }
-      const meetupId: string = sid;
+
       if (!metadata) {
         return;
       }
 
-      const message: MeetupWhisperPusherEvents[MeetupWhisperPusherEventsEnum.INITIATED] =
+      const message: MeetupWhisperPusherEventsEmitter[MeetupWhisperPusherEventsEnum.INITIATED] =
         {
           metadata: {
             displayName: metadata?.displayName,
@@ -62,7 +58,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
             uid: metadata?.uid,
             userId: metadata?.userId,
           },
-          meetup: meetupId,
+          room: uuidV4(),
           from: callerIdentity,
           to: identity,
         };
@@ -76,31 +72,20 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
         console.error("❌ Error emitting whisper:", error);
       }
     },
-    [state.localParticipant, state.room, state.whisperRoom],
+    [state.localParticipant, state.whisperRoom],
   );
 
   const accept = useCallback(
-    async (identity: string) => {
+    async (room: string, identity: string, token: string, server: string) => {
       if (!state.localParticipant) return;
-      const sid = await state.room?.getSid(); // await the promise
-      if (!sid) {
-        throw new Error("Room SID is undefined");
-      }
 
-      const meetupId = sid;
-      // Instead of `this.container`
-      const participant = state.whisperRoom?.participants.get(identity);
-      if (!participant) {
-        return;
-      }
-
-      state.whisperRoom?.startWhisper(identity);
+      state.whisperRoom?.startWhisper(identity, token, server);
       if (!state.room?.localParticipant) {
         return;
       }
 
-      const message: WhisperPusherAcceptedEvent = {
-        meetup: meetupId,
+      const message: Omit<WhisperPusherAcceptedEvent, "serverUri" | "token"> = {
+        room: room,
         from: state.localParticipant.identity,
         to: identity,
       };
@@ -114,7 +99,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   );
 
   const reject = useCallback(
-    async (identity: string) => {
+    async (room: string, identity: string) => {
       if (!state.localParticipant) return;
 
       const sid = await state.room?.getSid(); // await the promise
@@ -123,7 +108,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
       }
       const meetupId: string = sid;
       const message: WhisperPusherRejectedEvent = {
-        meetup: meetupId,
+        room: meetupId,
         from: state.localParticipant.identity,
         to: identity,
       };
@@ -136,7 +121,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   );
 
   const hang = useCallback(
-    async (identity: string) => {
+    async (room: string, identity: string) => {
       if (!state.localParticipant) return;
       await state.whisperRoom?.stopWhisper(identity);
       const sid = await state.room?.getSid(); // await the promise
@@ -146,7 +131,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
       const meetupId: string = sid;
       state.whisperRoom?.stopWhisper(identity);
       const message: WhisperPusherHangedEvent = {
-        meetup: meetupId,
+        room: meetupId,
         from: state.localParticipant.identity,
         to: identity,
       };
