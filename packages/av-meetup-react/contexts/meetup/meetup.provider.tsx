@@ -839,12 +839,13 @@ export class MeetupProvider extends Component<
 
     if (topic === MeetupDataStreamEventsTopics.RoomEvents) {
       try {
-        const message: DataStreamRoomInterface = JSON.parse(decodedMessage);
-        console.log("message", message, participant, kind);
+        const { event, data }: DataStreamRoomInterface =
+          JSON.parse(decodedMessage);
+        console.log("message", event, data, participant, kind);
 
         if (this.dataChannel) {
-          this.dataChannel.emit(message.event, {
-            payload: message.data,
+          this.dataChannel.emit(event, {
+            payload: data as unknown as any,
             participant,
             kind,
             topic,
