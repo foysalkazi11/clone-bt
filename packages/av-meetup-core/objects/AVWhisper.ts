@@ -25,6 +25,19 @@ export class AVWhisper {
     return this.microphoneState === "enabled";
   }
 
+  private withLock<T>(fn: () => Promise<T>) {
+    return new Promise((resolve, reject) => {
+      return navigator.locks.request(this.identity, async () => {
+        try {
+          const ss = fn();
+          resolve(ss);
+        } catch (error) {
+          reject(error);
+        }
+      });
+    });
+  }
+
   private audioElement?: HTMLAudioElement;
 
   constructor(
@@ -123,11 +136,13 @@ export class AVWhisper {
   private addAudioTrack = (track: RemoteAudioTrack) => {
     this.audioElement = this.audioElement ? this.audioElement : new Audio();
     track.attach(this.audioElement);
+    this.container.current?.appendChild(this.audioElement);
   };
 
   private removeAudioTrack = () => {
     if (this.audioElement) {
       this.audioElement.remove();
+      this.audioElement = undefined;
     }
   };
 
@@ -137,27 +152,37 @@ export class AVWhisper {
   }
 
   close = async () => {
-    await this.room.disconnect(true);
-    this.detachRoomListeners();
+    await this.withLock(async () => {
+      await this.room.disconnect(true);
+      this.detachRoomListeners();
+    });
   };
 
   enableMicrophone = async () => {
-    await this.room.localParticipant.setMicrophoneEnabled(true);
-    this.microphoneState = "enabled";
+    await this.withLock(async () => {
+      await this.room.localParticipant.setMicrophoneEnabled(true);
+      this.microphoneState = "enabled";
+    });
   };
 
   disableMicrophone = async () => {
-    await this.room.localParticipant.setMicrophoneEnabled(false);
-    this.microphoneState = "disabled";
+    await this.withLock(async () => {
+      await this.room.localParticipant.setMicrophoneEnabled(false);
+      this.microphoneState = "disabled";
+    });
   };
 
   enableCamera = async () => {
-    await this.room.localParticipant.setCameraEnabled(true);
-    this.cameraState = "enabled";
+    await this.withLock(async () => {
+      await this.room.localParticipant.setCameraEnabled(true);
+      this.cameraState = "enabled";
+    });
   };
 
   disableCamera = async () => {
-    await this.room.localParticipant.setCameraEnabled(false);
-    this.cameraState = "disabled";
+    await this.withLock(async () => {
+      await this.room.localParticipant.setCameraEnabled(false);
+      this.cameraState = "disabled";
+    });
   };
 }

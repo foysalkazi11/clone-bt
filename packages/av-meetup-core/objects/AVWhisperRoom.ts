@@ -29,6 +29,7 @@ export class AVWhisperRoom {
   private actions!: ReturnType<typeof useMeetupActions>;
   private readonly emitter = new RxTypedEmitter<MeetupWhisperPusherEvents>();
   private lastStateOfMicrophone: "enabled" | "disabled" | "idle" = "idle";
+  private readonly lockKey = "whisper-operations-lock";
 
   constructor(
     private readonly room: Room,
@@ -64,28 +65,32 @@ export class AVWhisperRoom {
   }
 
   startWhisper = async (id: string, token: string, server: string) => {
-    const isMicrophoneEnabled = this.actions.getIsMicrophoneEnabled();
-    const participant = await this.addParticipant(id, token, server);
-    this.lastStateOfMicrophone = isMicrophoneEnabled ? "enabled" : "disabled";
-    try {
-      console.log("Mic status", isMicrophoneEnabled);
-      if (isMicrophoneEnabled) {
-        await this.actions.disableMicrophone();
+    await this.withLock(async () => {
+      const isMicrophoneEnabled = this.actions.getIsMicrophoneEnabled();
+      const participant = await this.addParticipant(id, token, server);
+      this.lastStateOfMicrophone = isMicrophoneEnabled ? "enabled" : "disabled";
+      try {
+        console.log("Mic status", isMicrophoneEnabled);
+        if (isMicrophoneEnabled) {
+          await this.actions.disableMicrophone();
+        }
+      } catch (err) {
+        console.error("❌ Error in startWhisper:", err);
       }
-    } catch (err) {
-      console.error("❌ Error in startWhisper:", err);
-    }
+    });
   };
 
   stopWhisper = async (id: string) => {
-    console.log("stop Whisper called with id", id);
-    await this.removeParticipant(id);
-    const isMicrophoneEnabled = this.lastStateOfMicrophone === "enabled";
-    console.log("Mic status", isMicrophoneEnabled);
-    if (isMicrophoneEnabled) {
-      this.actions.enableMicrophone();
-    }
-    console.log("Microphone enabled for ", id);
+    await this.withLock(async () => {
+      console.log("stop Whisper called with id", id);
+      await this.removeParticipant(id);
+      const isMicrophoneEnabled = this.lastStateOfMicrophone === "enabled";
+      console.log("Mic status", isMicrophoneEnabled);
+      if (isMicrophoneEnabled) {
+        this.actions.enableMicrophone();
+      }
+      console.log("Microphone enabled for ", id);
+    });
   };
 
   emitPusherEvent = async <
@@ -203,4 +208,17 @@ export class AVWhisperRoom {
       this.removeParticipant(id);
     }
   };
+
+  private withLock<T>(fn: () => Promise<T>) {
+    return new Promise((resolve, reject) => {
+      return navigator.locks.request(this.lockKey, async () => {
+        try {
+          const ss = fn();
+          resolve(ss);
+        } catch (error) {
+          reject(error);
+        }
+      });
+    });
+  }
 }
