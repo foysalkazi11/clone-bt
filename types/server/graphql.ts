@@ -56,16 +56,22 @@ export type AccessControlInput = {
   tenant: RoleAccessEnum;
 };
 
+/**
+ *   type AccessControlType {
+ *    tenant: RoleAccessEnum!
+ *    space: RoleAccessEnum!
+ *    room: RoleAccessEnum!
+ *    meet: RoleAccessEnum!
+ *    admin: RoleAccessEnum!
+ *    participant: RoleAccessEnum!
+ *    shelf: RoleAccessEnum!
+ *    app: RoleAccessEnum!
+ *  }
+ */
 export type AccessControlType = {
   __typename?: "AccessControlType";
-  admin: RoleAccessEnum;
-  app: RoleAccessEnum;
-  meet: RoleAccessEnum;
-  participant: RoleAccessEnum;
-  room: RoleAccessEnum;
-  shelf: RoleAccessEnum;
-  space: RoleAccessEnum;
-  tenant: RoleAccessEnum;
+  entityAccess: EntityAccessControlType;
+  tenantAccess: TenantAccessControlType;
 };
 
 export enum AccessStatus {
@@ -1550,6 +1556,13 @@ export type EntitiesWithPagination = {
 
 export type Entity = Member | Space;
 
+export type EntityAccessControlType = {
+  __typename?: "EntityAccessControlType";
+  library: LibraryAccessControlType;
+  settings: SettingsAccessControlType;
+  spaces: SpacesAccessControlType;
+};
+
 export enum EntityEnum {
   Meet = "MEET",
   Room = "ROOM",
@@ -1883,6 +1896,14 @@ export type GetMeetUpsInput = {
   space: Scalars["String"]["input"];
 };
 
+export type GetMyAccessInfoInput = {
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type GetShelfAnFileExtendedInfoInput = {
   isSpaceAsSlug?: InputMaybe<Scalars["Boolean"]["input"]>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
@@ -2213,6 +2234,18 @@ export type LastMessage = {
 export type LeaveASpaceInput = {
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type LibraryAccessControlType = {
+  __typename?: "LibraryAccessControlType";
+  apps: RoleAccessEnum;
+  directMessages: RoleAccessEnum;
+  meetups: MeetupAccessControlType;
+  participants: RoleAccessEnum;
+  rooms: RoleAccessEnum;
+  shelves: RoleAccessEnum;
+  stream: StreamAccessControlType;
+  toolBox: ToolBoxAccessControlType;
 };
 
 export type LinkData = {
@@ -2663,6 +2696,16 @@ export type Meetup = {
   slug: Scalars["String"]["output"];
   spaceId: BasicSpace;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type MeetupAccessControlType = {
+  __typename?: "MeetupAccessControlType";
+  call: RoleAccessEnum;
+  meet: RoleAccessEnum;
+  meetNow: RoleAccessEnum;
+  meeting: RoleAccessEnum;
+  permalink: RoleAccessEnum;
+  root: RoleAccessEnum;
 };
 
 export type MeetupData = {
@@ -3887,6 +3930,13 @@ export type ParticipantAccess = {
   publishingPosts: TenantRoleType;
 };
 
+export type ParticipantAccessControlType = {
+  __typename?: "ParticipantAccessControlType";
+  adminParticipants: RoleAccessEnum;
+  participants: RoleAccessEnum;
+  root: RoleAccessEnum;
+};
+
 export type ParticipantAccessInput = {
   app: TenantRoleType;
   creatingMeetups: TenantRoleType;
@@ -4231,6 +4281,7 @@ export type Query = {
   getMediaMuteStatus: Scalars["Boolean"]["output"];
   getMeetUpList: Array<BasicMeetup>;
   getMuteStatus: MuteStatus;
+  getMyAccessInfoGlobal: AccessControlType;
   getMySpaceEvents: Array<SimpleSpaceEvent>;
   getMySpaceRole: SpaceRoleType;
   getMySpaces: Array<Space>;
@@ -4655,6 +4706,10 @@ export type QueryGetMediaMuteStatusArgs = {
 
 export type QueryGetMeetUpListArgs = {
   input: GetMeetUpsInput;
+};
+
+export type QueryGetMyAccessInfoGlobalArgs = {
+  input: GetMyAccessInfoInput;
 };
 
 export type QueryGetMySpaceRoleArgs = {
@@ -5089,6 +5144,17 @@ export type SendAdminMessageInput = {
   linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   meetId: Scalars["String"]["input"];
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SettingsAccessControlType = {
+  __typename?: "SettingsAccessControlType";
+  access: RoleAccessEnum;
+  dashboard: RoleAccessEnum;
+  market: RoleAccessEnum;
+  monetize: RoleAccessEnum;
+  participant: RoleAccessEnum;
+  profile: RoleAccessEnum;
+  root: RoleAccessEnum;
 };
 
 export type ShelfAndFileExtendedInfo = {
@@ -5550,6 +5616,13 @@ export enum SpaceTypeForPublishedBlogEnum {
   Work = "WORK",
 }
 
+export type SpacesAccessControlType = {
+  __typename?: "SpacesAccessControlType";
+  mySpace: RoleAccessEnum;
+  root: RoleAccessEnum;
+  spaceHub: RoleAccessEnum;
+};
+
 export type SpacesWithPagination = {
   __typename?: "SpacesWithPagination";
   spaces: Array<Space>;
@@ -5650,6 +5723,16 @@ export enum StoryTypeEnum {
   Theme = "THEME",
   Todo = "TODO",
 }
+
+export type StreamAccessControlType = {
+  __typename?: "StreamAccessControlType";
+  comments: RoleAccessEnum;
+  content: RoleAccessEnum;
+  mentions: RoleAccessEnum;
+  messages: RoleAccessEnum;
+  root: RoleAccessEnum;
+  savedItems: RoleAccessEnum;
+};
 
 export type StreamControlSetting = {
   __typename?: "StreamControlSetting";
@@ -5863,6 +5946,12 @@ export type Tenant = {
   userPoolId?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type TenantAccessControlType = {
+  __typename?: "TenantAccessControlType";
+  hubAccess: EntityAccessControlType;
+  tenantSites: RoleAccessEnum;
+};
+
 export type TenantGlobal = {
   __typename?: "TenantGlobal";
   _id: Scalars["ID"]["output"];
@@ -5955,6 +6044,15 @@ export type ThumbUploadConfirmation = {
   fileId: Scalars["String"]["output"];
   success?: Maybe<Scalars["Boolean"]["output"]>;
   thumbnailUrl?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type ToolBoxAccessControlType = {
+  __typename?: "ToolBoxAccessControlType";
+  board: RoleAccessEnum;
+  notes: RoleAccessEnum;
+  posts: RoleAccessEnum;
+  root: RoleAccessEnum;
+  tasks: RoleAccessEnum;
 };
 
 export type TurnOnMeetActiveStatusInput = {
@@ -17272,6 +17370,127 @@ export type ListRecentContactsQuery = {
         slug: string;
       } | null;
     }>;
+  };
+};
+
+export type GetMyAccessInfoGlobalQueryVariables = Exact<{
+  input: GetMyAccessInfoInput;
+}>;
+
+export type GetMyAccessInfoGlobalQuery = {
+  __typename?: "Query";
+  getMyAccessInfoGlobal: {
+    __typename?: "AccessControlType";
+    entityAccess: {
+      __typename?: "EntityAccessControlType";
+      library: {
+        __typename?: "LibraryAccessControlType";
+        apps: RoleAccessEnum;
+        directMessages: RoleAccessEnum;
+        participants: RoleAccessEnum;
+        rooms: RoleAccessEnum;
+        shelves: RoleAccessEnum;
+        meetups: {
+          __typename?: "MeetupAccessControlType";
+          call: RoleAccessEnum;
+          meet: RoleAccessEnum;
+          meetNow: RoleAccessEnum;
+          meeting: RoleAccessEnum;
+          permalink: RoleAccessEnum;
+          root: RoleAccessEnum;
+        };
+        stream: {
+          __typename?: "StreamAccessControlType";
+          comments: RoleAccessEnum;
+          content: RoleAccessEnum;
+          mentions: RoleAccessEnum;
+          messages: RoleAccessEnum;
+          root: RoleAccessEnum;
+          savedItems: RoleAccessEnum;
+        };
+        toolBox: {
+          __typename?: "ToolBoxAccessControlType";
+          board: RoleAccessEnum;
+          notes: RoleAccessEnum;
+          posts: RoleAccessEnum;
+          root: RoleAccessEnum;
+          tasks: RoleAccessEnum;
+        };
+      };
+      settings: {
+        __typename?: "SettingsAccessControlType";
+        access: RoleAccessEnum;
+        dashboard: RoleAccessEnum;
+        market: RoleAccessEnum;
+        monetize: RoleAccessEnum;
+        participant: RoleAccessEnum;
+        profile: RoleAccessEnum;
+        root: RoleAccessEnum;
+      };
+      spaces: {
+        __typename?: "SpacesAccessControlType";
+        mySpace: RoleAccessEnum;
+        root: RoleAccessEnum;
+        spaceHub: RoleAccessEnum;
+      };
+    };
+    tenantAccess: {
+      __typename?: "TenantAccessControlType";
+      tenantSites: RoleAccessEnum;
+      hubAccess: {
+        __typename?: "EntityAccessControlType";
+        library: {
+          __typename?: "LibraryAccessControlType";
+          apps: RoleAccessEnum;
+          directMessages: RoleAccessEnum;
+          participants: RoleAccessEnum;
+          rooms: RoleAccessEnum;
+          shelves: RoleAccessEnum;
+          meetups: {
+            __typename?: "MeetupAccessControlType";
+            call: RoleAccessEnum;
+            meet: RoleAccessEnum;
+            meetNow: RoleAccessEnum;
+            meeting: RoleAccessEnum;
+            permalink: RoleAccessEnum;
+            root: RoleAccessEnum;
+          };
+          stream: {
+            __typename?: "StreamAccessControlType";
+            comments: RoleAccessEnum;
+            content: RoleAccessEnum;
+            mentions: RoleAccessEnum;
+            messages: RoleAccessEnum;
+            root: RoleAccessEnum;
+            savedItems: RoleAccessEnum;
+          };
+          toolBox: {
+            __typename?: "ToolBoxAccessControlType";
+            board: RoleAccessEnum;
+            notes: RoleAccessEnum;
+            posts: RoleAccessEnum;
+            root: RoleAccessEnum;
+            tasks: RoleAccessEnum;
+          };
+        };
+        settings: {
+          __typename?: "SettingsAccessControlType";
+          access: RoleAccessEnum;
+          dashboard: RoleAccessEnum;
+          market: RoleAccessEnum;
+          monetize: RoleAccessEnum;
+          participant: RoleAccessEnum;
+          profile: RoleAccessEnum;
+          root: RoleAccessEnum;
+        };
+        spaces: {
+          __typename?: "SpacesAccessControlType";
+          mySpace: RoleAccessEnum;
+          root: RoleAccessEnum;
+          spaceHub: RoleAccessEnum;
+        };
+      };
+    };
   };
 };
 
@@ -46510,4 +46729,497 @@ export const ListRecentContactsDocument = {
 } as unknown as DocumentNode<
   ListRecentContactsQuery,
   ListRecentContactsQueryVariables
+>;
+export const GetMyAccessInfoGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMyAccessInfoGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetMyAccessInfoInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMyAccessInfoGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "entityAccess" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "library" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "apps" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "directMessages" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "meetups" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "call" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "meet" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "meetNow" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "meeting" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "permalink" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "root" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "participants" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "rooms" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "shelves" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "stream" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "comments" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "content" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "mentions" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "messages" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "root" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "savedItems" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "toolBox" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "board" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "notes" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "posts" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "root" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "tasks" },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "access" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "dashboard" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "market" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "monetize" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "participant" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "profile" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "root" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaces" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "mySpace" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "root" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaceHub" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "tenantAccess" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "hubAccess" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "library" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "apps" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "directMessages",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "meetups" },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "call" },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "meet" },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "meetNow",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "meeting",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "permalink",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "root" },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "participants",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "rooms" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "shelves" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "stream" },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "comments",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "content",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "mentions",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "messages",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "root" },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "savedItems",
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "toolBox" },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "board",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "notes",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "posts",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "root" },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "tasks",
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "settings" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "access" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "dashboard" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "market" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "monetize" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: {
+                                      kind: "Name",
+                                      value: "participant",
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "profile" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "root" },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaces" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "mySpace" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "root" },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "spaceHub" },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "tenantSites" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetMyAccessInfoGlobalQuery,
+  GetMyAccessInfoGlobalQueryVariables
 >;

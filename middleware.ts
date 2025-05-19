@@ -1,6 +1,14 @@
 import { RoleType } from "@type/graphql";
 import { getSession } from "library/amplify";
 import { NextResponse, NextRequest } from "next/server";
+import {
+  GLOBAL_AUTH_PAGES,
+  GLOBAL_PROTECTED_PAGES,
+  isAuthPath,
+  isPublicPath,
+  defaultMenuItems,
+} from "utils/access/publicPath";
+// import { accessibleMenu } from "utils/ui/accessibleMenu";
 
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
@@ -61,6 +69,20 @@ export async function middleware(request: NextRequest) {
 
     // If the user exists in this tenant and is logged in
     if (user) {
+      // Get user's access control
+      // const userAccess = user.access as AccessControlType;
+      // const isHome = space === "home";
+
+      // // Check if user has access to the current path
+      // const hasAccess = accessibleMenu(defaultMenuItems, userAccess, isHome).some(
+      //   (item) => pathname.includes(item.link),
+      // );
+
+      // // If user doesn't have access, redirect to login
+      // if (!hasAccess && !isPublicPath(pathname, tenant, space)) {
+      //   return NextResponse.redirect(new URL(`/${tenant}/login`, request.url));
+      // }
+
       response.headers.set("id", user?.uId);
       response.headers.set("role", user?.rl as RoleType);
       response.headers.set("name", user?.dN);
@@ -117,61 +139,3 @@ export const config = {
     "/((?!api|_next/static|_next/image|.*\\..*|favicon.ico).*)",
   ],
 };
-
-// To handle only global auth pages
-const GLOBAL_AUTH_PAGES = [
-  `/account`,
-  `/account/join`,
-  `/account/register`,
-  `/account/verification`,
-  `/integration/auth`,
-];
-
-// To handle only global protected pages here we would only have email and token not tenant specific info
-const GLOBAL_PROTECTED_PAGES = [
-  "/account/dashboard",
-  "/account/complete-profile",
-  `/integration/notion`,
-  `/integration/google-drive`,
-  `/embed/blog`,
-];
-
-// To handle only tenant specific auth pages
-const isAuthPath = (path: string, tenant: string) => {
-  const authPaths = [
-    `/${tenant}/login`,
-    `/${tenant}/login/verification`,
-    `/${tenant}/signup`,
-    `/${tenant}/signup/verification`,
-  ];
-  return authPaths.includes(path);
-};
-
-// Superset of everything, Its checking if the page is public or not including global pages
-function isPublicPath(
-  path: string,
-  tenant: string,
-  space: string = "",
-  meetupId: string = "",
-  shelfId: string = "",
-  mediaId: string = "",
-) {
-  const publicPaths = [
-    `/${tenant}`,
-    `/${tenant}/user/invite`,
-    `/${tenant}/user/invite/room`,
-    `/${tenant}/user/invite/meetup`,
-    `/${tenant}/user/invite/meetup/space`,
-    `/${tenant}/user/invite/meetup/room`,
-    `/${tenant}/user/invite/meetup/guest`,
-    `/${tenant}/${space}/meetups/${meetupId}/stream`,
-    `/${tenant}/${space}/meetups/${meetupId}/mirror`,
-    `/${tenant}/${space}/meetups/${meetupId}/shelves`,
-    `/${tenant}/${space}/meetups/${meetupId}/shelves/${shelfId}/media/${mediaId}`,
-  ];
-  return (
-    GLOBAL_AUTH_PAGES.includes(path) ||
-    isAuthPath(path, tenant) ||
-    publicPaths.includes(path)
-  );
-}

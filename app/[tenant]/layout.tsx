@@ -9,6 +9,8 @@ import MeetupContextProvider from "context/Meetup.context";
 import PushNotification from "@atomic/atoms/PushNotification.component";
 import NotificationsProvider from "context/Notifications.Context";
 import { redirect } from "next/navigation";
+import UserRoleAccessProvider from "context/UserRoleAccess.context";
+import { PageAccessProvider } from "context/PageAccess.context";
 
 interface TenantLayoutProps {
   params: {
@@ -57,17 +59,21 @@ const TenantLayout = async ({
   return (
     <Fragment>
       <TenantProvider slug={tenant} tenant={result}>
-        <ThemeProvider>
-          <PushNotification />
-          <NotificationsProvider>
-            <NotificationProvider>
-              <Meetup>
-                {header}
-                {children}
-              </Meetup>
-            </NotificationProvider>
-          </NotificationsProvider>
-        </ThemeProvider>
+        <UserRoleAccessProvider>
+          <PageAccessProvider>
+            <ThemeProvider>
+              <PushNotification />
+              <NotificationsProvider>
+                <NotificationProvider>
+                  <Meetup>
+                    {header}
+                    {children}
+                  </Meetup>
+                </NotificationProvider>
+              </NotificationsProvider>
+            </ThemeProvider>
+          </PageAccessProvider>
+        </UserRoleAccessProvider>
       </TenantProvider>
     </Fragment>
   );
