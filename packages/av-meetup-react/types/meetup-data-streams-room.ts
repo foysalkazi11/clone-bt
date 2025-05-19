@@ -5,7 +5,7 @@ export enum AudioControlActions {
   Unmute = "unmute",
 }
 
-export enum MeetupActions {
+export enum MeetupActionsEnum {
   RedirectToMeetupView = "redirect-to-meetup-view",
 }
 
@@ -14,7 +14,7 @@ export interface AudioControlEvent {
 }
 
 export interface MeetupActionEvent {
-  action: MeetupActions;
+  action: MeetupActionsEnum;
 }
 
 export interface MeetupDataStreamRoomEvents {
