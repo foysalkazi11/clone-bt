@@ -1,4 +1,6 @@
 import {
+  DataPacket_Kind,
+  LocalParticipant,
   RemoteAudioTrack,
   RemoteParticipant,
   Room,
@@ -16,6 +18,7 @@ export class AVWhisper {
 
   private cameraState: "enabled" | "disabled" = "disabled";
   private microphoneState: "enabled" | "disabled" = "disabled";
+  onEventReceived?: (event: string, data: any) => void;
 
   get isCameraEnabled() {
     return this.cameraState === "enabled";
@@ -75,7 +78,8 @@ export class AVWhisper {
       .on(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .on(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .on(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
+      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
+      .on(RoomEvent.DataReceived, this.onDataReceived);
   }
 
   private detachRoomListeners() {
@@ -101,7 +105,8 @@ export class AVWhisper {
       .off(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .off(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .off(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
+      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
+      .off(RoomEvent.DataReceived, this.onDataReceived);
   }
 
   private onConnected = () => {
@@ -115,6 +120,31 @@ export class AVWhisper {
     this.room.remoteParticipants.values().forEach((participant) => {
       this.onParticipant(participant);
     });
+  };
+
+  // Receive whisper event handler
+  private onDataReceived = (
+    payload: Uint8Array,
+    participant?: RemoteParticipant, // make it optional
+    kind?: DataPacket_Kind,
+    topic?: string,
+  ) => {
+    try {
+      const decoded = new TextDecoder().decode(payload);
+      const { event, data } = JSON.parse(decoded);
+
+      const identity = participant?.identity || "local";
+
+      console.log(
+        "[AVWhisperRoom] Whisper event received from",
+        identity,
+        event,
+        data,
+      );
+      this.onEventReceived?.(event, data);
+    } catch (error) {
+      console.error("[AVWhisperRoom] Failed to decode whisper data", error);
+    }
   };
 
   private onParticipant = async (participant: RemoteParticipant) => {
