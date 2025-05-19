@@ -168,10 +168,20 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
       )}
       settings={
         isRoom
-          ? ROOM_SETTINGS_MENU
-          : SPACE_SETTINGS_MENU[
-              space === "home" ? SpaceType.All : SpaceType.Community
-            ]
+          ? accessibleMenu(
+              ROOM_SETTINGS_MENU,
+              currentUserAccess,
+              isHome,
+              "settings",
+            )
+          : accessibleMenu(
+              SPACE_SETTINGS_MENU[
+                space === "home" ? SpaceType.All : SpaceType.Community
+              ],
+              currentUserAccess,
+              isHome,
+              "settings",
+            )
       }
     />
   );

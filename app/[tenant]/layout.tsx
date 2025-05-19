@@ -34,9 +34,7 @@ const TenantLayout = async ({
     : MeetupContextProvider;
   let result = null;
 
-  console.log("Loading Tenant", tenant);
   if (tenant && tenant !== "_next" && tenant !== "favicon.ico") {
-    console.log("Found Tenant", tenant);
     try {
       const { data } = await client.query({
         query: GET_TENANT_INFO,
@@ -60,19 +58,19 @@ const TenantLayout = async ({
     <Fragment>
       <TenantProvider slug={tenant} tenant={result}>
         <UserRoleAccessProvider>
-          <PageAccessProvider>
-            <ThemeProvider>
-              <PushNotification />
-              <NotificationsProvider>
-                <NotificationProvider>
-                  <Meetup>
-                    {header}
-                    {children}
-                  </Meetup>
-                </NotificationProvider>
-              </NotificationsProvider>
-            </ThemeProvider>
-          </PageAccessProvider>
+          {/* <PageAccessProvider> */}
+          <ThemeProvider>
+            <PushNotification />
+            <NotificationsProvider>
+              <NotificationProvider>
+                <Meetup>
+                  {header}
+                  {children}
+                </Meetup>
+              </NotificationProvider>
+            </NotificationsProvider>
+          </ThemeProvider>
+          {/* </PageAccessProvider> */}
         </UserRoleAccessProvider>
       </TenantProvider>
     </Fragment>
