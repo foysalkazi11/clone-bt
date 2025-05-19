@@ -28,6 +28,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
 
   const initiate = useCallback(
     async (identity: string) => {
+      const room = uuidV4();
       if (!state.localParticipant) return;
       let metadata: ParticipantMetadata | undefined;
 
@@ -58,7 +59,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
             uid: metadata?.uid,
             userId: metadata?.userId,
           },
-          room: uuidV4(),
+          room: room,
           from: callerIdentity,
           to: identity,
         };
@@ -68,6 +69,8 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
           MeetupWhisperPusherEventsEnum.INITIATED,
           message,
         );
+
+        return message;
       } catch (error) {
         console.error("❌ Error emitting whisper:", error);
       }
