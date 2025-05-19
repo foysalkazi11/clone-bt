@@ -116,9 +116,15 @@ export class AVWhisperRoom {
   startWhisper = async (room: string) => {
     await this.withLock(async () => {
       const roomInfo = this.info.get(room);
+      console.log("start Whisper called with with roomInfo", roomInfo);
       if (!roomInfo || !roomInfo.serverUri || !roomInfo.token) return;
       const isMicrophoneEnabled = this.actions.getIsMicrophoneEnabled();
-      await this.addParticipant(room, roomInfo.token, roomInfo.serverUri);
+      const participant = await this.addParticipant(
+        room,
+        roomInfo.token,
+        roomInfo.serverUri,
+      );
+      console.log("Participant added for whisper ", participant);
       this.lastStateOfMicrophone = isMicrophoneEnabled ? "enabled" : "disabled";
       try {
         console.log("Mic status", isMicrophoneEnabled);
@@ -211,7 +217,7 @@ export class AVWhisperRoom {
   };
 
   private handleHangup = async (data: WhisperPusherHangedEvent) => {
-    await this.stopWhisper(data.to);
+    await this.stopWhisper(data.room);
     console.log("stop whisper called for person", data.from);
     this.emitter.emit(MeetupWhisperPusherEventsEnum.HANGUP, data);
     this.info.delete(data.room);
@@ -219,12 +225,8 @@ export class AVWhisperRoom {
 
   private handleAccepted = async (data: WhisperPusherAcceptedEvent) => {
     this.emitter.emit(MeetupWhisperPusherEventsEnum.ACCEPTED, data);
+    console.log("Whisper accepted for(data.from)", data.from);
     try {
-      const participant = this.rooms.get(data.from);
-      if (!participant) {
-        console.error("Participant not found for:", data.from);
-        return;
-      }
       this.info.update({
         room: data.room,
         from: data.from,
@@ -234,7 +236,7 @@ export class AVWhisperRoom {
       });
 
       await this.startWhisper(data.room);
-
+      console.log("Whisper started for:", data.from);
       // Handle offer and answer creation+
     } catch (error) {}
   };
@@ -267,6 +269,8 @@ export class AVWhisperRoom {
   /** Remove a participant */
   private removeParticipant = async (room: string) => {
     const remoteParticipant = this.rooms.get(room);
+    console.log("removeParticipant called with room", room);
+    console.log("remoteParticipant", remoteParticipant);
     if (remoteParticipant) {
       await remoteParticipant.close();
       this.rooms.delete(room);
@@ -275,21 +279,22 @@ export class AVWhisperRoom {
   };
 
   /** Close and cleanup */
-  public close = () => {
-    const participantIds = Array.from(this.rooms.keys());
+  public close = async () => {
+    const rooms = Array.from(this.rooms.keys());
 
-    for (const id of participantIds) {
-      this.removeParticipant(id);
+    for (const room of rooms) {
+      await this.removeParticipant(room);
     }
+    this.rooms.clear();
     this.info.clear();
   };
 
   private withLock<T>(fn: () => Promise<T>) {
-    return new Promise((resolve, reject) => {
+    return new Promise<T>((resolve, reject) => {
       return navigator.locks.request(this.lockKey, async () => {
         try {
-          const ss = fn();
-          resolve(ss);
+          const result = await fn();
+          resolve(result);
         } catch (error) {
           reject(error);
         }

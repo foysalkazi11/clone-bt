@@ -29,11 +29,11 @@ export class AVWhisper {
   }
 
   private withLock<T>(fn: () => Promise<T>) {
-    return new Promise((resolve, reject) => {
+    return new Promise<T>((resolve, reject) => {
       return navigator.locks.request(this.identity, async () => {
         try {
-          const ss = fn();
-          resolve(ss);
+          const result = await fn();
+          resolve(result);
         } catch (error) {
           reject(error);
         }
@@ -182,6 +182,8 @@ export class AVWhisper {
   }
 
   close = async () => {
+    console.log("[AVWhisperRoom] Closing whisper room");
+    await this.disableMicrophone();
     await this.withLock(async () => {
       await this.room.disconnect(true);
       this.detachRoomListeners();

@@ -704,10 +704,16 @@ export class MeetupProvider extends Component<
             isCameraEnabled: room.localParticipant.isCameraEnabled,
             isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
             room,
-            whisperRoom: new AVWhisperRoom(room, this.whisperContaierRef, {
-              actions: this.actions,
-              service: this.meetupService,
-            }),
+            whisperRoom: new AVWhisperRoom(
+              room,
+              this.whisperContaierRef,
+              {
+                pusher: this.props.pusher!,
+                service: this.meetupService,
+                actions: this.actions,
+              },
+              this.actions,
+            ),
           },
         }));
       }
@@ -1769,7 +1775,7 @@ export class MeetupProvider extends Component<
           style={{
             display: "none",
           }}
-          id="audio-container"
+          id="whisper-audio-container"
         />
         <MeetupAudioStreams />
         {children}

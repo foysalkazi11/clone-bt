@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useObservable } from "./useObservable";
 import { v4 as uuidV4 } from "uuid";
@@ -21,6 +21,9 @@ interface WhisperEventHandlers {
 
 export function useWhisperDataChannel(args: WhisperEventHandlers) {
   const { state } = useMeetup();
+  const callerDataRef = useRef<{
+    room: string;
+  } | null>(null);
 
   const events = useMemo(() => {
     return state.whisperRoom?.events;
@@ -79,16 +82,19 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   );
 
   const accept = useCallback(
-    async (room: string, identity: string) => {
+    async (identity: string) => {
       if (!state.localParticipant) return;
 
-      state.whisperRoom?.startWhisper(room);
+      const roomInfo = state.whisperRoom?.info.find(identity);
+      if (!roomInfo) return;
+
+      state.whisperRoom?.startWhisper(roomInfo.room);
       if (!state.room?.localParticipant) {
         return;
       }
 
       const message: Omit<WhisperPusherAcceptedEvent, "serverUri" | "token"> = {
-        room: room,
+        room: roomInfo.room,
         from: state.localParticipant.identity,
         to: identity,
       };
@@ -102,11 +108,13 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   );
 
   const reject = useCallback(
-    async (room: string, identity: string) => {
+    async (identity: string) => {
       if (!state.localParticipant) return;
+      const roomInfo = state.whisperRoom?.info.find(identity);
+      if (!roomInfo) return;
 
       const message: WhisperPusherRejectedEvent = {
-        room: room,
+        room: roomInfo.room,
         from: state.localParticipant.identity,
         to: identity,
       };
@@ -119,12 +127,14 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   );
 
   const hang = useCallback(
-    async (room: string, identity: string) => {
+    async (identity: string) => {
       if (!state.localParticipant) return;
-      await state.whisperRoom?.stopWhisper(identity);
-      state.whisperRoom?.stopWhisper(identity);
+      const roomInfo = state.whisperRoom?.info.find(identity);
+      if (!roomInfo) return;
+
+      await state.whisperRoom?.stopWhisper(roomInfo.room);
       const message: WhisperPusherHangedEvent = {
-        room: room,
+        room: roomInfo.room,
         from: state.localParticipant.identity,
         to: identity,
       };
@@ -153,6 +163,9 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
     if (typeof args.onInitiated === "function") {
       args.onInitiated(e);
     }
+    callerDataRef.current = {
+      room: e.room,
+    };
   });
 
   useObservable(events?.on(MeetupWhisperPusherEventsEnum.ACCEPTED), (data) => {
@@ -177,6 +190,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   });
 
   return {
+    callerDataRef,
     initiate,
     accept,
     reject,
