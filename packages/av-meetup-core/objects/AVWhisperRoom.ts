@@ -78,6 +78,7 @@ export class AVWhisperRoom {
   private actions!: ReturnType<typeof useMeetupActions>;
   private readonly emitter = new RxTypedEmitter<MeetupWhisperPusherEvents>();
   private lastStateOfMicrophone: "enabled" | "disabled" | "idle" = "idle";
+  private lastStateOfCamera: "enabled" | "disabled" | "idle" = "idle";
   private readonly lockKey = "whisper-operations-lock";
 
   constructor(
@@ -119,6 +120,7 @@ export class AVWhisperRoom {
       console.log("start Whisper called with with roomInfo", roomInfo);
       if (!roomInfo || !roomInfo.serverUri || !roomInfo.token) return;
       const isMicrophoneEnabled = this.actions.getIsMicrophoneEnabled();
+      const isCameraEnabled = this.actions.getIsCameraEnabled();
       const participant = await this.addParticipant(
         room,
         roomInfo.token,
@@ -126,10 +128,14 @@ export class AVWhisperRoom {
       );
       console.log("Participant added for whisper ", participant);
       this.lastStateOfMicrophone = isMicrophoneEnabled ? "enabled" : "disabled";
+      this.lastStateOfCamera = isCameraEnabled ? "enabled" : "disabled";
       try {
         console.log("Mic status", isMicrophoneEnabled);
         if (isMicrophoneEnabled) {
           await this.actions.disableMicrophone();
+        }
+        if (isCameraEnabled) {
+          await this.actions.disableCamera();
         }
       } catch (err) {
         console.error("❌ Error in startWhisper:", err);
@@ -142,9 +148,14 @@ export class AVWhisperRoom {
       console.log("stop Whisper called with id", room);
       await this.removeParticipant(room);
       const isMicrophoneEnabled = this.lastStateOfMicrophone === "enabled";
+      const isCameraEnabled = this.lastStateOfCamera === "enabled";
       console.log("Mic status", isMicrophoneEnabled);
       if (isMicrophoneEnabled) {
         this.actions.enableMicrophone();
+      }
+
+      if (isCameraEnabled) {
+        this.actions.enableCamera();
       }
       console.log("Microphone enabled for ", room);
     });

@@ -102,7 +102,7 @@ export interface MeetupActions {
 
   enableCamera(): void;
 
-  disableCamera(): void;
+  disableCamera(): Promise<void>;
 
   enableMicrophone(): void;
 
