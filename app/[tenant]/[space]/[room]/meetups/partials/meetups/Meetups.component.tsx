@@ -53,6 +53,8 @@ import notification, {
 } from "library/notification";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { meetIcon, meetsDisplayCriteria } from "utils/meetup/meetupFilter";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { RoleAccessEnum } from "@type/graphql";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -71,6 +73,8 @@ const Meetups = ({
   const meetupService = useMeetupService();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
+  const { currentUserAccess } = useUserRoleAccess();
+  const meetupAccess = currentUserAccess?.entityAccess?.library?.meetups;
 
   // create Permalink
   const createPermalink = React.useCallback(
@@ -117,26 +121,36 @@ const Meetups = ({
     [room, space, meetupService],
   ); // Add dependencies
   const menu: TMenu[] = useMemo(() => {
-    return [
-      {
+    const meetupMenu: TMenu[] = [];
+    meetupAccess.meet === RoleAccessEnum.Create &&
+      meetupMenu.push({
         title: "Meetup Now",
         icon: faCirclePlay,
         handler: () => changePanel("createMeetupNow"),
-      },
-      {
+      });
+    meetupAccess.meeting === RoleAccessEnum.Create &&
+      meetupMenu.push({
         title: "Schedule",
         icon: faCalendarDaysLight,
         handler: () => changePanel("scheduleMeetup"),
-      },
-      {
+      });
+    meetupAccess.permalink === RoleAccessEnum.Create &&
+      meetupMenu.push({
         title: "Copy Permalink",
         icon: faLinkSimple,
         handler: () => {
           createPermalink();
         },
-      },
-    ];
-  }, [changePanel, createPermalink]);
+      });
+
+    return meetupMenu;
+  }, [
+    changePanel,
+    createPermalink,
+    meetupAccess.meet,
+    meetupAccess.meeting,
+    meetupAccess.permalink,
+  ]);
 
   return (
     <>

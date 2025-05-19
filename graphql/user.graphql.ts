@@ -84,6 +84,7 @@ gql(`
     isTurnedOn
     soundPercentage
   }
+ 
 `);
 
 export const GET_SOUND_SETTINGS = gql(`
@@ -269,3 +270,103 @@ query ListRecentContacts($input: RecentContactsInput!) {
   }
 }
 `);
+export const GET_MY_ACCESS_INFO_GLOBAL =
+  gql(`query GetMyAccessInfoGlobal($input: GetMyAccessInfoInput!) {
+  getMyAccessInfoGlobal(input: $input) {
+    entityAccess {
+      library {
+        apps
+        directMessages
+        meetups {
+          call
+          meet
+          meetNow
+          meeting
+          permalink
+          root
+        }
+        participants
+        rooms
+        shelves
+        stream {
+          comments
+          content
+          mentions
+          messages
+          root
+          savedItems
+        }
+        toolBox {
+          board
+          notes
+          posts
+          root
+          tasks
+        }
+      }
+      settings {
+        access
+        dashboard
+        market
+        monetize
+        participant
+        profile
+        root
+      }
+      spaces {
+        mySpace
+        root
+        spaceHub
+      }
+    }
+    tenantAccess {
+      hubAccess {
+        library {
+          apps
+          directMessages
+          meetups {
+            call
+            meet
+            meetNow
+            meeting
+            permalink
+            root
+          }
+          participants
+          rooms
+          shelves
+          stream {
+            comments
+            content
+            mentions
+            messages
+            root
+            savedItems
+          }
+          toolBox {
+            board
+            notes
+            posts
+            root
+            tasks
+          }
+        }
+        settings {
+          access
+          dashboard
+          market
+          monetize
+          participant
+          profile
+          root
+        }
+        spaces {
+          mySpace
+          root
+          spaceHub
+        }
+      }
+      tenantSites
+    }
+  }
+}`);
