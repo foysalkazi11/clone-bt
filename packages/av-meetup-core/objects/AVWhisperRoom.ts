@@ -274,6 +274,12 @@ export class AVWhisperRoom {
     if (remoteParticipant) {
       await remoteParticipant.close();
       this.rooms.delete(room);
+      this.info.clear();
+      console.log(
+        "Whisper rooms and their info cleared",
+        this.rooms,
+        this.info,
+      );
     }
     return remoteParticipant;
   };
