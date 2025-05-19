@@ -48,6 +48,7 @@ import { faUserCircle } from "@fortawesome/pro-light-svg-icons";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
 import { useUser } from "context/Auth.context";
 import { START_CONVERSATION } from "@graphql/direct-message.graphql";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 type GlobalSpace = RecommendedSpaceListQuery["getAllSpaces"]["spaces"][number];
 type MySpace = MySpaceListQuery["getMySpaces"][number];
@@ -69,6 +70,10 @@ export const SpaceMenu = () => {
   const [mySpaceId, setMySpaceId] = useState("");
 
   const [createChat, { loading }] = useMutation(START_CONVERSATION);
+  const { currentUserAccess } = useUserRoleAccess();
+  const spaceAccess = isHome
+    ? currentUserAccess?.tenantAccess?.hubAccess?.spaces
+    : currentUserAccess?.entityAccess?.spaces;
   const { data: myspaces, loading: myspacesloading } = useQuery(
     GET_MY_SPACE_LIST,
     {
