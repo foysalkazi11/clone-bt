@@ -370,8 +370,6 @@ const SingleParticipant = ({
           identity: member?.id,
         },
       }));
-      state.isMicrophoneEnabled && (await actions.disableMicrophone());
-      state.isCameraEnabled && (await actions.disableCamera());
       await initiate(member?.id);
       meetupWhisperMeet.setWhisperMeetState((pre) => ({
         ...pre,
