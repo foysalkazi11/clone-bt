@@ -6,12 +6,9 @@ import { MeetupWhisperPusherEventsEnum } from "@av-meetup-react/types/meetup-whi
 export type PusherWhisperRequest = {
   from: string;
   to: string;
-  meetup: string;
-  answer?: RTCSessionDescriptionInit;
-  candidates?: RTCIceCandidateInit[];
+  room: string;
   event: MeetupWhisperPusherEventsEnum;
   metadata?: ParticipantMetadata;
-  offer?: RTCSessionDescriptionInit;
 };
 
 export const PUSHER_WHISPER_REQUEST: TypedDocumentNode<

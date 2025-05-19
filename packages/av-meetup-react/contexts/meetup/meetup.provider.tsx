@@ -708,9 +708,9 @@ export class MeetupProvider extends Component<
               room,
               this.whisperContaierRef,
               {
-                actions: this.actions,
-                service: this.meetupService,
                 pusher: this.props.pusher!,
+                service: this.meetupService,
+                actions: this.actions,
               },
               this.actions,
             ),
@@ -734,26 +734,12 @@ export class MeetupProvider extends Component<
     this.dataChannel.reset();
   };
 
-  onParticipantsConnected = (participant: RemoteParticipant) => {
-    console.log("onParticipantsConnected");
-    this.onParticipantsChanged();
-    this.state.externalState.whisperRoom?.onParticipantConnected(participant);
-  };
-
-  onParticipantsDisconnected = (participant: RemoteParticipant) => {
-    console.log("onParticipantsDisconnected");
-    this.onParticipantsChanged();
-    this.state.externalState.whisperRoom?.onParticipantDisconnected(
-      participant,
-    );
-  };
-
   attachRoomListeners(room: Room) {
     room
       .on(RoomEvent.Connected, this.onParticipantsChanged)
       .on(RoomEvent.Disconnected, this.disconnectHandler)
-      .on(RoomEvent.ParticipantConnected, this.onParticipantsConnected)
-      .on(RoomEvent.ParticipantDisconnected, this.onParticipantsDisconnected)
+      .on(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
+      .on(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .on(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackPublished, this.onParticipantsChanged)
@@ -771,16 +757,15 @@ export class MeetupProvider extends Component<
       .on(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .on(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .on(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
-      .on(RoomEvent.DataReceived, this.onDataReceived);
+      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
   }
 
   detachRoomListeners(room: Room) {
     room
       .off(RoomEvent.Connected, this.onParticipantsChanged)
       .off(RoomEvent.Disconnected, this.disconnectHandler)
-      .off(RoomEvent.ParticipantConnected, this.onParticipantsConnected)
-      .off(RoomEvent.ParticipantDisconnected, this.onParticipantsDisconnected)
+      .off(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
+      .off(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
       .off(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackPublished, this.onParticipantsChanged)
@@ -798,8 +783,7 @@ export class MeetupProvider extends Component<
       .off(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .off(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .off(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
-      .off(RoomEvent.DataReceived, this.onDataReceived);
+      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
 
     this.state.externalState.localTracks.forEach((item) => item.stop());
 
@@ -841,34 +825,35 @@ export class MeetupProvider extends Component<
     return !hasActiveAudioOrVideo;
   }
 
-  onDataReceived = (
-    payload: Uint8Array,
-    participant?: RemoteParticipant,
-    kind?: DataPacket_Kind,
-    topic?: string,
-  ) => {
-    // console.log("onDataReceived", payload, participant, kind);
-    const decodedMessage = new TextDecoder().decode(payload);
-    console.log("decodedMessage", topic, decodedMessage, participant, kind);
-
-    if (topic === MeetupDataStreamEventsTopics.RoomEvents) {
-      try {
-        const message: DataStreamRoomInterface = JSON.parse(decodedMessage);
-        console.log("message", message, participant, kind);
-
-        if (this.dataChannel) {
-          this.dataChannel.emit(message.event, {
-            payload: message.data,
-            participant,
-            kind,
-            topic,
-          });
-        }
-      } catch (error) {
-        console.error("Error decoding DataChannel message:", error);
-      }
-    }
-  };
+  // onDataReceived = (
+  //   payload: Uint8Array,
+  //   participant?: RemoteParticipant,
+  //   kind?: DataPacket_Kind,
+  //   topic?: string,
+  // ) => {
+  //   // console.log("onDataReceived", payload, participant, kind);
+  //   const decodedMessage = new TextDecoder().decode(payload);
+  //   console.log("decodedMessage", topic, decodedMessage, participant, kind);
+  //
+  //   if (topic === MeetupDataStreamEventsTopics.RoomEvents) {
+  //     try {
+  //       const { event, data }: DataStreamRoomInterface =
+  //         JSON.parse(decodedMessage);
+  //       console.log("message", event, data, participant, kind);
+  //
+  //       if (this.dataChannel) {
+  //         this.dataChannel.emit(event, {
+  //           payload: data as unknown as any,
+  //           participant,
+  //           kind,
+  //           topic,
+  //         });
+  //       }
+  //     } catch (error) {
+  //       console.error("Error decoding DataChannel message:", error);
+  //     }
+  //   }
+  // };
 
   onParticipantsChanged = async () => {
     const { room } = this.state.externalState;
@@ -1790,7 +1775,7 @@ export class MeetupProvider extends Component<
           style={{
             display: "none",
           }}
-          id="audio-container"
+          id="whisper-audio-container"
         />
         <MeetupAudioStreams />
         {children}

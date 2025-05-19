@@ -1,6 +1,5 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
 import { playRingtone } from "utils/ui/playNotification";
 import {
   whisperMeetDefaultData,
@@ -75,7 +74,7 @@ const MeetupWhisperCall = () => {
     setWhisperMeetState,
   } = meetupWhisperMeet;
 
-  const { initiate, accept, reject, hang } = useWhisperDataChannel({
+  const { callerDataRef, accept, reject, hang } = useWhisperDataChannel({
     onInitiated: (data) => {
       console.log("onMeetInitiated", data);
       if (ringtone && !callerData) {
@@ -217,10 +216,13 @@ const MeetupWhisperCall = () => {
       onJoin: async () => {
         endRingtone();
         try {
-          await accept(
-            // callerData?.userId,
-            callerData?.identity,
-          );
+          const room = callerDataRef.current?.room;
+          console.log("data in whisper call ui comp", room);
+          if (!callerData?.identity) {
+            throw new Error("Missing caller id");
+          }
+          await accept(callerData.identity);
+
           setWhisperMeetState((pre) => ({
             ...pre,
             callViewType: "Banner",
@@ -230,13 +232,19 @@ const MeetupWhisperCall = () => {
           console.log(error);
         }
       },
+
       onReject: async () => {
+        const room = callerDataRef.current?.room;
+
         endRingtone();
+        console.log("callerData", callerData);
         try {
-          await reject(
-            callerData?.identity,
-            //callerData?.identity,
-          );
+          if (!callerData?.identity) {
+            throw new Error("Missing caller data for rejection");
+          }
+
+          await reject(callerData.identity);
+
           setWhisperMeetState((pre) => ({
             ...pre,
             ...whisperMeetDefaultData,
@@ -245,7 +253,10 @@ const MeetupWhisperCall = () => {
           console.log(error);
         }
       },
+
       onHangup: async () => {
+        const room = callerDataRef.current?.room;
+        console.log("room while hanging up in hangup", room);
         endRingtone();
         try {
           await hang(
@@ -261,12 +272,10 @@ const MeetupWhisperCall = () => {
         }
       },
       onMessage: async () => {
+        const room = callerDataRef.current?.room;
         try {
           endRingtone();
-          await reject(
-            callerData?.userId,
-            //callerData?.identity,
-          );
+          await reject(callerData?.identity);
           if (userSide === "Caller") {
             // startConversation([
             //   receiverData?.userId || currentFeedbackData?.receiver?.userId,

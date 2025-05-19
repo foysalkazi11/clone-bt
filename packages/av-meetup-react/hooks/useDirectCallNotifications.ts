@@ -12,6 +12,8 @@ import {
 import { JoinSoonArgs } from "@av-meetup-core/schemas/mutations/join-soon.graphql";
 import { AVParticipant } from "@av-meetup-core/types";
 import { useMeetup } from "@av-meetup-react/contexts";
+import { useSubject } from "@av-meetup-react/hooks/useSubject";
+import { useObservable } from "@av-meetup-react/hooks/useObservable";
 type UseDirectCallNotificationsProps = {
   callbacks: {
     onMeetInitiated?: (data: {
@@ -49,7 +51,7 @@ export function useDirectCallNotifications({
 }: UseDirectCallNotificationsProps) {
   const { userId, instance, channel } = usePusher();
   const service = useMeetupService();
-  const { actions } = useMeetup();
+  const { actions, state } = useMeetup();
 
   const sendMessage = useCallback(
     (message: string) => {
@@ -264,6 +266,10 @@ export function useDirectCallNotifications({
     },
     [service],
   );
+
+  useObservable(state?.dataChannel?.on("meetup-actions"), (event) => {
+    console.log("meetup-actions", event);
+  });
 
   return {
     subscribe,
