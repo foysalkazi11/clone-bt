@@ -215,10 +215,10 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     //console.log("not call getMeetupById", currentMeetup, isMeetup, meetupId);
     if (!currentMeetup && meetupId) {
       //console.log("call getMeetupById");
-
       currentMeetups?.getMeetupById(meetupId);
     }
-  }, [currentMeetup, currentMeetups, isMeetup, meetupId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const meetupInviteInfo = data?.getAMeetInfoGlobal;
   const meetupInviteMemberInfo =
@@ -335,7 +335,7 @@ const SignIn = ({
             styles.meetupLandingContainer__signInContainer__bulletPoint
           }
         >
-          Private message participants
+          Private messaging participation
         </li>
         <li
           className={
