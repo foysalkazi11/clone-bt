@@ -85,11 +85,11 @@ const MeetupLanding = () => {
     [, formattedDate, meetEvent],
   );
 
-  const handleJoinMeetup = () => {
+  const handleJoinMeetup = async () => {
     if (id) {
       // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) {
       try {
-        handleJoinMeet();
+        await handleJoinMeet();
       } catch (error) {
         console.log(error);
       }
