@@ -1,8 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { playRingtone } from "utils/ui/playNotification";
-import { useRouter } from "next/navigation";
 import {
   directCallDefaultData,
   DirectCallState,
@@ -70,13 +69,14 @@ import routes from "routes";
 import { usePanel } from "context/Panel.context";
 
 const MeetupDirectCall = () => {
+  const routerObject = useRouter();
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
   const [callerRingtone, setCallerRingtone] = useState<HTMLAudioElement | null>(
     null,
   );
   const { state, actions, service } = useMeetup();
 
-  const { space, room, meetup: meetupId } = useParams();
+  const { space, tenant, room, meetup: meetupId } = useParams();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
   const { meetupDirectCall } = useMeetupContext();
   const { startConversation, loading: startConversationLoading } =
@@ -252,6 +252,10 @@ const MeetupDirectCall = () => {
             ? { ...pre?.currentFeedbackData, ...data }
             : data,
         }));
+        console.log("router in onCallNavigateToVideo()", routerObject);
+        routerObject.push(
+          `/${tenant}/${space}/meetups/${currentFeedbackData.callId}/stream`,
+        );
       },
       onMeetEnded: async (data) => {
         try {
@@ -432,6 +436,21 @@ const MeetupDirectCall = () => {
           delayMinutes,
         });
       },
+
+      onCallNavigateToVideo: async () => {
+        await CallNavigateToVideo({
+          callId: currentFeedbackData?.callId,
+          otherUserId: currentFeedbackData?.receiverId || receiverData?.userId,
+          userId: currentFeedbackData?.callerId || callerData?.userId,
+        });
+        //
+        // if (currentFeedbackData?.callId && currentFeedbackData?.callId !== "") {
+        //   router.push(
+        //     `/${tenant}/${space}/meetups/${currentFeedbackData.callId}/stream`,
+        //   );
+        // }
+      },
+
       onHangup: async () => {
         endRingtone();
         try {
@@ -709,7 +728,6 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     "meetupTimer",
     "DURATION",
   );
-  const router = useRouter();
   const { space, tenant, meetup: meetupId } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
@@ -775,11 +793,15 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     ],
   );
 
-  const screenShare = React.useCallback(() => {
-    router.push(
-      `/${tenant}/${space}/meetups/${directCallData.currentFeedbackData.callId}/stream`,
-    );
-  }, [directCallData.currentFeedbackData.callId, router, space, tenant]);
+  // const screenShare = React.useCallback(() => {
+  //   router.push(
+  //     `/${tenant}/${space}/meetups/${directCallData.currentFeedbackData.callId}/stream`,
+  //   );
+  // }, [directCallData.currentFeedbackData.callId, router, space, tenant]);
+
+  const screenShareEvent = React.useCallback(async () => {
+    directCallProps.onCallNavigateToVideo();
+  }, [directCallProps]);
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
@@ -799,6 +821,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
             actions.stopScreenShare();
           } else {
             actions.startScreenShare();
+            screenShareEvent();
           }
         },
       },
@@ -853,7 +876,6 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     switchToVideo,
     directCallData.currentFeedbackData.callId,
     actions,
-    screenShare,
   ]);
 
   // Extract action rendering to a memoized function
@@ -1239,7 +1261,7 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import { NavigateToVideoDirectCallVariables } from "@av-meetup-core/schemas";
+import router from "next/router";
 
 type AddParticipantProps = {
   showAddParticipantForm: boolean;

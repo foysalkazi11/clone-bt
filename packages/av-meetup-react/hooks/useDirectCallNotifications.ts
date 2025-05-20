@@ -108,7 +108,6 @@ export function useDirectCallNotifications({
         DirectCallEventEnum.CallNavigateToVideo,
         callbacks.onCallNavigateToVideo,
       );
-    console.log("On CallNavigateToVideo triggered:", callbacks);
     if (callbacks.onMeetAccepted)
       channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
     if (callbacks.onMeetRejected)
@@ -128,12 +127,10 @@ export function useDirectCallNotifications({
       );
     if (callbacks.onMeetResumeRequired)
       channel?.bind(DirectCallEventEnum.Resumed, (data: any) => {
-        console.log("🔄 onMeetResumeRequired event received -- :", data);
         callbacks.onMeetResumeRequired?.(data);
       });
     if (callbacks.onMeetNotAnswered)
       channel?.bind(DirectCallEventEnum.NotAnswered, (data: any) => {
-        console.log("📵 onMeetNotAnswered event received  -- :", data);
         callbacks.onMeetNotAnswered?.(data);
       });
     if (callbacks.onMeetHangup)
