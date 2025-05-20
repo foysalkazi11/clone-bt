@@ -54,7 +54,13 @@ import notification, {
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import { meetIcon, meetsDisplayCriteria } from "utils/meetup/meetupFilter";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
-import { RoleAccessEnum } from "@type/graphql";
+import {
+  MeetForStreamInput,
+  MeetStatusEnum,
+  MeetupTypeEnum,
+  MeetUsersTypeEnum,
+  RoleAccessEnum,
+} from "@type/graphql";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -73,8 +79,8 @@ const Meetups = ({
   const meetupService = useMeetupService();
   const handleCreateMeetupForStream = useToCreateNewMeetupForStream();
   const handleToUpdateCacheMessage = useUpdateCacheMessage();
-  const { currentUserAccess } = useUserRoleAccess();
-  const meetupAccess = currentUserAccess?.entityAccess?.library?.meetups;
+  const { currentLibraryAccess } = useUserRoleAccess();
+  const meetupAccess = currentLibraryAccess?.meetups;
 
   // create Permalink
   const createPermalink = React.useCallback(
@@ -98,27 +104,33 @@ const Meetups = ({
         notification("success", "Copied  Permalink");
         copyToClipboard(meetupLink);
         // for create persistent link for stream
-        // const input: MeetForStreamInput = {
-        //   meetId: result?.id || "",
-        //   name: result?.title || "",
-        //   description: result?.description || "",
-        //   // tenant: tenant as string,
-        //   space: space as string,
-        //   room: isRoom ? (room as string) : null,
-        //   // createdBy: userId,
-        //   meetUsersType: MeetUsersTypeEnum.EntityType,
-        //   meetupType: MeetupTypeEnum.MeetNow,
-        //   users: [],
-        //   meetStatus: MeetStatusEnum.Created,
-        // };
-        // await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
+        const input: MeetForStreamInput = {
+          meetId: result?.id || "",
+          name: result?.title || "",
+          description: result?.description || "",
+          // tenant: tenant as string,
+          space: space as string,
+          room: isRoom ? (room as string) : null,
+          // createdBy: userId,
+          meetUsersType: MeetUsersTypeEnum.EntityType,
+          meetupType: MeetupTypeEnum.Permalink,
+          // users: [],
+          meetStatus: MeetStatusEnum.Created,
+        };
+        await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
       } catch (error) {
         notificationDismiss(toastLoading);
-        notification("error", "Failed to create permalink");
+        // notification("error", "Failed to create permalink");
         console.error("Failed to create permalink:", error);
       }
     },
-    [room, space, meetupService],
+    [
+      room,
+      space,
+      meetupService,
+      handleCreateMeetupForStream,
+      handleToUpdateCacheMessage,
+    ],
   ); // Add dependencies
   const menu: TMenu[] = useMemo(() => {
     const meetupMenu: TMenu[] = [];

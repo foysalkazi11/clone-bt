@@ -55,6 +55,8 @@ import {
   MeetupGuestRequestActionEnum,
 } from "@av-meetup-core/schemas/mutations/join-request-action.graphql";
 import { useUser } from "context/Auth.context";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { RoleAccessEnum } from "@type/graphql";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -431,6 +433,7 @@ const SingleParticipant = ({
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
+  const { currentLibraryAccess } = useUserRoleAccess();
 
   const redirectStream = (userId: string, userName: string) => {
     if (!userId || !userName) return;
@@ -488,14 +491,16 @@ const SingleParticipant = ({
           <TippyTooltip
             content={
               <div className="flex items-center gap-4">
-                <TippyTooltip content="Start Whisper">
-                  <IconButton
-                    icon={faEar}
-                    size={25}
-                    iconSize={15}
-                    onClick={() => onCreateWhisperCall(userInfo)}
-                  />
-                </TippyTooltip>
+                {currentLibraryAccess?.whisper !== RoleAccessEnum.Na && (
+                  <TippyTooltip content="Start Whisper">
+                    <IconButton
+                      icon={faEar}
+                      size={25}
+                      iconSize={15}
+                      onClick={() => onCreateWhisperCall(userInfo)}
+                    />
+                  </TippyTooltip>
+                )}
 
                 <TippyTooltip content="Private Chat">
                   <IconButton

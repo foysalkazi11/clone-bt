@@ -1,5 +1,11 @@
 "use client";
-import { AccessControlType, GetMyAccessInfoGlobalQuery } from "@type/graphql";
+import {
+  AccessControlType,
+  GetMyAccessInfoGlobalQuery,
+  LibraryAccessControlType,
+  SettingsAccessControlType,
+  SpacesAccessControlType,
+} from "@type/graphql";
 import React, {
   createContext,
   useContext,
@@ -12,6 +18,15 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import { GET_MY_ACCESS_INFO_GLOBAL } from "@graphql/user.graphql";
 import { useUser } from "./Auth.context";
+interface MenuItem {
+  link: string;
+  title: string;
+  icon: any;
+  iconSolid?: any;
+  submenu?: MenuItem[];
+}
+
+type MenuType = "library" | "settings" | "spaces";
 
 // default user access context
 export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGlobal"] =
@@ -20,6 +35,8 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
       library: {
         apps: RoleAccessEnum.Na,
         directMessages: RoleAccessEnum.Na,
+        shareScreen: RoleAccessEnum.Na,
+        whisper: RoleAccessEnum.Na,
         meetups: {
           call: RoleAccessEnum.Na,
           meet: RoleAccessEnum.Na,
@@ -67,6 +84,8 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
         library: {
           apps: RoleAccessEnum.Na,
           directMessages: RoleAccessEnum.Na,
+          shareScreen: RoleAccessEnum.Na,
+          whisper: RoleAccessEnum.Na,
           meetups: {
             call: RoleAccessEnum.Na,
             meet: RoleAccessEnum.Na,
@@ -115,6 +134,10 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
 
 interface UserRoleContextType {
   currentUserAccess: AccessControlType;
+  currentLibraryAccess: LibraryAccessControlType;
+  currentSettingAccess: SettingsAccessControlType;
+  currentSpaceAccess: SpacesAccessControlType;
+  accessibleMenu: (menuItems: MenuItem[], menuType?: MenuType) => MenuItem[];
 }
 
 const UserRoleAccessContext = createContext<UserRoleContextType | undefined>(
@@ -133,6 +156,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
   const { tenant, space, room, meetup } = useParams();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
+  const isHome = space === "home";
   const user = useUser();
 
   const { data, refetch } = useQuery(GET_MY_ACCESS_INFO_GLOBAL, {
@@ -156,8 +180,88 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
     [data?.getMyAccessInfoGlobal],
   );
 
+  const currentLibraryAccess = React.useMemo(
+    () =>
+      !isHome
+        ? currentUserAccess?.entityAccess?.library
+        : currentUserAccess?.tenantAccess?.hubAccess?.library,
+    [
+      currentUserAccess?.entityAccess?.library,
+      currentUserAccess?.tenantAccess?.hubAccess?.library,
+      isHome,
+    ],
+  );
+  const currentSettingAccess = React.useMemo(
+    () =>
+      !isHome
+        ? currentUserAccess?.entityAccess?.settings
+        : currentUserAccess?.tenantAccess?.hubAccess?.settings,
+    [
+      currentUserAccess?.entityAccess?.settings,
+      currentUserAccess?.tenantAccess?.hubAccess?.settings,
+      isHome,
+    ],
+  );
+  const currentSpaceAccess = React.useMemo(
+    () =>
+      !isHome
+        ? currentUserAccess?.entityAccess?.spaces
+        : currentUserAccess?.tenantAccess?.hubAccess?.spaces,
+    [
+      currentUserAccess?.entityAccess?.spaces,
+      currentUserAccess?.tenantAccess?.hubAccess?.spaces,
+      isHome,
+    ],
+  );
+
+  const accessibleMenu = React.useCallback(
+    (menuItems: MenuItem[], menuType: MenuType = "library") => {
+      console.log({ currentUserAccess });
+
+      const hasAccess = (title: string): boolean => {
+        // Get the appropriate access object based on menuType and isHome
+        const access = isHome
+          ? currentUserAccess.tenantAccess.hubAccess[menuType]
+          : currentUserAccess.entityAccess[menuType];
+
+        const accessKey = title.toLowerCase().replace(/\s+/g, "");
+        const accessMenu = access[accessKey as keyof typeof access];
+
+        if (menuType === "library" && title === "Direct Message") {
+          const access = isHome
+            ? currentUserAccess.tenantAccess.hubAccess[menuType]
+            : currentUserAccess.entityAccess[menuType];
+          const libraryAccess = access.directMessages;
+
+          return typeof libraryAccess === "object"
+            ? (libraryAccess as { root: RoleAccessEnum }).root !==
+                RoleAccessEnum.Na
+            : libraryAccess !== RoleAccessEnum.Na;
+        }
+
+        // Check access based on menuType
+        return typeof accessMenu === "object"
+          ? (accessMenu as { root: RoleAccessEnum }).root !== RoleAccessEnum.Na
+          : (accessMenu as RoleAccessEnum) !== RoleAccessEnum.Na;
+      };
+
+      const finalMenu = menuItems.filter((item) => hasAccess(item.title));
+      console.log({ finalMenu });
+      return finalMenu;
+    },
+    [currentUserAccess, isHome],
+  );
+
   return (
-    <UserRoleAccessContext.Provider value={{ currentUserAccess }}>
+    <UserRoleAccessContext.Provider
+      value={{
+        currentUserAccess,
+        currentSettingAccess,
+        currentSpaceAccess,
+        currentLibraryAccess,
+        accessibleMenu,
+      }}
+    >
       {children}
     </UserRoleAccessContext.Provider>
   );

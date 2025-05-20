@@ -8,7 +8,7 @@ import {
   isPublicPath,
   defaultMenuItems,
 } from "utils/access/publicPath";
-// import { accessibleMenu } from "utils/ui/accessibleMenu";
+// import { checkUserAccess } from "utils/access/accessCheck";
 
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next();
@@ -69,17 +69,17 @@ export async function middleware(request: NextRequest) {
 
     // If the user exists in this tenant and is logged in
     if (user) {
-      // Get user's access control
-      // const userAccess = user.access as AccessControlType;
-      // const isHome = space === "home";
+      // const { hasAccess } = await checkUserAccess({
+      //   token,
+      //   tenant,
+      //   space: space as string,
+      //   pathname,
+      //   meetupId,
+      //   userId: user?.uId || "",
+      // });
 
-      // // Check if user has access to the current path
-      // const hasAccess = accessibleMenu(defaultMenuItems, userAccess, isHome).some(
-      //   (item) => pathname.includes(item.link),
-      // );
-
-      // // If user doesn't have access, redirect to login
-      // if (!hasAccess && !isPublicPath(pathname, tenant, space)) {
+      // If user doesn't have access, redirect to login
+      // if (!hasAccess || !isPublicPath(pathname, tenant, space)) {
       //   return NextResponse.redirect(new URL(`/${tenant}/login`, request.url));
       // }
 

@@ -84,6 +84,53 @@ gql(`
     isTurnedOn
     soundPercentage
   }
+
+  fragment SettingAccess on SettingsAccessControlType {
+    access
+        dashboard
+        market
+        monetize
+        participant
+        profile
+        root
+  }
+  fragment SpaceAccess on SpacesAccessControlType {
+    mySpace
+    root
+    spaceHub
+  }
+  fragment LibraryAccess on  LibraryAccessControlType {
+     apps
+        directMessages
+        meetups {
+          call
+          meet
+          meetNow
+          meeting
+          permalink
+          root
+        }
+        participants
+        rooms
+        shelves
+        shareScreen
+        whisper
+        stream {
+          comments
+          content
+          mentions
+          messages
+          root
+          savedItems
+        }
+        toolBox {
+          board
+          notes
+          posts
+          root
+          tasks
+    }
+}
  
 `);
 
@@ -275,95 +322,25 @@ export const GET_MY_ACCESS_INFO_GLOBAL =
   getMyAccessInfoGlobal(input: $input) {
     entityAccess {
       library {
-        apps
-        directMessages
-        meetups {
-          call
-          meet
-          meetNow
-          meeting
-          permalink
-          root
-        }
-        participants
-        rooms
-        shelves
-        stream {
-          comments
-          content
-          mentions
-          messages
-          root
-          savedItems
-        }
-        toolBox {
-          board
-          notes
-          posts
-          root
-          tasks
-        }
+        ...LibraryAccess
       }
       settings {
-        access
-        dashboard
-        market
-        monetize
-        participant
-        profile
-        root
+        ...SettingAccess
       }
       spaces {
-        mySpace
-        root
-        spaceHub
+        ...SpaceAccess
       }
     }
     tenantAccess {
       hubAccess {
         library {
-          apps
-          directMessages
-          meetups {
-            call
-            meet
-            meetNow
-            meeting
-            permalink
-            root
-          }
-          participants
-          rooms
-          shelves
-          stream {
-            comments
-            content
-            mentions
-            messages
-            root
-            savedItems
-          }
-          toolBox {
-            board
-            notes
-            posts
-            root
-            tasks
-          }
+          ...LibraryAccess
         }
         settings {
-          access
-          dashboard
-          market
-          monetize
-          participant
-          profile
-          root
+          ...SettingAccess
         }
         spaces {
-          mySpace
-          root
-          spaceHub
+          ...SpaceAccess
         }
       }
       tenantSites

@@ -108,8 +108,8 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   const isMd = useMediaQuery("md");
   const { closePanel } = usePanel();
   const { meetupDirectCall } = useMeetupContext();
-  const { currentUserAccess } = useUserRoleAccess();
-  const meetupAccess = currentUserAccess?.entityAccess?.library?.meetups;
+  const { currentLibraryAccess } = useUserRoleAccess();
+  const meetupAccess = currentLibraryAccess?.meetups;
 
   const handleRedirectUserProfile = () => {
     let route = navigation.toSpace({

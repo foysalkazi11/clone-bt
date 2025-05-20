@@ -1,5 +1,11 @@
 import routes from "routes";
-import { MenuItem } from "utils/ui/accessibleMenu";
+export interface MenuItem {
+  link: string;
+  title: string;
+  icon: any;
+  iconSolid?: any;
+  submenu?: MenuItem[];
+}
 
 export const defaultMenuItems: MenuItem[] = [
   { title: "Stream", link: routes.library.stream, icon: null },

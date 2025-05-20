@@ -447,34 +447,34 @@ export const useToCreateDirectCallMeetup = () => {
       //     : [member?._id!],
       // );
 
-      // const input: MeetForStreamInput = {
-      //   meetId: response.id || "",
-      //   name: `${member?.displayName || ""} and ${name || ""} `,
-      //   description: `Meeting with ${member?.displayName} and ${name || ""}`,
-      //   // tenant: tenant as string,
-      //   space: space as string,
-      //   // spaceId: "",
-      //   room: isRoom ? (room as string) : null,
-      //   // createdBy: userId,
-      //   meetUsersType: MeetUsersTypeEnum.OneToOne,
-      //   meetupType: MeetupTypeEnum.DirectCall,
-      //   //    users: selectedUsers?.map((user) => user?._id),
-      //   meetStatus: MeetStatusEnum.Created,
-      //   chatId: chatId?.createNewChat || "",
-      //   receiverId: chatId?.createNewChat || "",
-      // };
+      const input: MeetForStreamInput = {
+        meetId: response.id || "",
+        name: `${member?.displayName || ""} and ${name || ""} `,
+        description: `Meeting with ${member?.displayName} and ${name || ""}`,
+        // tenant: tenant as string,
+        space: space as string,
+        // spaceId: "",
+        room: isRoom ? (room as string) : null,
+        // createdBy: userId,
+        meetUsersType: MeetUsersTypeEnum.OneToOne,
+        meetupType: MeetupTypeEnum.DirectCall,
+        //    users: selectedUsers?.map((user) => user?._id),
+        meetStatus: MeetStatusEnum.Created,
+        // chatId: chatId?.createNewChat || "",
+        // receiverId: chatId?.createNewChat || "",
+      };
 
-      // const data = await handleCreateMeetupForStream(
-      //   input,
-      //   (cache, message) => {
-      //     const isMyMessage = message.senderId === receiverId;
-      //     // console.log(message, isMyMessage);
+      const data = await handleCreateMeetupForStream(
+        input,
+        (cache, message) => {
+          const isMyMessage = message.senderId === receiverId;
+          // console.log(message, isMyMessage);
 
-      //     if (isMyMessage) {
-      //       addDirectMessageToThread(cache, message);
-      //     }
-      //   },
-      // );
+          if (isMyMessage) {
+            addDirectMessageToThread(cache, message);
+          }
+        },
+      );
 
       setCreateDirectCallLoading(false);
     } catch (error: any) {
@@ -482,7 +482,7 @@ export const useToCreateDirectCallMeetup = () => {
       console.log(error);
 
       //throw new Error(error);
-      notification("error", error?.message || "Create Meetup Failed");
+      // notification("error", error?.message || "Create Meetup Failed");
     }
   };
 
