@@ -1,9 +1,9 @@
 import { Room } from "livekit-client";
-import { MeetupActions } from "@av-meetup-react/types";
+import { MeetupActions, MeetupState } from "@av-meetup-react/types";
 import { RefObject } from "react";
 import { RxTypedEmitter } from "@av-meetup-core/utility";
 import Pusher, { Channel } from "pusher-js";
-import { useMeetupActions } from "@av-meetup-react/contexts";
+import { useMeetupActions, useMeetupState } from "@av-meetup-react/contexts";
 import {
   MeetupWhisperPusherEvents,
   MeetupWhisperPusherEventsEmitter,
@@ -68,6 +68,7 @@ interface RoomInfo {
 interface AVWhisperRoomOptions {
   actions: MeetupActions;
   pusher: Pusher;
+  state: any;
   service: MeetupService;
 }
 
@@ -85,7 +86,8 @@ export class AVWhisperRoom {
     private readonly room: Room,
     private readonly container: RefObject<HTMLDivElement>,
     private readonly options: AVWhisperRoomOptions,
-    actions: ReturnType<typeof useMeetupActions>, // Inject actions
+    actions: ReturnType<typeof useMeetupActions>,
+    state: any,
   ) {
     this.actions = actions;
     this.channel = options.pusher.subscribe(
@@ -129,8 +131,8 @@ export class AVWhisperRoom {
       console.log("Participant added for whisper ", participant);
       this.lastStateOfMicrophone = isMicrophoneEnabled ? "enabled" : "disabled";
       this.lastStateOfCamera = isCameraEnabled ? "enabled" : "disabled";
+      this.actions.decreaseVolume();
       try {
-        console.log("Mic status", isMicrophoneEnabled);
         if (isMicrophoneEnabled) {
           await this.actions.disableMicrophone();
         }
@@ -147,6 +149,7 @@ export class AVWhisperRoom {
     await this.withLock(async () => {
       console.log("stop Whisper called with id", room);
       await this.removeParticipant(room);
+      this.actions.increaseVolume();
       const isMicrophoneEnabled = this.lastStateOfMicrophone === "enabled";
       const isCameraEnabled = this.lastStateOfCamera === "enabled";
       console.log("Mic status", isMicrophoneEnabled);
