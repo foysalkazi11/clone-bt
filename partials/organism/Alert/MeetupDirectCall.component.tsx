@@ -68,8 +68,6 @@ import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import router from "next/router";
-import { meetingJoinStatus } from "../../../app/[tenant]/[space]/[room]/meetups/partials/scheduleMeetup/partials/sentInvitationList/table/TableColumns";
-import { MeetingJoinStatusEnum } from "@type/graphql";
 
 const MeetupDirectCall = () => {
   const routerObject = useRouter();
@@ -259,14 +257,11 @@ const MeetupDirectCall = () => {
         }));
         console.log("router in onCallNavigateToVideo()", routerObject);
 
-        const streamRoute = navigate.toSpace(
-          {
-            page: routes.library.meetups,
-            extension: [currentFeedbackData.callId, "stream"],
-          },
-          false,
-          false,
-        );
+        const streamRoute = navigate.toSpace({
+          page: routes.library.meetups,
+          extension: [currentFeedbackData.callId, "stream"],
+          keepContext: true,
+        });
         routerObject.push(streamRoute);
       },
       onMeetEnded: async (data) => {
@@ -582,10 +577,12 @@ const MeetupDirectCall = () => {
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,
     currentFeedbackData?.receiverId,
+    currentFeedbackData?.callerId,
     accept,
     reject,
     setDirectCallState,
     joinSoon,
+    CallNavigateToVideo,
     hangup,
     handleLeaveMeetup,
     end,
@@ -800,7 +797,6 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
       meetupDirectCall,
       navigation,
       openPanel,
-      router,
       service,
     ],
   );
@@ -888,6 +884,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     switchToVideo,
     directCallData.currentFeedbackData.callId,
     actions,
+    screenShareEvent,
   ]);
 
   // Extract action rendering to a memoized function
