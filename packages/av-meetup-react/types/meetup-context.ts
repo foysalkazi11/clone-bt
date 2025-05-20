@@ -131,6 +131,8 @@ export interface MeetupActions {
   resume(): void;
 
   applyPreviewChanges(): void;
+  increaseVolume(): void;
+  decreaseVolume(): void;
   getIsMicrophoneEnabled(): boolean;
   getIsCameraEnabled(): boolean;
   getIsScreenShared(): boolean;
