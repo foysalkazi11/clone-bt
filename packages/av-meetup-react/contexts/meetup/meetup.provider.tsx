@@ -76,6 +76,7 @@ interface MeetupProviderProps {
 interface State {
   externalState: MeetupState;
   permissions: AVPermissions;
+  volume: number;
 }
 
 export class MeetupProvider extends Component<
@@ -133,6 +134,7 @@ export class MeetupProvider extends Component<
       canCreateBlog: false,
       canCreateCanvasPages: false,
     },
+    volume: 1,
   };
   subjects: MeetupLiveSubject = {
     roomDisconnect: new Subject<string>(),
@@ -220,6 +222,8 @@ export class MeetupProvider extends Component<
       stay: this.stay.bind(this),
       leave: this.leave.bind(this),
       emitDataMessage: this.emitDataMessage.bind(this),
+      increaseVolume: this.increaseVolume.bind(this),
+      decreaseVolume: this.decreaseVolume.bind(this),
       getIsMicrophoneEnabled: this.getIsMicrophoneEnabled,
       getIsCameraEnabled: this.getIsCameraEnabled,
       getIsScreenShared: this.getIsScreenShared,
@@ -236,6 +240,18 @@ export class MeetupProvider extends Component<
   get room() {
     return this.state.externalState.room;
   }
+
+  decreaseVolume = async () => {
+    this.setState({ volume: 0.2 }, () => {
+      console.log("Volume decreased to", this.state.volume);
+    });
+  };
+
+  increaseVolume = async () => {
+    this.setState({ volume: 1 }, () => {
+      console.log("Volume increased to", this.state.volume);
+    });
+  };
 
   get isConnected() {
     return this.state.externalState.isConnected;
@@ -711,8 +727,10 @@ export class MeetupProvider extends Component<
                 pusher: this.props.pusher!,
                 service: this.meetupService,
                 actions: this.actions,
+                state: this.state,
               },
               this.actions,
+              this.state,
             ),
           },
         }));
@@ -1777,7 +1795,7 @@ export class MeetupProvider extends Component<
           }}
           id="whisper-audio-container"
         />
-        <MeetupAudioStreams />
+        <MeetupAudioStreams volume={this.state.volume} />
         {children}
       </MeetupContext.Provider>
     );
