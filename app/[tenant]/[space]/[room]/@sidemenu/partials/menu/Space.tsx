@@ -1,5 +1,4 @@
 "use client";
-
 import { useSpace } from "context/Space.context";
 import React, { Fragment, useEffect, useState } from "react";
 import {
@@ -21,6 +20,7 @@ import {
   NotificationsQuery,
   RecommendedSpaceListQuery,
   RecommendedSpaceListQueryVariables,
+  RoleAccessEnum,
   SpaceAccessEnum,
 } from "@type/graphql";
 import { SPACE_ICON } from "data/spaces";
@@ -70,10 +70,7 @@ export const SpaceMenu = () => {
   const [mySpaceId, setMySpaceId] = useState("");
 
   const [createChat, { loading }] = useMutation(START_CONVERSATION);
-  const { currentUserAccess } = useUserRoleAccess();
-  const spaceAccess = isHome
-    ? currentUserAccess?.tenantAccess?.hubAccess?.spaces
-    : currentUserAccess?.entityAccess?.spaces;
+  const { currentSpaceAccess: spaceAccess } = useUserRoleAccess();
   const { data: myspaces, loading: myspacesloading } = useQuery(
     GET_MY_SPACE_LIST,
     {
@@ -229,26 +226,31 @@ export const SpaceMenu = () => {
         onSubmit={onJoinPublicSpace}
         hideModal={() => setRequestingSpace(null)}
       />
-      <Link
-        title="Space Hub"
-        link={navigate.toSpace({
-          spaceType: "space",
-          space: "home",
-          page: routes.library.stream,
-        })}
-        icon={SPACE_ICON["SPACE"]}
-        active={isHome}
-      />
-      <Link
-        title="My Space"
-        link={navigate.toSpace({
-          keepContext: true,
-          page: routes.library.messages,
-          extension: [mySpaceId, "conversation", routes.library.stream],
-        })}
-        icon={faUserCircle}
-        active={false}
-      />
+      {spaceAccess?.spaceHub !== RoleAccessEnum.Na && (
+        <Link
+          title="Space Hub"
+          link={navigate.toSpace({
+            spaceType: "space",
+            space: "home",
+            page: routes.library.stream,
+          })}
+          icon={SPACE_ICON["SPACE"]}
+          active={isHome}
+        />
+      )}
+
+      {spaceAccess?.mySpace !== RoleAccessEnum.Na && (
+        <Link
+          title="My Space"
+          link={navigate.toSpace({
+            keepContext: true,
+            page: routes.library.messages,
+            extension: [mySpaceId, "conversation", routes.library.stream],
+          })}
+          icon={faUserCircle}
+          active={false}
+        />
+      )}
       {myspaces?.getMySpaces?.map((space) => (
         <RoomAccordion key={space._id} {...space} />
       ))}

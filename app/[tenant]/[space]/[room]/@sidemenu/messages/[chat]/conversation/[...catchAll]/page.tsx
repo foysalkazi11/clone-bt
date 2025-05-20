@@ -1,3 +1,4 @@
+"use client";
 import React from "react";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
@@ -34,103 +35,105 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import routes from "routes";
 import Sidemenu from "../../../../partials/Sidemenu";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 interface SpaceSidemenuProps {
   params: Params & { chat: string };
 }
-const SpaceSidemenu = async ({ params }: SpaceSidemenuProps) => {
+const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
   const { chat } = params;
-
+  const { accessibleMenu } = useUserRoleAccess();
+  const librariesMenu = accessibleMenu([
+    {
+      link: getRoute(chat, routes.library.stream),
+      title: "Stream",
+      icon: faMessages,
+      iconSolid: faMessagesSolid,
+      submenu: [
+        {
+          link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+            "SAVED",
+          )}`,
+          title: "Saved Items",
+          icon: faThumbTack,
+          iconSolid: faThumbTackSolid,
+        },
+        {
+          link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+            "MENTIONS",
+          )}`,
+          title: "Mentions",
+          icon: faAt,
+          iconSolid: faAtSolid,
+        },
+        {
+          link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+            "CONTENTS",
+          )}`,
+          title: "Content",
+          icon: faLayerGroup,
+          iconSolid: faLayerGroupSolid,
+        },
+        {
+          link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
+            "COMMENTS",
+          )}`,
+          title: "Comments",
+          icon: faCommentLines,
+          iconSolid: faCommentLinesSolid,
+        },
+      ],
+    },
+    {
+      link: getRoute(chat, routes.library.shelves),
+      title: "Shelves",
+      icon: faFolders,
+    },
+    {
+      link: getRoute(chat, routes.library.participants),
+      title: "Participants",
+      icon: faCircleUser,
+    },
+    {
+      link: getRoute(chat, routes.library.apps),
+      title: "Apps",
+      icon: faRocket,
+    },
+    {
+      link: getRoute(chat, routes.library.blogs),
+      title: "Toolbox",
+      icon: faToolbox,
+      submenu: [
+        {
+          link: getRoute(chat, routes.library.blogs),
+          title: "Posts",
+          icon: faPenToSquare,
+        },
+        {
+          link: ``,
+          title: "Notes",
+          icon: faNotes,
+        },
+        {
+          link: ``,
+          title: "Canvas",
+          icon: faChalkboard,
+        },
+        {
+          link: ``,
+          title: "Task",
+          icon: faListCheck,
+        },
+      ],
+    },
+  ]);
   return (
     <Sidemenu
       float={false}
       isHome={false}
       params={params}
       basePath={getRoute(chat, "")}
-      libraries={[
-        {
-          link: getRoute(chat, routes.library.stream),
-          title: "Stream",
-          icon: faMessages,
-          iconSolid: faMessagesSolid,
-          submenu: [
-            {
-              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                "SAVED",
-              )}`,
-              title: "Saved Items",
-              icon: faThumbTack,
-              iconSolid: faThumbTackSolid,
-            },
-            {
-              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                "MENTIONS",
-              )}`,
-              title: "Mentions",
-              icon: faAt,
-              iconSolid: faAtSolid,
-            },
-            {
-              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                "CONTENTS",
-              )}`,
-              title: "Content",
-              icon: faLayerGroup,
-              iconSolid: faLayerGroupSolid,
-            },
-            {
-              link: `${routes.library.stream}?${SearchParams.MESSAGE_TYPE}=${encodeURIComponent(
-                "COMMENTS",
-              )}`,
-              title: "Comments",
-              icon: faCommentLines,
-              iconSolid: faCommentLinesSolid,
-            },
-          ],
-        },
-        {
-          link: getRoute(chat, routes.library.shelves),
-          title: "Shelves",
-          icon: faFolders,
-        },
-        {
-          link: getRoute(chat, routes.library.participants),
-          title: "Participants",
-          icon: faCircleUser,
-        },
-        {
-          link: getRoute(chat, routes.library.apps),
-          title: "Apps",
-          icon: faRocket,
-        },
-        {
-          link: getRoute(chat, routes.library.blogs),
-          title: "Toolbox",
-          icon: faToolbox,
-          submenu: [
-            {
-              link: getRoute(chat, routes.library.blogs),
-              title: "Posts",
-              icon: faPenToSquare,
-            },
-            {
-              link: ``,
-              title: "Notes",
-              icon: faNotes,
-            },
-            {
-              link: ``,
-              title: "Canvas",
-              icon: faChalkboard,
-            },
-            {
-              link: ``,
-              title: "Task",
-              icon: faListCheck,
-            },
-          ],
-        },
-      ]}
+      libraries={librariesMenu}
       settings={[]}
     />
   );

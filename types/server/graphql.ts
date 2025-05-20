@@ -2243,9 +2243,11 @@ export type LibraryAccessControlType = {
   meetups: MeetupAccessControlType;
   participants: RoleAccessEnum;
   rooms: RoleAccessEnum;
+  shareScreen: RoleAccessEnum;
   shelves: RoleAccessEnum;
   stream: StreamAccessControlType;
   toolBox: ToolBoxAccessControlType;
+  whisper: RoleAccessEnum;
 };
 
 export type LinkData = {
@@ -2736,6 +2738,7 @@ export enum MeetupTypeEnum {
   Meet = "MEET",
   Meeting = "MEETING",
   MeetNow = "MEET_NOW",
+  Permalink = "PERMALINK",
   Webinar = "WEBINAR",
 }
 
@@ -17119,6 +17122,61 @@ export type SoundSettingsFragment = {
   } | null;
 };
 
+export type SettingAccessFragment = {
+  __typename?: "SettingsAccessControlType";
+  access: RoleAccessEnum;
+  dashboard: RoleAccessEnum;
+  market: RoleAccessEnum;
+  monetize: RoleAccessEnum;
+  participant: RoleAccessEnum;
+  profile: RoleAccessEnum;
+  root: RoleAccessEnum;
+};
+
+export type SpaceAccessFragment = {
+  __typename?: "SpacesAccessControlType";
+  mySpace: RoleAccessEnum;
+  root: RoleAccessEnum;
+  spaceHub: RoleAccessEnum;
+};
+
+export type LibraryAccessFragment = {
+  __typename?: "LibraryAccessControlType";
+  apps: RoleAccessEnum;
+  directMessages: RoleAccessEnum;
+  participants: RoleAccessEnum;
+  rooms: RoleAccessEnum;
+  shelves: RoleAccessEnum;
+  shareScreen: RoleAccessEnum;
+  whisper: RoleAccessEnum;
+  meetups: {
+    __typename?: "MeetupAccessControlType";
+    call: RoleAccessEnum;
+    meet: RoleAccessEnum;
+    meetNow: RoleAccessEnum;
+    meeting: RoleAccessEnum;
+    permalink: RoleAccessEnum;
+    root: RoleAccessEnum;
+  };
+  stream: {
+    __typename?: "StreamAccessControlType";
+    comments: RoleAccessEnum;
+    content: RoleAccessEnum;
+    mentions: RoleAccessEnum;
+    messages: RoleAccessEnum;
+    root: RoleAccessEnum;
+    savedItems: RoleAccessEnum;
+  };
+  toolBox: {
+    __typename?: "ToolBoxAccessControlType";
+    board: RoleAccessEnum;
+    notes: RoleAccessEnum;
+    posts: RoleAccessEnum;
+    root: RoleAccessEnum;
+    tasks: RoleAccessEnum;
+  };
+};
+
 export type UserProfileQueryVariables = Exact<{ [key: string]: never }>;
 
 export type UserProfileQuery = {
@@ -17390,6 +17448,8 @@ export type GetMyAccessInfoGlobalQuery = {
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
         shelves: RoleAccessEnum;
+        shareScreen: RoleAccessEnum;
+        whisper: RoleAccessEnum;
         meetups: {
           __typename?: "MeetupAccessControlType";
           call: RoleAccessEnum;
@@ -17446,6 +17506,8 @@ export type GetMyAccessInfoGlobalQuery = {
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
           shelves: RoleAccessEnum;
+          shareScreen: RoleAccessEnum;
+          whisper: RoleAccessEnum;
           meetups: {
             __typename?: "MeetupAccessControlType";
             call: RoleAccessEnum;
@@ -21384,6 +21446,121 @@ export const SoundSettingsFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<SoundSettingsFragment, unknown>;
+export const SettingAccessFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SettingAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SettingsAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "dashboard" } },
+          { kind: "Field", name: { kind: "Name", value: "market" } },
+          { kind: "Field", name: { kind: "Name", value: "monetize" } },
+          { kind: "Field", name: { kind: "Name", value: "participant" } },
+          { kind: "Field", name: { kind: "Name", value: "profile" } },
+          { kind: "Field", name: { kind: "Name", value: "root" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SettingAccessFragment, unknown>;
+export const SpaceAccessFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpacesAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "mySpace" } },
+          { kind: "Field", name: { kind: "Name", value: "root" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceHub" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SpaceAccessFragment, unknown>;
+export const LibraryAccessFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "LibraryAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "LibraryAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "apps" } },
+          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetups" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "call" } },
+                { kind: "Field", name: { kind: "Name", value: "meet" } },
+                { kind: "Field", name: { kind: "Name", value: "meetNow" } },
+                { kind: "Field", name: { kind: "Name", value: "meeting" } },
+                { kind: "Field", name: { kind: "Name", value: "permalink" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "participants" } },
+          { kind: "Field", name: { kind: "Name", value: "rooms" } },
+          { kind: "Field", name: { kind: "Name", value: "shelves" } },
+          { kind: "Field", name: { kind: "Name", value: "shareScreen" } },
+          { kind: "Field", name: { kind: "Name", value: "whisper" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "stream" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "comments" } },
+                { kind: "Field", name: { kind: "Name", value: "content" } },
+                { kind: "Field", name: { kind: "Name", value: "mentions" } },
+                { kind: "Field", name: { kind: "Name", value: "messages" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "savedItems" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "toolBox" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "board" } },
+                { kind: "Field", name: { kind: "Name", value: "notes" } },
+                { kind: "Field", name: { kind: "Name", value: "posts" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "tasks" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<LibraryAccessFragment, unknown>;
 export const BreadcrumbDocument = {
   kind: "Document",
   definitions: [
@@ -46785,119 +46962,8 @@ export const GetMyAccessInfoGlobalDocument = {
                           kind: "SelectionSet",
                           selections: [
                             {
-                              kind: "Field",
-                              name: { kind: "Name", value: "apps" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "directMessages" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "meetups" },
-                              selectionSet: {
-                                kind: "SelectionSet",
-                                selections: [
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "call" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "meet" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "meetNow" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "meeting" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "permalink" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "root" },
-                                  },
-                                ],
-                              },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "participants" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "rooms" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "shelves" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "stream" },
-                              selectionSet: {
-                                kind: "SelectionSet",
-                                selections: [
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "comments" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "content" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "mentions" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "messages" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "root" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "savedItems" },
-                                  },
-                                ],
-                              },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "toolBox" },
-                              selectionSet: {
-                                kind: "SelectionSet",
-                                selections: [
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "board" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "notes" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "posts" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "root" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "tasks" },
-                                  },
-                                ],
-                              },
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "LibraryAccess" },
                             },
                           ],
                         },
@@ -46909,32 +46975,8 @@ export const GetMyAccessInfoGlobalDocument = {
                           kind: "SelectionSet",
                           selections: [
                             {
-                              kind: "Field",
-                              name: { kind: "Name", value: "access" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "dashboard" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "market" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "monetize" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "participant" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "profile" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "root" },
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SettingAccess" },
                             },
                           ],
                         },
@@ -46946,16 +46988,8 @@ export const GetMyAccessInfoGlobalDocument = {
                           kind: "SelectionSet",
                           selections: [
                             {
-                              kind: "Field",
-                              name: { kind: "Name", value: "mySpace" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "root" },
-                            },
-                            {
-                              kind: "Field",
-                              name: { kind: "Name", value: "spaceHub" },
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SpaceAccess" },
                             },
                           ],
                         },
@@ -46982,160 +47016,10 @@ export const GetMyAccessInfoGlobalDocument = {
                                 kind: "SelectionSet",
                                 selections: [
                                   {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "apps" },
-                                  },
-                                  {
-                                    kind: "Field",
+                                    kind: "FragmentSpread",
                                     name: {
                                       kind: "Name",
-                                      value: "directMessages",
-                                    },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "meetups" },
-                                    selectionSet: {
-                                      kind: "SelectionSet",
-                                      selections: [
-                                        {
-                                          kind: "Field",
-                                          name: { kind: "Name", value: "call" },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: { kind: "Name", value: "meet" },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "meetNow",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "meeting",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "permalink",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: { kind: "Name", value: "root" },
-                                        },
-                                      ],
-                                    },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: {
-                                      kind: "Name",
-                                      value: "participants",
-                                    },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "rooms" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "shelves" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "stream" },
-                                    selectionSet: {
-                                      kind: "SelectionSet",
-                                      selections: [
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "comments",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "content",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "mentions",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "messages",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: { kind: "Name", value: "root" },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "savedItems",
-                                          },
-                                        },
-                                      ],
-                                    },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "toolBox" },
-                                    selectionSet: {
-                                      kind: "SelectionSet",
-                                      selections: [
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "board",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "notes",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "posts",
-                                          },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: { kind: "Name", value: "root" },
-                                        },
-                                        {
-                                          kind: "Field",
-                                          name: {
-                                            kind: "Name",
-                                            value: "tasks",
-                                          },
-                                        },
-                                      ],
+                                      value: "LibraryAccess",
                                     },
                                   },
                                 ],
@@ -47148,35 +47032,11 @@ export const GetMyAccessInfoGlobalDocument = {
                                 kind: "SelectionSet",
                                 selections: [
                                   {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "access" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "dashboard" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "market" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "monetize" },
-                                  },
-                                  {
-                                    kind: "Field",
+                                    kind: "FragmentSpread",
                                     name: {
                                       kind: "Name",
-                                      value: "participant",
+                                      value: "SettingAccess",
                                     },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "profile" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "root" },
                                   },
                                 ],
                               },
@@ -47188,16 +47048,11 @@ export const GetMyAccessInfoGlobalDocument = {
                                 kind: "SelectionSet",
                                 selections: [
                                   {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "mySpace" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "root" },
-                                  },
-                                  {
-                                    kind: "Field",
-                                    name: { kind: "Name", value: "spaceHub" },
+                                    kind: "FragmentSpread",
+                                    name: {
+                                      kind: "Name",
+                                      value: "SpaceAccess",
+                                    },
                                   },
                                 ],
                               },
@@ -47215,6 +47070,106 @@ export const GetMyAccessInfoGlobalDocument = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "LibraryAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "LibraryAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "apps" } },
+          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetups" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "call" } },
+                { kind: "Field", name: { kind: "Name", value: "meet" } },
+                { kind: "Field", name: { kind: "Name", value: "meetNow" } },
+                { kind: "Field", name: { kind: "Name", value: "meeting" } },
+                { kind: "Field", name: { kind: "Name", value: "permalink" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "participants" } },
+          { kind: "Field", name: { kind: "Name", value: "rooms" } },
+          { kind: "Field", name: { kind: "Name", value: "shelves" } },
+          { kind: "Field", name: { kind: "Name", value: "shareScreen" } },
+          { kind: "Field", name: { kind: "Name", value: "whisper" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "stream" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "comments" } },
+                { kind: "Field", name: { kind: "Name", value: "content" } },
+                { kind: "Field", name: { kind: "Name", value: "mentions" } },
+                { kind: "Field", name: { kind: "Name", value: "messages" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "savedItems" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "toolBox" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "board" } },
+                { kind: "Field", name: { kind: "Name", value: "notes" } },
+                { kind: "Field", name: { kind: "Name", value: "posts" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "tasks" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SettingAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SettingsAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "dashboard" } },
+          { kind: "Field", name: { kind: "Name", value: "market" } },
+          { kind: "Field", name: { kind: "Name", value: "monetize" } },
+          { kind: "Field", name: { kind: "Name", value: "participant" } },
+          { kind: "Field", name: { kind: "Name", value: "profile" } },
+          { kind: "Field", name: { kind: "Name", value: "root" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpacesAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "mySpace" } },
+          { kind: "Field", name: { kind: "Name", value: "root" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceHub" } },
         ],
       },
     },

@@ -40,7 +40,7 @@ import {
   faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
-import { MeetStatusEnum } from "@type/graphql";
+import { MeetStatusEnum, RoleAccessEnum } from "@type/graphql";
 import Button from "@atomic/ui/button/default/Button.component";
 import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useJoinMeetup from "./hooks/useJoinMeetup";
@@ -49,6 +49,7 @@ import { ToolbarPositionType, useMeetupLayout } from "../layout";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 const toolBoxMenus: {
   name: string;
@@ -85,12 +86,12 @@ const toolBoxMenus: {
 const Toolbar = () => {
   const navigation = useNavigation();
   const router = useRouter();
-  const { meetup } = useParams();
+  const { meetup, space } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
   const { handleRedirect, handleLeaveMeetup, handleEndMeetupForAll } =
     useJoinMeetup(meetup as string);
-
+  const { currentLibraryAccess } = useUserRoleAccess();
   const pathname = usePathname();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -168,23 +169,19 @@ const Toolbar = () => {
             ? actions.disableCamera()
             : actions.enableCamera(),
       },
-      {
-        name: "Screen Share",
-        icon: faDesktop,
-        active: state.isScreenShared,
-        handler: () =>
-          state.isScreenShared
-            ? actions.stopScreenShare()
-            : actions.startScreenShare(),
-      },
-      // {
-      //   name: "Board",
-      //   icon: faChalkboard,
-      // },
-      // {
-      //   name: "Cast",
-      //   icon: faScreencast,
-      // },
+      ...(currentLibraryAccess?.shareScreen !== RoleAccessEnum.Na
+        ? [
+            {
+              name: "Screen Share",
+              icon: faDesktop,
+              active: state.isScreenShared,
+              handler: () =>
+                state.isScreenShared
+                  ? actions.stopScreenShare()
+                  : actions.startScreenShare(),
+            },
+          ]
+        : []),
       {
         name: "Mirror",
         icon: faMirror,
@@ -204,6 +201,7 @@ const Toolbar = () => {
       state.isMicrophoneEnabled,
       state.isCameraEnabled,
       state.isScreenShared,
+      currentLibraryAccess?.shareScreen,
       mirrorRoute,
       pathname,
       participantState.isPaused,

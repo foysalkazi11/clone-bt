@@ -2,7 +2,6 @@
 import { createContext, useContext, useEffect, ReactNode } from "react";
 import { useRouter, usePathname, useParams } from "next/navigation";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
-import { accessibleMenu } from "utils/ui/accessibleMenu";
 import { defaultMenuItems, isPublicPath } from "utils/access/publicPath";
 
 interface MenuItem {
@@ -24,7 +23,7 @@ export const usePageAccess = () => useContext(PageAccessContext);
 export const PageAccessProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const { currentUserAccess } = useUserRoleAccess();
+  const { accessibleMenu } = useUserRoleAccess();
   //   const { isHome } = useSpace();
   const params = useParams();
   const isHome = params?.space === "home";
@@ -41,23 +40,12 @@ export const PageAccessProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    const hasAccess = accessibleMenu(
-      defaultMenuItems,
-      currentUserAccess,
-      isHome,
-    );
+    const hasAccess = accessibleMenu(defaultMenuItems);
 
     if (!hasAccess.some((item) => pathname.includes(item.link))) {
       router.push(`/${tenant}/login`);
     }
-  }, [
-    currentUserAccess,
-    isHome,
-    params?.space,
-    params?.tenant,
-    pathname,
-    router,
-  ]);
+  }, [accessibleMenu, isHome, params?.space, params?.tenant, pathname, router]);
 
   return (
     <PageAccessContext.Provider value={{ menuItems: defaultMenuItems }}>

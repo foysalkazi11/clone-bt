@@ -12,6 +12,7 @@ import {
 import { useMeetupContext } from "context/Meetup.context";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useUser } from "context/Auth.context";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
   const chatId = searchParams["chatId"];
@@ -19,14 +20,7 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
   const { userMeetupStatus, meetupId, currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
   const viewStatus = searchParams["viewStatus"];
-
-  const { id } = useUser();
-  // const currentMeetup = React.useMemo(
-  //   () => currentMeetups?.findMeetup(meetupId),
-  //   [currentMeetups, meetupId],
-  // );
-
-  //console.log({ currentMeetup });
+  const { accessibleMenu } = useUserRoleAccess();
 
   const meetUpLibraryMenu = React.useMemo(() => {
     if (!currentMeetup?.type) return [];
@@ -42,11 +36,12 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
         menu =
           viewStatus === "past"
             ? LIBRARY_MENU_FOR_MEETING.filter((menu) => menu.title !== "Stream")
-            : id
-              ? LIBRARY_MENU_FOR_MEETING
-              : LIBRARY_MENU_FOR_MEETING.filter(
-                  (menu) => menu.title === "Stream",
-                );
+            : LIBRARY_MENU_FOR_MEETING;
+        // : id
+        //   ? LIBRARY_MENU_FOR_MEETING
+        //   : LIBRARY_MENU_FOR_MEETING.filter(
+        //       (menu) => menu.title === "Stream",
+        //     );
         break;
 
       default:
@@ -55,7 +50,9 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
     }
 
     return menu;
-  }, [currentMeetup?.type, id, viewStatus]);
+  }, [currentMeetup?.type, viewStatus]);
+
+  const meetupMenu = accessibleMenu(meetUpLibraryMenu, "library");
 
   if (!userMeetupStatus?.isJoined) return null;
 
@@ -65,7 +62,7 @@ const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
       isHome={false}
       params={params}
       // spaces={[]}
-      libraries={meetUpLibraryMenu}
+      libraries={meetupMenu}
       settings={SETTINGS_MENU_FOR_MEETUP}
     />
   );
