@@ -108,6 +108,7 @@ const MeetupDirectCall = () => {
     hold,
     joinSoon,
     joincall,
+    CallNavigateToVideo,
     hangup,
   } = useDirectCallNotifications({
     callbacks: {
@@ -239,6 +240,17 @@ const MeetupDirectCall = () => {
             ? { ...pre?.currentFeedbackData, ...data }
             : data,
           joiningSoonDelayMinutes: data?.delayMinutes,
+        }));
+      },
+      onCallNavigateToVideo: (data) => {
+        console.log("CallNavigateToVideo", data);
+        setDirectCallState((pre) => ({
+          ...pre,
+          callViewType: "Banner",
+          currentStatus: DirectCallEventEnum.CallNavigateToVideo,
+          currentFeedbackData: pre?.currentFeedbackData
+            ? { ...pre?.currentFeedbackData, ...data }
+            : data,
         }));
       },
       onMeetEnded: async (data) => {
@@ -787,7 +799,6 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
             actions.stopScreenShare();
           } else {
             actions.startScreenShare();
-            screenShare();
           }
         },
       },
@@ -1228,6 +1239,7 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
 import Modal from "@atomic/molecules/Modal/Modal.component";
+import { NavigateToVideoDirectCallVariables } from "@av-meetup-core/schemas";
 
 type AddParticipantProps = {
   showAddParticipantForm: boolean;
