@@ -367,6 +367,8 @@ const MeetupDirectMeet = () => {
         }
       },
 
+      onCallNavigateToVideo: async () => {},
+
       onReject: async () => {
         endRingtone();
         try {

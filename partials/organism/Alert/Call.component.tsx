@@ -165,6 +165,7 @@ const Call = () => {
       subText="is calling to you"
       onJoin={onJoin}
       onReject={onReject}
+      onCallNavigateToVideo={() => {}}
       isInAlreadyMeetup={isInAlreadyMeetup}
     />
   );
