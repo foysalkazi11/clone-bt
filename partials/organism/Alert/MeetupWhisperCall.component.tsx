@@ -436,6 +436,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
   );
   const { state, actions } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
+  const { mute, unmute } = useWhisperDataChannel();
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
@@ -456,19 +457,26 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
           participantState.isPaused ? actions.resume() : actions.pause(true),
         isSelected: participantState.isPaused,
       },
-      // {
-      //   title: state.isMicrophoneEnabled ? "Mute" : "UnMute",
-      //   icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
-      //   isSelected: state.isMicrophoneEnabled,
-      //   handler: () => {
-      //     return state.isMicrophoneEnabled
-      //       ? actions.disableMicrophone()
-      //       : actions.enableMicrophone();
-      //   },
-      // },
+      {
+        title: state.isWhisperMicrophoneEnabled ? "Mute" : "UnMute",
+        icon: state.isWhisperMicrophoneEnabled
+          ? faMicrophone
+          : faMicrophoneSlash,
+        isSelected: state.isWhisperMicrophoneEnabled,
+        handler: () => {
+          return state.isWhisperMicrophoneEnabled ? mute() : unmute();
+        },
+      },
     ];
     return menu;
-  }, [state.isScreenShared, participantState.isPaused, actions]);
+  }, [
+    state.isScreenShared,
+    state.isWhisperMicrophoneEnabled,
+    participantState.isPaused,
+    actions,
+    mute,
+    unmute,
+  ]);
 
   // Extract action rendering to a memoized function
   const renderActions = React.useCallback(

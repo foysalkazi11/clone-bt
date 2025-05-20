@@ -10,7 +10,7 @@ interface MeetupAudioStreamsProps {
 }
 
 export const MeetupAudioStreams: React.FC<MeetupAudioStreamsProps> = memo(
-  () => {
+  (props) => {
     const { state } = useMeetup();
     return (
       <div id="meetup-audio-streams" style={{ display: "none" }}>
@@ -20,7 +20,7 @@ export const MeetupAudioStreams: React.FC<MeetupAudioStreamsProps> = memo(
               key={participant.identity}
               participant={participant}
             >
-              <MeetupParticipantAudio />
+              <MeetupParticipantAudio volume={props.volume} />
             </MeetupParticipantProvider>
           );
         })}

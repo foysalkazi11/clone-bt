@@ -92,6 +92,7 @@ export class MeetupProvider extends Component<
       isCameraEnabled: false,
       isSpeakerEnabled: true,
       isMicrophoneEnabled: false,
+      isWhisperMicrophoneEnabled: false,
       isScreenShared: false,
       isPinned: false,
       isCanvasStarted: false,
@@ -727,10 +728,17 @@ export class MeetupProvider extends Component<
                 pusher: this.props.pusher!,
                 service: this.meetupService,
                 actions: this.actions,
-                state: this.state,
               },
-              this.actions,
-              this.state,
+              (isWhisperMicrophoneEnabled) => {
+                this.setState((prev) => {
+                  return {
+                    externalState: {
+                      ...prev.externalState,
+                      isWhisperMicrophoneEnabled,
+                    },
+                  };
+                });
+              },
             ),
           },
         }));
