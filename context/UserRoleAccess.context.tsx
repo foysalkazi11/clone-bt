@@ -227,11 +227,22 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
         const accessKey = title.toLowerCase().replace(/\s+/g, "");
         const accessMenu = access[accessKey as keyof typeof access];
 
-        if (menuType === "library" && title === "Direct Message") {
+        if (menuType === "library" && title === "Direct Messages") {
           const access = isHome
             ? currentUserAccess.tenantAccess.hubAccess[menuType]
             : currentUserAccess.entityAccess[menuType];
           const libraryAccess = access.directMessages;
+
+          return typeof libraryAccess === "object"
+            ? (libraryAccess as { root: RoleAccessEnum }).root !==
+                RoleAccessEnum.Na
+            : libraryAccess !== RoleAccessEnum.Na;
+        }
+        if (menuType === "library" && title === "Toolbox") {
+          const access = isHome
+            ? currentUserAccess.tenantAccess.hubAccess[menuType]
+            : currentUserAccess.entityAccess[menuType];
+          const libraryAccess = access.toolBox;
 
           return typeof libraryAccess === "object"
             ? (libraryAccess as { root: RoleAccessEnum }).root !==
