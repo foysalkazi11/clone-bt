@@ -161,21 +161,12 @@ const useJoinMeetup = (meetId?: string) => {
   ]);
 
   const handleJoinMeetForGuest = React.useCallback(async () => {
-    // console.log(
-    //   "handleJoinMeetForGuest",
-    //   meetup,
-    //   email,
-    //   currentMeetup?.session?._id,
-    // );
-
     if (!meetup) return notification("error", "Meetup not found");
     if (!email) return notification("error", "Guest email not found");
     if (!currentMeetup?.session?._id)
       return notification("error", "Meetup session timed out");
     setLoading(true);
     try {
-      // console.log("calling requestToJoinMeetup");
-
       await socket.requestToJoinMeetup({
         meetup: (meetup as string) || "", // The unique identifier of the meetup
         email, // Guest's email address

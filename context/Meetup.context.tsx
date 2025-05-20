@@ -235,7 +235,7 @@ const MeetupContextProvider: React.FC<{
   const { id: userId } = useUser();
   const searchParams = useSearchParams();
   const { tenant, meetup, space, room } = useParams();
-  const isMeetup = meetup ? meetup !== "meetup" : false;
+
   //   if (!idTokenString) return children;
   const { service, actions } = useMeetup();
   const isRoom = room !== "room";
@@ -250,6 +250,7 @@ const MeetupContextProvider: React.FC<{
     () => (meetup as string) || (searchParams.get("meetupId") as string),
     [meetup, searchParams],
   );
+  const isMeetup = meetupId ? meetupId !== "meetup" : false;
   const [directCallState, setDirectCallState] = useState<DirectCallState>(
     directCallDefaultData,
   );
@@ -471,13 +472,13 @@ const MeetupContextProvider: React.FC<{
   useMeetupGuestSocketListener("join-request-accepted", async (data) => {
     console.log("Join request accepted:", data);
     if (hasJoinedRef.current) return; // Skip if already joined
-    if (!meetup) return notification("error", "Meetup not found");
+    if (!meetupId) return notification("error", "Meetup not found");
     if (!passcode) return notification("error", "passcode not found");
     try {
       hasJoinedRef.current = true; // Mark as joined before the async operation
       await actions.joinMeetupAsGuest({
         email: data.email,
-        id: (meetup as string) || "",
+        id: (meetupId as string) || "",
         passcode,
       });
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
