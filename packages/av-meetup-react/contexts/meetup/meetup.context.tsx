@@ -122,6 +122,8 @@ const defaultActions: MeetupActions = {
   getIsScreenShared: () => {
     return true;
   },
+  increaseVolume: () => console.log("volume increased"),
+  decreaseVolume: () => console.log("volume decreased"),
 };
 
 // ✅ Default Permissions

@@ -7,14 +7,9 @@ import {
   DirectCallState,
   useMeetupContext,
 } from "context/Meetup.context";
-import {
-  useMeetup,
-  useMeetupParticipant,
-  useMeetupService,
-} from "@av-meetup-react/contexts";
+import { useMeetup, useMeetupParticipant } from "@av-meetup-react/contexts";
 import MeetupCallCard, {
   ActionButton,
-  DirectCallActionButtons,
   FeedbackText,
   FeedbackTextProps,
   MeetupCallCardProps,
@@ -34,7 +29,6 @@ import {
   faWebcam,
 } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import ReactDOM from "react-dom";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import styles from "./MeetupDirectCall.module.scss";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
@@ -50,8 +44,8 @@ import {
   faDesktop,
   faEnvelope,
   faPause,
-  faPhoneHangup,
   faPhone as faPhoneSolid,
+  faPhoneHangup,
   faPlay,
   faRectangleXmark,
 } from "@fortawesome/pro-solid-svg-icons";
@@ -62,11 +56,20 @@ import MeetupTimerDuration, {
 import useLocalStorage from "hooks/utils/useLocalStorage";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 import useJoinMeetup from "../../../app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
-import { useAcceptOrDenyJoinRequest } from "../../../hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { usePanel } from "context/Panel.context";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import Button from "@atomic/ui/button/default/Button.component";
+import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
+import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
+import useDebounce from "hooks/useDebounce";
+import useToGetMentionList from "hooks/api/useToGetMentionList";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import router from "next/router";
+import { meetingJoinStatus } from "../../../app/[tenant]/[space]/[room]/meetups/partials/scheduleMeetup/partials/sentInvitationList/table/TableColumns";
+import { MeetingJoinStatusEnum } from "@type/graphql";
 
 const MeetupDirectCall = () => {
   const routerObject = useRouter();
@@ -75,8 +78,9 @@ const MeetupDirectCall = () => {
     null,
   );
   const { state, actions, service } = useMeetup();
-
-  const { space, tenant, room, meetup: meetupId } = useParams();
+  const { updateUserMeetupStatus } = useMeetupContext();
+  const navigate = useNavigation();
+  const { space, tenant, meetup } = useParams();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
   const { meetupDirectCall } = useMeetupContext();
   const { startConversation, loading: startConversationLoading } =
@@ -177,6 +181,7 @@ const MeetupDirectCall = () => {
               ...pre,
               meetInfo: { ...meetupInfo },
             }));
+            updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
           }
         } catch (error) {
           console.log(error);
@@ -253,9 +258,16 @@ const MeetupDirectCall = () => {
             : data,
         }));
         console.log("router in onCallNavigateToVideo()", routerObject);
-        routerObject.push(
-          `/${tenant}/${space}/meetups/${currentFeedbackData.callId}/stream`,
+
+        const streamRoute = navigate.toSpace(
+          {
+            page: routes.library.meetups,
+            extension: [currentFeedbackData.callId, "stream"],
+          },
+          false,
+          false,
         );
+        routerObject.push(streamRoute);
       },
       onMeetEnded: async (data) => {
         try {
@@ -1253,15 +1265,6 @@ const CountUpTimer = () => {
 
   return <span className="text-sm">{countUpTime}</span>;
 };
-
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import Button from "@atomic/ui/button/default/Button.component";
-import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
-import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
-import useDebounce from "hooks/useDebounce";
-import useToGetMentionList from "hooks/api/useToGetMentionList";
-import Modal from "@atomic/molecules/Modal/Modal.component";
-import router from "next/router";
 
 type AddParticipantProps = {
   showAddParticipantForm: boolean;
