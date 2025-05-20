@@ -253,7 +253,7 @@ const MeetupWhisperCall = () => {
           console.log(error);
         }
       },
-
+      onCallNavigateToVideo: async () => {},
       onHangup: async () => {
         const room = callerDataRef.current?.room;
         console.log("room while hanging up in hangup", room);
