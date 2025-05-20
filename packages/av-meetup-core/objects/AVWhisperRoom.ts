@@ -68,7 +68,6 @@ interface RoomInfo {
 interface AVWhisperRoomOptions {
   actions: MeetupActions;
   pusher: Pusher;
-  state: any;
   service: MeetupService;
 }
 
@@ -81,15 +80,15 @@ export class AVWhisperRoom {
   private lastStateOfMicrophone: "enabled" | "disabled" | "idle" = "idle";
   private lastStateOfCamera: "enabled" | "disabled" | "idle" = "idle";
   private readonly lockKey = "whisper-operations-lock";
+  private microphoneState: "enabled" | "disabled" = "disabled";
 
   constructor(
     private readonly room: Room,
     private readonly container: RefObject<HTMLDivElement>,
     private readonly options: AVWhisperRoomOptions,
-    actions: ReturnType<typeof useMeetupActions>,
-    state: any,
+    private isMicrophoneEnabledCallback: (isMicrophoneEnabled: boolean) => void,
   ) {
-    this.actions = actions;
+    this.actions = options.actions;
     this.channel = options.pusher.subscribe(
       this.GET_CHANNEL_NAME(this.room.localParticipant.identity),
     );
@@ -142,6 +141,7 @@ export class AVWhisperRoom {
       } catch (err) {
         console.error("❌ Error in startWhisper:", err);
       }
+      this.isMicrophoneEnabledCallback(true);
     });
   };
 
@@ -154,7 +154,7 @@ export class AVWhisperRoom {
       const isCameraEnabled = this.lastStateOfCamera === "enabled";
       console.log("Mic status", isMicrophoneEnabled);
       if (isMicrophoneEnabled) {
-        this.actions.enableMicrophone();
+        await this.actions.enableMicrophone();
       }
 
       if (isCameraEnabled) {
@@ -162,6 +162,7 @@ export class AVWhisperRoom {
       }
       console.log("Microphone enabled for ", room);
     });
+    this.isMicrophoneEnabledCallback(false);
   };
 
   emitPusherEvent = async <
@@ -227,6 +228,30 @@ export class AVWhisperRoom {
       to: data.to,
       token: data.token,
       serverUri: data.serverUri,
+    });
+  };
+
+  enableMicrophone = async (updateParent: boolean = true) => {
+    await this.withLock(async () => {
+      for (let room of this.rooms.values()) {
+        await room.enableMicrophone();
+      }
+      if (updateParent) {
+        await this.actions.disableMicrophone();
+      }
+      this.isMicrophoneEnabledCallback(true);
+    });
+  };
+
+  disableMicrophone = async (updateParent: boolean = true) => {
+    await this.withLock(async () => {
+      for (let room of this.rooms.values()) {
+        await room.disableMicrophone();
+      }
+      if (updateParent) {
+        await this.actions.enableMicrophone();
+      }
+      this.isMicrophoneEnabledCallback(false);
     });
   };
 
