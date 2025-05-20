@@ -100,6 +100,9 @@ import {
   MeetupReminderResponse,
   MeetupSubscriptionVariables,
   MeetupUpdatedResponse,
+  NAVIGATE_TO_VIDEO_DIRECT_CALL,
+  NavigateToVideoDirectCallResponse,
+  NavigateToVideoDirectCallVariables,
   PAUSE_MEETUP_PARTICIPANT,
   PauseMeetupParticipantResponse,
   PauseMeetupParticipantVariables,
@@ -323,7 +326,6 @@ export class MeetupService {
   constructor(tenantId?: string, userId?: string) {
     this.tenantId = tenantId ?? this.tenantId;
     this.userId = userId ?? this.userId;
-
   }
 
   update(tenantId?: string, userId?: string) {
@@ -642,6 +644,31 @@ export class MeetupService {
       return data?.holdCall ?? false;
     } catch (error) {
       console.error("❌ Error calling on direct call hold:", error);
+      return false;
+    }
+  }
+
+  async navigateToVideoDirectCall({
+    callId,
+    userId,
+    otherUserId,
+  }: NavigateToVideoDirectCallVariables): Promise<boolean> {
+    try {
+      const { data } = await this.client.mutate<
+        NavigateToVideoDirectCallResponse,
+        NavigateToVideoDirectCallVariables
+      >({
+        mutation: NAVIGATE_TO_VIDEO_DIRECT_CALL,
+        variables: {
+          callId,
+          userId,
+          otherUserId,
+        },
+      });
+
+      return data?.navigateToVideoDirectCall ?? false;
+    } catch (error) {
+      console.error("❌ Error calling navigateToVideoDirectCall:", error);
       return false;
     }
   }
