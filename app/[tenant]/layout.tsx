@@ -10,7 +10,6 @@ import PushNotification from "@atomic/atoms/PushNotification.component";
 import NotificationsProvider from "context/Notifications.Context";
 import { redirect } from "next/navigation";
 import UserRoleAccessProvider from "context/UserRoleAccess.context";
-import { PageAccessProvider } from "context/PageAccess.context";
 
 interface TenantLayoutProps {
   params: {
