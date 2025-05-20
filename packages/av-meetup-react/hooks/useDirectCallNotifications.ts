@@ -14,6 +14,7 @@ import { AVParticipant } from "@av-meetup-core/types";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useSubject } from "@av-meetup-react/hooks/useSubject";
 import { useObservable } from "@av-meetup-react/hooks/useObservable";
+import { NavigateToVideoDirectCallVariables } from "@av-meetup-core/schemas";
 type UseDirectCallNotificationsProps = {
   callbacks: {
     onMeetInitiated?: (data: {
@@ -22,6 +23,11 @@ type UseDirectCallNotificationsProps = {
       receiver: AVParticipant;
     }) => void;
     onMeetAccepted?: (data: {
+      callId: string;
+      receiverId: string;
+      callerId: string;
+    }) => void;
+    onCallNavigateToVideo?: (data: {
       callId: string;
       receiverId: string;
       callerId: string;
@@ -97,7 +103,11 @@ export function useDirectCallNotifications({
   useEffect(() => {
     if (callbacks.onMeetInitiated)
       channel?.bind(DirectCallEventEnum.Initiated, callbacks.onMeetInitiated);
-    // console.log("On meet initiated triggered:", callbacks);
+    if (callbacks.onCallNavigateToVideo)
+      channel?.bind(
+        DirectCallEventEnum.CallNavigateToVideo,
+        callbacks.onCallNavigateToVideo,
+      );
     if (callbacks.onMeetAccepted)
       channel?.bind(DirectCallEventEnum.Accepted, callbacks.onMeetAccepted);
     if (callbacks.onMeetRejected)
@@ -110,14 +120,17 @@ export function useDirectCallNotifications({
       channel?.bind(DirectCallEventEnum.JoinSoon, callbacks.onMeetJoinSoon);
     if (callbacks.onMeetOnHold)
       channel?.bind(DirectCallEventEnum.OnHold, callbacks.onMeetOnHold);
+    if (callbacks.onCallNavigateToVideo)
+      channel?.bind(
+        DirectCallEventEnum.CallNavigateToVideo,
+        callbacks.onCallNavigateToVideo,
+      );
     if (callbacks.onMeetResumeRequired)
       channel?.bind(DirectCallEventEnum.Resumed, (data: any) => {
-        console.log("🔄 onMeetResumeRequired event received -- :", data);
         callbacks.onMeetResumeRequired?.(data);
       });
     if (callbacks.onMeetNotAnswered)
       channel?.bind(DirectCallEventEnum.NotAnswered, (data: any) => {
-        console.log("📵 onMeetNotAnswered event received  -- :", data);
         callbacks.onMeetNotAnswered?.(data);
       });
     if (callbacks.onMeetHangup)
@@ -238,6 +251,13 @@ export function useDirectCallNotifications({
     [service],
   );
 
+  const CallNavigateToVideo = useCallback(
+    (data: NavigateToVideoDirectCallVariables) => {
+      return service?.navigateToVideoDirectCall(data);
+    },
+    [service],
+  );
+
   const hold = useCallback(
     (data: HoldDirectCallArgs) => {
       console.log("Hold called with:", data);
@@ -278,6 +298,7 @@ export function useDirectCallNotifications({
     accept,
     reject,
     hold,
+    CallNavigateToVideo,
     end,
     joinSoon,
     joincall,

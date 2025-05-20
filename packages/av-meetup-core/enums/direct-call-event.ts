@@ -10,4 +10,5 @@ export enum DirectCallEventEnum {
   JoinSoon = "direct-call.join_soon",
   NotAnswered = "direct-call.notAnswered",
   Hangup = "direct-call.hangup",
+  CallNavigateToVideo = "direct-call.navigate_to_video",
 }
