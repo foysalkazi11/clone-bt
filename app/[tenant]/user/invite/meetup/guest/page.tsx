@@ -132,15 +132,10 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
 
   const handleScheduleMeetingSetup = React.useCallback(
     async (value: { isPreviewed: boolean; isJoined: boolean }) => {
-      // updateUserMeetupStatus(value);
+      updateUserMeetupStatus(value);
       // let meetupLink = window.location.origin;
 
       try {
-        if (user?.id) {
-          await handleJoinMeetup();
-        } else {
-          await handleJoinMeetForGuest();
-        }
         let meetupLink = "";
 
         if (!space || space === "home") {
@@ -158,15 +153,13 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     },
     [
       email,
-      handleJoinMeetForGuest,
-      handleJoinMeetup,
       meetupId,
       passcode,
       roomId,
       router,
       space,
       tenant,
-      user?.id,
+      updateUserMeetupStatus,
     ],
   );
 
@@ -191,6 +184,7 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
             lastName: data.lastName,
           },
         });
+        await handleJoinMeetup();
       } else {
         await guestUserInfoUpdate({
           variables: {
@@ -202,9 +196,10 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
             },
           },
         });
+        await handleJoinMeetForGuest();
       }
       setLoading(false);
-      handleScheduleMeetingSetup({ isPreviewed: true, isJoined: false });
+      handleScheduleMeetingSetup({ isPreviewed: true, isJoined: true });
     } catch (error) {
       setLoading(false);
       console.log(error);
