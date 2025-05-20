@@ -19,7 +19,7 @@ interface WhisperEventHandlers {
   onRejected?: (e: WhisperPusherRejectedEvent) => void;
 }
 
-export function useWhisperDataChannel(args: WhisperEventHandlers) {
+export function useWhisperDataChannel(args?: WhisperEventHandlers) {
   const { state } = useMeetup();
   const callerDataRef = useRef<{
     room: string;
@@ -126,6 +126,14 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
     [state.localParticipant, state.whisperRoom],
   );
 
+  const mute = () => {
+    state.whisperRoom?.disableMicrophone();
+  };
+
+  const unmute = () => {
+    state.whisperRoom?.enableMicrophone();
+  };
+
   const hang = useCallback(
     async (identity: string) => {
       if (!state.localParticipant) return;
@@ -160,7 +168,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
 
   useObservable(events?.on(MeetupWhisperPusherEventsEnum.INITIATED), (e) => {
     console.log(e);
-    if (typeof args.onInitiated === "function") {
+    if (typeof args?.onInitiated === "function") {
       args.onInitiated(e);
     }
     callerDataRef.current = {
@@ -169,7 +177,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
   });
 
   useObservable(events?.on(MeetupWhisperPusherEventsEnum.ACCEPTED), (data) => {
-    if (typeof args.onAccepted === "function") {
+    if (typeof args?.onAccepted === "function") {
       args.onAccepted(data);
     }
     console.log(data);
@@ -177,14 +185,14 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
 
   useObservable(events?.on(MeetupWhisperPusherEventsEnum.REJECTED), (e) => {
     console.log(e);
-    if (typeof args.onRejected === "function") {
+    if (typeof args?.onRejected === "function") {
       args.onRejected(e);
     }
   });
 
   useObservable(events?.on(MeetupWhisperPusherEventsEnum.HANGUP), (e) => {
     console.log(e);
-    if (typeof args.onHanged === "function") {
+    if (typeof args?.onHanged === "function") {
       args.onHanged(e);
     }
   });
@@ -195,5 +203,7 @@ export function useWhisperDataChannel(args: WhisperEventHandlers) {
     accept,
     reject,
     hang,
+    mute,
+    unmute,
   };
 }
