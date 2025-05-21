@@ -67,10 +67,9 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import useDebounce from "hooks/useDebounce";
 import useToGetMentionList from "hooks/api/useToGetMentionList";
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import router from "next/router";
 
 const MeetupDirectCall = () => {
-  const routerObject = useRouter();
+  const router = useRouter();
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
   const [callerRingtone, setCallerRingtone] = useState<HTMLAudioElement | null>(
     null,
@@ -258,7 +257,6 @@ const MeetupDirectCall = () => {
             ? { ...pre?.currentFeedbackData, ...data }
             : data,
         }));
-        console.log("router in onCallNavigateToVideo()", routerObject);
 
         // const streamRoute = navigate.toSpace({
         //   page: routes.library.meetups,
@@ -435,6 +433,7 @@ const MeetupDirectCall = () => {
     handleCreateChatId,
     callerData?.userId,
     receiverData?.userId,
+    router,
     navigation,
     meetupDirectCall,
   ]);
@@ -517,12 +516,17 @@ const MeetupDirectCall = () => {
       },
 
       onCallNavigateToVideo: async () => {
-        await CallNavigateToVideo({
-          callId: currentFeedbackData?.callId,
-          otherUserId: currentFeedbackData?.receiverId || receiverData?.userId,
-          userId: currentFeedbackData?.callerId || callerData?.userId,
-        });
-        await switchToVideo();
+        try {
+          await CallNavigateToVideo({
+            callId: currentFeedbackData?.callId,
+            otherUserId:
+              currentFeedbackData?.receiverId || receiverData?.userId,
+            userId: currentFeedbackData?.callerId || callerData?.userId,
+          });
+          await switchToVideo();
+        } catch (error) {
+          console.log(error);
+        }
       },
 
       onHangup: async () => {
@@ -623,7 +627,7 @@ const MeetupDirectCall = () => {
         }
         // sendMessage("Message");
       },
-      switchToVideo,
+      switchToVideo: switchToVideo,
 
       isInAlreadyMeetup: false,
       indicatorIcon: faPhone,
@@ -816,18 +820,20 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         title: "Switch to Video",
         icon: faWebcam,
         // isSelected: "TIMER" === meetupTimer,
-        handler: directCallProps?.switchToVideo,
+        handler: async () =>
+          directCallProps?.switchToVideo &&
+          (await directCallProps?.switchToVideo()),
       },
       {
         title: "Screen Share",
         icon: faDesktop,
         isSelected: state.isScreenShared,
-        handler: () => {
+        handler: async () => {
           if (state.isScreenShared) {
             actions.stopScreenShare();
           } else {
-            actions.startScreenShare();
-            directCallProps.onCallNavigateToVideo();
+            await actions.startScreenShare();
+            await directCallProps.onCallNavigateToVideo();
           }
         },
       },

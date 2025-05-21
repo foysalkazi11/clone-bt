@@ -17,7 +17,7 @@ import {
   MeetUpStatus,
   ParticipantsView,
 } from "@atomic/molecules/Post/postForMeet/PostForMeet.component";
-import { MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
+import { BasicMeetup, MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
@@ -184,7 +184,7 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
       menuArray.push({
         title: "Reschedule",
         icon: faCalendarClock,
-        handler: () => changePanel("scheduleMeetup", meetInfo?.meetId),
+        handler: () => changePanel("scheduleMeetup", meetInfo?.meetId!),
       });
     }
 
@@ -215,13 +215,13 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
                     color="primary"
                   />
                   <h3
-                    onClick={() => navigateToStream(meetInfo)}
+                    onClick={() => navigateToStream(meetInfo as BasicMeetup)}
                     className={styles.meetup__title}
                   >
                     {meetInfo?.name}
                   </h3>{" "}
                 </div>
-                {renderMenu(meetInfo)}
+                {renderMenu(meetInfo as BasicMeetup)}
               </div>
 
               <p>{meetInfo?.description}</p>
@@ -243,7 +243,7 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
                 </div>
                 <MeetUpStatus
                   style={{ color: "var(--foreground-light)" }}
-                  meetInfo={meetInfo}
+                  meetInfo={meetInfo as BasicMeetup}
                   showUnderParticipants
                 />
                 {/* @ts-ignore */}

@@ -1,4 +1,5 @@
 import {
+  BasicMeetup,
   ContentFragment,
   DirectMessageFragment,
   DurationUnitEnum,

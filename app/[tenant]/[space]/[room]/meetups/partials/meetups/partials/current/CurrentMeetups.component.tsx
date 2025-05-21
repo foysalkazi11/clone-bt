@@ -15,7 +15,7 @@ import {
 import useSpaceMessage from "hooks/api/useSpaceMessage";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import { PostSkeleton } from "@atomic/organism/Threads/Space/SpaceThread.component";
-import { MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
+import { BasicMeetup, MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
 import {
   MeetupButton,
   StreamButton,
@@ -168,7 +168,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
           icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
           color="primary"
         />{" "}
-        <MeetUpStatus meetInfo={meetInfo} />
+        <MeetUpStatus meetInfo={meetInfo as BasicMeetup} />
       </span>
       <MeetupButton
         className="mt-2"

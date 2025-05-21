@@ -26,7 +26,7 @@ declare global {
   };
   type FilterUser = FilterUserQuery["filterUser"]["users"][number];
   type UserProfileAndEmail = any;
-  type BasicMeetup = any;
+  // type BasicMeetup = any;
   type MuteStatus = any;
   type Member = any;
   type UserProfile = any;
