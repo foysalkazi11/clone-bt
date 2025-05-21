@@ -81,8 +81,11 @@ const MeetupDirectCall = () => {
   const { space, tenant, meetup } = useParams();
   const handleUpdateMeetStatus = useUpdateMeetStatus();
   const { meetupDirectCall } = useMeetupContext();
+  const navigation = useNavigation();
+  const handleCreateChatId = useCreateChatId();
   const { startConversation, loading: startConversationLoading } =
     useStartConversation();
+
   const {
     state: {
       show,
@@ -246,7 +249,7 @@ const MeetupDirectCall = () => {
         }));
       },
       onCallNavigateToVideo: (data) => {
-        console.log("CallNavigateToVideo", data);
+        console.log("onMeetCallNavigateToVideo", data);
         setDirectCallState((pre) => ({
           ...pre,
           callViewType: "Banner",
@@ -257,12 +260,13 @@ const MeetupDirectCall = () => {
         }));
         console.log("router in onCallNavigateToVideo()", routerObject);
 
-        const streamRoute = navigate.toSpace({
-          page: routes.library.meetups,
-          extension: [currentFeedbackData.callId, "stream"],
-          keepContext: true,
-        });
-        routerObject.push(streamRoute);
+        // const streamRoute = navigate.toSpace({
+        //   page: routes.library.meetups,
+        //   extension: [currentFeedbackData.callId, "stream"],
+        //   keepContext: true,
+        // });
+        // routerObject.push(streamRoute);
+        switchToVideo();
       },
       onMeetEnded: async (data) => {
         try {
@@ -371,6 +375,70 @@ const MeetupDirectCall = () => {
     return feedback;
   }, [currentStatus, joiningSoonDelayMinutes]);
 
+  const switchToVideo = React.useCallback(async () => {
+    const meetupId = currentFeedbackData?.callId;
+    if (!meetupId) return;
+
+    try {
+      const meetupInfo = await service?.getMeetup(meetupId);
+      console.log({ meetupInfo });
+      let participantIds: string[] =
+        meetupInfo?.session?.participants?.map(
+          (participant) => participant?.userId || "",
+        ) || [];
+
+      // let participantIds: string[] =
+      //   state?.remoteParticipant?.map((participant) =>
+      //     participant?.metadata
+      //       ? JSON.parse(participant.metadata)?.userId || ""
+      //       : "",
+      //   ) || [].filter((p) => Boolean(p));
+      // console.log({ participantIds });
+
+      const chatId = await handleCreateChatId(
+        participantIds?.length
+          ? participantIds
+          : [callerData?.userId || "", receiverData?.userId || ""],
+      );
+
+      router.push(
+        navigation.toSpace({
+          space: "home",
+          page: routes.library.meetups,
+          extension: [meetupId, "stream"],
+          queryParams: { chatId: chatId?.createNewChat || "" },
+        }),
+      );
+      // router.push(
+      //   navigation.toSpace({
+      //     space: "home",
+      //     page: routes.library.messages,
+      //     extension: [chatId?.createNewChat || "", "conversation", "mirror"],
+      //     queryParams: {
+      //       meetup: meetupId || "",
+      //     },
+      //   }),
+      // );
+      // if (isMd) openPanel("right");
+
+      meetupDirectCall?.setDirectCallState((pre) => ({
+        ...pre,
+        ...directCallDefaultData,
+      }));
+      // handleLeaveMeetup();
+    } catch (error) {
+      console.log(error);
+    }
+  }, [
+    currentFeedbackData?.callId,
+    service,
+    handleCreateChatId,
+    callerData?.userId,
+    receiverData?.userId,
+    navigation,
+    meetupDirectCall,
+  ]);
+
   const directCallProps: MeetupCallCardProps = useMemo(() => {
     return {
       feedBackText: <FeedbackText {...feedBackText} />,
@@ -436,12 +504,16 @@ const MeetupDirectCall = () => {
         }
       },
       onJoiningSoon: async (delayMinutes: number) => {
-        endRingtone();
-        await joinSoon({
-          callId: currentFeedbackData?.callId,
-          userId: currentFeedbackData?.receiverId || receiverData?.userId,
-          delayMinutes,
-        });
+        try {
+          endRingtone();
+          await joinSoon({
+            callId: currentFeedbackData?.callId,
+            userId: currentFeedbackData?.receiverId || receiverData?.userId,
+            delayMinutes,
+          });
+        } catch (error) {
+          console.log(error);
+        }
       },
 
       onCallNavigateToVideo: async () => {
@@ -450,12 +522,7 @@ const MeetupDirectCall = () => {
           otherUserId: currentFeedbackData?.receiverId || receiverData?.userId,
           userId: currentFeedbackData?.callerId || callerData?.userId,
         });
-        //
-        // if (currentFeedbackData?.callId && currentFeedbackData?.callId !== "") {
-        //   router.push(
-        //     `/${tenant}/${space}/meetups/${currentFeedbackData.callId}/stream`,
-        //   );
-        // }
+        await switchToVideo();
       },
 
       onHangup: async () => {
@@ -556,6 +623,7 @@ const MeetupDirectCall = () => {
         }
         // sendMessage("Message");
       },
+      switchToVideo,
 
       isInAlreadyMeetup: false,
       indicatorIcon: faPhone,
@@ -571,6 +639,7 @@ const MeetupDirectCall = () => {
     callerData?.userId,
     callerData?._id,
     callerData?.displayName,
+    switchToVideo,
     endRingtone,
     joincall,
     currentFeedbackData?.callId,
@@ -737,79 +806,9 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     "meetupTimer",
     "DURATION",
   );
-  const { space, tenant, meetup: meetupId } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
-  const { meetupDirectCall } = useMeetupContext();
-  const isMd = useMediaQuery("md");
-  const navigation = useNavigation();
-  const handleCreateChatId = useCreateChatId();
-  const { openPanel } = usePanel();
-  const { handleLeaveMeetup } = useJoinMeetup(
-    directCallData.currentFeedbackData?.callId,
-  );
   const [showAddParticipantForm, setShowAddParticipantForm] = useState(false);
-
-  const switchToVideo = React.useCallback(
-    async (meetupId: string) => {
-      if (!meetupId) return;
-
-      try {
-        const meetupInfo = await service?.getMeetup(meetupId);
-        console.log({ meetupInfo });
-        let participantIds: string[] =
-          meetupInfo?.session?.participants?.map(
-            (participant) => participant?.userId || "",
-          ) || [];
-        const chatId = await handleCreateChatId(
-          participantIds?.length
-            ? participantIds
-            : [
-                directCallData?.callerData?.userId || "",
-                directCallData?.receiverData?.userId || "",
-              ],
-        );
-        router.push(
-          navigation.toSpace({
-            space: "home",
-            page: routes.library.messages,
-            extension: [chatId?.createNewChat || "", "conversation", "mirror"],
-            queryParams: {
-              meetup: meetupId || "",
-            },
-          }),
-        );
-        if (isMd) openPanel("right");
-
-        meetupDirectCall?.setDirectCallState((pre) => ({
-          ...pre,
-          ...directCallDefaultData,
-        }));
-        handleLeaveMeetup();
-      } catch (error) {}
-    },
-    [
-      directCallData?.callerData?.userId,
-      directCallData?.receiverData?.userId,
-      handleCreateChatId,
-      handleLeaveMeetup,
-      isMd,
-      meetupDirectCall,
-      navigation,
-      openPanel,
-      service,
-    ],
-  );
-
-  // const screenShare = React.useCallback(() => {
-  //   router.push(
-  //     `/${tenant}/${space}/meetups/${directCallData.currentFeedbackData.callId}/stream`,
-  //   );
-  // }, [directCallData.currentFeedbackData.callId, router, space, tenant]);
-
-  const screenShareEvent = React.useCallback(async () => {
-    directCallProps.onCallNavigateToVideo();
-  }, [directCallProps]);
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [
@@ -817,8 +816,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         title: "Switch to Video",
         icon: faWebcam,
         // isSelected: "TIMER" === meetupTimer,
-        handler: () =>
-          switchToVideo(directCallData.currentFeedbackData.callId || ""),
+        handler: directCallProps?.switchToVideo,
       },
       {
         title: "Screen Share",
@@ -829,7 +827,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
             actions.stopScreenShare();
           } else {
             actions.startScreenShare();
-            screenShareEvent();
+            directCallProps.onCallNavigateToVideo();
           }
         },
       },
@@ -876,15 +874,11 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
     ];
     return menu;
   }, [
+    directCallProps,
     state.isScreenShared,
     state.isMicrophoneEnabled,
     participantState.isPaused,
-    directCallProps?.onLeaveMeeting,
-    directCallProps?.onLeaveMeetingForAll,
-    switchToVideo,
-    directCallData.currentFeedbackData.callId,
     actions,
-    screenShareEvent,
   ]);
 
   // Extract action rendering to a memoized function
