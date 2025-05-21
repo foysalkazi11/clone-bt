@@ -84,7 +84,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
       if (!result || !result.data) return;
       const existence = result.data.checkUserExistence;
       if (existence === StatusType.CurrentTenantExist) {
-        throw new Error("User already exists in this tenant");
+        throw new Error("User already exists in this tenant,please login");
       } else if (existence === StatusType.DifferentTenantExist) {
         router.push(`/${tenant}/login`);
         toastError(

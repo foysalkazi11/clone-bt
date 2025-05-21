@@ -30,6 +30,7 @@ export interface MeetupCallCardProps {
   onHangup?: () => void;
   onLeaveMeeting?: () => void;
   onCallNavigateToVideo: () => void;
+  switchToVideo?: () => void;
   onLeaveMeetingForAll?: () => void;
   users: {
     _id: string;
