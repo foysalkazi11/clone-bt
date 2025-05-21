@@ -8,6 +8,7 @@ import { useQuery } from "@apollo/client";
 import { GET_A_SCHEDULE_MEETUP_DETAILS_VIEW } from "@graphql/meetup.graphql";
 import styles from "./ScheduleMeetupSummeryView.module.scss";
 import MeetingInviteList from "./partials/meetingInvitationList/MeetingInviteList.component";
+import { BasicMeetup } from "@type/graphql";
 
 type ScheduleSummeryMeetupViewProps = {
   changePanel?: (panel: MeetupPanel) => void;
