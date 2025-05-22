@@ -78,6 +78,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
           alt="Tenant Logo"
         />
         <p className={styles.auth__description}>{description}</p>
+        <h1 className={styles.auth__title}>{"Sign Up"}</h1>
         <SignupForm
           loading={loading}
           onSubmit={handleSignup}
