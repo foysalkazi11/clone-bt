@@ -14,7 +14,7 @@ const GuestEmailVerification = ({ setStep }: GuestEmailVerificationProps) => {
   const { handleVerification, loading } = useVerification({
     onSuccess: () => {
       setStep("complete");
-      return window.location.reload();
+      // return window.location.reload();
     },
     email: (email as string) || "",
   });
