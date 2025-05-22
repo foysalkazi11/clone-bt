@@ -15,7 +15,7 @@ import {
   UPDATE_FIRSTNAME_AND_LASTNAME_OF_MEET_GUEST,
 } from "@graphql/meetup.graphql";
 import { useUser } from "context/Auth.context";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { MeetingJoinStatusEnum } from "@type/graphql";
 import { faBadgeCheck } from "@fortawesome/pro-solid-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -35,6 +35,10 @@ import UpdateProfile from "./partials/UpdateProfile/UpdateProfile.component";
 import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useJoinMeetup from "app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
+import SignInText from "./partials/GuestSignupSteps/SignupText.component";
+import GuestSignupForm from "./partials/GuestSignupSteps/GuestSignupForm.component";
+import GuestEmailVerification from "./partials/GuestSignupSteps/GuestEmailVerification.component";
+import GuestSignupConfirmation from "./partials/GuestSignupSteps/GuestSignupConfirmation.component";
 
 const meetupEmailAccessSchema = z.object({
   firstName: z.string().trim().min(1, { message: "First name required" }),
@@ -218,9 +222,9 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
   const meetupInviteInfo = data?.getAMeetInfoGlobal;
   const meetupInviteMemberInfo =
     data?.getAMeetInfoGlobal.scheduleMeetMembers?.[0];
-  if (isCurrentUser) {
-    return handleScheduleMeetingSetup({ isPreviewed: false, isJoined: false });
-  }
+  // if (isCurrentUser) {
+  //   return handleScheduleMeetingSetup({ isPreviewed: false, isJoined: false });
+  // }
   if (user?.email && !isCurrentUser) {
     return renderLoggedInDifferentEmail(
       () => window.location.reload(),
@@ -256,14 +260,16 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
           onSubmit={methods.handleSubmit(onSubmit)}
         >
           <Textfield
-            label="First Name"
+            // label="First Name"
             style={{ width: "100%", maxWidth: "12.5000rem" }}
             name="firstName"
+            placeholder="First Name"
           />
           <Textfield
-            label="Last Name"
+            // label="Last Name"
             style={{ width: "100%", maxWidth: "12.5000rem" }}
             name="lastName"
+            placeholder="Last Name"
           />
           {/* <Button width={} butSize="lg" type="submit">
             <div className="flex items-center gap-2">
@@ -294,11 +300,12 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
           </PreviewProvider>
         </div>
         <div className={styles.meetupLandingContainer__signInContainer}>
-          {user?.id ? (
+          <SignIn signupRedirectLink={signupRedirectLink} />
+          {/* {user?.id ? (
             <UpdateProfile />
           ) : (
             <SignIn signupRedirectLink={signupRedirectLink} />
-          )}
+          )} */}
         </div>
       </div>
     </div>
@@ -312,67 +319,28 @@ const SignIn = ({
   signupRedirectLink: () => void;
   loading?: boolean;
 }) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const step = searchParams.get("step");
+
+  const handleStepChange = (newStep: string) => {
+    const currentParams = new URLSearchParams(searchParams.toString());
+    currentParams.set("step", newStep);
+    router.push(`?${currentParams.toString()}`);
+  };
+
+  // If no step param exists, show welcome page
+  if (!step) {
+    return <SignInText setStep={handleStepChange} />;
+  }
+
   return (
     <>
-      <div
-        className={styles.meetupLandingContainer__signInContainer__borderTop}
-      ></div>
-      <p className={styles.meetupLandingContainer__signInContainer__title}>
-        Sign in for an enhance you meeting experience
-      </p>
-      <ul
-        className={
-          styles.meetupLandingContainer__signInContainer__bulletPointBox
-        }
-      >
-        <li
-          className={
-            styles.meetupLandingContainer__signInContainer__bulletPoint
-          }
-        >
-          Private messaging participation
-        </li>
-        <li
-          className={
-            styles.meetupLandingContainer__signInContainer__bulletPoint
-          }
-        >
-          Full screen sharing capabilities
-        </li>
-        <li
-          className={
-            styles.meetupLandingContainer__signInContainer__bulletPoint
-          }
-        >
-          Download meeting transcripts
-        </li>
-        <li
-          className={
-            styles.meetupLandingContainer__signInContainer__bulletPoint
-          }
-        >
-          Enhanced audio and video
-        </li>
-        <li
-          className={
-            styles.meetupLandingContainer__signInContainer__bulletPoint
-          }
-        >
-          Quick sign-in
-        </li>
-        <li
-          className={
-            styles.meetupLandingContainer__signInContainer__bulletPoint
-          }
-        >
-          Customized Profile
-        </li>
-      </ul>
-      <div className={styles.meetupLandingContainer__signInContainer__button}>
-        <Button variant="outlined" color="primary" onClick={signupRedirectLink}>
-          Sign In
-        </Button>
-      </div>
+      {step === "signup" && <GuestSignupForm setStep={handleStepChange} />}
+      {step === "verify" && (
+        <GuestEmailVerification setStep={handleStepChange} />
+      )}
+      {step === "complete" && <UpdateProfile />}
     </>
   );
 };

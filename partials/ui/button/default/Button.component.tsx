@@ -1,7 +1,7 @@
 import React, { InputHTMLAttributes } from "react";
 import styles from "./Button.module.scss";
 
-interface ButtonProps extends InputHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends InputHTMLAttributes<HTMLButtonElement> {
   variant?: "text" | "contained" | "outlined";
   color?: "primary" | "secondary" | "tertiary" | "default";
   fullWidth?: boolean;
