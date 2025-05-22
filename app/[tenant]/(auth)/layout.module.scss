@@ -152,28 +152,32 @@
   @include respond(sm) {
     padding: 0 0.625rem;
   }
-  input {
-    width: 100%;
-    margin-bottom: 1.875rem;
-    padding: 0.9375rem 1.875rem;
-    font-size: 16px;
-    border-radius: 9px;
-    border: 2px solid #aaa;
-    &:focus {
-      border-color: var(--primary);
-    }
-  }
-  button {
-    background-color: var(--primary);
-    color: white;
-    font-size: 1rem;
-    height: 3.125rem;
-    width: 14.375rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto;
-    border-radius: 5px;
-    margin-top: 1.25rem;
-  }
+  // input {
+  //   width: 100%;
+  //   margin-bottom: 1.875rem;
+  //   padding: 0.9375rem 1.875rem;
+  //   font-size: 16px;
+  //   border-radius: 9px;
+  //   border: 2px solid #aaa;
+  //   &:focus {
+  //     border-color: var(--primary);
+  //   }
+  // }
+  // button {
+  //   background-color: var(--primary);
+  //   color: white;
+  //   font-size: 1rem;
+  //   height: 3.125rem;
+  //   width: 14.375rem;
+  //   display: flex;
+  //   align-items: center;
+  //   justify-content: center;
+  //   margin: 0 auto;
+  //   border-radius: 5px;
+  //   margin-top: 1.25rem;
+  //   &:disabled {
+  //     background-color: #aaa;
+  //     cursor: not-allowed;
+  //   }
+  // }
 }

@@ -16,6 +16,8 @@ import { toastError } from "library/toast";
 import useNavigation from "hooks/useNavigation";
 import { useTenant } from "context/Tenant.context";
 import { getTenantImage } from "configs/images";
+import VerificationForm from "@atomic/ui/auth/verificationForm/VerificationForm";
+import { useVerification } from "hooks/api/auth/useVerification";
 
 const tokenSchema = z.object({
   token: z.string(),
@@ -30,56 +32,22 @@ const VerificationPage = ({ params, searchParams }: PageProps) => {
   // const searchParams = useSearchParams();
   const { redirectUrl = "" } = searchParams;
   const email = searchParams?.email || searchParams?.verifyEmail;
-  const router = useRouter();
 
-  const { register, handleSubmit } = useForm<TToken>({
-    resolver: zodResolver(tokenSchema),
-    defaultValues: tokenDefault,
-  });
-
-  const [loading, setLoading] = useState(false);
-
-  const [createUser] = useMutation(CREATE_USER);
-
-  const onSubmit: SubmitHandler<TToken> = async (data) => {
-    if (!email) return;
-    setLoading(true);
+  const onSuccess = async () => {
     try {
-      const { isSignUpComplete } = await confirmSignUp({
-        username: email,
-        confirmationCode: data.token.trim(),
-      });
-      if (!isSignUpComplete) {
-        throw new Error("Could not confirm sign up");
+      if (redirectUrl) {
+        return window.location.replace(
+          redirectUrl + `&email=${email}` + "&verification=true",
+        );
+        // return window.location.reload();
       }
-      // router.push(navigation.toTenant("login"));
-      // setLoading(false);
-      await createUser({
-        variables: {
-          input: {
-            email: email,
-            tenantId: params.tenant,
-          },
-        },
-      });
-      const { isSignedIn, nextStep } = await autoSignIn();
-      if (isSignedIn && nextStep.signInStep === "DONE") {
-        if (redirectUrl) {
-          return window.location.replace(
-            redirectUrl + `&email=${email}` + "&verification=true",
-          );
-          // return window.location.reload();
-        }
-        return window.location.reload();
-      } else throw new Error("Could not confirm sign up");
     } catch (error: any) {
       console.error(error);
-      toastError(error.message);
-      setLoading(false);
     } finally {
-      setLoading(false);
     }
   };
+
+  const { loading, handleVerification } = useVerification({ onSuccess, email });
 
   return (
     <section className={styles.auth}>
@@ -97,15 +65,7 @@ const VerificationPage = ({ params, searchParams }: PageProps) => {
           We&apos;ve sent a verification code to your email. Please enter it
           below.
         </p>
-        <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-          <input
-            placeholder="Token"
-            type="tel"
-            autoComplete="off"
-            {...register("token")}
-          />
-          <button type="submit">{loading ? <Spinner /> : "Submit"}</button>
-        </form>
+        <VerificationForm onSubmit={handleVerification} loading={loading} />
       </main>
     </section>
   );
