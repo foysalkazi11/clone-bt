@@ -87,12 +87,14 @@ gql(`
 
   fragment SettingAccess on SettingsAccessControlType {
     access
-        dashboard
-        market
-        monetize
-        participant
-        profile
-        root
+    dashboard
+    market
+    monetize
+    participant
+    profile
+    root
+    blogs
+    spaces
   }
   fragment SpaceAccess on SpacesAccessControlType {
     mySpace

@@ -72,6 +72,8 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
         participant: RoleAccessEnum.Na,
         profile: RoleAccessEnum.Na,
         root: RoleAccessEnum.Na,
+        blogs: RoleAccessEnum.Na,
+        spaces: RoleAccessEnum.Na,
       },
       spaces: {
         mySpace: RoleAccessEnum.Na,
@@ -121,6 +123,8 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
           participant: RoleAccessEnum.Na,
           profile: RoleAccessEnum.Na,
           root: RoleAccessEnum.Na,
+          blogs: RoleAccessEnum.Na,
+          spaces: RoleAccessEnum.Na,
         },
         spaces: {
           mySpace: RoleAccessEnum.Na,

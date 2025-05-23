@@ -74,7 +74,7 @@ const Comments = (props: CommentsProps) => {
     prevPosition,
   );
 
-  const posts = data?.listMessagesForSpace?.items || [];
+  const posts = data?.items || [];
 
   const handleReply = (post: TSelectedMessage) => {
     setSelected(post);
@@ -101,7 +101,7 @@ const Comments = (props: CommentsProps) => {
   return (
     <div className={styles.messagePanelContainer}>
       <div className={styles.messagePanelContainer__messagesContainer}>
-        {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
+        {loading && data?.prevToken && <PostSkeleton />}
         <div id="bottom" ref={bottomRef} />
         <Streams
           isComment
@@ -125,7 +125,7 @@ const Comments = (props: CommentsProps) => {
           }}
         />
         <div id="top" ref={topRef} />
-        {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
+        {loading && data?.nextToken && <PostSkeleton />}
       </div>
       <div className={styles.messagePanelContainer__editor}>
         <MessageForm

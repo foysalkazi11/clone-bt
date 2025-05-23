@@ -122,7 +122,7 @@ const GroupStream = () => {
     prevPosition,
   );
 
-  const posts = data?.listMessagesForSpace?.items || [];
+  const posts = data?.items || [];
 
   // handle post reply
   const onReply = (post: TSelectedMessage, type?: "STATUS" | "MEET") => {
@@ -206,7 +206,7 @@ const GroupStream = () => {
       {/* <Actionbar title="Stream" /> */}
 
       <div className={styles.streamPanelContainer__messagesContainer}>
-        {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
+        {loading && data?.prevToken && <PostSkeleton />}
         <div id="bottom" ref={bottomRef} />
         <Streams
           isComment
@@ -230,7 +230,7 @@ const GroupStream = () => {
           }}
         />
         <div id="top" ref={topRef} />
-        {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
+        {loading && data?.nextToken && <PostSkeleton />}
       </div>
       <div className={styles.streamPanelContainer__editor}>
         <MessageForm

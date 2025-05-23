@@ -75,7 +75,7 @@ const CurrentMeetups = () => {
     prevPosition,
   );
 
-  const meetups = data?.listMessagesForSpace?.items || [];
+  const meetups = data?.items || [];
 
   const navigateToStream = (message: Message) => {
     const { meetInfo, senderInfo } = message;
@@ -110,7 +110,7 @@ const CurrentMeetups = () => {
         })}
       </div>
       <div id="top" ref={topRef} />
-      {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
+      {loading && data?.nextToken && <PostSkeleton />}
     </>
   );
 };

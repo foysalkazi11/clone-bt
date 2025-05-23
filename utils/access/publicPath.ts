@@ -67,6 +67,7 @@ export const isPublicPath = (
     `/${tenant}/${space}/meetups/${meetupId}/stream`,
     `/${tenant}/${space}/meetups/${meetupId}/mirror`,
     `/${tenant}/${space}/meetups/${meetupId}/shelves`,
+    `/${tenant}/${space}/meetups/${meetupId}/archive`,
     `/${tenant}/${space}/meetups/${meetupId}/shelves/${shelfId}/media/${mediaId}`,
   ];
   return (

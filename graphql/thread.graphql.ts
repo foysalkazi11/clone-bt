@@ -75,6 +75,83 @@ export const GET_SPACE_MESSAGES = gql(`
     }
   }
 `);
+export const GET_SPACE_MESSAGES_GLOBAL = gql(`
+  query SpaceMessageGlobal(
+    $tenantId: String!
+    $space: String!
+    $user: String
+    $nextToken: String
+    $prevToken: String
+    $order: MessageOrderType
+    $messageId: String
+    $room: String
+    $receiver: String
+    $mediaId: String
+    $parentId: String
+    $blogId: String
+    $meetId: String
+    $getPastMeetUp: Boolean
+    $meetFilter: MeetFilterInput
+    $hubMessageFilterType: HubMessageFilterTypeEnum
+  ) {
+    listMessagesForSpaceGlobal(
+      input: {
+        limit: 20
+        order: $order
+        space: $space
+        tenantId: $tenantId
+        userId: $user
+        nextToken: $nextToken
+        prevToken: $prevToken
+        messageId: $messageId
+        room: $room
+        receiverId: $receiver
+        mediaId: $mediaId
+        parentId: $parentId
+        blogId: $blogId
+        meetId: $meetId
+        getPastMeetUp: $getPastMeetUp
+        meetFilter: $meetFilter
+        hubMessageFilterType: $hubMessageFilterType
+      }
+    ) {
+      nextToken
+      prevToken
+      isFirstPage
+      blogInfo {
+        _id
+        averageRatings
+        myRating
+        ratingsCount
+        totalRatings
+        type
+        title
+        description
+      }
+      mediaInfo {
+        _id
+        averageRatings
+        myRating
+        ratingsCount
+        totalRatings
+        type
+        mediaType
+        name
+        
+        description
+        image
+        thumbnail
+        customThumbnail
+        linkType
+        previewUrl
+      }
+
+      items {
+        ...Message
+      }
+    }
+  }
+`);
 
 export const SUBSCRIBE_SPACE_MESSAGE = gql(`
   subscription OnSpaceMessage($space: String, $tenantId: String!) {
