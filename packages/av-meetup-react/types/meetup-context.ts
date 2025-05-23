@@ -56,6 +56,7 @@ export interface MeetupState {
   isCameraEnabled: boolean;
   isSpeakerEnabled: boolean;
   isActive: boolean;
+  isWhisperMicrophoneEnabled: boolean;
   isMicrophoneEnabled: boolean;
   isScreenShared: boolean;
   isCanvasStarted: boolean;
@@ -104,7 +105,7 @@ export interface MeetupActions {
 
   disableCamera(): Promise<void>;
 
-  enableMicrophone(): void;
+  enableMicrophone(): Promise<void>;
 
   disableMicrophone(): Promise<void>;
 

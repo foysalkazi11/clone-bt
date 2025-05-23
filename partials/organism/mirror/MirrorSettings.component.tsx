@@ -203,8 +203,9 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
           />
           <audio
             ref={audioRef}
+            src="/assets/audio/check-speaker.mp3"
+            preload="auto"
             style={{ display: "none" }}
-            src="/check-speaker.mp3"
           />
         </div>
       </div>
