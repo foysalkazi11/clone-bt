@@ -56,6 +56,52 @@ export const QUERY_POLICIES = {
       return newItems;
     },
   },
+  listMessagesForSpaceGlobal: {
+    keyArgs: [
+      "$space",
+      "$user",
+      "$room",
+      "$messageId",
+      "$receiver",
+      "$messageId",
+      "$order",
+      "$searchTerm",
+      "$fileType",
+      "$userId",
+      "$mediaType",
+      "$mediaId",
+      "$parentId",
+      "$blogId",
+      "$meetId",
+      "$meetFilter",
+      "$hubMessageFilterType",
+    ],
+    merge(existing: any, incoming: any, { args }: any) {
+      if (args.input.parentId) {
+        return [];
+      }
+      const items = existing?.items || [];
+      const newItems = {
+        ...incoming,
+        ...(args?.input?.prevToken
+          ? {
+              prevToken: incoming.prevToken,
+              nextToken: existing.nextToken,
+            }
+          : {}),
+        ...(args?.input?.nextToken
+          ? {
+              nextToken: incoming.nextToken,
+              prevToken: existing.prevToken,
+            }
+          : {}),
+        items: args?.input?.nextToken
+          ? [...items, ...incoming.items]
+          : [...incoming.items, ...items],
+      };
+      return newItems;
+    },
+  },
 };
 
 function getLink(

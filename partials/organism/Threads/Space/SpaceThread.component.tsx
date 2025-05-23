@@ -34,6 +34,7 @@ import {
 import { Streams } from "@atomic/organism/Streams/Streams.component";
 import { getTenantImage } from "configs/images";
 import Picture from "@atomic/atoms/Picture.component";
+import useSpaceMessage from "hooks/api/useSpaceMessage";
 
 type TSpaceThread = {
   showThreadHeader?: boolean;
@@ -92,38 +93,35 @@ const SpaceThread = ({
 
   console.log(hubMessageFilterType);
 
-  const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
-    GET_SPACE_MESSAGES,
-    {
-      variables,
-      notifyOnNetworkStatusChange: true,
-      onCompleted(data) {
-        /**
-         * To navigate to the pointed message at the first page render
-         * After displaying the message by scrollIntoView from the first page the pagination should work as it is
-         * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
-         **/
-        if (data.listMessagesForSpace.isFirstPage && messagePointer) {
-          postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
-          postsRef.current[messagePointer]?.scrollIntoView({
-            behavior: "auto",
-            block: "center",
-          });
-          return;
-        }
+  const { data, loading, fetchMore, subscribeToMore, client } = useSpaceMessage(
+    variables,
+    true,
+    (data) => {
+      /**
+       * To navigate to the pointed message at the first page render
+       * After displaying the message by scrollIntoView from the first page the pagination should work as it is
+       * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
+       **/
+      if (data.listMessagesForSpace.isFirstPage && messagePointer) {
+        postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
+        postsRef.current[messagePointer]?.scrollIntoView({
+          behavior: "auto",
+          block: "center",
+        });
+        return;
+      }
 
-        /**
-         * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
-         * It keeps fetching until to the last position of the list
-         * We want to restrict that, It should fetch one page at a time unless we reach the last position
-         */
-        if (prevPosition.current) {
-          postsRef.current[prevPosition.current]?.scrollIntoView({
-            behavior: "instant",
-            block: "end",
-          });
-        }
-      },
+      /**
+       * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+       * It keeps fetching until to the last position of the list
+       * We want to restrict that, It should fetch one page at a time unless we reach the last position
+       */
+      if (prevPosition.current) {
+        postsRef.current[prevPosition.current]?.scrollIntoView({
+          behavior: "instant",
+          block: "end",
+        });
+      }
     },
   );
 
@@ -141,7 +139,7 @@ const SpaceThread = ({
     prevPosition,
   );
 
-  const posts = data?.listMessagesForSpace.items || [];
+  const posts = data?.items || [];
 
   const onReply = (post: TSelectedMessage, type?: "STATUS" | "MEET") => {
     if (isHome) {
@@ -289,7 +287,7 @@ const SpaceThread = ({
         className={styles.feed__content}
         onScroll={onFeedScroll}
       >
-        {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
+        {loading && data?.prevToken && <PostSkeleton />}
         <div id="bottom" ref={bottomRef} />
         <Streams
           selected={selected}
@@ -312,7 +310,7 @@ const SpaceThread = ({
           }}
         />
         <div id="top" ref={topRef} />
-        {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
+        {loading && data?.nextToken && <PostSkeleton />}
       </div>
       {/* <div
           className={`${styles.feed__editor} ${isHome ? styles.feed__editor__hub : ""} ${showEditor ? styles.feed__editor__active : ""}`}
