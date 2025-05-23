@@ -47,14 +47,11 @@ export const useVerification = ({
         },
       });
       const { isSignedIn, nextStep } = await autoSignIn();
-      console.log({ out: "out", isSignedIn, nextStep });
       if (isSignedIn && nextStep.signInStep === "DONE") {
-        console.log({ in: "in", isSignedIn, nextStep });
         if (onSuccess) {
           await onSuccess?.();
           return;
         }
-
         return window.location.reload();
       } else throw new Error("Could not confirm sign up");
     } catch (error: any) {

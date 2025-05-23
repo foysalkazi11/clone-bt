@@ -20,13 +20,14 @@ import LocationSearch, {
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getAvatarPath } from "configs/images";
+import imagePaths, { getAvatarPath } from "configs/images";
 import { useParams } from "next/navigation";
 import { useUser } from "context/Auth.context";
 import { uploadImageByPath } from "utils/image/uploadImage";
 import { toastSuccess } from "library/toast";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import useGetUserInfo from "hooks/api/user/useGetUserInfo";
 
 const UserProfileUpdateSchema = z.object({
   image: z.any(),
@@ -54,11 +55,33 @@ const UpdateProfile = () => {
   });
   const [showLocationSuggestionsBox, setShowLocationSuggestionsBox] =
     useState(false);
+  const { data: user } = useGetUserInfo({
+    onCompleted(data) {
+      if (!data?.getUserInfo) return;
+      const user = data?.getUserInfo;
+      methods.reset({
+        // displayName: user?.displayName,
+        // firstName: user?.firstName,
+        // lastName: user?.lastName,
+        image: user?.image,
+        // role: user?.role!,
+        // email: user?.email,
+        location: user?.location,
+        description: user?.description,
+        timeZone: user?.timeZone,
+        // phoneNumber: phoneNumber,
+        // countryCode: countryCode,
+        // title: user?.title,
+      });
+    },
+  });
   const picture = methods?.watch("image");
   const image =
     picture instanceof File
       ? URL.createObjectURL(picture)
-      : picture || "/assets/images/placeholder/default-user.jpg";
+      : imagePaths.profile(params?.tenant as string, id, "avatar", true) ||
+        user?.getUserInfo?.image ||
+        "/assets/images/placeholder/default-user.jpg";
 
   const onImageUpload = (files: FileList) => {
     methods?.setValue("image", files[0]);

@@ -11,10 +11,16 @@ interface GuestEmailVerificationProps {
 const GuestEmailVerification = ({ setStep }: GuestEmailVerificationProps) => {
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
+
   const { handleVerification, loading } = useVerification({
     onSuccess: () => {
-      setStep("complete");
-      // return window.location.reload();
+      // setStep("complete");
+      const currentParams = new URLSearchParams(searchParams.toString());
+      currentParams.set("step", "complete");
+      currentParams.set("verification", "true");
+      const newUrl = `${window.location.pathname}?${currentParams.toString()}`;
+      window.location.replace(newUrl);
+      // return window.location.replace(newUrl);
     },
     email: (email as string) || "",
   });

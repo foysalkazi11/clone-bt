@@ -8,14 +8,24 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
 import styles from "../page.module.scss";
 import { TUser } from "../page";
+import { useParams } from "next/navigation";
+import imagePaths from "configs/images";
 
 const Summary = (props: UserQuery["getUserInfo"]) => {
   const { register, watch, setValue } = useFormContext<TUser>();
   const picture = watch("image");
+  const params = useParams();
   const image =
     picture instanceof File
       ? URL.createObjectURL(picture)
-      : props?.image || "/assets/images/placeholder/default-user.jpg";
+      : imagePaths.profile(
+          params?.tenant as string,
+          props?._id,
+          "avatar",
+          true,
+        ) ||
+        props?.image ||
+        "/assets/images/placeholder/default-user.jpg";
 
   const onImageUpload = (files: FileList) => {
     setValue("image", files[0]);
