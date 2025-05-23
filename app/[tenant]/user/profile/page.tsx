@@ -22,6 +22,7 @@ import NotificationTab from "./partials/Notification";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
 import Summary from "./partials/Summary";
 import AboutTab from "./partials/About";
+import useGetUserInfo from "hooks/api/user/useGetUserInfo";
 
 type CityInfoType = {
   name: string;
@@ -71,7 +72,7 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
     resolver: zodResolver(userSchema),
   });
   const router = useRouter();
-  const { data: user } = useQuery(GET_USER, {
+  const { data: user } = useGetUserInfo({
     onCompleted(data) {
       if (!data?.getUserInfo) return;
       const user = data?.getUserInfo;

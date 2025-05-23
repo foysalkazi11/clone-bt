@@ -33,7 +33,7 @@ const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
   const { meetupId, currentMeetups } = useMeetupContext();
-  const { id } = useUser();
+  const { id, email } = useUser();
   const router = useRouter();
   const { tenant } = useParams();
   const pathname = usePathname();
@@ -114,6 +114,7 @@ const MeetupLanding = () => {
       <p className={styles.meetupLandingContainer__description}>
         {meetup?.description}
       </p>
+      <span className="text-sm text-gray-400 font-light italic">{email}</span>
       {meetup?.session?.startedAt && (
         <div
           className={styles.meetupLandingContainer__meetingCountDownContainer}
