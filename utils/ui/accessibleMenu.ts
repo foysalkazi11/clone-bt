@@ -43,6 +43,6 @@ export const accessibleMenu = (
   };
 
   const finalMenu = menuItems.filter((item) => hasAccess(item.title));
-  console.log({ finalMenu });
+  // console.log({ finalMenu });
   return finalMenu;
 };

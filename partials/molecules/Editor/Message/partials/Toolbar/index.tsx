@@ -36,70 +36,78 @@ const Toolbar = (props: ToolbarProps) => {
       <div className={styles.toolbar__btns}>
         <Tippy content="Enter">
           <button
-            className={getBtnClass()}
+            className={getBtnClass(false, "", !userId)}
             onClick={() => editor.commands.enter()}
+            disabled={!userId}
           >
             <Icon icon={faArrowTurnDownRight} size={13} />
           </button>
         </Tippy>
         <Tippy content="Bold">
           <button
-            className={getBtnClass(editor?.isActive("bold"))}
+            className={getBtnClass(editor?.isActive("bold"), "", !userId)}
             onClick={() => editor.chain().focus().toggleBold().run()}
+            disabled={!userId}
           >
             <Icon icon={faBold} size={13} />
           </button>
         </Tippy>
         <Tippy content="Italic">
           <button
-            className={getBtnClass(editor?.isActive("italic"))}
+            className={getBtnClass(editor?.isActive("italic"), "", !userId)}
             onClick={() => editor.chain().focus().toggleItalic().run()}
+            disabled={!userId}
           >
             <Icon icon={faItalic} size={13} />
           </button>
         </Tippy>
         <Tippy content="Strikethrough">
           <button
-            className={getBtnClass()}
+            className={getBtnClass(false, "", !userId)}
             onClick={() => editor.chain().focus().toggleStrike().run()}
+            disabled={!userId}
           >
             <Icon icon={faStrikethrough} size={13} />
           </button>
         </Tippy>
         <Tippy content="Blockquote">
           <button
-            className={getBtnClass(editor?.isActive("blockquote"))}
+            className={getBtnClass(editor?.isActive("blockquote"), "", !userId)}
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
+            disabled={!userId}
           >
             <Icon icon={faQuoteRight} size={13} />
           </button>
         </Tippy>
         <Tippy content="Ordered List">
           <button
-            className={getBtnClass()}
+            className={getBtnClass(false, "", !userId)}
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
+            disabled={!userId}
           >
             <Icon icon={faListOl} size={13} />
           </button>
         </Tippy>
         <Tippy content="Unordered List">
           <button
-            className={getBtnClass()}
+            className={getBtnClass(false, "", !userId)}
             onClick={() => editor.chain().focus().toggleBulletList().run()}
+            disabled={!userId}
           >
             <Icon icon={faListUl} size={13} />
           </button>
         </Tippy>
         <Tippy content="Codeblock">
           <button
-            className={getBtnClass(editor?.isActive("codeBlock"))}
+            className={getBtnClass(editor?.isActive("codeBlock"), "", !userId)}
             onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+            disabled={!userId}
           >
             <Icon icon={faCode} size={13} />
           </button>
         </Tippy>
-        <LinkTool editor={editor} />
-        <FileTool id={id} onContentsUpload={onUpload} />
+        <LinkTool editor={editor} disabled={!userId} />
+        <FileTool id={id} onContentsUpload={onUpload} disabled={!userId} />
       </div>
 
       <SubmitButton
