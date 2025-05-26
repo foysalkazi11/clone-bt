@@ -73,7 +73,7 @@ const Message = (message: Conversation & { isAdmin?: boolean }) => {
             {count > 2 ? (
               <i className={styles.message__count}>{count}</i>
             ) : (
-              <Status online={status[getOtherUser(userList, id)].online} />
+              <Status online={status[getOtherUser(userList, id)]?.online} />
             )}
             <h3>{chatUserName}</h3>
             <span>{date}</span>

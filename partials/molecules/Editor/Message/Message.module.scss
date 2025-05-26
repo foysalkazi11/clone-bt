@@ -124,6 +124,7 @@
     min-height: 3.75rem;
     background-color: var(--background-light);
     padding: 0.9375rem 0.625rem;
+    outline: none;
 
     overflow: auto;
     @include EditorContent();

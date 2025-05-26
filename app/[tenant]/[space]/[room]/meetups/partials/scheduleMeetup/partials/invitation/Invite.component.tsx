@@ -249,8 +249,10 @@ const Invite = ({
                 align="center"
                 variant="contained"
                 color="secondary"
-                // butSize="sm"
+                butSize="md"
                 onClick={() => inviteSubmit()}
+                disabled={inviteLoading}
+                className="text-center"
               >
                 {inviteLoading ? <Spinner variant="white" /> : "Send Invite"}
               </Button>

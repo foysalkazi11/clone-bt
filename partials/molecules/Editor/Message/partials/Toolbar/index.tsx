@@ -1,5 +1,5 @@
 import Tippy from "library/tippy";
-import React, { forwardRef, LegacyRef } from "react";
+import React, { forwardRef, LegacyRef, useId } from "react";
 
 import styles from "../../Message.module.scss";
 import getBtnClass from "../../utils/getBtnClass";
@@ -19,6 +19,7 @@ import FileTool from "./_File";
 import LinkTool from "./_Link";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { Editor } from "@tiptap/react";
+import { useUser } from "context/Auth.context";
 
 interface ToolbarProps {
   id?: string;
@@ -29,6 +30,7 @@ interface ToolbarProps {
 }
 const Toolbar = (props: ToolbarProps) => {
   const { id, editor, onSubmit, onUpload, loading } = props;
+  const { id: userId } = useUser();
   return (
     <div className={styles.toolbar}>
       <div className={styles.toolbar__btns}>
@@ -105,6 +107,7 @@ const Toolbar = (props: ToolbarProps) => {
         onClick={onSubmit}
         ref={null}
         loading={loading}
+        disabled={!userId}
       />
     </div>
   );
@@ -123,6 +126,7 @@ const SubmitButton = forwardRef<HTMLButtonElement, SubmitButtonProps>(
         aria-label="Submit"
         {...props}
         ref={ref as LegacyRef<HTMLButtonElement> | undefined}
+        className={`${props.className} ${props.disabled ? "opacity-80 cursor-not-allowed" : ""}`}
       >
         {props?.loading ? (
           <Spinner size={13} variant="white" />

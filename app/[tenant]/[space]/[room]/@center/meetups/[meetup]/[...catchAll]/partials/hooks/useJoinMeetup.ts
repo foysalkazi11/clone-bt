@@ -165,6 +165,7 @@ const useJoinMeetup = (meetId?: string) => {
     if (!email) return notification("error", "Guest email not found");
     if (!currentMeetup?.session?._id)
       return notification("error", "Meetup session timed out");
+
     setLoading(true);
     try {
       await socket.requestToJoinMeetup({

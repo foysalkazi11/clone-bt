@@ -191,7 +191,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         ? localStorage.getItem("tiptap:" + draftKey)
         : "";
     const editor = useEditor({
-      // editable: !userId,
+      editable: !!userId,
       content: storedText ? JSON.parse(storedText) : "",
       extensions: [
         StarterKit.configure({}),
@@ -344,7 +344,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       <Fragment>
         <div
           className={`${styles.editor} ${isMd && styles.editor__positionFixed}`}
-          style={{ background: "red" }}
           onDragEnter={() => editor?.chain().focus()}
         >
           <div
@@ -356,43 +355,44 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           >
             <FontAwesomeIcon icon={faDash} size="xl" />
           </div>
-          <EditorContent
-            id={id}
-            data-testid={id}
-            editor={editor}
-            // Adjusting the height based on the availability of images
-            style={{
-              height: isMd ? `${height}px` : "auto",
-              maxHeight: isMd
-                ? "auto"
-                : contents.length > 0
-                  ? "calc(15.6250rem - 60px)"
-                  : "15.6250rem",
-            }}
-            // style={{ height: `${height}px` }}
-            className={styles.editor__field}
-            onClick={() => !editor.isFocused && editor.chain().focus()}
-            onKeyDown={onEnterPress}
-          />
-          {contents?.length ? (
-            <section className={styles.images}>
-              {contents.map((content, idx) => (
-                <ContentPreview
-                  key={idx}
-                  content={content}
-                  setContents={setContents}
-                  onRemoveFile={onRemoveFile}
-                />
-              ))}
-            </section>
-          ) : null}
-          <Toolbar
-            id={id}
-            loading={loading}
-            editor={editor}
-            onSubmit={onSubmit}
-            onUpload={onContentsUpload}
-          />
+          <div className={` ${!userId ? "opacity-80 cursor-not-allowed" : ""}`}>
+            <EditorContent
+              id={id}
+              data-testid={id}
+              editor={editor}
+              contentEditable={!!userId}
+              style={{
+                height: isMd ? `${height}px` : "auto",
+                maxHeight: isMd
+                  ? "auto"
+                  : contents.length > 0
+                    ? "calc(15.6250rem - 60px)"
+                    : "15.6250rem",
+              }}
+              className={`${styles.editor__field}`}
+              onClick={() => !editor.isFocused && editor.chain().focus()}
+              onKeyDown={onEnterPress}
+            />
+            {contents?.length ? (
+              <section className={styles.images}>
+                {contents.map((content, idx) => (
+                  <ContentPreview
+                    key={idx}
+                    content={content}
+                    setContents={setContents}
+                    onRemoveFile={onRemoveFile}
+                  />
+                ))}
+              </section>
+            ) : null}
+            <Toolbar
+              id={id}
+              loading={loading}
+              editor={editor}
+              onSubmit={onSubmit}
+              onUpload={onContentsUpload}
+            />
+          </div>
         </div>
         <div
           className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${

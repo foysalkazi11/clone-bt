@@ -21,7 +21,9 @@ const useUpdateUserProfile = () => {
         onCompleted,
         update,
       });
-    } catch (error) {}
+    } catch (error) {
+      throw error;
+    }
   };
   return { handleUpdateUserProfile, ...updateState };
 };

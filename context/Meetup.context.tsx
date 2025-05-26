@@ -484,6 +484,7 @@ const MeetupContextProvider: React.FC<{
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
     } catch (error) {
       hasJoinedRef.current = false; // Reset if join fails
+      throw error;
     }
   });
 
@@ -498,6 +499,7 @@ const MeetupContextProvider: React.FC<{
     } catch (error) {
       console.log(error);
       hasDenyRef.current = false; // Reset if deny fails
+      throw error;
     }
   });
 
