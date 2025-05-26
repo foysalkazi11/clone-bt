@@ -8,14 +8,66 @@ export interface MenuItem {
 }
 
 export const defaultMenuItems: MenuItem[] = [
-  { title: "Stream", link: routes.library.stream, icon: null },
+  // { title: "Stream", link: routes.library.stream, icon: null },
   { title: "Shelves", link: routes.library.shelves, icon: null },
   { title: "Meetups", link: routes.library.meetups, icon: null },
   { title: "Participants", link: routes.library.participants, icon: null },
   { title: "Rooms", link: routes.library.rooms, icon: null },
   { title: "Direct Messages", link: routes.library.messages, icon: null },
+  { title: "Direct Messages", link: "messages", icon: null },
   { title: "Apps", link: routes.library.apps, icon: null },
   { title: "Toolbox", link: routes.library.blogs, icon: null },
+  {
+    link: routes.settings.room.profile,
+    title: "Profile",
+    icon: null,
+  },
+
+  {
+    link: routes.settings.room.participants,
+    title: "Participant",
+    icon: null,
+  },
+  {
+    link: routes.settings.community.access,
+    title: "Access",
+    icon: null,
+  },
+  {
+    link: routes.settings.space.dashboard,
+    title: "Dashboard",
+    icon: null,
+  },
+  {
+    link: routes.settings.space.profile,
+    title: "Profile",
+    icon: null,
+  },
+  {
+    link: routes.settings.space.spaces,
+    title: "Spaces",
+    icon: null,
+  },
+  {
+    link: routes.settings.space.participants,
+    title: "Participants",
+    icon: null,
+  },
+  {
+    link: routes.settings.space.monetize,
+    title: "Monetize",
+    icon: null,
+  },
+  {
+    link: routes.settings.space.market,
+    title: "Market",
+    icon: null,
+  },
+  {
+    link: routes.settings.space.blogs,
+    title: "Blogs",
+    icon: null,
+  },
 ];
 
 // Global auth pages that don't need access check
