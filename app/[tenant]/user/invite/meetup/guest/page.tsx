@@ -204,9 +204,10 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
       }
       setLoading(false);
       handleScheduleMeetingSetup({ isPreviewed: true, isJoined: true });
-    } catch (error) {
+    } catch (error: any) {
       setLoading(false);
       console.log(error);
+      notification("error", error?.message || "Not able to join Meetup");
     }
   };
 

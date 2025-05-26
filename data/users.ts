@@ -23,10 +23,6 @@ export type UserType = {
 };
 
 export const TENANT_USER_TYPE: UserType[] = [
-  // {
-  //   id: "Owner",
-  //   value: TenantRoleType.Owner,
-  // },
   {
     id: "Admin",
     value: TenantRoleType.Admin,
@@ -55,6 +51,10 @@ export const SPACE_USER_TYPE: UserType[] = [
     value: SpaceRoleType.Guest,
   },
   {
+    id: "Guest User",
+    value: SpaceRoleType.GuestUser,
+  },
+  {
     id: "Moderator",
     value: SpaceRoleType.Moderator,
   },
@@ -71,14 +71,26 @@ export const SPACE_USER_TYPE: UserType[] = [
 export const ROOM_USER_TYPE: UserType[] = [
   {
     id: "Participant",
-    value: RoleType.Participant,
+    value: SpaceRoomRoleType.Participant,
   },
   {
     id: "Guest",
-    value: RoleType.Guest,
+    value: SpaceRoomRoleType.Guest,
   },
   {
+    id: "Guest User",
+    value: SpaceRoomRoleType.GuestUser,
+  },
+  // {
+  //   id: "Moderator",
+  //   value: SpaceRoomRoleType.Moderator,
+  // },
+  {
     id: "Facilitator",
-    value: RoleType.Facilitator,
+    value: SpaceRoomRoleType.Facilitator,
+  },
+  {
+    id: "Restricted",
+    value: SpaceRoomRoleType.Restricted,
   },
 ];
