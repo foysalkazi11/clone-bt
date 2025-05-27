@@ -221,6 +221,7 @@ export async function handleUserAccess(
 
       response.headers.set("hasAccess", hasAccess.toString());
       response.headers.set("userAccessChecked", "true");
+      // response.headers.set("userAccess", JSON.stringify(userAccess));
 
       // If user doesn't have access and it's not a public path
       if (

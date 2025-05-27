@@ -124,11 +124,33 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
     ],
   );
 
+  const toolbarPlacement = React.useMemo(() => {
+    let position = toolbarPosition;
+    if (isMd) {
+      position = "Dock Bottom";
+    } else if (isMeetupHide) {
+      position = "Show - Hide";
+    } else {
+    }
+
+    return position;
+  }, [isMd, isMeetupHide, toolbarPosition]);
+
+  const toolbarPlacementChange = React.useCallback(() => {
+    let positionChange = setToolbarPosition;
+    if (isMd || isMeetupHide) {
+      positionChange = () => {};
+    } else {
+    }
+
+    return positionChange;
+  }, [isMd, isMeetupHide, setToolbarPosition]);
+
   return (
     <MeetupLayoutContext.Provider
       value={{
-        setToolbarPosition: isMd ? () => {} : setToolbarPosition,
-        toolbarPosition: isMd ? "Dock Bottom" : toolbarPosition,
+        setToolbarPosition: toolbarPlacementChange,
+        toolbarPosition: toolbarPlacement,
         setMeetupParticipantLayout,
         meetupParticipantLayout,
         showHideTilesState,
