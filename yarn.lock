@@ -3847,6 +3847,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@livekit/track-processors@npm:^0.5.7":
+  version: 0.5.7
+  resolution: "@livekit/track-processors@npm:0.5.7"
+  dependencies:
+    "@mediapipe/tasks-vision": "npm:0.10.14"
+  peerDependencies:
+    "@types/dom-mediacapture-transform": ^0.1.9
+    livekit-client: ^1.12.0 || ^2.1.0
+  checksum: 10/08503b9131f6e54e962a024a80472724de0a654263772ca83b150c9d16d47709fc38a204a34c736c45518c0b16e60e978084aac8f0023c8a54307746985b58a5
+  languageName: node
+  linkType: hard
+
 "@matejmazur/react-katex@npm:^3.1.3":
   version: 3.1.3
   resolution: "@matejmazur/react-katex@npm:3.1.3"
@@ -3866,6 +3878,13 @@ __metadata:
   peerDependencies:
     react: ">=16"
   checksum: 10/bce1cb1dde0a9a2b786cd9167b9e2bc0e3be52c195a4a79aaf1677470566d1fd2979d01baca2380c76aa4a1a27cd89f051484e595fdc4144a428d6af39bb667a
+  languageName: node
+  linkType: hard
+
+"@mediapipe/tasks-vision@npm:0.10.14":
+  version: 0.10.14
+  resolution: "@mediapipe/tasks-vision@npm:0.10.14"
+  checksum: 10/59bd0e5da5c14f2b449721c91e2d81c0602ba51222231455418bec7860281299021088db6e384d696093769fbad62b2a19818582714cd8a4e174d3561c322861
   languageName: node
   linkType: hard
 
@@ -20406,6 +20425,7 @@ __metadata:
     "@graphql-codegen/client-preset": "npm:^4.1.0"
     "@graphql-typed-document-node/core": "npm:^3.2.0"
     "@hookform/resolvers": "npm:^3.3.4"
+    "@livekit/track-processors": "npm:^0.5.7"
     "@notionhq/client": "npm:^2.2.15"
     "@storybook/addon-essentials": "npm:7.6.7"
     "@storybook/addon-interactions": "npm:7.6.7"

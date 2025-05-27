@@ -1,5 +1,12 @@
 import { createContext } from "react";
-import { PreviewActions, PreviewState } from "@av-meetup-react/types";
+import {
+  PreviewActions,
+  PreviewBackgroundType,
+  PreviewBlurLevel,
+  PreviewState,
+} from "@av-meetup-react/types";
+import { BackgroundOptions, ProcessorWrapper } from "@livekit/track-processors";
+import { LocalVideoTrack } from "livekit-client";
 
 // Define a default state and actions
 const defaultPreviewState: PreviewState = {
@@ -12,6 +19,9 @@ const defaultPreviewState: PreviewState = {
   },
   localTracks: [],
   microphoneLevel: 0,
+  backgroundType: "none",
+  blurLevel: null,
+  virtualBackgroundUrl: null,
 };
 
 const defaultPreviewActions: PreviewActions = {
@@ -23,6 +33,20 @@ const defaultPreviewActions: PreviewActions = {
   switchMicrophoneDevice: async () => {},
   switchSpeakerDevice: async () => {},
   exitPreview: () => {},
+  applyProcessorToTrack: async (
+    track: LocalVideoTrack,
+    type?: PreviewBackgroundType,
+    level?: PreviewBlurLevel,
+    url?: string | null,
+  ): Promise<void> => {
+    return;
+  },
+  setBackgroundType: () => {},
+  setBlurLevel: () => {},
+  setVirtualBackgroundUrl: () => {},
+  applyVirtualBackgroundProcessor: (url: string) =>
+    Promise.resolve(null as any),
+  applyBlurProcessor: (level: PreviewBlurLevel) => Promise.resolve(null as any),
 };
 
 const PreviewContext = createContext<{
