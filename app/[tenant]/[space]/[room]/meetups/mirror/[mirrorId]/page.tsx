@@ -62,11 +62,7 @@ const MeetupMirror = ({ params }: PageProps) => {
   });
   const isMd = useMediaQuery("md");
 
-  const {
-    handleJoinMeet: handleJoinMeetup,
-    loading,
-    handleJoinMeetForGuest,
-  } = useJoinMeetup(mirrorId);
+  const { handleJoinMeet: handleJoinMeetup, loading } = useJoinMeetup(mirrorId);
 
   const handleJoinMeet = async () => {
     if (!mirrorId) return notification("error", "No meetup found !!!");
