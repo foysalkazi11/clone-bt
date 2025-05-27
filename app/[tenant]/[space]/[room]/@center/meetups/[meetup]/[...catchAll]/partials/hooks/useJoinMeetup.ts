@@ -120,7 +120,10 @@ const useJoinMeetup = (meetId?: string) => {
   // handle joining meetup
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
-    if (!meetup) return notification("error", "Meetup not found");
+    if (!meetup) {
+      // return notification("error", "Meetup not found");
+      throw new Error("Meetup not found");
+    }
     // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
     try {
       await previewActions.exitPreview();
@@ -161,10 +164,18 @@ const useJoinMeetup = (meetId?: string) => {
   ]);
 
   const handleJoinMeetForGuest = React.useCallback(async () => {
-    if (!meetup) return notification("error", "Meetup not found");
-    if (!email) return notification("error", "Guest email not found");
-    if (!currentMeetup?.session?._id)
-      return notification("error", "Meetup session timed out");
+    if (!meetup) {
+      // notification("error", "Meetup not found");
+      throw new Error("Meetup not found");
+    }
+    if (!email) {
+      // notification("error", "Guest email not found");
+      throw new Error("Guest email not found");
+    }
+    if (!currentMeetup?.session?._id) {
+      // notification("error", "Meetup session timed out");
+      throw new Error("Meetup session timed out");
+    }
 
     setLoading(true);
     try {

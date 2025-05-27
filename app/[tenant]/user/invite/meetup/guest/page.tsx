@@ -172,13 +172,9 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     if (!email) return notification("error", "Invite email not found");
     if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private)
       return notification("error", "Please sing in to join a private meetup");
-    // if (!verification) {
-    //   if (!email) return notification("error", "Invite email not found");
-    // }
 
     try {
       if (user?.id) {
-        // if (!user?.id) return notification("error", "User not found");
         setLoading(true);
         await handleUpdateUserProfile({
           editId: user?.id,
