@@ -18,6 +18,7 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import { GET_MY_ACCESS_INFO_GLOBAL } from "@graphql/user.graphql";
 import { useUser } from "./Auth.context";
+import { defaultUserAccess } from "utils/access/accessCheck";
 interface MenuItem {
   link: string;
   title: string;
@@ -27,114 +28,6 @@ interface MenuItem {
 }
 
 type MenuType = "library" | "settings" | "spaces";
-
-// default user access context
-export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGlobal"] =
-  {
-    entityAccess: {
-      library: {
-        apps: RoleAccessEnum.Na,
-        directMessages: RoleAccessEnum.Na,
-        shareScreen: RoleAccessEnum.Na,
-        whisper: RoleAccessEnum.Na,
-        meetups: {
-          call: RoleAccessEnum.Na,
-          meet: RoleAccessEnum.Na,
-          meetNow: RoleAccessEnum.Na,
-          meeting: RoleAccessEnum.Na,
-          permalink: RoleAccessEnum.Na,
-          root: RoleAccessEnum.Na,
-        },
-        participants: RoleAccessEnum.Na,
-        rooms: RoleAccessEnum.Na,
-        shelves: RoleAccessEnum.Na,
-        stream: {
-          comments: RoleAccessEnum.Na,
-          content: RoleAccessEnum.Na,
-          mentions: RoleAccessEnum.Na,
-          messages: RoleAccessEnum.Na,
-          root: RoleAccessEnum.Na,
-          savedItems: RoleAccessEnum.Na,
-        },
-        toolBox: {
-          board: RoleAccessEnum.Na,
-          notes: RoleAccessEnum.Na,
-          posts: RoleAccessEnum.Na,
-          root: RoleAccessEnum.Na,
-          tasks: RoleAccessEnum.Na,
-        },
-      },
-      settings: {
-        access: RoleAccessEnum.Na,
-        dashboard: RoleAccessEnum.Na,
-        market: RoleAccessEnum.Na,
-        monetize: RoleAccessEnum.Na,
-        participant: RoleAccessEnum.Na,
-        profile: RoleAccessEnum.Na,
-        root: RoleAccessEnum.Na,
-        blogs: RoleAccessEnum.Na,
-        spaces: RoleAccessEnum.Na,
-      },
-      spaces: {
-        mySpace: RoleAccessEnum.Na,
-        root: RoleAccessEnum.Na,
-        spaceHub: RoleAccessEnum.Na,
-      },
-    },
-    tenantAccess: {
-      hubAccess: {
-        library: {
-          apps: RoleAccessEnum.Na,
-          directMessages: RoleAccessEnum.Na,
-          shareScreen: RoleAccessEnum.Na,
-          whisper: RoleAccessEnum.Na,
-          meetups: {
-            call: RoleAccessEnum.Na,
-            meet: RoleAccessEnum.Na,
-            meetNow: RoleAccessEnum.Na,
-            meeting: RoleAccessEnum.Na,
-            permalink: RoleAccessEnum.Na,
-            root: RoleAccessEnum.Na,
-          },
-          participants: RoleAccessEnum.Na,
-          rooms: RoleAccessEnum.Na,
-          shelves: RoleAccessEnum.Na,
-          stream: {
-            comments: RoleAccessEnum.Na,
-            content: RoleAccessEnum.Na,
-            mentions: RoleAccessEnum.Na,
-            messages: RoleAccessEnum.Na,
-            root: RoleAccessEnum.Na,
-            savedItems: RoleAccessEnum.Na,
-          },
-          toolBox: {
-            board: RoleAccessEnum.Na,
-            notes: RoleAccessEnum.Na,
-            posts: RoleAccessEnum.Na,
-            root: RoleAccessEnum.Na,
-            tasks: RoleAccessEnum.Na,
-          },
-        },
-        settings: {
-          access: RoleAccessEnum.Na,
-          dashboard: RoleAccessEnum.Na,
-          market: RoleAccessEnum.Na,
-          monetize: RoleAccessEnum.Na,
-          participant: RoleAccessEnum.Na,
-          profile: RoleAccessEnum.Na,
-          root: RoleAccessEnum.Na,
-          blogs: RoleAccessEnum.Na,
-          spaces: RoleAccessEnum.Na,
-        },
-        spaces: {
-          mySpace: RoleAccessEnum.Na,
-          root: RoleAccessEnum.Na,
-          spaceHub: RoleAccessEnum.Na,
-        },
-      },
-      tenantSites: RoleAccessEnum.Na,
-    },
-  };
 
 interface UserRoleContextType {
   currentUserAccess: AccessControlType;

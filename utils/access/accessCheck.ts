@@ -1,8 +1,119 @@
-import { GetMyAccessInfoGlobalQuery } from "@type/graphql";
-import { defaultUserAccess } from "context/UserRoleAccess.context";
+import {
+  AccessControlType,
+  GetMyAccessInfoGlobalQuery,
+  RoleAccessEnum,
+} from "@type/graphql";
 import { accessibleMenu } from "utils/ui/accessibleMenu";
 import { defaultMenuItems } from "utils/access/publicPath";
 import { format } from "date-fns";
+
+// default user access context
+export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGlobal"] =
+  {
+    entityAccess: {
+      library: {
+        apps: RoleAccessEnum.Na,
+        directMessages: RoleAccessEnum.Na,
+        shareScreen: RoleAccessEnum.Na,
+        whisper: RoleAccessEnum.Na,
+        meetups: {
+          call: RoleAccessEnum.Na,
+          meet: RoleAccessEnum.Na,
+          meetNow: RoleAccessEnum.Na,
+          meeting: RoleAccessEnum.Na,
+          permalink: RoleAccessEnum.Na,
+          root: RoleAccessEnum.Na,
+        },
+        participants: RoleAccessEnum.Na,
+        rooms: RoleAccessEnum.Na,
+        shelves: RoleAccessEnum.Na,
+        stream: {
+          comments: RoleAccessEnum.Na,
+          content: RoleAccessEnum.Na,
+          mentions: RoleAccessEnum.Na,
+          messages: RoleAccessEnum.Na,
+          root: RoleAccessEnum.Na,
+          savedItems: RoleAccessEnum.Na,
+        },
+        toolBox: {
+          board: RoleAccessEnum.Na,
+          notes: RoleAccessEnum.Na,
+          posts: RoleAccessEnum.Na,
+          root: RoleAccessEnum.Na,
+          tasks: RoleAccessEnum.Na,
+        },
+      },
+      settings: {
+        access: RoleAccessEnum.Na,
+        dashboard: RoleAccessEnum.Na,
+        market: RoleAccessEnum.Na,
+        monetize: RoleAccessEnum.Na,
+        participant: RoleAccessEnum.Na,
+        profile: RoleAccessEnum.Na,
+        root: RoleAccessEnum.Na,
+        blogs: RoleAccessEnum.Na,
+        spaces: RoleAccessEnum.Na,
+      },
+      spaces: {
+        mySpace: RoleAccessEnum.Na,
+        root: RoleAccessEnum.Na,
+        spaceHub: RoleAccessEnum.Na,
+      },
+    },
+    tenantAccess: {
+      hubAccess: {
+        library: {
+          apps: RoleAccessEnum.Na,
+          directMessages: RoleAccessEnum.Na,
+          shareScreen: RoleAccessEnum.Na,
+          whisper: RoleAccessEnum.Na,
+          meetups: {
+            call: RoleAccessEnum.Na,
+            meet: RoleAccessEnum.Na,
+            meetNow: RoleAccessEnum.Na,
+            meeting: RoleAccessEnum.Na,
+            permalink: RoleAccessEnum.Na,
+            root: RoleAccessEnum.Na,
+          },
+          participants: RoleAccessEnum.Na,
+          rooms: RoleAccessEnum.Na,
+          shelves: RoleAccessEnum.Na,
+          stream: {
+            comments: RoleAccessEnum.Na,
+            content: RoleAccessEnum.Na,
+            mentions: RoleAccessEnum.Na,
+            messages: RoleAccessEnum.Na,
+            root: RoleAccessEnum.Na,
+            savedItems: RoleAccessEnum.Na,
+          },
+          toolBox: {
+            board: RoleAccessEnum.Na,
+            notes: RoleAccessEnum.Na,
+            posts: RoleAccessEnum.Na,
+            root: RoleAccessEnum.Na,
+            tasks: RoleAccessEnum.Na,
+          },
+        },
+        settings: {
+          access: RoleAccessEnum.Na,
+          dashboard: RoleAccessEnum.Na,
+          market: RoleAccessEnum.Na,
+          monetize: RoleAccessEnum.Na,
+          participant: RoleAccessEnum.Na,
+          profile: RoleAccessEnum.Na,
+          root: RoleAccessEnum.Na,
+          blogs: RoleAccessEnum.Na,
+          spaces: RoleAccessEnum.Na,
+        },
+        spaces: {
+          mySpace: RoleAccessEnum.Na,
+          root: RoleAccessEnum.Na,
+          spaceHub: RoleAccessEnum.Na,
+        },
+      },
+      tenantSites: RoleAccessEnum.Na,
+    },
+  };
 
 const GRAPHQL_URL =
   process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || "http://localhost:4000/graphql";
@@ -129,7 +240,7 @@ interface AccessCheckParams {
 
 interface AccessCheckResult {
   hasAccess: boolean;
-  userAccess: any;
+  userAccess: AccessControlType;
   error?: string;
 }
 
