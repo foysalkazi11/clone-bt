@@ -81,10 +81,19 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
           meetupId,
           userId: user?.uId || "",
         });
-        // console.log({ hasAccess, userAccess });
+        const isIncludePublicPath = isPublicPath(
+          pathname,
+          tenant,
+          space,
+          meetupId as string,
+          shelfId,
+          mediaId,
+        );
+
+        // console.log({ hasAccess, isIncludePublicPath });
 
         //If user doesn't have access, redirect to login
-        if (!hasAccess && !isPublicPath(pathname, tenant, space)) {
+        if (!hasAccess && !isIncludePublicPath) {
           return createAccessDeniedRedirect(request, tenant);
         }
       }
