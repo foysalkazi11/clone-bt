@@ -160,10 +160,10 @@ export const useShelves = () => {
     },
     skip: userId ? true : false,
   });
-  console.log({
-    archiveRegular: data?.getAllSpaceArchives,
-    archiveGlobal: archiveGlobalData?.getAllSpaceArchivesGlobal,
-  });
+  // console.log({
+  //   archiveRegular: data?.getAllSpaceArchives,
+  //   archiveGlobal: archiveGlobalData?.getAllSpaceArchivesGlobal,
+  // });
 
   return userId
     ? data?.getAllSpaceArchives || []

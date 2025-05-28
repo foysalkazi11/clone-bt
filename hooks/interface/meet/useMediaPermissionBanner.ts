@@ -38,11 +38,6 @@ export const useMediaPermissionBanner = () => {
     removeBanner,
   ]);
 
-  console.log({
-    cameraPermissionState,
-    microphonePermissionState,
-  });
-
   const getBrowserSettingsURL = () => {
     const isFirefox = navigator.userAgent.indexOf("Firefox") !== -1;
     const isEdge = navigator.userAgent.indexOf("Edg") !== -1;

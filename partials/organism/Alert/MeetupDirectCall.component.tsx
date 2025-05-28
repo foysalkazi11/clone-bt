@@ -372,14 +372,19 @@ const MeetupDirectCall = () => {
     }
     return feedback;
   }, [currentStatus, joiningSoonDelayMinutes]);
+  const switchToVideoRef = React.useRef(false);
 
   const switchToVideo = React.useCallback(async () => {
     const meetupId = currentFeedbackData?.callId;
-    if (!meetupId) return;
+    console.log({ meetupId, switchToVideoRef: switchToVideoRef.current });
 
+    if (!meetupId) return;
+    if (switchToVideoRef.current) return;
     try {
+      switchToVideoRef.current = true;
+      await actions.disableCamera();
+      await actions.disableMicrophone();
       const meetupInfo = await service?.getMeetup(meetupId);
-      console.log({ meetupInfo });
       let participantIds: string[] =
         meetupInfo?.session?.participants?.map(
           (participant) => participant?.userId || "",
@@ -429,6 +434,7 @@ const MeetupDirectCall = () => {
     }
   }, [
     currentFeedbackData?.callId,
+    actions,
     service,
     handleCreateChatId,
     callerData?.userId,
@@ -523,7 +529,7 @@ const MeetupDirectCall = () => {
               currentFeedbackData?.receiverId || receiverData?.userId,
             userId: currentFeedbackData?.callerId || callerData?.userId,
           });
-          await switchToVideo();
+          // await switchToVideo();
         } catch (error) {
           console.log(error);
         }
@@ -627,7 +633,7 @@ const MeetupDirectCall = () => {
         }
         // sendMessage("Message");
       },
-      switchToVideo: switchToVideo,
+      switchToVideo,
 
       isInAlreadyMeetup: false,
       indicatorIcon: faPhone,
@@ -821,8 +827,7 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         icon: faWebcam,
         // isSelected: "TIMER" === meetupTimer,
         handler: async () =>
-          directCallProps?.switchToVideo &&
-          (await directCallProps?.switchToVideo()),
+          directCallProps?.switchToVideo && directCallProps?.switchToVideo(),
       },
       {
         title: "Screen Share",
