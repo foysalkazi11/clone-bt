@@ -376,7 +376,7 @@ const MeetupDirectCall = () => {
 
   const switchToVideo = React.useCallback(async () => {
     const meetupId = currentFeedbackData?.callId;
-    console.log({ meetupId, switchToVideoRef: switchToVideoRef.current });
+    // console.log({ meetupId, switchToVideoRef: switchToVideoRef.current });
 
     if (!meetupId) return;
     if (switchToVideoRef.current) return;
@@ -385,6 +385,7 @@ const MeetupDirectCall = () => {
       await actions.disableCamera();
       await actions.disableMicrophone();
       const meetupInfo = await service?.getMeetup(meetupId);
+
       let participantIds: string[] =
         meetupInfo?.session?.participants?.map(
           (participant) => participant?.userId || "",
@@ -396,17 +397,15 @@ const MeetupDirectCall = () => {
       //       ? JSON.parse(participant.metadata)?.userId || ""
       //       : "",
       //   ) || [].filter((p) => Boolean(p));
-      // console.log({ participantIds });
 
       const chatId = await handleCreateChatId(
         participantIds?.length
           ? participantIds
           : [callerData?.userId || "", receiverData?.userId || ""],
       );
-
       router.push(
         navigation.toSpace({
-          space: "home",
+          // space: "home",
           page: routes.library.meetups,
           extension: [meetupId, "stream"],
           queryParams: { chatId: chatId?.createNewChat || "" },
@@ -875,20 +874,25 @@ const Banner = withMeetupParticipantProvider((props: BannerProps) => {
         handler: directCallProps?.onLeaveMeeting,
         iconColor: "#EF4444",
       },
-      {
-        title: "End For All",
-        icon: faRectangleXmark,
-        // isSelected: "TIMER" === meetupTimer,
-        handler: directCallProps?.onLeaveMeetingForAll,
-        iconColor: "#EF4444",
-      },
+      ...(participantState.userInfo?.permissions?.canCloseMeetForAll
+        ? [
+            {
+              title: "End For All",
+              icon: faRectangleXmark,
+              // isSelected: "TIMER" === meetupTimer,
+              handler: directCallProps?.onLeaveMeetingForAll,
+              iconColor: "#EF4444",
+            },
+          ]
+        : []),
     ];
     return menu;
   }, [
-    directCallProps,
     state.isScreenShared,
     state.isMicrophoneEnabled,
     participantState.isPaused,
+    participantState.userInfo?.permissions?.canCloseMeetForAll,
+    directCallProps,
     actions,
   ]);
 

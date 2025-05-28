@@ -311,6 +311,15 @@ export async function checkUserAccess({
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+  const input = {
+    tenantId: tenant,
+    spaceId: space,
+    roomId: pathname.includes("/rooms/")
+      ? pathname.split("/rooms/")[1]?.split("/")[0] || ""
+      : "",
+    meetId: "",
+    userId: userId,
+  };
 
   try {
     const fetchOptions: RequestInit = {
@@ -325,15 +334,7 @@ export async function checkUserAccess({
       body: JSON.stringify({
         query: GET_MY_ACCESS_INFO_GLOBAL,
         variables: {
-          input: {
-            tenantId: tenant,
-            spaceId: space,
-            roomId: pathname.includes("/rooms/")
-              ? pathname.split("/rooms/")[1]?.split("/")[0] || ""
-              : "",
-            meetId: "",
-            userId: userId,
-          },
+          input,
         },
       }),
       signal: controller.signal,
