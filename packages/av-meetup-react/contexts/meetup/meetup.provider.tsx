@@ -29,7 +29,6 @@ import {
   MeetupDataStreamEventsTopics,
   AVSessionUpdateState,
   AVStorageMap,
-  DataStreamRoomInterface,
   LeaveMeetupResponse,
   MeetupActions,
   MeetupDataStreamRoomEvents,
@@ -39,6 +38,7 @@ import {
   MeetupParticipantMetadata,
   MeetupRoomMetadata,
   MeetupState,
+  PreviewBlurLevel,
 } from "../../types";
 import { encoder } from "../../utility/helpers";
 import { MeetupContext } from "./meetup.context";
@@ -63,9 +63,14 @@ import {
   AVMeetupParticipantRoleType,
 } from "@av-meetup-core/enums";
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
-import { DataPacket_Kind } from "@livekit/protocol";
 import { MeetupAudioStreams } from "@av-meetup-react/components";
 import Pusher from "pusher-js";
+import {
+  BackgroundBlur,
+  BackgroundOptions,
+  ProcessorWrapper,
+  VirtualBackground,
+} from "@livekit/track-processors";
 
 interface MeetupProviderProps {
   tenantId?: string;
@@ -512,6 +517,9 @@ export class MeetupProvider extends Component<
     defaultCamera,
     defaultMicrophone,
     defaultSpeaker,
+    backgroundType,
+    blurLevel,
+    virtualBackgroundUrl,
   }: AVSessionUpdateState) {
     this.storage?.setItem("session-state", {
       isCameraEnabled:
@@ -525,6 +533,10 @@ export class MeetupProvider extends Component<
         this.state.externalState.activeDeviceMap.microphone,
       defaultSpeaker:
         defaultSpeaker ?? this.state.externalState.activeDeviceMap.speaker,
+      backgroundType: backgroundType ?? this.state.externalState.backgroundType,
+      blurLevel: blurLevel ?? this.state.externalState.blurLevel,
+      virtualBackgroundUrl:
+        virtualBackgroundUrl ?? this.state.externalState.virtualBackgroundUrl,
     });
   }
 
@@ -593,6 +605,78 @@ export class MeetupProvider extends Component<
     });
   }
 
+  blurRadiusMap = {
+    none: 0,
+    light: 8,
+    medium: 15,
+    strong: 22,
+  } as const;
+
+  private applyVirtualBackgroundProcessor = async (
+    url: string,
+  ): Promise<ProcessorWrapper<BackgroundOptions>> => {
+    console.log(
+      `[PreviewProvider] Creating virtual background processor with URL: ${url}`,
+    );
+    return VirtualBackground(url);
+  };
+
+  private applyBlurProcessor = async (
+    level: PreviewBlurLevel,
+  ): Promise<ProcessorWrapper<BackgroundOptions> | null> => {
+    if (level === null) {
+      console.log("[PreviewProvider] No blur level set, skipping processor.");
+      return null;
+    }
+
+    const radius = this.blurRadiusMap[level];
+    console.log(
+      `[PreviewProvider] Creating blur processor with radius: ${radius}`,
+    );
+
+    return BackgroundBlur(radius);
+  };
+
+  private applyFilters = async (tracks: LocalTrack<Track.Kind>[]) => {
+    const cameraTrack = tracks.find(
+      (item) => item.source === Track.Source.Camera,
+    );
+    if (!cameraTrack) return;
+
+    const stored = this.storage?.getItem("session-state");
+    console.log("[meetup-participant-provider] Loaded settings:", stored);
+    if (!stored) return;
+
+    console.log("stored session state: ", stored);
+    const { backgroundType, blurLevel, virtualBackgroundUrl } = stored;
+    console.log("Parsed session state:", {
+      backgroundType,
+      blurLevel,
+      virtualBackgroundUrl,
+    });
+
+    await cameraTrack.stopProcessor();
+
+    let processor = null;
+
+    if (backgroundType === "blur" && blurLevel) {
+      processor = await this.applyBlurProcessor(blurLevel);
+    } else if (backgroundType === "virtual" && virtualBackgroundUrl) {
+      processor =
+        await this.applyVirtualBackgroundProcessor(virtualBackgroundUrl);
+    }
+
+    if (processor) {
+      console.log("[PreviewProvider] Applying processor", processor);
+      await cameraTrack.setProcessor(processor);
+      console.log("[PreviewProvider] Processor applied to track");
+    } else {
+      console.log(
+        "[PreviewProvider] No processor was created, skipping application",
+      );
+    }
+  };
+
   async setupRoomAndTracks(
     isAudioEnabled?: boolean,
     isVideoEnabled?: boolean,
@@ -603,7 +687,7 @@ export class MeetupProvider extends Component<
     return new Promise(async (resolve) => {
       let { room, localTracks } = this.state.externalState;
 
-      // Initialize room if it doesn't exist
+      // Initialize the room if it doesn't exist
       room = room || new Room({ stopLocalTrackOnUnpublish: true });
       const participantSession = this.storage?.getItem("session-state");
 
@@ -664,6 +748,10 @@ export class MeetupProvider extends Component<
       };
 
       const newTracks = await room.localParticipant.createTracks(options);
+
+      console.log("Applying filters to tracks: ", newTracks);
+      await this.applyFilters(newTracks);
+      console.log("Filters applied to tracks: ", newTracks);
 
       this.setState(
         (state) => ({
@@ -1466,29 +1554,40 @@ export class MeetupProvider extends Component<
       try {
         const participantSession = this.storage?.getItem("session-state");
 
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            isCameraEnabled: participantSession?.isCameraEnabled ?? false,
-            isMicrophoneEnabled:
-              participantSession?.isMicrophoneEnabled ?? false,
-            activeDeviceMap: {
-              ...prevState.externalState.activeDeviceMap,
-              camera: participantSession?.defaultCamera,
-              microphone: participantSession?.defaultMicrophone,
-              speaker: participantSession?.defaultSpeaker,
+        this.setState(
+          (prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+              backgroundType: participantSession?.backgroundType,
+              virtualBackgroundUrl: participantSession?.virtualBackgroundUrl,
+              blurLevel: participantSession?.blurLevel,
+              isMicrophoneEnabled:
+                participantSession?.isMicrophoneEnabled ?? false,
+              activeDeviceMap: {
+                ...prevState.externalState.activeDeviceMap,
+                camera: participantSession?.defaultCamera,
+                microphone: participantSession?.defaultMicrophone,
+                speaker: participantSession?.defaultSpeaker,
+              },
             },
+          }),
+          () => {
+            this.updateSessionState({
+              isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+              isMicrophoneEnabled:
+                participantSession?.isMicrophoneEnabled ?? false,
+              defaultCamera: participantSession?.defaultCamera,
+              defaultMicrophone: participantSession?.defaultMicrophone,
+              defaultSpeaker: participantSession?.defaultSpeaker,
+              backgroundType: participantSession?.backgroundType,
+              blurLevel: participantSession?.blurLevel,
+              virtualBackgroundUrl: participantSession?.virtualBackgroundUrl,
+            });
           },
-        }));
+        );
 
         // Update session state with camera and microphone availability
-        this.updateSessionState({
-          isCameraEnabled: participantSession?.isCameraEnabled ?? false,
-          isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
-          defaultCamera: participantSession?.defaultCamera,
-          defaultMicrophone: participantSession?.defaultMicrophone,
-          defaultSpeaker: participantSession?.defaultSpeaker,
-        });
 
         const response = await this.meetupService.joinMeetup(id, spaceId);
         console.log("checking response", response);
