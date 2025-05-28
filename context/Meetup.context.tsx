@@ -398,7 +398,7 @@ const MeetupContextProvider: React.FC<{
         ),
       );
     }
-    // console.log({ updateMeetup: meetup });
+    console.log({ updateMeetup: meetup });
 
     // if (meetup?.status === AVMeetupModeStatus.Closed) {
     //   removeMeetup(meetup);
