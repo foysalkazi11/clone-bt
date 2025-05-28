@@ -61,7 +61,6 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     ] as string;
     const userProfiles = JSON.parse(profile);
     const user = userProfiles[tenant];
-    console.log({ userProfiles, user });
 
     // We are not allowing users to visit auth related pages if the user is logged in and exist in this tenant
     if (user && isAuthPath(pathname, tenant)) {
@@ -69,20 +68,25 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     }
 
     // If the user exists in this tenant and is logged in
-    if (user) {
-      const { hasAccess, userAccess } = await checkUserAccess({
-        token,
-        tenant,
-        space: space as string,
-        pathname,
-        meetupId,
-        userId: user?.uId || "",
-      });
-      // console.log({ hasAccess, userAccess });
+    if (user?.uId) {
+      const isProtectedPage = defaultMenuItems?.some((page) =>
+        pathname.includes(page?.link),
+      );
+      if (isProtectedPage) {
+        const { hasAccess, userAccess } = await checkUserAccess({
+          token,
+          tenant,
+          space: space as string,
+          pathname,
+          meetupId,
+          userId: user?.uId || "",
+        });
+        // console.log({ hasAccess, userAccess });
 
-      //If user doesn't have access, redirect to login
-      if (!hasAccess && !isPublicPath(pathname, tenant, space)) {
-        return createAccessDeniedRedirect(request, tenant);
+        //If user doesn't have access, redirect to login
+        if (!hasAccess && !isPublicPath(pathname, tenant, space)) {
+          return createAccessDeniedRedirect(request, tenant);
+        }
       }
 
       response.headers.set("id", user?.uId);
