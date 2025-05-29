@@ -1,10 +1,6 @@
 import { ApolloCache, useMutation } from "@apollo/client";
 import { EDIT_A_MEET_FOR_STREAM } from "@graphql/meetup.graphql";
-import {
-  CreateEditMeetStreamInput,
-  EditMeetStreamInput,
-  MeetStatusEnum,
-} from "@type/graphql";
+import { EditMeetStreamInput } from "@type/graphql";
 import { useParams } from "next/navigation";
 
 const useUpdateMeetStream = () => {

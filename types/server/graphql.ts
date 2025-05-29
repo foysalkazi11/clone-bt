@@ -737,6 +737,7 @@ export type CreateEditMeetStreamInput = {
   participants?: InputMaybe<Array<Scalars["String"]["input"]>>;
   scheduleMeetMembers?: InputMaybe<Array<ScheduleMessageMemberInput>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
+  sendEmail?: InputMaybe<Scalars["Boolean"]["input"]>;
   shelfIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
@@ -1785,6 +1786,7 @@ export type GetAllMediaDataByArchiveIdForHub = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetAllMeetupsForASpaceInput = {
@@ -4218,8 +4220,10 @@ export type Query = {
    */
   getAllMediaDataByArchiveId: MediaVersionTypesWithNextToken;
   getAllMediaDataByArchiveIdsForHub: MediaVersionTypesWithNextToken;
+  getAllMediaDataByArchiveIdsForHubGlobal: MediaVersionTypesWithNextToken;
   getAllMediaTags: Array<Scalars["String"]["output"]>;
   getAllMediaTagsForAArchive: Array<Scalars["String"]["output"]>;
+  getAllMediaTagsGlobal: Array<Scalars["String"]["output"]>;
   getAllMediaWithPointer: MediaVersionWithPrevAndNextToken;
   getAllMembersOfAContent: Array<UserProfile>;
   getAllMembersOfASpace: UsersWithPagination;
@@ -4517,12 +4521,20 @@ export type QueryGetAllMediaDataByArchiveIdsForHubArgs = {
   input: GetAllMediaDataByArchiveIdForHub;
 };
 
+export type QueryGetAllMediaDataByArchiveIdsForHubGlobalArgs = {
+  input: GetAllMediaDataByArchiveIdForHub;
+};
+
 export type QueryGetAllMediaTagsArgs = {
   input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetAllMediaTagsForAArchiveArgs = {
   spaceArchiveId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllMediaTagsGlobalArgs = {
+  input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetAllMediaWithPointerArgs = {
@@ -5121,6 +5133,7 @@ export type ScheduleMessageSetting = {
   description?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["String"]["output"]>;
   durationUnit?: Maybe<DurationUnitEnum>;
+  endDate?: Maybe<Scalars["String"]["output"]>;
   recurring?: Maybe<Scalars["String"]["output"]>;
   time?: Maybe<Scalars["String"]["output"]>;
   weekdays?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
@@ -5131,6 +5144,7 @@ export type ScheduleMessageSettingInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["String"]["input"]>;
   durationUnit?: InputMaybe<DurationUnitEnum>;
+  endDate?: InputMaybe<Scalars["String"]["input"]>;
   recurring?: InputMaybe<Scalars["String"]["input"]>;
   time?: InputMaybe<Scalars["String"]["input"]>;
   weekdays?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
@@ -10326,6 +10340,7 @@ export type GetAScheduleMeetupDetailsViewQuery = {
       recurring?: string | null;
       weekdays?: Array<string | null> | null;
       durationUnit?: DurationUnitEnum | null;
+      endDate?: string | null;
     } | null;
     scheduleMeetMembers?: Array<{
       __typename?: "ScheduleMessageMemberType";
@@ -29809,6 +29824,10 @@ export const GetAScheduleMeetupDetailsViewDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "durationUnit" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "endDate" },
                       },
                     ],
                   },
