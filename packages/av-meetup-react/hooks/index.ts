@@ -7,6 +7,7 @@ export * from "./useOnActivityStatusChange";
 export * from "./useOnMeetupEndReminder";
 export * from "./useMediaDevicesPermissions";
 export * from "./useMuteControl";
-export * from './useDirectCallNotifications'
-export * from './useDmMeetNotifications'
-export * from "./useWhisperCalling"
+export * from "./useDirectCallNotifications";
+export * from "./useDmMeetNotifications";
+export * from "./useWhisperCalling";
+export * from "./useBrowserStorage";

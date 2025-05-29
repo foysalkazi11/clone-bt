@@ -424,8 +424,8 @@ export const useToCreateDirectCallMeetup = () => {
     const dataCreateDC: CreateDirectCallDto = {
       spaceId: (space as string) || "",
       roomId: isRoom ? (room as string) : "",
-      // title: `${member?.displayName || ""} and ${name || ""} `,
-      // description: `Meeting with ${member?.displayName} and ${name || ""}`,
+      title: `${member?.displayName || ""} and ${name || ""} `,
+      description: `Meeting with ${member?.displayName} and ${name || ""}`,
       // type: AVMeetupType.DirectCall,
       to: participants?.length
         ? [...participants]

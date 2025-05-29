@@ -1,4 +1,8 @@
 import { LocalTrack, Track } from "livekit-client";
+import {
+  PreviewBackgroundType,
+  PreviewBlurLevel,
+} from "@av-meetup-react/types/session-storage-type";
 
 interface ActiveDeviceMap {
   microphone: string;
@@ -12,6 +16,9 @@ export interface PreviewState {
   activeDeviceMap: Partial<ActiveDeviceMap>;
   localTracks: LocalTrack<Track.Kind>[];
   microphoneLevel: number;
+  backgroundType: PreviewBackgroundType;
+  blurLevel: PreviewBlurLevel;
+  virtualBackgroundUrl: string | undefined;
 }
 
 export interface PreviewActions {
@@ -23,4 +30,7 @@ export interface PreviewActions {
   switchMicrophoneDevice(deviceId: string): void;
   switchSpeakerDevice(deviceId: string): void;
   exitPreview(): void;
+  updateBackgroundType(value: "none" | "blur" | "virtual"): Promise<void>;
+  updateBlurLevel(value: null | "light" | "medium" | "strong"): Promise<void>;
+  updateVirtualBackgroundUrl(url: string | undefined): Promise<void>;
 }
