@@ -14,6 +14,7 @@ import {
   RoomEvent,
   Track,
   DataPublishOptions,
+  AudioPresets,
 } from "livekit-client";
 
 import {
@@ -467,7 +468,11 @@ export class MeetupProvider extends Component<
         if (track.kind === Track.Kind.Video && !track.isMuted) {
           await room.localParticipant.publishTrack(track);
         } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
-          await room.localParticipant.publishTrack(track);
+          await room.localParticipant.publishTrack(track, {
+            audioPreset: AudioPresets.speech,
+            dtx: false,
+            red: false,
+          });
         }
       }
 
@@ -560,7 +565,12 @@ export class MeetupProvider extends Component<
   async getAudioTrackById(deviceId: string): Promise<LocalTrack | undefined> {
     if (this.room) {
       const options: CreateLocalTracksOptions = {
-        audio: { deviceId: { exact: deviceId } },
+        audio: {
+          deviceId: { exact: deviceId },
+          noiseSuppression: false,
+          echoCancellation: false,
+          channelCount: 2,
+        },
       };
       const localTracks =
         await this.room?.localParticipant.createTracks(options);
@@ -734,8 +744,12 @@ export class MeetupProvider extends Component<
                     participantSession?.defaultMicrophone ??
                     audioDevice?.deviceId,
                 },
+                noiseSuppression: false,
+                echoCancellation: false,
+                channelCount: 2,
               }
             : false,
+
         video:
           videoEnabled && videoDevice.deviceId !== ""
             ? {
@@ -794,7 +808,11 @@ export class MeetupProvider extends Component<
             if (track.kind === Track.Kind.Video && !track.isMuted) {
               await room.localParticipant.publishTrack(track);
             } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
-              await room.localParticipant.publishTrack(track);
+              await room.localParticipant.publishTrack(track, {
+                audioPreset: AudioPresets.speech,
+                dtx: false,
+                red: false,
+              });
             }
           }
         }
@@ -1094,7 +1112,11 @@ export class MeetupProvider extends Component<
 
       if (audioTrack) {
         if (this.room && this.room.localParticipant && this.isConnected) {
-          await this.room.localParticipant.publishTrack(audioTrack);
+          await this.room.localParticipant.publishTrack(audioTrack, {
+            audioPreset: AudioPresets.speech,
+            dtx: false,
+            red: false,
+          });
 
           if (oldAudioTrack) {
             await this.room.localParticipant.unpublishTrack(oldAudioTrack);
@@ -1255,14 +1277,23 @@ export class MeetupProvider extends Component<
         deviceId: {
           exact: participantSession?.defaultMicrophone ?? audioDevice?.deviceId,
         },
+        noiseSuppression: false,
+        echoCancellation: false,
+        channelCount: 2,
       });
+
+      console.log("audioTrack in meetup provider", audioTrack);
 
       const newTracks = localTracks.filter(
         (track) => track.kind !== Track.Kind.Audio,
       );
 
       if (audioTrack) {
-        await room.localParticipant.publishTrack(audioTrack);
+        await room.localParticipant.publishTrack(audioTrack, {
+          audioPreset: AudioPresets.speech,
+          dtx: false,
+          red: false,
+        });
         await room.localParticipant.setMicrophoneEnabled(true);
 
         this.updateSessionState({ isMicrophoneEnabled: true });

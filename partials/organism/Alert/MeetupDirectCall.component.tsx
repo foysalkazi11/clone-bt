@@ -111,7 +111,7 @@ const MeetupDirectCall = () => {
     end,
     hold,
     joinSoon,
-    joincall,
+    joinCall,
     CallNavigateToVideo,
     hangup,
   } = useDirectCallNotifications({
@@ -467,7 +467,7 @@ const MeetupDirectCall = () => {
         userSide === "Caller"
           ? async () => {
               endRingtone();
-              await joincall({
+              await joinCall({
                 callId: currentFeedbackData?.callId,
                 callerId:
                   callerData?.userId || currentFeedbackData?.caller?.userId,
@@ -645,7 +645,7 @@ const MeetupDirectCall = () => {
     callerData?.displayName,
     switchToVideo,
     endRingtone,
-    joincall,
+    joinCall,
     currentFeedbackData?.callId,
     currentFeedbackData?.caller?.userId,
     currentFeedbackData?.receiver?.userId,
