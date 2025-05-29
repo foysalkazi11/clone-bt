@@ -7,12 +7,15 @@ import routes from "routes";
 
 const useShelfPreviews = () => {
   const navigate = useNavigation();
-  const params = useParams<Params & { archiveId: string; mediaId: string }>();
+  const params = useParams<
+    Params & { archiveId: string; mediaId: string; shelfId: string }
+  >();
 
   const [getSurroundingElements] = useLazyQuery(GET_SHELF_THUMBNAILS, {
     variables: {
       input: {
-        archiveIds: params.space === "home" ? [] : [params.archiveId],
+        archiveIds:
+          params.space === "home" ? [] : [params?.archiveId || params?.shelfId],
         mediaId: params.mediaId,
         limit: 3,
         nextToken: "",

@@ -228,7 +228,16 @@ const ShelfFilter = () => {
                         if (isMobile) {
                           closePanel("right");
                         }
-                        dispatch({ type: "SET_SHELVES", payload: shelf._id });
+
+                        filters?.shelves === shelf._id
+                          ? dispatch({
+                              type: "REMOVE_SHELVES",
+                              payload: shelf._id,
+                            })
+                          : dispatch({
+                              type: "SET_SHELVES",
+                              payload: shelf._id,
+                            });
                       }}
                     >
                       <td className="py-2">

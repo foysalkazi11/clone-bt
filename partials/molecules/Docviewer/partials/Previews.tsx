@@ -21,11 +21,15 @@ const Thumbnails = () => {
 
   const [isRolling, setIsRolling] = useState(false);
   const [showPreviews, setShowPreviews] = useState(false);
-  const params = useParams<Params & { archiveId: string; mediaId: string }>();
+  const params = useParams<
+    Params & { archiveId: string; mediaId: string; shelfId: string }
+  >();
+
   const { data, loading, fetchMore } = useQuery(GET_SHELF_THUMBNAILS, {
     variables: {
       input: {
-        archiveIds: params.space === "home" ? [] : [params.archiveId],
+        archiveIds:
+          params.space === "home" ? [] : [params?.archiveId || params?.shelfId],
         mediaId: params.mediaId,
         limit: 10,
         nextToken: "",
