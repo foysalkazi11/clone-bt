@@ -55,7 +55,7 @@ const cache: InMemoryCacheConfig = {
             "$fileType",
             "$userId",
             "$tags",
-            "archiveIds",
+            "$archiveIds",
           ],
           merge(existing: HubShelfContent, incoming: HubShelfContent) {
             return {

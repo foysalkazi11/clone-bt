@@ -26,6 +26,7 @@ export type FilterAction =
   | { type: "SET_TYPE"; payload: MediaTypeEnum }
   | { type: "SET_FILETYPE"; payload: string }
   | { type: "SET_SHELVES"; payload: string }
+  | { type: "REMOVE_SHELVES"; payload: string }
   | { type: "SET_TAGS"; payload: string[] }
   | { type: "SET_COLLECTION"; payload: SmartCollectionEnum }
   | { type: "SET_DATE"; payload: DateRange }
@@ -47,6 +48,8 @@ function filterReducer(
       return { ...state, fileType: action.payload };
     case "SET_SHELVES":
       return { ...state, shelves: action.payload };
+    case "REMOVE_SHELVES":
+      return { ...state, shelves: "" };
     case "SET_TAGS":
       return { ...state, tags: action.payload };
     case "SET_COLLECTION":

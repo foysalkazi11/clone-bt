@@ -11,6 +11,8 @@ import useSwipe from "library/swipeable";
 import { Fragment } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
 import { useRouter } from "next/navigation";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const MediaPage = (props: PageProps) => {
   const router = useRouter();
@@ -25,6 +27,7 @@ const MediaPage = (props: PageProps) => {
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
   });
+  const navigate = useNavigation();
 
   const { data } = useGetAMediaData(props.params.mediaId);
   return (
@@ -45,7 +48,9 @@ const MediaPage = (props: PageProps) => {
           // mediaId={mediaId} // Commented out to avoid error
           show={false}
           onShow={() => {}}
-          onHide={() => router.back()}
+          onHide={() =>
+            router.push(navigate.toSpace({ page: routes.library.shelves }))
+          }
         />
       </main>
       <Panel
