@@ -9,7 +9,6 @@ import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchPartic
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useMeetupContext } from "context/Meetup.context";
 import useUpdateMeetStream from "hooks/api/useUpdateMeetStatus";
-import { CreateEditMeetStreamInput } from "@type/graphql";
 import useUpdateCacheMessage from "@atomic/organism/Threads/hooks/useUpdateCacheMessage";
 import notification from "library/notification";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";

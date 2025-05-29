@@ -566,6 +566,7 @@ const ScheduleMeetup = ({
           weekdays: dataToSend.recurrence?.weeklyDays,
           time: value?.time || "",
           durationUnit: DurationUnitEnum[value.durationUnit],
+          endDate: value?.endByDate || "",
         },
       };
       const inputForCreateNewStream: MeetForStreamInput = {
@@ -577,6 +578,7 @@ const ScheduleMeetup = ({
       };
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
+        sendEmail: true,
         // shelfIds: [],
         //users: selectedUsers?.map((user) => user?._id),
         // meetStatus: MeetStatusEnum.Created,

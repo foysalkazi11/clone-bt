@@ -172,6 +172,7 @@ export const GET_A_SCHEDULE_MEETUP_DETAILS_VIEW = gql(`
       recurring
       weekdays
       durationUnit
+      endDate
     }
 		scheduleMeetMembers{
 			userId{
