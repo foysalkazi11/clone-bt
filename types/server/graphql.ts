@@ -728,6 +728,7 @@ export type CreateEditMediaFileInput = {
 
 export type CreateEditMeetStreamInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
+  hasRescheduled?: InputMaybe<Scalars["Boolean"]["input"]>;
   isScheduleMeetup?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetNowEndTime?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   meetStatus?: InputMaybe<MeetStatusEnum>;
@@ -2826,6 +2827,7 @@ export type MemberInputSubscription = {
 export type MentionListFilter = {
   includeMe?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -6312,6 +6314,7 @@ export type UserProfile = {
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
+  disabled?: Maybe<Scalars["Boolean"]["output"]>;
   displayName: Scalars["String"]["output"];
   email?: Maybe<Scalars["String"]["output"]>;
   firstName?: Maybe<Scalars["String"]["output"]>;
@@ -10614,6 +10617,7 @@ export type GetUserMentionListQuery = {
     email?: string | null;
     image?: string | null;
     isInMeet?: boolean | null;
+    disabled?: boolean | null;
   }>;
 };
 
@@ -30828,6 +30832,7 @@ export const GetUserMentionListDocument = {
                 { kind: "Field", name: { kind: "Name", value: "email" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "disabled" } },
               ],
             },
           },

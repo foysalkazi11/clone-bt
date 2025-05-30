@@ -23,7 +23,6 @@ import {
   GetAScheduleMeetupInviteListQuery,
 } from "@type/graphql";
 import useCreateNewMeetingInvite from "hooks/api/meetup/useCreateNewMeetingInvite";
-import useGetScheduleMeetupInfo from "../useGetScheduleMeetupInfo";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -52,13 +51,18 @@ const Invite = ({
   const [resendMessageLoading, setResendMessageLoading] = React.useState(false);
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   const debounceValue = useDebounce(inputValue, 300);
-  const { data } = useToGetMentionList(debounceValue, true, "home");
+  const { data } = useToGetMentionList(
+    debounceValue,
+    true,
+    "home",
+    editMeetupId || "",
+  );
   const [handleResendMessageToMeetupInvite] = useMutation(
     SEND_MESSAGES_TO_MEET_PARTICIPANTS,
   );
   const [rowSelection, setRowSelection] = React.useState({});
   const [messageParticipant, setMessageParticipant] = React.useState(false);
-  //console.log({ message });
+
   const createMeetingInvite = useCreateNewMeetingInvite();
 
   // selected user

@@ -26,7 +26,6 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import notification from "library/notification";
 import getUserName from "utils/string/userName";
 import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
-import useToGetMentionList from "hooks/api/useToGetMentionList";
 
 const inviteSchema = z.object({
   email: z.string().email(),

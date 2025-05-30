@@ -6,8 +6,6 @@ import Select, {
   TOption,
 } from "@atomic/pages/toolbox/tasks/partials/forms/Select";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
-import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
-import { GET_MY_SPACES } from "@graphql/space.graphql";
 import { GET_STORY_OPTIONS } from "@graphql/tasks.graphql";
 import { GET_USER_LIST } from "@graphql/user.graphql";
 import {

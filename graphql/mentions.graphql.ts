@@ -38,6 +38,7 @@ export const GET_MENTION_SUGGESTION = gql(`
       email
       image
       isInMeet
+      disabled
     }
   }
 `);

@@ -579,6 +579,7 @@ const ScheduleMeetup = ({
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
         sendEmail: true,
+        hasRescheduled: currentMeetup?.status === AVMeetupModeStatus.Closed,
         // shelfIds: [],
         //users: selectedUsers?.map((user) => user?._id),
         // meetStatus: MeetStatusEnum.Created,
