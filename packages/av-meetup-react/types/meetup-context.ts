@@ -33,6 +33,10 @@ import {
   MeetupDataStreamEventsRoomMessage,
   MeetupDataStreamRoomEvents,
 } from "@av-meetup-react/types/meetup-data-streams-room";
+import {
+  PreviewBackgroundType,
+  PreviewBlurLevel,
+} from "@av-meetup-react/types/session-storage-type";
 
 export interface RoomInput {
   name: string;
@@ -74,6 +78,9 @@ export interface MeetupState {
   isPreviewActive: boolean;
   session?: AVMeetupSession;
   dataChannel: Omit<RxTypedEmitter<MeetupDataStreamEventsRoomMessage>, "emit">;
+  backgroundType?: PreviewBackgroundType;
+  blurLevel?: PreviewBlurLevel | "none";
+  virtualBackgroundUrl?: string | "none";
 }
 
 export interface CreateTokenResponse {
