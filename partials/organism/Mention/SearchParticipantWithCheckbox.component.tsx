@@ -1,6 +1,6 @@
 "use client";
 import { TippyPopover } from "library/tippy";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styles from "./SearchParticipantWithCheckbox.module.scss";
 
 import getUserName from "utils/string/userName";
@@ -13,9 +13,10 @@ import Tag from "@atomic/atoms/Tag/Tag.component";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
 import { RoleType } from "@type/graphql";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { faPaperPlane } from "@fortawesome/pro-light-svg-icons";
+import { faCircleCheck, faPaperPlane } from "@fortawesome/pro-light-svg-icons";
 import Status from "@atomic/atoms/Status/Status.component";
 import useGetUserOnlineStatue from "hooks/api/user/useGetUserOnlineStatus";
+import Icon from "@atomic/atoms/Icon/Icon.component";
 
 type TUser = {
   _id: string;
@@ -26,6 +27,7 @@ type TUser = {
   image?: string | null;
   role?: RoleType | null;
   isInMeet?: boolean | null;
+  disabled?: boolean | null;
 };
 
 interface MentionInputProps {
@@ -52,6 +54,7 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
   const [showUserList, setShowUserList] = useState<boolean>(false); // Show/Hide popover
   const { space, tenant } = useParams();
   const status = useGetUserOnlineStatue();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // useEffect(() => {
   //   if (users.length) {
@@ -103,8 +106,8 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
   const handleUserSelect = (user: TUser) => {
     //console.log({ handleUserSelect: user });
 
-    if (isUserExist(user)) {
-      notification("info", "User already selected");
+    if (isUserExist(user) || user?.disabled) {
+      notification("warning", "User already selected");
     } else {
       setSelectedUsers([...selectedUsers, user]); // Add selected user to the list
       setInputValue(""); // Clear input after selection
@@ -137,6 +140,8 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
         },
       ]);
       setInputValue(""); // Clear input after selection
+      setShowUserList(false);
+      inputRef.current?.blur(); // Remove focus from input
     }
   };
 
@@ -162,35 +167,45 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
           content={
             <ul className={styles["user-list"]}>
               {users.length > 0 ? (
-                users.map((user, index) => (
-                  <li key={index} className={styles["user-item"]}>
-                    <Checkbox
-                      checked={isUserExist(user)}
-                      value={user?._id}
-                      className={styles.checkbox}
-                      onChange={(e) => handleChange(e, user)}
-                    />
-                    <Avatar
-                      size="1.5625rem"
-                      src={imagePaths.profile(
-                        tenant as string,
-                        user?._id,
-                        "avatar",
-                        true,
+                users.map((user, index) => {
+                  const isMeetInvited = user?.disabled;
+                  return (
+                    <li key={index} className={styles["user-item"]}>
+                      <Checkbox
+                        checked={isUserExist(user)}
+                        value={user?._id}
+                        className={styles.checkbox}
+                        onChange={(e) => handleChange(e, user)}
+                      />
+                      <Avatar
+                        size="1.5625rem"
+                        src={imagePaths.profile(
+                          tenant as string,
+                          user?._id,
+                          "avatar",
+                          true,
+                        )}
+                      />
+                      <span className={styles["user-list__displayName"]}>
+                        {user.displayName}
+                      </span>
+                      {/* <span>-</span> */}
+                      <Status
+                        online={status[user?._id]?.isInMeet || false}
+                        size="small"
+                        className="ml-1 mr-1"
+                      />
+                      <span>{getUserName(user)}</span>{" "}
+                      {isMeetInvited && (
+                        <Icon
+                          className="ml-2"
+                          icon={faCircleCheck}
+                          color="var(--color-accepted)"
+                        />
                       )}
-                    />
-                    <span className={styles["user-list__displayName"]}>
-                      {user.displayName}
-                    </span>
-                    {/* <span>-</span> */}
-                    <Status
-                      online={status[user?._id]?.isInMeet || false}
-                      size="small"
-                      className="ml-1 mr-1"
-                    />
-                    <span>{getUserName(user)}</span>
-                  </li>
-                ))
+                    </li>
+                  );
+                })
               ) : (
                 <li className={styles["no-user"]}>No users found</li>
               )}
@@ -236,14 +251,12 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
               ))}
               <Textfield
                 type="text"
-                //   className={styles["input-field"]}
+                ref={inputRef}
                 onKeyDown={handleKeyPress}
                 onFocus={handleInputFocus}
-                // onBlur={handleInputBlur}
                 value={inputValue}
                 onChange={handleInputChange}
                 placeholder="Enter name and email"
-                // label={inputLabel || "Select User"}
                 className={styles["tagsAndInputContainer__inputField"]}
                 style={{
                   width: "12.5000rem",
@@ -303,33 +316,43 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
         content={
           <ul className={styles["user-list"]}>
             {users.length > 0 ? (
-              users.map((user, index) => (
-                <li
-                  key={index}
-                  className={styles["user-item"]}
-                  // onClick={() => handleUserSelect(user)}
-                >
-                  <Checkbox
-                    checked={isUserExist(user)}
-                    value={user?._id}
-                    onChange={(e) => handleChange(e, user)}
-                  />
-                  <Avatar
-                    size="1.5625rem"
-                    src={imagePaths.profile(
-                      tenant as string,
-                      user?._id,
-                      "avatar",
-                      true,
+              users.map((user, index) => {
+                const isMeetInvited = user?.disabled;
+                return (
+                  <li
+                    key={index}
+                    className={styles["user-item"]}
+                    // onClick={() => handleUserSelect(user)}
+                  >
+                    <Checkbox
+                      checked={isUserExist(user)}
+                      value={user?._id}
+                      onChange={(e) => handleChange(e, user)}
+                    />
+                    <Avatar
+                      size="1.5625rem"
+                      src={imagePaths.profile(
+                        tenant as string,
+                        user?._id,
+                        "avatar",
+                        true,
+                      )}
+                    />{" "}
+                    <span className={styles["user-list__displayName"]}>
+                      {user.displayName}
+                    </span>
+                    <span>-</span>
+                    <span>{getUserName(user)}</span>
+                    {isMeetInvited && (
+                      <Icon
+                        className="ml-2"
+                        icon={faCircleCheck}
+                        color="var(--color-accepted)"
+                      />
                     )}
-                  />{" "}
-                  <span className={styles["user-list__displayName"]}>
-                    {user.displayName}
-                  </span>
-                  <span>-</span>
-                  <span>{getUserName(user)}</span>
-                </li>
-              ))
+                  </li>
+                );
+              })
             ) : (
               <li className={styles["no-user"]}>No users found</li>
             )}
@@ -340,7 +363,8 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
         {/* Input field */}
         <Textfield
           type="text"
-          //   className={styles["input-field"]}
+          // ref={inputRef}
+          // onKeyDown={handleKeyPress}
           value={inputValue}
           onChange={handleInputChange}
           placeholder="Enter name and email"

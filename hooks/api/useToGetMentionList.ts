@@ -8,6 +8,7 @@ const useToGetMentionList = (
   inputValue: string = "",
   showIncludeMe: boolean = false,
   spaceId: string = "",
+  meetId: string = "",
 ) => {
   const { space, tenant } = useParams();
   const [getSuggestion, mentionsState] = useLazyQuery(
@@ -25,13 +26,14 @@ const useToGetMentionList = (
               searchTerm: query,
               spaceId: spaceId || (space as string),
               includeMe: showIncludeMe,
+              meetId,
             },
           },
           // pollInterval: 5000,
         });
       } catch (error) {}
     },
-    [getSuggestion, showIncludeMe, spaceId, space],
+    [getSuggestion, spaceId, space, showIncludeMe, meetId],
   );
 
   //Detect "@" and trigger GraphQL query to get user suggestions

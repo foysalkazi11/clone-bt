@@ -1,7 +1,7 @@
-import React, { InputHTMLAttributes } from "react";
-
+import React, { forwardRef } from "react";
 import styles from "./Textfield.module.scss";
-import { FieldError, useFormContext } from "react-hook-form";
+import { useFormContext, FieldError } from "react-hook-form";
+import { InputHTMLAttributes } from "react";
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Optional label for the text field. */
@@ -10,7 +10,7 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   validationObj?: InputValidationObjType;
 }
 
-const Textfield: React.FC<TextFieldProps> = (props) => {
+const Textfield = forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
   const {
     name = "",
     label = "",
@@ -20,10 +20,6 @@ const Textfield: React.FC<TextFieldProps> = (props) => {
     ...textfieldProps
   } = props;
 
-  // const {
-  //   formState: { errors },
-  //   register = () => {},
-  // } = useFormContext<any>();
   const formContext = useFormContext();
   let register: any = () => {};
   if (formContext && name) {
@@ -35,6 +31,7 @@ const Textfield: React.FC<TextFieldProps> = (props) => {
   return (
     <fieldset className={`${styles.field} ${className}`}>
       <input
+        ref={ref}
         placeholder=""
         type="text"
         {...textfieldProps}
@@ -48,6 +45,8 @@ const Textfield: React.FC<TextFieldProps> = (props) => {
       )}
     </fieldset>
   );
-};
+});
+
+Textfield.displayName = "Textfield";
 
 export default Textfield;

@@ -3,7 +3,6 @@ import { TippyPopover } from "library/tippy";
 import React, { useState, useEffect } from "react";
 import styles from "./Mention.module.scss";
 import { useLazyQuery } from "@apollo/client";
-import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 // import { UserProfile } from "@type/graphql";
 import getUserName from "utils/string/userName";
 import notification from "library/notification";
