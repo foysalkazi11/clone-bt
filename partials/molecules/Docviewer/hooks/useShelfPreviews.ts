@@ -33,6 +33,7 @@ const useShelfPreviews = () => {
       navigate.toSpace({
         page: routes.library.shelves,
         extension: [lastEl.shelfVersion?._id!, "media", lastEl._id],
+        keepContext: true,
       }),
     );
   }, [getSurroundingElements, navigate]);
@@ -46,6 +47,7 @@ const useShelfPreviews = () => {
       navigate.toSpace({
         page: routes.library.shelves,
         extension: [lastEl.shelfVersion?._id!, "media", lastEl._id],
+        keepContext: true,
       }),
     );
   }, [getSurroundingElements, navigate]);

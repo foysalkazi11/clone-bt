@@ -2,9 +2,13 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
   faGear,
+  faHeart,
   faLineColumns,
+  faLocationCheck,
   faPenToSquare,
   faSquareKanban,
+  faThumbsUp,
+  faTimer,
 } from "@fortawesome/pro-solid-svg-icons";
 import {
   BlogStatusEnum,
@@ -44,28 +48,28 @@ export const STATES = [
 ];
 export const COLLECTIONS = [
   {
-    icon: faGear,
+    icon: faTimer,
     value: SmartCollectionEnum.RecentlyViewed,
     title: "Recent",
     label: "Recently Viewed",
     description: "Posts you've opened recently",
   },
   {
-    icon: faGear,
+    icon: faHeart,
     value: SmartCollectionEnum.Popular,
     title: "Popular",
     label: "Most Popular",
     description: "Posts with highest engagement",
   },
   {
-    icon: faGear,
+    icon: faThumbsUp,
     value: SmartCollectionEnum.Recommended,
     title: "Recommended",
     label: "Recommended For You",
     description: "Based on your activity",
   },
   {
-    icon: faGear,
+    icon: faLocationCheck,
     value: SmartCollectionEnum.NewSinceLastVisit,
     title: "Recent Viewed",
     label: "New Since Your Last Visit",

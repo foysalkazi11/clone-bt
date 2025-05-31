@@ -322,7 +322,9 @@ const ShelfFilter = () => {
                   })
                 }
               >
-                <span className="h-10 w-10 bg-gray-200 rounded-md" />
+                <span className="flex items-center justify-center h-10 w-10 bg-gray-200 rounded-md">
+                  <Icon icon={collection?.icon} color="primary" size={20} />
+                </span>
                 <div>
                   <h6 className="text-fg-dark font-medium text-sm">
                     {collection.label}

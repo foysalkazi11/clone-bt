@@ -10,6 +10,8 @@ import NotionEmbedClient from "@atomic/templates/notionCenter/NotionEmbedClient"
 import BlogHub from "../../../../toolbox/posts/page";
 import BlogDetailsPage from "../../../../(library)/blogs/[blogId]/page";
 import BlogCenterForm from "@atomic/pages/blog/form/page";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const ClientPages = ({ pageProps }: { pageProps: PageProps }) => {
   const {
@@ -68,6 +70,7 @@ const ShelfDetailsContent = () => {
 
   const { data } = useGetAMediaData(mediaId || "");
   const router = useRouter();
+  const navigate = useNavigation();
 
   if (!data?.getAMediaVersionData.mediaInfo) {
     return null;
@@ -83,7 +86,13 @@ const ShelfDetailsContent = () => {
       contentFrom="archive"
       show={false}
       onShow={() => {}}
-      onHide={() => router.back()}
+      onHide={() =>
+        router.push(
+          navigate.toSpace({
+            page: routes.library_meetup?.shelves,
+          }),
+        )
+      }
     />
   );
 };
