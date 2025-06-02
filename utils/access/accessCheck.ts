@@ -317,10 +317,9 @@ export async function checkUserAccess({
     roomId: pathname.includes("/rooms/")
       ? pathname.split("/rooms/")[1]?.split("/")[0] || ""
       : "",
-    meetId: meetupId,
+    meetId: meetupId !== "mirror" ? meetupId : "",
     userId: userId,
   };
-
   try {
     const fetchOptions: RequestInit = {
       method: "POST",

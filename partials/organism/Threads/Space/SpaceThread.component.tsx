@@ -100,8 +100,6 @@ const SpaceThread = ({
     hubMessageFilterType,
   };
 
-  console.log(hubMessageFilterType);
-
   const { data, loading, fetchMore, subscribeToMore, client } = useSpaceMessage(
     variables,
     true,
