@@ -5,8 +5,11 @@ import ContentList from "@atomic/templates/contents/ContentList.component";
 import { useQuery } from "@apollo/client";
 
 import styles from "./Contents.module.scss";
+import { NotShowMessage } from "@atomic/organism/Streams/Streams.component";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 const Contents = () => {
+  const { isNotShowUserMessage } = useUserRoleAccess();
   const { data, loading, fetchMore } = useQuery(GET_CONTENTS, {
     variables: {
       limit: 10,
@@ -29,6 +32,11 @@ const Contents = () => {
     }
   };
   const observer = useIntersectionObserver(onFetchMore);
+
+  if (isNotShowUserMessage) {
+    return <NotShowMessage />;
+  }
+
   return (
     <div className={styles.contents}>
       <ContentList

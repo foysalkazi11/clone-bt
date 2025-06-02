@@ -90,7 +90,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
           mediaId,
         );
 
-        // console.log({ hasAccess, isIncludePublicPath });
+        //console.log({ hasAccess, isIncludePublicPath, pathname });
 
         //If user doesn't have access, redirect to login
         if (!hasAccess && !isIncludePublicPath) {
