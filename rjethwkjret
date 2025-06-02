@@ -1,0 +1,304 @@
+"use client";
+import React from "react";
+import styles from "./Mirror.module.scss";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import {
+  faCircleArrowUp,
+  faMicrophone,
+  faMicrophoneSlash,
+  faVideo,
+  faVideoSlash,
+} from "@fortawesome/pro-solid-svg-icons";
+import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
+import MirrorSettings, { MeetupButton } from "./MirrorSettings.component";
+import { usePreview } from "@av-meetup-react/contexts";
+import { CameraPreview } from "@av-meetup-react/components";
+import { BehaviorSubject } from "rxjs";
+import {
+  PreviewBackgroundType,
+  PreviewBlurLevel,
+} from "@av-meetup-react/types";
+const menu = ["Settings", "Background", "Appearance"] as const;
+
+type MirrorProps = {
+  joinNow?: () => void;
+  applyChanges?: () => void;
+  showJoinButton?: boolean;
+  showApplyChangeButton?: boolean;
+  joinNowLoading?: boolean;
+};
+const Mirror = ({
+  joinNow = () => {},
+  applyChanges = () => {},
+  showJoinButton = true,
+  showApplyChangeButton = false,
+  joinNowLoading = false,
+}: MirrorProps) => {
+  const [tabValue, setTabValue] =
+    React.useState<(typeof menu)[number]>("Settings");
+  const { state, actions } = usePreview();
+
+  const onBlurLevelChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+    actions.updateBlurLevel(value as "light" | "medium" | "strong");
+  };
+
+  const removeBlur = () => {
+    actions.updateBlurLevel(null);
+  };
+  const virtualBackgroundOptions = [
+    "",
+    "https://images.unsplash.com/photo-1562664377-709f2c337eb2?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8em9vbSUyMGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D",
+    "https://www.astekhome.com/cdn/shop/articles/Bookshelf-Install-Zoom_400x400.jpg?v=1587400943",
+    "https://t4.ftcdn.net/jpg/06/46/93/99/360_F_646939932_fGAVUaixzxMNcMLDQWN0VWPzJSjSKPsV.jpg",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlJvtzwemwLKgCFSy5Wmn1iHe9RPYaq0laZ3Ifi_LsFLWIdAKRtQHRjYGosXRGm6QdZsI&usqp=CAU",
+    "https://thumbs.dreamstime.com/b/paperwork-wooden-floor-office-220996078.jpg",
+  ];
+
+  // React.useEffect(() => {
+  //   previewManager.current.blurLevel = blurLevel;
+  //   previewManager.current.backgroundType = backgroundType;
+  //   previewManager.current.virtualBackgroundUrl = virtualBackgroundUrl;
+  // }, [backgroundType, blurLevel, virtualBackgroundUrl]);
+
+  const handleVirtualBackgroundUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (reader.result && typeof reader.result === "string") {
+        actions.updateVirtualBackgroundUrl(reader.result);
+        actions.updateVirtualBackgroundUrl("virtual");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const onBackgroundTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+    if (value === "blur" || value === "virtual" || value === "none") {
+      actions.updateBackgroundType(value === "none" ? "none" : value);
+    }
+  };
+
+  const onVirtualBackgroundChange = (
+    e: React.ChangeEvent<HTMLSelectElement>,
+  ) => {
+    actions.updateVirtualBackgroundUrl(e.target.value);
+  };
+
+  return (
+    <div className={styles.mirrorContainer}>
+      {showJoinButton && (
+        <MeetupButton
+          butText="Enter Meetup"
+          onClick={joinNow}
+          className="mb-5"
+          variant={joinNowLoading ? "primaryContain" : "primary"}
+          loading={joinNowLoading}
+        />
+      )}
+      {showApplyChangeButton && (
+        <MeetupButton
+          butText="Apply Changes"
+          onClick={applyChanges}
+          className="mb-5"
+          icon={faCircleArrowUp}
+        />
+      )}
+
+      <div className={styles.mirrorContainer__imageContainer}>
+        <CameraPreview
+          autoPlay
+          playsInline
+          // width={"100%"}
+          // height={"20.0000rem"}
+          className={`${styles.mirrorContainer__imageContainer__preview}`}
+        />
+
+        {/* <img
+          src="/assets/images/placeholder/user_placeholder.webp"
+          alt="img"
+          className={`${styles.mirrorContainer__imageContainer__placeholder}`}
+        /> */}
+
+        {/* <img src="/assets/images/background/person.png" alt="img" /> */}
+        <div className={styles.mirrorContainer__controlButtons}>
+          <IconButton
+            size={32}
+            variant="primary"
+            icon={state.isCameraEnabled ? faVideo : faVideoSlash}
+            iconSize={14}
+            onClick={() =>
+              state.isCameraEnabled
+                ? actions.disableCamera()
+                : actions.enableCamera()
+            }
+          />
+          <IconButton
+            size={32}
+            variant="primary"
+            icon={state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash}
+            iconSize={14}
+            onClick={() =>
+              state.isMicrophoneEnabled
+                ? actions.disableMicrophone()
+                : actions.enableMicrophone()
+            }
+          />
+        </div>
+      </div>
+
+      <div className={styles.mirrorContainer__tabContainer}>
+        <TabMenu
+          menus={menu}
+          value={tabValue}
+          setTabValue={setTabValue}
+          variant="outlined"
+        >
+          <TabContent id="Settings" value={tabValue}>
+            <MirrorSettings joinNow={joinNow} />
+          </TabContent>
+          <TabContent id="Background" value={tabValue}>
+            <div
+              style={{
+                background: "#f9f9f9",
+                padding: "20px",
+                borderRadius: "12px",
+                boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
+                marginBottom: "24px",
+              }}
+            >
+              <label
+                style={{
+                  display: "block",
+                  marginBottom: "8px",
+                  fontWeight: "600",
+                }}
+              >
+                Background Type:
+              </label>
+              <select
+                value={state.backgroundType}
+                onChange={onBackgroundTypeChange}
+                style={{
+                  width: "100%",
+                  padding: "8px",
+                  borderRadius: "8px",
+                  border: "1px solid #ccc",
+                  marginBottom: "16px",
+                }}
+              >
+                <option value="none">None</option>
+                <option value="blur">Blur</option>
+                <option value="virtual">Virtual Background</option>
+              </select>
+
+              {state.backgroundType === "blur" && (
+                <>
+                  <label
+                    htmlFor="blur-level"
+                    style={{
+                      display: "block",
+                      marginBottom: "8px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    Background Blur Intensity:
+                  </label>
+                  <select
+                    value={state.blurLevel ?? "none"}
+                    onChange={onBlurLevelChange}
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      borderRadius: "8px",
+                      border: "1px solid #ccc",
+                      marginBottom: "16px",
+                    }}
+                  >
+                    <option value="none">None</option>
+                    <option value="light">Light</option>
+                    <option value="medium">Medium</option>
+                    <option value="strong">Strong</option>
+                  </select>
+                  <button
+                    onClick={removeBlur}
+                    style={{
+                      padding: "8px 12px",
+                      borderRadius: "8px",
+                      backgroundColor: "#007bff",
+                      color: "#fff",
+                      border: "none",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Remove background Blur
+                  </button>
+                </>
+              )}
+
+              {state.backgroundType === "virtual" && (
+                <>
+                  <label
+                    htmlFor="virtual-background-select"
+                    style={{
+                      display: "block",
+                      marginBottom: "8px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    Choose a Virtual Background:
+                  </label>
+                  <select
+                    id="virtual-background-select"
+                    value={state.virtualBackgroundUrl}
+                    onChange={onVirtualBackgroundChange}
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      borderRadius: "8px",
+                      border: "1px solid #ccc",
+                      marginBottom: "16px",
+                    }}
+                  >
+                    {virtualBackgroundOptions.map((url, idx) => (
+                      <option key={idx} value={url}>
+                        {url === "" ? "None" : `Background ${idx + 1}`}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div style={{ marginTop: "10px" }}>
+                    <label
+                      htmlFor="upload-background"
+                      style={{ fontWeight: "600" }}
+                    >
+                      Or Upload Your Own:
+                    </label>
+                    <input
+                      id="upload-background"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleVirtualBackgroundUpload}
+                      style={{ display: "block", marginTop: "8px" }}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          </TabContent>
+
+          <TabContent id="Appearance" value={tabValue}>
+            Appearance
+          </TabContent>
+        </TabMenu>
+      </div>
+    </div>
+  );
+};
+
+export default Mirror;

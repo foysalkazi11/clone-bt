@@ -123,24 +123,16 @@ export class PreviewManager {
     track: LocalTrack<Track.Kind>,
   ): Promise<void> => {
     if (!supportsBackgroundProcessors) return;
+
     const level = this.blurLevel.value;
     const type = this.backgroundType.value;
     const url = this.virtualBackgroundUrl.value;
 
-    let processor =
-      type === "blur" && level
-        ? await this.applyBlurProcessor(level)
-        : type === "virtual" && url
-          ? await this.applyVirtualBackgroundProcessor(url)
-          : null;
-
-    await track.stopProcessor();
-
-    if (processor) {
-      await track.setProcessor(processor);
-    }
+    // Stop existing processor
     await track.stopProcessor();
     console.log("[PreviewProvider] Stopped any existing processor");
+
+    let processor: ProcessorWrapper<BackgroundOptions> | null = null;
 
     if (type === "blur" && level) {
       processor = await this.applyBlurProcessor(level);

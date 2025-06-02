@@ -7,11 +7,13 @@ import {
   defaultBackgroundSettings,
 } from "./contexts/MirrorContext";
 import notification from "library/notification";
+import { usePreview } from "@av-meetup-react/contexts";
 
 interface BackgroundPreset {
   id: string;
   name: string;
   thumbnail: string;
+  backgroundUrl: string;
 }
 
 interface BackgroundTabProps {
@@ -25,11 +27,15 @@ const presetBackgroundsDevelopment: BackgroundPreset[] = [
     id: "none",
     name: "None",
     thumbnail: "/assets/images/backgrounds/none.jpg",
+    backgroundUrl:
+      "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/office1.jpg",
   },
   {
     id: "office1",
     name: "Office",
     thumbnail:
+      "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/office1.jpg",
+    backgroundUrl:
       "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/office1.jpg",
   },
   {
@@ -37,93 +43,105 @@ const presetBackgroundsDevelopment: BackgroundPreset[] = [
     name: "Home",
     thumbnail:
       "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/home1.jpg",
+    backgroundUrl:
+      "https://images.unsplash.com/photo-1562664377-709f2c337eb2?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8em9vbSUyMGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D",
   },
   {
     id: "nature1",
     name: "Nature",
     thumbnail:
       "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/nature1.jpg",
+    backgroundUrl:
+      "https://images.unsplash.com/photo-1562664377-709f2c337eb2?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8em9vbSUyMGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D",
   },
   {
     id: "abstract1",
     name: "Abstract",
     thumbnail:
       "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/abstract1.jpg",
+    backgroundUrl:
+      "https://images.unsplash.com/photo-1562664377-709f2c337eb2?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8em9vbSUyMGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D",
   },
   {
     id: "city1",
     name: "City",
     thumbnail:
       "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/city1.jpg",
+    backgroundUrl:
+      "https://images.unsplash.com/photo-1562664377-709f2c337eb2?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8em9vbSUyMGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D",
   },
   {
     id: "library1",
     name: "Library",
     thumbnail:
       "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/library1.jpg",
+    backgroundUrl:
+      "https://images.unsplash.com/photo-1562664377-709f2c337eb2?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8em9vbSUyMGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D",
   },
   {
     id: "beach1",
     name: "Beach",
     thumbnail:
       "https://development-bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/beach1.jpg",
+    backgroundUrl:
+      "https://images.unsplash.com/photo-1562664377-709f2c337eb2?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8em9vbSUyMGJhY2tncm91bmR8ZW58MHx8MHx8fDA%3D",
   },
 ];
 
-const presetBackgroundsProduction: BackgroundPreset[] = [
-  {
-    id: "none",
-    name: "None",
-    thumbnail: "/assets/images/backgrounds/none.jpg",
-  },
-  {
-    id: "office1",
-    name: "Office",
-    thumbnail:
-      "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/office1.jpg",
-  },
-  {
-    id: "home1",
-    name: "Home",
-    thumbnail:
-      "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/home1.jpg",
-  },
-  {
-    id: "nature1",
-    name: "Nature",
-    thumbnail:
-      "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/nature1.jpg",
-  },
-  {
-    id: "abstract1",
-    name: "Abstract",
-    thumbnail:
-      "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/abstract1.jpg",
-  },
-  {
-    id: "city1",
-    name: "City",
-    thumbnail:
-      "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/city1.jpg",
-  },
-  {
-    id: "library1",
-    name: "Library",
-    thumbnail:
-      "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/library1.jpg",
-  },
-  {
-    id: "beach1",
-    name: "Beach",
-    thumbnail:
-      "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/beach1.jpg",
-  },
-];
+// const presetBackgroundsProduction: BackgroundPreset[] = [
+//   {
+//     id: "none",
+//     name: "None",
+//     thumbnail: "/assets/images/backgrounds/none.jpg",
+//   },
+//   {
+//     id: "office1",
+//     name: "Office",
+//     thumbnail:
+//       "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/office1.jpg",
+//   },
+//   {
+//     id: "home1",
+//     name: "Home",
+//     thumbnail:
+//       "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/home1.jpg",
+//   },
+//   {
+//     id: "nature1",
+//     name: "Nature",
+//     thumbnail:
+//       "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/nature1.jpg",
+//   },
+//   {
+//     id: "abstract1",
+//     name: "Abstract",
+//     thumbnail:
+//       "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/abstract1.jpg",
+//   },
+//   {
+//     id: "city1",
+//     name: "City",
+//     thumbnail:
+//       "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/city1.jpg",
+//   },
+//   {
+//     id: "library1",
+//     name: "Library",
+//     thumbnail:
+//       "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/library1.jpg",
+//   },
+//   {
+//     id: "beach1",
+//     name: "Beach",
+//     thumbnail:
+//       "https://bigtopa-bucket.s3.us-east-1.amazonaws.com/assets/images/background/beach1.jpg",
+//   },
+// ];
 
 // Select the appropriate preset backgrounds based on environment
 const presetBackgrounds =
   process.env.NODE_ENV === "production"
-    ? presetBackgroundsProduction
+    ? presetBackgroundsDevelopment
     : presetBackgroundsDevelopment;
 
 const BackgroundTab: React.FC<BackgroundTabProps> = ({
@@ -132,9 +150,12 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
 }) => {
   const { backgroundSettings, updateBackgroundSettings } = useMirror();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const { actions } = usePreview();
 
   // Background handlers
   const handleBlurToggle = useCallback(() => {
+    console.log("onBlurToggle", backgroundSettings);
+    console.log("Toggling blur:", backgroundSettings?.backgroundBlur.enabled);
     if (!backgroundSettings) return;
     const newSettings = {
       ...backgroundSettings,
@@ -149,6 +170,7 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
 
   const handleBlurLevelChange = useCallback(
     (level: "light" | "medium" | "strong") => {
+      console.log("Changing blur level to:", level);
       if (!backgroundSettings) return;
       const newSettings = {
         ...backgroundSettings,
@@ -157,30 +179,48 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
           level,
         },
       };
+      actions.updateBackgroundType("blur");
+      actions.updateBlurLevel(level);
       updateBackgroundSettings(newSettings);
       onBackgroundChange?.(newSettings);
     },
-    [backgroundSettings, updateBackgroundSettings, onBackgroundChange],
+    [backgroundSettings, actions, updateBackgroundSettings, onBackgroundChange],
   );
 
   const handleBackgroundSelect = useCallback(
     (type: "none" | "preset", presetId?: string) => {
+      console.log("Selecting background:", type, presetId);
       if (!backgroundSettings) return;
+
+      const selectedPreset = presetBackgrounds.find(
+        (preset) => preset.id === presetId,
+      );
+
+      const customUrl =
+        type === "preset" && selectedPreset
+          ? selectedPreset.backgroundUrl
+          : undefined;
+
       const newSettings = {
         ...backgroundSettings,
         virtualBackground: {
           type,
           presetId,
-          customUrl:
-            type === "none"
-              ? undefined
-              : backgroundSettings.virtualBackground.customUrl,
+          customUrl,
+        },
+        // Ensure backgroundBlur is always defined
+        backgroundBlur: {
+          enabled: backgroundSettings.backgroundBlur?.enabled ?? false,
+          level: backgroundSettings.backgroundBlur?.level ?? "medium",
         },
       };
+
+      actions.updateBackgroundType("virtual");
+      actions.updateVirtualBackgroundUrl(customUrl);
       updateBackgroundSettings(newSettings);
       onBackgroundChange?.(newSettings);
     },
-    [backgroundSettings, updateBackgroundSettings, onBackgroundChange],
+    [backgroundSettings, actions, updateBackgroundSettings, onBackgroundChange],
   );
 
   const handleCustomBackgroundUpload = useCallback(
@@ -197,20 +237,27 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
             customUrl: url,
           },
         };
+        console.log("Uploading custom background:", file?.name);
+        console.log("Generated object URL:", url);
+
         updateBackgroundSettings(newSettings);
         onBackgroundChange?.(newSettings);
+        actions.updateBackgroundType("virtual");
+        actions.updateVirtualBackgroundUrl(url!);
       } else {
         notification("error", "Please select a JPG or PNG file under 5MB");
       }
     },
-    [backgroundSettings, updateBackgroundSettings, onBackgroundChange],
+    [backgroundSettings, actions, updateBackgroundSettings, onBackgroundChange],
   );
 
   const handleResetBackground = useCallback(() => {
     // if (!backgroundSettings) return;
+    actions.updateBackgroundType("none");
     updateBackgroundSettings(defaultBackgroundSettings);
     onBackgroundChange?.(defaultBackgroundSettings);
-  }, [updateBackgroundSettings, onBackgroundChange]);
+    console.log("Resetting background to default");
+  }, [actions, updateBackgroundSettings, onBackgroundChange]);
 
   // Toggle component
   const Toggle: React.FC<{ enabled: boolean; onChange: () => void }> = ({
@@ -235,8 +282,6 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
     return null;
   }
 
-  console.log({ backgroundSettings });
-
   return (
     <div className="space-y-6">
       {/* Background Blur */}
@@ -247,27 +292,30 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
           </span>
           <Toggle
             enabled={backgroundSettings.backgroundBlur.enabled}
-            onChange={handleBlurToggle}
+            onChange={() => {
+              console.log("Toggle clicked");
+              handleBlurToggle();
+            }}
           />
         </div>
 
-        {backgroundSettings.backgroundBlur.enabled && (
-          <div className="flex gap-2">
-            {(["light", "medium", "strong"] as const).map((level) => (
-              <button
-                key={level}
-                onClick={() => handleBlurLevelChange(level)}
-                className={`flex-1 py-2 px-3 text-xs border rounded-md transition-colors ${
-                  backgroundSettings.backgroundBlur.level === level
-                    ? "bg-primary text-white border-primary"
-                    : "bg-white text-gray-700 border-gray-300 hover:border-gray-400"
-                }`}
-              >
-                {level.charAt(0).toUpperCase() + level.slice(1)}
-              </button>
-            ))}
-          </div>
-        )}
+        {/*{backgroundSettings.backgroundBlur.enabled && (*/}
+        <div className="flex gap-2">
+          {(["light", "medium", "strong"] as const).map((level) => (
+            <button
+              key={level}
+              onClick={() => handleBlurLevelChange(level)}
+              className={`flex-1 py-2 px-3 text-xs border rounded-md transition-colors ${
+                backgroundSettings.backgroundBlur.level === level
+                  ? "bg-primary text-white border-primary"
+                  : "bg-white text-gray-700 border-gray-300 hover:border-gray-400"
+              }`}
+            >
+              {level.charAt(0).toUpperCase() + level.slice(1)}
+            </button>
+          ))}
+        </div>
+        {/*)}*/}
       </div>
 
       {/* Virtual Backgrounds */}
