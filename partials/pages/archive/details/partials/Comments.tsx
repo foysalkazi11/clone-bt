@@ -6,7 +6,10 @@ import {
   DEFAULT_SELECTED,
   TSelectedMessage,
 } from "@atomic/molecules/Post/Post.component";
-import { Streams } from "@atomic/organism/Streams/Streams.component";
+import {
+  NotShowMessage,
+  Streams,
+} from "@atomic/organism/Streams/Streams.component";
 import useDelete from "@atomic/organism/Threads/hooks/useDelete";
 import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 import usePostMessage from "@atomic/organism/Threads/hooks/usePost";
@@ -17,6 +20,7 @@ import { useParams } from "next/navigation";
 import usePagination from "@atomic/organism/Threads/hooks/usePagination";
 import { MessageOrderType } from "@type/graphql";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 interface CommentsProps {
   version: string;
@@ -97,6 +101,10 @@ const Comments = (props: CommentsProps) => {
     },
     variables,
   );
+  const { isNotShowUserMessage } = useUserRoleAccess();
+  if (isNotShowUserMessage) {
+    return <NotShowMessage />;
+  }
 
   return (
     <div className={styles.messagePanelContainer}>

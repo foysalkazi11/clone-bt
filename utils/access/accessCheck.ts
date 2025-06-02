@@ -317,7 +317,7 @@ export async function checkUserAccess({
     roomId: pathname.includes("/rooms/")
       ? pathname.split("/rooms/")[1]?.split("/")[0] || ""
       : "",
-    meetId: "",
+    meetId: meetupId,
     userId: userId,
   };
 

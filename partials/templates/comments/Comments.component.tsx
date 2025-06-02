@@ -25,7 +25,11 @@ import useReaction from "@atomic/organism/Threads/hooks/useReaction";
 // import useReplies from "@atomic/organism/Threads/hooks/useReplies";
 import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 import useUpdateMediaRating from "hooks/api/useUpdateMediaRating";
-import { Streams } from "@atomic/organism/Streams/Streams.component";
+import {
+  NotShowMessage,
+  Streams,
+} from "@atomic/organism/Streams/Streams.component";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 export type CommentsProps = {
   height?: string;
@@ -219,6 +223,11 @@ const Comments = ({
     updateUserRating,
     variables,
   ]);
+
+  const { isNotShowUserMessage } = useUserRoleAccess();
+  if (isNotShowUserMessage) {
+    return <NotShowMessage />;
+  }
 
   return (
     <div>

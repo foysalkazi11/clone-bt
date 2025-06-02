@@ -1,16 +1,6 @@
 "use client";
-import { faCode, faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
-import {
-  faArrowTurnDownRight,
-  faBold,
-  faDash,
-  faItalic,
-  faListOl,
-  faListUl,
-  faQuoteRight,
-  faSend,
-  faStrikethrough,
-} from "@fortawesome/pro-regular-svg-icons";
+
+import { faDash, faSend } from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
@@ -48,7 +38,11 @@ import useEditorResize from "./hooks/useEditorResize";
 import Tippy from "library/tippy";
 import useImageUpload from "./hooks/useImageUpload";
 import ContentPreview from "./partials/ContentPreview";
-import { ContentFragment, MediaContentFragment } from "@type/graphql";
+import {
+  ContentFragment,
+  MediaContentFragment,
+  RoleAccessEnum,
+} from "@type/graphql";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
@@ -59,6 +53,7 @@ import { uploadFile } from "utils/image/uploadFile";
 import Toolbar from "./partials/Toolbar";
 import { getMediaType } from "./partials/Toolbar/_File";
 import { useUser } from "context/Auth.context";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 export interface MessageContent {
   content: string;
@@ -86,8 +81,14 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const { id, draftKeys, onClick, placeholder, loading = false } = props;
     const searchParams = useSearchParams();
     const shareId = searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
-    const { id: userId } = useUser();
+    const user = useUser();
     const { id: space } = useSpace();
+    const { currentLibraryAccess } = useUserRoleAccess();
+    const disableMessageFrom =
+      user?.id === "" ||
+      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na ||
+      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Read ||
+      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Edit;
 
     // const { contents, setContents, onContentsUpload } = useContents(id);
     const [contents, setContents] = useState<ContentFragment[]>([]);
@@ -191,7 +192,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         ? localStorage.getItem("tiptap:" + draftKey)
         : "";
     const editor = useEditor({
-      editable: !!userId,
+      editable: !disableMessageFrom,
       content: storedText ? JSON.parse(storedText) : "",
       extensions: [
         StarterKit.configure({}),
@@ -355,12 +356,14 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           >
             <FontAwesomeIcon icon={faDash} size="xl" />
           </div>
-          <div className={` ${!userId ? "opacity-80 cursor-not-allowed" : ""}`}>
+          <div
+            className={` ${disableMessageFrom ? "opacity-80 cursor-not-allowed" : ""}`}
+          >
             <EditorContent
               id={id}
               data-testid={id}
               editor={editor}
-              contentEditable={!!userId}
+              contentEditable={!disableMessageFrom}
               style={{
                 height: isMd ? `${height}px` : "auto",
                 maxHeight: isMd
@@ -391,6 +394,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               editor={editor}
               onSubmit={onSubmit}
               onUpload={onContentsUpload}
+              disabled={disableMessageFrom}
             />
           </div>
         </div>
