@@ -128,7 +128,7 @@ export class PreviewManager {
     const type = this.backgroundType.value;
     const url = this.virtualBackgroundUrl.value;
 
-    // Stop existing processor
+    // Stop the existing processor
     await track.stopProcessor();
     console.log("[PreviewProvider] Stopped any existing processor");
 
@@ -151,12 +151,6 @@ export class PreviewManager {
     }
   };
 
-  async updateBackgroundType(type: PreviewBackgroundType = "none") {
-    this.backgroundType.next(type);
-    this.updateStateToStorage();
-    await this.applyProcessor();
-  }
-
   private applyProcessor = async () => {
     const tracks = this.tracks.value.filter(
       (track) => track.kind === Track.Kind.Video,
@@ -166,17 +160,27 @@ export class PreviewManager {
     }
   };
 
-  async updateBlurLevel(level: PreviewBlurLevel | "none" = "none") {
-    this.blurLevel.next(level);
+  removeFilters = async () => {
+    this.backgroundType.next("none");
+    this.blurLevel.next("none");
+    this.virtualBackgroundUrl.next("none");
     this.updateStateToStorage();
     await this.applyProcessor();
-  }
+  };
 
-  async updateVirtualBackgroundUrl(url: string | "none" = "none") {
-    this.virtualBackgroundUrl.next(url);
+  updateBlurLevel = async (level: PreviewBlurLevel | "none" = "none") => {
+    this.blurLevel.next(level);
+    this.backgroundType.next("blur");
     this.updateStateToStorage();
     await this.applyProcessor();
-  }
+  };
+
+  updateVirtualBackgroundUrl = async (url: string | "none" = "none") => {
+    this.virtualBackgroundUrl.next(url);
+    this.backgroundType.next("virtual");
+    this.updateStateToStorage();
+    await this.applyProcessor();
+  };
 
   private async getDevices() {
     const audioInput = await Room.getLocalDevices("audioinput");

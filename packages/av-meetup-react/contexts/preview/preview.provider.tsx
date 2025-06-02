@@ -87,13 +87,6 @@ function PreviewProvider({ children }: PropsWithChildren) {
     await previewManager.current.setCameraEnabled(true);
   }, []);
 
-  const updateBackgroundType = useCallback(
-    async (value?: "none" | "blur" | "virtual") => {
-      await previewManager.current.updateBackgroundType(value);
-    },
-    [],
-  );
-
   const updateBlurLevel = useCallback(
     async (value?: null | "light" | "medium" | "strong") => {
       await previewManager.current.updateBlurLevel(value);
@@ -103,6 +96,10 @@ function PreviewProvider({ children }: PropsWithChildren) {
 
   const updateVirtualBackgroundUrl = useCallback(async (url: string) => {
     await previewManager.current.updateVirtualBackgroundUrl(url);
+  }, []);
+
+  const removeFilters = useCallback(async () => {
+    await previewManager.current.removeFilters();
   }, []);
 
   const disableCamera = useCallback(async () => {
@@ -143,7 +140,7 @@ function PreviewProvider({ children }: PropsWithChildren) {
     switchMicrophoneDevice,
     switchSpeakerDevice,
     exitPreview,
-    updateBackgroundType,
+    removeFilters,
     updateBlurLevel,
     updateVirtualBackgroundUrl,
   };

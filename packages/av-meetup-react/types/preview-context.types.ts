@@ -30,7 +30,7 @@ export interface PreviewActions {
   switchMicrophoneDevice(deviceId: string): void;
   switchSpeakerDevice(deviceId: string): void;
   exitPreview(): void;
-  updateBackgroundType(value: "none" | "blur" | "virtual"): Promise<void>;
+  removeFilters(): void;
   updateBlurLevel(value: null | "light" | "medium" | "strong"): Promise<void>;
   updateVirtualBackgroundUrl(url: string | undefined): Promise<void>;
 }
