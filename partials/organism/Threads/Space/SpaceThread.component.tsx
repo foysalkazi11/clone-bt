@@ -10,7 +10,11 @@ import {
 } from "@atomic/molecules/Post/Post.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { HubMessageFilterTypeEnum, MessageOrderType } from "@type/graphql";
+import {
+  HubMessageFilterTypeEnum,
+  MessageOrderType,
+  RoleAccessEnum,
+} from "@type/graphql";
 import usePost from "../hooks/usePost";
 import useDelete from "../hooks/useDelete";
 import useReaction from "../hooks/useReaction";
@@ -31,10 +35,15 @@ import {
   GET_SPACE_MESSAGES,
   SUBSCRIBE_HUB_MESSAGE,
 } from "@graphql/thread.graphql";
-import { Streams } from "@atomic/organism/Streams/Streams.component";
+import {
+  NotShowMessage,
+  Streams,
+} from "@atomic/organism/Streams/Streams.component";
 import { getTenantImage } from "configs/images";
 import Picture from "@atomic/atoms/Picture.component";
 import useSpaceMessage from "hooks/api/useSpaceMessage";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { useUser } from "context/Auth.context";
 
 type TSpaceThread = {
   showThreadHeader?: boolean;
@@ -130,6 +139,8 @@ const SpaceThread = ({
   const [showDrawer, setShowDrawer] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [topElement, setTopElement] = useState<number | null>(null);
+  const user = useUser();
+  const { isNotShowUserMessage } = useUserRoleAccess();
 
   const onSubscribe = useSubscribe(spaceSlug, subscribeToMore);
   const { topRef, bottomRef } = usePagination(
@@ -219,31 +230,11 @@ const SpaceThread = ({
 
   const onFeedScroll = () => {
     setHero(false);
-    // if (!wrapperRef.current) return;
-    // const listItems = Array.from(
-    //   wrapperRef.current.children,
-    // ) as HTMLDivElement[];
-    // const scrollTop = wrapperRef.current.scrollTop;
-
-    // let closestElementIndex: number | null = null;
-    // let closestDistance = Infinity;
-
-    // // Iterate through list items and find the one closest to the top
-    // for (let i = 0; i < listItems.length; i++) {
-    //   const item = listItems[i];
-    //   const itemTop = item.offsetTop - scrollTop;
-
-    //   // Find the item that is closest to the top of the scrollable container
-    //   if (itemTop >= 0 && itemTop < closestDistance) {
-    //     closestElementIndex = i;
-    //     closestDistance = itemTop;
-    //   }
-    // }
-
-    // if (closestElementIndex !== null) {
-    //   setTopElement(closestElementIndex); // Update the topmost element
-    // }
   };
+
+  if (isNotShowUserMessage) {
+    return <NotShowMessage />;
+  }
 
   return (
     <Drawer.Root
@@ -252,36 +243,7 @@ const SpaceThread = ({
       onRelease={onHideDrawer}
     >
       <Viewer {...modal} />
-      {/* {showThreadHeader && <ThreadHeader memberName={memberName} />} */}
 
-      {/* {showBanner && !profile && hero && banner && (
-        <div className={styles.feed__imageBox}>
-          <div
-            className={styles.feed__imageBlurBox}
-            style={{
-              backgroundImage: `url(${banner})`,
-            }}
-          />
-
-          <Picture
-            src={banner}
-            alt="Hero Image"
-            className={styles.feed__hero}
-            onLoads={(img) => {
-              if (img) {
-                img.src = banner;
-                img.style.display = "block";
-              }
-            }}
-            onErrors={(img) => {
-              if (img) {
-                img.style.display = "none";
-              }
-            }}
-          />
-        </div>
-      )} */}
-      {/* <span className={styles.feed__date}>Mon, Aug 28</span> */}
       <div
         ref={wrapperRef}
         className={styles.feed__content}
@@ -312,11 +274,6 @@ const SpaceThread = ({
         <div id="top" ref={topRef} />
         {loading && data?.nextToken && <PostSkeleton />}
       </div>
-      {/* <div
-          className={`${styles.feed__editor} ${isHome ? styles.feed__editor__hub : ""} ${showEditor ? styles.feed__editor__active : ""}`}
-        >
-          <MessageForm ref={editorRef} onClick={onPostMessage} />
-        </div> */}
 
       <div className={`${styles.feed__editor}`}>
         <MessageForm
@@ -358,32 +315,3 @@ export const PostSkeleton = () => {
     </div>
   ));
 };
-
-// on subscribe create new meetup
-// const { data: createNewMeetupData } = useSubscription(
-//   SUBSCRIBE_CREATE_NEW_MEETUP,
-//   {
-//     variables: {
-//       tenantId: tenant as string,
-//       space: spaceId === "home" ? "" : (spaceId as string),
-//       room: room === "room" ? "" : (room as string),
-//     },
-//     onData: ({ client, data }) => {
-//       console.log({ onData: data });
-
-//       if (data.data?.onCreateNewMeetup) return;
-//       const message = data.data?.onCreateNewMeetup;
-//       if (message) {
-//         const isMyMessage = message.senderId === id;
-//         if (isMyMessage) return;
-//         console.log({ message });
-
-//         //addMessageToThread(cache, data?.createMessage);
-//         handleToUpdateCacheMessage(client.cache, message);
-//       }
-//     },
-//     onComplete: () => {
-//       console.log("Create new Meetup subScription create successfully");
-//     },
-//   },
-// );

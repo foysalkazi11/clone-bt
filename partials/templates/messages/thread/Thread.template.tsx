@@ -23,7 +23,10 @@ import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
-import { Streams } from "@atomic/organism/Streams/Streams.component";
+import {
+  NotShowMessage,
+  Streams,
+} from "@atomic/organism/Streams/Streams.component";
 
 import OptionDrawer from "@atomic/organism/Threads/partials/Options.component";
 import { GET_MESSAGE_STREAM } from "@graphql/direct-message.graphql";
@@ -33,6 +36,7 @@ import useDelete from "./hooks/useDelete";
 import usePinMessage from "./hooks/usePin";
 import usePost from "./hooks/usePost";
 import useSubscribe from "./hooks/useSubscribe";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 interface MessageThreadProps {
   editor?: boolean;
@@ -207,6 +211,11 @@ const MessageThread = (props: MessageThreadProps) => {
     setShowDrawer(false);
     setSelected(DEFAULT_SELECTED);
   };
+
+  const { isNotShowUserMessage } = useUserRoleAccess();
+  if (isNotShowUserMessage) {
+    return <NotShowMessage />;
+  }
 
   return (
     <Drawer.Root

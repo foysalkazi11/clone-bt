@@ -35,6 +35,7 @@ interface UserRoleContextType {
   currentSettingAccess: SettingsAccessControlType;
   currentSpaceAccess: SpacesAccessControlType;
   accessibleMenu: (menuItems: MenuItem[], menuType?: MenuType) => MenuItem[];
+  isNotShowUserMessage: boolean;
 }
 
 const UserRoleAccessContext = createContext<UserRoleContextType | undefined>(
@@ -62,8 +63,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
         tenantId: (tenant as string) || "",
         spaceId: (space as string) || "",
         roomId: isRoom ? (room as string) : "",
-        // meetId: isMeetup ? (meetup as string) : "",
-        meetId: "",
+        meetId: isMeetup ? (meetup as string) : "",
         userId: user?.id || "",
       },
     },
@@ -114,7 +114,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
 
   const accessibleMenu = React.useCallback(
     (menuItems: MenuItem[], menuType: MenuType = "library") => {
-      // console.log({ currentUserAccess });
+      console.log({ currentUserAccess });
 
       const hasAccess = (title: string): boolean => {
         // Get the appropriate access object based on menuType and isHome
@@ -161,6 +161,13 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
     [currentUserAccess, isHome],
   );
 
+  const isNotShowUserMessage = React.useMemo(() => {
+    return (
+      user?.id === "" ||
+      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na
+    );
+  }, [currentLibraryAccess, user]);
+
   return (
     <UserRoleAccessContext.Provider
       value={{
@@ -169,6 +176,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
         currentSpaceAccess,
         currentLibraryAccess,
         accessibleMenu,
+        isNotShowUserMessage,
       }}
     >
       {children}
