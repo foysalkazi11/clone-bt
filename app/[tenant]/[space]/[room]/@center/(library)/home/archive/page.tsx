@@ -52,7 +52,7 @@ const ArchiveHub = (props: PageProps) => {
   const { id: userId } = useUser();
 
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
-    FileBundleSortEnum.Ascending,
+    FileBundleSortEnum.NewFirst,
   );
 
   const { filters, dispatch } = useShelfFilters();

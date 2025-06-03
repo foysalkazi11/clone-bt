@@ -69,7 +69,7 @@ const MediaList = (props: MediaListProps) => {
   const { id: userId } = useUser();
 
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
-    FileBundleSortEnum.Ascending,
+    FileBundleSortEnum.NewFirst,
   );
   const [showUpload, setShowUpload] = useState(false);
 
