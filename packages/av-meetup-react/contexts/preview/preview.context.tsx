@@ -26,7 +26,7 @@ const defaultPreviewActions: PreviewActions = {
   switchMicrophoneDevice: async () => {},
   switchSpeakerDevice: async () => {},
   exitPreview: () => {},
-  updateBackgroundType: async (_value) => {},
+  removeFilters: () => {},
   updateBlurLevel: async (_value) => {},
   updateVirtualBackgroundUrl: async (_url) => {},
 };

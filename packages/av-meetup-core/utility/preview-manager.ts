@@ -123,24 +123,16 @@ export class PreviewManager {
     track: LocalTrack<Track.Kind>,
   ): Promise<void> => {
     if (!supportsBackgroundProcessors) return;
+
     const level = this.blurLevel.value;
     const type = this.backgroundType.value;
     const url = this.virtualBackgroundUrl.value;
 
-    let processor =
-      type === "blur" && level
-        ? await this.applyBlurProcessor(level)
-        : type === "virtual" && url
-          ? await this.applyVirtualBackgroundProcessor(url)
-          : null;
-
-    await track.stopProcessor();
-
-    if (processor) {
-      await track.setProcessor(processor);
-    }
+    // Stop the existing processor
     await track.stopProcessor();
     console.log("[PreviewProvider] Stopped any existing processor");
+
+    let processor: ProcessorWrapper<BackgroundOptions> | null = null;
 
     if (type === "blur" && level) {
       processor = await this.applyBlurProcessor(level);
@@ -159,12 +151,6 @@ export class PreviewManager {
     }
   };
 
-  async updateBackgroundType(type: PreviewBackgroundType = "none") {
-    this.backgroundType.next(type);
-    this.updateStateToStorage();
-    await this.applyProcessor();
-  }
-
   private applyProcessor = async () => {
     const tracks = this.tracks.value.filter(
       (track) => track.kind === Track.Kind.Video,
@@ -174,17 +160,27 @@ export class PreviewManager {
     }
   };
 
-  async updateBlurLevel(level: PreviewBlurLevel | "none" = "none") {
-    this.blurLevel.next(level);
+  removeFilters = async () => {
+    this.backgroundType.next("none");
+    this.blurLevel.next("none");
+    this.virtualBackgroundUrl.next("none");
     this.updateStateToStorage();
     await this.applyProcessor();
-  }
+  };
 
-  async updateVirtualBackgroundUrl(url: string | "none" = "none") {
-    this.virtualBackgroundUrl.next(url);
+  updateBlurLevel = async (level: PreviewBlurLevel | "none" = "none") => {
+    this.blurLevel.next(level);
+    this.backgroundType.next("blur");
     this.updateStateToStorage();
     await this.applyProcessor();
-  }
+  };
+
+  updateVirtualBackgroundUrl = async (url: string | "none" = "none") => {
+    this.virtualBackgroundUrl.next(url);
+    this.backgroundType.next("virtual");
+    this.updateStateToStorage();
+    await this.applyProcessor();
+  };
 
   private async getDevices() {
     const audioInput = await Room.getLocalDevices("audioinput");
