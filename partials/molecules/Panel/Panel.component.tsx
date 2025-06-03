@@ -69,7 +69,7 @@ const Panel: React.FC<PanelProps> = (props) => {
 
   return (
     <aside
-      className={`${styles.tray} pt-[60px] ${isMeetupShowInCenterPanel ? "-mt-[var(--header)]" : "-mt-0"} ${styles[direction!]} ${
+      className={`${styles.tray} pt-0 md:pt-[60px] ${isMeetupShowInCenterPanel ? "-mt-[var(--header)]" : "-mt-0"} ${styles[direction!]} ${
         open ? styles.open : styles.close
       } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""} ${isKeyboardOpen ? styles["tray--keyboard-open"] : ""}`}
       {...swiperHandlers}
