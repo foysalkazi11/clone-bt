@@ -12066,6 +12066,7 @@ export type GetArchiveQuery = {
 
 export type HubShelfContentQueryVariables = Exact<{
   limit: Scalars["Float"]["input"];
+  page?: InputMaybe<Scalars["Float"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   mediaType?: InputMaybe<MediaTypeEnum>;
@@ -12180,6 +12181,7 @@ export type HubShelfContentQuery = {
 
 export type HubShelfContentGlobalQueryVariables = Exact<{
   limit: Scalars["Float"]["input"];
+  page?: InputMaybe<Scalars["Float"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   mediaType?: InputMaybe<MediaTypeEnum>;
@@ -35039,6 +35041,11 @@ export const HubShelfContentDocument = {
         },
         {
           kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+        },
+        {
+          kind: "VariableDefinition",
           variable: {
             kind: "Variable",
             name: { kind: "Name", value: "nextToken" },
@@ -35142,6 +35149,14 @@ export const HubShelfContentDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "limit" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "page" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "page" },
                       },
                     },
                     {
@@ -35468,6 +35483,11 @@ export const HubShelfContentGlobalDocument = {
         },
         {
           kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+        },
+        {
+          kind: "VariableDefinition",
           variable: {
             kind: "Variable",
             name: { kind: "Name", value: "nextToken" },
@@ -35582,6 +35602,14 @@ export const HubShelfContentGlobalDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "limit" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "page" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "page" },
                       },
                     },
                     {

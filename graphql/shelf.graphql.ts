@@ -172,6 +172,7 @@ export const GET_ARCHIVE = gql(`
 export const GET_SHELF_HUB_CONTENT = gql(`
    query HubShelfContent(
     $limit: Float!
+    $page: Float
     $nextToken: String
     $sortBy: FileBundleSortEnum
     $mediaType: MediaTypeEnum
@@ -184,6 +185,7 @@ export const GET_SHELF_HUB_CONTENT = gql(`
     getAllMediaDataByArchiveIdsForHub(
       input: {
         limit: $limit
+        page: $page
         filter: {
           mediaType: $mediaType
           searchTerm: $searchTerm
@@ -210,6 +212,7 @@ export const GET_SHELF_HUB_CONTENT = gql(`
 export const GET_SHELF_HUB_CONTENT_GLOBAL = gql(`
    query HubShelfContentGlobal(
     $limit: Float!
+    $page: Float
     $nextToken: String
     $sortBy: FileBundleSortEnum
     $mediaType: MediaTypeEnum
@@ -223,6 +226,7 @@ export const GET_SHELF_HUB_CONTENT_GLOBAL = gql(`
     getAllMediaDataByArchiveIdsForHubGlobal(
       input: {
         limit: $limit
+         page: $page
         filter: {
           mediaType: $mediaType
           searchTerm: $searchTerm
