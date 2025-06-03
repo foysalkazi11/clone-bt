@@ -316,9 +316,11 @@ export class PreviewManager {
   async switchCamera(deviceId: string) {
     return navigator.locks.request(this.lockKey, async () => {
       if (!deviceId) return;
+
       const videoTrack = this.tracks.value.find(
         (track) => track.kind === Track.Kind.Video,
       );
+
       if (videoTrack) {
         await this.stopTrack(videoTrack);
 
@@ -326,14 +328,25 @@ export class PreviewManager {
           this.tracks.value.filter((track) => track !== videoTrack),
         );
       }
-      const newTrack = await this.room.localParticipant.createTracks({
+
+      const newTracks = await this.room.localParticipant.createTracks({
         video: { deviceId: { exact: deviceId } },
       });
-      this.tracks.next([...this.tracks.value, ...newTrack]);
+
+      const newVideoTrack = newTracks.find(
+        (track) => track.kind === Track.Kind.Video,
+      );
+
+      if (newVideoTrack) {
+        await this.applyProcessorToTrack(newVideoTrack);
+        this.tracks.next([...this.tracks.value, newVideoTrack]);
+      }
+
       this.activeDeviceMap.next({
         ...this.activeDeviceMap.value,
         camera: deviceId,
       });
+
       this.updateStateToStorage();
     });
   }
