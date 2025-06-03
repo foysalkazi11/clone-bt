@@ -3,7 +3,7 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import useNavigation from "hooks/useNavigation";
 import React, { useEffect, useState } from "react";
 import styles from "./page.module.scss";
-import { SpaceAccessEnum } from "@type/graphql";
+import { SpaceAccessEnum, MediaDataType } from "@type/graphql";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import Comments from "./partials/Comments";
 import { z } from "zod";
@@ -170,7 +170,7 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
           />
           {toggleTab ? (
             <MediaInlineEdit
-              media={media}
+              media={media as MediaDataType}
               shelfId={shelfId}
               mediaId={mediaId}
               thumbnail={thumbnail}

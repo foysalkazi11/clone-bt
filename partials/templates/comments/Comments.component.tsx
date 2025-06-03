@@ -30,6 +30,7 @@ import {
   Streams,
 } from "@atomic/organism/Streams/Streams.component";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { MediaDataType } from "@type/graphql";
 
 export type CommentsProps = {
   height?: string;

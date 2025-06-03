@@ -16,7 +16,11 @@ import {
   faArrowDownToLine,
   faPencil,
 } from "@fortawesome/pro-light-svg-icons";
-import { MediaContentFragment, MediaTypeEnum } from "@type/graphql";
+import {
+  MediaContentFragment,
+  MediaDataType,
+  MediaTypeEnum,
+} from "@type/graphql";
 import { FILE_TYPE_ICONS } from "data/icons";
 import Link from "next/link";
 import routes from "routes";

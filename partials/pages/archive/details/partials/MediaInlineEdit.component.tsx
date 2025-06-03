@@ -14,6 +14,7 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import ImageUpload from "@atomic/organism/Upload/ImageUpload/ImageUpload.component";
 import { uploadImage } from "utils/image/uploadImage";
 import { GET_SHELF_THUMBNAILS } from "@graphql/shelf.graphql";
+import { MediaDataType } from "@type/graphql";
 
 type MediaInlineEditProps = {
   media: MediaDataType;
