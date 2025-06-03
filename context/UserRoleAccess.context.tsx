@@ -162,11 +162,8 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
   );
 
   const isNotShowUserMessage = React.useMemo(() => {
-    return (
-      user?.id === "" ||
-      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na
-    );
-  }, [currentLibraryAccess, user]);
+    return currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na;
+  }, [currentLibraryAccess]);
 
   return (
     <UserRoleAccessContext.Provider

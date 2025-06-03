@@ -2645,6 +2645,11 @@ export type MeetInfoGlobalInput = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type MeetRemoveScheduleMember = {
+  meetId: Scalars["String"]["input"];
+  members: Array<RemoveScheduleMember>;
+};
+
 export type MeetRoleManager = {
   __typename?: "MeetRoleManager";
   _id: Scalars["ID"]["output"];
@@ -3208,6 +3213,7 @@ export type Mutation = {
   removeMeetScheduleMembers: BasicMeetup;
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
+  removeMembersFromScheduleMeetup: BasicMeetup;
   removeMultipleVersionsFromShelf: Array<Scalars["String"]["output"]>;
   removeUserFromTenant: Scalars["String"]["output"];
   removeUsers: Scalars["String"]["output"];
@@ -3677,6 +3683,10 @@ export type MutationRemoveMemberFromASpaceArgs = {
 
 export type MutationRemoveMemberFromASpaceRoomArgs = {
   input: RemoveMemberFromASpaceRoomInput;
+};
+
+export type MutationRemoveMembersFromScheduleMeetupArgs = {
+  input: MeetRemoveScheduleMember;
 };
 
 export type MutationRemoveMultipleVersionsFromShelfArgs = {
@@ -4980,6 +4990,11 @@ export type RemoveMemberFromASpaceRoomInput = {
 export type RemoveMultipleVersionsFromShelfInput = {
   mediaVersionIds: Array<Scalars["String"]["input"]>;
   shelfVersionId: Scalars["String"]["input"];
+};
+
+export type RemoveScheduleMember = {
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type RemoveUsersInput = {
@@ -10560,6 +10575,45 @@ export type SendMeetAdminMessageMutation = {
   sendMeetAdminMessage: string;
 };
 
+export type RemoveMembersFromScheduleMeetupMutationVariables = Exact<{
+  input: MeetRemoveScheduleMember;
+}>;
+
+export type RemoveMembersFromScheduleMeetupMutation = {
+  __typename?: "Mutation";
+  removeMembersFromScheduleMeetup: {
+    __typename?: "BasicMeetup";
+    _id?: string | null;
+    slug?: string | null;
+    meetId?: string | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      email?: string | null;
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      messageSeen?: boolean | null;
+      createdAt?: any | null;
+      userId?: {
+        __typename?: "UserProfile";
+        _id: string;
+        email?: string | null;
+        description?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
+        image?: string | null;
+        displayName: string;
+        role?: RoleType | null;
+      } | null;
+    }> | null;
+    scheduleMemberAcceptanceChart?: {
+      __typename?: "ScheduleMemberAcceptanceChart";
+      invited: number;
+      YES: number;
+      NO: number;
+      MAYBE: number;
+    } | null;
+  };
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -12012,6 +12066,7 @@ export type GetArchiveQuery = {
 
 export type HubShelfContentQueryVariables = Exact<{
   limit: Scalars["Float"]["input"];
+  page?: InputMaybe<Scalars["Float"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   mediaType?: InputMaybe<MediaTypeEnum>;
@@ -12126,6 +12181,7 @@ export type HubShelfContentQuery = {
 
 export type HubShelfContentGlobalQueryVariables = Exact<{
   limit: Scalars["Float"]["input"];
+  page?: InputMaybe<Scalars["Float"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   mediaType?: InputMaybe<MediaTypeEnum>;
@@ -30804,6 +30860,144 @@ export const SendMeetAdminMessageDocument = {
   SendMeetAdminMessageMutation,
   SendMeetAdminMessageMutationVariables
 >;
+export const RemoveMembersFromScheduleMeetupDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RemoveMembersFromScheduleMeetup" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "MeetRemoveScheduleMember" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "removeMembersFromScheduleMeetup" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleMeetMembers" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "userId" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "email" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "description" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "firstName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "lastName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "displayName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "role" },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetingJoinStatus" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "messageSeen" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: {
+                    kind: "Name",
+                    value: "scheduleMemberAcceptanceChart",
+                  },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "invited" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "YES" } },
+                      { kind: "Field", name: { kind: "Name", value: "NO" } },
+                      { kind: "Field", name: { kind: "Name", value: "MAYBE" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RemoveMembersFromScheduleMeetupMutation,
+  RemoveMembersFromScheduleMeetupMutationVariables
+>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
@@ -34847,6 +35041,11 @@ export const HubShelfContentDocument = {
         },
         {
           kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+        },
+        {
+          kind: "VariableDefinition",
           variable: {
             kind: "Variable",
             name: { kind: "Name", value: "nextToken" },
@@ -34950,6 +35149,14 @@ export const HubShelfContentDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "limit" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "page" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "page" },
                       },
                     },
                     {
@@ -35276,6 +35483,11 @@ export const HubShelfContentGlobalDocument = {
         },
         {
           kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+        },
+        {
+          kind: "VariableDefinition",
           variable: {
             kind: "Variable",
             name: { kind: "Name", value: "nextToken" },
@@ -35390,6 +35602,14 @@ export const HubShelfContentGlobalDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "limit" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "page" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "page" },
                       },
                     },
                     {

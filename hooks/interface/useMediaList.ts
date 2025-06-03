@@ -11,6 +11,7 @@ import {
   HubShelfContentQuery,
   HubShelfContentGlobalQuery,
 } from "@type/graphql";
+import { useState } from "react";
 
 interface MediaListFilters {
   type?: MediaTypeEnum;
@@ -47,8 +48,11 @@ export const useMediaList = ({
   const { slug: tenantId } = useTenant();
   const { id } = useUser();
 
+  const [currentPage, setCurrentPage] = useState(1);
+
   const queryVariables = {
     limit,
+    page: currentPage,
     mediaType: filters.type,
     searchTerm: filters.search,
     sortBy,
@@ -84,16 +88,23 @@ export const useMediaList = ({
 
   const hasMore = mediaData?.nextToken !== "";
 
-  const handleFetchMore = () => {
+  const handleFetchMore = async () => {
     if ((id ? hubLoading : globalLoading) || !mediaData || !hasMore) return;
 
-    const fetchMoreFn = id ? hubFetchMore : globalFetchMore;
-    fetchMoreFn({
-      variables: {
-        ...queryVariables,
-        nextToken: mediaData.nextToken,
-      },
-    });
+    try {
+      const fetchMoreFn = id ? hubFetchMore : globalFetchMore;
+      await fetchMoreFn({
+        variables: {
+          ...queryVariables,
+          page: currentPage + 1,
+          nextToken: mediaData.nextToken,
+        },
+      });
+      setCurrentPage((prev) => prev + 1);
+    } catch (error) {
+      console.log(error);
+    } finally {
+    }
   };
 
   return {

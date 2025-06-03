@@ -7,10 +7,18 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faEllipsisH, faEllipsisV } from "@fortawesome/pro-regular-svg-icons";
 //import UserProfile from "../profile/Profile.component";
 import { format, parseISO } from "date-fns";
-import { MeetingJoinStatusEnum, UserFilterInput } from "@type/graphql";
+import {
+  MeetingJoinStatusEnum,
+  RemoveScheduleMember,
+  UserFilterInput,
+} from "@type/graphql";
 import getUserName from "utils/string/userName";
 import { TRequestList } from "../SentInvite.component";
-import { faCommentLines } from "@fortawesome/pro-light-svg-icons";
+import {
+  faCommentLines,
+  faEllipsis,
+  faTrash,
+} from "@fortawesome/pro-light-svg-icons";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import {
   faCircleCheck,
@@ -20,10 +28,12 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { MeetingJoinStatusEnum as MeetingJoinStatusEnumMeetup } from "@av-meetup-core/enums";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 
 const columnHelper = createColumnHelper<TRequestList>();
 export const columns = (
   toggleAdminMessagePanel: (value: string, userId: string) => void,
+  handleRemoveParticipant: (members: RemoveScheduleMember[]) => void,
 ) => [
   columnHelper.accessor("userId", {
     enableSorting: false,
@@ -162,22 +172,28 @@ export const columns = (
     cell: (info) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
       const [show, setShow] = useState(false);
-      return (
-        <Fragment>
-          <IconButton
-            // className={styles.menu}
-            // onClick={() => setShow(true)}
-            icon={faEllipsisV}
-            // size={18}
-          />
+      const member = info?.getValue();
+      const original = info?.row?.original;
 
-          {/* <UserProfile
-            show={show}
-            onHide={() => setShow(false)}
-            member={info.row.original}
-            userFilterInput={userFilterInput}
-          /> */}
-        </Fragment>
+      return (
+        <Menu
+          items={[
+            {
+              title: "Remove",
+              icon: faTrash,
+              handler() {
+                handleRemoveParticipant([
+                  {
+                    email: member?.email || original?.email || "",
+                    userId: member?._id || "",
+                  },
+                ]);
+              },
+            },
+          ]}
+        >
+          <IconButton icon={faEllipsis} />
+        </Menu>
       );
     },
     header: () => (
