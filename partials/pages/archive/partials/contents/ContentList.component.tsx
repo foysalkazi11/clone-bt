@@ -19,6 +19,7 @@ import {
 import {
   CommentIconEnum,
   MediaContentFragment,
+  MediaDataType,
   MediaTypeEnum,
   MediaWithVersionFragment,
 } from "@type/graphql";
@@ -50,6 +51,7 @@ import {
   faComment as faCommentSolid,
   faCommentLines as faCommentLinesSolid,
 } from "@fortawesome/pro-solid-svg-icons";
+import addContentToStream from "utils/storage/addContentToStream";
 
 export type Content = MediaContentFragment;
 //type Content = MediaDataType;
@@ -330,13 +332,29 @@ const ContentList = (props: ContentListProps) => {
                               {
                                 icon: faBarsStaggered,
                                 title: "Add To Stream",
-                                url: navigation.toSpace({
-                                  page: routes.library.contents,
-                                  space: spaceInfo?.slug,
-                                  queryParams: {
-                                    [SearchParams.MESSAGE_SHARE_POINTER]: _id,
-                                  },
-                                }),
+                                handler: () => {
+                                  const uid = addContentToStream(media);
+                                  router.push(
+                                    navigation.toSpace({
+                                      page: isMeetup
+                                        ? routes.library_meetup.stream
+                                        : routes.library.stream,
+                                      space: spaceInfo?.slug,
+                                      queryParams: {
+                                        [SearchParams.MESSAGE_SHARE_POINTER]:
+                                          uid,
+                                      },
+                                      keepContext: true,
+                                    }),
+                                  );
+                                },
+                                // url: navigation.toSpace({
+                                //   page: routes.library.stream,
+                                //   space: spaceInfo?.slug,
+                                //   queryParams: {
+                                //     [SearchParams.MESSAGE_SHARE_POINTER]: _id,
+                                //   },
+                                // }),
                               },
                             ]),
                         media.mediaType === MediaTypeEnum.Link

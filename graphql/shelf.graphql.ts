@@ -207,6 +207,46 @@ export const GET_SHELF_HUB_CONTENT = gql(`
     }
   }
 `);
+export const GET_SHELF_HUB_CONTENT_GLOBAL = gql(`
+   query HubShelfContentGlobal(
+    $limit: Float!
+    $nextToken: String
+    $sortBy: FileBundleSortEnum
+    $mediaType: MediaTypeEnum
+    $searchTerm: String
+    $fileType: String
+    $userId: String
+    $tags: [String!]
+    $archiveIds: [String!]
+    $tenantId:String
+  ) {
+    getAllMediaDataByArchiveIdsForHubGlobal(
+      input: {
+        limit: $limit
+        filter: {
+          mediaType: $mediaType
+          searchTerm: $searchTerm
+          fileType: $fileType
+          userId: $userId
+          tags: $tags
+        }
+        archiveIds: $archiveIds
+        sortBy: $sortBy
+        nextToken: $nextToken
+        tenantId:  $tenantId
+      }
+    ) {
+      mediaData {
+        ...MediaWithVersion
+        shelfVersion {
+          _id
+        }
+      }
+      nextToken
+      total
+    }
+  }
+`);
 
 export const GET_SHELF_CONTENT = gql(`
   query ShelfContent(
@@ -411,6 +451,11 @@ export const MEDIA_TAGS_BY_SHELF = gql(`
 export const MEDIA_TAGS = gql(`
   query MediaTags($input: GetAllSpaceBlogInput!) {
     getAllMediaTags(input: $input)
+  }
+`);
+export const MEDIA_TAGS_GLOBAL = gql(`
+  query MediaTagsGlobal($input: GetAllSpaceBlogInput!) {
+    getAllMediaTagsGlobal(input: $input)
   }
 `);
 

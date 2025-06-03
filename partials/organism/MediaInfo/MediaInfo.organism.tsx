@@ -1,6 +1,6 @@
 import React, { Fragment } from "react";
 import styles from "./MediaInfo.module.scss";
-import { MediaTypeEnum } from "@type/graphql";
+import { MediaDataType, MediaTypeEnum } from "@type/graphql";
 import getUserName from "utils/string/userName";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import getLocaleDateString from "utils/date/getLocaleDateString";
@@ -125,7 +125,7 @@ export const getMediaMetadata = (
   return Object.entries(metadataRules).reduce(
     (metadata, [key, rule]) => {
       const value = rule();
-      if (value) metadata[key] = value;
+      if (value) metadata[key] = String(value);
       return metadata;
     },
     {} as Record<string, string>,

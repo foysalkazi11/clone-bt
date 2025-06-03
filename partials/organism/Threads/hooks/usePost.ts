@@ -15,6 +15,35 @@ import isEmpty from "@atomic/templates/messages/thread/utils/isEmpty";
 import { useParams } from "next/navigation";
 import { useTenant } from "context/Tenant.context";
 
+const removeTypenameAndId = (obj: any): any => {
+  if (Array.isArray(obj)) {
+    return obj.map(removeTypenameAndId);
+  }
+  if (obj !== null && typeof obj === "object") {
+    const newObj: any = {};
+    for (const key in obj) {
+      if (
+        key !== "__typename" &&
+        key !== "_id" &&
+        key !== "senderInfo" &&
+        key !== "location" &&
+        key !== "averageRatings" &&
+        key !== "myRating" &&
+        key !== "ratingsCount" &&
+        key !== "totalRatings" &&
+        key !== "tags" &&
+        key !== "pricing" &&
+        key !== "modifiedAt" &&
+        key !== "customThumbnail"
+      ) {
+        newObj[key] = removeTypenameAndId(obj[key]);
+      }
+    }
+    return newObj;
+  }
+  return obj;
+};
+
 interface IUsePost {
   selected: TSelectedMessage;
   receiver?: string | undefined;
@@ -120,7 +149,11 @@ const usePostMessage = (
       if (editId !== "") {
         editMessage({
           variables: {
-            input: { _id: editId, ...content },
+            input: {
+              _id: editId,
+              ...content,
+              files: removeTypenameAndId(content?.files),
+            },
           },
           // optimisticResponse: {
           //   editAMessage: optimisticPost,
@@ -140,6 +173,7 @@ const usePostMessage = (
               meetId: meetId || "",
               personalMessageId: chat ? id : "",
               ...content,
+              files: removeTypenameAndId(content?.files),
             },
           },
           // optimisticResponse: {

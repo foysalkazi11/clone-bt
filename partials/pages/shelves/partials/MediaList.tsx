@@ -11,7 +11,6 @@ import {
   faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
 import React, { Fragment, useState } from "react";
-import { GET_SHELF_HUB_CONTENT, MEDIA_TAGS } from "@graphql/shelf.graphql";
 import { useQuery } from "@apollo/client";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import useShelf from "@atomic/pages/archive/hooks/useShelf";
@@ -44,6 +43,8 @@ import {
 import dynamic from "next/dynamic";
 import Unselect from "@atomic/ui/forms/select/Unselect";
 import { useShelves } from "hooks/api/useShelf";
+import { useMediaList } from "hooks/interface/useMediaList";
+import { useMediaTags } from "hooks/interface/useMediaTags";
 
 const MediaUpload = dynamic(
   () => import("@atomic/pages/shelves/partials/MediaUpload"),
@@ -76,45 +77,12 @@ const MediaList = (props: MediaListProps) => {
   const toggleShelf = useShelf({});
   const { scheduleMeetId } = useMeetupContext();
 
-  const { data, loading, fetchMore } = useQuery(GET_SHELF_HUB_CONTENT, {
-    variables: {
-      limit: 20,
-      mediaType: filters.type,
-      searchTerm: filters.search,
-      sortBy: sortBy,
-      nextToken: null,
-      userId: filters.user,
-      fileType: filters.fileType,
-      tags: filters.tags,
-      archiveIds: filters.shelves ? [filters.shelves] : [],
-    },
-  });
+  const { data, loading, fetchMore } = useMediaList({ sortBy });
+  const { tags } = useMediaTags();
 
   const shelves = useShelves();
 
-  const { data: tags } = useQuery(MEDIA_TAGS, {
-    variables: {
-      input: {
-        spaceId: params.space,
-        roomSlug: params.room !== "room" ? params.room : "",
-        chatId: params.chat || "",
-      },
-    },
-  });
-
-  const onFetchMore = () => {
-    if (loading || !data) return;
-    const hasMoreData = data.getAllMediaDataByArchiveIdsForHub.nextToken !== "";
-    if (data.getAllMediaDataByArchiveIdsForHub && hasMoreData) {
-      fetchMore({
-        variables: {
-          nextToken: data.getAllMediaDataByArchiveIdsForHub.nextToken,
-        },
-      });
-    }
-  };
-
-  const observer = useIntersectionObserver(onFetchMore);
+  const observer = useIntersectionObserver(fetchMore);
   const { data: media } = useGetAMediaData(mediaId);
 
   if (showUpload && filters.shelves) {
@@ -172,7 +140,7 @@ const MediaList = (props: MediaListProps) => {
         className={`p-6 h-[calc(100vh-var(--header)*2)] overflow-auto scrollbar scrollbar-1`}
       >
         <div className="flex justify-between items-center">
-          <span>{data?.getAllMediaDataByArchiveIdsForHub.total} Results</span>
+          <span>{data?.total} Results</span>
           <div>
             <Icon icon={faBars} className="mr-2" />
             <Icon icon={faGrid2} color="primary" />
@@ -277,7 +245,7 @@ const MediaList = (props: MediaListProps) => {
                 maxDisplayItems={1}
                 placeholder="Tags"
                 options={
-                  tags?.getAllMediaTags.map((tag) => ({
+                  tags?.map((tag) => ({
                     value: tag,
                     label: `#${tag}`,
                   })) || []
@@ -295,7 +263,7 @@ const MediaList = (props: MediaListProps) => {
           className="grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3"
           inheritArchiveId={archiveId}
           loading={loading}
-          contents={data?.getAllMediaDataByArchiveIdsForHub.mediaData! || []}
+          contents={data?.mediaData! || []}
           observer={observer}
           contentFrom={"archive"}
           onAvatarClick={(value) =>
