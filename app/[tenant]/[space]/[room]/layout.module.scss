@@ -7,6 +7,9 @@
   > main {
     flex-grow: 1;
     margin: 0 3.125rem;
+    @include respond(md) {
+      margin: 0rem;
+    }
   }
   & > div,
   main {

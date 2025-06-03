@@ -16,7 +16,8 @@ const HubDashboard = () => {
   return (
     <Fragment>
       <Actionbar title={activeTab} />
-      <Tabs
+      <Dashboard />
+      {/* <Tabs
         centered
         ariaLabel="Dashboard"
         setCurrentActiveTab={(label) => setActiveTab(label)}
@@ -34,7 +35,7 @@ const HubDashboard = () => {
             content: <Spacelist />,
           },
         ]}
-      />
+      /> */}
     </Fragment>
   );
 };
