@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./GuestSignup.module.scss";
 const GuestSignupHeaderText = ({
-  text = "Sign in for an enhance you meeting experience",
+  text = "Sign in for an enhanced meeting experience",
 }: {
   text?: string;
 }) => {

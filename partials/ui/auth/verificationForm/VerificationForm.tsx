@@ -39,13 +39,6 @@ const VerificationForm = ({
     <FormProvider {...methods}>
       <div className={styles.auth__container}>
         <form className={styles.form} onSubmit={methods.handleSubmit(onSubmit)}>
-          <Textfield
-            placeholder="Verification Code"
-            type="number"
-            autoComplete="off"
-            name="token"
-            // label="Token"
-          />
           <div className="flex items-center justify-center mt-4">
             <Button
               variant="contained"
@@ -58,6 +51,13 @@ const VerificationForm = ({
               {loading ? <Spinner /> : buttonText}
             </Button>
           </div>
+          <Textfield
+            placeholder="Verification Code"
+            type="number"
+            autoComplete="off"
+            name="token"
+            // label="Token"
+          />
         </form>
       </div>
     </FormProvider>
