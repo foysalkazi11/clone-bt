@@ -251,45 +251,6 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
         {meetupInviteInfo?.description || "Meeting Description"}
       </p>
 
-      <FormProvider {...methods}>
-        <form
-          className={styles.meetupLandingContainer__responseBox}
-          onSubmit={methods.handleSubmit(onSubmit)}
-        >
-          <Textfield
-            // label="First Name"
-            style={{ width: "100%", maxWidth: "12.5000rem" }}
-            name="firstName"
-            placeholder="First Name"
-          />
-          <Textfield
-            // label="Last Name"
-            style={{ width: "100%", maxWidth: "12.5000rem" }}
-            name="lastName"
-            placeholder="Last Name"
-          />
-          {/* <Button width={} butSize="lg" type="submit">
-            <div className="flex items-center gap-2">
-              <span>Enter Meetup</span>
-
-              <Icon icon={faCircleChevronRight} size={20} />
-            </div>
-          </Button> */}
-          <MeetupButton
-            style={{
-              width: "100%",
-              maxWidth: "10.0000rem",
-              height: "2.6250rem",
-            }}
-            butText="Enter Meetup"
-            type="submit"
-            variant="primaryContain"
-            loading={meetupJoinLoading}
-            disabled={meetupJoinLoading}
-          />
-        </form>
-      </FormProvider>
-
       <div className={styles.meetupLandingContainer__contentContainer}>
         <div className={styles.meetupLandingContainer__mirrorContainer}>
           <PreviewProvider>
@@ -297,6 +258,47 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
           </PreviewProvider>
         </div>
         <div className={styles.meetupLandingContainer__signInContainer}>
+          <FormProvider {...methods}>
+            <form
+              onSubmit={methods.handleSubmit(onSubmit)}
+              className="flex items-center flex-col gap-4"
+            >
+              <div className={styles.meetupLandingContainer__responseBox}>
+                <Textfield
+                  // label="First Name"
+                  style={{ width: "100%", maxWidth: "12.5000rem" }}
+                  name="firstName"
+                  placeholder="First Name"
+                />
+                <Textfield
+                  // label="Last Name"
+                  style={{ width: "100%", maxWidth: "12.5000rem" }}
+                  name="lastName"
+                  placeholder="Last Name"
+                />
+              </div>
+
+              {/* <Button width={} butSize="lg" type="submit">
+            <div className="flex items-center gap-2">
+              <span>Enter Meetup</span>
+
+              <Icon icon={faCircleChevronRight} size={20} />
+            </div>
+          </Button> */}
+              <MeetupButton
+                style={{
+                  width: "100%",
+                  maxWidth: "10.0000rem",
+                  height: "2.6250rem",
+                }}
+                butText="Enter Meetup"
+                type="submit"
+                variant="primaryContain"
+                loading={meetupJoinLoading}
+                disabled={meetupJoinLoading}
+              />
+            </form>
+          </FormProvider>
           <SignIn signupRedirectLink={signupRedirectLink} />
           {/* {user?.id ? (
             <UpdateProfile />

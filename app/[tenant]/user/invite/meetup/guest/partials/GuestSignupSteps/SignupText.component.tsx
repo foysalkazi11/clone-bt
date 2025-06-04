@@ -12,6 +12,15 @@ const SignInText = ({ setStep }: SignInTextProps) => {
   return (
     <>
       <GuestSignupHeaderText />
+      <div className={styles.meetupLandingContainer__signInContainer__button}>
+        <Button
+          variant="outlined"
+          color="primary"
+          onClick={() => setStep("signup")}
+        >
+          Sign In
+        </Button>
+      </div>
       <ul
         className={
           styles.meetupLandingContainer__signInContainer__bulletPointBox
@@ -60,15 +69,6 @@ const SignInText = ({ setStep }: SignInTextProps) => {
           Customized Profile
         </li>
       </ul>
-      <div className={styles.meetupLandingContainer__signInContainer__button}>
-        <Button
-          variant="outlined"
-          color="primary"
-          onClick={() => setStep("signup")}
-        >
-          Sign In
-        </Button>
-      </div>
     </>
   );
 };

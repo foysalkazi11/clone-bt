@@ -20,6 +20,7 @@ const GuestSignupForm = ({ setStep }: GuestSignupFormProps) => {
         loading={loading}
         buttonText="Sign Up"
         buttonProps={{ butSize: "md" }}
+        signupBtnPosition="top"
       />
     </div>
   );

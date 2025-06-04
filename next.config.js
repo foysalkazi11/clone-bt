@@ -17,6 +17,29 @@ const nextConfig = {
   sassOptions: {
     includePaths: [path.join(__dirname, "styles")],
   },
+  // added for rerender prevent after css change
+  webpack: (config, { dev, isServer }) => {
+    // Optimize CSS handling
+    if (!isServer) {
+      config.optimization = {
+        ...config.optimization,
+        splitChunks: {
+          ...config.optimization?.splitChunks,
+          cacheGroups: {
+            ...config.optimization?.splitChunks?.cacheGroups,
+            styles: {
+              name: "styles",
+              test: /\.(css|scss)$/,
+              chunks: "all",
+              enforce: true,
+            },
+          },
+        },
+      };
+    }
+    return config;
+  },
+  // ended for rerender prevent after css change
   // webpack: (config, { dev }) => {
   //   if (dev) {
   //     config.infrastructureLogging = { level: "none" }; // Log only errors

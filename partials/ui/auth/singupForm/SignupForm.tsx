@@ -25,6 +25,7 @@ interface SignupFormProps {
   buttonText?: string;
   loading?: boolean;
   buttonProps?: Omit<ButtonProps, "children">;
+  signupBtnPosition?: "top" | "button";
 }
 
 const SignupForm = ({
@@ -32,6 +33,7 @@ const SignupForm = ({
   buttonText = "Submit",
   loading = false,
   buttonProps,
+  signupBtnPosition = "button",
 }: SignupFormProps) => {
   const methods = useForm<TSignupForm>({
     resolver: zodResolver(signUpSchema),
@@ -51,6 +53,21 @@ const SignupForm = ({
     <FormProvider {...methods}>
       <div className={styles.auth__container}>
         <form className={styles.form} onSubmit={methods.handleSubmit(onSubmit)}>
+          {signupBtnPosition === "top" && (
+            <div className="flex items-center justify-center mt-4">
+              <Button
+                variant="contained"
+                color="primary"
+                butSize="lg"
+                type="submit"
+                disabled={loading}
+                {...buttonProps}
+              >
+                {loading ? <Spinner /> : buttonText}
+              </Button>
+            </div>
+          )}
+
           <Textfield
             placeholder="Your email"
             type="email"
@@ -65,18 +82,20 @@ const SignupForm = ({
             name="password"
             // label="Password"
           />
-          <div className="flex items-center justify-center mt-4">
-            <Button
-              variant="contained"
-              color="primary"
-              butSize="lg"
-              type="submit"
-              disabled={loading}
-              {...buttonProps}
-            >
-              {loading ? <Spinner /> : buttonText}
-            </Button>
-          </div>
+          {signupBtnPosition === "button" && (
+            <div className="flex items-center justify-center mt-4">
+              <Button
+                variant="contained"
+                color="primary"
+                butSize="lg"
+                type="submit"
+                disabled={loading}
+                {...buttonProps}
+              >
+                {loading ? <Spinner /> : buttonText}
+              </Button>
+            </div>
+          )}
         </form>
       </div>
     </FormProvider>

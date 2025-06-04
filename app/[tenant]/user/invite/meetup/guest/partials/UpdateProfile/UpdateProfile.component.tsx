@@ -157,6 +157,13 @@ const UpdateProfile = () => {
             styles.updateProfileContainer__signInContainer__bulletPointBox
           }
         >
+          <div
+            className={styles.updateProfileContainer__signInContainer__button}
+          >
+            <Button type="submit" variant="outlined" color="primary">
+              {loading ? <Spinner /> : "Update Profile"}
+            </Button>
+          </div>
           <Upload className={styles.summary__image} onUpload={onImageUpload}>
             {() => (
               <Fragment>
@@ -185,11 +192,6 @@ const UpdateProfile = () => {
             />
           </div>
           <Textarea placeholder="About you" name="description" />
-        </div>
-        <div className={styles.updateProfileContainer__signInContainer__button}>
-          <Button type="submit" variant="outlined" color="primary">
-            {loading ? <Spinner /> : "Update Profile"}
-          </Button>
         </div>
       </form>
     </FormProvider>
