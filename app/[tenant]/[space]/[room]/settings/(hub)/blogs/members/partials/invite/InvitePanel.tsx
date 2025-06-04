@@ -28,6 +28,7 @@ import {
   GET_ALL_GROUPS_FOR_A_SPACE,
   VIEW_ITEMS_IN_A_USER_GROUP,
 } from "@graphql/collection.graphql";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 interface InvitePanelProps {
   // Default panel open
@@ -82,7 +83,8 @@ const InvitePanel = (props: InvitePanelProps) => {
     GET_ALL_GROUPS_FOR_A_SPACE,
   );
   const [viewGroupMembers] = useLazyQuery(VIEW_ITEMS_IN_A_USER_GROUP);
-  const [inviteUsers] = useMutation(INVITE_USER);
+  const [inviteUsers, { loading: inviteUserLoading }] =
+    useMutation(INVITE_USER);
 
   const onSelectUser = (e: any) => {
     e.preventDefault();
@@ -470,8 +472,12 @@ const InvitePanel = (props: InvitePanelProps) => {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
-        <button className={styles.invite__submit} onClick={onInviteSubmit}>
-          Send Invitation
+        <button
+          disabled={inviteUserLoading}
+          className={styles.invite__submit}
+          onClick={onInviteSubmit}
+        >
+          {inviteUserLoading ? <Spinner /> : "Send Invitation"}
         </button>
       </section>
     </Panel>

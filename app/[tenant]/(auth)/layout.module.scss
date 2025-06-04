@@ -178,6 +178,7 @@
     &:disabled {
       background-color: #aaa;
       cursor: not-allowed;
+      pointer-events: none;
     }
   }
 }

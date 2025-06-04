@@ -45,7 +45,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
   );
   const router = useRouter();
   const client = useApolloClient();
-  const spaceRedirectUrl = `/${tenant}/${space}/participants`;
+  const spaceRedirectUrl = `/${tenant}/${space}/stream`;
   const tenantRedirectUrl = `/${tenant}`;
   //console.log({ email: user?.email, isCurrentUser, user });
   const {
@@ -64,12 +64,15 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     let redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}&type=${inviteType}`;
     if (!space || inviteType === InviteType.Tenant) {
       // redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}`;
-      redirectUrl = tenantRedirectUrl;
+      redirectUrl = space ? spaceRedirectUrl : tenantRedirectUrl;
     }
 
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+    // router.push(
+    //   `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+    // );
     router.push(
-      `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+      `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
     );
   };
 
