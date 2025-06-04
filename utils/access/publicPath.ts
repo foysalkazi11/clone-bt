@@ -117,6 +117,7 @@ export const isPublicPath = (
     `/${tenant}/user/invite/meetup/room`,
     `/${tenant}/user/invite/meetup/guest`,
     `/${tenant}/${space}/meetups/${meetupId}/stream`,
+    `/${tenant}/${space}/meetups/${meetupId}/layout`,
     `/${tenant}/${space}/meetups/${meetupId}/mirror`,
     `/${tenant}/${space}/meetups/${meetupId}/shelves`,
     `/${tenant}/${space}/meetups/${meetupId}/archive`,

@@ -42,7 +42,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
   const tenant = params.tenant;
   const { slug, description } = useTenant();
 
-  const { redirectUrl = "" } = searchParams;
+  const { redirectUrl = "", signupEmail = "" } = searchParams;
   const router = useRouter();
 
   // redirect verification page
@@ -61,6 +61,17 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
       provider,
     });
   };
+  // redirect verification page
+  const redirectLoginPage = React.useMemo(() => {
+    let loginPage = `/${tenant}/login`;
+    if (signupEmail) {
+      loginPage = `/${tenant}/login?loginEmail=${signupEmail}`;
+    }
+    if (redirectUrl) {
+      loginPage = `/${tenant}/login?loginEmail=${signupEmail}&redirectUrl=${redirectUrl}`;
+    }
+    return loginPage;
+  }, [redirectUrl, signupEmail, tenant]);
 
   return (
     <section className={styles.auth}>
@@ -116,8 +127,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
           </IconButton>
         </div>
         <p className={styles.auth__suggestion}>
-          Already have an account?{" "}
-          <Link href={`/${params.tenant}/login`}>Login</Link>
+          Already have an account? <Link href={redirectLoginPage}>Login</Link>
         </p>
       </main>
     </section>

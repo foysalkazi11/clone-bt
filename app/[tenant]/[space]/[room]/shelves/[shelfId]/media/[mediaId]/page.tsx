@@ -49,7 +49,12 @@ const MediaPage = (props: PageProps) => {
           show={false}
           onShow={() => {}}
           onHide={() =>
-            router.push(navigate.toSpace({ page: routes.library.shelves }))
+            router.push(
+              navigate.toSpace({
+                page: routes.library.shelves,
+                keepContext: true,
+              }),
+            )
           }
         />
       </main>

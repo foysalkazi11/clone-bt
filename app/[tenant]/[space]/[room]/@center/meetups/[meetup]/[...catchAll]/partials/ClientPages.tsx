@@ -90,6 +90,7 @@ const ShelfDetailsContent = () => {
         router.push(
           navigate.toSpace({
             page: routes.library_meetup?.shelves,
+            keepContext: true,
           }),
         )
       }

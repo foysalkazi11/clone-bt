@@ -8,7 +8,6 @@ import getCenterWidth from "utils/ui/getCenterWidth";
 
 import styles from "./page.module.scss";
 import useSwipe from "library/swipeable";
-import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { usePathname, useRouter } from "next/navigation";

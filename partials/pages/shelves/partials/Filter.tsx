@@ -1,11 +1,9 @@
 "use client";
-
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faFolders, faLock, faPlus } from "@fortawesome/pro-solid-svg-icons";
-import { MEDIA_TAGS } from "@graphql/shelf.graphql";
 import React, { Fragment, useState } from "react";
 import {
   AccessStatus,
@@ -22,9 +20,7 @@ import {
 import { FlowDict } from "data/shelf";
 import { getAvatarPath } from "configs/images";
 import { useTenant } from "context/Tenant.context";
-import { useSearchParams, useRouter, useParams } from "next/navigation";
-import useNavigation from "hooks/useNavigation";
-import routes from "routes";
+import { useSearchParams, useParams } from "next/navigation";
 import { useSpace } from "context/Space.context";
 import AddToArchive from "app/[tenant]/[space]/[room]/@sidemenu/partials/utils/Archive";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -46,17 +42,16 @@ import { faEdit, faSearch } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import dynamic from "next/dynamic";
 import { useShelves } from "hooks/api/useShelf";
+import { useMediaTags } from "hooks/interface/useMediaTags";
 
 const ShelfEditForm = dynamic(() => import("./ShelfEdit"), { ssr: false });
 
 type TShelf = GetArchivesQuery["getAllSpaceArchives"][number];
 const ShelfFilter = () => {
   const { filters, dispatch } = useShelfFilters();
-
   const { slug } = useTenant();
   const { id: spaceId } = useSpace();
   const { id: userId } = useUser();
-
   const { closePanel } = usePanel();
   const isMobile = useMediaQuery("md");
 
@@ -69,15 +64,7 @@ const ShelfFilter = () => {
   const [requestingShelf, setRequestingShelf] = useState<TShelf | null>(null);
   const [showShelfEditForm, setShowShelfEditForm] = useState(false);
   const shelves = useShelves();
-  const { data: tags } = useQuery(MEDIA_TAGS, {
-    variables: {
-      input: {
-        spaceId,
-        roomSlug: isRoom ? params?.room : "",
-        chatId: params.chat || chatId ? userId : "",
-      },
-    },
-  });
+  const { tags } = useMediaTags();
 
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const onJoinPrivateSpace = (notes: string) => {
@@ -169,7 +156,7 @@ const ShelfFilter = () => {
             maxDisplayItems={1}
             placeholder="Tags"
             options={
-              tags?.getAllMediaTags.map((tag) => ({
+              tags?.map((tag) => ({
                 value: tag,
                 label: `#${tag}`,
               })) || []
