@@ -72,16 +72,16 @@ const ShelfDetailsContent = () => {
   const router = useRouter();
   const navigate = useNavigation();
 
-  if (!data?.getAMediaVersionData.mediaInfo) {
+  if (!data?.mediaInfo) {
     return null;
   }
 
   return (
     <EmbedViewer
       content={{
-        ...data?.getAMediaVersionData.mediaInfo!,
+        ...data?.mediaInfo!,
         contentFrom: "archive",
-        versionId: data?.getAMediaVersionData._id!,
+        versionId: data?._id!,
       }}
       contentFrom="archive"
       show={false}

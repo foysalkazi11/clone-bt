@@ -4183,6 +4183,7 @@ export type Query = {
   getAChatInfo: ChatInfo;
   getAMediaData: MediaDataType;
   getAMediaVersionData: MediaVersion;
+  getAMediaVersionDataGlobal: MediaVersion;
   /**   Meet Stream */
   getAMeetInfo: BasicMeetup;
   getAMeetInfoByCode: BasicMeetup;
@@ -4414,6 +4415,10 @@ export type QueryGetAMediaDataArgs = {
 };
 
 export type QueryGetAMediaVersionDataArgs = {
+  mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetAMediaVersionDataGlobalArgs = {
   mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -12755,6 +12760,102 @@ export type MediaVersionQueryVariables = Exact<{
 export type MediaVersionQuery = {
   __typename?: "Query";
   getAMediaVersionData: {
+    __typename?: "MediaVersion";
+    _id: string;
+    access?: SpaceAccessEnum | null;
+    accessStatus?: InviteStatusType | null;
+    commentStatus?: CommentIconEnum | null;
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
+    mediaInfo?: {
+      __typename?: "MediaDataType";
+      _id: string;
+      name: string;
+      description?: string | null;
+      url: string;
+      type?: string | null;
+      image: string;
+      mediaType: MediaTypeEnum;
+      hash?: string | null;
+      thumbnail?: string | null;
+      downloadUrl?: string | null;
+      location?: string | null;
+      size?: string | null;
+      customThumbnail?: string | null;
+      linkType?: LinkTypeEnum | null;
+      blogId?: string | null;
+      averageRatings?: number | null;
+      myRating?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      tags?: Array<string> | null;
+      previewUrl?: string | null;
+      createdAt?: string | null;
+      modifiedAt?: string | null;
+      audioMetaData?: {
+        __typename?: "AudioMetaData";
+        duration?: string | null;
+      } | null;
+      videoMetaData?: {
+        __typename?: "VideoMetaData";
+        duration?: string | null;
+      } | null;
+      linkMetaData?: {
+        __typename?: "LinkMetaData";
+        canEmbed?: boolean | null;
+        platform?: {
+          __typename?: "Platform";
+          name?: string | null;
+          favicon?: string | null;
+        } | null;
+      } | null;
+      platform?: {
+        __typename?: "Platform";
+        favicon?: string | null;
+        name?: string | null;
+      } | null;
+      pricing?: {
+        __typename?: "PricingType";
+        cost: number;
+        currency: string;
+        discount: string;
+      } | null;
+      spaceInfo?: {
+        __typename?: "BasicSpace";
+        name: string;
+        slug: string;
+        spaceType: string;
+        _id: string;
+      } | null;
+      roomInfo?: {
+        __typename?: "BasicRoom";
+        slug: string;
+        name: string;
+        _id?: string | null;
+      } | null;
+      senderInfo?: {
+        __typename?: "Member";
+        image?: string | null;
+        displayName?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
+        _id: string;
+      } | null;
+    } | null;
+  };
+};
+
+export type MediaVersionGlobalQueryVariables = Exact<{
+  mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type MediaVersionGlobalQuery = {
+  __typename?: "Query";
+  getAMediaVersionDataGlobal: {
     __typename?: "MediaVersion";
     _id: string;
     access?: SpaceAccessEnum | null;
@@ -37517,6 +37618,241 @@ export const MediaVersionDocument = {
     },
   ],
 } as unknown as DocumentNode<MediaVersionQuery, MediaVersionQueryVariables>;
+export const MediaVersionGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "MediaVersionGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaVersionId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAMediaVersionDataGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "mediaVersionId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "mediaVersionId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MediaWithVersion" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaContent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "hash" } },
+          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "location" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "linkType" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "tags" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "audioMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "videoMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "canEmbed" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "pricing" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "cost" } },
+                { kind: "Field", name: { kind: "Name", value: "currency" } },
+                { kind: "Field", name: { kind: "Name", value: "discount" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaWithVersion" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "commentStatus" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MediaContent" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  MediaVersionGlobalQuery,
+  MediaVersionGlobalQueryVariables
+>;
 export const GetAMediaDataDocument = {
   kind: "Document",
   definitions: [

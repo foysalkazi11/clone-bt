@@ -67,16 +67,17 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
-    // notification(
-    //   "warning",
-    //   `You first need to login in ${tenant} tenant to accept the invite.`,
-    // );
-    let redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}${space ? `&space=${space}` : ""}${roomId ? `&roomId=${roomId}` : ""}`;
+    // let redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}${space ? `&space=${space}` : ""}${roomId ? `&roomId=${roomId}` : ""}`;
+    let url = tenantRedirectUrl;
+    if (space && !roomId) {
+      url = spaceRedirectUrl;
+    }
+    if (space && roomId) {
+      url = roomRedirectUrl;
+    }
 
-    const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
-    // router.push(
-    //   `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
-    // );
+    const encodedRedirectUrl = encodeURIComponent(url); // Encode for safe URL transmission
+
     router.push(
       `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
     );
@@ -112,7 +113,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
         if (space && roomId) {
           url = roomRedirectUrl;
         }
-        router.push(tenantRedirectUrl);
+        router.push(url);
       } else {
         // router.push(`/${tenant}/signup?signupEmail=${email}`);
         tenantLoginWithRedirectLink();
