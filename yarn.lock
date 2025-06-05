@@ -3838,12 +3838,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@livekit/protocol@npm:1.36.1":
-  version: 1.36.1
-  resolution: "@livekit/protocol@npm:1.36.1"
+"@livekit/protocol@npm:1.38.0":
+  version: 1.38.0
+  resolution: "@livekit/protocol@npm:1.38.0"
   dependencies:
     "@bufbuild/protobuf": "npm:^1.10.0"
-  checksum: 10/8260d67c913a1c0a99f309be05e2a48689478859ff4207eed40f6f7eb3a44e537d16f20b08b20a34c2ec8a1a746e338038e11d6fc16610e09e1a15fc38b2bae2
+  checksum: 10/819736c6f5eb503ed273b50570ef36287ae608e5326e1910d08910595a21ef8def178442a0e6bad542a858c9a5c9259eee0510181f4a5edceae6cd27b423aed6
   languageName: node
   linkType: hard
 
@@ -15700,12 +15700,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"livekit-client@npm:^2.11.4":
-  version: 2.11.4
-  resolution: "livekit-client@npm:2.11.4"
+"livekit-client@npm:^2.13.3":
+  version: 2.13.3
+  resolution: "livekit-client@npm:2.13.3"
   dependencies:
     "@livekit/mutex": "npm:1.1.1"
-    "@livekit/protocol": "npm:1.36.1"
+    "@livekit/protocol": "npm:1.38.0"
     events: "npm:^3.3.0"
     loglevel: "npm:^1.9.2"
     sdp-transform: "npm:^2.15.0"
@@ -15713,7 +15713,9 @@ __metadata:
     tslib: "npm:2.8.1"
     typed-emitter: "npm:^2.1.0"
     webrtc-adapter: "npm:^9.0.1"
-  checksum: 10/b82acfff108da407b5ce7848cfc8d4d11fc3913573956ee4c6b9d42618028cc801ac72f783190081b982168965fc26fb298124001ba6b5091d09268c012aac3d
+  peerDependencies:
+    "@types/dom-mediacapture-record": ^1
+  checksum: 10/9fdd27cb2cbbfbeacda16c18eb236f8c7fefe46983c3f53fa2aedc2b681f1f5ba4210a1f3f8bd10500f41061c39e6fa34efab33aac34103d57f08772dd3337c4
   languageName: node
   linkType: hard
 
@@ -20484,7 +20486,7 @@ __metadata:
     husky: "npm:^9.0.11"
     intl-tel-input: "npm:^23.8.1"
     jsdom: "npm:^23.0.1"
-    livekit-client: "npm:^2.11.4"
+    livekit-client: "npm:^2.13.3"
     lodash: "npm:^4.17.21"
     next: "npm:^14.2.25"
     next-nprogress-bar: "npm:^2.3.5"
