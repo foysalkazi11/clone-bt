@@ -56,7 +56,10 @@ export const useCreateChatId = () => {
   async function handleCreateChatId(userIds: string[]) {
     const { data } = await createChat({
       variables: {
-        input: { userIds: [...userIds, id], chatHistory: ChatHistoryEnum.None },
+        input: {
+          userIds: [...new Set([...userIds, id])],
+          chatHistory: ChatHistoryEnum.None,
+        },
       },
     });
     return data;

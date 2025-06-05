@@ -2,23 +2,37 @@
 import React from "react";
 import { useSpace } from "context/Space.context";
 import { useMutation } from "@apollo/client";
-import { EDIT_SPACE } from "@graphql/space.graphql";
+import { DELETE_SPACE, EDIT_SPACE } from "@graphql/space.graphql";
 import ProfileSettings, {
   ProfileSettingsProps,
 } from "@atomic/templates/profileSettings/ProfileSettings.component";
 import { faCircleUser } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
-import InvitePanel from "../../participants/members/partials/invite/InvitePanel";
-import { InviteType, SpaceRoleType } from "@type/graphql";
-import Invite from "@atomic/organism/invite/Invite.component";
-import { SPACE_USER_TYPE } from "data/users";
+import { useRouter } from "next/navigation";
+import useNavigation from "hooks/useNavigation";
+import routes from "routes";
 
 const SpaceProfile = ({ params }: PageProps) => {
   const { space } = useSpace();
-  const [show, setShow] = React.useState(false);
+  // const [show, setShow] = React.useState(false);
+  const router = useRouter();
+  const navigate = useNavigation();
 
   const [changeSettings, { loading: editSpaceLoading }] =
     useMutation(EDIT_SPACE);
+  const [removeASpace, { loading: spaceDeleteLoading }] =
+    useMutation(DELETE_SPACE);
+  const handleRemoveASpace = async () => {
+    try {
+      await removeASpace({ variables: { spaceId: space.slug } });
+      router.push(
+        navigate.toSpace({
+          space: "home",
+          page: routes.library.stream,
+        }),
+      );
+    } catch (error) {}
+  };
 
   const updateProfileProps: ProfileSettingsProps = React.useMemo(
     () => ({
@@ -50,6 +64,8 @@ const SpaceProfile = ({ params }: PageProps) => {
       profileUpdateLoading: editSpaceLoading,
       headerTitle: "Space Profile",
       contentTitle: "About Space",
+      onDeleteLoading: spaceDeleteLoading,
+      onDelete: handleRemoveASpace,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],

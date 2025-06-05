@@ -25,7 +25,12 @@ import useReaction from "@atomic/organism/Threads/hooks/useReaction";
 // import useReplies from "@atomic/organism/Threads/hooks/useReplies";
 import usePinMessage from "@atomic/organism/Threads/hooks/usePin";
 import useUpdateMediaRating from "hooks/api/useUpdateMediaRating";
-import { Streams } from "@atomic/organism/Streams/Streams.component";
+import {
+  NotShowMessage,
+  Streams,
+} from "@atomic/organism/Streams/Streams.component";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { MediaDataType } from "@type/graphql";
 
 export type CommentsProps = {
   height?: string;
@@ -119,7 +124,7 @@ const Comments = ({
     prevPosition,
   );
 
-  const posts = data?.listMessagesForSpace?.items || [];
+  const posts = data?.items || [];
 
   // handle post reply
   const handleReply = (post: TSelectedMessage) => {
@@ -159,8 +164,8 @@ const Comments = ({
       updateRating: (newRating: number) => {},
     };
 
-    if (isBlog && !loading && data?.listMessagesForSpace.blogInfo) {
-      const blogInfo = data?.listMessagesForSpace.blogInfo;
+    if (isBlog && !loading && data?.blogInfo) {
+      const blogInfo = data?.blogInfo;
       mediaInfoProps = {
         icon: "link",
         loading,
@@ -184,8 +189,8 @@ const Comments = ({
       };
     }
 
-    if (!isBlog && !loading && data?.listMessagesForSpace.mediaInfo) {
-      const mediaInfo = data?.listMessagesForSpace.mediaInfo;
+    if (!isBlog && !loading && data?.mediaInfo) {
+      const mediaInfo = data?.mediaInfo;
       mediaInfoProps = {
         icon: getImage(mediaInfo as MediaDataType)?.icon,
         loading,
@@ -214,11 +219,16 @@ const Comments = ({
     loading,
     user.name,
     isBlog,
-    data?.listMessagesForSpace.blogInfo,
-    data?.listMessagesForSpace.mediaInfo,
+    data?.blogInfo,
+    data?.mediaInfo,
     updateUserRating,
     variables,
   ]);
+
+  const { isNotShowUserMessage } = useUserRoleAccess();
+  if (isNotShowUserMessage) {
+    return <NotShowMessage />;
+  }
 
   return (
     <div>
@@ -241,7 +251,7 @@ const Comments = ({
       <MediaRating {...info.userRatingProps} />
       <div style={{ height }} className={styles.messagePanelContainer}>
         <div className={styles.messagePanelContainer__messagesContainer}>
-          {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
+          {loading && data?.prevToken && <PostSkeleton />}
           <div id="bottom" ref={bottomRef} />
           <Streams
             isComment
@@ -265,7 +275,7 @@ const Comments = ({
             }}
           />
           <div id="top" ref={topRef} />
-          {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
+          {loading && data?.nextToken && <PostSkeleton />}
         </div>
         <div className={styles.messagePanelContainer__editor}>
           <MessageForm

@@ -15,7 +15,7 @@ const routes = Object.freeze({
   },
   library: {
     stream: "stream",
-    shelves: "archive",
+    shelves: "shelves",
     meetups: "meetups",
     rooms: "rooms",
     participants: "participants",
@@ -24,7 +24,7 @@ const routes = Object.freeze({
     messages: "messages",
     apps: "apps",
     contents: "contents",
-    blogs: "blogs",
+    blogs: "toolbox/posts",
     tasks: "toolbox/tasks",
   },
   library_meetup: {
@@ -46,6 +46,7 @@ const routes = Object.freeze({
     space: {
       dashboard: "settings/dashboard",
       profile: "settings/profile",
+      tenant: "settings/tenant",
       spaces: "settings/spaces",
       createSpace: "settings/spaces/create-space",
       participants: "settings/participants",

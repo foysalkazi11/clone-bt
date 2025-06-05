@@ -1,3 +1,4 @@
+"use client";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import React, { useEffect, useRef } from "react";
 import styles from "./GuestAcceptAndReject.module.scss";
@@ -24,7 +25,7 @@ const AcceptOrRejectGuestRequest = () => {
   const pathName = usePathname();
 
   if (!currentMeetup) return null;
-  const { id: meetupId, session } = currentMeetup;
+  const { id: meetupId, spaceId, session } = currentMeetup;
 
   if (!session?.requests?.length) return null;
   if (pathName.includes("/participants")) return null;
@@ -37,6 +38,7 @@ const AcceptOrRejectGuestRequest = () => {
           waitingRequest={request}
           sessionId={session._id || ""}
           meetupId={meetupId || ""}
+          spaceId={spaceId || ""}
         />
       ))}
     </>
@@ -48,11 +50,13 @@ type AcceptOrDenyModalProps = {
   waitingRequest: AVSessionRequests;
   meetupId: string;
   sessionId: string;
+  spaceId: string;
 };
 const AcceptOrDenyModal = ({
   waitingRequest,
   sessionId,
   meetupId,
+  spaceId,
 }: AcceptOrDenyModalProps) => {
   const { uuid, displayName, email } = waitingRequest;
   const [showModal, setShowModal] = React.useState(false);
@@ -112,10 +116,8 @@ const AcceptOrDenyModal = ({
               butSize="sm"
               onClick={async () => {
                 await handleAcceptOrRejectGuestJoinRequest(
-                  uuid || "",
-                  email || "",
-                  sessionId || "",
                   meetupId || "",
+                  spaceId || "",
                   true,
                 );
                 hideModal();
@@ -139,10 +141,8 @@ const AcceptOrDenyModal = ({
               butSize="sm"
               onClick={async () => {
                 await handleAcceptOrRejectGuestJoinRequest(
-                  uuid || "",
-                  email || "",
-                  sessionId || "",
                   meetupId || "",
+                  spaceId || "",
                   false,
                 );
                 hideModal();

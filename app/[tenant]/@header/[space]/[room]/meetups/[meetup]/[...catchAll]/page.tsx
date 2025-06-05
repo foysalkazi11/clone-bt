@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 
 import styles from "./page.module.scss";
 import imagePaths from "configs/images";
@@ -8,35 +8,14 @@ import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import {
-  faEllipsisVertical,
-  faRecordVinyl,
-} from "@fortawesome/pro-regular-svg-icons";
-import { AVMeetup } from "@av-meetup-core/types";
-import {
-  faCircle,
-  faClock,
-  faEyeSlash,
-  faHourglassEnd,
-  faStopwatch,
-} from "@fortawesome/pro-light-svg-icons";
-import {
-  faCirclePause,
-  faCircleStop,
-  faCirclePlay,
-} from "@fortawesome/pro-solid-svg-icons";
-import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
-
-import { format, differenceInSeconds, addSeconds } from "date-fns";
+import { faRecordVinyl } from "@fortawesome/pro-regular-svg-icons";
 import useLocalStorage from "hooks/utils/useLocalStorage";
-import { useMeetup } from "@av-meetup-react/contexts";
 import Link from "next/link";
 import UserMenu, {
   UserAvatarWithMenu,
 } from "@atomic/organism/UserMenu/User.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import MeetupTimerDuration from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
 
 interface HeaderProps {
   params: Params;
@@ -60,91 +39,10 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
   //   [currentMeetups, meetupId],
   // );
   //console.log("running Meetups", currentMeetup);
-  const timeStamp = currentMeetup?.session?.startedAt;
-  const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
-    useTimeTracker(new Date(Number(timeStamp) || Date.now()));
-
-  const timerMenu: TMenu[] = React.useMemo(() => {
-    const menu = [
-      {
-        title: "Timer",
-        icon: faStopwatch,
-        isSelected: "TIMER" === meetupTimer,
-        handler: () => setMeetupTimer("TIMER"),
-      },
-      {
-        title: "Clock",
-        icon: faClock,
-        isSelected: "CLOCK" === meetupTimer,
-        handler: () => setMeetupTimer("CLOCK"),
-      },
-      {
-        title: "Duration",
-        icon: faHourglassEnd,
-        isSelected: "DURATION" === meetupTimer,
-        handler: () => setMeetupTimer("DURATION"),
-      },
-      {
-        title: "Hide",
-        icon: faEyeSlash,
-        isSelected: "NONE" === meetupTimer,
-        handler: () => setMeetupTimer("NONE"),
-      },
-    ];
-    return menu;
-  }, [meetupTimer, setMeetupTimer]);
-
-  const showTimer = React.useMemo(() => {
-    switch (meetupTimer) {
-      case "TIMER":
-        return (
-          <Timer
-            timer={timer}
-            resetTimer={resetTimer}
-            timerRunning={timerRunning}
-            toggleTimer={toggleTimer}
-            // meetup={currentMeetup as AVMeetup}
-            timerMenu={timerMenu}
-          />
-        );
-      case "CLOCK":
-        return (
-          <Clock
-            clock={clock}
-            // meetup={currentMeetup as AVMeetup}
-            timerMenu={timerMenu}
-          />
-        );
-      case "DURATION":
-        return (
-          <Duration
-            duration={duration}
-            // meetup={currentMeetup as AVMeetup}
-            timerMenu={timerMenu}
-          />
-        );
-
-      default:
-        return (
-          <Timer
-            resetTimer={resetTimer}
-            timerRunning={timerRunning}
-            toggleTimer={toggleTimer}
-            timer={timer}
-            timerMenu={timerMenu}
-          />
-        );
-    }
-  }, [
-    clock,
-    duration,
-    meetupTimer,
-    resetTimer,
-    timer,
-    timerMenu,
-    timerRunning,
-    toggleTimer,
-  ]);
+  const timeStamp = React.useMemo(
+    () => currentMeetup?.session?.startedAt,
+    [currentMeetup?.session?.startedAt],
+  );
 
   React.useEffect(() => {
     if (!currentMeetup && isMeetup && meetupId) {
@@ -209,16 +107,11 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
                 {currentMeetup?.title}
               </h2>
             </div>
-            {meetupTimer !== "NONE" && showTimer}
-            {meetupTimer === "NONE" && (
-              <Menu items={timerMenu} placement="bottom-end">
-                <IconButton
-                  size={24}
-                  variant="primary"
-                  icon={faEllipsisVertical}
-                />
-              </Menu>
-            )}
+            <MeetupTimerDuration
+              timeStamp={timeStamp}
+              meetupTimer={meetupTimer}
+              setMeetupTimer={setMeetupTimer}
+            />
           </div>
         </div>
       )}
@@ -233,107 +126,6 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
         className="pointer"
       /> */}
     </header>
-  );
-};
-
-const Timer = ({
-  timerMenu,
-  timer,
-  resetTimer,
-  timerRunning,
-  toggleTimer,
-}: {
-  meetup?: AVMeetup;
-  timerMenu: TMenu[];
-  timer: string;
-  timerRunning: boolean;
-  resetTimer: () => void;
-  toggleTimer: () => void;
-}) => {
-  return (
-    <div className={`${styles.headerMiddleInfo__timerBox}`}>
-      <span
-        className={` ${styles["headerMiddleInfo__timerBox--durationWatchWidth"]}`}
-      >
-        {timer}
-      </span>
-
-      <IconButton
-        size={24}
-        iconSize={24}
-        icon={faCircleStop}
-        variant="primary"
-        onClick={resetTimer}
-      />
-
-      {timerRunning ? (
-        <IconButton
-          size={24}
-          iconSize={24}
-          icon={faCirclePause}
-          variant="primary"
-          onClick={toggleTimer}
-        />
-      ) : (
-        <IconButton
-          size={24}
-          iconSize={24}
-          variant="primary"
-          icon={faCirclePlay}
-          onClick={toggleTimer}
-        />
-      )}
-
-      <Menu items={timerMenu} placement="bottom-end">
-        <IconButton size={24} variant="primary" icon={faEllipsisVertical} />
-      </Menu>
-    </div>
-  );
-};
-const Clock = ({
-  timerMenu,
-  clock,
-}: {
-  meetup?: AVMeetup;
-  timerMenu: TMenu[];
-  clock: string;
-}) => {
-  return (
-    <div className={`${styles.headerMiddleInfo__timerBox}`}>
-      <span
-        className={` ${styles["headerMiddleInfo__timerBox--durationClockWidth"]}`}
-      >
-        {clock}
-      </span>
-
-      <Menu items={timerMenu} placement="bottom-end">
-        <IconButton size={24} variant="primary" icon={faEllipsisVertical} />
-      </Menu>
-    </div>
-  );
-};
-const Duration = ({
-  timerMenu,
-  duration,
-}: {
-  meetup?: AVMeetup;
-  timerMenu: TMenu[];
-  duration: string;
-}) => {
-  return (
-    <div
-      className={`${styles.headerMiddleInfo__timerBox} ${styles["headerMiddleInfo__timerBox--durationContainerWidth"]}`}
-    >
-      <span
-        className={` ${styles["headerMiddleInfo__timerBox--durationTimerWidth"]}`}
-      >
-        {duration}
-      </span>
-
-      <Menu items={timerMenu} placement="bottom-end">
-        <IconButton size={24} variant="primary" icon={faEllipsisVertical} />
-      </Menu>
-    </div>
   );
 };
 

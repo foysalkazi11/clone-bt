@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
-// import Mirror from "./mirror/Mirror.component";
 import MeetupHeader from "../meetupHeader/MeetupHeader.component";
 import { MeetupPanel } from "../../page";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
@@ -68,24 +67,6 @@ const MeetupMirror = ({
     );
     router.push(streamRoute);
   };
-
-  // try {
-  //   await actions.joinMeetup("66ed99fc1d4eeafa247468d3");
-  // } catch (error: any) {
-  //   notification(
-  //     "error",
-  //     error?.response?.data?.message || "Not able to join meeting",
-  //   );
-  // }
-
-  // const handleLeave = async () => {
-  //   try {
-  //     await actions.leaveMeetup();
-  //     console.log("Meeting left successfully");
-  //   } catch (error) {
-  //     console.error("Error leaving meeting:", error);
-  //   }
-  // };
 
   return (
     <React.Fragment>

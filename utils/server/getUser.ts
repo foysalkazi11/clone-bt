@@ -1,7 +1,8 @@
-import { RoleType } from "@type/graphql";
+import { AccessControlType, RoleType } from "@type/graphql";
 import imagePaths from "configs/images";
 import { DEFAULT_USER } from "data/users";
 import { headers } from "next/headers";
+import { defaultUserAccess } from "utils/access/accessCheck";
 
 export interface ITenantUser {
   id: string;
@@ -18,6 +19,7 @@ function getUser(): ITenantUser {
   const headersList = headers();
   const id = headersList.get("id");
   const tenant = headersList.get("Tenant");
+  const userAccess = headersList.get("userAccess");
   return {
     id: id ?? DEFAULT_USER.id,
     name: headersList.get("name") ?? DEFAULT_USER.name,
@@ -32,5 +34,25 @@ function getUser(): ITenantUser {
     tenant: tenant || "",
   };
 }
+
+export const getUserAccess = (): AccessControlType => {
+  const headersList = headers();
+  const userAccess = headersList.get("userAccess");
+  try {
+    if (!userAccess) return defaultUserAccess;
+
+    const parsedAccess = JSON.parse(userAccess);
+    // Basic type checking to ensure the structure matches AccessControlType
+    if (!parsedAccess?.entityAccess || !parsedAccess?.tenantAccess) {
+      console.warn("Invalid userAccess structure in headers");
+      return defaultUserAccess;
+    }
+
+    return parsedAccess;
+  } catch (error) {
+    console.error("Error parsing userAccess:", error);
+    return defaultUserAccess;
+  }
+};
 
 export default getUser;

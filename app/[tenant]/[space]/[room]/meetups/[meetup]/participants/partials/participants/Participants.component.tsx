@@ -45,13 +45,18 @@ import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import { GuestRequestActionTypes } from "@av-meetup-core/types/guest-request-action.types";
-import {
-  AVMeetupParticipantRoleType,
-  MeetupGuestRequestActionEnum,
-} from "@av-meetup-core/enums";
+import { AVMeetupParticipantRoleType } from "@av-meetup-core/enums";
 import { useAcceptOrDenyJoinRequest } from "hooks/api/meetup/useAcceptOrDenyJoinRequest";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useMuteControl } from "@av-meetup-react/hooks";
+import { useWhisperDataChannel } from "@av-meetup-react/hooks/useWhisperCalling";
+import {
+  JoinRequestActionVariables,
+  MeetupGuestRequestActionEnum,
+} from "@av-meetup-core/schemas/mutations/join-request-action.graphql";
+import { useUser } from "context/Auth.context";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { RoleAccessEnum } from "@type/graphql";
 
 const numberArr = createNumArray(10);
 export type ParticipantPanel = "participants" | "addParticipants";
@@ -74,9 +79,9 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
       if (!service) return;
       try {
         await service?.guestRequestAction(data);
-        notification("success", `Requested ${data.action} successfully`);
+        notification("success", `Requested successfully`);
       } catch (error) {
-        notification("error", `Failed to request ${data.action}`);
+        notification("error", `Failed to request`);
       }
     },
     [service],
@@ -107,9 +112,9 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           icon: faCircleCheck,
           handler: () =>
             handleGuestRequestAction({
-              action: MeetupGuestRequestActionEnum.AcceptAll,
               meetup: currentMeetup.id || "",
-              session: currentMeetup.session?._id || "",
+              session: currentMeetup?.session?._id || "",
+              action: MeetupGuestRequestActionEnum.AcceptAll,
             }),
         },
         {
@@ -117,9 +122,9 @@ const Participants = ({ changePanel, chatId }: ParticipantsPageProps) => {
           icon: faCircleXmark,
           handler: () =>
             handleGuestRequestAction({
-              action: MeetupGuestRequestActionEnum.DenyAll,
               meetup: currentMeetup.id || "",
-              session: currentMeetup.session?._id || "",
+              session: currentMeetup?.session?._id || "",
+              action: MeetupGuestRequestActionEnum.DenyAll,
             }),
         },
       );
@@ -180,7 +185,7 @@ const WaitingRoomParticipants = () => {
 
   const userInfo = JSON.parse(state?.localParticipant?.metadata || "");
   if (!currentMeetup) return null;
-  const { id: meetupId, session } = currentMeetup;
+  const { id: meetupId, spaceId, session } = currentMeetup;
   console.log({ waitingParticipant: session?.requests });
   if (!session?.requests?.length) return null;
   if (userInfo?.role !== AVMeetupParticipantRoleType.Host) return null;
@@ -274,10 +279,8 @@ const WaitingRoomParticipants = () => {
                     className="pointer"
                     onClick={() =>
                       handleAcceptOrRejectGuestJoinRequest(
-                        uuid || "",
-                        participant?.email || "",
-                        session?._id || "",
                         meetupId || "",
+                        spaceId || "",
                         true,
                       )
                     }
@@ -295,10 +298,8 @@ const WaitingRoomParticipants = () => {
                     className="pointer mr-5"
                     onClick={() =>
                       handleAcceptOrRejectGuestJoinRequest(
-                        uuid || "",
-                        participant?.email || "",
-                        session?._id || "",
                         meetupId || "",
+                        spaceId || "",
                         false,
                       )
                     }
@@ -342,13 +343,47 @@ const SingleParticipant = ({
   participant: RemoteParticipant;
 }) => {
   const { state, actions } = useMeetup();
+  const { initiate } = useWhisperDataChannel({});
   const { state: participantState } = useMeetupParticipant();
   const participants = state?.remoteParticipant || [];
   const { mute, unmute } = useMuteControl(participants);
   const {
     actions: { pinParticipant, unpinParticipant },
   } = useMeetupParticipant();
+  const { meetupWhisperMeet } = useMeetupContext();
+  const user = useUser();
 
+  // on create whisper call
+  const onCreateWhisperCall = async (member: Member) => {
+    try {
+      meetupWhisperMeet.setWhisperMeetState((pre) => ({
+        ...pre,
+        show: true,
+        userSide: "Caller",
+        callerData: {
+          userId: user?.id,
+          displayName: user?.name,
+          identity: state.localParticipant?.identity,
+          ...user,
+        },
+        receiverData: {
+          ...member,
+          userId: member?.userId,
+          identity: member?.id,
+        },
+      }));
+      await initiate(member?.id);
+      meetupWhisperMeet.setWhisperMeetState((pre) => ({
+        ...pre,
+        actionButDisable: false,
+      }));
+    } catch (error) {
+      console.log(error);
+      notification("error", "Not able to create Direct Call");
+    }
+  };
+
+  // handle pin participant
   const handlePinParticipant = React.useCallback(async () => {
     try {
       await pinParticipant();
@@ -358,6 +393,8 @@ const SingleParticipant = ({
       notification("error", "Not able to pin participant");
     }
   }, [pinParticipant]);
+
+  // handle unpin participant
   const handleUnPinParticipant = React.useCallback(async () => {
     try {
       await unpinParticipant();
@@ -368,23 +405,23 @@ const SingleParticipant = ({
     }
   }, [unpinParticipant]);
 
-  const handleStartWhisperTest = (participantId: string) => {
-    console.log("🔹 Initiating Whisper for:", participants);
-    if (!actions.startWhisper) {
-      console.error("🚨 startWhisper function not available in context!");
-      return;
-    }
-    actions.startWhisper(participantId);
-  };
-
-  const handleStopWhisperTest = (participantId: string) => {
-    console.log("🛑 Stopping Whisper for:", participantId);
-    if (!actions.stopWhisper) {
-      console.error("🚨 stopWhisper function not available in context!");
-      return;
-    }
-    actions.stopWhisper(participantId);
-  };
+  // const handleStartWhisperTest = (participantId: string) => {
+  //   console.log("🔹 Initiating Whisper for:", participants);
+  //   if (!actions.startWhisper) {
+  //     console.error("🚨 startWhisper function not available in context!");
+  //     return;
+  //   }
+  //   actions.startWhisper(participantId);
+  // };
+  //
+  // const handleStopWhisperTest = (participantId: string) => {
+  //   console.log("🛑 Stopping Whisper for:", participantId);
+  //   if (!actions.stopWhisper) {
+  //     console.error("🚨 stopWhisper function not available in context!");
+  //     return;
+  //   }
+  //   actions.stopWhisper(participantId);
+  // };
 
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -394,6 +431,7 @@ const SingleParticipant = ({
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
+  const { currentLibraryAccess } = useUserRoleAccess();
 
   const redirectStream = (userId: string, userName: string) => {
     if (!userId || !userName) return;
@@ -451,14 +489,16 @@ const SingleParticipant = ({
           <TippyTooltip
             content={
               <div className="flex items-center gap-4">
-                <TippyTooltip content="Start Whisper">
-                  <IconButton
-                    icon={faEar}
-                    size={25}
-                    iconSize={15}
-                    onClick={() => handleStartWhisperTest(participant.identity)}
-                  />
-                </TippyTooltip>
+                {currentLibraryAccess?.whisper !== RoleAccessEnum.Na && (
+                  <TippyTooltip content="Start Whisper">
+                    <IconButton
+                      icon={faEar}
+                      size={25}
+                      iconSize={15}
+                      onClick={() => onCreateWhisperCall(userInfo)}
+                    />
+                  </TippyTooltip>
+                )}
 
                 <TippyTooltip content="Private Chat">
                   <IconButton
@@ -504,7 +544,7 @@ const SingleParticipant = ({
                 style={{ rotate: "320deg" }}
               />
             ) : null}{" "}
-            {participant?.name || userInfo?.name}
+            {getUserName(userInfo)}
           </p>
         </div>
       </header>

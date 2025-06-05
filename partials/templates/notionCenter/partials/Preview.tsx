@@ -6,17 +6,22 @@ import useNavigation from "hooks/useNavigation";
 import { useSearchParams } from "next/navigation";
 import routes from "routes";
 import Link from "next/link";
-import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import PreviewSkeleton from "./Skeleton";
+
 interface PreviewProps {
   blocks: any;
   loading: boolean;
 }
+
 const Preview = (props: PreviewProps) => {
   const { blocks, loading } = props;
   const navigation = useNavigation();
   const searchParams = useSearchParams();
   const workspace = searchParams.get("workspace")!;
+
+  if (loading || !blocks) {
+    return <PreviewSkeleton />;
+  }
 
   return (
     <section className={styles.page}>

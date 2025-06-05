@@ -49,3 +49,6 @@ next-env.d.ts
 !.yarn/versions
 
 .codegpt
+
+public/service-worker.js
+public/workbox-*.js

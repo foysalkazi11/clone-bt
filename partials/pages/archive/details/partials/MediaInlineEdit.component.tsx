@@ -13,9 +13,13 @@ import { useParams } from "next/navigation";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import ImageUpload from "@atomic/organism/Upload/ImageUpload/ImageUpload.component";
 import { uploadImage } from "utils/image/uploadImage";
+import { GET_SHELF_THUMBNAILS } from "@graphql/shelf.graphql";
+import { MediaDataType } from "@type/graphql";
 
 type MediaInlineEditProps = {
   media: MediaDataType;
+  shelfId: string;
+  mediaId: string;
   thumbnail: string;
   setIsAccessView?: React.Dispatch<React.SetStateAction<boolean>>;
 };
@@ -26,19 +30,22 @@ interface EditableMediaState {
   tags: string[];
 }
 
-const MediaInlineEdit = ({
-  media,
-  thumbnail,
-  setIsAccessView = () => {},
-}: MediaInlineEditProps) => {
+const MediaInlineEdit = (props: MediaInlineEditProps) => {
+  const {
+    media,
+    shelfId,
+    mediaId,
+    thumbnail,
+    setIsAccessView = () => {},
+  } = props;
+
+  const params = useParams<Params>();
   const [editableState, setEditableState] = useState<EditableMediaState>({
     name: media?.name || "",
     description: media?.description || "",
     tags: media?.tags || [],
   });
   const { onMediaUpdate: onUpdateMedia, loading } = useToUpdateMediaData();
-  const params = useParams();
-  const mediaId = params?.mediaId;
 
   const onImageChange = async (image: File | string | null) => {
     try {
@@ -47,12 +54,53 @@ const MediaInlineEdit = ({
           file: image,
           folderName: params.tenant as string,
         });
-        onUpdateMedia({
-          editId: (mediaId as string) || "",
-          editableObject: {
-            customThumbnail: result.data.data.file_url || thumbnail,
+        onUpdateMedia(
+          {
+            editId: (mediaId as string) || "",
+            editableObject: {
+              customThumbnail: result.data.data.file_url || thumbnail,
+            },
           },
-        });
+          (cache, { data }) => {
+            cache.updateQuery(
+              {
+                query: GET_SHELF_THUMBNAILS,
+                variables: {
+                  input: {
+                    archiveIds: params.space === "home" ? [] : [shelfId],
+                    mediaId: mediaId,
+                    limit: 10,
+                    nextToken: "",
+                    prevToken: "",
+                  },
+                },
+              },
+              (previous) => {
+                if (!previous) return;
+                if (!data?.editAMediaData) return;
+                const newMediaInfo = data.editAMediaData.mediaInfo;
+                return {
+                  ...previous,
+                  getAllMediaWithPointer: {
+                    ...previous.getAllMediaWithPointer,
+                    medias: previous.getAllMediaWithPointer.medias?.map(
+                      (media) =>
+                        media?.mediaInfo?._id === newMediaInfo?._id
+                          ? {
+                              ...media,
+                              mediaInfo: {
+                                ...media?.mediaInfo!,
+                                customThumbnail: newMediaInfo?.customThumbnail,
+                              },
+                            }
+                          : media,
+                    ),
+                  },
+                };
+              },
+            );
+          },
+        );
         //  spaceImage = {
         //    hash: result.data.data.blurhash_code,
         //    url: result.data.data.file_url,

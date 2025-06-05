@@ -16,11 +16,11 @@ function getEntitySource(entity: Data): string {
     meetId = null,
   } = entity;
   if (meetId) {
-    return meetId.name;
+    return meetId?.name;
   } else if (roomId || roomInfo) {
-    return roomId.name || roomInfo.name;
+    return roomId?.name || roomInfo?.name;
   } else if (spaceId || spaceInfo) {
-    return spaceId.name || spaceInfo.name;
+    return spaceId?.name || spaceInfo?.name;
   } else {
     return "Space Hub";
   }

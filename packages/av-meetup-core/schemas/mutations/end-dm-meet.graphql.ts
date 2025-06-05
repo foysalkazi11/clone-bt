@@ -4,15 +4,19 @@ import { gql } from "@apollo/client";
 export const END_DM_MEET = gql`
   mutation EndDMMeet(
     $meetupId: String!
-    $callerId: String!
+    $initiatorId: String!
     $receiverId: String!
   ) {
-    endDmMeet(meetupId: $meetupId, callerId: $callerId, receiverId: $receiverId)
+    endDmMeet(
+      meetupId: $meetupId
+      initiatorId: $initiatorId
+      receiverId: $receiverId
+    )
   }
 `;
 
 export type EndDMMeetArgs = {
   meetupId: string;
-  callerId: string;
+  initiatorId: string;
   receiverId: string;
 };

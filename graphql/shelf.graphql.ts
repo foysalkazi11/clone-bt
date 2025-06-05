@@ -153,6 +153,13 @@ export const GET_ARCHIVES = gql(`
     }
   }
 `);
+export const GET_ARCHIVES_GLOBAL = gql(`
+  query GetAllSpaceArchivesGlobal($input: GetAllSpaceBlogInput!) {
+  getAllSpaceArchivesGlobal(input: $input) {
+      ...Shelf
+    }
+  }
+`);
 
 export const GET_ARCHIVE = gql(`
   query GetArchive($archiveId: ID!) {
@@ -165,6 +172,7 @@ export const GET_ARCHIVE = gql(`
 export const GET_SHELF_HUB_CONTENT = gql(`
    query HubShelfContent(
     $limit: Float!
+    $page: Float
     $nextToken: String
     $sortBy: FileBundleSortEnum
     $mediaType: MediaTypeEnum
@@ -177,6 +185,7 @@ export const GET_SHELF_HUB_CONTENT = gql(`
     getAllMediaDataByArchiveIdsForHub(
       input: {
         limit: $limit
+        page: $page
         filter: {
           mediaType: $mediaType
           searchTerm: $searchTerm
@@ -187,6 +196,48 @@ export const GET_SHELF_HUB_CONTENT = gql(`
         archiveIds: $archiveIds
         sortBy: $sortBy
         nextToken: $nextToken
+      }
+    ) {
+      mediaData {
+        ...MediaWithVersion
+        shelfVersion {
+          _id
+        }
+      }
+      nextToken
+      total
+    }
+  }
+`);
+export const GET_SHELF_HUB_CONTENT_GLOBAL = gql(`
+   query HubShelfContentGlobal(
+    $limit: Float!
+    $page: Float
+    $nextToken: String
+    $sortBy: FileBundleSortEnum
+    $mediaType: MediaTypeEnum
+    $searchTerm: String
+    $fileType: String
+    $userId: String
+    $tags: [String!]
+    $archiveIds: [String!]
+    $tenantId:String
+  ) {
+    getAllMediaDataByArchiveIdsForHubGlobal(
+      input: {
+        limit: $limit
+         page: $page
+        filter: {
+          mediaType: $mediaType
+          searchTerm: $searchTerm
+          fileType: $fileType
+          userId: $userId
+          tags: $tags
+        }
+        archiveIds: $archiveIds
+        sortBy: $sortBy
+        nextToken: $nextToken
+        tenantId:  $tenantId
       }
     ) {
       mediaData {
@@ -395,9 +446,20 @@ export const CREATE_SHELF_VERSION = gql(`
   }
 `);
 
-export const GET_ALL_MEDIA_TAGS_FOR_A_ARCHIVE = gql(`
-  query GetAllMediaTagsForAArchive($spaceArchiveId: ID!) {
+export const MEDIA_TAGS_BY_SHELF = gql(`
+  query MediaTagByArchive($spaceArchiveId: ID!) {
     getAllMediaTagsForAArchive(spaceArchiveId: $spaceArchiveId)
+  }
+`);
+
+export const MEDIA_TAGS = gql(`
+  query MediaTags($input: GetAllSpaceBlogInput!) {
+    getAllMediaTags(input: $input)
+  }
+`);
+export const MEDIA_TAGS_GLOBAL = gql(`
+  query MediaTagsGlobal($input: GetAllSpaceBlogInput!) {
+    getAllMediaTagsGlobal(input: $input)
   }
 `);
 
@@ -435,11 +497,16 @@ export const GET_SHELF_THUMBNAILS = gql(`
         mediaInfo {
           name
           image
+          customThumbnail
+        thumbnail
+        _id
         }
         shelfVersion {
           _id
         }
       }
+      nextToken
+      prevToken
     }
   }
 `);

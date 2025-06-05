@@ -55,7 +55,7 @@ const cache: InMemoryCacheConfig = {
             "$fileType",
             "$userId",
             "$tags",
-            "archiveIds",
+            "$archiveIds",
           ],
           merge(existing: HubShelfContent, incoming: HubShelfContent) {
             return {
@@ -67,6 +67,14 @@ const cache: InMemoryCacheConfig = {
             };
           },
         },
+        // getAllMediaWithPointer: {
+        //   keyArgs: false,
+        //   merge(existing, incoming) {
+        //     console.log({ existing, incoming });
+
+        //     return existing;
+        //   },
+        // },
         getAllMediaDataByArchiveId: {
           keyArgs: [
             "$archiveId",

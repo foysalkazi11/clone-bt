@@ -43,6 +43,11 @@
     &--active {
       background-color: #e1f3ff;
     }
+    &:disabled {
+      opacity: 0.8;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
   }
   &__folders {
     display: block;
@@ -124,6 +129,7 @@
     min-height: 3.75rem;
     background-color: var(--background-light);
     padding: 0.9375rem 0.625rem;
+    outline: none;
 
     overflow: auto;
     @include EditorContent();

@@ -35,3 +35,8 @@ export const queueDefault: TActivateQueue = {
 };
 
 export type TTask = TasksQuery["getAllTasksForASprint"][number];
+
+export enum DragTypeEnum {
+  Task = "Task",
+  Sprint = "Sprint",
+}

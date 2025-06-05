@@ -4,15 +4,14 @@ import { createContext } from "react";
 import { Observable, Subject } from "rxjs";
 import {
   MeetupActions,
-  MeetupDataChannelEvents,
-  MeetupDataChannelEventsMessage,
+  MeetupDataStreamRoomEvents,
+  MeetupDataStreamEventsRoomMessage,
   MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupState,
 } from "../../types";
 import { LocalTrack } from "livekit-client";
 
-import { AVWhisperRoom } from "@av-meetup-core/objects";
 import { MeetupService } from "@av-meetup-core/services";
 import {
   GuestJoinMeetupInput,
@@ -35,6 +34,7 @@ const defaultState: MeetupState = {
   isPinned: false,
   isActive: false,
   isMicrophoneEnabled: false,
+  isWhisperMicrophoneEnabled: true,
   isCameraEnabled: false,
   isSpeakerEnabled: true,
   isScreenShared: false,
@@ -52,7 +52,7 @@ const defaultState: MeetupState = {
   presenters: [],
   isPreviewActive: false,
   participantsInfo: [],
-  dataChannel: new RxTypedEmitter<MeetupDataChannelEventsMessage>(),
+  dataChannel: new RxTypedEmitter<MeetupDataStreamEventsRoomMessage>(),
 };
 
 // ✅ Updated `MeetupContextType` with `whisperRoom`
@@ -63,7 +63,6 @@ export interface MeetupContextType {
   subjects: MeetupLiveSubject;
   observers: MeetupLiveObservable;
   service?: Omit<MeetupService, "joinMeetup" | "exitForAll" | "changeLayout">;
-  whisperRoom?: AVWhisperRoom; // ✅ Added Whisper Room support
 }
 
 // ✅ Default Actions Implementation
@@ -76,7 +75,11 @@ const defaultActions: MeetupActions = {
     console.log("changeLayout:", data);
     return {} as AVMeetup;
   },
-  joinMeetup: async (meetupId: string, spaceId: string,   options?: {audio?:boolean, video?:boolean}) => {
+  joinMeetup: async (
+    meetupId: string,
+    spaceId: string,
+    options?: { audio?: boolean; video?: boolean },
+  ) => {
     console.log("joinMeetup:", meetupId, spaceId);
     return {} as JoinMeetupResponse["joinMeetup"];
   },
@@ -87,9 +90,9 @@ const defaultActions: MeetupActions = {
   exitForAll: async (meetupId: string) => console.log("exitForAll:", meetupId),
   leaveMeetup: async () => ({ message: "", state: false }),
   enableCamera: () => console.log("camera enabled"),
-  disableCamera: () => console.log("camera disabled"),
-  enableMicrophone: () => console.log("microphone enabled"),
-  disableMicrophone: () => console.log("microphone disabled"),
+  disableCamera: async () => console.log("camera disabled"),
+  enableMicrophone: async () => console.log("microphone enabled"),
+  disableMicrophone: async () => console.log("microphone disabled"),
   startScreenShare: () => console.log("screen share started"),
   stopScreenShare: () => console.log("screen share stopped"),
   enableCanvas: () => console.log("canvas enabled"),
@@ -106,15 +109,22 @@ const defaultActions: MeetupActions = {
     console.log("media stream paused", disableSpeaker),
   resume: () => console.log("media stream resumed"),
   applyPreviewChanges: () => console.log("preview changes applied"),
-  emitDataMessage: async <EventType extends keyof MeetupDataChannelEvents>(
+  emitDataMessage: async <EventType extends keyof MeetupDataStreamRoomEvents>(
     event: EventType,
-    data: MeetupDataChannelEvents[EventType],
+    data: MeetupDataStreamRoomEvents[EventType],
     options?: DataPublishOptions,
   ) => console.log("emitDataMessage:", event, data, options),
-  startWhisper: (participantId: string) =>
-    console.log("Start whispering with:", participantId),
-  stopWhisper: (participantId: string) =>
-    console.log("Stop whispering with:", participantId),
+  getIsMicrophoneEnabled: () => {
+    return true;
+  },
+  getIsCameraEnabled: () => {
+    return true;
+  },
+  getIsScreenShared: () => {
+    return true;
+  },
+  increaseVolume: () => console.log("volume increased"),
+  decreaseVolume: () => console.log("volume decreased"),
 };
 
 // ✅ Default Permissions
@@ -153,5 +163,4 @@ export const MeetupContext = createContext<MeetupContextType>({
     activityObserver: new Observable<boolean>(),
     meetupEndObserver: new Observable<MeetupEndReminder>(),
   },
-  whisperRoom: undefined, // ✅ Default to `undefined`, will be initialized in `MeetupProvider`
 });

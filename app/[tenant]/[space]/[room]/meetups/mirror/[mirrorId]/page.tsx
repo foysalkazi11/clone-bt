@@ -19,6 +19,7 @@ import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
 import { usePanel } from "context/Panel.context";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import useJoinMeetup from "../../../@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 
 const menu = ["Mirror", "Peek"] as const;
 
@@ -61,20 +62,26 @@ const MeetupMirror = ({ params }: PageProps) => {
   });
   const isMd = useMediaQuery("md");
 
+  const { handleJoinMeet: handleJoinMeetup, loading } = useJoinMeetup(mirrorId);
+
   const handleJoinMeet = async () => {
     if (!mirrorId) return notification("error", "No meetup found !!!");
-
-    const streamRoute = navigate.toSpace(
-      {
-        page: routes.library.meetups,
-        extension: [mirrorId, "stream"],
-      },
-      isRoom,
-      isMeetup,
-    );
-    updateUserMeetupStatus({ isPreviewed: true, isJoined: false });
-    router.push(streamRoute);
-    if (isMd) closePanel("right");
+    try {
+      await handleJoinMeetup();
+      const streamRoute = navigate.toSpace(
+        {
+          page: routes.library.meetups,
+          extension: [mirrorId, "stream"],
+        },
+        isRoom,
+        isMeetup,
+      );
+      updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+      router.push(streamRoute);
+      if (isMd) closePanel("right");
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const backRoute = navigate.toSpace(
@@ -90,24 +97,6 @@ const MeetupMirror = ({ params }: PageProps) => {
     //   closePanel("right");
     // };
   }, [closePanel, openPanel]);
-
-  // try {
-  //   await actions.joinMeetup("66ed99fc1d4eeafa247468d3");
-  // } catch (error: any) {
-  //   notification(
-  //     "error",
-  //     error?.response?.data?.message || "Not able to join meeting",
-  //   );
-  // }
-
-  // const handleLeave = async () => {
-  //   try {
-  //     await actions.leaveMeetup();
-  //     console.log("Meeting left successfully");
-  //   } catch (error) {
-  //     console.error("Error leaving meeting:", error);
-  //   }
-  // };
 
   useEffect(() => {
     checkAndRequestPermissions();
@@ -137,7 +126,7 @@ const MeetupMirror = ({ params }: PageProps) => {
           <TabContent id="Mirror" value={tabValue}>
             {!!mirrorId && (
               <PreviewProvider>
-                <Mirror joinNow={handleJoinMeet} />
+                <Mirror joinNow={handleJoinMeet} joinNowLoading={loading} />
               </PreviewProvider>
             )}
           </TabContent>

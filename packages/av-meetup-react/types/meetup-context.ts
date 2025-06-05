@@ -28,10 +28,15 @@ import {
 } from "@av-meetup-core/enums";
 import { MeetupParticipantMetadata } from "@av-meetup-react/types/meetup-participant-context";
 import { RxTypedEmitter } from "@av-meetup-core/utility";
+import { AVWhisperRoom } from "@av-meetup-core/objects";
 import {
-  MeetupDataChannelEvents,
-  MeetupDataChannelEventsMessage,
-} from "@av-meetup-react/types/meetup-data-channel";
+  MeetupDataStreamEventsRoomMessage,
+  MeetupDataStreamRoomEvents,
+} from "@av-meetup-react/types/meetup-data-streams-room";
+import {
+  PreviewBackgroundType,
+  PreviewBlurLevel,
+} from "@av-meetup-react/types/session-storage-type";
 
 export interface RoomInput {
   name: string;
@@ -55,12 +60,14 @@ export interface MeetupState {
   isCameraEnabled: boolean;
   isSpeakerEnabled: boolean;
   isActive: boolean;
+  isWhisperMicrophoneEnabled: boolean;
   isMicrophoneEnabled: boolean;
   isScreenShared: boolean;
   isCanvasStarted: boolean;
   localParticipant?: LocalParticipant;
   remoteParticipant: RemoteParticipant[];
   room?: Room;
+  whisperRoom?: AVWhisperRoom;
   activeDeviceMap: Partial<ActiveDeviceMap>;
   localTracks: LocalTrack<Track.Kind>[];
   layout: string;
@@ -70,7 +77,10 @@ export interface MeetupState {
   participantsInfo: MeetupParticipantMetadata[];
   isPreviewActive: boolean;
   session?: AVMeetupSession;
-  dataChannel: Omit<RxTypedEmitter<MeetupDataChannelEventsMessage>, "emit">;
+  dataChannel: Omit<RxTypedEmitter<MeetupDataStreamEventsRoomMessage>, "emit">;
+  backgroundType?: PreviewBackgroundType;
+  blurLevel?: PreviewBlurLevel | "none";
+  virtualBackgroundUrl?: string | "none";
 }
 
 export interface CreateTokenResponse {
@@ -88,7 +98,7 @@ export interface MeetupActions {
   joinMeetup: (
     meetupId: string,
     spaceId: string,
-       options?: {audio?:boolean, video?:boolean}
+    options?: { audio?: boolean; video?: boolean },
   ) => Promise<JoinMeetupResponse["joinMeetup"]>;
   joinMeetupAsGuest: (
     data: GuestJoinMeetupInput,
@@ -100,11 +110,11 @@ export interface MeetupActions {
 
   enableCamera(): void;
 
-  disableCamera(): void;
+  disableCamera(): Promise<void>;
 
-  enableMicrophone(): void;
+  enableMicrophone(): Promise<void>;
 
-  disableMicrophone(): void;
+  disableMicrophone(): Promise<void>;
 
   startScreenShare(): void;
 
@@ -129,14 +139,16 @@ export interface MeetupActions {
   resume(): void;
 
   applyPreviewChanges(): void;
-
-  emitDataMessage<EventType extends keyof MeetupDataChannelEvents>(
+  increaseVolume(): void;
+  decreaseVolume(): void;
+  getIsMicrophoneEnabled(): boolean;
+  getIsCameraEnabled(): boolean;
+  getIsScreenShared(): boolean;
+  emitDataMessage<EventType extends keyof MeetupDataStreamRoomEvents>(
     event: EventType,
-    data: MeetupDataChannelEvents[EventType],
+    data: MeetupDataStreamRoomEvents[EventType],
     options?: DataPublishOptions,
   ): Promise<void>;
-  startWhisper(participantId: string): void; // ✅ Added Whisper function
-  stopWhisper(participantId: string): void; 
 }
 
 export type Identifier = {

@@ -12,7 +12,6 @@ import { SPACE_ICON } from "data/spaces";
 
 import styles from "./Breadcrumb.module.scss";
 import { GET_BREADCRUMB } from "@graphql/application.graphql";
-import { getClient } from "library/apollo/server";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@apollo/client";

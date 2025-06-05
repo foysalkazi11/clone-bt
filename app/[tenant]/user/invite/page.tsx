@@ -33,6 +33,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     email = "",
     space = "",
     type: inviteType = "",
+    roomId = "",
   } = searchParams;
   const tenant = params?.tenant;
   const user = useUser();
@@ -45,7 +46,8 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
   );
   const router = useRouter();
   const client = useApolloClient();
-  const spaceRedirectUrl = `/${tenant}/${space}/participants`;
+  const spaceRedirectUrl = `/${tenant}/${space}/stream`;
+  const roomRedirectUrl = `/${tenant}/${space}/rooms/${roomId}/stream`;
   const tenantRedirectUrl = `/${tenant}`;
   //console.log({ email: user?.email, isCurrentUser, user });
   const {
@@ -54,6 +56,14 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     btnContainer,
     acceptBtn,
   } = useInviteUserUtilityFunction(email, token);
+  const isSpaceInvite = useMemo(
+    () => space && inviteType === InviteType.Space,
+    [inviteType, space],
+  );
+  const isTenantInvite = useMemo(
+    () => inviteType === InviteType.Tenant,
+    [inviteType],
+  );
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
@@ -61,15 +71,14 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     //   "warning",
     //   `You first need to login in ${tenant} tenant to accept the invite.`,
     // );
-    let redirectUrl = `/${tenant}/user/invite?itk=${token}&space=${space}&email=${email}&type=${inviteType}`;
-    if (!space || inviteType === InviteType.Tenant) {
-      // redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}`;
-      redirectUrl = tenantRedirectUrl;
-    }
+    let redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}${space ? `&space=${space}` : ""}${roomId ? `&roomId=${roomId}` : ""}`;
 
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+    // router.push(
+    //   `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+    // );
     router.push(
-      `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+      `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
     );
   };
 
@@ -94,11 +103,19 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     if (!token || !tenant)
       return notification("error", "Invalid token or tenant");
     try {
-      await acceptTenantInvite({ variables: { token: token } });
       if (isUser) {
+        await acceptTenantInvite({ variables: { token: token } });
+        let url = tenantRedirectUrl;
+        if (space && !roomId) {
+          url = spaceRedirectUrl;
+        }
+        if (space && roomId) {
+          url = roomRedirectUrl;
+        }
         router.push(tenantRedirectUrl);
       } else {
-        router.push(`/${tenant}/signup?signupEmail=${email}`);
+        // router.push(`/${tenant}/signup?signupEmail=${email}`);
+        tenantLoginWithRedirectLink();
       }
     } catch (error: any) {
       notification("error", error?.message || "Failed to accept invite");
@@ -183,7 +200,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
   const loading = () => <Loader />;
 
-  if (space || inviteType === InviteType.Tenant) {
+  if (isSpaceInvite) {
     if (!isUser) {
       return (
         <InviteContainer>

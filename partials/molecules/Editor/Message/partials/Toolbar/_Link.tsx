@@ -7,7 +7,13 @@ import getBtnClass from "../../utils/getBtnClass";
 import styles from "../../Message.module.scss";
 import Tippy from "library/tippy";
 
-const LinkTool = ({ editor }: { editor: Editor }) => {
+const LinkTool = ({
+  editor,
+  disabled,
+}: {
+  editor: Editor;
+  disabled?: boolean;
+}) => {
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState("");
 
@@ -68,7 +74,11 @@ const LinkTool = ({ editor }: { editor: Editor }) => {
           interactive
           onHide={() => setOpen(false)}
         >
-          <button className={getBtnClass(open)} onClick={onLinkOpen}>
+          <button
+            className={getBtnClass(open, "", disabled)}
+            onClick={onLinkOpen}
+            disabled={disabled}
+          >
             <Icon icon={faLink} size={13} />
           </button>
         </Tippy>

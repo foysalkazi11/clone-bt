@@ -1,3 +1,4 @@
+"use client";
 import React, { useCallback } from "react";
 import styles from "./Toolbar.module.scss";
 import {
@@ -39,7 +40,7 @@ import {
   faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
-import { MeetStatusEnum } from "@type/graphql";
+import { MeetStatusEnum, RoleAccessEnum } from "@type/graphql";
 import Button from "@atomic/ui/button/default/Button.component";
 import { faMirror } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import useJoinMeetup from "./hooks/useJoinMeetup";
@@ -48,6 +49,7 @@ import { ToolbarPositionType, useMeetupLayout } from "../layout";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 const toolBoxMenus: {
   name: string;
@@ -82,13 +84,14 @@ const toolBoxMenus: {
 ];
 
 const Toolbar = () => {
-  const { handleRedirect } = useJoinMeetup();
   const navigation = useNavigation();
   const router = useRouter();
-  const { meetup } = useParams();
+  const { meetup, space } = useParams();
   const { state, actions, service } = useMeetup();
   const { state: participantState } = useMeetupParticipant();
-
+  const { handleRedirect, handleLeaveMeetup, handleEndMeetupForAll } =
+    useJoinMeetup(meetup as string);
+  const { currentLibraryAccess } = useUserRoleAccess();
   const pathname = usePathname();
   // const isRoom = room !== "room";
   // const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -97,24 +100,21 @@ const Toolbar = () => {
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
 
-  const { toolbarPosition, setToolbarPosition } = useMeetupLayout();
+  const { toolbarPosition, setToolbarPosition, isMeetupHide } =
+    useMeetupLayout();
 
   const leaveMeetup = React.useCallback(async () => {
     try {
-      await actions.leaveMeetup();
-      await actions.disableCamera();
-      await actions.disableMicrophone();
+      handleLeaveMeetup();
       handleRedirect();
     } catch (error) {
       handleRedirect();
     }
-  }, [actions, handleRedirect]);
+  }, [handleLeaveMeetup, handleRedirect]);
 
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
-      await actions.exitForAll((meetup as string) || "");
-      await actions.disableCamera();
-      await actions.disableMicrophone();
+      handleEndMeetupForAll();
       handleUpdateMeetStatus({
         createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
         editId: (meetup as string) || "",
@@ -128,7 +128,7 @@ const Toolbar = () => {
     } catch (error) {
       handleRedirect();
     }
-  }, [actions, meetup, handleUpdateMeetStatus, handleRedirect]);
+  }, [handleEndMeetupForAll, handleUpdateMeetStatus, meetup, handleRedirect]);
 
   const mirrorRoute = useCallback(() => {
     router.push(
@@ -169,23 +169,19 @@ const Toolbar = () => {
             ? actions.disableCamera()
             : actions.enableCamera(),
       },
-      {
-        name: "Screen Share",
-        icon: faDesktop,
-        active: state.isScreenShared,
-        handler: () =>
-          state.isScreenShared
-            ? actions.stopScreenShare()
-            : actions.startScreenShare(),
-      },
-      // {
-      //   name: "Board",
-      //   icon: faChalkboard,
-      // },
-      // {
-      //   name: "Cast",
-      //   icon: faScreencast,
-      // },
+      ...(currentLibraryAccess?.shareScreen !== RoleAccessEnum.Na
+        ? [
+            {
+              name: "Screen Share",
+              icon: faDesktop,
+              active: state.isScreenShared,
+              handler: () =>
+                state.isScreenShared
+                  ? actions.stopScreenShare()
+                  : actions.startScreenShare(),
+            },
+          ]
+        : []),
       {
         name: "Mirror",
         icon: faMirror,
@@ -205,6 +201,7 @@ const Toolbar = () => {
       state.isMicrophoneEnabled,
       state.isCameraEnabled,
       state.isScreenShared,
+      currentLibraryAccess?.shareScreen,
       mirrorRoute,
       pathname,
       participantState.isPaused,
@@ -273,7 +270,9 @@ const Toolbar = () => {
   //const isMd = false;
 
   return (
-    <div className={styles[`${toolbarClassName}`]}>
+    <div
+      className={`${styles[`${toolbarClassName}`]} ${isMeetupHide && "hover:!bg-[var(--background-dark)]"}`}
+    >
       {toolbarMenus?.map((menu) => (
         <TippyTooltip
           key={menu.name}

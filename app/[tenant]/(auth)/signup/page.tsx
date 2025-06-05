@@ -20,6 +20,8 @@ import {
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { getTenantImage } from "configs/images";
 import { useTenant } from "context/Tenant.context";
+import SignupForm from "@atomic/ui/auth/singupForm/SignupForm";
+import { useSignup } from "hooks/api/auth/useSignup";
 
 const signUpSchema = z.object({
   email: z.string().email(),
@@ -39,17 +41,10 @@ interface PageProps {
 const SignupPage = ({ params, searchParams }: PageProps) => {
   const tenant = params.tenant;
   const { slug, description } = useTenant();
-  const { register, handleSubmit, formState, setValue } = useForm<TSignup>({
-    resolver: zodResolver(signUpSchema),
-    defaultValues: signUpDefault,
-  });
-  const { signupEmail, redirectUrl = "" } = searchParams;
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
 
-  const [checkUser] = useLazyQuery(CHECK_USER_EXISTENCE, {
-    fetchPolicy: "no-cache",
-  });
+  const { redirectUrl = "", signupEmail = "" } = searchParams;
+  const router = useRouter();
+
   // redirect verification page
   const redirectVerification = (email: string) => {
     let verificationRoute = `/${tenant}/signup/verification?email=${email}`;
@@ -58,67 +53,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
     }
     router.push(verificationRoute);
   };
-
-  // if user already signed up but not verified
-  const userExist = async (email: string) => {
-    try {
-      await resendSignUpCode({ username: email });
-      redirectVerification(email);
-    } catch (error: any) {
-      toastError(error.message);
-    }
-  };
-
-  const onSubmit: SubmitHandler<TSignup> = async (data) => {
-    if (!tenant) return;
-    try {
-      setLoading(true);
-      const result = await checkUser({
-        variables: {
-          input: {
-            email: data.email,
-            tenantId: tenant,
-          },
-        },
-      });
-      if (!result || !result.data) return;
-      const existence = result.data.checkUserExistence;
-      if (existence === StatusType.CurrentTenantExist) {
-        throw new Error("User already exists in this tenant");
-      } else if (existence === StatusType.DifferentTenantExist) {
-        router.push(`/${tenant}/login`);
-        toastError(
-          "User already exists in this platform under different tenant",
-          { autoClose: 5000 },
-        );
-        localStorage.clear();
-      } else {
-        const { isSignUpComplete, nextStep } = await signUp({
-          username: data.email,
-          password: data.password,
-          options: {
-            userAttributes: {
-              email: data.email,
-            },
-            autoSignIn: true,
-          },
-        });
-
-        if (!isSignUpComplete && nextStep.signUpStep === "CONFIRM_SIGN_UP") {
-          redirectVerification(data.email);
-        }
-      }
-      // setLoading(false);
-    } catch (error: any) {
-      // if user already signed up but not verified
-      if (error.name === "UsernameExistsException") {
-        await userExist(data.email);
-      } else {
-        toastError(error.message);
-      }
-      setLoading(false);
-    }
-  };
+  const { handleSignup, loading } = useSignup({ redirectVerification });
 
   const oAuthLogin = (provider: SignInWithRedirectInput["provider"]) => {
     sessionStorage.setItem("oauth_tenant", params.tenant);
@@ -126,12 +61,17 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
       provider,
     });
   };
-
-  useEffect(() => {
+  // redirect verification page
+  const redirectLoginPage = React.useMemo(() => {
+    let loginPage = `/${tenant}/login`;
     if (signupEmail) {
-      setValue("email", signupEmail);
+      loginPage = `/${tenant}/login?loginEmail=${signupEmail}`;
     }
-  }, [signupEmail, setValue]);
+    if (redirectUrl) {
+      loginPage = `/${tenant}/login?loginEmail=${signupEmail}&redirectUrl=${redirectUrl}`;
+    }
+    return loginPage;
+  }, [redirectUrl, signupEmail, tenant]);
 
   return (
     <section className={styles.auth}>
@@ -149,22 +89,12 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
           alt="Tenant Logo"
         />
         <p className={styles.auth__description}>{description}</p>
-        <h1 className={styles.auth__title}>Sign Up</h1>
-        <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-          <input
-            placeholder="Your email"
-            type="email"
-            autoComplete="off"
-            {...register("email")}
-          />
-          <input
-            placeholder="Password"
-            type="password"
-            autoComplete="off"
-            {...register("password")}
-          />
-          <button type="submit">{loading ? <Spinner /> : "Sign Up"}</button>
-        </form>
+        <h1 className={styles.auth__title}>{"Sign Up"}</h1>
+        <SignupForm
+          loading={loading}
+          onSubmit={handleSignup}
+          buttonText="Sign Up"
+        />
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>
           <IconButton variant="white" onClick={() => oAuthLogin("Google")}>
@@ -197,8 +127,7 @@ const SignupPage = ({ params, searchParams }: PageProps) => {
           </IconButton>
         </div>
         <p className={styles.auth__suggestion}>
-          Already have an account?{" "}
-          <Link href={`/${params.tenant}/login`}>Login</Link>
+          Already have an account? <Link href={redirectLoginPage}>Login</Link>
         </p>
       </main>
     </section>

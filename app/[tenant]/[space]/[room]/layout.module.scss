@@ -7,9 +7,13 @@
   > main {
     flex-grow: 1;
     margin: 0 3.125rem;
+    @include respond(md) {
+      margin: 0rem;
+    }
   }
   & > div,
   main {
+    //min-height: calc(100vh - var(--header));
     min-height: 100vh;
     padding-top: 3.75rem;
     @include respond(md) {

@@ -54,7 +54,7 @@ const RoomInvite = ({ searchParams, params }: PageProps) => {
     const redirectUrl = `/${tenant}/user/invite/room?itk=${token}&space=${space}&roomId=${roomId}&email=${email}&type=${inviteType}`;
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(
-      `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
+      `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
     );
   };
 

@@ -78,18 +78,18 @@ export function useParticipantState(participant: Participant) {
   }, [participant]);
 
   const onParticipantChange = useCallback(() => {
-    const participantVideoPublication = participant.getTrackPublication(
+    const participantVideoPublication = participant?.getTrackPublication(
       Track.Source.Camera,
     );
     const participantVideoTrack = participantVideoPublication?.videoTrack;
 
-    const participantScreenSharePublication = participant.getTrackPublication(
+    const participantScreenSharePublication = participant?.getTrackPublication(
       Track.Source.ScreenShare,
     );
     const participantScreenShareTrack =
       participantScreenSharePublication?.videoTrack;
 
-    const participantAudioPublication = participant.getTrackPublication(
+    const participantAudioPublication = participant?.getTrackPublication(
       Track.Source.Microphone,
     );
 

@@ -1,5 +1,5 @@
 import {
-  JoinDateFilterObject,
+  DateFilterObject,
   RoleType,
   SpaceType,
   UserFilterInput,
@@ -115,7 +115,7 @@ const useFilter = (filterCriteriaOption?: TFilterCriteriaOption[]) => {
         }
 
         if (tag.filterCriteria === "Join Date") {
-          userFilterInput.joinDate = tag.value as JoinDateFilterObject;
+          userFilterInput.joinDate = tag.value as DateFilterObject;
         }
 
         if (tag.filterCriteria === "Search Text") {

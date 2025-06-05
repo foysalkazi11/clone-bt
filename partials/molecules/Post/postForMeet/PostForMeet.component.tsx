@@ -37,7 +37,12 @@ import { formatDateDetails } from "utils/date/formateDate";
 import { useSpace } from "context/Space.context";
 import { usePanel } from "context/Panel.context";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { ContentFragment, MeetStatusEnum, MeetupTypeEnum } from "@type/graphql";
+import {
+  BasicMeetup,
+  ContentFragment,
+  MeetStatusEnum,
+  MeetupTypeEnum,
+} from "@type/graphql";
 // import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
 import { useTenant } from "context/Tenant.context";
@@ -313,7 +318,11 @@ const PostForMeet = (props: PostProps) => {
             meetInfo?.meetStatus === MeetStatusEnum.Started) && (
             <MeetupButton
               onClick={() =>
-                handleJoinMeet(meetInfo, receiverInfo, chatId as string)
+                handleJoinMeet(
+                  meetInfo as BasicMeetup,
+                  receiverInfo,
+                  chatId as string,
+                )
               }
             />
           )}

@@ -2,14 +2,21 @@
 
 import { PropsWithChildren, useCallback, useEffect, useRef } from "react";
 import { PreviewManager } from "@av-meetup-core/utility";
-import { PreviewActions, PreviewState } from "@av-meetup-react/types";
+import {
+  AVStorageMap,
+  PreviewActions,
+  AVSessionRoomState,
+  PreviewState,
+} from "@av-meetup-react/types";
 import PreviewContext from "@av-meetup-react/contexts/preview/preview.context";
-import { useBehaviorSubject } from "@av-meetup-react/hooks";
+import { useBehaviorSubject, useBrowserStorage } from "@av-meetup-react/hooks";
 import { Track } from "livekit-client";
 import { useMeetup } from "@av-meetup-react/contexts";
 
 function PreviewProvider({ children }: PropsWithChildren) {
   const { actions: meetupActions } = useMeetup();
+  const { setValue } = useBrowserStorage<AVStorageMap>("session");
+
   const previewManager = useRef(new PreviewManager());
   const localTracks = useBehaviorSubject(previewManager.current.tracks);
   const isCameraEnabled = useBehaviorSubject(
@@ -24,6 +31,35 @@ function PreviewProvider({ children }: PropsWithChildren) {
   const microphoneLevel = useBehaviorSubject(
     previewManager.current.microphoneLevel,
   );
+
+  const backgroundType = useBehaviorSubject(
+    previewManager.current.backgroundType,
+  );
+
+  const virtualBackgroundUrl = useBehaviorSubject(
+    previewManager.current.virtualBackgroundUrl,
+  );
+
+  const blurLevel = useBehaviorSubject(previewManager.current.blurLevel);
+
+  useEffect(() => {
+    const settings: AVSessionRoomState = {
+      isMicrophoneEnabled,
+      isCameraEnabled,
+      backgroundType,
+      blurLevel,
+      virtualBackgroundUrl: virtualBackgroundUrl ?? "none",
+    };
+    setValue("session-state", settings);
+    console.log("[PreviewProvider] Updated session state:", settings);
+  }, [
+    backgroundType,
+    isMicrophoneEnabled,
+    isCameraEnabled,
+    blurLevel,
+    virtualBackgroundUrl,
+    setValue,
+  ]);
 
   useEffect(() => {
     const audioTrack = localTracks.find(
@@ -45,10 +81,25 @@ function PreviewProvider({ children }: PropsWithChildren) {
     return () => {
       previewManager.current.stopPreview();
     };
-  }, []);
+  }, [meetupActions]);
 
   const enableCamera = useCallback(async () => {
     await previewManager.current.setCameraEnabled(true);
+  }, []);
+
+  const updateBlurLevel = useCallback(
+    async (value?: null | "light" | "medium" | "strong") => {
+      await previewManager.current.updateBlurLevel(value);
+    },
+    [],
+  );
+
+  const updateVirtualBackgroundUrl = useCallback(async (url: string) => {
+    await previewManager.current.updateVirtualBackgroundUrl(url);
+  }, []);
+
+  const removeFilters = useCallback(async () => {
+    await previewManager.current.removeFilters();
   }, []);
 
   const disableCamera = useCallback(async () => {
@@ -89,6 +140,9 @@ function PreviewProvider({ children }: PropsWithChildren) {
     switchMicrophoneDevice,
     switchSpeakerDevice,
     exitPreview,
+    removeFilters,
+    updateBlurLevel,
+    updateVirtualBackgroundUrl,
   };
 
   const state: PreviewState = {
@@ -97,6 +151,9 @@ function PreviewProvider({ children }: PropsWithChildren) {
     localTracks,
     activeDeviceMap,
     microphoneLevel,
+    backgroundType,
+    blurLevel,
+    virtualBackgroundUrl,
   };
 
   return (

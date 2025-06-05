@@ -1,8 +1,16 @@
 import { RoleType } from "@type/graphql";
 import { getSession } from "library/amplify";
-import { NextResponse, NextRequest } from "next/server";
+import { NextResponse, NextRequest, NextFetchEvent } from "next/server";
+import {
+  GLOBAL_AUTH_PAGES,
+  GLOBAL_PROTECTED_PAGES,
+  isAuthPath,
+  isPublicPath,
+  defaultMenuItems,
+} from "utils/access/publicPath";
+import { checkUserAccess } from "utils/access/accessCheck";
 
-export async function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const response = NextResponse.next();
 
   const { pathname, searchParams } = request.nextUrl;
@@ -17,6 +25,8 @@ export async function middleware(request: NextRequest) {
   const space = searchParams.get("space") || pathnameSplit[2];
   // Extract meetupId from path if it follows after "meetups/"
   const meetupIdMatch = pathname.match(/\/meetups\/([^\/]+)/);
+  const shelfId = pathname.match(/\/shelves\/([^\/]+)/)?.[1] || "";
+  const mediaId = pathname.match(/\/media\/([^\/]+)/)?.[1] || "";
   const meetupId =
     searchParams.get("meetupId") || (meetupIdMatch ? meetupIdMatch[1] : "");
   const tenant = match[1];
@@ -58,7 +68,36 @@ export async function middleware(request: NextRequest) {
     }
 
     // If the user exists in this tenant and is logged in
-    if (user) {
+    if (user?.uId) {
+      const isProtectedPage = defaultMenuItems?.some((page) =>
+        pathname.includes(page?.link),
+      );
+      if (isProtectedPage) {
+        const { hasAccess, userAccess } = await checkUserAccess({
+          token,
+          tenant,
+          space: space as string,
+          pathname,
+          meetupId,
+          userId: user?.uId || "",
+        });
+        const isIncludePublicPath = isPublicPath(
+          pathname,
+          tenant,
+          space,
+          meetupId as string,
+          shelfId,
+          mediaId,
+        );
+
+        //console.log({ hasAccess, isIncludePublicPath, pathname });
+
+        //If user doesn't have access, redirect to login
+        if (!hasAccess && !isIncludePublicPath) {
+          return createAccessDeniedRedirect(request, tenant);
+        }
+      }
+
       response.headers.set("id", user?.uId);
       response.headers.set("role", user?.rl as RoleType);
       response.headers.set("name", user?.dN);
@@ -67,14 +106,32 @@ export async function middleware(request: NextRequest) {
 
       return response;
     } else {
-      if (isPublicPath(pathname, tenant, space as string, meetupId as string))
+      if (
+        isPublicPath(
+          pathname,
+          tenant,
+          space as string,
+          meetupId as string,
+          shelfId,
+          mediaId,
+        )
+      )
         return response;
       else return tenantRedirect;
     }
   } else {
     if (process.env.NODE_ENV === "development") return;
     // If the user is accessing non-tenant specific public pages
-    if (isPublicPath(pathname, tenant, space as string, meetupId as string))
+    if (
+      isPublicPath(
+        pathname,
+        tenant,
+        space as string,
+        meetupId as string,
+        shelfId,
+        mediaId,
+      )
+    )
       return response;
     // If the user is accessing non-tenant specific restricted pages
     else if (GLOBAL_PROTECTED_PAGES.includes(pathname))
@@ -98,56 +155,18 @@ export const config = {
   ],
 };
 
-// To handle only global auth pages
-const GLOBAL_AUTH_PAGES = [
-  `/account`,
-  `/account/join`,
-  `/account/register`,
-  `/account/verification`,
-  `/integration/auth`,
-];
-
-// To handle only global protected pages here we would only have email and token not tenant specific info
-const GLOBAL_PROTECTED_PAGES = [
-  "/account/dashboard",
-  "/account/complete-profile",
-  `/integration/notion`,
-  `/integration/google-drive`,
-  `/embed/blog`,
-];
-
-// To handle only tenant specific auth pages
-const isAuthPath = (path: string, tenant: string) => {
-  const authPaths = [
-    `/${tenant}/login`,
-    `/${tenant}/login/verification`,
-    `/${tenant}/signup`,
-    `/${tenant}/signup/verification`,
-  ];
-  return authPaths.includes(path);
-};
-
-// Superset of everything, Its checking if the page is public or not including global pages
-function isPublicPath(
-  path: string,
+export function createAccessDeniedRedirect(
+  request: NextRequest,
   tenant: string,
-  space: string = "",
-  meetupId: string = "",
-) {
-  const publicPaths = [
-    `/${tenant}`,
-    `/${tenant}/user/invite`,
-    `/${tenant}/user/invite/room`,
-    `/${tenant}/user/invite/meetup`,
-    `/${tenant}/user/invite/meetup/space`,
-    `/${tenant}/user/invite/meetup/room`,
-    `/${tenant}/user/invite/meetup/guest`,
-    `/${tenant}/${space}/meetups/${meetupId}/stream`,
-    `/${tenant}/${space}/meetups/${meetupId}/mirror`,
-  ];
-  return (
-    GLOBAL_AUTH_PAGES.includes(path) ||
-    isAuthPath(path, tenant) ||
-    publicPaths.includes(path)
-  );
+): NextResponse {
+  // Get the referer (current page) from headers
+  const referer = request.headers.get("referer");
+
+  if (referer && referer !== request.url) {
+    // Redirect back to the previous page (referer)
+    return NextResponse.redirect(referer);
+  } else {
+    // If no referer, redirect to tenant home
+    return NextResponse.redirect(new URL(`/${tenant}`, request.url));
+  }
 }

@@ -1,125 +1,209 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useMeetup } from "@av-meetup-react/contexts";
-import { useMeetupDataChannel } from "./useMeetupDataChannel";
-import {
-  WhisperAccepted,
-  WhisperHanged,
-  WhisperInitiated,
-  WhisperNotAnswered,
-  WhisperRejected,
-} from "@av-meetup-core/types/meetup-data-channel";
 import { useObservable } from "./useObservable";
+import { v4 as uuidV4 } from "uuid";
+import {
+  ParticipantMetadata,
+  MeetupWhisperPusherEventsEnum,
+  WhisperPusherAcceptedEvent,
+  WhisperPusherHangedEvent,
+  WhisperPusherInitiatedEvent,
+  WhisperPusherRejectedEvent,
+  MeetupWhisperPusherEventsEmitter,
+} from "@av-meetup-react/types/meetup-whisper-pusher.events";
 
-export function useWhiperDataChannel() {
-  const { state, actions } = useMeetup();
-  const { emit, events } = useMeetupDataChannel("whisper");
+interface WhisperEventHandlers {
+  onInitiated?: (e: WhisperPusherInitiatedEvent) => void;
+  onAccepted?: (e: WhisperPusherAcceptedEvent) => void;
+  onHanged?: (e: WhisperPusherHangedEvent) => void;
+  onRejected?: (e: WhisperPusherRejectedEvent) => void;
+}
 
-  const handleStartWhisper = useCallback(
-    (participantId: string) => {
-      const participants = state?.remoteParticipant || [];
-      console.log("🔹 Initiating Whisper for:", participants);
-      if (!actions.startWhisper) {
-        console.error("🚨 startWhisper function not available in context!");
-        return;
-      }
-      actions.startWhisper(participantId);
-    },
-    [actions, state?.remoteParticipant],
-  );
+export function useWhisperDataChannel(args?: WhisperEventHandlers) {
+  const { state } = useMeetup();
+  const callerDataRef = useRef<{
+    room: string;
+  } | null>(null);
+
+  const events = useMemo(() => {
+    return state.whisperRoom?.events;
+  }, [state.whisperRoom]);
 
   const initiate = useCallback(
-    async (receiverId: string) => {
+    async (identity: string) => {
+      const room = uuidV4();
       if (!state.localParticipant) return;
-      console.log("📤 Initiating whisper event");
-      const callerId = state.localParticipant.identity;
-      const message: WhisperInitiated = { callerId, receiverId };
+      let metadata: ParticipantMetadata | undefined;
 
       try {
-        await emit("initiated", message);
-        console.log("✅ Whisper initiated:", message);
+        metadata = JSON.parse(
+          state.localParticipant.metadata || "{}",
+        ) as ParticipantMetadata;
+      } catch (e) {
+        console.warn("⚠️ Failed to parse participant metadata:", e);
+      }
+
+      const callerIdentity = state.localParticipant.identity;
+
+      if (!metadata) {
+        return;
+      }
+
+      const message: MeetupWhisperPusherEventsEmitter[MeetupWhisperPusherEventsEnum.INITIATED] =
+        {
+          metadata: {
+            displayName: metadata?.displayName,
+            email: metadata?.email,
+            firstName: metadata?.firstName,
+            lastName: metadata?.lastName,
+            id: metadata?.id,
+            image: metadata?.image,
+            title: metadata?.title,
+            uid: metadata?.uid,
+            userId: metadata?.userId,
+          },
+          room: room,
+          from: callerIdentity,
+          to: identity,
+        };
+
+      try {
+        state.whisperRoom?.emitPusherEvent(
+          MeetupWhisperPusherEventsEnum.INITIATED,
+          message,
+        );
+
+        return message;
       } catch (error) {
         console.error("❌ Error emitting whisper:", error);
       }
     },
-    [state.localParticipant, emit],
+    [state.localParticipant, state.whisperRoom],
   );
 
   const accept = useCallback(
-    async (callerId: string) => {
+    async (identity: string) => {
       if (!state.localParticipant) return;
 
-      const receiverId = state.localParticipant.identity;
-      const message: WhisperAccepted = { callerId, receiverId };
+      const roomInfo = state.whisperRoom?.info.find(identity);
+      if (!roomInfo) return;
 
-      await emit("accepted", message);
-      handleStartWhisper(callerId);
+      state.whisperRoom?.startWhisper(roomInfo.room);
+      if (!state.room?.localParticipant) {
+        return;
+      }
+
+      const message: Omit<WhisperPusherAcceptedEvent, "serverUri" | "token"> = {
+        room: roomInfo.room,
+        from: state.localParticipant.identity,
+        to: identity,
+      };
+
+      state.whisperRoom?.emitPusherEvent(
+        MeetupWhisperPusherEventsEnum.ACCEPTED,
+        message,
+      );
     },
-    [state.localParticipant, emit, handleStartWhisper],
+    [state],
   );
 
   const reject = useCallback(
-    async (callerId: string) => {
+    async (identity: string) => {
       if (!state.localParticipant) return;
+      const roomInfo = state.whisperRoom?.info.find(identity);
+      if (!roomInfo) return;
 
-      const receiverId = state.localParticipant.identity;
-      const message: WhisperRejected = { callerId, receiverId };
-
-      await emit("rejected", message);
+      const message: WhisperPusherRejectedEvent = {
+        room: roomInfo.room,
+        from: state.localParticipant.identity,
+        to: identity,
+      };
+      state.whisperRoom?.emitPusherEvent(
+        MeetupWhisperPusherEventsEnum.REJECTED,
+        message,
+      );
     },
-    [state.localParticipant, emit],
+    [state.localParticipant, state.whisperRoom],
   );
+
+  const mute = () => {
+    state.whisperRoom?.disableMicrophone();
+  };
+
+  const unmute = () => {
+    state.whisperRoom?.enableMicrophone();
+  };
 
   const hang = useCallback(
-    async (receiverId: string) => {
+    async (identity: string) => {
       if (!state.localParticipant) return;
+      const roomInfo = state.whisperRoom?.info.find(identity);
+      if (!roomInfo) return;
 
-      const callerId = state.localParticipant.identity;
-      const message: WhisperHanged = { callerId, receiverId };
-
-      await emit("hanged", message);
+      await state.whisperRoom?.stopWhisper(roomInfo.room);
+      const message: WhisperPusherHangedEvent = {
+        room: roomInfo.room,
+        from: state.localParticipant.identity,
+        to: identity,
+      };
+      state.whisperRoom?.emitPusherEvent(
+        MeetupWhisperPusherEventsEnum.HANGUP,
+        message,
+      );
     },
-    [state.localParticipant, emit],
+    [state.localParticipant, state.whisperRoom],
   );
 
-  const notAnswer = useCallback(
-    async (callerId: string) => {
-      if (!state.localParticipant) return;
+  // const notAnswer = useCallback(
+  //   async (callerId: string) => {
+  //     if (!state.localParticipant) return;
+  //
+  //     const receiverId = state.localParticipant.identity;
+  //     const message: WhisperNotAnswered = { callerId, receiverId };
+  //
+  //     await emit("not-answered", message);
+  //   },
+  //   [state.localParticipant, emit],
+  // );
 
-      const receiverId = state.localParticipant.identity;
-      const message: WhisperNotAnswered = { callerId, receiverId };
-
-      await emit("not-answered", message);
-    },
-    [state.localParticipant, emit],
-  );
-
-  useObservable(events.on("initiated"), (e) => {
+  useObservable(events?.on(MeetupWhisperPusherEventsEnum.INITIATED), (e) => {
     console.log(e);
+    if (typeof args?.onInitiated === "function") {
+      args.onInitiated(e);
+    }
+    callerDataRef.current = {
+      room: e.room,
+    };
   });
 
-  useObservable(events.on("accepted"), (data) => {
-    handleStartWhisper(data.receiverId);
-
+  useObservable(events?.on(MeetupWhisperPusherEventsEnum.ACCEPTED), (data) => {
+    if (typeof args?.onAccepted === "function") {
+      args.onAccepted(data);
+    }
     console.log(data);
   });
 
-  useObservable(events.on("rejected"), (e) => {
+  useObservable(events?.on(MeetupWhisperPusherEventsEnum.REJECTED), (e) => {
     console.log(e);
+    if (typeof args?.onRejected === "function") {
+      args.onRejected(e);
+    }
   });
 
-  useObservable(events.on("not-answered"), (e) => {
+  useObservable(events?.on(MeetupWhisperPusherEventsEnum.HANGUP), (e) => {
     console.log(e);
-  });
-
-  useObservable(events.on("hanged"), (e) => {
-    console.log(e);
+    if (typeof args?.onHanged === "function") {
+      args.onHanged(e);
+    }
   });
 
   return {
+    callerDataRef,
     initiate,
     accept,
     reject,
     hang,
-    notAnswer,
+    mute,
+    unmute,
   };
 }

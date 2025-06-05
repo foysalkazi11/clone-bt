@@ -7,8 +7,9 @@ import { AudioTrackView } from "@av-meetup-react/components/audio-media-stream";
 
 type AudioProps = HTMLProps<HTMLAudioElement>;
 
-interface Props
-  extends Pick<AudioProps, "autoPlay" | "playsInline" | "muted"> {}
+interface Props extends Pick<AudioProps, "autoPlay" | "playsInline" | "muted"> {
+  volume?: number;
+}
 
 export const MeetupParticipantAudio = memo((props: Props) => {
   const { state } = useMeetupParticipant();
@@ -26,6 +27,7 @@ export const MeetupParticipantAudio = memo((props: Props) => {
             muted={props.muted ?? false}
             autoPlay={props.autoPlay}
             playsInline={props.playsInline}
+            volume={props.volume}
           />
         )}
     </Fragment>

@@ -6,6 +6,9 @@ import React, { useEffect, useState } from "react";
 import styles from "./Panel.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import useHover from "hooks/interface/useHover";
+import { usePathname } from "next/navigation";
+import { useMeetupContext } from "context/Meetup.context";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 interface PanelProps {
   open?: boolean;
@@ -46,6 +49,9 @@ const Panel: React.FC<PanelProps> = (props) => {
 
   const [hoverRef, hover] = useHover();
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const { isMeetupShowInCenterPanel } = useMeetupContext();
+
+  const isMd = useMediaQuery("md");
 
   useEffect(() => {
     const handleResize = () => {
@@ -62,13 +68,16 @@ const Panel: React.FC<PanelProps> = (props) => {
   }, []);
 
   return (
-    <div
-      className={`${styles.tray}  ${styles[direction!]} ${
+    <aside
+      className={`${styles.tray} pt-0 md:pt-[60px] ${isMeetupShowInCenterPanel ? "-mt-[var(--header)]" : "-mt-0"} ${styles[direction!]} ${
         open ? styles.open : styles.close
       } ${hover && styles[`tray__${direction}`]} ${float && styles.float} ${className || ""} ${isKeyboardOpen ? styles["tray--keyboard-open"] : ""}`}
       {...swiperHandlers}
     >
-      <div className={styles.image} onClick={onToggle}>
+      <div
+        className={`${styles.image} ${isMeetupShowInCenterPanel && isMd ? "pt-[var(--header)]" : "pt-0"}`}
+        onClick={onToggle}
+      >
         {(!open && !always) || !showFloatButton ? null : (
           <div className={styles.button} onClick={onOpen}>
             {typeof icon === "string" ? (
@@ -85,7 +94,7 @@ const Panel: React.FC<PanelProps> = (props) => {
       <div className={styles.overlay} ref={hoverRef}>
         {children}
       </div>
-    </div>
+    </aside>
   );
 };
 

@@ -1,8 +1,11 @@
-import { SpaceMessageQuery } from "@type/graphql";
+import { SpaceMessageGlobalQuery, SpaceMessageQuery } from "@type/graphql";
 import React, { MutableRefObject, useEffect, useRef } from "react";
 
 const usePagination = (
-  data: SpaceMessageQuery | undefined,
+  data:
+    | SpaceMessageQuery["listMessagesForSpace"]
+    | SpaceMessageGlobalQuery["listMessagesForSpaceGlobal"]
+    | undefined,
   loading: boolean,
   fetchMore: any,
   prevPosition: MutableRefObject<string>,
@@ -16,7 +19,7 @@ const usePagination = (
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           const { id } = entry.target;
-          const listMessagesForSpace = data?.listMessagesForSpace;
+          const listMessagesForSpace = data;
           if (!listMessagesForSpace) {
             return;
           }
@@ -51,7 +54,7 @@ const usePagination = (
     return () => {
       observer.disconnect();
     };
-  }, [data?.listMessagesForSpace, fetchMore, loading, prevPosition]);
+  }, [data, fetchMore, loading, prevPosition]);
 
   return {
     /** First message pointer in the list */

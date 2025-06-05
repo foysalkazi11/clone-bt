@@ -330,7 +330,7 @@ const ScheduleMeetup = ({
         durationUnit: durationUnit || DurationUnit.Minutes,
         recurring: reoccurringInterval,
         daysInterval:
-          recurrence?.intervalCount === -1 || null
+          recurrence?.intervalCount === 0 || null
             ? ""
             : `${recurrence?.intervalCount}`,
         waitForHost: waitingRoom?.waitForHost ? ["waitForHost"] : [],
@@ -350,11 +350,11 @@ const ScheduleMeetup = ({
         resetDate.meetupEndPreference = MeetupEndPreferenceEnum.ByDate;
         resetDate.endByDate = endTime;
         resetDate.endByOccurrence =
-          recurrence?.endAfterOccurrence === -1 || null
+          recurrence?.endAfterOccurrence === 0 || null
             ? ""
             : `${recurrence?.endAfterOccurrence}`;
         const intervalCount =
-          recurrence?.intervalCount === -1 || null
+          recurrence?.intervalCount === 0 || null
             ? ""
             : `${recurrence?.intervalCount}`;
 
@@ -373,7 +373,7 @@ const ScheduleMeetup = ({
         if (reoccurringInterval === ReoccurringIntervalEnum.Monthly) {
           resetDate.monthsInterval = intervalCount;
           resetDate.monthlyDate =
-            recurrence?.monthlyDate === -1 || null
+            recurrence?.monthlyDate === 0 || null
               ? ``
               : `${recurrence?.monthlyDate}`;
           if (recurrence?.monthlyWeek) {
@@ -427,11 +427,11 @@ const ScheduleMeetup = ({
         //@ts-ignore
         interval: capitalizeFirstLetter(value.recurring),
         intervalCount: 1,
-        endAfterOccurrence: -1,
+        endAfterOccurrence: 0,
         weeklyDays: [] as AVMeetupDaysEnum[],
       };
       if (value.recurring === ReoccurringIntervalEnum.Daily) {
-        recurrence.intervalCount = parseInt(value.daysInterval as string) || -1;
+        recurrence.intervalCount = parseInt(value.daysInterval as string) || 0;
         recurrence.weeklyDays = value.daysOccursOn?.length
           ? [
               "Monday" as AVMeetupDaysEnum,
@@ -451,26 +451,25 @@ const ScheduleMeetup = ({
             ];
       }
       if (value.recurring === ReoccurringIntervalEnum.Weekly) {
-        recurrence.intervalCount =
-          parseInt(value.weeksInterval as string) || -1;
+        recurrence.intervalCount = parseInt(value.weeksInterval as string) || 0;
         recurrence.weeklyDays = value.weeksOccursOn?.map((day) =>
           capitalizeFirstLetter(day),
         ) as AVMeetupDaysEnum[];
       }
       if (value.recurring === ReoccurringIntervalEnum.Monthly) {
         recurrence.intervalCount =
-          parseInt(value.monthsInterval as string) || -1;
+          parseInt(value.monthsInterval as string) || 0;
         if (
           value.monthlyOccurOnPreference === MonthlyOccurOnPreferenceEnum.ByDay
         ) {
-          recurrence.monthlyDate = parseInt(value.monthlyDate || `-1`);
+          recurrence.monthlyDate = parseInt(value.monthlyDate || `0`);
         }
         if (
           value.monthlyOccurOnPreference === MonthlyOccurOnPreferenceEnum.ByWeek
         ) {
           recurrence.monthlyWeek = parseInt(
             `${MonthlyWeekMapping[value.monthlyWeek || MonthlyWeekEnum.First]}` ||
-              `-1`,
+              `0`,
           );
           recurrence.monthlyDay =
             (capitalizeFirstLetter(
@@ -485,7 +484,7 @@ const ScheduleMeetup = ({
       }
       if (value.meetupEndPreference === MeetupEndPreferenceEnum.ByOccurrence) {
         recurrence.endAfterOccurrence =
-          parseInt(value.endByOccurrence as string) || -1;
+          parseInt(value.endByOccurrence as string) || 0;
       }
       dataToSend.recurrence = recurrence;
     }
@@ -566,6 +565,7 @@ const ScheduleMeetup = ({
           weekdays: dataToSend.recurrence?.weeklyDays,
           time: value?.time || "",
           durationUnit: DurationUnitEnum[value.durationUnit],
+          endDate: value?.endByDate || "",
         },
       };
       const inputForCreateNewStream: MeetForStreamInput = {
@@ -573,11 +573,13 @@ const ScheduleMeetup = ({
         space: space as string,
         room: isRoom ? (room as string) : null,
         meetId: response.id || "",
-        shelfIds: meetupShelf?.map((shelf) => shelf?._id) || [],
+        // shelfIds: [],
       };
       const inputEditStream: CreateEditMeetStreamInput = {
         ...input,
-        shelfIds: meetupShelf?.map((shelf) => shelf?._id) || [],
+        sendEmail: true,
+        hasRescheduled: currentMeetup?.status === AVMeetupModeStatus.Closed,
+        // shelfIds: [],
         //users: selectedUsers?.map((user) => user?._id),
         // meetStatus: MeetStatusEnum.Created,
       };

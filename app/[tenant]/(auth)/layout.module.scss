@@ -175,5 +175,10 @@
     margin: 0 auto;
     border-radius: 5px;
     margin-top: 1.25rem;
+    &:disabled {
+      background-color: #aaa;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
   }
 }

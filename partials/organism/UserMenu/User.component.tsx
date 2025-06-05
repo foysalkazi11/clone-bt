@@ -38,6 +38,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faComments, faWebcam } from "@fortawesome/pro-solid-svg-icons";
 import { useMeetupContext } from "context/Meetup.context";
 import notification from "library/notification";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { RoleAccessEnum } from "@type/graphql";
 
 const UserMenu = () => {
   const { id: tenant } = useTenant();
@@ -106,6 +108,8 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   const isMd = useMediaQuery("md");
   const { closePanel } = usePanel();
   const { meetupDirectCall } = useMeetupContext();
+  const { currentLibraryAccess } = useUserRoleAccess();
+  const meetupAccess = currentLibraryAccess?.meetups;
 
   const handleRedirectUserProfile = () => {
     let route = navigation.toSpace({
@@ -152,6 +156,10 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
         },
       });
       await handleCreateDirectCallMeetup(member);
+      meetupDirectCall.setDirectCallState((pre) => ({
+        ...pre,
+        actionButDisable: false,
+      }));
     } catch (error) {
       console.log(error);
       notification("error", "Not able to create Direct Call");
@@ -161,6 +169,7 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   return (
     <div className={styles.userPopupMenu}>
       {userInfo?._id !== user?.id &&
+        meetupAccess?.call === RoleAccessEnum.Create &&
         (crateDirectCallLoading ? (
           <Spinner size={15} variant="primary" />
         ) : (
@@ -195,6 +204,7 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
         />
       )}
       {userInfo?._id !== user?.id &&
+        meetupAccess?.meet === RoleAccessEnum.Create &&
         (crateMeetupLoading ? (
           <Spinner size={15} variant="primary" />
         ) : (

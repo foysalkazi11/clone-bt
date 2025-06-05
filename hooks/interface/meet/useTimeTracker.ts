@@ -57,8 +57,6 @@ const useTimeTracker = (startTime: Date) => {
     setTimerSeconds(0); // Reset to 0
   };
 
-  console.log("useTimeTracker initialized with startTime:", startTime);
-
   return {
     timer,
     clock,

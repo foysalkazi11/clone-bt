@@ -12,6 +12,9 @@ const defaultPreviewState: PreviewState = {
   },
   localTracks: [],
   microphoneLevel: 0,
+  backgroundType: "none",
+  blurLevel: null,
+  virtualBackgroundUrl: undefined,
 };
 
 const defaultPreviewActions: PreviewActions = {
@@ -23,6 +26,9 @@ const defaultPreviewActions: PreviewActions = {
   switchMicrophoneDevice: async () => {},
   switchSpeakerDevice: async () => {},
   exitPreview: () => {},
+  removeFilters: () => {},
+  updateBlurLevel: async (_value) => {},
+  updateVirtualBackgroundUrl: async (_url) => {},
 };
 
 const PreviewContext = createContext<{

@@ -45,6 +45,35 @@ export type AcceptTenantInviteInput = {
   tenantId: Scalars["String"]["input"];
 };
 
+export type AccessControlInput = {
+  admin: RoleAccessEnum;
+  app: RoleAccessEnum;
+  meet: RoleAccessEnum;
+  participant: RoleAccessEnum;
+  room: RoleAccessEnum;
+  shelf: RoleAccessEnum;
+  space: RoleAccessEnum;
+  tenant: RoleAccessEnum;
+};
+
+/**
+ *   type AccessControlType {
+ *    tenant: RoleAccessEnum!
+ *    space: RoleAccessEnum!
+ *    room: RoleAccessEnum!
+ *    meet: RoleAccessEnum!
+ *    admin: RoleAccessEnum!
+ *    participant: RoleAccessEnum!
+ *    shelf: RoleAccessEnum!
+ *    app: RoleAccessEnum!
+ *  }
+ */
+export type AccessControlType = {
+  __typename?: "AccessControlType";
+  entityAccess: EntityAccessControlType;
+  tenantAccess: TenantAccessControlType;
+};
+
 export enum AccessStatus {
   /**  JOIN */
   Accepted = "ACCEPTED",
@@ -138,10 +167,10 @@ export type AdminMessageFilter = {
   inviteCategory?: InputMaybe<InviteCategoryEnum>;
   inviteIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   inviteRole?: InputMaybe<Array<RoleType>>;
-  inviteSentDate?: InputMaybe<JoinDateFilterObject>;
+  inviteSentDate?: InputMaybe<DateFilterObject>;
   searchText?: InputMaybe<Scalars["String"]["input"]>;
   status?: InputMaybe<Array<InviteStatusType>>;
-  statusUpdateDate?: InputMaybe<JoinDateFilterObject>;
+  statusUpdateDate?: InputMaybe<DateFilterObject>;
 };
 
 export type AdminMessageSendData = {
@@ -469,6 +498,18 @@ export enum BlogApproveStatusEnum {
   Submitted = "SUBMITTED",
 }
 
+export enum BlogStatusEnum {
+  Draft = "DRAFT",
+  Published = "PUBLISHED",
+  Scheduled = "SCHEDULED",
+}
+
+export enum BlogTypeEnum {
+  All = "ALL",
+  Blog = "BLOG",
+  Doc = "DOC",
+}
+
 export type BreadCrumb = {
   __typename?: "BreadCrumb";
   bRoom?: Maybe<BasicBRoom>;
@@ -687,6 +728,7 @@ export type CreateEditMediaFileInput = {
 
 export type CreateEditMeetStreamInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
+  hasRescheduled?: InputMaybe<Scalars["Boolean"]["input"]>;
   isScheduleMeetup?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetNowEndTime?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   meetStatus?: InputMaybe<MeetStatusEnum>;
@@ -696,6 +738,7 @@ export type CreateEditMeetStreamInput = {
   participants?: InputMaybe<Array<Scalars["String"]["input"]>>;
   scheduleMeetMembers?: InputMaybe<Array<ScheduleMessageMemberInput>>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
+  sendEmail?: InputMaybe<Scalars["Boolean"]["input"]>;
   shelfIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   users?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
@@ -810,6 +853,7 @@ export type CreateEditSpaceBlog = {
   removeUsers?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   slug?: InputMaybe<Scalars["String"]["input"]>;
   spaceBlogType?: InputMaybe<SpaceBlogTypeEnum>;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
   users?: InputMaybe<Array<Scalars["ID"]["input"]>>;
@@ -993,6 +1037,13 @@ export type CreateNewProjectInput = {
   type?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type CreateNewRoleAccessInput = {
+  access: AccessControlInput;
+  entityType: EntityRoleEnum;
+  role: RoleTypeForRoleManager;
+  tenantId?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
 export type CreateNewShelfVersionInput = {
   access?: InputMaybe<SpaceAccessEnum>;
   archiveId: Scalars["String"]["input"];
@@ -1100,6 +1151,7 @@ export type CreateNewSpaceBlog = {
   spaceBlogType?: InputMaybe<SpaceBlogTypeEnum>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   spaceSlug: Scalars["String"]["input"];
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   title?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
@@ -1190,6 +1242,7 @@ export type CreateNewTaskInput = {
   labels?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name: Scalars["String"]["input"];
   order?: InputMaybe<Scalars["Int"]["input"]>;
+  parentId?: InputMaybe<Scalars["ID"]["input"]>;
   priority?: InputMaybe<TaskLevelEnum>;
   projectStateId?: InputMaybe<Scalars["ID"]["input"]>;
   reporter?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1230,6 +1283,15 @@ export type CreateReoccurringMeetInviteInput = {
   meetId: Scalars["String"]["input"];
 };
 
+export type CreateTaskRelationshipInput = {
+  relatedEntitySourceId: Scalars["ID"]["input"];
+  relatedEntityTaskType: TaskTypeEnum;
+  relationship: TaskRelationshipEnum;
+  sourceId: Scalars["ID"]["input"];
+  taskType: TaskTypeEnum;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type CreateUserChatInput = {
   chatUserName?: InputMaybe<Scalars["String"]["input"]>;
   userIds: Array<Scalars["ID"]["input"]>;
@@ -1246,6 +1308,13 @@ export type CreateUserInput = {
 
 export type CreateUserReferenceInput = {
   roleType: RoleType;
+};
+
+export type DateFilterObject = {
+  after?: InputMaybe<Scalars["String"]["input"]>;
+  at?: InputMaybe<Scalars["String"]["input"]>;
+  before?: InputMaybe<Scalars["String"]["input"]>;
+  between?: InputMaybe<BetweenObjet>;
 };
 
 export type DeleteSpaceArchiveInput = {
@@ -1489,10 +1558,24 @@ export type EntitiesWithPagination = {
 
 export type Entity = Member | Space;
 
+export type EntityAccessControlType = {
+  __typename?: "EntityAccessControlType";
+  library: LibraryAccessControlType;
+  settings: SettingsAccessControlType;
+  spaces: SpacesAccessControlType;
+};
+
 export enum EntityEnum {
   Meet = "MEET",
   Room = "ROOM",
   Space = "SPACE",
+}
+
+export enum EntityRoleEnum {
+  Meet = "MEET",
+  Room = "ROOM",
+  Space = "SPACE",
+  Tenant = "TENANT",
 }
 
 export type EntityType = {
@@ -1540,11 +1623,15 @@ export type FacilitatorInput = {
 };
 
 export type FileBundleFilter = {
+  blogStatus?: InputMaybe<Array<BlogStatusEnum>>;
+  blogType?: InputMaybe<BlogTypeEnum>;
+  date?: InputMaybe<DateFilterObject>;
   /**   sortBy: FileBundleSortEnum */
   fileType?: InputMaybe<Scalars["String"]["input"]>;
   mediaType?: InputMaybe<MediaTypeEnum>;
   onlineStatus?: InputMaybe<OnlineStatusEnum>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  smartCollection?: InputMaybe<SmartCollectionEnum>;
   spaceObjectIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1642,7 +1729,7 @@ export type FileType = {
 
 export type FilterInviteInput = {
   inviteRole?: InputMaybe<Array<RoleType>>;
-  inviteSentDate?: InputMaybe<JoinDateFilterObject>;
+  inviteSentDate?: InputMaybe<DateFilterObject>;
   order?: InputMaybe<ModelSortDirection>;
   searchText?: InputMaybe<Scalars["String"]["input"]>;
   status?: InputMaybe<Array<InviteStatusType>>;
@@ -1655,6 +1742,12 @@ export enum FlowEnum {
   None = "NONE",
   RepliedTo = "REPLIED_TO",
 }
+
+export type GetARoleAccessInput = {
+  entityType: EntityRoleEnum;
+  role: RoleTypeForRoleManager;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
 
 export type GetASpaceBlogById = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
@@ -1684,11 +1777,17 @@ export type GetAllMediaDataByArchiveId = {
 
 export type GetAllMediaDataByArchiveIdForHub = {
   archiveIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  chatId?: InputMaybe<Scalars["String"]["input"]>;
   filter?: InputMaybe<FileBundleFilter>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
+  personalMessageId?: InputMaybe<Scalars["String"]["input"]>;
+  roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetAllMeetupsForASpaceInput = {
@@ -1727,6 +1826,7 @@ export type GetAllSpaceBlogInput = {
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   filter?: InputMaybe<FileBundleFilter>;
   forCard?: InputMaybe<Scalars["Boolean"]["input"]>;
+  getAll?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -1799,6 +1899,14 @@ export type GetMeetUpsInput = {
   space: Scalars["String"]["input"];
 };
 
+export type GetMyAccessInfoInput = {
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type GetShelfAnFileExtendedInfoInput = {
   isSpaceAsSlug?: InputMaybe<Scalars["Boolean"]["input"]>;
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1812,7 +1920,7 @@ export type GetSpaceInput = {
   /**  done */
   isFeatured?: InputMaybe<Scalars["Boolean"]["input"]>;
   /**  done */
-  joinDate?: InputMaybe<JoinDateFilterObject>;
+  joinDate?: InputMaybe<DateFilterObject>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
   searchText?: InputMaybe<Scalars["String"]["input"]>;
@@ -2117,13 +2225,6 @@ export enum IssueEnum {
   Todo = "TODO",
 }
 
-export type JoinDateFilterObject = {
-  after?: InputMaybe<Scalars["String"]["input"]>;
-  at?: InputMaybe<Scalars["String"]["input"]>;
-  before?: InputMaybe<Scalars["String"]["input"]>;
-  between?: InputMaybe<BetweenObjet>;
-};
-
 export type LastMessage = {
   __typename?: "LastMessage";
   content?: Maybe<Scalars["String"]["output"]>;
@@ -2136,6 +2237,20 @@ export type LastMessage = {
 export type LeaveASpaceInput = {
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type LibraryAccessControlType = {
+  __typename?: "LibraryAccessControlType";
+  apps: RoleAccessEnum;
+  directMessages: RoleAccessEnum;
+  meetups: MeetupAccessControlType;
+  participants: RoleAccessEnum;
+  rooms: RoleAccessEnum;
+  shareScreen: RoleAccessEnum;
+  shelves: RoleAccessEnum;
+  stream: StreamAccessControlType;
+  toolBox: ToolBoxAccessControlType;
+  whisper: RoleAccessEnum;
 };
 
 export type LinkData = {
@@ -2515,7 +2630,6 @@ export type MeetForStreamInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
-  shelfIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenant?: InputMaybe<Scalars["String"]["input"]>;
@@ -2530,6 +2644,27 @@ export type MeetInfoGlobalInput = {
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
+
+export type MeetRemoveScheduleMember = {
+  meetId: Scalars["String"]["input"];
+  members: Array<RemoveScheduleMember>;
+};
+
+export type MeetRoleManager = {
+  __typename?: "MeetRoleManager";
+  _id: Scalars["ID"]["output"];
+  meetId: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  role: MeetRoleType;
+};
+
+export enum MeetRoleType {
+  Guest = "GUEST",
+  GuestUnregistered = "GUEST_UNREGISTERED",
+  GuestUser = "GUEST_USER",
+  Participant = "PARTICIPANT",
+  Restricted = "RESTRICTED",
+}
 
 export enum MeetStatusEnum {
   Closed = "CLOSED",
@@ -2574,6 +2709,16 @@ export type Meetup = {
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
 
+export type MeetupAccessControlType = {
+  __typename?: "MeetupAccessControlType";
+  call: RoleAccessEnum;
+  meet: RoleAccessEnum;
+  meetNow: RoleAccessEnum;
+  meeting: RoleAccessEnum;
+  permalink: RoleAccessEnum;
+  root: RoleAccessEnum;
+};
+
 export type MeetupData = {
   __typename?: "MeetupData";
   pastMeetups: Array<Meetup>;
@@ -2602,6 +2747,7 @@ export enum MeetupTypeEnum {
   Meet = "MEET",
   Meeting = "MEETING",
   MeetNow = "MEET_NOW",
+  Permalink = "PERMALINK",
   Webinar = "WEBINAR",
 }
 
@@ -2686,6 +2832,7 @@ export type MemberInputSubscription = {
 export type MentionListFilter = {
   includeMe?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -3000,6 +3147,8 @@ export type Mutation = {
   createNewStory: Story;
   /**   Task */
   createNewTask: Task;
+  /**  task relation */
+  createNewTaskRelation: Array<RelatedTaskData>;
   /**   Tenant User */
   createNewTenant: Tenant;
   createNewTenantUser: Scalars["String"]["output"];
@@ -3064,6 +3213,7 @@ export type Mutation = {
   removeMeetScheduleMembers: BasicMeetup;
   removeMemberFromASpace: Scalars["String"]["output"];
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
+  removeMembersFromScheduleMeetup: BasicMeetup;
   removeMultipleVersionsFromShelf: Array<Scalars["String"]["output"]>;
   removeUserFromTenant: Scalars["String"]["output"];
   removeUsers: Scalars["String"]["output"];
@@ -3299,6 +3449,10 @@ export type MutationCreateNewTaskArgs = {
   input: CreateNewTaskInput;
 };
 
+export type MutationCreateNewTaskRelationArgs = {
+  input: CreateTaskRelationshipInput;
+};
+
 export type MutationCreateNewTenantArgs = {
   input: CreateNewTenantInput;
 };
@@ -3529,6 +3683,10 @@ export type MutationRemoveMemberFromASpaceArgs = {
 
 export type MutationRemoveMemberFromASpaceRoomArgs = {
   input: RemoveMemberFromASpaceRoomInput;
+};
+
+export type MutationRemoveMembersFromScheduleMeetupArgs = {
+  input: MeetRemoveScheduleMember;
 };
 
 export type MutationRemoveMultipleVersionsFromShelfArgs = {
@@ -3790,6 +3948,13 @@ export type ParticipantAccess = {
   publishingPosts: TenantRoleType;
 };
 
+export type ParticipantAccessControlType = {
+  __typename?: "ParticipantAccessControlType";
+  adminParticipants: RoleAccessEnum;
+  participants: RoleAccessEnum;
+  root: RoleAccessEnum;
+};
+
 export type ParticipantAccessInput = {
   app: TenantRoleType;
   creatingMeetups: TenantRoleType;
@@ -4027,6 +4192,7 @@ export type Query = {
   getAProject: Project;
   /**   projectState */
   getAProjectState: ProjectState;
+  getARoleAccessInfoGlobal: AccessControlType;
   getASingleUserByEmail: UserProfile;
   /**   getASpaceArchiveById(spaceArchiveId: ID!): SimpleSpaceArchive! */
   getASpaceArchiveById: ShelfVersion;
@@ -4066,7 +4232,10 @@ export type Query = {
    */
   getAllMediaDataByArchiveId: MediaVersionTypesWithNextToken;
   getAllMediaDataByArchiveIdsForHub: MediaVersionTypesWithNextToken;
+  getAllMediaDataByArchiveIdsForHubGlobal: MediaVersionTypesWithNextToken;
+  getAllMediaTags: Array<Scalars["String"]["output"]>;
   getAllMediaTagsForAArchive: Array<Scalars["String"]["output"]>;
+  getAllMediaTagsGlobal: Array<Scalars["String"]["output"]>;
   getAllMediaWithPointer: MediaVersionWithPrevAndNextToken;
   getAllMembersOfAContent: Array<UserProfile>;
   getAllMembersOfASpace: UsersWithPagination;
@@ -4080,6 +4249,9 @@ export type Query = {
   getAllRecentEntities: EntitiesWithPagination;
   getAllRecentSpaces: SpacesWithPagination;
   getAllRecommendedApps: Array<ApplicationSetting>;
+  /**  task relation */
+  getAllRelatedEntities: Array<RelatedTaskData>;
+  getAllShapedTasks: Array<Task>;
   getAllSharedEntities: EntitiesWithPagination;
   /**   SpaceArchive */
   getAllSpaceArchives: Array<ShelfVersion>;
@@ -4102,6 +4274,7 @@ export type Query = {
   /**   Space */
   getAllSpacesGlobal: SpacesWithPagination;
   getAllSprintForAProject: SprintsWithTotal;
+  getAllSprintsInShapeForAProject: Array<Sprint>;
   getAllStories: StoriesWithTotal;
   getAllSubmittedBlogsToHub: SpaceBlogsWithTotal;
   getAllTasksForAProject: Array<SprintTask>;
@@ -4116,6 +4289,7 @@ export type Query = {
   getBasicSpaceInfoById: BasicSpace;
   getBasicSpaceRoomById: SpaceRoom;
   getBlogMuteStatus: Scalars["Boolean"]["output"];
+  getBlogStatusInfo: BlogStatus;
   getBreadCrumb: BreadCrumb;
   getChatIdForAdminMessage: AdminMessageSendData;
   /**   getSoundControlSetting: SoundControlSetting! */
@@ -4127,6 +4301,7 @@ export type Query = {
   getMediaMuteStatus: Scalars["Boolean"]["output"];
   getMeetUpList: Array<BasicMeetup>;
   getMuteStatus: MuteStatus;
+  getMyAccessInfoGlobal: AccessControlType;
   getMySpaceEvents: Array<SimpleSpaceEvent>;
   getMySpaceRole: SpaceRoleType;
   getMySpaces: Array<Space>;
@@ -4156,6 +4331,7 @@ export type Query = {
   getUserMentionList: Array<UserProfile>;
   getUserMuteAndFavoriteStatus: MuteAndFavorite;
   getUserMuteStatus: Scalars["Boolean"]["output"];
+  getUserRolesHierarchy: RoleManager;
   getUsersForSpaceInviteList: Array<UserProfileAndEmail>;
   /**
    *   dynamodb lambda resolver
@@ -4185,6 +4361,7 @@ export type Query = {
   listMentions: MentionedMessagesList;
   /**  Messages Copy */
   listMessagesForSpace: MessageConnection;
+  listMessagesForSpaceGlobal: MessageConnection;
   listNotification: Notification;
   listPinMessages: PinMessageList;
   listRecentContacts: RecentContacts;
@@ -4262,6 +4439,10 @@ export type QueryGetAProjectArgs = {
 
 export type QueryGetAProjectStateArgs = {
   projectStateId: Scalars["ID"]["input"];
+};
+
+export type QueryGetARoleAccessInfoGlobalArgs = {
+  input: GetARoleAccessInput;
 };
 
 export type QueryGetASingleUserByEmailArgs = {
@@ -4352,8 +4533,20 @@ export type QueryGetAllMediaDataByArchiveIdsForHubArgs = {
   input: GetAllMediaDataByArchiveIdForHub;
 };
 
+export type QueryGetAllMediaDataByArchiveIdsForHubGlobalArgs = {
+  input: GetAllMediaDataByArchiveIdForHub;
+};
+
+export type QueryGetAllMediaTagsArgs = {
+  input: GetAllSpaceBlogInput;
+};
+
 export type QueryGetAllMediaTagsForAArchiveArgs = {
   spaceArchiveId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllMediaTagsGlobalArgs = {
+  input: GetAllSpaceBlogInput;
 };
 
 export type QueryGetAllMediaWithPointerArgs = {
@@ -4404,6 +4597,14 @@ export type QueryGetAllRecommendedAppsArgs = {
   input: ApplicationSettingInput;
 };
 
+export type QueryGetAllRelatedEntitiesArgs = {
+  sourceId: Scalars["ID"]["input"];
+};
+
+export type QueryGetAllShapedTasksArgs = {
+  projectId: Scalars["ID"]["input"];
+};
+
 export type QueryGetAllSharedEntitiesArgs = {
   input: GetSpaceInput;
 };
@@ -4450,6 +4651,10 @@ export type QueryGetAllSpacesGlobalArgs = {
 
 export type QueryGetAllSprintForAProjectArgs = {
   input: GetAllSprintsInput;
+};
+
+export type QueryGetAllSprintsInShapeForAProjectArgs = {
+  projectId: Scalars["String"]["input"];
 };
 
 export type QueryGetAllStoriesArgs = {
@@ -4500,6 +4705,10 @@ export type QueryGetBlogMuteStatusArgs = {
   blogId: Scalars["String"]["input"];
 };
 
+export type QueryGetBlogStatusInfoArgs = {
+  input: GetAllSpaceBlogInput;
+};
+
 export type QueryGetBreadCrumbArgs = {
   input: GetBreadCrumbInput;
 };
@@ -4526,6 +4735,10 @@ export type QueryGetMediaMuteStatusArgs = {
 
 export type QueryGetMeetUpListArgs = {
   input: GetMeetUpsInput;
+};
+
+export type QueryGetMyAccessInfoGlobalArgs = {
+  input: GetMyAccessInfoInput;
 };
 
 export type QueryGetMySpaceRoleArgs = {
@@ -4636,6 +4849,10 @@ export type QueryListMessagesForSpaceArgs = {
   input: SpaceMessageInput;
 };
 
+export type QueryListMessagesForSpaceGlobalArgs = {
+  input: SpaceMessageInput;
+};
+
 export type QueryListNotificationArgs = {
   input: NotificationInput;
 };
@@ -4733,6 +4950,16 @@ export enum RecurringEnum {
   Yearly = "YEARLY",
 }
 
+export type RelatedTaskData = {
+  __typename?: "RelatedTaskData";
+  _id: Scalars["ID"]["output"];
+  id: Scalars["String"]["output"];
+  relation: TaskRelationshipEnum;
+  status?: Maybe<Scalars["String"]["output"]>;
+  taskType: TaskTypeEnum;
+  title: Scalars["String"]["output"];
+};
+
 export type RemoveAVersionFromShelfInput = {
   mediaVersionId: Scalars["String"]["input"];
   shelfVersionId: Scalars["String"]["input"];
@@ -4763,6 +4990,11 @@ export type RemoveMemberFromASpaceRoomInput = {
 export type RemoveMultipleVersionsFromShelfInput = {
   mediaVersionIds: Array<Scalars["String"]["input"]>;
   shelfVersionId: Scalars["String"]["input"];
+};
+
+export type RemoveScheduleMember = {
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type RemoveUsersInput = {
@@ -4807,11 +5039,32 @@ export type RequestShelfAccessInput = {
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export enum RoleAccessEnum {
+  Create = "CREATE",
+  Edit = "EDIT",
+  Na = "NA",
+  Read = "READ",
+}
+
+export type RoleAccessType = {
+  __typename?: "RoleAccessType";
+  access: AccessControlType;
+  entityType: EntityRoleEnum;
+  role: RoleTypeForRoleManager;
+};
+
+export type RoleManager = {
+  __typename?: "RoleManager";
+  spaces: Array<SpaceRoleManager>;
+  tenantRole: TenantRoleType;
+};
+
 export enum RoleType {
   Admin = "ADMIN",
   All = "ALL",
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
+  GuestUser = "GUEST_USER",
   Member = "MEMBER",
   Moderator = "MODERATOR",
   Organizer = "ORGANIZER",
@@ -4819,6 +5072,21 @@ export enum RoleType {
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
   Unauthorized = "UNAUTHORIZED",
+  User = "USER",
+}
+
+export enum RoleTypeForRoleManager {
+  Admin = "ADMIN",
+  Facilitator = "FACILITATOR",
+  Guest = "GUEST",
+  GuestUnregistered = "GUEST_UNREGISTERED",
+  GuestUser = "GUEST_USER",
+  Member = "MEMBER",
+  Moderator = "MODERATOR",
+  Organizer = "ORGANIZER",
+  Owner = "OWNER",
+  Participant = "PARTICIPANT",
+  Restricted = "RESTRICTED",
   User = "USER",
 }
 
@@ -4860,6 +5128,7 @@ export type ScheduleMessageMemberInput = {
   linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   message?: InputMaybe<Scalars["String"]["input"]>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
+  role?: InputMaybe<MeetRoleType>;
   userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
@@ -4881,6 +5150,7 @@ export type ScheduleMessageSetting = {
   description?: Maybe<Scalars["String"]["output"]>;
   duration?: Maybe<Scalars["String"]["output"]>;
   durationUnit?: Maybe<DurationUnitEnum>;
+  endDate?: Maybe<Scalars["String"]["output"]>;
   recurring?: Maybe<Scalars["String"]["output"]>;
   time?: Maybe<Scalars["String"]["output"]>;
   weekdays?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
@@ -4891,6 +5161,7 @@ export type ScheduleMessageSettingInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<Scalars["String"]["input"]>;
   durationUnit?: InputMaybe<DurationUnitEnum>;
+  endDate?: InputMaybe<Scalars["String"]["input"]>;
   recurring?: InputMaybe<Scalars["String"]["input"]>;
   time?: InputMaybe<Scalars["String"]["input"]>;
   weekdays?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
@@ -4914,6 +5185,19 @@ export type SendAdminMessageInput = {
   linkUrls?: InputMaybe<Array<Scalars["String"]["input"]>>;
   meetId: Scalars["String"]["input"];
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SettingsAccessControlType = {
+  __typename?: "SettingsAccessControlType";
+  access: RoleAccessEnum;
+  blogs: RoleAccessEnum;
+  dashboard: RoleAccessEnum;
+  market: RoleAccessEnum;
+  monetize: RoleAccessEnum;
+  participant: RoleAccessEnum;
+  profile: RoleAccessEnum;
+  root: RoleAccessEnum;
+  spaces: RoleAccessEnum;
 };
 
 export type ShelfAndFileExtendedInfo = {
@@ -5053,6 +5337,13 @@ export type SingleUserMessagesInput = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export enum SmartCollectionEnum {
+  NewSinceLastVisit = "NEW_SINCE_LAST_VISIT",
+  Popular = "POPULAR",
+  RecentlyViewed = "RECENTLY_VIEWED",
+  Recommended = "RECOMMENDED",
+}
+
 export type SoundControlInput = {
   settings: SoundControlSettingType;
   soundControlType: SoundTypeEnum;
@@ -5166,6 +5457,7 @@ export type SpaceBlog = {
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceBlogType?: Maybe<SpaceBlogTypeEnum>;
   spaceId?: Maybe<BasicSpace>;
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
   title: Scalars["String"]["output"];
   totalRatings?: Maybe<Scalars["Float"]["output"]>;
   type?: Maybe<Scalars["String"]["output"]>;
@@ -5251,12 +5543,24 @@ export type SpaceMessageInput = {
   space: Scalars["String"]["input"];
   storyId?: InputMaybe<Scalars["String"]["input"]>;
   taskId?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SpaceRoleManager = {
+  __typename?: "SpaceRoleManager";
+  _id: Scalars["ID"]["output"];
+  meets: Array<MeetRoleManager>;
+  name: Scalars["String"]["output"];
+  role: SpaceRoleType;
+  rooms: Array<SpaceRoomRoleManager>;
+  slug: Scalars["String"]["output"];
 };
 
 export enum SpaceRoleType {
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
+  GuestUser = "GUEST_USER",
   Moderator = "MODERATOR",
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
@@ -5314,9 +5618,19 @@ export type SpaceRoomPopulated = {
   visitationCount?: Maybe<Scalars["Float"]["output"]>;
 };
 
+export type SpaceRoomRoleManager = {
+  __typename?: "SpaceRoomRoleManager";
+  _id: Scalars["ID"]["output"];
+  meets: Array<MeetRoleManager>;
+  name: Scalars["String"]["output"];
+  role: SpaceRoomRoleType;
+  slug: Scalars["String"]["output"];
+};
+
 export enum SpaceRoomRoleType {
   Facilitator = "FACILITATOR",
   Guest = "GUEST",
+  GuestUser = "GUEST_USER",
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
 }
@@ -5345,6 +5659,13 @@ export enum SpaceTypeForPublishedBlogEnum {
   Event = "EVENT",
   Work = "WORK",
 }
+
+export type SpacesAccessControlType = {
+  __typename?: "SpacesAccessControlType";
+  mySpace: RoleAccessEnum;
+  root: RoleAccessEnum;
+  spaceHub: RoleAccessEnum;
+};
 
 export type SpacesWithPagination = {
   __typename?: "SpacesWithPagination";
@@ -5378,6 +5699,7 @@ export type Sprint = {
   sprintGoal?: Maybe<Scalars["String"]["output"]>;
   startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   startTime?: Maybe<Scalars["String"]["output"]>;
+  taskIds?: Maybe<Array<Scalars["ID"]["output"]>>;
   ticketCount?: Maybe<Scalars["Int"]["output"]>;
 };
 
@@ -5445,6 +5767,16 @@ export enum StoryTypeEnum {
   Theme = "THEME",
   Todo = "TODO",
 }
+
+export type StreamAccessControlType = {
+  __typename?: "StreamAccessControlType";
+  comments: RoleAccessEnum;
+  content: RoleAccessEnum;
+  mentions: RoleAccessEnum;
+  messages: RoleAccessEnum;
+  root: RoleAccessEnum;
+  savedItems: RoleAccessEnum;
+};
 
 export type StreamControlSetting = {
   __typename?: "StreamControlSetting";
@@ -5594,6 +5926,7 @@ export type Task = {
   labels?: Maybe<Array<Scalars["String"]["output"]>>;
   name: Scalars["String"]["output"];
   order?: Maybe<Scalars["Int"]["output"]>;
+  parentId?: Maybe<SimpleTask>;
   priority?: Maybe<TaskLevelEnum>;
   projectStateId: Scalars["String"]["output"];
   reporter: UserProfile;
@@ -5601,6 +5934,7 @@ export type Task = {
   sprintId: Sprint;
   startDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   storyId?: Maybe<SimpleStory>;
+  subTaskIds?: Maybe<Array<Scalars["ID"]["output"]>>;
   taskId: Scalars["String"]["output"];
   type: IssueEnum;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
@@ -5610,6 +5944,25 @@ export enum TaskLevelEnum {
   High = "HIGH",
   Low = "LOW",
   Medium = "MEDIUM",
+}
+
+export enum TaskRelationshipEnum {
+  BlockedBy = "BLOCKED_BY",
+  Blocking = "BLOCKING",
+  CausedBy = "CAUSED_BY",
+  Causes = "CAUSES",
+  Epic = "EPIC",
+  RelatedTo = "RELATED_TO",
+  Story = "STORY",
+  Subtask = "SUBTASK",
+  Task = "TASK",
+}
+
+export enum TaskTypeEnum {
+  Epic = "EPIC",
+  Story = "STORY",
+  Subtask = "SUBTASK",
+  Task = "TASK",
 }
 
 export type Tenant = {
@@ -5635,6 +5988,12 @@ export type Tenant = {
   tenantPackage?: Maybe<Scalars["String"]["output"]>;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   userPoolId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type TenantAccessControlType = {
+  __typename?: "TenantAccessControlType";
+  hubAccess: EntityAccessControlType;
+  tenantSites: RoleAccessEnum;
 };
 
 export type TenantGlobal = {
@@ -5729,6 +6088,15 @@ export type ThumbUploadConfirmation = {
   fileId: Scalars["String"]["output"];
   success?: Maybe<Scalars["Boolean"]["output"]>;
   thumbnailUrl?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type ToolBoxAccessControlType = {
+  __typename?: "ToolBoxAccessControlType";
+  board: RoleAccessEnum;
+  notes: RoleAccessEnum;
+  posts: RoleAccessEnum;
+  root: RoleAccessEnum;
+  tasks: RoleAccessEnum;
 };
 
 export type TurnOnMeetActiveStatusInput = {
@@ -5900,7 +6268,7 @@ export type UserFilterInput = {
   /**  done */
   individualSpace?: InputMaybe<Scalars["String"]["input"]>;
   /**  done */
-  joinDate?: InputMaybe<JoinDateFilterObject>;
+  joinDate?: InputMaybe<DateFilterObject>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   membership?: InputMaybe<Array<Scalars["String"]["input"]>>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -5961,6 +6329,7 @@ export type UserProfile = {
   _id: Scalars["ID"]["output"];
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
+  disabled?: Maybe<Scalars["Boolean"]["output"]>;
   displayName: Scalars["String"]["output"];
   email?: Maybe<Scalars["String"]["output"]>;
   firstName?: Maybe<Scalars["String"]["output"]>;
@@ -6152,6 +6521,13 @@ export type WithdrawInviteInput = {
   roomId?: InputMaybe<Scalars["Boolean"]["input"]>;
   shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type BlogStatus = {
+  __typename?: "blogStatus";
+  draftCount: Scalars["Int"]["output"];
+  publishedCount: Scalars["Int"]["output"];
+  scheduleCount: Scalars["Int"]["output"];
 };
 
 export type GetAllProjectInput = {
@@ -6833,6 +7209,20 @@ export type PublishBlogForHubMutationVariables = Exact<{
 export type PublishBlogForHubMutation = {
   __typename?: "Mutation";
   publishBlogForHub: string;
+};
+
+export type BlogStatusQueryVariables = Exact<{
+  input: GetAllSpaceBlogInput;
+}>;
+
+export type BlogStatusQuery = {
+  __typename?: "Query";
+  getBlogStatusInfo: {
+    __typename?: "blogStatus";
+    draftCount: number;
+    publishedCount: number;
+    scheduleCount: number;
+  };
 };
 
 export type GetAllGroupsForATenantQueryVariables = Exact<{
@@ -9968,6 +10358,7 @@ export type GetAScheduleMeetupDetailsViewQuery = {
       recurring?: string | null;
       weekdays?: Array<string | null> | null;
       durationUnit?: DurationUnitEnum | null;
+      endDate?: string | null;
     } | null;
     scheduleMeetMembers?: Array<{
       __typename?: "ScheduleMessageMemberType";
@@ -10184,6 +10575,45 @@ export type SendMeetAdminMessageMutation = {
   sendMeetAdminMessage: string;
 };
 
+export type RemoveMembersFromScheduleMeetupMutationVariables = Exact<{
+  input: MeetRemoveScheduleMember;
+}>;
+
+export type RemoveMembersFromScheduleMeetupMutation = {
+  __typename?: "Mutation";
+  removeMembersFromScheduleMeetup: {
+    __typename?: "BasicMeetup";
+    _id?: string | null;
+    slug?: string | null;
+    meetId?: string | null;
+    scheduleMeetMembers?: Array<{
+      __typename?: "ScheduleMessageMemberType";
+      email?: string | null;
+      meetingJoinStatus?: MeetingJoinStatusEnum | null;
+      messageSeen?: boolean | null;
+      createdAt?: any | null;
+      userId?: {
+        __typename?: "UserProfile";
+        _id: string;
+        email?: string | null;
+        description?: string | null;
+        firstName?: string | null;
+        lastName?: string | null;
+        image?: string | null;
+        displayName: string;
+        role?: RoleType | null;
+      } | null;
+    }> | null;
+    scheduleMemberAcceptanceChart?: {
+      __typename?: "ScheduleMemberAcceptanceChart";
+      invited: number;
+      YES: number;
+      NO: number;
+      MAYBE: number;
+    } | null;
+  };
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -10241,6 +10671,7 @@ export type GetUserMentionListQuery = {
     email?: string | null;
     image?: string | null;
     isInMeet?: boolean | null;
+    disabled?: boolean | null;
   }>;
 };
 
@@ -11553,6 +11984,46 @@ export type GetArchivesQuery = {
   }>;
 };
 
+export type GetAllSpaceArchivesGlobalQueryVariables = Exact<{
+  input: GetAllSpaceBlogInput;
+}>;
+
+export type GetAllSpaceArchivesGlobalQuery = {
+  __typename?: "Query";
+  getAllSpaceArchivesGlobal: Array<{
+    __typename?: "ShelfVersion";
+    _id: string;
+    accessStatus?: InviteStatusType | null;
+    hasAccess?: boolean | null;
+    isSourceVersion?: boolean | null;
+    mediaCount?: number | null;
+    settings: {
+      __typename?: "ArchiveSettingData";
+      archiveAccess?: SpaceAccessEnum | null;
+    };
+    groupIds?: Array<{
+      __typename?: "BasicGroup";
+      _id?: string | null;
+      groupName?: string | null;
+      slug?: string | null;
+    }> | null;
+    archiveInfo: {
+      __typename?: "SimpleSpaceArchive";
+      _id: string;
+      archiveName: string;
+      description: string;
+      files?: Array<string> | null;
+      createdBy?: string | null;
+      archiveType?: ArchiveTypeEnum | null;
+      viewOnly?: boolean | null;
+      defaultMediaAccess?: SpaceAccessEnum | null;
+      meetId?: { __typename?: "BasicMeetup"; name?: string | null } | null;
+      roomId?: { __typename?: "BasicRoom"; name: string } | null;
+      spaceId?: { __typename?: "BasicSpace"; name: string } | null;
+    };
+  }>;
+};
+
 export type GetArchiveQueryVariables = Exact<{
   archiveId: Scalars["ID"]["input"];
 }>;
@@ -11595,6 +12066,7 @@ export type GetArchiveQuery = {
 
 export type HubShelfContentQueryVariables = Exact<{
   limit: Scalars["Float"]["input"];
+  page?: InputMaybe<Scalars["Float"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   mediaType?: InputMaybe<MediaTypeEnum>;
@@ -11612,6 +12084,122 @@ export type HubShelfContentQueryVariables = Exact<{
 export type HubShelfContentQuery = {
   __typename?: "Query";
   getAllMediaDataByArchiveIdsForHub: {
+    __typename?: "MediaVersionTypesWithNextToken";
+    nextToken?: string | null;
+    total?: number | null;
+    mediaData: Array<{
+      __typename?: "MediaVersion";
+      _id: string;
+      access?: SpaceAccessEnum | null;
+      accessStatus?: InviteStatusType | null;
+      commentStatus?: CommentIconEnum | null;
+      shelfVersion?: { __typename?: "ShelfVersion"; _id: string } | null;
+      groupIds?: Array<{
+        __typename?: "BasicGroup";
+        _id?: string | null;
+        groupName?: string | null;
+        slug?: string | null;
+      }> | null;
+      mediaInfo?: {
+        __typename?: "MediaDataType";
+        _id: string;
+        name: string;
+        description?: string | null;
+        url: string;
+        type?: string | null;
+        image: string;
+        mediaType: MediaTypeEnum;
+        hash?: string | null;
+        thumbnail?: string | null;
+        downloadUrl?: string | null;
+        location?: string | null;
+        size?: string | null;
+        customThumbnail?: string | null;
+        linkType?: LinkTypeEnum | null;
+        blogId?: string | null;
+        averageRatings?: number | null;
+        myRating?: number | null;
+        ratingsCount?: number | null;
+        totalRatings?: number | null;
+        tags?: Array<string> | null;
+        previewUrl?: string | null;
+        createdAt?: string | null;
+        modifiedAt?: string | null;
+        audioMetaData?: {
+          __typename?: "AudioMetaData";
+          duration?: string | null;
+        } | null;
+        videoMetaData?: {
+          __typename?: "VideoMetaData";
+          duration?: string | null;
+        } | null;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          canEmbed?: boolean | null;
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
+        platform?: {
+          __typename?: "Platform";
+          favicon?: string | null;
+          name?: string | null;
+        } | null;
+        pricing?: {
+          __typename?: "PricingType";
+          cost: number;
+          currency: string;
+          discount: string;
+        } | null;
+        spaceInfo?: {
+          __typename?: "BasicSpace";
+          name: string;
+          slug: string;
+          spaceType: string;
+          _id: string;
+        } | null;
+        roomInfo?: {
+          __typename?: "BasicRoom";
+          slug: string;
+          name: string;
+          _id?: string | null;
+        } | null;
+        senderInfo?: {
+          __typename?: "Member";
+          image?: string | null;
+          displayName?: string | null;
+          firstName?: string | null;
+          lastName?: string | null;
+          _id: string;
+        } | null;
+      } | null;
+    }>;
+  };
+};
+
+export type HubShelfContentGlobalQueryVariables = Exact<{
+  limit: Scalars["Float"]["input"];
+  page?: InputMaybe<Scalars["Float"]["input"]>;
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  sortBy?: InputMaybe<FileBundleSortEnum>;
+  mediaType?: InputMaybe<MediaTypeEnum>;
+  searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+  fileType?: InputMaybe<Scalars["String"]["input"]>;
+  userId?: InputMaybe<Scalars["String"]["input"]>;
+  tags?: InputMaybe<
+    Array<Scalars["String"]["input"]> | Scalars["String"]["input"]
+  >;
+  archiveIds?: InputMaybe<
+    Array<Scalars["String"]["input"]> | Scalars["String"]["input"]
+  >;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type HubShelfContentGlobalQuery = {
+  __typename?: "Query";
+  getAllMediaDataByArchiveIdsForHubGlobal: {
     __typename?: "MediaVersionTypesWithNextToken";
     nextToken?: string | null;
     total?: number | null;
@@ -12422,13 +13010,31 @@ export type CreateNewShelfVersionMutation = {
   };
 };
 
-export type GetAllMediaTagsForAArchiveQueryVariables = Exact<{
+export type MediaTagByArchiveQueryVariables = Exact<{
   spaceArchiveId: Scalars["ID"]["input"];
 }>;
 
-export type GetAllMediaTagsForAArchiveQuery = {
+export type MediaTagByArchiveQuery = {
   __typename?: "Query";
   getAllMediaTagsForAArchive: Array<string>;
+};
+
+export type MediaTagsQueryVariables = Exact<{
+  input: GetAllSpaceBlogInput;
+}>;
+
+export type MediaTagsQuery = {
+  __typename?: "Query";
+  getAllMediaTags: Array<string>;
+};
+
+export type MediaTagsGlobalQueryVariables = Exact<{
+  input: GetAllSpaceBlogInput;
+}>;
+
+export type MediaTagsGlobalQuery = {
+  __typename?: "Query";
+  getAllMediaTagsGlobal: Array<string>;
 };
 
 export type GetAllMembersOfAContentQueryVariables = Exact<{
@@ -12469,6 +13075,8 @@ export type ShelfThumbnailsQuery = {
   __typename?: "Query";
   getAllMediaWithPointer: {
     __typename?: "MediaVersionWithPrevAndNextToken";
+    nextToken: string;
+    prevToken: string;
     medias?: Array<{
       __typename?: "MediaVersion";
       _id: string;
@@ -12476,6 +13084,9 @@ export type ShelfThumbnailsQuery = {
         __typename?: "MediaDataType";
         name: string;
         image: string;
+        customThumbnail?: string | null;
+        thumbnail?: string | null;
+        _id: string;
       } | null;
       shelfVersion?: { __typename?: "ShelfVersion"; _id: string } | null;
     }> | null;
@@ -14158,6 +14769,417 @@ export type SpaceMessageQueryVariables = Exact<{
 export type SpaceMessageQuery = {
   __typename?: "Query";
   listMessagesForSpace: {
+    __typename?: "MessageConnection";
+    nextToken?: string | null;
+    prevToken?: string | null;
+    isFirstPage?: boolean | null;
+    blogInfo?: {
+      __typename?: "SpaceBlog";
+      _id: string;
+      averageRatings?: number | null;
+      myRating?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      type?: string | null;
+      title: string;
+      description?: string | null;
+    } | null;
+    mediaInfo?: {
+      __typename?: "MediaDataType";
+      _id: string;
+      averageRatings?: number | null;
+      myRating?: number | null;
+      ratingsCount?: number | null;
+      totalRatings?: number | null;
+      type?: string | null;
+      mediaType: MediaTypeEnum;
+      name: string;
+      description?: string | null;
+      image: string;
+      thumbnail?: string | null;
+      customThumbnail?: string | null;
+      linkType?: LinkTypeEnum | null;
+      previewUrl?: string | null;
+    } | null;
+    items: Array<{
+      __typename?: "Message";
+      _id?: string | null;
+      space?: string | null;
+      content?: string | null;
+      createdAt?: any | null;
+      mediaId?: string | null;
+      blogId?: string | null;
+      senderId?: string | null;
+      chatId?: string | null;
+      isPrivate?: boolean | null;
+      receiverId?: string | null;
+      parentId?: string | null;
+      isPinned?: boolean | null;
+      totalReplies?: number | null;
+      tenantId?: string | null;
+      replies?: Array<{
+        __typename?: "Message";
+        _id?: string | null;
+        space?: string | null;
+        content?: string | null;
+        createdAt?: any | null;
+        mediaId?: string | null;
+        blogId?: string | null;
+        senderId?: string | null;
+        chatId?: string | null;
+        isPrivate?: boolean | null;
+        receiverId?: string | null;
+        parentId?: string | null;
+        isPinned?: boolean | null;
+        totalReplies?: number | null;
+        tenantId?: string | null;
+        privateMessageReceivers?: Array<{
+          __typename?: "UserProfile";
+          _id: string;
+        }> | null;
+        senderInfo?: {
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+          isInMeet?: boolean | null;
+        } | null;
+        receiverInfo?: {
+          __typename?: "UserProfile";
+          _id: string;
+          displayName: string;
+          lastName?: string | null;
+          firstName?: string | null;
+        } | null;
+        files?: Array<{
+          __typename?: "MediaDataType";
+          _id: string;
+          name: string;
+          url: string;
+          image: string;
+          downloadUrl?: string | null;
+          loading?: boolean | null;
+          type?: string | null;
+          mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
+          size?: string | null;
+          linkMetaData?: {
+            __typename?: "LinkMetaData";
+            canEmbed?: boolean | null;
+            platform?: {
+              __typename?: "Platform";
+              name?: string | null;
+              favicon?: string | null;
+            } | null;
+          } | null;
+        }> | null;
+        links?: Array<{
+          __typename?: "MediaDataType";
+          _id: string;
+          name: string;
+          url: string;
+          image: string;
+          downloadUrl?: string | null;
+          loading?: boolean | null;
+          type?: string | null;
+          mediaType: MediaTypeEnum;
+          previewUrl?: string | null;
+          size?: string | null;
+          linkMetaData?: {
+            __typename?: "LinkMetaData";
+            canEmbed?: boolean | null;
+            platform?: {
+              __typename?: "Platform";
+              name?: string | null;
+              favicon?: string | null;
+            } | null;
+          } | null;
+        }> | null;
+        spaceInfo?: {
+          __typename?: "BasicSpace";
+          slug: string;
+          name: string;
+          spaceType: string;
+        } | null;
+        roomInfo?: {
+          __typename?: "BasicRoom";
+          name: string;
+          slug: string;
+        } | null;
+        meetInfo?: {
+          __typename?: "BasicMeetup";
+          meetId?: string | null;
+          startedTime?: any | null;
+          description?: string | null;
+          name?: string | null;
+          meetupType?: MeetupTypeEnum | null;
+          meetStatus?: MeetStatusEnum | null;
+          meetNowEndTime?: any | null;
+          slug?: string | null;
+          createdAt?: any | null;
+          _id?: string | null;
+          participants?: Array<{
+            __typename?: "Member";
+            _id: string;
+            displayName?: string | null;
+            firstName?: string | null;
+            image?: string | null;
+            lastName?: string | null;
+          }> | null;
+          scheduleMeetMembers?: Array<{
+            __typename?: "ScheduleMessageMemberType";
+            meetingJoinStatus?: MeetingJoinStatusEnum | null;
+          }> | null;
+          scheduleMessageSetting?: {
+            __typename?: "ScheduleMessageSetting";
+            date?: string | null;
+            duration?: string | null;
+            time?: string | null;
+            durationUnit?: DurationUnitEnum | null;
+          } | null;
+        } | null;
+        replySiblingParentId?: {
+          __typename?: "Message";
+          senderInfo?: {
+            __typename?: "UserProfile";
+            displayName: string;
+            firstName?: string | null;
+            lastName?: string | null;
+            isInMeet?: boolean | null;
+          } | null;
+        } | null;
+        emojis?: Array<{
+          __typename?: "Emoji";
+          name: string;
+          emoji: string;
+          emojiCode: string;
+          image: string;
+          skinTone: string;
+          userList?: Array<{
+            __typename?: "EmojiUserList";
+            userId: {
+              __typename?: "Member";
+              _id: string;
+              displayName?: string | null;
+              firstName?: string | null;
+              lastName?: string | null;
+            };
+          }> | null;
+        }> | null;
+        blogInfo?: {
+          __typename?: "BasicSpaceBlog";
+          _id: string;
+          title: string;
+        } | null;
+        archiveInfo?: {
+          __typename?: "BasicSpaceArchive";
+          _id: string;
+          archiveName: string;
+        } | null;
+        mediaInfo?: {
+          __typename?: "BasicMediaDataType";
+          _id: string;
+          name: string;
+        } | null;
+        chatInfo?: {
+          __typename?: "ChatInfo";
+          _id: string;
+          chatUserName?: string | null;
+        } | null;
+        inheritance?: {
+          __typename?: "MessageInheritance";
+          source: string;
+          link: string;
+          breadcrumb: string;
+        } | null;
+      }> | null;
+      privateMessageReceivers?: Array<{
+        __typename?: "UserProfile";
+        _id: string;
+      }> | null;
+      senderInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        isInMeet?: boolean | null;
+      } | null;
+      receiverInfo?: {
+        __typename?: "UserProfile";
+        _id: string;
+        displayName: string;
+        lastName?: string | null;
+        firstName?: string | null;
+      } | null;
+      files?: Array<{
+        __typename?: "MediaDataType";
+        _id: string;
+        name: string;
+        url: string;
+        image: string;
+        downloadUrl?: string | null;
+        loading?: boolean | null;
+        type?: string | null;
+        mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
+        size?: string | null;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          canEmbed?: boolean | null;
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
+      }> | null;
+      links?: Array<{
+        __typename?: "MediaDataType";
+        _id: string;
+        name: string;
+        url: string;
+        image: string;
+        downloadUrl?: string | null;
+        loading?: boolean | null;
+        type?: string | null;
+        mediaType: MediaTypeEnum;
+        previewUrl?: string | null;
+        size?: string | null;
+        linkMetaData?: {
+          __typename?: "LinkMetaData";
+          canEmbed?: boolean | null;
+          platform?: {
+            __typename?: "Platform";
+            name?: string | null;
+            favicon?: string | null;
+          } | null;
+        } | null;
+      }> | null;
+      spaceInfo?: {
+        __typename?: "BasicSpace";
+        slug: string;
+        name: string;
+        spaceType: string;
+      } | null;
+      roomInfo?: {
+        __typename?: "BasicRoom";
+        name: string;
+        slug: string;
+      } | null;
+      meetInfo?: {
+        __typename?: "BasicMeetup";
+        meetId?: string | null;
+        startedTime?: any | null;
+        description?: string | null;
+        name?: string | null;
+        meetupType?: MeetupTypeEnum | null;
+        meetStatus?: MeetStatusEnum | null;
+        meetNowEndTime?: any | null;
+        slug?: string | null;
+        createdAt?: any | null;
+        _id?: string | null;
+        participants?: Array<{
+          __typename?: "Member";
+          _id: string;
+          displayName?: string | null;
+          firstName?: string | null;
+          image?: string | null;
+          lastName?: string | null;
+        }> | null;
+        scheduleMeetMembers?: Array<{
+          __typename?: "ScheduleMessageMemberType";
+          meetingJoinStatus?: MeetingJoinStatusEnum | null;
+        }> | null;
+        scheduleMessageSetting?: {
+          __typename?: "ScheduleMessageSetting";
+          date?: string | null;
+          duration?: string | null;
+          time?: string | null;
+          durationUnit?: DurationUnitEnum | null;
+        } | null;
+      } | null;
+      replySiblingParentId?: {
+        __typename?: "Message";
+        senderInfo?: {
+          __typename?: "UserProfile";
+          displayName: string;
+          firstName?: string | null;
+          lastName?: string | null;
+          isInMeet?: boolean | null;
+        } | null;
+      } | null;
+      emojis?: Array<{
+        __typename?: "Emoji";
+        name: string;
+        emoji: string;
+        emojiCode: string;
+        image: string;
+        skinTone: string;
+        userList?: Array<{
+          __typename?: "EmojiUserList";
+          userId: {
+            __typename?: "Member";
+            _id: string;
+            displayName?: string | null;
+            firstName?: string | null;
+            lastName?: string | null;
+          };
+        }> | null;
+      }> | null;
+      blogInfo?: {
+        __typename?: "BasicSpaceBlog";
+        _id: string;
+        title: string;
+      } | null;
+      archiveInfo?: {
+        __typename?: "BasicSpaceArchive";
+        _id: string;
+        archiveName: string;
+      } | null;
+      mediaInfo?: {
+        __typename?: "BasicMediaDataType";
+        _id: string;
+        name: string;
+      } | null;
+      chatInfo?: {
+        __typename?: "ChatInfo";
+        _id: string;
+        chatUserName?: string | null;
+      } | null;
+      inheritance?: {
+        __typename?: "MessageInheritance";
+        source: string;
+        link: string;
+        breadcrumb: string;
+      } | null;
+    }>;
+  };
+};
+
+export type SpaceMessageGlobalQueryVariables = Exact<{
+  tenantId: Scalars["String"]["input"];
+  space: Scalars["String"]["input"];
+  user?: InputMaybe<Scalars["String"]["input"]>;
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  prevToken?: InputMaybe<Scalars["String"]["input"]>;
+  order?: InputMaybe<MessageOrderType>;
+  messageId?: InputMaybe<Scalars["String"]["input"]>;
+  room?: InputMaybe<Scalars["String"]["input"]>;
+  receiver?: InputMaybe<Scalars["String"]["input"]>;
+  mediaId?: InputMaybe<Scalars["String"]["input"]>;
+  parentId?: InputMaybe<Scalars["String"]["input"]>;
+  blogId?: InputMaybe<Scalars["String"]["input"]>;
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  getPastMeetUp?: InputMaybe<Scalars["Boolean"]["input"]>;
+  meetFilter?: InputMaybe<MeetFilterInput>;
+  hubMessageFilterType?: InputMaybe<HubMessageFilterTypeEnum>;
+}>;
+
+export type SpaceMessageGlobalQuery = {
+  __typename?: "Query";
+  listMessagesForSpaceGlobal: {
     __typename?: "MessageConnection";
     nextToken?: string | null;
     prevToken?: string | null;
@@ -16720,6 +17742,63 @@ export type SoundSettingsFragment = {
   } | null;
 };
 
+export type SettingAccessFragment = {
+  __typename?: "SettingsAccessControlType";
+  access: RoleAccessEnum;
+  dashboard: RoleAccessEnum;
+  market: RoleAccessEnum;
+  monetize: RoleAccessEnum;
+  participant: RoleAccessEnum;
+  profile: RoleAccessEnum;
+  root: RoleAccessEnum;
+  blogs: RoleAccessEnum;
+  spaces: RoleAccessEnum;
+};
+
+export type SpaceAccessFragment = {
+  __typename?: "SpacesAccessControlType";
+  mySpace: RoleAccessEnum;
+  root: RoleAccessEnum;
+  spaceHub: RoleAccessEnum;
+};
+
+export type LibraryAccessFragment = {
+  __typename?: "LibraryAccessControlType";
+  apps: RoleAccessEnum;
+  directMessages: RoleAccessEnum;
+  participants: RoleAccessEnum;
+  rooms: RoleAccessEnum;
+  shelves: RoleAccessEnum;
+  shareScreen: RoleAccessEnum;
+  whisper: RoleAccessEnum;
+  meetups: {
+    __typename?: "MeetupAccessControlType";
+    call: RoleAccessEnum;
+    meet: RoleAccessEnum;
+    meetNow: RoleAccessEnum;
+    meeting: RoleAccessEnum;
+    permalink: RoleAccessEnum;
+    root: RoleAccessEnum;
+  };
+  stream: {
+    __typename?: "StreamAccessControlType";
+    comments: RoleAccessEnum;
+    content: RoleAccessEnum;
+    mentions: RoleAccessEnum;
+    messages: RoleAccessEnum;
+    root: RoleAccessEnum;
+    savedItems: RoleAccessEnum;
+  };
+  toolBox: {
+    __typename?: "ToolBoxAccessControlType";
+    board: RoleAccessEnum;
+    notes: RoleAccessEnum;
+    posts: RoleAccessEnum;
+    root: RoleAccessEnum;
+    tasks: RoleAccessEnum;
+  };
+};
+
 export type UserProfileQueryVariables = Exact<{ [key: string]: never }>;
 
 export type UserProfileQuery = {
@@ -16971,6 +18050,135 @@ export type ListRecentContactsQuery = {
         slug: string;
       } | null;
     }>;
+  };
+};
+
+export type GetMyAccessInfoGlobalQueryVariables = Exact<{
+  input: GetMyAccessInfoInput;
+}>;
+
+export type GetMyAccessInfoGlobalQuery = {
+  __typename?: "Query";
+  getMyAccessInfoGlobal: {
+    __typename?: "AccessControlType";
+    entityAccess: {
+      __typename?: "EntityAccessControlType";
+      library: {
+        __typename?: "LibraryAccessControlType";
+        apps: RoleAccessEnum;
+        directMessages: RoleAccessEnum;
+        participants: RoleAccessEnum;
+        rooms: RoleAccessEnum;
+        shelves: RoleAccessEnum;
+        shareScreen: RoleAccessEnum;
+        whisper: RoleAccessEnum;
+        meetups: {
+          __typename?: "MeetupAccessControlType";
+          call: RoleAccessEnum;
+          meet: RoleAccessEnum;
+          meetNow: RoleAccessEnum;
+          meeting: RoleAccessEnum;
+          permalink: RoleAccessEnum;
+          root: RoleAccessEnum;
+        };
+        stream: {
+          __typename?: "StreamAccessControlType";
+          comments: RoleAccessEnum;
+          content: RoleAccessEnum;
+          mentions: RoleAccessEnum;
+          messages: RoleAccessEnum;
+          root: RoleAccessEnum;
+          savedItems: RoleAccessEnum;
+        };
+        toolBox: {
+          __typename?: "ToolBoxAccessControlType";
+          board: RoleAccessEnum;
+          notes: RoleAccessEnum;
+          posts: RoleAccessEnum;
+          root: RoleAccessEnum;
+          tasks: RoleAccessEnum;
+        };
+      };
+      settings: {
+        __typename?: "SettingsAccessControlType";
+        access: RoleAccessEnum;
+        dashboard: RoleAccessEnum;
+        market: RoleAccessEnum;
+        monetize: RoleAccessEnum;
+        participant: RoleAccessEnum;
+        profile: RoleAccessEnum;
+        root: RoleAccessEnum;
+        blogs: RoleAccessEnum;
+        spaces: RoleAccessEnum;
+      };
+      spaces: {
+        __typename?: "SpacesAccessControlType";
+        mySpace: RoleAccessEnum;
+        root: RoleAccessEnum;
+        spaceHub: RoleAccessEnum;
+      };
+    };
+    tenantAccess: {
+      __typename?: "TenantAccessControlType";
+      tenantSites: RoleAccessEnum;
+      hubAccess: {
+        __typename?: "EntityAccessControlType";
+        library: {
+          __typename?: "LibraryAccessControlType";
+          apps: RoleAccessEnum;
+          directMessages: RoleAccessEnum;
+          participants: RoleAccessEnum;
+          rooms: RoleAccessEnum;
+          shelves: RoleAccessEnum;
+          shareScreen: RoleAccessEnum;
+          whisper: RoleAccessEnum;
+          meetups: {
+            __typename?: "MeetupAccessControlType";
+            call: RoleAccessEnum;
+            meet: RoleAccessEnum;
+            meetNow: RoleAccessEnum;
+            meeting: RoleAccessEnum;
+            permalink: RoleAccessEnum;
+            root: RoleAccessEnum;
+          };
+          stream: {
+            __typename?: "StreamAccessControlType";
+            comments: RoleAccessEnum;
+            content: RoleAccessEnum;
+            mentions: RoleAccessEnum;
+            messages: RoleAccessEnum;
+            root: RoleAccessEnum;
+            savedItems: RoleAccessEnum;
+          };
+          toolBox: {
+            __typename?: "ToolBoxAccessControlType";
+            board: RoleAccessEnum;
+            notes: RoleAccessEnum;
+            posts: RoleAccessEnum;
+            root: RoleAccessEnum;
+            tasks: RoleAccessEnum;
+          };
+        };
+        settings: {
+          __typename?: "SettingsAccessControlType";
+          access: RoleAccessEnum;
+          dashboard: RoleAccessEnum;
+          market: RoleAccessEnum;
+          monetize: RoleAccessEnum;
+          participant: RoleAccessEnum;
+          profile: RoleAccessEnum;
+          root: RoleAccessEnum;
+          blogs: RoleAccessEnum;
+          spaces: RoleAccessEnum;
+        };
+        spaces: {
+          __typename?: "SpacesAccessControlType";
+          mySpace: RoleAccessEnum;
+          root: RoleAccessEnum;
+          spaceHub: RoleAccessEnum;
+        };
+      };
+    };
   };
 };
 
@@ -20864,6 +22072,123 @@ export const SoundSettingsFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<SoundSettingsFragment, unknown>;
+export const SettingAccessFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SettingAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SettingsAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "dashboard" } },
+          { kind: "Field", name: { kind: "Name", value: "market" } },
+          { kind: "Field", name: { kind: "Name", value: "monetize" } },
+          { kind: "Field", name: { kind: "Name", value: "participant" } },
+          { kind: "Field", name: { kind: "Name", value: "profile" } },
+          { kind: "Field", name: { kind: "Name", value: "root" } },
+          { kind: "Field", name: { kind: "Name", value: "blogs" } },
+          { kind: "Field", name: { kind: "Name", value: "spaces" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SettingAccessFragment, unknown>;
+export const SpaceAccessFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpacesAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "mySpace" } },
+          { kind: "Field", name: { kind: "Name", value: "root" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceHub" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SpaceAccessFragment, unknown>;
+export const LibraryAccessFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "LibraryAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "LibraryAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "apps" } },
+          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetups" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "call" } },
+                { kind: "Field", name: { kind: "Name", value: "meet" } },
+                { kind: "Field", name: { kind: "Name", value: "meetNow" } },
+                { kind: "Field", name: { kind: "Name", value: "meeting" } },
+                { kind: "Field", name: { kind: "Name", value: "permalink" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "participants" } },
+          { kind: "Field", name: { kind: "Name", value: "rooms" } },
+          { kind: "Field", name: { kind: "Name", value: "shelves" } },
+          { kind: "Field", name: { kind: "Name", value: "shareScreen" } },
+          { kind: "Field", name: { kind: "Name", value: "whisper" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "stream" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "comments" } },
+                { kind: "Field", name: { kind: "Name", value: "content" } },
+                { kind: "Field", name: { kind: "Name", value: "mentions" } },
+                { kind: "Field", name: { kind: "Name", value: "messages" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "savedItems" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "toolBox" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "board" } },
+                { kind: "Field", name: { kind: "Name", value: "notes" } },
+                { kind: "Field", name: { kind: "Name", value: "posts" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "tasks" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<LibraryAccessFragment, unknown>;
 export const BreadcrumbDocument = {
   kind: "Document",
   definitions: [
@@ -22899,6 +24224,65 @@ export const PublishBlogForHubDocument = {
   PublishBlogForHubMutation,
   PublishBlogForHubMutationVariables
 >;
+export const BlogStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "BlogStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getBlogStatusInfo" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "draftCount" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "publishedCount" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleCount" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<BlogStatusQuery, BlogStatusQueryVariables>;
 export const GetAllGroupsForATenantDocument = {
   kind: "Document",
   definitions: [
@@ -28625,6 +30009,10 @@ export const GetAScheduleMeetupDetailsViewDocument = {
                         kind: "Field",
                         name: { kind: "Name", value: "durationUnit" },
                       },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "endDate" },
+                      },
                     ],
                   },
                 },
@@ -29472,6 +30860,144 @@ export const SendMeetAdminMessageDocument = {
   SendMeetAdminMessageMutation,
   SendMeetAdminMessageMutationVariables
 >;
+export const RemoveMembersFromScheduleMeetupDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RemoveMembersFromScheduleMeetup" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "MeetRemoveScheduleMember" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "removeMembersFromScheduleMeetup" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "scheduleMeetMembers" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "userId" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "email" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "description" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "firstName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "lastName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "image" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "displayName" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "role" },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetingJoinStatus" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "messageSeen" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "createdAt" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: {
+                    kind: "Name",
+                    value: "scheduleMemberAcceptanceChart",
+                  },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "invited" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "YES" } },
+                      { kind: "Field", name: { kind: "Name", value: "NO" } },
+                      { kind: "Field", name: { kind: "Name", value: "MAYBE" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RemoveMembersFromScheduleMeetupMutation,
+  RemoveMembersFromScheduleMeetupMutationVariables
+>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
@@ -29624,6 +31150,7 @@ export const GetUserMentionListDocument = {
                 { kind: "Field", name: { kind: "Name", value: "email" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "disabled" } },
               ],
             },
           },
@@ -33165,6 +34692,173 @@ export const GetArchivesDocument = {
     },
   ],
 } as unknown as DocumentNode<GetArchivesQuery, GetArchivesQueryVariables>;
+export const GetAllSpaceArchivesGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllSpaceArchivesGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllSpaceArchivesGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Shelf" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "ShelfDetail" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SimpleSpaceArchive" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "files" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "archiveType" } },
+          { kind: "Field", name: { kind: "Name", value: "viewOnly" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "defaultMediaAccess" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Shelf" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "ShelfVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "hasAccess" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "settings" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "archiveAccess" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "ShelfDetail" },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "isSourceVersion" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaCount" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllSpaceArchivesGlobalQuery,
+  GetAllSpaceArchivesGlobalQueryVariables
+>;
 export const GetArchiveDocument = {
   kind: "Document",
   definitions: [
@@ -33347,6 +35041,11 @@ export const HubShelfContentDocument = {
         },
         {
           kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+        },
+        {
+          kind: "VariableDefinition",
           variable: {
             kind: "Variable",
             name: { kind: "Name", value: "nextToken" },
@@ -33450,6 +35149,14 @@ export const HubShelfContentDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "limit" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "page" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "page" },
                       },
                     },
                     {
@@ -33754,6 +35461,467 @@ export const HubShelfContentDocument = {
 } as unknown as DocumentNode<
   HubShelfContentQuery,
   HubShelfContentQueryVariables
+>;
+export const HubShelfContentGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "HubShelfContentGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "limit" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "page" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Float" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "nextToken" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "sortBy" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "FileBundleSortEnum" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaType" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "MediaTypeEnum" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "searchTerm" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "fileType" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "tags" } },
+          type: {
+            kind: "ListType",
+            type: {
+              kind: "NonNullType",
+              type: {
+                kind: "NamedType",
+                name: { kind: "Name", value: "String" },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "archiveIds" },
+          },
+          type: {
+            kind: "ListType",
+            type: {
+              kind: "NonNullType",
+              type: {
+                kind: "NamedType",
+                name: { kind: "Name", value: "String" },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: {
+              kind: "Name",
+              value: "getAllMediaDataByArchiveIdsForHubGlobal",
+            },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "limit" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "limit" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "page" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "page" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "filter" },
+                      value: {
+                        kind: "ObjectValue",
+                        fields: [
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "mediaType" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "mediaType" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "searchTerm" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "searchTerm" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "fileType" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "fileType" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "userId" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "userId" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "tags" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "tags" },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "archiveIds" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "archiveIds" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "sortBy" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "sortBy" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "nextToken" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "nextToken" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "tenantId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "tenantId" },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mediaData" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "MediaWithVersion" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "shelfVersion" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaContent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "hash" } },
+          { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "location" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
+          { kind: "Field", name: { kind: "Name", value: "customThumbnail" } },
+          { kind: "Field", name: { kind: "Name", value: "linkType" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
+          { kind: "Field", name: { kind: "Name", value: "averageRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "myRating" } },
+          { kind: "Field", name: { kind: "Name", value: "ratingsCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalRatings" } },
+          { kind: "Field", name: { kind: "Name", value: "tags" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "audioMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "videoMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "canEmbed" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "platform" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "favicon" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "pricing" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "cost" } },
+                { kind: "Field", name: { kind: "Name", value: "currency" } },
+                { kind: "Field", name: { kind: "Name", value: "discount" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "modifiedAt" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MediaWithVersion" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaVersion" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "accessStatus" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "groupIds" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "groupName" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "commentStatus" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MediaContent" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  HubShelfContentGlobalQuery,
+  HubShelfContentGlobalQueryVariables
 >;
 export const ShelfContentDocument = {
   kind: "Document",
@@ -35952,13 +38120,13 @@ export const CreateNewShelfVersionDocument = {
   CreateNewShelfVersionMutation,
   CreateNewShelfVersionMutationVariables
 >;
-export const GetAllMediaTagsForAArchiveDocument = {
+export const MediaTagByArchiveDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "query",
-      name: { kind: "Name", value: "GetAllMediaTagsForAArchive" },
+      name: { kind: "Name", value: "MediaTagByArchive" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -35994,8 +38162,101 @@ export const GetAllMediaTagsForAArchiveDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  GetAllMediaTagsForAArchiveQuery,
-  GetAllMediaTagsForAArchiveQueryVariables
+  MediaTagByArchiveQuery,
+  MediaTagByArchiveQueryVariables
+>;
+export const MediaTagsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "MediaTags" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMediaTags" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<MediaTagsQuery, MediaTagsQueryVariables>;
+export const MediaTagsGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "MediaTagsGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSpaceBlogInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllMediaTagsGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  MediaTagsGlobalQuery,
+  MediaTagsGlobalQueryVariables
 >;
 export const GetAllMembersOfAContentDocument = {
   kind: "Document",
@@ -36187,6 +38448,18 @@ export const ShelfThumbnailsDocument = {
                               kind: "Field",
                               name: { kind: "Name", value: "image" },
                             },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "customThumbnail" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "thumbnail" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "_id" },
+                            },
                           ],
                         },
                       },
@@ -36206,6 +38479,8 @@ export const ShelfThumbnailsDocument = {
                     ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "prevToken" } },
               ],
             },
           },
@@ -42297,6 +44572,850 @@ export const SpaceMessageDocument = {
     },
   ],
 } as unknown as DocumentNode<SpaceMessageQuery, SpaceMessageQueryVariables>;
+export const SpaceMessageGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "SpaceMessageGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "space" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "user" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "nextToken" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "prevToken" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "order" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "MessageOrderType" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "messageId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "room" } },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "receiver" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "parentId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "blogId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "getPastMeetUp" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetFilter" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "MeetFilterInput" },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "hubMessageFilterType" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "HubMessageFilterTypeEnum" },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "listMessagesForSpaceGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "ObjectValue",
+                  fields: [
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "limit" },
+                      value: { kind: "IntValue", value: "20" },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "order" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "order" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "space" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "space" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "tenantId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "tenantId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "userId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "user" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "nextToken" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "nextToken" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "prevToken" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "prevToken" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "messageId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "messageId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "room" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "room" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "receiverId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "receiver" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "mediaId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "mediaId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "parentId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "parentId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "blogId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "blogId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "meetId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "meetId" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "getPastMeetUp" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "getPastMeetUp" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "meetFilter" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "meetFilter" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "hubMessageFilterType" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "hubMessageFilterType" },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "prevToken" } },
+                { kind: "Field", name: { kind: "Name", value: "isFirstPage" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "blogInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "averageRatings" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "myRating" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ratingsCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "totalRatings" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "type" } },
+                      { kind: "Field", name: { kind: "Name", value: "title" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "mediaInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "averageRatings" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "myRating" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "ratingsCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "totalRatings" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "type" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "mediaType" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "thumbnail" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "customThumbnail" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "linkType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "previewUrl" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: { kind: "Name", value: "Message" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Content" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "MediaDataType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "url" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "loading" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaType" } },
+          { kind: "Field", name: { kind: "Name", value: "previewUrl" } },
+          { kind: "Field", name: { kind: "Name", value: "size" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "linkMetaData" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "canEmbed" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "platform" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "favicon" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MeetupFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "BasicMeetup" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "meetId" } },
+          { kind: "Field", name: { kind: "Name", value: "startedTime" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "participants" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "meetupType" } },
+          { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+          { kind: "Field", name: { kind: "Name", value: "meetNowEndTime" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMeetMembers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetingJoinStatus" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "scheduleMessageSetting" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+                { kind: "Field", name: { kind: "Name", value: "duration" } },
+                { kind: "Field", name: { kind: "Name", value: "time" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "durationUnit" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "EmojiFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Emoji" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "emoji" } },
+          { kind: "Field", name: { kind: "Name", value: "emojiCode" } },
+          { kind: "Field", name: { kind: "Name", value: "image" } },
+          { kind: "Field", name: { kind: "Name", value: "skinTone" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "userId" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "MessageFragment" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Message" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "space" } },
+          { kind: "Field", name: { kind: "Name", value: "content" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "mediaId" } },
+          { kind: "Field", name: { kind: "Name", value: "blogId" } },
+          { kind: "Field", name: { kind: "Name", value: "senderId" } },
+          { kind: "Field", name: { kind: "Name", value: "chatId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "privateMessageReceivers" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "senderInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "receiverId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "receiverInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "files" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Content" },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "parentId" } },
+          { kind: "Field", name: { kind: "Name", value: "isPinned" } },
+          { kind: "Field", name: { kind: "Name", value: "totalReplies" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "links" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "Content" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "spaceInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "roomInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MeetupFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "replySiblingParentId" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "senderInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isInMeet" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "emojis" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "EmojiFragment" },
+                },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "blogInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "archiveInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "archiveName" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "mediaInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "chatInfo" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "chatUserName" },
+                },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "inheritance" },
+            directives: [
+              { kind: "Directive", name: { kind: "Name", value: "client" } },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "source" } },
+                { kind: "Field", name: { kind: "Name", value: "link" } },
+                { kind: "Field", name: { kind: "Name", value: "breadcrumb" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "Message" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "Message" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "FragmentSpread",
+            name: { kind: "Name", value: "MessageFragment" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "replies" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "MessageFragment" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SpaceMessageGlobalQuery,
+  SpaceMessageGlobalQueryVariables
+>;
 export const OnSpaceMessageDocument = {
   kind: "Document",
   definitions: [
@@ -45924,4 +49043,277 @@ export const ListRecentContactsDocument = {
 } as unknown as DocumentNode<
   ListRecentContactsQuery,
   ListRecentContactsQueryVariables
+>;
+export const GetMyAccessInfoGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMyAccessInfoGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetMyAccessInfoInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMyAccessInfoGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "entityAccess" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "library" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "LibraryAccess" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SettingAccess" },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaces" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "FragmentSpread",
+                              name: { kind: "Name", value: "SpaceAccess" },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "tenantAccess" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "hubAccess" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "library" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "FragmentSpread",
+                                    name: {
+                                      kind: "Name",
+                                      value: "LibraryAccess",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "settings" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "FragmentSpread",
+                                    name: {
+                                      kind: "Name",
+                                      value: "SettingAccess",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "spaces" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "FragmentSpread",
+                                    name: {
+                                      kind: "Name",
+                                      value: "SpaceAccess",
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "tenantSites" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "LibraryAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "LibraryAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "apps" } },
+          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "meetups" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "call" } },
+                { kind: "Field", name: { kind: "Name", value: "meet" } },
+                { kind: "Field", name: { kind: "Name", value: "meetNow" } },
+                { kind: "Field", name: { kind: "Name", value: "meeting" } },
+                { kind: "Field", name: { kind: "Name", value: "permalink" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+              ],
+            },
+          },
+          { kind: "Field", name: { kind: "Name", value: "participants" } },
+          { kind: "Field", name: { kind: "Name", value: "rooms" } },
+          { kind: "Field", name: { kind: "Name", value: "shelves" } },
+          { kind: "Field", name: { kind: "Name", value: "shareScreen" } },
+          { kind: "Field", name: { kind: "Name", value: "whisper" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "stream" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "comments" } },
+                { kind: "Field", name: { kind: "Name", value: "content" } },
+                { kind: "Field", name: { kind: "Name", value: "mentions" } },
+                { kind: "Field", name: { kind: "Name", value: "messages" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "savedItems" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "toolBox" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "board" } },
+                { kind: "Field", name: { kind: "Name", value: "notes" } },
+                { kind: "Field", name: { kind: "Name", value: "posts" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "tasks" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SettingAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SettingsAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "access" } },
+          { kind: "Field", name: { kind: "Name", value: "dashboard" } },
+          { kind: "Field", name: { kind: "Name", value: "market" } },
+          { kind: "Field", name: { kind: "Name", value: "monetize" } },
+          { kind: "Field", name: { kind: "Name", value: "participant" } },
+          { kind: "Field", name: { kind: "Name", value: "profile" } },
+          { kind: "Field", name: { kind: "Name", value: "root" } },
+          { kind: "Field", name: { kind: "Name", value: "blogs" } },
+          { kind: "Field", name: { kind: "Name", value: "spaces" } },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceAccess" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpacesAccessControlType" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "mySpace" } },
+          { kind: "Field", name: { kind: "Name", value: "root" } },
+          { kind: "Field", name: { kind: "Name", value: "spaceHub" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetMyAccessInfoGlobalQuery,
+  GetMyAccessInfoGlobalQueryVariables
 >;

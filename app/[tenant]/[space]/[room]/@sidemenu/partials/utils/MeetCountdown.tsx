@@ -21,28 +21,28 @@ const MeetCountdown = () => {
   const [minutes, setMinutes] = useState(0);
   const [seconds, setSeconds] = useState(0);
 
-  useEffect(() => {
-    service
-      ?.getNextUpcomingMeetingSchedule({
-        tenantId: tenant,
-        spaceId: id,
-        roomId: slug,
-      })
-      .then((res) => {
-        if (!res?.startTime) return;
-        const meetingTime = parseISO(res.startTime);
-        const currentTime = new Date();
-        const fiveMinutesFromNow = add(currentTime, { minutes: 30 });
+  // useEffect(() => {
+  //   service
+  //     ?.getNextUpcomingMeetingSchedule({
+  //       tenantId: tenant,
+  //       spaceId: id,
+  //       roomId: slug,
+  //     })
+  //     .then((res) => {
+  //       if (!res?.startTime) return;
+  //       const meetingTime = parseISO(res.startTime);
+  //       const currentTime = new Date();
+  //       const fiveMinutesFromNow = add(currentTime, { minutes: 30 });
 
-        const isUpcoming = isWithinInterval(meetingTime, {
-          start: currentTime,
-          end: fiveMinutesFromNow,
-        });
+  //       const isUpcoming = isWithinInterval(meetingTime, {
+  //         start: currentTime,
+  //         end: fiveMinutesFromNow,
+  //       });
 
-        if (!isUpcoming) return;
-        setMeetingTime(meetingTime);
-      });
-  }, [id, service, slug, tenant]);
+  //       if (!isUpcoming) return;
+  //       setMeetingTime(meetingTime);
+  //     });
+  // }, [id, service, slug, tenant]);
 
   useEffect(() => {
     if (!meetingTime) return;

@@ -9,6 +9,7 @@ import MeetupContextProvider from "context/Meetup.context";
 import PushNotification from "@atomic/atoms/PushNotification.component";
 import NotificationsProvider from "context/Notifications.Context";
 import { redirect } from "next/navigation";
+import UserRoleAccessProvider from "context/UserRoleAccess.context";
 
 interface TenantLayoutProps {
   params: {
@@ -32,9 +33,7 @@ const TenantLayout = async ({
     : MeetupContextProvider;
   let result = null;
 
-  console.log("Loading Tenant", tenant);
   if (tenant && tenant !== "_next" && tenant !== "favicon.ico") {
-    console.log("Found Tenant", tenant);
     try {
       const { data } = await client.query({
         query: GET_TENANT_INFO,
@@ -57,17 +56,21 @@ const TenantLayout = async ({
   return (
     <Fragment>
       <TenantProvider slug={tenant} tenant={result}>
-        <ThemeProvider>
-          <PushNotification />
-          <NotificationsProvider>
-            <NotificationProvider>
-              <Meetup>
-                {header}
-                {children}
-              </Meetup>
-            </NotificationProvider>
-          </NotificationsProvider>
-        </ThemeProvider>
+        <UserRoleAccessProvider>
+          {/* <PageAccessProvider> */}
+          <ThemeProvider>
+            <PushNotification />
+            <NotificationsProvider>
+              <NotificationProvider>
+                <Meetup>
+                  {header}
+                  {children}
+                </Meetup>
+              </NotificationProvider>
+            </NotificationsProvider>
+          </ThemeProvider>
+          {/* </PageAccessProvider> */}
+        </UserRoleAccessProvider>
       </TenantProvider>
     </Fragment>
   );

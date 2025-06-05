@@ -8,9 +8,20 @@ import {
 } from "livekit-client";
 import { BehaviorSubject } from "rxjs";
 import { BrowserStorage } from "@av-meetup-core/utility/browser-storage";
-import { AVStorageMap } from "@av-meetup-react/types";
+import {
+  AVStorageMap,
+  PreviewBackgroundType,
+  PreviewBlurLevel,
+} from "@av-meetup-react/types";
 import { ActiveDeviceMap } from "@av-meetup-core/types";
 import { v4 as uuidV4 } from "uuid";
+import {
+  BackgroundBlur,
+  BackgroundOptions,
+  ProcessorWrapper,
+  supportsBackgroundProcessors,
+  VirtualBackground,
+} from "@livekit/track-processors";
 
 export class PreviewManager {
   readonly id = uuidV4();
@@ -23,6 +34,9 @@ export class PreviewManager {
   microphoneEnabled = new BehaviorSubject<boolean>(true);
   activeDeviceMap = new BehaviorSubject<ActiveDeviceMap>({});
   microphoneLevel = new BehaviorSubject<number>(0);
+  backgroundType = new BehaviorSubject<PreviewBackgroundType>("none");
+  blurLevel = new BehaviorSubject<PreviewBlurLevel>(null);
+  virtualBackgroundUrl = new BehaviorSubject<string>("");
 
   constructor() {
     this.updateStateFromStorage();
@@ -30,15 +44,19 @@ export class PreviewManager {
 
   private updateStateFromStorage() {
     const sessionState = this.storage.getItem("session-state");
-    if (sessionState) {
-      this.cameraEnabled.next(true);
-      this.microphoneEnabled.next(true);
-      this.activeDeviceMap.next({
-        camera: sessionState.defaultCamera,
-        microphone: sessionState.defaultMicrophone,
-        speaker: sessionState.defaultSpeaker,
-      });
+    if (!sessionState) {
+      return;
     }
+    this.cameraEnabled.next(true);
+    this.microphoneEnabled.next(true);
+    this.activeDeviceMap.next({
+      camera: sessionState.defaultCamera,
+      microphone: sessionState.defaultMicrophone,
+      speaker: sessionState.defaultSpeaker,
+    });
+    this.blurLevel.next(sessionState.blurLevel ?? "none");
+    this.backgroundType.next(sessionState.backgroundType ?? "none");
+    this.virtualBackgroundUrl.next(sessionState.virtualBackgroundUrl ?? "none");
   }
 
   private updateStateToStorage() {
@@ -48,14 +66,121 @@ export class PreviewManager {
     const defaultCamera = activeDeviceMap.camera;
     const defaultMicrophone = activeDeviceMap.microphone;
     const defaultSpeaker = activeDeviceMap.speaker;
-    this.storage.setItem("session-state", {
+    const backgroundType = this.backgroundType.value;
+    const blurLevel = this.blurLevel.value;
+    const virtualBackgroundUrl = this.virtualBackgroundUrl.value;
+    console.log(
+      "updateStateToStorage",
+      backgroundType,
+      blurLevel,
+      virtualBackgroundUrl,
+    );
+    this.storage?.setItem("session-state", {
       isCameraEnabled: cameraEnabled,
       isMicrophoneEnabled: microphoneEnabled,
+      backgroundType,
+      blurLevel,
+      virtualBackgroundUrl,
       defaultCamera,
       defaultMicrophone,
       defaultSpeaker,
     });
   }
+
+  private blurRadiusMap = {
+    none: 0,
+    light: 8,
+    medium: 15,
+    strong: 22,
+  };
+
+  private applyVirtualBackgroundProcessor = async (
+    url: string,
+  ): Promise<ProcessorWrapper<BackgroundOptions>> => {
+    console.log(
+      `[PreviewProvider] Creating virtual background processor with URL: ${url}`,
+    );
+    return VirtualBackground(url);
+  };
+
+  private applyBlurProcessor = async (
+    level: PreviewBlurLevel,
+  ): Promise<ProcessorWrapper<BackgroundOptions> | null> => {
+    if (level === null) {
+      console.log("[PreviewProvider] No blur level set, skipping processor.");
+      return null;
+    }
+
+    const radius = this.blurRadiusMap[level];
+    console.log(
+      `[PreviewProvider] Creating blur processor with radius: ${radius}`,
+    );
+
+    return BackgroundBlur(radius);
+  };
+
+  applyProcessorToTrack = async (
+    track: LocalTrack<Track.Kind>,
+  ): Promise<void> => {
+    if (!supportsBackgroundProcessors) return;
+
+    const level = this.blurLevel.value;
+    const type = this.backgroundType.value;
+    const url = this.virtualBackgroundUrl.value;
+
+    // Stop the existing processor
+    await track.stopProcessor();
+    console.log("[PreviewProvider] Stopped any existing processor");
+
+    let processor: ProcessorWrapper<BackgroundOptions> | null = null;
+
+    if (type === "blur" && level) {
+      processor = await this.applyBlurProcessor(level);
+    } else if (type === "virtual" && url) {
+      processor = await this.applyVirtualBackgroundProcessor(url);
+    }
+
+    if (processor) {
+      console.log("[PreviewProvider] Applying processor", processor);
+      await track.setProcessor(processor);
+      console.log("[PreviewProvider] Processor applied to track");
+    } else {
+      console.log(
+        "[PreviewProvider] No processor was created, skipping application",
+      );
+    }
+  };
+
+  private applyProcessor = async () => {
+    const tracks = this.tracks.value.filter(
+      (track) => track.kind === Track.Kind.Video,
+    );
+    for (const track of tracks) {
+      await this.applyProcessorToTrack(track);
+    }
+  };
+
+  removeFilters = async () => {
+    this.backgroundType.next("none");
+    this.blurLevel.next("none");
+    this.virtualBackgroundUrl.next("none");
+    this.updateStateToStorage();
+    await this.applyProcessor();
+  };
+
+  updateBlurLevel = async (level: PreviewBlurLevel | "none" = "none") => {
+    this.blurLevel.next(level);
+    this.backgroundType.next("blur");
+    this.updateStateToStorage();
+    await this.applyProcessor();
+  };
+
+  updateVirtualBackgroundUrl = async (url: string | "none" = "none") => {
+    this.virtualBackgroundUrl.next(url);
+    this.backgroundType.next("virtual");
+    this.updateStateToStorage();
+    await this.applyProcessor();
+  };
 
   private async getDevices() {
     const audioInput = await Room.getLocalDevices("audioinput");
@@ -68,8 +193,8 @@ export class PreviewManager {
     const devices = await this.getDevices();
     const activeDeviceMap = this.activeDeviceMap.value;
 
-    const audio = devices.audioInput
-    const video = devices.videoInput
+    const audio = devices.audioInput;
+    const video = devices.videoInput;
     const videoDevice = video[0];
     const audioDevice = audio[0];
 
@@ -191,9 +316,11 @@ export class PreviewManager {
   async switchCamera(deviceId: string) {
     return navigator.locks.request(this.lockKey, async () => {
       if (!deviceId) return;
+
       const videoTrack = this.tracks.value.find(
         (track) => track.kind === Track.Kind.Video,
       );
+
       if (videoTrack) {
         await this.stopTrack(videoTrack);
 
@@ -201,14 +328,25 @@ export class PreviewManager {
           this.tracks.value.filter((track) => track !== videoTrack),
         );
       }
-      const newTrack = await this.room.localParticipant.createTracks({
+
+      const newTracks = await this.room.localParticipant.createTracks({
         video: { deviceId: { exact: deviceId } },
       });
-      this.tracks.next([...this.tracks.value, ...newTrack]);
+
+      const newVideoTrack = newTracks.find(
+        (track) => track.kind === Track.Kind.Video,
+      );
+
+      if (newVideoTrack) {
+        await this.applyProcessorToTrack(newVideoTrack);
+        this.tracks.next([...this.tracks.value, newVideoTrack]);
+      }
+
       this.activeDeviceMap.next({
         ...this.activeDeviceMap.value,
         camera: deviceId,
       });
+
       this.updateStateToStorage();
     });
   }

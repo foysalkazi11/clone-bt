@@ -3,7 +3,7 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import useNavigation from "hooks/useNavigation";
 import React, { useEffect, useState } from "react";
 import styles from "./page.module.scss";
-import { SpaceAccessEnum } from "@type/graphql";
+import { SpaceAccessEnum, MediaDataType } from "@type/graphql";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import Comments from "./partials/Comments";
 import { z } from "zod";
@@ -48,10 +48,10 @@ const mediaEditDefault: TMediaEdit = {
 };
 
 const MediaDetails = ({ params, searchParams }: PageProps) => {
-  const panelType = searchParams.panel;
-  const archiveId = params.archiveId || searchParams.archiveId;
+  const shelfId = params.shelfId || searchParams.shelfId;
   const mediaId = params.mediaId || searchParams.mediaId;
-  const [toggleTab, setToggleTab] = useState(true);
+  const defaultPanel = searchParams.defaultPanel;
+  const [toggleTab, setToggleTab] = useState(defaultPanel !== "comments");
   const [isAccessView, setIsAccessView] = useState(false);
   const [accessType, setAccessType] = useState<SpaceAccessEnum>(
     SpaceAccessEnum.Public,
@@ -60,7 +60,6 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
   const [groups, setGroups] = useState<any[]>([]);
   const { onMediaUpdate: updateAMediaData, loading: mediaDateEditLoading } =
     useToUpdateMediaData();
-  console.log(archiveId, mediaId);
 
   const methods = useForm({
     resolver: zodResolver(mediaEditSchema),
@@ -164,14 +163,16 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
             toggler={toggleTab}
             setTogglerFunc={setToggleTab}
             leftToggleHeading="Details"
-            rightToggleHeading="Comments"
+            rightToggleHeading="Stream"
             headingStyle={{
               padding: "15px 5px",
             }}
           />
           {toggleTab ? (
             <MediaInlineEdit
-              media={media}
+              media={media as MediaDataType}
+              shelfId={shelfId}
+              mediaId={mediaId}
               thumbnail={thumbnail}
               setIsAccessView={setIsAccessView}
             />
@@ -183,93 +184,6 @@ const MediaDetails = ({ params, searchParams }: PageProps) => {
           )}
         </>
       )}
-
-      {/* <Tabs
-        centered
-        ariaLabel="Media details"
-        initialTab={panelType === "comments" ? 1 : 0}
-        layout={
-          <MediaDetailsHeader
-            icon={icon}
-            thumbnail={thumbnail}
-            name={media?.name || ""}
-            userImage={userImage || ""}
-            userName={userName || ""}
-            isPrivate={mediaVersion?.access === SpaceAccessEnum.Private}
-          />
-        }
-        tabs={[
-          {
-            label: "Info",
-            content: (
-              <div>
-                <div className={styles.mediaDetailsContainer}>
-                  <div>
-                    <h4 className={styles.mediaDetailsContainer__title}>
-                      Description
-                    </h4>
-                    <p
-                      className={styles.mediaDetailsContainer__descriptionBody}
-                    >
-                      {media?.description}
-                    </p>
-                  </div>
-                  {media?.tags && media?.tags?.length > 0 && (
-                    <div>
-                      <h4 className={styles.mediaDetailsContainer__title}>
-                        Tags
-                      </h4>
-                      <div
-                        className={styles.mediaDetailsContainer__tagsContainer}
-                      >
-                        {media?.tags?.map((tag, index) => (
-                          <Tag key={tag} text={tag} />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                   <div>
-                    <h4 className={styles.mediaDetailsContainer__title}>
-                      Pricing
-                    </h4>
-                    <div
-                      className={styles.mediaDetailsContainer__pricingContainer}
-                    >
-                      <Textfield
-                        label="Cost"
-                        readOnly
-                        value={media?.pricing?.cost}
-                      />
-                      <Textfield
-                        label="Discount"
-                        readOnly
-                        value={media?.pricing?.discount}
-                      />
-                    </div>
-                  </div> 
-                  <div>
-                    <h4 className={styles.mediaDetailsContainer__title}>
-                      Properties
-                    </h4>
-                    <div>
-                      <MediaInfo info={getMediaMetadata(media)} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ),
-          },
-          {
-            label: "Comments",
-            content: (
-              <Comments
-                version={media?._id || ""}
-                mediaName={media?.name || ""}
-              />
-            ),
-          },
-        ]}
-      /> */}
     </FormProvider>
   );
 };

@@ -1,16 +1,6 @@
 "use client";
-import { faCode, faGripLines, faTimes } from "@fortawesome/pro-light-svg-icons";
-import {
-  faArrowTurnDownRight,
-  faBold,
-  faDash,
-  faItalic,
-  faListOl,
-  faListUl,
-  faQuoteRight,
-  faSend,
-  faStrikethrough,
-} from "@fortawesome/pro-regular-svg-icons";
+
+import { faDash, faSend } from "@fortawesome/pro-regular-svg-icons";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
@@ -48,7 +38,11 @@ import useEditorResize from "./hooks/useEditorResize";
 import Tippy from "library/tippy";
 import useImageUpload from "./hooks/useImageUpload";
 import ContentPreview from "./partials/ContentPreview";
-import { ContentFragment, MediaContentFragment } from "@type/graphql";
+import {
+  ContentFragment,
+  MediaContentFragment,
+  RoleAccessEnum,
+} from "@type/graphql";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
@@ -59,6 +53,7 @@ import { uploadFile } from "utils/image/uploadFile";
 import Toolbar from "./partials/Toolbar";
 import { getMediaType } from "./partials/Toolbar/_File";
 import { useUser } from "context/Auth.context";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 export interface MessageContent {
   content: string;
@@ -86,8 +81,14 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const { id, draftKeys, onClick, placeholder, loading = false } = props;
     const searchParams = useSearchParams();
     const shareId = searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
-    const { id: userId } = useUser();
+    const user = useUser();
     const { id: space } = useSpace();
+    const { currentLibraryAccess } = useUserRoleAccess();
+    const disableMessageFrom =
+      user?.id === "" ||
+      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na ||
+      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Read ||
+      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Edit;
 
     // const { contents, setContents, onContentsUpload } = useContents(id);
     const [contents, setContents] = useState<ContentFragment[]>([]);
@@ -191,7 +192,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         ? localStorage.getItem("tiptap:" + draftKey)
         : "";
     const editor = useEditor({
-      // editable: !userId,
+      editable: !disableMessageFrom,
       content: storedText ? JSON.parse(storedText) : "",
       extensions: [
         StarterKit.configure({}),
@@ -344,7 +345,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       <Fragment>
         <div
           className={`${styles.editor} ${isMd && styles.editor__positionFixed}`}
-          style={{ background: "red" }}
           onDragEnter={() => editor?.chain().focus()}
         >
           <div
@@ -356,43 +356,47 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           >
             <FontAwesomeIcon icon={faDash} size="xl" />
           </div>
-          <EditorContent
-            id={id}
-            data-testid={id}
-            editor={editor}
-            // Adjusting the height based on the availability of images
-            style={{
-              height: isMd ? `${height}px` : "auto",
-              maxHeight: isMd
-                ? "auto"
-                : contents.length > 0
-                  ? "calc(15.6250rem - 60px)"
-                  : "15.6250rem",
-            }}
-            // style={{ height: `${height}px` }}
-            className={styles.editor__field}
-            onClick={() => !editor.isFocused && editor.chain().focus()}
-            onKeyDown={onEnterPress}
-          />
-          {contents?.length ? (
-            <section className={styles.images}>
-              {contents.map((content, idx) => (
-                <ContentPreview
-                  key={idx}
-                  content={content}
-                  setContents={setContents}
-                  onRemoveFile={onRemoveFile}
-                />
-              ))}
-            </section>
-          ) : null}
-          <Toolbar
-            id={id}
-            loading={loading}
-            editor={editor}
-            onSubmit={onSubmit}
-            onUpload={onContentsUpload}
-          />
+          <div
+            className={` ${disableMessageFrom ? "opacity-80 cursor-not-allowed" : ""}`}
+          >
+            <EditorContent
+              id={id}
+              data-testid={id}
+              editor={editor}
+              contentEditable={!disableMessageFrom}
+              style={{
+                height: isMd ? `${height}px` : "auto",
+                maxHeight: isMd
+                  ? "auto"
+                  : contents.length > 0
+                    ? "calc(15.6250rem - 60px)"
+                    : "15.6250rem",
+              }}
+              className={`${styles.editor__field}`}
+              onClick={() => !editor.isFocused && editor.chain().focus()}
+              onKeyDown={onEnterPress}
+            />
+            {contents?.length ? (
+              <section className={styles.images}>
+                {contents.map((content, idx) => (
+                  <ContentPreview
+                    key={idx}
+                    content={content}
+                    setContents={setContents}
+                    onRemoveFile={onRemoveFile}
+                  />
+                ))}
+              </section>
+            ) : null}
+            <Toolbar
+              id={id}
+              loading={loading}
+              editor={editor}
+              onSubmit={onSubmit}
+              onUpload={onContentsUpload}
+              disabled={disableMessageFrom}
+            />
+          </div>
         </div>
         <div
           className={`${styles.editorPaddingBoxWhenFixed} ${isMd && styles.editorPaddingBoxWhenFixed__isMobile} ${

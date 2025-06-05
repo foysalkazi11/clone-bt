@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Fragment, useMemo, useState } from "react";
+import React, { act, Fragment, useMemo, useState } from "react";
 import Sprint from "./partials/sprints/Sprint";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_SPRINTS } from "@graphql/tasks.graphql";
@@ -19,10 +19,14 @@ import TaskMenu from "@atomic/pages/toolbox/tasks/partials/Menu";
 import { faLightbulbGear } from "@fortawesome/pro-regular-svg-icons";
 import {
   DndContext,
+  DragEndEvent,
+  KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 
 const BacklogPanel = ({ params }: { params: Params & { project: string } }) => {
   const [open, setOpen] = useState(false);
@@ -41,10 +45,17 @@ const BacklogPanel = ({ params }: { params: Params & { project: string } }) => {
         distance: 8,
       },
     }),
+    useSensor(TouchSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
-  const onDragEnd = (event: any) => {};
   const onDragStart = (event: any) => {};
   const onDragOver = (event: any) => {};
+  const onDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    console.log({ active, over });
+  };
   return (
     <Fragment>
       <AddQueue

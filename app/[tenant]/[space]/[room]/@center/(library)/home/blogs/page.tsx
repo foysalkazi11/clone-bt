@@ -1,265 +1,153 @@
 "use client";
-import React, { Fragment, useState } from "react";
-import styles from "./page.module.scss";
+import React, { Fragment, useMemo, useState } from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { faEye, faMessageLines } from "@fortawesome/pro-solid-svg-icons";
-import {
-  faClose,
-  faEllipsisV,
-  faNewspaper,
-  faTableCellsLarge,
-} from "@fortawesome/pro-light-svg-icons";
+import { faBars, faGrid2 } from "@fortawesome/pro-regular-svg-icons";
+import { faEllipsisV } from "@fortawesome/pro-light-svg-icons";
 import { useQuery } from "@apollo/client";
-import {
-  GET_BLOG,
-  GET_FEATURED_BLOG,
-  GET_LATEST_BLOG,
-  GET_POPULAR_BLOGS,
-  GET_SPACE_BLOGS,
-} from "@graphql/blog.graphql";
-import { BLOG_PLACEHOLDER } from "data/placeholder";
-import { format, parseISO } from "date-fns";
-import Link from "next/link";
+import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import { GetAllFeaturedBlogsQuery } from "@type/graphql";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
-import { getAvatarPath } from "configs/images";
-import { useParams, useRouter } from "next/navigation";
+import {
+  BlogTypeEnum,
+  FileBundleSortEnum,
+  GetAllFeaturedBlogsQuery,
+  SmartCollectionEnum,
+} from "@type/graphql";
+import { useRouter, useSearchParams } from "next/navigation";
+import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
+import SortBy from "@atomic/molecules/SortBy/SortBy.component";
+import Blog from "./partials/Blog";
+import { parseISO } from "date-fns";
+import { useBlogFilters } from "@atomic/pages/toolbox/posts/hooks/useBlogFilter";
+import Select from "@atomic/pages/toolbox/tasks/partials/forms/Select";
+import {
+  getCollections,
+  getPostType,
+  getStatus,
+} from "@atomic/pages/toolbox/posts/data/filter";
+import { GET_USER_LIST } from "@graphql/user.graphql";
+import DateRangePicker from "@atomic/ui/forms/date-range";
+import UserSelect from "@atomic/ui/users/Select";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
-const BlogHub = () => {
-  const [activeTab, setActiveTab] = useState<"news" | "cards">("cards");
-  const navigate = useNavigation();
+const BlogHub = ({ params }: { params: Params }) => {
   const router = useRouter();
-  const { data: featured } = useQuery(GET_FEATURED_BLOG, {
-    variables: {
-      input: {
-        limit: 1,
-      },
-    },
-  });
-  const { data: popular } = useQuery(GET_POPULAR_BLOGS, {
-    variables: {
-      input: {
-        limit: 4,
-      },
-    },
-  });
-  const { data: latest } = useQuery(GET_LATEST_BLOG, {
-    variables: {
-      input: {
-        limit: 2,
-      },
-    },
-  });
+  const navigate = useNavigation();
+  const { filters, dispatch } = useBlogFilters();
+  console.log(filters);
 
-  const { data: allBlogs } = useQuery(GET_SPACE_BLOGS, {
+  const [view, setView] = useState<"list" | "card">("card");
+
+  const { data } = useQuery(GET_SPACE_BLOGS, {
     variables: {
       input: {
         forCard: true,
         spaceId: "home",
         limit: 20,
+        filter: {
+          searchTerm: filters.search,
+          blogType: filters.type,
+          userId: filters.user,
+          smartCollection: filters.collection,
+        },
       },
     },
   });
-  const featuredBlog = featured?.getAllFeaturedBlogs.blogs[0]!;
+
   return (
     <Fragment>
-      <header className={styles.header}>
-        <div className="flex items-center gap-4">
-          <IconButton
-            icon={faClose}
-            variant="outline"
-            onClick={() =>
-              router.push(
-                navigate.toSpace({
-                  page: routes.library.stream,
-                  keepContext: true,
-                }),
-              )
-            }
+      <Actionbar
+        title="Blogs"
+        titlePrefix={
+          <Icon
+            icon={faMessageEdit}
+            size={24}
+            color="primary"
+            className="mr-2"
           />
-          <h2 className={styles.header__title}>
-            <Icon icon={faMessageEdit} color="primary" />
-            Blogs
-          </h2>
-        </div>
-        {/* <div className={styles.tab}>
-          <button
-            className={activeTab === "news" ? styles.active : ""}
-            onClick={() => setActiveTab("news")}
-          >
-            <Icon icon={faNewspaper} size={20} />
-            News
-          </button>
-          <button
-            className={activeTab === "cards" ? styles.active : ""}
-            onClick={() => setActiveTab("cards")}
-          >
-            <Icon icon={faTableCellsLarge} size={20} />
-            Cards
-          </button>
-        </div> */}
+        }
+        onCustomBack={() => {
+          router.push(
+            navigate.toSpace({
+              page: routes.library.stream,
+              keepContext: true,
+            }),
+          );
+        }}
+      >
         <IconButton icon={faEllipsisV} variant="outline" />
-      </header>
-      {activeTab === "news" ? (
-        <div className="px-4 py-4">
-          <div className="flex gap-4">
-            <section className="w-1/2">
-              <h3 className={styles.hub__heading}>Featured</h3>
-              <Card
-                height="100%"
-                {...featuredBlog}
-                href={navigate.toSpace({
-                  page: routes.library.blogs,
-                  extension: [featuredBlog?._id],
-                })}
-              />
-            </section>
-            <section className="w-1/2">
-              <h3 className={styles.hub__heading}>Popular</h3>
-              <ul className="flex flex-col gap-3">
-                {popular?.getAllPopularBlogs.blogs.map((blog) => (
-                  <List
-                    key={blog._id}
-                    {...blog}
-                    href={navigate.toSpace({
-                      page: routes.library.blogs,
-                      extension: [blog._id],
-                    })}
-                    // className="mb-3 last:mb-0"
-                  />
-                ))}
-              </ul>
-            </section>
+      </Actionbar>
+      <section className="p-6 scrollbar scrollbar-1 overflow-auto">
+        <div className="flex justify-between items-center">
+          <span>{data?.getAllSpaceBlogs.total} Results</span>
+          <div>
+            <Icon icon={faBars} className="mr-2" />
+            <Icon icon={faGrid2} color="primary" />
           </div>
-          <section className="mt-4">
-            <h3 className={styles.hub__heading}>Latest</h3>
-            <ul className="columns-3">
-              {latest?.getAllRecentBlogs.blogs.map((blog) => (
-                <Card
-                  key={blog._id}
-                  {...blog}
-                  href={navigate.toSpace({
-                    page: routes.library.blogs,
-                    extension: [blog._id],
-                  })}
-                />
-              ))}
-            </ul>
-          </section>
+          <SortBy sortBy={FileBundleSortEnum.Ascending} onChange={() => {}} />
         </div>
-      ) : (
-        <div className={styles.all}>
-          <ul>
-            {allBlogs?.getAllSpaceBlogs.blogs.map((blog) => (
-              <Card
-                key={blog._id}
-                {...blog}
-                href={navigate.toSpace({
-                  page: routes.library.blogs,
-                  extension: [blog._id, "comments"],
-                })}
-              />
-            ))}
-          </ul>
+        <div className="flex flex-wrap gap-2 my-6">
+          {filters.date.startDate && filters.date.endDate && (
+            <DateRangePicker
+              inputClassName="p-2"
+              value={filters.date}
+              onChange={(date) => dispatch({ type: "SET_DATE", payload: date })}
+            />
+          )}
+          {filters.type && (
+            <Select
+              className="bg-gray-100 py-2 px-2"
+              options={getPostType()}
+              value={filters.type}
+              onChange={(type) =>
+                dispatch({ type: "SET_TYPE", payload: type as BlogTypeEnum })
+              }
+            />
+          )}
+          {filters.status.length > 0 && (
+            <Select
+              className="bg-gray-100 py-2 px-2"
+              options={getStatus()}
+              value={filters.status[0]}
+            />
+          )}
+          {filters.user && (
+            <UserSelect
+              className="p-2 bg-gray-100 "
+              value={filters.user}
+              onChange={(user) => dispatch({ type: "SET_USER", payload: user })}
+            />
+          )}
+          {filters.collection && (
+            <Select
+              className="p-2 bg-gray-100 "
+              options={getCollections()}
+              value={filters.collection}
+              onChange={(colletion) =>
+                dispatch({
+                  type: "SET_COLLECTION",
+                  payload: colletion as SmartCollectionEnum,
+                })
+              }
+            />
+          )}
         </div>
-      )}
+        <ul className="grid grid-cols-3 gap-4">
+          {data?.getAllSpaceBlogs.blogs.map((blog) => (
+            <Blog
+              key={blog._id}
+              {...blog}
+              href={navigate.toSpace({
+                page: routes.library.blogs,
+                extension: [blog._id, "comments"],
+              })}
+            />
+          ))}
+        </ul>
+      </section>
     </Fragment>
-  );
-};
-
-type ListProps = BlogFragment & { href: string; className?: string };
-const List = (props: ListProps) => {
-  const { href, title, description, coverImage, approveStatus, className } =
-    props;
-  return (
-    <li className={className}>
-      <Link href={href} className="h-20 flex gap-3 overflow-hidden">
-        <img
-          src={coverImage || BLOG_PLACEHOLDER}
-          alt={title}
-          className="h-full w-20 object-cover rounded-xl"
-        />
-        <div className={styles["list__content"]}>
-          <div className={styles["list__header"]}>
-            <span className={styles["list__date"]}>
-              {approveStatus?.publishedAt
-                ? format(parseISO(approveStatus?.publishedAt), "MMM d, yyyy")
-                : ""}
-            </span>
-            <h2 className="line-clamp-1 font-semibold text-sm">{title}</h2>
-          </div>
-          <p className="line-clamp-2 text-xs ">{description}</p>
-        </div>
-      </Link>
-    </li>
-  );
-};
-
-type CardProps = BlogFragment & {
-  height?: string;
-  href: string;
-};
-const Card = (props: CardProps) => {
-  const {
-    height = "9.3750rem",
-    title,
-    description,
-    coverImage,
-    commentCounts,
-    viewCounts,
-    createdAt,
-    author,
-  } = props;
-
-  const params = useParams<Params>();
-  // const date = format(parseISO(approveStatus?.publishedAt), "MM dd, yy");
-
-  return (
-    <Link href={props.href}>
-      <div className={styles["card"]}>
-        <div className={styles["card__image-container"]} style={{ height }}>
-          <img
-            src={coverImage || BLOG_PLACEHOLDER}
-            alt={title}
-            className={styles["card__image"]}
-          />
-        </div>
-        <div className={styles["card__content"]}>
-          <h2 className={`${styles["card__title"]} line-clamp-1`}>{title}</h2>
-          <p className={`${styles["card__description"]} line-clamp-2`}>
-            {description}
-          </p>
-          <div className={styles["card__footer"]}>
-            <div className="flex items-center gap-1">
-              <Avatar
-                src={getAvatarPath(params.tenant, author?._id!, {
-                  domain: true,
-                })}
-                size={20}
-              />
-              <span className={styles["card__date"]}>
-                {createdAt ? format(parseISO(createdAt), "MMM d, yyyy") : ""}
-              </span>
-            </div>
-            <div className={styles.card__summary}>
-              <span>
-                <Icon icon={faMessageLines} className="mr-1" size={16} />
-                {commentCounts}
-              </span>
-              <span>
-                <Icon icon={faEye} className="mr-1" size={16} />
-                {viewCounts}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Link>
   );
 };
 

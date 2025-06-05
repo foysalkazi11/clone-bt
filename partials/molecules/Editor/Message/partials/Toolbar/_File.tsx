@@ -22,10 +22,11 @@ export interface FileState {
 interface FileToolProps {
   id?: string;
   onContentsUpload: ReturnType<typeof useContents>["onContentsUpload"];
+  disabled?: boolean;
 }
 
 const FileTool = (props: FileToolProps) => {
-  const { onContentsUpload } = props;
+  const { onContentsUpload, disabled } = props;
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -39,10 +40,25 @@ const FileTool = (props: FileToolProps) => {
   return (
     <Tippy content="Files">
       <div className={styles.upload}>
-        <label htmlFor={id} className={getBtnClass()}>
+        <label
+          htmlFor={id}
+          className={getBtnClass(false, "", disabled)}
+          style={{
+            pointerEvents: disabled ? "none" : "auto",
+            cursor: disabled ? "not-allowed" : "pointer",
+          }}
+        >
           <Icon icon={faFilePlus} size={13} />
         </label>
-        <input ref={fileRef} type="file" id={id} multiple onChange={onUpload} />
+        <input
+          ref={fileRef}
+          type="file"
+          id={id}
+          multiple
+          onChange={onUpload}
+          disabled={disabled}
+          style={{ display: "none" }}
+        />
       </div>
     </Tippy>
   );

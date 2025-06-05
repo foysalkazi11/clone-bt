@@ -20,7 +20,7 @@ import {
   useDmMeetNotifications,
 } from "@av-meetup-react/hooks";
 
-const useJoinMeetup = () => {
+const useJoinMeetup = (meetId?: string) => {
   const { actions, service } = useMeetup();
   const { actions: previewActions } = usePreview();
   const { space, room, meetup: meetupId } = useParams();
@@ -35,62 +35,31 @@ const useJoinMeetup = () => {
   const chatId = queryParams.get("chatId");
   const email = queryParams.get("email");
   const passcode = queryParams.get("passcode");
-  const meetup = meetupId || queryParams.get("meetupId");
+  const meetup = meetId || meetupId || queryParams.get("meetupId");
   const isRoom = room !== "room";
   const socket = useMeetupGuestSocket();
   const { currentMeetup } = currentMeetups;
   const hasJoinedRef = React.useRef(false);
 
-  // // Listener for join request acceptance
-  // useMeetupGuestSocketListener("join-request-accepted", async (data) => {
-  //   console.log("Join request accepted:", data);
-  //   if (hasJoinedRef.current) return; // Skip if already joined
-  //   if (!meetup) return notification("error", "Meetup not found");
-  //   if (!passcode) return notification("error", "passcode not found");
-  //   try {
-  //     hasJoinedRef.current = true; // Mark as joined before the async operation
-  //     await actions.joinMeetupAsGuest({
-  //       email: data.email,
-  //       id: (meetup as string) || "",
-  //       passcode,
-  //     });
-  //     updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
-  //   } catch (error) {
-  //     hasJoinedRef.current = false; // Reset if join fails
-  //   }
-  // });
+  const handleLeaveMeetup = async () => {
+    try {
+      await actions.leaveMeetup();
+      await actions.disableCamera();
+      await actions.disableMicrophone();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  const handleEndMeetupForAll = async () => {
+    try {
+      await actions.exitForAll((meetup as string) || "");
+      await actions.disableCamera();
+      await actions.disableMicrophone();
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
-  // // Listener for join request denial
-  // useMeetupGuestSocketListener("join-request-denied", (data) => {
-  //   try {
-  //     console.log("Join request denied:", data);
-  //     notification("error", "Join request denied");
-  //     handleRedirect();
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // });
-  // const handleMeetInitiated = (data: any) => {
-  //   alert(`Meeting Initiated: ${JSON.stringify(data)}`);
-  //   console.log("Events received from Direct Call dm meet Notification", data);
-  // };
-
-  // useDirectCallNotifications({
-  //   callbacks: {
-  //     onMeetInitiated: handleMeetInitiated,
-  //   },
-  // });
-  //     useDmMeetNotifications({
-  //     callbacks: {
-  //        onMeetInitiated: (data) => console.log("Meet Initiated with ID:", data.id),
-
-  //     },
-  //   });
-  // const { triggerEvent } = useDmMeetNotifications({
-  //     callbacks: {
-  //       onMeetInitiated: (data) => console.log("Meet Initiated:", data),
-  //     },
-  //   });
   const handleRedirect = React.useCallback(() => {
     if (chatId) {
       if (meetupCalling?.calling) {
@@ -151,14 +120,17 @@ const useJoinMeetup = () => {
   // handle joining meetup
   const handleJoinMeet = React.useCallback(async () => {
     setLoading(true);
-    if (!meetup) return notification("error", "Meetup not found");
+    if (!meetup) {
+      // return notification("error", "Meetup not found");
+      throw new Error("Meetup not found");
+    }
     // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
     try {
       await previewActions.exitPreview();
-    await actions.joinMeetup(
-  (meetup as string) || "",
-  (space as string) || "",
-);
+      await actions.joinMeetup(
+        (meetup as string) || "",
+        (space as string) || "",
+      );
       // setJoin(true);
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       handleUpdateMeetStatus({
@@ -177,7 +149,9 @@ const useJoinMeetup = () => {
         "error",
         error?.response?.data?.message || "Not able to join meeting",
       );
-      handleRedirect();
+      throw error;
+
+      // handleRedirect();
     }
   }, [
     meetup,
@@ -187,31 +161,30 @@ const useJoinMeetup = () => {
     updateUserMeetupStatus,
     handleUpdateMeetStatus,
     id,
-    handleRedirect,
   ]);
 
   const handleJoinMeetForGuest = React.useCallback(async () => {
-    // console.log(
-    //   "handleJoinMeetForGuest",
-    //   meetup,
-    //   email,
-    //   currentMeetup?.session?._id,
-    // );
+    if (!meetup) {
+      // notification("error", "Meetup not found");
+      throw new Error("Meetup not found");
+    }
+    if (!email) {
+      // notification("error", "Guest email not found");
+      throw new Error("Guest email not found");
+    }
+    if (!currentMeetup?.session?._id) {
+      // notification("error", "Meetup session timed out");
+      throw new Error("Meetup session timed out");
+    }
 
-    if (!meetup) return notification("error", "Meetup not found");
-    if (!email) return notification("error", "Guest email not found");
-    if (!currentMeetup?.session?._id)
-      return notification("error", "Meetup session timed out");
     setLoading(true);
     try {
-      // console.log("calling requestToJoinMeetup");
-
       await socket.requestToJoinMeetup({
         meetup: (meetup as string) || "", // The unique identifier of the meetup
         email, // Guest's email address
         session: currentMeetup?.session?._id, // Session identifier
       });
-
+      updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
       setLoading(false);
     } catch (error: any) {
       console.log(error);
@@ -220,11 +193,25 @@ const useJoinMeetup = () => {
         "error",
         error?.response?.data?.message || "Not able to join meeting",
       );
+      throw error;
       // handleRedirect();
     }
-  }, [meetup, email, currentMeetup?.session?._id, socket]);
+  }, [
+    meetup,
+    email,
+    currentMeetup?.session?._id,
+    socket,
+    updateUserMeetupStatus,
+  ]);
 
-  return { loading, handleJoinMeet, handleRedirect, handleJoinMeetForGuest };
+  return {
+    loading,
+    handleJoinMeet,
+    handleRedirect,
+    handleJoinMeetForGuest,
+    handleLeaveMeetup,
+    handleEndMeetupForAll,
+  };
 };
 
 export default useJoinMeetup;

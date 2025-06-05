@@ -11,7 +11,6 @@ import Select, {
 } from "@atomic/pages/toolbox/tasks/partials/forms/Select";
 import getOptions from "@atomic/pages/toolbox/tasks/utils/getOptions";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
-import { GET_MENTION_SUGGESTION } from "@graphql/mentions.graphql";
 import { GET_MY_SPACES } from "@graphql/space.graphql";
 import { GET_ALL_SPRINTS, GET_ALL_STORY } from "@graphql/tasks.graphql";
 import { GET_USER_LIST } from "@graphql/user.graphql";

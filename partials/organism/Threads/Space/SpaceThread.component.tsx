@@ -10,7 +10,11 @@ import {
 } from "@atomic/molecules/Post/Post.component";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { useParams, useSearchParams } from "next/navigation";
-import { HubMessageFilterTypeEnum, MessageOrderType } from "@type/graphql";
+import {
+  HubMessageFilterTypeEnum,
+  MessageOrderType,
+  RoleAccessEnum,
+} from "@type/graphql";
 import usePost from "../hooks/usePost";
 import useDelete from "../hooks/useDelete";
 import useReaction from "../hooks/useReaction";
@@ -31,9 +35,15 @@ import {
   GET_SPACE_MESSAGES,
   SUBSCRIBE_HUB_MESSAGE,
 } from "@graphql/thread.graphql";
-import { Streams } from "@atomic/organism/Streams/Streams.component";
+import {
+  NotShowMessage,
+  Streams,
+} from "@atomic/organism/Streams/Streams.component";
 import { getTenantImage } from "configs/images";
 import Picture from "@atomic/atoms/Picture.component";
+import useSpaceMessage from "hooks/api/useSpaceMessage";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { useUser } from "context/Auth.context";
 
 type TSpaceThread = {
   showThreadHeader?: boolean;
@@ -90,40 +100,35 @@ const SpaceThread = ({
     hubMessageFilterType,
   };
 
-  console.log(hubMessageFilterType);
+  const { data, loading, fetchMore, subscribeToMore, client } = useSpaceMessage(
+    variables,
+    true,
+    (data) => {
+      /**
+       * To navigate to the pointed message at the first page render
+       * After displaying the message by scrollIntoView from the first page the pagination should work as it is
+       * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
+       **/
+      if (data.listMessagesForSpace.isFirstPage && messagePointer) {
+        postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
+        postsRef.current[messagePointer]?.scrollIntoView({
+          behavior: "auto",
+          block: "center",
+        });
+        return;
+      }
 
-  const { data, loading, fetchMore, subscribeToMore, client } = useQuery(
-    GET_SPACE_MESSAGES,
-    {
-      variables,
-      notifyOnNetworkStatusChange: true,
-      onCompleted(data) {
-        /**
-         * To navigate to the pointed message at the first page render
-         * After displaying the message by scrollIntoView from the first page the pagination should work as it is
-         * From the second page initialFetch should be set to false so that message is not pointed again on each fetch
-         **/
-        if (data.listMessagesForSpace.isFirstPage && messagePointer) {
-          postsRef.current[messagePointer].style.backgroundColor = "#fff8f6";
-          postsRef.current[messagePointer]?.scrollIntoView({
-            behavior: "auto",
-            block: "center",
-          });
-          return;
-        }
-
-        /**
-         * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
-         * It keeps fetching until to the last position of the list
-         * We want to restrict that, It should fetch one page at a time unless we reach the last position
-         */
-        if (prevPosition.current) {
-          postsRef.current[prevPosition.current]?.scrollIntoView({
-            behavior: "instant",
-            block: "end",
-          });
-        }
-      },
+      /**
+       * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
+       * It keeps fetching until to the last position of the list
+       * We want to restrict that, It should fetch one page at a time unless we reach the last position
+       */
+      if (prevPosition.current) {
+        postsRef.current[prevPosition.current]?.scrollIntoView({
+          behavior: "instant",
+          block: "end",
+        });
+      }
     },
   );
 
@@ -132,6 +137,8 @@ const SpaceThread = ({
   const [showDrawer, setShowDrawer] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [topElement, setTopElement] = useState<number | null>(null);
+  const user = useUser();
+  const { isNotShowUserMessage } = useUserRoleAccess();
 
   const onSubscribe = useSubscribe(spaceSlug, subscribeToMore);
   const { topRef, bottomRef } = usePagination(
@@ -141,7 +148,7 @@ const SpaceThread = ({
     prevPosition,
   );
 
-  const posts = data?.listMessagesForSpace.items || [];
+  const posts = data?.items || [];
 
   const onReply = (post: TSelectedMessage, type?: "STATUS" | "MEET") => {
     if (isHome) {
@@ -221,31 +228,11 @@ const SpaceThread = ({
 
   const onFeedScroll = () => {
     setHero(false);
-    // if (!wrapperRef.current) return;
-    // const listItems = Array.from(
-    //   wrapperRef.current.children,
-    // ) as HTMLDivElement[];
-    // const scrollTop = wrapperRef.current.scrollTop;
-
-    // let closestElementIndex: number | null = null;
-    // let closestDistance = Infinity;
-
-    // // Iterate through list items and find the one closest to the top
-    // for (let i = 0; i < listItems.length; i++) {
-    //   const item = listItems[i];
-    //   const itemTop = item.offsetTop - scrollTop;
-
-    //   // Find the item that is closest to the top of the scrollable container
-    //   if (itemTop >= 0 && itemTop < closestDistance) {
-    //     closestElementIndex = i;
-    //     closestDistance = itemTop;
-    //   }
-    // }
-
-    // if (closestElementIndex !== null) {
-    //   setTopElement(closestElementIndex); // Update the topmost element
-    // }
   };
+
+  if (isNotShowUserMessage) {
+    return <NotShowMessage />;
+  }
 
   return (
     <Drawer.Root
@@ -254,42 +241,13 @@ const SpaceThread = ({
       onRelease={onHideDrawer}
     >
       <Viewer {...modal} />
-      {/* {showThreadHeader && <ThreadHeader memberName={memberName} />} */}
 
-      {/* {showBanner && !profile && hero && banner && (
-        <div className={styles.feed__imageBox}>
-          <div
-            className={styles.feed__imageBlurBox}
-            style={{
-              backgroundImage: `url(${banner})`,
-            }}
-          />
-
-          <Picture
-            src={banner}
-            alt="Hero Image"
-            className={styles.feed__hero}
-            onLoads={(img) => {
-              if (img) {
-                img.src = banner;
-                img.style.display = "block";
-              }
-            }}
-            onErrors={(img) => {
-              if (img) {
-                img.style.display = "none";
-              }
-            }}
-          />
-        </div>
-      )} */}
-      {/* <span className={styles.feed__date}>Mon, Aug 28</span> */}
       <div
         ref={wrapperRef}
         className={styles.feed__content}
         onScroll={onFeedScroll}
       >
-        {loading && data?.listMessagesForSpace.prevToken && <PostSkeleton />}
+        {loading && data?.prevToken && <PostSkeleton />}
         <div id="bottom" ref={bottomRef} />
         <Streams
           selected={selected}
@@ -312,13 +270,8 @@ const SpaceThread = ({
           }}
         />
         <div id="top" ref={topRef} />
-        {loading && data?.listMessagesForSpace.nextToken && <PostSkeleton />}
+        {loading && data?.nextToken && <PostSkeleton />}
       </div>
-      {/* <div
-          className={`${styles.feed__editor} ${isHome ? styles.feed__editor__hub : ""} ${showEditor ? styles.feed__editor__active : ""}`}
-        >
-          <MessageForm ref={editorRef} onClick={onPostMessage} />
-        </div> */}
 
       <div className={`${styles.feed__editor}`}>
         <MessageForm
@@ -360,32 +313,3 @@ export const PostSkeleton = () => {
     </div>
   ));
 };
-
-// on subscribe create new meetup
-// const { data: createNewMeetupData } = useSubscription(
-//   SUBSCRIBE_CREATE_NEW_MEETUP,
-//   {
-//     variables: {
-//       tenantId: tenant as string,
-//       space: spaceId === "home" ? "" : (spaceId as string),
-//       room: room === "room" ? "" : (room as string),
-//     },
-//     onData: ({ client, data }) => {
-//       console.log({ onData: data });
-
-//       if (data.data?.onCreateNewMeetup) return;
-//       const message = data.data?.onCreateNewMeetup;
-//       if (message) {
-//         const isMyMessage = message.senderId === id;
-//         if (isMyMessage) return;
-//         console.log({ message });
-
-//         //addMessageToThread(cache, data?.createMessage);
-//         handleToUpdateCacheMessage(client.cache, message);
-//       }
-//     },
-//     onComplete: () => {
-//       console.log("Create new Meetup subScription create successfully");
-//     },
-//   },
-// );

@@ -1,12 +1,13 @@
 @import "mixins";
 .toolbarContainer {
-  z-index: 1;
+  z-index: 999;
   background-color: var(--background-dark);
   position: absolute;
   width: auto;
   max-width: 56.5625rem;
   // top: 1.875rem;
   top: 0rem;
+  //top: -60px;
   left: 50%;
   transform: translate(-50%, -2%);
   //transform: translate(-50%, -50%);

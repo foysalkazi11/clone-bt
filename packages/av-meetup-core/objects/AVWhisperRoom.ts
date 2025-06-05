@@ -1,649 +1,349 @@
-import {
-  DataPublishOptions,
-  RemoteParticipant,
-  Room,
-  RoomEvent,
-} from "livekit-client";
-import { DataPacket_Kind } from "@livekit/protocol";
-import { Subject } from "rxjs";
-import { AVWhisperParticipant } from "./AVWhisperParticipant";
+import { Room } from "livekit-client";
+import { MeetupActions, MeetupState } from "@av-meetup-react/types";
+import { RefObject } from "react";
 import { RxTypedEmitter } from "@av-meetup-core/utility";
-import {
-  AvRoomDataChannelTopics,
-  DataMessagewhisperInterface,
-  //MeetupDataChannelEvents,
-  MeetupDataChannelwhisperEvents,
-  WhisperControlActions,
-} from "@av-meetup-react/types";
-//import { WhisperControlActions } from "@av-meetup-react/types";
-
+import Pusher, { Channel } from "pusher-js";
 import { useMeetupActions, useMeetupState } from "@av-meetup-react/contexts";
-export interface IWhisperParticipant {
-  id: string;
-  unmute(): void;
-  mute(): void;
-  close(): void;
+import {
+  MeetupWhisperPusherEvents,
+  MeetupWhisperPusherEventsEmitter,
+  MeetupWhisperPusherEventsEnum,
+  WhisperPusherAcceptedEvent,
+  WhisperPusherHangedEvent,
+  WhisperPusherInitiatedEvent,
+  WhisperPusherNotAnsweredEvent,
+  WhisperPusherRejectedEvent,
+} from "@av-meetup-react/types/meetup-whisper-pusher.events";
+import { MeetupService } from "@av-meetup-core/services";
+import { AVWhisper } from "@av-meetup-core/objects/AVWhisper";
+
+interface RoomInfo {
+  room: string;
+  from: string;
+  to: string;
+  token?: string;
+  serverUri?: string;
 }
 
-export interface IWhisperRoom {
-  startWhisper(id: string): void;
-  stopWhisper(id: string): void;
-  addParticipant(id: string): void;
-  removeParticipant(id: string): void;
-  emitDataMessage<EventType extends keyof MeetupDataChannelwhisperEvents>(
-    event: EventType,
-    data: MeetupDataChannelwhisperEvents[EventType],
-    options?: DataPublishOptions,
-  ): Promise<void>;
+export class WhisperInfo {
+  private readonly info = new Map<string, RoomInfo>();
+
+  get all() {
+    return this.info.values().toArray();
+  }
+
+  find(value: string) {
+    return this.info
+      .values()
+      .find(
+        (info) =>
+          info.room === value || info.from === value || info.to === value,
+      );
+  }
+
+  get(room: string) {
+    return this.info.get(room);
+  }
+
+  update(info: RoomInfo) {
+    this.info.set(info.room, info);
+  }
+
+  delete(room: string) {
+    this.info.delete(room);
+  }
+
+  clear() {
+    this.info.clear();
+  }
 }
 
-export interface IWhisperDataMessage {
-  payload: Uint8Array;
-  participant?: RemoteParticipant;
-  kind?: DataPacket_Kind;
-  topic?: string;
+interface RoomInfo {
+  room: string;
+  from: string;
+  to: string;
+  token?: string;
+  serverUri?: string;
+}
+interface AVWhisperRoomOptions {
+  actions: MeetupActions;
+  pusher: Pusher;
+  service: MeetupService;
 }
 
 export class AVWhisperRoom {
-  private participants: Map<string, AVWhisperParticipant> = new Map();
-  private eventEmitter = new RxTypedEmitter<MeetupDataChannelwhisperEvents>();
-  //private actions = useMeetupActions();\
-  private dataChannel: RTCDataChannel | null = null; // WebRTC DataChannel
-  private currentWhisperTarget: string | null = null; //  Track active whisper target
-  private peerConnections: Map<string, RTCPeerConnection> = new Map();
-  private receivedWhisperOffers: Set<string> = new Set();
-
-  private actions!: ReturnType<typeof useMeetupActions>; //  Define actions property
+  readonly rooms: Map<string, AVWhisper> = new Map();
+  readonly info = new WhisperInfo();
+  private channel: Channel;
+  private actions!: ReturnType<typeof useMeetupActions>;
+  private readonly emitter = new RxTypedEmitter<MeetupWhisperPusherEvents>();
+  private lastStateOfMicrophone: "enabled" | "disabled" | "idle" = "idle";
+  private lastStateOfCamera: "enabled" | "disabled" | "idle" = "idle";
+  private readonly lockKey = "whisper-operations-lock";
+  private microphoneState: "enabled" | "disabled" = "disabled";
 
   constructor(
     private readonly room: Room,
-    private readonly container: HTMLDivElement,
-    actions: ReturnType<typeof useMeetupActions>, // Inject actions
+    private readonly container: RefObject<HTMLDivElement>,
+    private readonly options: AVWhisperRoomOptions,
+    private isMicrophoneEnabledCallback: (isMicrophoneEnabled: boolean) => void,
   ) {
-    this.actions = actions; //  Explicitly assign actions inside constructor
-
-    this.room.on(RoomEvent.Connected, this.onConnect);
-    this.room.remoteParticipants.forEach((item) => {
-      this.addParticipant(item.identity);
-      console.log(" constructor this.room.state === connected", item.identity);
-      if (this.room.state === "connected") {
-        this.onConnect(); // 🔹 Ensure it runs if already connected
-      }
-    });
-  }
-
-  async startWhisper(id: string) {
-    console.log(" Starting Whisper with:", id);
-
-    let participant = this.participants.get(id);
-
-    if (!participant) {
-      console.error(` No participant found with ID: ${id}`);
-      return;
-    }
-
-    //  Unmute participant when whisper starts
-    participant.unmute();
-
-    console.log(` Sending whisper-start signal to: ${id}`);
-    this.emitDataMessage(
-      "whisper-start",
-      { action: WhisperControlActions.Start, targetId: id },
-      { reliable: true, destinationIdentities: [id] },
+    this.actions = options.actions;
+    this.channel = options.pusher.subscribe(
+      this.GET_CHANNEL_NAME(this.room.localParticipant.identity),
+    );
+    this.channel.bind(
+      MeetupWhisperPusherEventsEnum.INITIATED,
+      this.handleInitiated,
+    );
+    this.channel.bind(
+      MeetupWhisperPusherEventsEnum.ACCEPTED,
+      this.handleAccepted,
+    );
+    this.channel.bind(
+      MeetupWhisperPusherEventsEnum.REJECTED,
+      this.handleRejected,
+    );
+    this.channel.bind(MeetupWhisperPusherEventsEnum.HANGUP, this.handleHangup);
+    this.channel.bind(
+      MeetupWhisperPusherEventsEnum.NOT_ANSWERED,
+      this.handleNotAnswered,
     );
   }
 
-  stopWhisper(id: string) {
-    console.log(" Stopping Whisper with:", id);
-
-    let participant = this.participants.get(id);
-
-    if (!participant) {
-      console.error(` No participant found with ID: ${id}`);
-      return;
-    }
-
-    //  Mute participant when whisper stops
-    participant.mute();
-
-    console.log(` Sending whisper-stop signal to: ${id}`);
-    this.emitDataMessage(
-      "whisper-stop",
-      { action: WhisperControlActions.Stop },
-      { reliable: true, destinationIdentities: [id] },
-    );
+  get events(): Omit<RxTypedEmitter<MeetupWhisperPusherEvents>, "emit"> {
+    return this.emitter;
   }
 
-  startWhisperreciver(id: string) {
-    console.log(" Starting Whisper Receiver for:", id);
-
-    this.actions.disableMicrophone(); //  Mute self
-    console.log(" Microphone disabled for whisper.");
-
-    //  Retrieve existing PeerConnection
-    let peerConnection = this.peerConnections.get(id);
-    if (!peerConnection) {
-      console.error(` No existing peer connection for whisper target: ${id}`);
-      return;
-    }
-
-    console.log(
-      " Using existing PeerConnection for whisper target:",
-      peerConnection,
-    );
-    let participant = this.participants.get(id);
-
-    if (!participant) {
-      console.error(` No participant found with ID: ${id}`);
-      return;
-    }
-
-
-    //  Ensure participant is unmuted
-    participant.unmute();
-
-    console.log(" Remote audio track setup completed.");
-    this.currentWhisperTarget = id;
-  }
-  stopWhisperreciver(id: string) {
-    console.log(" Stopping Whisper Receiver, restoring normal audio");
-
-    //  Enable local microphone
-    this.actions.enableMicrophone();
-    console.log(" Microphone enabled after whisper");
-
-    //  Resubscribe to all remote participants' normal audio
-    for (const participant of this.room.remoteParticipants.values()) {
-      for (const publication of participant.audioTrackPublications.values()) {
-        publication.setSubscribed(true);
-        console.log(
-          ` Resubscribed to normal audio for ${participant.identity}`,
-        );
-      }
-    }
-
-    //  Mute all whisper remote audio tracks
-    for (const participant of this.participants.values()) {
-      if (participant.remoteAudioTrack) {
-        participant.remoteAudioTrack.enabled = false;
-        console.log(
-          ` Muted whisper audio for participant: ${participant.identity}`,
-        );
-      }
-    }
-    let participant = this.participants.get(id);
-
-    if (!participant) {
-      console.error(` No participant found with ID: ${id}`);
-      return;
-    }
-
-
-    //  Ensure participant is unmuted
-    participant.unmute();
-    //  Clear active whisper target
-    this.currentWhisperTarget = null;
-  }
-
-  /** Handles Room Connection Events */
-  private onConnect = () => {
-    console.log("Handles Room Connection Events");
-    this.room
-      .on(RoomEvent.ParticipantConnected, (participant) => {
-        console.log(" New Participant Connected:", participant.identity);
-        this.onParticipantConnected(participant);
-      })
-      .on(RoomEvent.ParticipantDisconnected, this.onParticipantDisconnected)
-      .on(RoomEvent.DataReceived, (payload, participant, kind, topic) => {
-        console.log(" Data Received - Topic:", topic, "Payload:", payload);
-        this.onDataReceived(payload, participant, kind, topic);
-      })
-      .once(RoomEvent.Disconnected, this.onDisconnect);
-  };
-
-  /** Handles Room Disconnection */
-  public onDisconnect = () => {
-    this.room
-      .off(RoomEvent.ParticipantConnected, this.onParticipantConnected)
-      .off(RoomEvent.ParticipantDisconnected, this.onParticipantDisconnected)
-      .off(RoomEvent.DataReceived, this.onDataReceived);
-    this.close();
-  };
-
-  /** When a new participant joins */
-  private onParticipantConnected = (participant: RemoteParticipant) => {
-    this.addParticipant(participant.identity);
-
-    // console.log("startWhisper onParticipantConnected");
-  };
-
-  /** When a participant leaves */
-  private onParticipantDisconnected = (participant: RemoteParticipant) => {
-    this.removeParticipant(participant.identity);
-  };
-
-  private addParticipant(id: string) {
-    console.log("Adding Participant:", id);
-
-    if (!this.participants.has(id)) {
-      const participant = new AVWhisperParticipant(id, this.container);
-      this.participants.set(id, participant);
-
-      participant.offerSubject.subscribe((offer) =>
-        this.onOfferGenerate(id, offer),
+  startWhisper = async (room: string) => {
+    await this.withLock(async () => {
+      const roomInfo = this.info.get(room);
+      console.log("start Whisper called with with roomInfo", roomInfo);
+      if (!roomInfo || !roomInfo.serverUri || !roomInfo.token) return;
+      const isMicrophoneEnabled = this.actions.getIsMicrophoneEnabled();
+      const isCameraEnabled = this.actions.getIsCameraEnabled();
+      const participant = await this.addParticipant(
+        room,
+        roomInfo.token,
+        roomInfo.serverUri,
       );
-      participant.iceCandidateSubject.subscribe((candidate) => {
-        console.log(` ICE Candidate detected for ID: ${id}:`, candidate);
-        if (!candidate) {
-          console.warn("No ICE Candidate received.");
+      console.log("Participant added for whisper ", participant);
+      this.lastStateOfMicrophone = isMicrophoneEnabled ? "enabled" : "disabled";
+      this.lastStateOfCamera = isCameraEnabled ? "enabled" : "disabled";
+      this.actions.decreaseVolume();
+      try {
+        if (isMicrophoneEnabled) {
+          await this.actions.disableMicrophone();
         }
-        this.onIceCandadatesGenerate(id, candidate);
+        if (isCameraEnabled) {
+          await this.actions.disableCamera();
+        }
+      } catch (err) {
+        console.error("❌ Error in startWhisper:", err);
+      }
+      this.isMicrophoneEnabledCallback(true);
+    });
+  };
+
+  stopWhisper = async (room: string) => {
+    await this.withLock(async () => {
+      console.log("stop Whisper called with id", room);
+      await this.removeParticipant(room);
+      this.actions.increaseVolume();
+      const isMicrophoneEnabled = this.lastStateOfMicrophone === "enabled";
+      const isCameraEnabled = this.lastStateOfCamera === "enabled";
+      console.log("Mic status", isMicrophoneEnabled);
+      if (isMicrophoneEnabled) {
+        await this.actions.enableMicrophone();
+      }
+
+      if (isCameraEnabled) {
+        this.actions.enableCamera();
+      }
+      console.log("Microphone enabled for ", room);
+    });
+    this.isMicrophoneEnabledCallback(false);
+  };
+
+  emitPusherEvent = async <
+    EventType extends keyof MeetupWhisperPusherEventsEmitter,
+  >(
+    event: EventType,
+    data: MeetupWhisperPusherEventsEmitter[EventType],
+  ) => {
+    if (event === MeetupWhisperPusherEventsEnum.INITIATED) {
+      const message = data as Omit<
+        WhisperPusherInitiatedEvent,
+        "serverUri" | "token"
+      >;
+      this.info.update({
+        room: data.room,
+        from: data.from,
+        to: data.to,
+      });
+      await this.options.service.pusherWhisperRequest({
+        event: event,
+        metadata: message.metadata,
+        room: data.room,
+        from: data.from,
+        to: data.to,
+      });
+    } else if (event === MeetupWhisperPusherEventsEnum.ACCEPTED) {
+      const message = data as Omit<
+        WhisperPusherAcceptedEvent,
+        "serverUri" | "token"
+      >;
+      await this.options.service.pusherWhisperRequest({
+        event: event,
+        room: message.room,
+        from: message.from,
+        to: message.to,
+      });
+    } else if (event === MeetupWhisperPusherEventsEnum.REJECTED) {
+      await this.options.service.pusherWhisperRequest({
+        event: event,
+        room: data.room,
+        from: data.from,
+        to: data.to,
+      });
+    } else if (event === MeetupWhisperPusherEventsEnum.HANGUP) {
+      await this.options.service.pusherWhisperRequest({
+        event: event,
+        room: data.room,
+        from: data.from,
+        to: data.to,
+      });
+    }
+  };
+
+  private GET_CHANNEL_NAME = (identity: string): `cache-whisper-${string}` => {
+    return `cache-whisper-${identity}`;
+  };
+
+  private handleInitiated = (data: WhisperPusherInitiatedEvent) => {
+    this.emitter.emit(MeetupWhisperPusherEventsEnum.INITIATED, data);
+    this.info.update({
+      room: data.room,
+      from: data.from,
+      to: data.to,
+      token: data.token,
+      serverUri: data.serverUri,
+    });
+  };
+
+  enableMicrophone = async (updateParent: boolean = true) => {
+    await this.withLock(async () => {
+      for (let room of this.rooms.values()) {
+        await room.enableMicrophone();
+      }
+      if (updateParent) {
+        await this.actions.disableMicrophone();
+      }
+      this.isMicrophoneEnabledCallback(true);
+    });
+  };
+
+  disableMicrophone = async (updateParent: boolean = true) => {
+    await this.withLock(async () => {
+      for (let room of this.rooms.values()) {
+        await room.disableMicrophone();
+      }
+      if (updateParent) {
+        await this.actions.enableMicrophone();
+      }
+      this.isMicrophoneEnabledCallback(false);
+    });
+  };
+
+  private handleHangup = async (data: WhisperPusherHangedEvent) => {
+    await this.stopWhisper(data.room);
+    console.log("stop whisper called for person", data.from);
+    this.emitter.emit(MeetupWhisperPusherEventsEnum.HANGUP, data);
+    this.info.delete(data.room);
+  };
+
+  private handleAccepted = async (data: WhisperPusherAcceptedEvent) => {
+    this.emitter.emit(MeetupWhisperPusherEventsEnum.ACCEPTED, data);
+    console.log("Whisper accepted for(data.from)", data.from);
+    try {
+      this.info.update({
+        room: data.room,
+        from: data.from,
+        to: data.to,
+        token: data.token,
+        serverUri: data.serverUri,
       });
 
-      participant.connect();
-      setTimeout(() => {
-        if (participant.getPeerConnection()) {
-          this.peerConnections.set(id, participant.getPeerConnection()!);
-          console.log(` Stored PeerConnection for ${id}`);
-        } else {
-          console.error(` Failed to get PeerConnection for ${id}`);
-        }
-      }, 1000); // Wait for connection to establish before storing
-    }
-  }
-
-  private onOfferGenerate = (id: string, offer: RTCSessionDescriptionInit) => {
-    console.log("onOfferGenerate Triggered for:", id, "Offer:", offer);
-    if (this.receivedWhisperOffers.has(id)) {
-      console.warn(` Whisper Offer already received for ${id}, skipping.`);
-      return;
-    }
-    if (!offer || typeof offer !== "object" || !offer.sdp || !offer.type) {
-      console.error("Invalid SDP Offer structure:", offer);
-      return;
-    }
-
-    console.log("emitDataMessage whisper-offer");
-
-    this.emitDataMessage(
-      "whisper-offer",
-      {
-        action: WhisperControlActions.Offer,
-        offer: JSON.stringify(offer), //  Now ensuring it's a proper RTCSessionDescriptionInit object
-      },
-      {
-        reliable: true,
-        destinationIdentities: [id],
-      },
-    );
+      await this.startWhisper(data.room);
+      console.log("Whisper started for:", data.from);
+      // Handle offer and answer creation+
+    } catch (error) {}
   };
 
-  private onIceCandadatesGenerate = (
-    id: string,
-    candidate: RTCIceCandidateInit,
+  private handleRejected = async (data: WhisperPusherRejectedEvent) => {
+    this.emitter.emit(MeetupWhisperPusherEventsEnum.REJECTED, data);
+    this.info.delete(data.room);
+  };
+
+  private handleNotAnswered = (data: WhisperPusherNotAnsweredEvent) => {
+    this.emitter.emit(MeetupWhisperPusherEventsEnum.NOT_ANSWERED, data);
+    this.info.delete(data.room);
+  };
+
+  private addParticipant = async (
+    room: string,
+    token: string,
+    server: string,
   ) => {
-    if (!candidate) {
-      console.warn(" No ICE Candidate to send.");
-      return;
+    const remote = this.rooms.get(room);
+    if (remote) {
+      return remote;
     }
-    console.log(` Sending ICE Candidate to ${id}:`, candidate);
-    this.emitDataMessage(
-      "whisper-ice",
-      { action: WhisperControlActions.IceCandidate, candidate },
-      { reliable: true, destinationIdentities: [id] },
-    );
+    const whisper = new AVWhisper(room, token, server, this.container);
+    this.rooms.set(room, whisper);
+    await whisper.connect();
+    return whisper;
   };
 
   /** Remove a participant */
-  private removeParticipant = (id: string) => {
-    const remoteParticipant = this.participants.get(id);
+  private removeParticipant = async (room: string) => {
+    const remoteParticipant = this.rooms.get(room);
+    console.log("removeParticipant called with room", room);
+    console.log("remoteParticipant", remoteParticipant);
     if (remoteParticipant) {
-      remoteParticipant.close();
-      this.participants.delete(id);
-    }
-  };
-  private pendingIceCandidates: Map<string, RTCIceCandidateInit[]> = new Map(); // Store ICE candidates before remote description is set
-
-  private onDataReceived = async (
-    payload: Uint8Array,
-    participant?: RemoteParticipant,
-    kind?: DataPacket_Kind,
-    topic?: string,
-  ) => {
-    console.log(" onDataReceived Triggered - Topic:", topic);
-
-    if (topic === AvRoomDataChannelTopics.WhisperEvents) {
-      try {
-        const decodedMessage = new TextDecoder().decode(payload);
-        const message: DataMessagewhisperInterface<any> =
-          JSON.parse(decodedMessage);
-        console.log(" Received Whisper Data:", message);
-
-        if (!participant) {
-          console.error(
-            " No participant found for the whisper event.onDataReceived",
-          );
-          return;
-        }
-        const senderIdentity = participant.identity;
-        console.log(`🔹 Whisper Sender Identity: ${senderIdentity}`);
-        if (!this.room.localParticipant) {
-          console.error(
-            " eventEmitter is not initialized! Cannot send message.",
-          );
-          return;
-        }
-
-        //  Ensure PeerConnection Exists
-        let peerConnection = this.peerConnections.get(participant.identity);
-        if (!peerConnection) {
-          console.warn(
-            ` PeerConnection not found for ${participant.identity}, creating a new one.`,
-          );
-          peerConnection = new RTCPeerConnection({
-            iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-          });
-
-          //  Store the connection
-          this.peerConnections.set(participant.identity, peerConnection);
-
-          //  Store ICE candidates that arrive before remoteDescription is set
-          this.pendingIceCandidates.set(participant.identity, []);
-
-          //  Handle Remote Track
-          peerConnection.ontrack = (event) => {
-            console.log(" Remote audio track received:", event.track);
-
-            if (event.track.kind === "audio") {
-              let audioElement = document.getElementById(
-                `whisper-audio-${participant.identity}`,
-              ) as HTMLAudioElement;
-
-              if (!audioElement) {
-                audioElement = document.createElement("audio");
-                audioElement.id = `whisper-audio-${participant.identity}`;
-                document.body.appendChild(audioElement);
-              }
-
-              //  Ensure only one audio stream is attached
-              const mediaStream = new MediaStream([event.track]);
-              audioElement.srcObject = mediaStream;
-              audioElement.autoplay = true;
-              audioElement.muted = true;
-
-              console.log(
-                "🎧 Playing whisper audio from:",
-                participant.identity,
-              );
-            }
-          };
-
-          //  Handle ICE Candidate Events
-          peerConnection.onicecandidate = (event) => {
-            if (event.candidate) {
-              console.log(" Sending ICE Candidate:", event.candidate);
-              this.emitDataMessage(
-                "whisper-ice",
-                {
-                  action: WhisperControlActions.IceCandidate,
-                  candidate: event.candidate,
-                },
-                {
-                  reliable: true,
-                  destinationIdentities: [participant.identity],
-                },
-              );
-            }
-          };
-        }
-
-        //  Handle SDP Offer
-        if (message.event === "whisper-offer") {
-          console.log(" Processing Whisper Offer...");
-
-          let { offer } = message.data;
-
-          if (typeof offer === "string") {
-            try {
-              offer = JSON.parse(offer);
-            } catch (error) {
-              console.error(" Invalid JSON SDP Offer:", offer);
-              return;
-            }
-          }
-
-          if (
-            !offer ||
-            typeof offer !== "object" ||
-            !offer.sdp ||
-            !offer.type
-          ) {
-            console.error(" Invalid SDP Offer structure:", offer);
-            return;
-          }
-
-          try {
-            console.log(" Setting Remote Description with SDP Offer:", offer);
-            await peerConnection.setRemoteDescription(
-              new RTCSessionDescription(offer),
-            );
-            this.receivedWhisperOffers.add(participant.identity);
-            console.log(
-              ` Marked ${participant.identity} as having received a whisper offer.`,
-            );
-
-            console.log(" Remote Description Set Successfully");
-
-            //  Process pending ICE candidates after setting remote description
-            if (this.pendingIceCandidates.has(participant.identity)) {
-              for (const candidate of this.pendingIceCandidates.get(
-                participant.identity,
-              ) || []) {
-                try {
-                  await peerConnection.addIceCandidate(
-                    new RTCIceCandidate(candidate),
-                  );
-                  console.log(" ICE Candidate added from queue:", candidate);
-                } catch (error) {
-                  console.error(" Error adding queued ICE Candidate:", error);
-                }
-              }
-              this.pendingIceCandidates.delete(participant.identity); // Clear stored candidates
-            }
-
-            console.log(" Creating SDP Answer...");
-            const answer = await peerConnection.createAnswer();
-            await peerConnection.setLocalDescription(answer);
-            console.log(" Local SDP Answer Set Successfully");
-
-            this.emitDataMessage(
-              "whisper-answer",
-              {
-                action: WhisperControlActions.Answer,
-                answer: JSON.stringify(answer),
-              },
-              { reliable: true, destinationIdentities: [participant.identity] },
-            );
-          } catch (error) {
-            console.error(" Error setting Remote Description:", error, offer);
-          }
-        }
-
-        //  Handle SDP Answer
-        else if (message.event === "whisper-answer") {
-          console.log(" Processing Whisper Answer...");
-          let { answer } = message.data;
-
-          try {
-            //  Ensure the answer is correctly parsed
-            if (typeof answer === "string") {
-              try {
-                answer = JSON.parse(answer);
-              } catch (error) {
-                console.error(" Invalid JSON SDP Answer:", answer);
-                return;
-              }
-            }
-
-            //  Validate SDP structure before applying
-            if (
-              !answer ||
-              typeof answer !== "object" ||
-              !answer.sdp ||
-              !answer.type
-            ) {
-              console.error(" Invalid SDP Answer structure:", answer);
-              return;
-            }
-
-            //  Only set Remote SDP if not already stable
-            if (peerConnection.signalingState !== "stable") {
-              await peerConnection.setRemoteDescription(
-                new RTCSessionDescription(answer),
-              );
-              console.log(" Remote SDP Answer Set Successfully.");
-            } else {
-              console.warn(
-                " Ignoring duplicate setRemoteDescription call: Connection is already stable.",
-              );
-            }
-
-            //  Apply stored ICE candidates after setting remote description
-            if (this.pendingIceCandidates.has(participant.identity)) {
-              for (const candidate of this.pendingIceCandidates.get(
-                participant.identity,
-              ) || []) {
-                try {
-                  await peerConnection.addIceCandidate(
-                    new RTCIceCandidate(candidate),
-                  );
-                  console.log(" ICE Candidate added from queue:", candidate);
-                } catch (error) {
-                  console.error(" Error adding queued ICE Candidate:", error);
-                }
-              }
-              this.pendingIceCandidates.delete(participant.identity); //  Clear stored candidates
-            }
-          } catch (error) {
-            console.error(" Error setting remote answer:", error);
-          }
-        }
-
-        //  Handle ICE Candidates
-        else if (message.event === "whisper-ice") {
-          const { candidate } = message.data;
-          console.log(" Received ICE Candidate:", candidate);
-
-          if (!candidate) {
-            console.warn(" No ICE Candidate received.");
-            return;
-          }
-
-          if (peerConnection.remoteDescription) {
-            try {
-              await peerConnection.addIceCandidate(
-                new RTCIceCandidate(candidate),
-              );
-              console.log(" ICE Candidate added successfully.");
-            } catch (error) {
-              console.error(" Error adding ICE Candidate:", error);
-            }
-          } else {
-            console.warn(
-              " Storing ICE Candidate because remoteDescription is not set yet:",
-              candidate,
-            );
-            if (!this.pendingIceCandidates.has(participant.identity)) {
-              this.pendingIceCandidates.set(participant.identity, []);
-            }
-            this.pendingIceCandidates
-              .get(participant.identity)
-              ?.push(candidate);
-          }
-        } else if (message.event === "whisper-start") {
-          console.log(
-            `🎤 Whisper Start received for ${message.data.targetId}`,
-            senderIdentity,
-          );
-
-          //  Ensure PeerConnection exists for the sender
-          let whisperPeerConnection = this.peerConnections.get(senderIdentity);
-
-          if (!whisperPeerConnection) {
-            console.error(
-              ` No existing peer connection for whisper sender: ${senderIdentity}`,
-            );
-            return;
-          }
-
-          console.log(` Found PeerConnection for sender: ${senderIdentity}`);
-
-          //  Start listening for audio from the whisper sender working ayes
-          this.startWhisperreciver(senderIdentity);
-        }
-
-        //  Handle Whisper Stop
-        else if (message.event === "whisper-stop") {
-          console.log(` Whisper Stop received`);
-          this.stopWhisperreciver(senderIdentity);
-        }
-
-        //  Handle Whisper Message
-        else if (message.event === "whisper-message") {
-          console.log(" Whisper Message Received:", message.data.text);
-        }
-
-        //  Emit event to eventEmitter
-        if (this.eventEmitter) {
-          this.eventEmitter.emit(message.event, {
-            payload: message.data,
-            participant,
-            kind,
-            topic,
-          });
-        }
-      } catch (error) {
-        console.error(" Error decoding eventEmitter message:", error);
-      }
-    }
-  };
-
-  /** Send WebRTC Signaling Data */
-  async emitDataMessage<EventType extends keyof MeetupDataChannelwhisperEvents>(
-    event: EventType,
-    data: MeetupDataChannelwhisperEvents[EventType],
-    options: DataPublishOptions = {
-      reliable: true,
-      topic: AvRoomDataChannelTopics.WhisperEvents,
-    },
-  ) {
-    if (!this.room || this.room.state !== "connected") {
-      console.error(
-        "Cannot send eventEmitter message: Room is not connected.",
-        this.room,
-        this.room.state,
+      await remoteParticipant.close();
+      this.rooms.delete(room);
+      this.info.clear();
+      console.log(
+        "Whisper rooms and their info cleared",
+        this.rooms,
+        this.info,
       );
-      return;
     }
-    const message = JSON.stringify({ event, data });
-    options.topic = AvRoomDataChannelTopics.WhisperEvents;
-    if (this.room) {
-      const { localParticipant } = this.room;
-      try {
-        await localParticipant.publishData(
-          new TextEncoder().encode(message),
-          options,
-        );
-      } catch (error) {
-        console.error("Error sending eventEmitter message:", error);
-      }
-    }
-  }
+    return remoteParticipant;
+  };
 
   /** Close and cleanup */
-  public close() {
-    for (const remoteParticipantIdentity of this.participants.keys()) {
-      this.removeParticipant(remoteParticipantIdentity);
+  public close = async () => {
+    const rooms = Array.from(this.rooms.keys());
+
+    for (const room of rooms) {
+      await this.removeParticipant(room);
     }
+    this.rooms.clear();
+    this.info.clear();
+  };
+
+  private withLock<T>(fn: () => Promise<T>) {
+    return new Promise<T>((resolve, reject) => {
+      return navigator.locks.request(this.lockKey, async () => {
+        try {
+          const result = await fn();
+          resolve(result);
+        } catch (error) {
+          reject(error);
+        }
+      });
+    });
   }
 }

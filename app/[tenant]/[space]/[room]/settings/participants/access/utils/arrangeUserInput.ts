@@ -2,7 +2,7 @@ import {
   FilterInviteInput,
   InviteStatusType,
   RoleType,
-  JoinDateFilterObject,
+  DateFilterObject,
   AdminMessageFilter,
 } from "@type/graphql";
 
@@ -40,7 +40,7 @@ const arrangeUserInput = (
     }
 
     if (tag.filterCriteria === "Join Date") {
-      userFilterInput.inviteSentDate = tag.value as JoinDateFilterObject;
+      userFilterInput.inviteSentDate = tag.value as DateFilterObject;
     }
 
     if (tag.filterCriteria === "Search Text") {

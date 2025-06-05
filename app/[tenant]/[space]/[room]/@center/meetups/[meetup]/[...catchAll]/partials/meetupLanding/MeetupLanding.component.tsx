@@ -1,3 +1,4 @@
+"use client";
 import { format } from "date-fns";
 import React, { useEffect } from "react";
 import styles from "./MeetupLanding.module.scss";
@@ -32,7 +33,7 @@ const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
   const { meetupId, currentMeetups } = useMeetupContext();
-  const { id } = useUser();
+  const { id, email } = useUser();
   const router = useRouter();
   const { tenant } = useParams();
   const pathname = usePathname();
@@ -84,10 +85,14 @@ const MeetupLanding = () => {
     [, formattedDate, meetEvent],
   );
 
-  const handleJoinMeetup = () => {
+  const handleJoinMeetup = async () => {
     if (id) {
       // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) {
-      handleJoinMeet();
+      try {
+        await handleJoinMeet();
+      } catch (error) {
+        console.log(error);
+      }
     } else {
       notification("error", "Please sing in to join meetup");
       router.push(
@@ -109,6 +114,7 @@ const MeetupLanding = () => {
       <p className={styles.meetupLandingContainer__description}>
         {meetup?.description}
       </p>
+      <span className="text-sm text-gray-400 font-light italic">{email}</span>
       {meetup?.session?.startedAt && (
         <div
           className={styles.meetupLandingContainer__meetingCountDownContainer}
@@ -117,17 +123,24 @@ const MeetupLanding = () => {
         </div>
       )}
       <div className={styles.meetupLandingContainer__joinBtn}>
-        <Button disabled={loading} onClick={handleJoinMeetup} butSize="lg">
-          {loading ? (
-            <Spinner variant="white" size={20} />
-          ) : (
-            <div className="flex items-center gap-2">
-              <span>Enter Meetup</span>
+        <MeetupButton
+          butText="Enter Meetup"
+          onClick={handleJoinMeetup}
+          // className="mb-5"
+          variant={"primaryContain"}
+          loading={loading}
+        />
 
+        {/* <Button disabled={loading} onClick={handleJoinMeetup} butSize="lg">
+          <div className="flex items-center gap-2">
+            <span>Enter Meetup</span>
+            {loading ? (
+              <Spinner variant="white" size={20} />
+            ) : (
               <Icon icon={faCircleChevronRight} size={20} />
-            </div>
-          )}
-        </Button>
+            )}
+          </div>
+        </Button> */}
       </div>
       {/* <MeetupButton
         className={styles.meetupLandingContainer__joinBtn}

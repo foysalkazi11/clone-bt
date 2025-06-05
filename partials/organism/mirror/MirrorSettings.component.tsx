@@ -54,15 +54,6 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
 
-  // console.log("meetup mirror..........");
-  // console.log({
-  //   isMicrophoneEnabled: state.isMicrophoneEnabled,
-  //   isCameraEnabled: state.isCameraEnabled,
-  //   isScreenShareEnabled: state.isScreenShared,
-  //   localParticipant: state.localParticipant,
-  //   remoteParticipant: state.remoteParticipant,
-  // });
-
   const [selectedVideoDevice, setSelectedVideoDevice] = React.useState<
     string | undefined
   >(state.activeDeviceMap.camera || "");
@@ -203,108 +194,11 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
           />
           <audio
             ref={audioRef}
+            src="/assets/audio/check-speaker.mp3"
+            preload="auto"
             style={{ display: "none" }}
-            src="/check-speaker.mp3"
           />
         </div>
-      </div>
-    </div>
-  );
-};
-{
-  /* <Setting name="camera" label="Cameras" options={cameraOptions} />
-        <Setting
-          name="microphone"
-          label="Microphones"
-          options={microphoneOptions}
-          rightSight={<SoundWaveBtn />}
-        />
-        <Setting
-          name="speaker"
-          label="Speakers"
-          options={speakerOptions}
-          rightSight={<PlayBtn />}
-        /> */
-}
-const SoundWaveBtn = () => {
-  return (
-    <div className={styles.soundWaveBtn}>
-      <div className={styles.soundWaveBtn__line} />
-      <div className={styles.soundWaveBtn__line} />
-      <div className={styles.soundWaveBtn__line} />
-      <div className={styles.soundWaveBtn__line} />
-      <div className={styles.soundWaveBtn__line} />
-      <div className={styles.soundWaveBtn__line} />
-    </div>
-  );
-};
-const PlayBtn = () => {
-  return (
-    <div className={styles.payBtn}>
-      <Icon icon={faPlay} color="primary" />
-    </div>
-  );
-};
-
-type SettingProps = {
-  label: string;
-  options: any[];
-  name?: string;
-  rightSight?: React.ReactNode;
-};
-
-const Setting = ({
-  label,
-  options,
-  name = "",
-  rightSight = "",
-}: SettingProps) => {
-  const [show, setShow] = React.useState(false);
-  const { setValue } = useFormContext();
-
-  const updateValue = useCallback(
-    (key: string, value: string) => {
-      setValue(key, value);
-      setShow(false);
-    },
-    [setValue],
-  );
-
-  const list = useCallback(
-    (key: string, value: string) => {
-      return (
-        <li
-          onClick={() => updateValue(key, value)}
-          key={value.toString()}
-          className={styles.dropdownList}
-        >
-          {value}
-        </li>
-      );
-    },
-    [updateValue],
-  );
-
-  return (
-    <div className={styles.mirrorSettingsContainer__singleSetting}>
-      <FontAwesomeIcon color={"var(--foreground)"} icon={faGear} />
-      <Combobox
-        onFocus={() => {
-          setShow(true);
-        }}
-        onBlur={() => {
-          setShow(false);
-        }}
-        className=""
-        show={show}
-        label={label}
-        options={options}
-        name={name}
-      >
-        {(value) => list(name, value)}
-      </Combobox>
-      <div className={styles.mirrorSettingsContainer__singleSetting__checker}>
-        {rightSight}
       </div>
     </div>
   );
@@ -328,14 +222,11 @@ export const MeetupButton = ({
     <button
       {...props}
       className={`${styles.meetupButton} ${styles[`meetupButton--${variant}`]}  ${props?.className}`}
+      disabled={loading}
     >
       <div className="flex items-center gap-2">
         <span>{butText}</span>
-        {loading ? (
-          <Spinner variant="gray" size={20} />
-        ) : (
-          <Icon icon={icon} size={20} />
-        )}
+        {loading ? <Spinner size={20} /> : <Icon icon={icon} size={20} />}
       </div>
     </button>
   );

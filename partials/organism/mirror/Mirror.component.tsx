@@ -13,6 +13,11 @@ import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import MirrorSettings, { MeetupButton } from "./MirrorSettings.component";
 import { usePreview } from "@av-meetup-react/contexts";
 import { CameraPreview } from "@av-meetup-react/components";
+import BackgroundTab from "./partials/BackgroundTab.component";
+import AppearanceTab from "./partials/AppearanceTab.component";
+import { MirrorProvider, useMirror } from "./partials/contexts/MirrorContext";
+import { withMirrorProvider } from "./partials/contexts/withMirrorProvider";
+
 const menu = ["Settings", "Background", "Appearance"] as const;
 
 type MirrorProps = {
@@ -20,97 +25,111 @@ type MirrorProps = {
   applyChanges?: () => void;
   showJoinButton?: boolean;
   showApplyChangeButton?: boolean;
+  joinNowLoading?: boolean;
 };
-const Mirror = ({
-  joinNow = () => {},
-  applyChanges = () => {},
-  showJoinButton = true,
-  showApplyChangeButton = false,
-}: MirrorProps) => {
-  const [tabValue, setTabValue] =
-    React.useState<(typeof menu)[number]>("Settings");
-  const { state, actions } = usePreview();
 
-  return (
-    <div className={styles.mirrorContainer}>
-      {showJoinButton && (
-        <MeetupButton
-          butText="Enter Meetup"
-          onClick={joinNow}
-          className="mb-5"
-        />
-      )}
-      {showApplyChangeButton && (
-        <MeetupButton
-          butText="Apply Changes"
-          onClick={applyChanges}
-          className="mb-5"
-          icon={faCircleArrowUp}
-        />
-      )}
+const Mirror = withMirrorProvider(
+  ({
+    joinNow = () => {},
+    applyChanges = () => {},
+    showJoinButton = true,
+    showApplyChangeButton = false,
+    joinNowLoading = false,
+  }: MirrorProps) => {
+    const [tabValue, setTabValue] =
+      React.useState<(typeof menu)[number]>("Settings");
+    const { state, actions } = usePreview();
+    const {
+      backgroundSettings,
+      appearanceSettings,
+      updateBackgroundSettings,
+      updateAppearanceSettings,
+    } = useMirror();
 
-      <div className={styles.mirrorContainer__imageContainer}>
-        <CameraPreview
-          autoPlay
-          playsInline
-          // width={"100%"}
-          // height={"20.0000rem"}
-          className={`${styles.mirrorContainer__imageContainer__preview}`}
-        />
-
-        {/* <img
-          src="/assets/images/placeholder/user_placeholder.webp"
-          alt="img"
-          className={`${styles.mirrorContainer__imageContainer__placeholder}`}
-        /> */}
-
-        {/* <img src="/assets/images/background/person.png" alt="img" /> */}
-        <div className={styles.mirrorContainer__controlButtons}>
-          <IconButton
-            size={32}
-            variant="primary"
-            icon={state.isCameraEnabled ? faVideo : faVideoSlash}
-            iconSize={14}
-            onClick={() =>
-              state.isCameraEnabled
-                ? actions.disableCamera()
-                : actions.enableCamera()
-            }
+    return (
+      <div className={styles.mirrorContainer}>
+        {showJoinButton && (
+          <MeetupButton
+            butText="Enter Meetup"
+            onClick={joinNow}
+            className="mb-5"
+            variant={joinNowLoading ? "primaryContain" : "primary"}
+            loading={joinNowLoading}
           />
-          <IconButton
-            size={32}
-            variant="primary"
-            icon={state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash}
-            iconSize={14}
-            onClick={() =>
-              state.isMicrophoneEnabled
-                ? actions.disableMicrophone()
-                : actions.enableMicrophone()
-            }
+        )}
+        {showApplyChangeButton && (
+          <MeetupButton
+            butText="Apply Changes"
+            onClick={applyChanges}
+            className="mb-5"
+            icon={faCircleArrowUp}
           />
+        )}
+
+        <div className={styles.mirrorContainer__imageContainer}>
+          <CameraPreview
+            autoPlay
+            playsInline
+            className={`${styles.mirrorContainer__imageContainer__preview}`}
+          />
+
+          <div className={styles.mirrorContainer__controlButtons}>
+            <IconButton
+              size={32}
+              variant="primary"
+              icon={state.isCameraEnabled ? faVideo : faVideoSlash}
+              iconSize={14}
+              onClick={() =>
+                state.isCameraEnabled
+                  ? actions.disableCamera()
+                  : actions.enableCamera()
+              }
+            />
+            <IconButton
+              size={32}
+              variant="primary"
+              icon={
+                state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash
+              }
+              iconSize={14}
+              onClick={() =>
+                state.isMicrophoneEnabled
+                  ? actions.disableMicrophone()
+                  : actions.enableMicrophone()
+              }
+            />
+          </div>
+        </div>
+
+        <div className={styles.mirrorContainer__tabContainer}>
+          <TabMenu
+            menus={menu}
+            value={tabValue}
+            setTabValue={setTabValue}
+            variant="outlined"
+          >
+            <TabContent id="Settings" value={tabValue}>
+              <MirrorSettings joinNow={joinNow} />
+            </TabContent>
+
+            <TabContent id="Background" value={tabValue}>
+              <BackgroundTab
+                onBackgroundChange={updateBackgroundSettings}
+                initialBackgroundSettings={backgroundSettings || undefined}
+              />
+            </TabContent>
+
+            <TabContent id="Appearance" value={tabValue}>
+              <AppearanceTab
+                onAppearanceChange={updateAppearanceSettings}
+                initialAppearanceSettings={appearanceSettings || undefined}
+              />
+            </TabContent>
+          </TabMenu>
         </div>
       </div>
-
-      <div className={styles.mirrorContainer__tabContainer}>
-        <TabMenu
-          menus={menu}
-          value={tabValue}
-          setTabValue={setTabValue}
-          variant="outlined"
-        >
-          <TabContent id="Settings" value={tabValue}>
-            <MirrorSettings joinNow={joinNow} />
-          </TabContent>
-          <TabContent id="Background" value={tabValue}>
-            <div>Background</div>
-          </TabContent>
-          <TabContent id="Appearance" value={tabValue}>
-            <div>Appearance</div>
-          </TabContent>
-        </TabMenu>
-      </div>
-    </div>
-  );
-};
+    );
+  },
+);
 
 export default Mirror;

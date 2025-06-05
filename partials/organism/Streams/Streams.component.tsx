@@ -13,6 +13,7 @@ import styles from "./Streams.module.scss";
 import { parseISO, isSameDay, format, isToday, isYesterday } from "date-fns";
 import PostForMeet from "@atomic/molecules/Post/postForMeet/PostForMeet.component";
 import AccessStatus from "@atomic/molecules/Post/AccessStatus/AccessStatus.component";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 export type MessageViewFrom = "client" | "admin";
 
@@ -48,6 +49,12 @@ export const Streams = (props: StreamsProps) => {
   useEffect(() => {
     if (onSubscribe) onSubscribe();
   });
+
+  const { isNotShowUserMessage } = useUserRoleAccess();
+
+  if (isNotShowUserMessage) {
+    return <NotShowMessage />;
+  }
 
   return streams.map((stream, index) => {
     const { _id, replies, totalReplies } = stream;
@@ -145,4 +152,12 @@ export const Streams = (props: StreamsProps) => {
       </Fragment>
     );
   });
+};
+
+export const NotShowMessage = ({ message }: { message?: string }) => {
+  return (
+    <div className="text-center text-sm text-gray-500 h-dvh flex items-center justify-center">
+      {message || "You are not authorized to view this message"}
+    </div>
+  );
 };

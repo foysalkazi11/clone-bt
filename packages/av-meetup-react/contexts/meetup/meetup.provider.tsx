@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, PropsWithChildren } from "react";
+import { Component, createRef, PropsWithChildren } from "react";
 import { AVWhisperRoom } from "@av-meetup-core/objects";
 import {
   createLocalAudioTrack,
@@ -14,11 +14,11 @@ import {
   RoomEvent,
   Track,
   DataPublishOptions,
+  AudioPresets,
 } from "livekit-client";
 
 import {
   BehaviorSubject,
-  debounceTime,
   distinctUntilChanged,
   map,
   startWith,
@@ -27,19 +27,19 @@ import {
   timer,
 } from "rxjs";
 import {
-  AvRoomDataChannelTopics,
+  MeetupDataStreamEventsTopics,
   AVSessionUpdateState,
   AVStorageMap,
-  DataMessageInterface,
   LeaveMeetupResponse,
   MeetupActions,
-  MeetupDataChannelEvents,
-  MeetupDataChannelEventsMessage,
+  MeetupDataStreamRoomEvents,
+  MeetupDataStreamEventsRoomMessage,
   MeetupLiveObservable,
   MeetupLiveSubject,
   MeetupParticipantMetadata,
   MeetupRoomMetadata,
   MeetupState,
+  PreviewBlurLevel,
 } from "../../types";
 import { encoder } from "../../utility/helpers";
 import { MeetupContext } from "./meetup.context";
@@ -64,24 +64,32 @@ import {
   AVMeetupParticipantRoleType,
 } from "@av-meetup-core/enums";
 import { defaultPermissions } from "@av-meetup-react/contexts/meetup-participant/meetup-participant.context";
-import { DataPacket_Kind } from "@livekit/protocol";
 import { MeetupAudioStreams } from "@av-meetup-react/components";
+import Pusher from "pusher-js";
+import {
+  BackgroundBlur,
+  BackgroundOptions,
+  ProcessorWrapper,
+  VirtualBackground,
+} from "@livekit/track-processors";
 
 interface MeetupProviderProps {
   tenantId?: string;
   userId?: string;
+  pusher?: Pusher;
 }
 
 interface State {
   externalState: MeetupState;
   permissions: AVPermissions;
+  volume: number;
 }
 
 export class MeetupProvider extends Component<
   PropsWithChildren<MeetupProviderProps>,
   State
 > {
-  dataChannel = new RxTypedEmitter<MeetupDataChannelEventsMessage>();
+  dataChannel = new RxTypedEmitter<MeetupDataStreamEventsRoomMessage>();
   private whisperRoom?: AVWhisperRoom; // ✅ Step 1: Declare whisperRoom
 
   state: State = {
@@ -90,6 +98,7 @@ export class MeetupProvider extends Component<
       isCameraEnabled: false,
       isSpeakerEnabled: true,
       isMicrophoneEnabled: false,
+      isWhisperMicrophoneEnabled: false,
       isScreenShared: false,
       isPinned: false,
       isCanvasStarted: false,
@@ -132,10 +141,23 @@ export class MeetupProvider extends Component<
       canCreateBlog: false,
       canCreateCanvasPages: false,
     },
+    volume: 1,
   };
   subjects: MeetupLiveSubject = {
     roomDisconnect: new Subject<string>(),
     updateParticipants: new Subject<boolean>(),
+  };
+
+  getIsMicrophoneEnabled = () => {
+    return this.state.externalState.isMicrophoneEnabled;
+  };
+
+  getIsCameraEnabled = () => {
+    return this.state.externalState.isCameraEnabled;
+  };
+
+  getIsScreenShared = () => {
+    return this.state.externalState.isScreenShared;
   };
 
   private isBrowser: Boolean = typeof window !== "undefined"; // Ensure we're on the client
@@ -160,6 +182,8 @@ export class MeetupProvider extends Component<
     ),
     meetupEndObserver: this.meetupEndStatus$.asObservable(),
   };
+
+  whisperContaierRef = createRef<HTMLDivElement>();
 
   constructor(props: MeetupProviderProps) {
     super(props);
@@ -205,8 +229,11 @@ export class MeetupProvider extends Component<
       stay: this.stay.bind(this),
       leave: this.leave.bind(this),
       emitDataMessage: this.emitDataMessage.bind(this),
-      startWhisper: this.startWhisper.bind(this),
-      stopWhisper: this.stopWhisper.bind(this),
+      increaseVolume: this.increaseVolume.bind(this),
+      decreaseVolume: this.decreaseVolume.bind(this),
+      getIsMicrophoneEnabled: this.getIsMicrophoneEnabled,
+      getIsCameraEnabled: this.getIsCameraEnabled,
+      getIsScreenShared: this.getIsScreenShared,
     };
   }
 
@@ -220,6 +247,18 @@ export class MeetupProvider extends Component<
   get room() {
     return this.state.externalState.room;
   }
+
+  decreaseVolume = async () => {
+    this.setState({ volume: 0.2 }, () => {
+      console.log("Volume decreased to", this.state.volume);
+    });
+  };
+
+  increaseVolume = async () => {
+    this.setState({ volume: 1 }, () => {
+      console.log("Volume increased to", this.state.volume);
+    });
+  };
 
   get isConnected() {
     return this.state.externalState.isConnected;
@@ -429,7 +468,11 @@ export class MeetupProvider extends Component<
         if (track.kind === Track.Kind.Video && !track.isMuted) {
           await room.localParticipant.publishTrack(track);
         } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
-          await room.localParticipant.publishTrack(track);
+          await room.localParticipant.publishTrack(track, {
+            audioPreset: AudioPresets.speech,
+            dtx: false,
+            red: false,
+          });
         }
       }
 
@@ -449,7 +492,7 @@ export class MeetupProvider extends Component<
     this.cleanupLocalTracks();
     await this.disconnectRoom();
     this.state.externalState.dataChannel.reset();
-    this.whisperRoom?.close();
+    this.state.externalState?.whisperRoom?.close();
   }
 
   cleanupLocalTracks() {
@@ -479,6 +522,9 @@ export class MeetupProvider extends Component<
     defaultCamera,
     defaultMicrophone,
     defaultSpeaker,
+    backgroundType,
+    blurLevel,
+    virtualBackgroundUrl,
   }: AVSessionUpdateState) {
     this.storage?.setItem("session-state", {
       isCameraEnabled:
@@ -492,6 +538,10 @@ export class MeetupProvider extends Component<
         this.state.externalState.activeDeviceMap.microphone,
       defaultSpeaker:
         defaultSpeaker ?? this.state.externalState.activeDeviceMap.speaker,
+      backgroundType: backgroundType ?? this.state.externalState.backgroundType,
+      blurLevel: blurLevel ?? this.state.externalState.blurLevel,
+      virtualBackgroundUrl:
+        virtualBackgroundUrl ?? this.state.externalState.virtualBackgroundUrl,
     });
   }
 
@@ -515,7 +565,12 @@ export class MeetupProvider extends Component<
   async getAudioTrackById(deviceId: string): Promise<LocalTrack | undefined> {
     if (this.room) {
       const options: CreateLocalTracksOptions = {
-        audio: { deviceId: { exact: deviceId } },
+        audio: {
+          deviceId: { exact: deviceId },
+          noiseSuppression: false,
+          echoCancellation: false,
+          channelCount: 2,
+        },
       };
       const localTracks =
         await this.room?.localParticipant.createTracks(options);
@@ -560,6 +615,78 @@ export class MeetupProvider extends Component<
     });
   }
 
+  blurRadiusMap = {
+    none: 0,
+    light: 8,
+    medium: 15,
+    strong: 22,
+  } as const;
+
+  private applyVirtualBackgroundProcessor = async (
+    url: string,
+  ): Promise<ProcessorWrapper<BackgroundOptions>> => {
+    console.log(
+      `[PreviewProvider] Creating virtual background processor with URL: ${url}`,
+    );
+    return VirtualBackground(url);
+  };
+
+  private applyBlurProcessor = async (
+    level: PreviewBlurLevel,
+  ): Promise<ProcessorWrapper<BackgroundOptions> | null> => {
+    if (level === null) {
+      console.log("[PreviewProvider] No blur level set, skipping processor.");
+      return null;
+    }
+
+    const radius = this.blurRadiusMap[level];
+    console.log(
+      `[PreviewProvider] Creating blur processor with radius: ${radius}`,
+    );
+
+    return BackgroundBlur(radius);
+  };
+
+  private applyFilters = async (tracks: LocalTrack<Track.Kind>[]) => {
+    const cameraTrack = tracks.find(
+      (item) => item.source === Track.Source.Camera,
+    );
+    if (!cameraTrack) return;
+
+    const stored = this.storage?.getItem("session-state");
+    console.log("[meetup-participant-provider] Loaded settings:", stored);
+    if (!stored) return;
+
+    console.log("stored session state: ", stored);
+    const { backgroundType, blurLevel, virtualBackgroundUrl } = stored;
+    console.log("Parsed session state:", {
+      backgroundType,
+      blurLevel,
+      virtualBackgroundUrl,
+    });
+
+    await cameraTrack.stopProcessor();
+
+    let processor = null;
+
+    if (backgroundType === "blur" && blurLevel) {
+      processor = await this.applyBlurProcessor(blurLevel);
+    } else if (backgroundType === "virtual" && virtualBackgroundUrl) {
+      processor =
+        await this.applyVirtualBackgroundProcessor(virtualBackgroundUrl);
+    }
+
+    if (processor) {
+      console.log("[PreviewProvider] Applying processor", processor);
+      await cameraTrack.setProcessor(processor);
+      console.log("[PreviewProvider] Processor applied to track");
+    } else {
+      console.log(
+        "[PreviewProvider] No processor was created, skipping application",
+      );
+    }
+  };
+
   async setupRoomAndTracks(
     isAudioEnabled?: boolean,
     isVideoEnabled?: boolean,
@@ -570,7 +697,7 @@ export class MeetupProvider extends Component<
     return new Promise(async (resolve) => {
       let { room, localTracks } = this.state.externalState;
 
-      // Initialize room if it doesn't exist
+      // Initialize the room if it doesn't exist
       room = room || new Room({ stopLocalTrackOnUnpublish: true });
       const participantSession = this.storage?.getItem("session-state");
 
@@ -617,8 +744,12 @@ export class MeetupProvider extends Component<
                     participantSession?.defaultMicrophone ??
                     audioDevice?.deviceId,
                 },
+                noiseSuppression: false,
+                echoCancellation: false,
+                channelCount: 2,
               }
             : false,
+
         video:
           videoEnabled && videoDevice.deviceId !== ""
             ? {
@@ -631,6 +762,10 @@ export class MeetupProvider extends Component<
       };
 
       const newTracks = await room.localParticipant.createTracks(options);
+
+      console.log("Applying filters to tracks: ", newTracks);
+      await this.applyFilters(newTracks);
+      console.log("Filters applied to tracks: ", newTracks);
 
       this.setState(
         (state) => ({
@@ -650,10 +785,13 @@ export class MeetupProvider extends Component<
     token: string,
     options?: { audio?: boolean; video?: boolean },
   ) {
+    if (!this.props.pusher) {
+      return;
+    }
     try {
       const { room, localTracks } = await this.setupRoomAndTracks();
-
       if (room) {
+        console.log("✅ WhisperRoom connectRoom initialized successfully.");
         this.roomConnectListeners(room);
         await room.connect(serverUri, token, { autoSubscribe: true });
 
@@ -670,22 +808,17 @@ export class MeetupProvider extends Component<
             if (track.kind === Track.Kind.Video && !track.isMuted) {
               await room.localParticipant.publishTrack(track);
             } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
-              await room.localParticipant.publishTrack(track);
+              await room.localParticipant.publishTrack(track, {
+                audioPreset: AudioPresets.speech,
+                dtx: false,
+                red: false,
+              });
             }
           }
         }
 
         // ✅ After successful connection, initialize Whisper Room
         console.log("✅ Room connected! Creating WhisperRoom...");
-        const container = document.getElementById(
-          "audio-container",
-        ) as HTMLDivElement;
-        if (container) {
-          this.whisperRoom = new AVWhisperRoom(room, container, this.actions);
-          console.log("✅ WhisperRoom connectRoom initialized successfully.");
-        } else {
-          console.error("🚨 Error: 'audio-container' not found!");
-        }
 
         this.setState((prevState) => ({
           externalState: {
@@ -693,7 +826,26 @@ export class MeetupProvider extends Component<
             localParticipant: room.localParticipant,
             isCameraEnabled: room.localParticipant.isCameraEnabled,
             isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
-            room, // ✅ Ensure room is set
+            room,
+            whisperRoom: new AVWhisperRoom(
+              room,
+              this.whisperContaierRef,
+              {
+                pusher: this.props.pusher!,
+                service: this.meetupService,
+                actions: this.actions,
+              },
+              (isWhisperMicrophoneEnabled) => {
+                this.setState((prev) => {
+                  return {
+                    externalState: {
+                      ...prev.externalState,
+                      isWhisperMicrophoneEnabled,
+                    },
+                  };
+                });
+              },
+            ),
           },
         }));
       }
@@ -737,8 +889,7 @@ export class MeetupProvider extends Component<
       .on(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .on(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .on(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
-      .on(RoomEvent.DataReceived, this.onDataReceived);
+      .on(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
   }
 
   detachRoomListeners(room: Room) {
@@ -764,8 +915,7 @@ export class MeetupProvider extends Component<
       .off(RoomEvent.TrackSubscriptionFailed, this.onParticipantsChanged)
       .off(RoomEvent.TrackStreamStateChanged, this.onParticipantsChanged)
       .off(RoomEvent.MetricsReceived, this.onParticipantsChanged)
-      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged)
-      .off(RoomEvent.DataReceived, this.onDataReceived);
+      .off(RoomEvent.RoomMetadataChanged, this.onParticipantsChanged);
 
     this.state.externalState.localTracks.forEach((item) => item.stop());
 
@@ -807,30 +957,35 @@ export class MeetupProvider extends Component<
     return !hasActiveAudioOrVideo;
   }
 
-  onDataReceived = (
-    payload: Uint8Array,
-    participant?: RemoteParticipant,
-    kind?: DataPacket_Kind,
-    topic?: string,
-  ) => {
-    if (topic === AvRoomDataChannelTopics.RoomEvents) {
-      try {
-        const decodedMessage = new TextDecoder().decode(payload);
-        const message: DataMessageInterface<any> = JSON.parse(decodedMessage);
-
-        if (this.dataChannel) {
-          this.dataChannel.emit(message.event, {
-            payload: message.data,
-            participant,
-            kind,
-            topic,
-          });
-        }
-      } catch (error) {
-        console.error("Error decoding DataChannel message:", error);
-      }
-    }
-  };
+  // onDataReceived = (
+  //   payload: Uint8Array,
+  //   participant?: RemoteParticipant,
+  //   kind?: DataPacket_Kind,
+  //   topic?: string,
+  // ) => {
+  //   // console.log("onDataReceived", payload, participant, kind);
+  //   const decodedMessage = new TextDecoder().decode(payload);
+  //   console.log("decodedMessage", topic, decodedMessage, participant, kind);
+  //
+  //   if (topic === MeetupDataStreamEventsTopics.RoomEvents) {
+  //     try {
+  //       const { event, data }: DataStreamRoomInterface =
+  //         JSON.parse(decodedMessage);
+  //       console.log("message", event, data, participant, kind);
+  //
+  //       if (this.dataChannel) {
+  //         this.dataChannel.emit(event, {
+  //           payload: data as unknown as any,
+  //           participant,
+  //           kind,
+  //           topic,
+  //         });
+  //       }
+  //     } catch (error) {
+  //       console.error("Error decoding DataChannel message:", error);
+  //     }
+  //   }
+  // };
 
   onParticipantsChanged = async () => {
     const { room } = this.state.externalState;
@@ -957,7 +1112,11 @@ export class MeetupProvider extends Component<
 
       if (audioTrack) {
         if (this.room && this.room.localParticipant && this.isConnected) {
-          await this.room.localParticipant.publishTrack(audioTrack);
+          await this.room.localParticipant.publishTrack(audioTrack, {
+            audioPreset: AudioPresets.speech,
+            dtx: false,
+            red: false,
+          });
 
           if (oldAudioTrack) {
             await this.room.localParticipant.unpublishTrack(oldAudioTrack);
@@ -1118,15 +1277,24 @@ export class MeetupProvider extends Component<
         deviceId: {
           exact: participantSession?.defaultMicrophone ?? audioDevice?.deviceId,
         },
+        noiseSuppression: false,
+        echoCancellation: false,
+        channelCount: 2,
       });
+
+      console.log("audioTrack in meetup provider", audioTrack);
 
       const newTracks = localTracks.filter(
         (track) => track.kind !== Track.Kind.Audio,
       );
 
       if (audioTrack) {
-        await room.localParticipant.publishTrack(audioTrack);
-        // await room.localParticipant.setMicrophoneEnabled(true);
+        await room.localParticipant.publishTrack(audioTrack, {
+          audioPreset: AudioPresets.speech,
+          dtx: false,
+          red: false,
+        });
+        await room.localParticipant.setMicrophoneEnabled(true);
 
         this.updateSessionState({ isMicrophoneEnabled: true });
         this.setState((prevState) => ({
@@ -1140,17 +1308,17 @@ export class MeetupProvider extends Component<
     });
   }
 
-  async emitDataMessage<EventType extends keyof MeetupDataChannelEvents>(
+  async emitDataMessage<EventType extends keyof MeetupDataStreamRoomEvents>(
     event: EventType,
-    data: MeetupDataChannelEvents[EventType],
+    data: MeetupDataStreamRoomEvents[EventType],
     options: DataPublishOptions = {
       reliable: true,
-      topic: AvRoomDataChannelTopics.RoomEvents,
+      topic: MeetupDataStreamEventsTopics.RoomEvents,
     },
   ) {
     const message = JSON.stringify({ event, data });
     const { room } = this.state.externalState;
-    options.topic = AvRoomDataChannelTopics.RoomEvents;
+    options.topic = MeetupDataStreamEventsTopics.RoomEvents;
     if (room) {
       const { localParticipant } = room;
       try {
@@ -1417,29 +1585,40 @@ export class MeetupProvider extends Component<
       try {
         const participantSession = this.storage?.getItem("session-state");
 
-        this.setState((prevState) => ({
-          externalState: {
-            ...prevState.externalState,
-            isCameraEnabled: participantSession?.isCameraEnabled ?? false,
-            isMicrophoneEnabled:
-              participantSession?.isMicrophoneEnabled ?? false,
-            activeDeviceMap: {
-              ...prevState.externalState.activeDeviceMap,
-              camera: participantSession?.defaultCamera,
-              microphone: participantSession?.defaultMicrophone,
-              speaker: participantSession?.defaultSpeaker,
+        this.setState(
+          (prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+              backgroundType: participantSession?.backgroundType,
+              virtualBackgroundUrl: participantSession?.virtualBackgroundUrl,
+              blurLevel: participantSession?.blurLevel,
+              isMicrophoneEnabled:
+                participantSession?.isMicrophoneEnabled ?? false,
+              activeDeviceMap: {
+                ...prevState.externalState.activeDeviceMap,
+                camera: participantSession?.defaultCamera,
+                microphone: participantSession?.defaultMicrophone,
+                speaker: participantSession?.defaultSpeaker,
+              },
             },
+          }),
+          () => {
+            this.updateSessionState({
+              isCameraEnabled: participantSession?.isCameraEnabled ?? false,
+              isMicrophoneEnabled:
+                participantSession?.isMicrophoneEnabled ?? false,
+              defaultCamera: participantSession?.defaultCamera,
+              defaultMicrophone: participantSession?.defaultMicrophone,
+              defaultSpeaker: participantSession?.defaultSpeaker,
+              backgroundType: participantSession?.backgroundType,
+              blurLevel: participantSession?.blurLevel,
+              virtualBackgroundUrl: participantSession?.virtualBackgroundUrl,
+            });
           },
-        }));
+        );
 
         // Update session state with camera and microphone availability
-        this.updateSessionState({
-          isCameraEnabled: participantSession?.isCameraEnabled ?? false,
-          isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
-          defaultCamera: participantSession?.defaultCamera,
-          defaultMicrophone: participantSession?.defaultMicrophone,
-          defaultSpeaker: participantSession?.defaultSpeaker,
-        });
 
         const response = await this.meetupService.joinMeetup(id, spaceId);
         console.log("checking response", response);
@@ -1731,21 +1910,6 @@ export class MeetupProvider extends Component<
     return this.meetupService.changeLayout(data);
   }
 
-  /** Start whispering (Unmute participant) */
-  startWhisper = (participantId: string) => {
-    //console.log("inside");
-    if (this.whisperRoom) {
-      this.whisperRoom.startWhisper(participantId);
-    }
-  };
-
-  /**  Stop whispering (Mute participant) */
-  stopWhisper = (participantId: string) => {
-    if (this.whisperRoom) {
-      this.whisperRoom.stopWhisper(participantId);
-    }
-  };
-
   private readonly actions: MeetupActions;
 
   render() {
@@ -1760,12 +1924,17 @@ export class MeetupProvider extends Component<
           subjects: this.subjects,
           observers: this.observer,
           service: this.meetupService,
-          whisperRoom: this.whisperRoom, // ✅ Expose WhisperRoom
         }}
       >
-        <div id="audio-container" /> {/* ✅ Whisper audio container */}
-        <MeetupAudioStreams />
-        {this.props.children}
+        <div
+          ref={this.whisperContaierRef}
+          style={{
+            display: "none",
+          }}
+          id="whisper-audio-container"
+        />
+        <MeetupAudioStreams volume={this.state.volume} />
+        {children}
       </MeetupContext.Provider>
     );
   }

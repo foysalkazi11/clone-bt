@@ -14,6 +14,7 @@ import {
   GetSpaceInviteInfoQuery,
   InviteInput,
   InviteType,
+  RemoveScheduleMember,
   RequestsQuery,
   RoleType,
 } from "@type/graphql";
@@ -38,6 +39,8 @@ import {
 import { columns } from "./table/TableColumns";
 import Table from "@atomic/molecules/Table/Table.component";
 import { useCreateAndViewMeetupContext } from "context/CreateAndViewMeetupList.context";
+import { useMutation } from "@apollo/client";
+import { REMOVE_MEMBER_FROM_SCHEDULE_MEETING } from "@graphql/meetup.graphql";
 
 const numArray = createNumArray(7);
 
@@ -91,8 +94,21 @@ const SentInvite = ({
   });
   // const [rowSelection, setRowSelection] = React.useState({});
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [removeParticipant, { loading }] = useMutation(
+    REMOVE_MEMBER_FROM_SCHEDULE_MEETING,
+  );
 
   const { changePanel, updateEditMeetupId } = useCreateAndViewMeetupContext();
+
+  const handleRemoveParticipant = async (members: RemoveScheduleMember[]) => {
+    try {
+      await removeParticipant({
+        variables: { input: { meetId: editMeetupId, members } },
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const openAdminMessagePanel = async (meetId: string, userId: string) => {
     updateEditMeetupId(meetId, userId);
@@ -177,7 +193,7 @@ const SentInvite = ({
 
   const table = useReactTable({
     data: invitees.spaceInvites || [],
-    columns: columns(openAdminMessagePanel),
+    columns: columns(openAdminMessagePanel, handleRemoveParticipant),
     manualPagination: true,
     pageCount: -1,
     onPaginationChange: setPagination,

@@ -84,6 +84,56 @@ gql(`
     isTurnedOn
     soundPercentage
   }
+
+  fragment SettingAccess on SettingsAccessControlType {
+    access
+    dashboard
+    market
+    monetize
+    participant
+    profile
+    root
+    blogs
+    spaces
+  }
+  fragment SpaceAccess on SpacesAccessControlType {
+    mySpace
+    root
+    spaceHub
+  }
+  fragment LibraryAccess on  LibraryAccessControlType {
+     apps
+        directMessages
+        meetups {
+          call
+          meet
+          meetNow
+          meeting
+          permalink
+          root
+        }
+        participants
+        rooms
+        shelves
+        shareScreen
+        whisper
+        stream {
+          comments
+          content
+          mentions
+          messages
+          root
+          savedItems
+        }
+        toolBox {
+          board
+          notes
+          posts
+          root
+          tasks
+    }
+}
+ 
 `);
 
 export const GET_SOUND_SETTINGS = gql(`
@@ -269,3 +319,33 @@ query ListRecentContacts($input: RecentContactsInput!) {
   }
 }
 `);
+export const GET_MY_ACCESS_INFO_GLOBAL =
+  gql(`query GetMyAccessInfoGlobal($input: GetMyAccessInfoInput!) {
+  getMyAccessInfoGlobal(input: $input) {
+    entityAccess {
+      library {
+        ...LibraryAccess
+      }
+      settings {
+        ...SettingAccess
+      }
+      spaces {
+        ...SpaceAccess
+      }
+    }
+    tenantAccess {
+      hubAccess {
+        library {
+          ...LibraryAccess
+        }
+        settings {
+          ...SettingAccess
+        }
+        spaces {
+          ...SpaceAccess
+        }
+      }
+      tenantSites
+    }
+  }
+}`);

@@ -18,6 +18,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import WaveAnimation from "@atomic/atoms/svg/WaveAnimation.component";
 import DotAnimation from "@atomic/atoms/svg/DotAnimation.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
+import TippyTooltip, { TippyPopover } from "library/tippy";
 
 export interface MeetupCallCardProps {
   show: boolean;
@@ -28,6 +29,8 @@ export interface MeetupCallCardProps {
   onWait?: () => void;
   onHangup?: () => void;
   onLeaveMeeting?: () => void;
+  onCallNavigateToVideo: () => void;
+  switchToVideo?: () => void;
   onLeaveMeetingForAll?: () => void;
   users: {
     _id: string;
@@ -40,6 +43,7 @@ export interface MeetupCallCardProps {
   isInAlreadyMeetup?: boolean;
   feedBackText?: React.ReactNode;
   startRingTone?: boolean;
+  isCardDisable?: boolean;
 }
 
 const MeetupCallCard: React.FC<MeetupCallCardProps> = (props) => {
@@ -59,6 +63,7 @@ const MeetupCallCard: React.FC<MeetupCallCardProps> = (props) => {
     isInAlreadyMeetup = false,
     feedBackText = "",
     startRingTone = true,
+    isCardDisable = false,
   } = props;
   const [ringtone, setRingtone] = useState<HTMLAudioElement | null>(null);
   const endRingtone = () => {
@@ -84,7 +89,9 @@ const MeetupCallCard: React.FC<MeetupCallCardProps> = (props) => {
 
   return (
     <Modal show={show} width={305} height={200} className={styles.call}>
-      <div className={styles.call__contentContainer}>
+      <div
+        className={`${styles.call__contentContainer} ${isCardDisable && "opacity-80 pointer-events-none"}`}
+      >
         <span className={styles.call__avatar}>
           <AvatarGrid size={60} participants={users} />
         </span>
@@ -112,14 +119,14 @@ export const DirectCallActionButtons = (
   },
 ) => {
   const {
-    onJoin = () => {},
-    onReject = () => {},
-    onJoiningSoon = () => {},
-    onHangup = () => {},
-    onMessage = () => {},
-    onWait = () => {},
-    onLeaveMeeting = () => {},
-    onLeaveMeetingForAll = () => {},
+    onJoin,
+    onReject,
+    onJoiningSoon,
+    onHangup,
+    onMessage,
+    onWait,
+    onLeaveMeeting,
+    onLeaveMeetingForAll,
     cardUser = "Receiver",
     isInAlreadyMeetup = false,
     showActionBtnLabel = true,
@@ -129,78 +136,90 @@ export const DirectCallActionButtons = (
     <footer className={`${styles.call__actions} ${className}`}>
       {cardUser === "Receiver" && (
         <>
-          <ActionButton
-            icon={faPhone}
-            color="#22C55E"
-            onClick={onJoin}
-            label={isInAlreadyMeetup ? "Answer New Call" : "Answer"}
-            showLabel={showActionBtnLabel}
-          />
-          <Menu
-            items={[
-              {
-                title: "2 Min",
-                icon: faStopwatch,
-                handler: () => onJoiningSoon(2),
-              },
-              {
-                title: "5 Min",
-                icon: faStopwatch,
-                handler: () => onJoiningSoon(5),
-              },
-              {
-                title: "10 Min",
-                icon: faStopwatch,
-                handler: () => onJoiningSoon(10),
-              },
-              {
-                title: "15 Min",
-                icon: faStopwatch,
-                handler: () => onJoiningSoon(15),
-              },
-            ]}
-          >
+          {onJoin && (
             <ActionButton
-              icon={faPause}
-              color="#EAB308"
-              // onClick={onJoiningSoon}
-              label="Join Soon"
+              icon={faPhone}
+              color="#22C55E"
+              onClick={onJoin}
+              label={isInAlreadyMeetup ? "Answer New Call" : "Answer"}
               showLabel={showActionBtnLabel}
             />
-          </Menu>
+          )}
 
-          <ActionButton
-            icon={faPhoneHangup}
-            color="#EF4444"
-            onClick={onReject}
-            label="Decline"
-            showLabel={showActionBtnLabel}
-          />
+          {onJoiningSoon && (
+            <Menu
+              items={[
+                {
+                  title: "2 Min",
+                  icon: faStopwatch,
+                  handler: () => onJoiningSoon(2),
+                },
+                {
+                  title: "5 Min",
+                  icon: faStopwatch,
+                  handler: () => onJoiningSoon(5),
+                },
+                {
+                  title: "10 Min",
+                  icon: faStopwatch,
+                  handler: () => onJoiningSoon(10),
+                },
+                {
+                  title: "15 Min",
+                  icon: faStopwatch,
+                  handler: () => onJoiningSoon(15),
+                },
+              ]}
+            >
+              <ActionButton
+                icon={faPause}
+                color="#EAB308"
+                // onClick={onJoiningSoon}
+                label="Join Soon"
+                showLabel={showActionBtnLabel}
+              />
+            </Menu>
+          )}
+          {onReject && (
+            <ActionButton
+              icon={faPhoneHangup}
+              color="#EF4444"
+              onClick={onReject}
+              label="Decline"
+              showLabel={showActionBtnLabel}
+            />
+          )}
         </>
       )}
       {cardUser === "Caller" && (
         <>
-          <ActionButton
-            icon={faEnvelope}
-            color="#22C55E"
-            onClick={onMessage}
-            label={"Message"}
-            showLabel={showActionBtnLabel}
-          />
-          <ActionButton
-            icon={faPause}
-            color="#EAB308"
-            onClick={onWait}
-            label="Wait"
-            showLabel={showActionBtnLabel}
-          />
-          <ActionButton
-            icon={faPhoneHangup}
-            color="#EF4444"
-            onClick={onHangup}
-            label="Hangup"
-            showLabel={showActionBtnLabel}
-          />
+          {onMessage && (
+            <ActionButton
+              icon={faEnvelope}
+              color="#22C55E"
+              onClick={onMessage}
+              label={"Message"}
+              showLabel={showActionBtnLabel}
+            />
+          )}
+          {onWait && (
+            <ActionButton
+              icon={faPause}
+              color="#EAB308"
+              onClick={onWait}
+              label="Wait"
+              showLabel={showActionBtnLabel}
+            />
+          )}
+          {onHangup && (
+            <ActionButton
+              icon={faPhoneHangup}
+              color="#EF4444"
+              onClick={onHangup}
+              label="Hangup"
+              showLabel={showActionBtnLabel}
+            />
+          )}
         </>
       )}
     </footer>
@@ -208,27 +227,31 @@ export const DirectCallActionButtons = (
 };
 
 type ActionButtonType = IconButtonProps & {
-  label: string;
+  label?: string;
   showLabel?: boolean;
+  tooltipContent?: React.ReactNode;
 };
-const ActionButton = ({
+export const ActionButton = ({
   label,
   showLabel = true,
+  tooltipContent = "",
   ...rest
 }: ActionButtonType) => {
   return (
-    <div className="flex flex-col justify-center items-center text-center">
-      <IconButton
-        // icon={faPhone}
-        // color="#22c55e"
-        iconColor="#fff"
-        size={36}
-        iconSize={20}
-        variant="none"
-        {...rest}
-      />
-      {showLabel && <span>{label}</span>}
-    </div>
+    <TippyTooltip arrow={false} content={tooltipContent}>
+      <div className="flex flex-col justify-center items-center text-center">
+        <IconButton
+          // icon={faPhone}
+          // color="#22c55e"
+          iconColor="#fff"
+          size={36}
+          iconSize={20}
+          variant="none"
+          {...rest}
+        />
+        {showLabel && label && <span>{label}</span>}
+      </div>
+    </TippyTooltip>
   );
 };
 

@@ -174,7 +174,9 @@ const LoginPage = ({ params }: PageProps) => {
             autoComplete="off"
             {...register("password")}
           />
-          <button type="submit">{signingIn ? <Spinner /> : "Log In"}</button>
+          <button disabled={signingIn} type="submit">
+            {signingIn ? <Spinner /> : "Log In"}
+          </button>
         </form>
         <p className={styles.auth__divider}>or</p>
         <div className={styles.auth__social}>

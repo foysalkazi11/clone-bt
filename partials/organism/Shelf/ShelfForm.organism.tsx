@@ -30,7 +30,7 @@ import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 
 const archiveSchema = z.object({
   name: z.string(),
-  description: z.string(),
+  description: z.string().optional(),
   archiveAccess: z.nativeEnum(SpaceAccessEnum).optional(),
   contentDefaultAccess: z.nativeEnum(SpaceAccessEnum).optional(),
   flowType: z.nativeEnum(ArchiveTypeEnum).optional(),
@@ -245,12 +245,14 @@ const ShelfForm = (props: ArchiveFormProps) => {
                 className="w-[150px]"
                 options={CONTENT_ACCESS}
                 name="archiveAccess"
+                showPlaceholderLabel={false}
               />
               <Dropdown
                 label="Content Default"
                 className="w-[150px]"
                 options={CONTENT_ACCESS}
                 name="contentDefaultAccess"
+                showPlaceholderLabel={false}
               />
               {/* <RadioButton
                 size={10}

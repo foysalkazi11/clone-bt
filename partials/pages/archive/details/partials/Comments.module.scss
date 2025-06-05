@@ -1,16 +1,10 @@
 @import "mixins";
 
-$tabMenuHeight: 46px;
+$tabMenuHeight: 0px;
 $mediaHeader: 80px;
 
 .messagePanelContainer {
-  height: calc(
-    100vh -
-      (
-        var(--header) + var(--center-panel-header) + $tabMenuHeight +
-          $mediaHeader
-      )
-  );
+  height: calc(100vh - (var(--header) * 3));
   display: flex;
   flex-direction: column;
   @include respond(md) {

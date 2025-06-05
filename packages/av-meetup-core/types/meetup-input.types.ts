@@ -3,10 +3,10 @@ import {
   AVMeetupIntervalEnum,
   AVMeetupModeStatus,
   AVMeetupParticipantRoleType,
-  AVMeetupType, DurationUnit,
+  AVMeetupType,
+  DurationUnit,
   MeetingAccessLevel,
   WaitingRoomType,
-  ParticipantRoleEnum
 } from "../enums";
 
 export interface MeetupRecurrenceDto {
@@ -54,9 +54,9 @@ export interface MeetingAccessDto {
 }
 
 export interface CreatePermaLinkDto {
-  metadata?: JSON
-  roomId: String
-  spaceId: String
+  metadata?: JSON;
+  roomId: String;
+  spaceId: String;
 }
 
 // Updated interface using enums
@@ -77,14 +77,14 @@ export interface CreateMeetupInput {
 }
 
 export interface CreateParticipantDto {
-  
   email: String;
   id: String;
-  
 }
 
 export interface CreateDirectCallDto {
   roomId: String;
+  title?: String;
+  description?: String;
   spaceId: String;
   to: CreateParticipantDto[];
 }

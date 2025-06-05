@@ -1,0 +1,36 @@
+@import "mixins";
+
+.container {
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  > main {
+    flex-grow: 1;
+    margin: 0 3.125rem;
+    min-height: 100vh;
+    padding-top: 3.75rem;
+    @include respond(md) {
+      margin: 0 2.5rem;
+    }
+  }
+}
+
+.meetup {
+  position: relative;
+  // min-height: 100vh;
+  width: 100%;
+  //padding-top: 3.75rem;
+  margin: 0 3.125rem;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y; // Add this line to control touch behavior
+  @include respond(md) {
+    padding-top: 3.75rem !important;
+    margin: 0 !important;
+  }
+  // padding: 0.625rem 0;
+  // video {
+  //   height: 100%;
+  //   width: 100%;
+  //   object-fit: contain;
+  // }
+}

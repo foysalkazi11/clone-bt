@@ -222,9 +222,16 @@ export const SPACE_SETTINGS_MENU = {
       icon: faChartColumnLight,
       iconSolid: faChartColumn,
     },
+    // {
+    //   link: routes.settings.space.profile,
+    //   title: "Profile",
+    //   icon: faBuildingLight,
+    //   iconSolid: faBuilding,
+    //   size: 30,
+    // },
     {
-      link: routes.settings.space.profile,
-      title: "Profile",
+      link: routes.settings.space.tenant,
+      title: "Tenant",
       icon: faBuildingLight,
       iconSolid: faBuilding,
       size: 30,
@@ -313,12 +320,12 @@ export const LIBRARY_MENU_FOR_MEET_NOW: TLink[] = [
     iconSolid: faRocket,
   },
 
-  {
-    link: routes.library.blogs,
-    title: "Blogs",
-    icon: faMessagePenLight,
-    iconSolid: faMessagePen,
-  },
+  // {
+  //   link: routes.library.blogs,
+  //   title: "Blogs",
+  //   icon: faMessagePenLight,
+  //   iconSolid: faMessagePen,
+  // },
   {
     link: routes.library_meetup.layout,
     title: "Layout",
@@ -413,4 +420,14 @@ export const SETTINGS_MENU_FOR_MEETUP: TLink[] = [
   //   title: "Access",
   //   icon: faLockKeyhole,
   // },
+];
+export const LIBRARY_MENU_FOR_MEETING_FOR_GUEST: TLink[] = [
+  // { link: routes.library_meetup.agenda, title: "Agenda", icon: faSquarePen },
+  streamMenu,
+  {
+    link: routes.library_meetup.shelves,
+    title: "Shelves",
+    icon: faFoldersLight,
+    iconSolid: faFolder,
+  },
 ];

@@ -172,6 +172,7 @@ export const GET_A_SCHEDULE_MEETUP_DETAILS_VIEW = gql(`
       recurring
       weekdays
       durationUnit
+      endDate
     }
 		scheduleMeetMembers{
 			userId{
@@ -330,5 +331,36 @@ mutation AddNewParticipantsToMeet($input: AddNewParticipantsToMeet!) {
 export const SENT_MEET_ADMIN_MESSAGE = gql(`
 mutation SendMeetAdminMessage($input: SendAdminMessageInput!) {
   sendMeetAdminMessage(input: $input)
+}
+`);
+export const REMOVE_MEMBER_FROM_SCHEDULE_MEETING = gql(`
+mutation RemoveMembersFromScheduleMeetup($input: MeetRemoveScheduleMember!) {
+  removeMembersFromScheduleMeetup(input: $input) {
+    _id
+		slug
+		meetId
+		scheduleMeetMembers {
+			userId{
+				_id
+				email
+				description
+				firstName
+				lastName
+				image
+				displayName
+				role
+			}
+			email
+			meetingJoinStatus
+			messageSeen
+			createdAt
+  }
+		scheduleMemberAcceptanceChart {
+			invited
+			YES
+			NO
+			MAYBE
+		}
+  }
 }
 `);
