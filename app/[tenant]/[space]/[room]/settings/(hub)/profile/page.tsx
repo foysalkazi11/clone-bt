@@ -42,7 +42,7 @@ const tenantDefault: TTenant = {
   secondaryColor: "",
 };
 
-const TenantProfile = ({ params }: PageProps) => {
+const TenantProfilePage = ({ params }: PageProps) => {
   const { tenant } = params;
   const router = useRouter();
   const methods = useForm<TTenant>({
@@ -234,7 +234,7 @@ const TenantProfile = ({ params }: PageProps) => {
   );
 };
 
-export default TenantProfile;
+export default TenantProfilePage;
 
 const TenantImage = ({ title, recommended, state, setState }: any) => {
   const onUpload = (files: FileList) => {
