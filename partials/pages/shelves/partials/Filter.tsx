@@ -168,10 +168,10 @@ const ShelfFilter = () => {
             className="py-2 px-4 bg-gray-100 text-gray-400 rounded-full"
           />
         </div>
-        <div className="h-[400px] pt-4 overflow-auto scrollbar scrollbar-1 rounded-br-lg rounded-bl-lg  border-b border-gray-200">
+        <div className="h-[400px] pt-4 overflow-auto scrollbar scrollbar-1 rounded-br-lg rounded-bl-lg border-b border-gray-200">
           <div className="p-2 pb-4 relative border border-gray-200 border-b-0 rounded-lg">
             <table className="w-full border-separate border-spacing-0">
-              <thead className="h-4">
+              <thead className="sticky top-0 z-10 bg-white py-2 shadow-sm">
                 <tr>
                   <th className="relative text-left font-semibold text-sm whitespace-nowrap bg-white pl-6 min-w-[6.25rem]">
                     <span className="absolute -top-5 bg-white px-1.5">

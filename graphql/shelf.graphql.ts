@@ -358,6 +358,13 @@ export const GET_A_VERSION_MEDIA = gql(`
     }
   }
 `);
+export const GET_A_VERSION_MEDIA_GLOBAL = gql(`
+  query MediaVersionGlobal($mediaVersionId: String) {
+    getAMediaVersionDataGlobal(mediaVersionId: $mediaVersionId) {
+      ...MediaWithVersion
+    }
+  }
+`);
 
 export const GET_A_MEDIA_DATA = gql(`
   query GetAMediaData($mediaId: String!) {

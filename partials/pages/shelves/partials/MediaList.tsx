@@ -97,9 +97,9 @@ const MediaList = (props: MediaListProps) => {
     return (
       <EmbedViewer
         content={{
-          ...media?.getAMediaVersionData.mediaInfo!,
+          ...media?.mediaInfo!,
           contentFrom: "archive",
-          versionId: media?.getAMediaVersionData._id!,
+          versionId: media?._id!,
           // mediaId: mediaId // Commented out to avoid error
         }}
         contentFrom="archive"

@@ -4,7 +4,10 @@ $headerHeight: 4.0625rem;
 
 .header {
   @include flex(between);
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--background-light);
   padding: 0.625rem 1.25rem;
   border-bottom: 1px solid var(--border);
   height: var(--center-panel-header);

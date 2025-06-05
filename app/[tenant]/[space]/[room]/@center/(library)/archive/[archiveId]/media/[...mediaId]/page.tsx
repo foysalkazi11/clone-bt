@@ -17,9 +17,9 @@ const MediaPreview = (props: MediaPreviewProps) => {
   return (
     <EmbedViewer
       content={{
-        ...data?.getAMediaVersionData.mediaInfo!,
+        ...data?.mediaInfo!,
         contentFrom: "archive",
-        versionId: data?.getAMediaVersionData._id!,
+        versionId: data?._id!,
         // mediaId: mediaId // Commented out to avoid error
       }}
       contentFrom="archive"

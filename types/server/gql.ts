@@ -148,6 +148,7 @@ type Documents = {
   "\n mutation RemoveMultipleVersionsFromShelf($input: RemoveMultipleVersionsFromShelfInput!) {\n  removeMultipleVersionsFromShelf(input: $input)\n}\n": typeof types.RemoveMultipleVersionsFromShelfDocument;
   "\n query LinkPreview($link: String) {\n  linkPreview(link: $link) {\n    _id\n\t\tlink\n\t\ttitle: name\n\t\tdescription\n\t\timage\n\t\tplatform{\n\t\t\tname\n\t\t\tfavicon\n\t\t}\n    url\n    canEmbed\n    linkType\n  }\n}\n": typeof types.LinkPreviewDocument;
   "\n  query MediaVersion($mediaVersionId: String) {\n    getAMediaVersionData(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n": typeof types.MediaVersionDocument;
+  "\n  query MediaVersionGlobal($mediaVersionId: String) {\n    getAMediaVersionDataGlobal(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n": typeof types.MediaVersionGlobalDocument;
   "\n  query GetAMediaData($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...MediaContent\n      _id\n      createdAt\n      modifiedAt\n      averageRatings\n      myRating\n      ratingsCount\n      totalRatings\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n\n      access\n      description\n      name\n      url\n      type\n      image\n      mediaType\n      linkType\n      blogId\n      hash\n      thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    }\n  }\n": typeof types.GetAMediaDataDocument;
   "\n  mutation AddMediaRating($input: AddMediaRatingInput!) {\n    addMediaRating(input: $input) {\n      totalRatings\n      ratingsCount\n      myRating\n      averageRatings\n    }\n  }\n": typeof types.AddMediaRatingDocument;
   "\n  query ShareShelfSuggestions(\n    $getAllSpaceArchivesForCreatingVersionInput2: GetAllSpaceBlogInput!\n  ) {\n    getAllSpaceArchivesForCreatingVersion(\n      input: $getAllSpaceArchivesForCreatingVersionInput2\n    ) {\n      _id\n      archiveName\n      source\n      alreadyExists\n      archiveType\n      sourceFrom\n      archiveSettingInfo{\n\t\t\tarchiveAccess\n\t\t}\n    }\n  }\n": typeof types.ShareShelfSuggestionsDocument;
@@ -525,6 +526,8 @@ const documents: Documents = {
     types.LinkPreviewDocument,
   "\n  query MediaVersion($mediaVersionId: String) {\n    getAMediaVersionData(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n":
     types.MediaVersionDocument,
+  "\n  query MediaVersionGlobal($mediaVersionId: String) {\n    getAMediaVersionDataGlobal(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n":
+    types.MediaVersionGlobalDocument,
   "\n  query GetAMediaData($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...MediaContent\n      _id\n      createdAt\n      modifiedAt\n      averageRatings\n      myRating\n      ratingsCount\n      totalRatings\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n\n      access\n      description\n      name\n      url\n      type\n      image\n      mediaType\n      linkType\n      blogId\n      hash\n      thumbnail\n      location\n      size\n      customThumbnail\n      tags\n      groupIds {\n        _id\n        groupName\n        slug\n      }\n      pricing {\n        cost\n        currency\n        discount\n      }\n    }\n  }\n":
     types.GetAMediaDataDocument,
   "\n  mutation AddMediaRating($input: AddMediaRatingInput!) {\n    addMediaRating(input: $input) {\n      totalRatings\n      ratingsCount\n      myRating\n      averageRatings\n    }\n  }\n":
@@ -1559,6 +1562,12 @@ export function gql(
 export function gql(
   source: "\n  query MediaVersion($mediaVersionId: String) {\n    getAMediaVersionData(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n",
 ): (typeof documents)["\n  query MediaVersion($mediaVersionId: String) {\n    getAMediaVersionData(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query MediaVersionGlobal($mediaVersionId: String) {\n    getAMediaVersionDataGlobal(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n",
+): (typeof documents)["\n  query MediaVersionGlobal($mediaVersionId: String) {\n    getAMediaVersionDataGlobal(mediaVersionId: $mediaVersionId) {\n      ...MediaWithVersion\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
