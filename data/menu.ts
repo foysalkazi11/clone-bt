@@ -222,9 +222,16 @@ export const SPACE_SETTINGS_MENU = {
       icon: faChartColumnLight,
       iconSolid: faChartColumn,
     },
+    // {
+    //   link: routes.settings.space.profile,
+    //   title: "Profile",
+    //   icon: faBuildingLight,
+    //   iconSolid: faBuilding,
+    //   size: 30,
+    // },
     {
-      link: routes.settings.space.profile,
-      title: "Profile",
+      link: routes.settings.space.tenant,
+      title: "Tenant",
       icon: faBuildingLight,
       iconSolid: faBuilding,
       size: 30,
