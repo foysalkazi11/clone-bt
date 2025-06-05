@@ -22,6 +22,7 @@ interface VerificationFormProps {
   loading?: boolean;
   buttonText?: string;
   buttonProps?: Omit<ButtonProps, "children">;
+  verifyBtnPosition?: "top" | "button";
 }
 
 const VerificationForm = ({
@@ -29,6 +30,7 @@ const VerificationForm = ({
   loading = false,
   buttonText = "Verify",
   buttonProps,
+  verifyBtnPosition = "button",
 }: VerificationFormProps) => {
   const methods = useForm<TVerificationForm>({
     resolver: zodResolver(verificationSchema),
@@ -39,18 +41,20 @@ const VerificationForm = ({
     <FormProvider {...methods}>
       <div className={styles.auth__container}>
         <form className={styles.form} onSubmit={methods.handleSubmit(onSubmit)}>
-          <div className="flex items-center justify-center mt-4">
-            <Button
-              variant="contained"
-              color="primary"
-              butSize="lg"
-              type="submit"
-              disabled={loading}
-              {...buttonProps}
-            >
-              {loading ? <Spinner /> : buttonText}
-            </Button>
-          </div>
+          {verifyBtnPosition === "top" && (
+            <div className="flex items-center justify-center mt-4">
+              <Button
+                variant="contained"
+                color="primary"
+                butSize="lg"
+                type="submit"
+                disabled={loading}
+                {...buttonProps}
+              >
+                {loading ? <Spinner /> : buttonText}
+              </Button>
+            </div>
+          )}
           <Textfield
             placeholder="Verification Code"
             type="number"
@@ -58,6 +62,20 @@ const VerificationForm = ({
             name="token"
             // label="Token"
           />
+          {verifyBtnPosition === "button" && (
+            <div className="flex items-center justify-center mt-4">
+              <Button
+                variant="contained"
+                color="primary"
+                butSize="lg"
+                type="submit"
+                disabled={loading}
+                {...buttonProps}
+              >
+                {loading ? <Spinner /> : buttonText}
+              </Button>
+            </div>
+          )}
         </form>
       </div>
     </FormProvider>

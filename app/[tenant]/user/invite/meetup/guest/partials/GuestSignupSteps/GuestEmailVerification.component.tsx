@@ -33,6 +33,7 @@ const GuestEmailVerification = ({ setStep }: GuestEmailVerificationProps) => {
         loading={loading}
         buttonText="Verify"
         buttonProps={{ butSize: "md" }}
+        verifyBtnPosition="top"
       />
     </div>
   );

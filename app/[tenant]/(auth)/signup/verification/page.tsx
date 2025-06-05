@@ -37,7 +37,10 @@ const VerificationPage = ({ params, searchParams }: PageProps) => {
     try {
       if (redirectUrl) {
         return window.location.replace(
-          redirectUrl + `&email=${email}` + "&verification=true",
+          redirectUrl +
+            (redirectUrl.includes("?") ? "&" : "?") +
+            `email=${email}` +
+            "&verification=true",
         );
         // return window.location.reload();
       }
