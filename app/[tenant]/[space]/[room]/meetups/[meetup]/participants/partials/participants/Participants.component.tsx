@@ -281,6 +281,7 @@ const WaitingRoomParticipants = () => {
                       handleAcceptOrRejectGuestJoinRequest(
                         meetupId || "",
                         spaceId || "",
+                        currentMeetup?.session?._id || "",
                         true,
                       )
                     }
@@ -300,6 +301,7 @@ const WaitingRoomParticipants = () => {
                       handleAcceptOrRejectGuestJoinRequest(
                         meetupId || "",
                         spaceId || "",
+                        currentMeetup?.session?._id || "",
                         false,
                       )
                     }

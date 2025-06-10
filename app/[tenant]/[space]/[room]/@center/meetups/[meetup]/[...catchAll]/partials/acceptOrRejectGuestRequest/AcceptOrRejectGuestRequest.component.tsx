@@ -118,6 +118,7 @@ const AcceptOrDenyModal = ({
                 await handleAcceptOrRejectGuestJoinRequest(
                   meetupId || "",
                   spaceId || "",
+                  sessionId || "",
                   true,
                 );
                 hideModal();
@@ -143,6 +144,7 @@ const AcceptOrDenyModal = ({
                 await handleAcceptOrRejectGuestJoinRequest(
                   meetupId || "",
                   spaceId || "",
+                  sessionId || "",
                   false,
                 );
                 hideModal();
