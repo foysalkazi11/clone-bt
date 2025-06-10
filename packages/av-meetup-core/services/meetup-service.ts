@@ -225,13 +225,12 @@ import {
 import {
   ACCEPT_JOIN_REQUEST,
   AcceptJoinRequestResponse,
-  AcceptJoinRequestTypes,
-  AcceptJoinRequestVariables,
+  AuthenticateUserAcceptDto,
 } from "@av-meetup-core/schemas/mutations/accept-join-request.graphql";
 import {
   DENY_JOIN_REQUEST,
   DenyJoinRequestResponse,
-  DenyJoinRequestVariables,
+  AuthenticateUserDenyDto,
 } from "@av-meetup-core/schemas/mutations/deny-join-request.graphql";
 import {
   JOIN_REQUEST_ACTION,
@@ -429,10 +428,10 @@ export class MeetupService {
     throw response.errors;
   }
 
-  async acceptJoinRequest(data: AcceptJoinRequestVariables): Promise<string> {
+  async acceptJoinRequest(data: AuthenticateUserAcceptDto): Promise<string> {
     const response = await this.client.mutate<
       AcceptJoinRequestResponse,
-      AcceptJoinRequestVariables
+      AuthenticateUserAcceptDto
     >({
       mutation: ACCEPT_JOIN_REQUEST,
       variables: data,
@@ -461,10 +460,10 @@ export class MeetupService {
     throw response.errors;
   }
 
-  async denyJoinRequest(data: DenyJoinRequestVariables): Promise<string> {
+  async denyJoinRequest(data: AuthenticateUserDenyDto): Promise<string> {
     const response = await this.client.mutate<
       DenyJoinRequestResponse,
-      DenyJoinRequestVariables
+      AuthenticateUserDenyDto
     >({
       mutation: DENY_JOIN_REQUEST,
       variables: data,
