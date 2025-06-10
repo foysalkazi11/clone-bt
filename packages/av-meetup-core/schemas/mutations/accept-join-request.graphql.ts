@@ -14,6 +14,5 @@ export interface AuthenticateUserAcceptDto {
   input: {
     meetupId: string;
     spaceId: string;
-    session: string;
   };
 }

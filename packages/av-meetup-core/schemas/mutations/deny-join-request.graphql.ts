@@ -14,6 +14,5 @@ export interface AuthenticateUserDenyDto {
   input: {
     meetupId: string;
     spaceId: string;
-    session: string;
   };
 }
