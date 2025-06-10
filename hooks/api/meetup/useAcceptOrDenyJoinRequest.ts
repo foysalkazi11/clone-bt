@@ -10,21 +10,24 @@ export const useAcceptOrDenyJoinRequest = () => {
   const handleAcceptOrRejectGuestJoinRequest = async (
     meetupId: string,
     spaceId: string,
-    acceptJoinRequest: boolean
+    acceptJoinRequest: boolean,
   ) => {
     if (!meetupId) return notification("error", "No Meetup found");
     if (!spaceId) return notification("error", "Incorrect Space Id");
-  console.log("Meetup Id and Space ID ----> ", meetupId, spaceId);
     try {
       if (acceptJoinRequest) {
         await service?.acceptJoinRequest({
-          id: meetupId,
-          spaceId: spaceId,
+          input: {
+            meetupId: meetupId,
+            spaceId: spaceId,
+          },
         });
       } else {
         await service?.denyJoinRequest({
-          id: meetupId,
-          spaceId: spaceId,
+          input: {
+            meetupId: meetupId,
+            spaceId: spaceId,
+          },
         });
       }
       acceptJoinRequest ? acceptSetLoading(false) : rejectSetLoading(false);
