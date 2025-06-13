@@ -35,8 +35,10 @@ import {
   faAngleRight,
   faArrowDownFromLine,
   faArrowUpToLine,
+  faCircle,
   faEllipsisV,
   faEye,
+  faStop,
   faToolbox,
 } from "@fortawesome/pro-light-svg-icons";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
@@ -143,6 +145,28 @@ const Toolbar = () => {
     // toggle("right");
   }, [router, navigation, meetup, queryParamsObject]);
 
+  const handleStartRecording = useCallback(() => {
+    service
+      ?.startRecording({ meetupId: meetup as string })
+      .then((result) => {
+        console.log("Recording started:", result.egressId);
+      })
+      .catch((error) => {
+        console.error("Failed to start recording:", error);
+      });
+  }, [service, meetup]);
+
+  const handleStopRecording = useCallback(() => {
+    service
+      ?.stopRecording({ meetupId: meetup as string })
+      .then((result) => {
+        console.log("Recording stopped:", result.message);
+      })
+      .catch((error) => {
+        console.error("Failed to stop recording:", error);
+      });
+  }, [service, meetup]);
+
   const toolbarMenus: {
     name: string;
     icon: TFontawesomeIcon;
@@ -188,6 +212,19 @@ const Toolbar = () => {
         handler: mirrorRoute,
         active: pathname.includes("/mirror"),
       },
+      state.isRecording
+        ? {
+            name: "Stop Recording",
+            icon: faStop,
+            handler: handleStopRecording,
+            activeColor: "#E7942D",
+          }
+        : {
+            name: "Start Recording",
+            icon: faCircle,
+            handler: handleStartRecording,
+            activeColor: "#E7942D",
+          },
       {
         name: "Pause",
         icon: faCirclePause,
@@ -198,6 +235,8 @@ const Toolbar = () => {
       },
     ],
     [
+      handleStopRecording,
+      handleStartRecording,
       state.isMicrophoneEnabled,
       state.isCameraEnabled,
       state.isScreenShared,

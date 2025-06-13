@@ -96,6 +96,7 @@ export class MeetupProvider extends Component<
     externalState: {
       room: undefined,
       isCameraEnabled: false,
+      isRecording: false,
       isSpeakerEnabled: true,
       isMicrophoneEnabled: false,
       isWhisperMicrophoneEnabled: false,
@@ -823,6 +824,7 @@ export class MeetupProvider extends Component<
         this.setState((prevState) => ({
           externalState: {
             ...prevState.externalState,
+            isRecording: room.isRecording,
             localParticipant: room.localParticipant,
             isCameraEnabled: room.localParticipant.isCameraEnabled,
             isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
@@ -866,12 +868,25 @@ export class MeetupProvider extends Component<
     this.dataChannel.reset();
   };
 
+  private onRecordingStatusChange = (recording: boolean) => {
+    this.setState((state) => {
+      return {
+        ...state,
+        externalState: {
+          ...state.externalState,
+          isRecording: recording,
+        },
+      };
+    });
+  };
+
   attachRoomListeners(room: Room) {
     room
       .on(RoomEvent.Connected, this.onParticipantsChanged)
       .on(RoomEvent.Disconnected, this.disconnectHandler)
       .on(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
       .on(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
+      .on(RoomEvent.RecordingStatusChanged, this.onRecordingStatusChange)
       .on(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .on(RoomEvent.TrackPublished, this.onParticipantsChanged)
@@ -898,6 +913,7 @@ export class MeetupProvider extends Component<
       .off(RoomEvent.Disconnected, this.disconnectHandler)
       .off(RoomEvent.ParticipantConnected, this.onParticipantsChanged)
       .off(RoomEvent.ParticipantDisconnected, this.onParticipantsChanged)
+      .off(RoomEvent.RecordingStatusChanged, this.onRecordingStatusChange)
       .off(RoomEvent.TrackMuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackUnmuted, this.onParticipantsChanged)
       .off(RoomEvent.TrackPublished, this.onParticipantsChanged)
@@ -1035,6 +1051,7 @@ export class MeetupProvider extends Component<
       room,
     );
 
+    console.log(room);
     this.setState((prevState) => ({
       externalState: {
         ...prevState.externalState,
