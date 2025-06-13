@@ -1,0 +1,29 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        # Set up private registries for Font Awesome and @awesome.me
+        - echo "@fortawesome:registry=https://npm.fontawesome.com/" >> .npmrc
+        - echo "//npm.fontawesome.com/:_authToken=${NPM_TOKEN}" >> .npmrc
+        - echo "@awesome.me:registry=https://npm.fontawesome.com/" >> .npmrc
+        - echo "//npm.fontawesome.com/:_authToken=${NPM_TOKEN}" >> .npmrc
+
+        # Install dependencies using Yarn 4 — use immutable flag for safe CI builds
+        - yarn install --immutable
+
+    build:
+      commands:
+        - yarn run build
+
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+
+  cache:
+    paths:
+      - .yarn/cache/**/*
+      - node_modules/**/*
+      - .pnp.cjs
+      - .pnp.loader.mjs
