@@ -60,6 +60,7 @@ export interface MeetupState {
   isCameraEnabled: boolean;
   isSpeakerEnabled: boolean;
   isActive: boolean;
+  isRecording: boolean;
   isWhisperMicrophoneEnabled: boolean;
   isMicrophoneEnabled: boolean;
   isScreenShared: boolean;

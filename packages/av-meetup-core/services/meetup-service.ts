@@ -116,6 +116,12 @@ import {
   SESSION_STARTED_SUBSCRIPTION,
   SessionEndedResponse,
   SessionStartedResponse,
+  START_RECORDING,
+  StartRecordingArgs,
+  StartRecordingResponse,
+  STOP_RECORDING,
+  StopRecordingArgs,
+  StopRecordingResponse,
   UNPIN_SPEAKER,
   UnpinSpeakerResponse,
   UnpinSpeakerVariables,
@@ -513,6 +519,42 @@ export class MeetupService {
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
+  }
+
+  async startRecording(
+    data: StartRecordingArgs,
+  ): Promise<StartRecordingResponse["startRecording"]> {
+    const response = await this.client.mutate<
+      StartRecordingResponse,
+      StartRecordingArgs
+    >({
+      mutation: START_RECORDING,
+      variables: data,
+    });
+
+    if (response.data?.startRecording) {
+      return response.data.startRecording;
+    }
+
+    throw response.errors;
+  }
+
+  async stopRecording(
+    data: StopRecordingArgs,
+  ): Promise<StopRecordingResponse["stopRecording"]> {
+    const response = await this.client.mutate<
+      StopRecordingResponse,
+      StopRecordingArgs
+    >({
+      mutation: STOP_RECORDING,
+      variables: data,
+    });
+
+    if (response.data?.stopRecording) {
+      return response.data.stopRecording;
+    }
+
+    throw response.errors;
   }
 
   async joinPeek(id: string): Promise<JoinPeekResponse["joinPeek"]> {
