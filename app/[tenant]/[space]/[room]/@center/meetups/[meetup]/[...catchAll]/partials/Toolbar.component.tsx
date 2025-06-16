@@ -10,6 +10,7 @@ import {
   faHorizontalRule,
   faMicrophone,
   faMicrophoneSlash,
+  faVideoSlash,
 } from "@fortawesome/pro-solid-svg-icons";
 import {
   faFaceSmile,
@@ -17,7 +18,6 @@ import {
   faMessageQuestion,
   faRectangleXmark,
   faScreencast,
-  IconDefinition,
 } from "@fortawesome/pro-regular-svg-icons";
 import TippyTooltip, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -38,6 +38,7 @@ import {
   faEllipsisV,
   faEye,
   faToolbox,
+  faVideoCamera,
 } from "@fortawesome/pro-light-svg-icons";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import { MeetStatusEnum, RoleAccessEnum } from "@type/graphql";
@@ -143,6 +144,28 @@ const Toolbar = () => {
     // toggle("right");
   }, [router, navigation, meetup, queryParamsObject]);
 
+  const handleStartRecording = useCallback(() => {
+    service
+      ?.startRecording({ meetupId: meetup as string })
+      .then((result) => {
+        console.log("Recording started:", result.egressId);
+      })
+      .catch((error) => {
+        console.error("Failed to start recording:", error);
+      });
+  }, [service, meetup]);
+
+  const handleStopRecording = useCallback(() => {
+    service
+      ?.stopRecording({ meetupId: meetup as string })
+      .then((result) => {
+        console.log("Recording stopped:", result.message);
+      })
+      .catch((error) => {
+        console.error("Failed to stop recording:", error);
+      });
+  }, [service, meetup]);
+
   const toolbarMenus: {
     name: string;
     icon: TFontawesomeIcon;
@@ -189,6 +212,12 @@ const Toolbar = () => {
         active: pathname.includes("/mirror"),
       },
       {
+        name: state.isRecording ? "Stop Recording" : "Start Recording",
+        icon: state.isRecording ? faVideoSlash : faVideoCamera,
+        handler: state.isRecording ? handleStopRecording : handleStartRecording,
+        activeColor: "#E7942D",
+      },
+      {
         name: "Pause",
         icon: faCirclePause,
         handler: () =>
@@ -198,7 +227,10 @@ const Toolbar = () => {
       },
     ],
     [
+      handleStopRecording,
+      handleStartRecording,
       state.isMicrophoneEnabled,
+      state.isRecording,
       state.isCameraEnabled,
       state.isScreenShared,
       currentLibraryAccess?.shareScreen,
