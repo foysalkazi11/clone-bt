@@ -10,6 +10,7 @@ import {
   faHorizontalRule,
   faMicrophone,
   faMicrophoneSlash,
+  faVideoSlash,
 } from "@fortawesome/pro-solid-svg-icons";
 import {
   faFaceSmile,
@@ -17,7 +18,6 @@ import {
   faMessageQuestion,
   faRectangleXmark,
   faScreencast,
-  IconDefinition,
 } from "@fortawesome/pro-regular-svg-icons";
 import TippyTooltip, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -35,11 +35,10 @@ import {
   faAngleRight,
   faArrowDownFromLine,
   faArrowUpToLine,
-  faCircle,
   faEllipsisV,
   faEye,
-  faStop,
   faToolbox,
+  faVideoCamera,
 } from "@fortawesome/pro-light-svg-icons";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import { MeetStatusEnum, RoleAccessEnum } from "@type/graphql";
@@ -212,19 +211,12 @@ const Toolbar = () => {
         handler: mirrorRoute,
         active: pathname.includes("/mirror"),
       },
-      state.isRecording
-        ? {
-            name: "Stop Recording",
-            icon: faStop,
-            handler: handleStopRecording,
-            activeColor: "#E7942D",
-          }
-        : {
-            name: "Start Recording",
-            icon: faCircle,
-            handler: handleStartRecording,
-            activeColor: "#E7942D",
-          },
+      {
+        name: state.isRecording ? "Stop Recording" : "Start Recording",
+        icon: state.isRecording ? faVideoSlash : faVideoCamera,
+        handler: state.isRecording ? handleStopRecording : handleStartRecording,
+        activeColor: "#E7942D",
+      },
       {
         name: "Pause",
         icon: faCirclePause,
@@ -238,6 +230,7 @@ const Toolbar = () => {
       handleStopRecording,
       handleStartRecording,
       state.isMicrophoneEnabled,
+      state.isRecording,
       state.isCameraEnabled,
       state.isScreenShared,
       currentLibraryAccess?.shareScreen,
