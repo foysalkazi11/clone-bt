@@ -148,6 +148,18 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
             : libraryAccess !== RoleAccessEnum.Na;
         }
 
+        if (menuType === "settings" && title === "tenant") {
+          const access = isHome
+            ? currentUserAccess.tenantAccess.hubAccess[menuType]
+            : currentUserAccess.entityAccess[menuType];
+          const libraryAccess = access.profile;
+
+          return typeof libraryAccess === "object"
+            ? (libraryAccess as { root: RoleAccessEnum }).root !==
+                RoleAccessEnum.Na
+            : libraryAccess !== RoleAccessEnum.Na;
+        }
+
         // Check access based on menuType
         return typeof accessMenu === "object"
           ? (accessMenu as { root: RoleAccessEnum }).root !== RoleAccessEnum.Na
