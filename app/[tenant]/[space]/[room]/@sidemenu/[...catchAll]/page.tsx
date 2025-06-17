@@ -144,7 +144,7 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
           icon: faNotes,
         },
         {
-          link: ``,
+          link: routes.library.canvas,
           title: "Canvas",
           icon: faChalkboard,
         },
