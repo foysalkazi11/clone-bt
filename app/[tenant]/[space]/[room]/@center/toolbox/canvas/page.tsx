@@ -454,6 +454,25 @@ const MiroClone: React.FC = () => {
         ctx.beginPath();
         ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
         ctx.stroke();
+      } else if (element.type === "arrow") {
+        const headlen = 10;
+        const dx = element.endX - element.startX;
+        const dy = element.endY - element.startY;
+        const angle = Math.atan2(dy, dx);
+
+        ctx.beginPath();
+        ctx.moveTo(element.startX, element.startY);
+        ctx.lineTo(element.endX, element.endY);
+        ctx.lineTo(
+          element.endX - headlen * Math.cos(angle - Math.PI / 6),
+          element.endY - headlen * Math.sin(angle - Math.PI / 6),
+        );
+        ctx.moveTo(element.endX, element.endY);
+        ctx.lineTo(
+          element.endX - headlen * Math.cos(angle + Math.PI / 6),
+          element.endY - headlen * Math.sin(angle + Math.PI / 6),
+        );
+        ctx.stroke();
       } else if (element.type === "text") {
         ctx.font = `${element.fontSize}px Inter, Arial, sans-serif`;
         ctx.fillText(element.text, element.x, element.y);
@@ -619,13 +638,14 @@ const MiroClone: React.FC = () => {
             onClick={() => setTool("text")}
             tooltip="Text"
           />
-          {/* <ToolButton
+
+          <ToolButton
             toolName="arrow"
             icon={faArrowRight}
             isActive={tool === "arrow"}
             onClick={() => setTool("arrow")}
             tooltip="Arrow (A)"
-          /> */}
+          />
 
           <div className="w-full h-px bg-gray-200 my-1"></div>
 
