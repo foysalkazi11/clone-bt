@@ -26,7 +26,11 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
         },
         participants: RoleAccessEnum.Na,
         rooms: RoleAccessEnum.Na,
-        shelves: RoleAccessEnum.Na,
+        shelves: {
+          media: RoleAccessEnum.Na,
+          root: RoleAccessEnum.Na,
+          shelves: RoleAccessEnum.Na,
+        },
         stream: {
           comments: RoleAccessEnum.Na,
           content: RoleAccessEnum.Na,
@@ -77,7 +81,11 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
           },
           participants: RoleAccessEnum.Na,
           rooms: RoleAccessEnum.Na,
-          shelves: RoleAccessEnum.Na,
+          shelves: {
+            media: RoleAccessEnum.Na,
+            root: RoleAccessEnum.Na,
+            shelves: RoleAccessEnum.Na,
+          },
           stream: {
             comments: RoleAccessEnum.Na,
             content: RoleAccessEnum.Na,
