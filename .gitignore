@@ -47,7 +47,6 @@ next-env.d.ts
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
-.yarnrc.yml
 
 .codegpt
 
