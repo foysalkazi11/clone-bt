@@ -169,9 +169,11 @@ const Meetups = ({
       <Actionbar title="Meetups">
         <div className={styles.meetupActionButtons}>
           {!toggler && <IconButton variant="outline" icon={faSearch} />}
-          <Menu items={menu}>
-            <IconButton variant="outline" icon={faPlus} />
-          </Menu>
+          {meetupAccess.root === RoleAccessEnum.Create && (
+            <Menu items={menu}>
+              <IconButton variant="outline" icon={faPlus} />
+            </Menu>
+          )}
 
           {/* <IconButton variant="outline" icon={faCalendarDays} /> */}
         </div>

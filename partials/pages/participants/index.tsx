@@ -19,6 +19,8 @@ import useDebounce from "hooks/useDebounce";
 import AddGroup from "@atomic/organism/AddGroup/AddGroup.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import useNavigation from "hooks/useNavigation";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { RoleAccessEnum } from "@type/graphql";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
@@ -35,11 +37,10 @@ const ParticipantsPage = ({
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddParticipant, setShowAddParticipant] = useState(false);
-
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
-
   const router = useRouter();
   const navigate = useNavigation();
+  const { currentLibraryAccess } = useUserRoleAccess();
 
   const { slug: roomId = "", isPrivate } = useRoom();
   const profile = params?.profile ?? searchParams?.profile;
@@ -93,6 +94,7 @@ const ParticipantsPage = ({
         {!profile &&
           !params.chat &&
           panel === "ParticipantList" &&
+          currentLibraryAccess.participants === RoleAccessEnum.Create &&
           (!roomId ? inviteUserBtn : isPrivateRoom ? inviteUserBtn : null)}
         {!profile && panel === "InviteParticipant" && (
           <IconButton
