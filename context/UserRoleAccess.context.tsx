@@ -61,7 +61,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
     variables: {
       input: {
         tenantId: (tenant as string) || "",
-        spaceId: (space as string) || "",
+        spaceId: (space as string) || "home",
         roomId: isRoom ? (room as string) : "",
         meetId: isMeetup ? (meetup as string) : "",
         userId: user?.id || "",
