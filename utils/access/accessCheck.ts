@@ -144,7 +144,11 @@ const GET_MY_ACCESS_INFO_GLOBAL = `
           }
           participants
           rooms
+            shelves {
+          media
+          root
           shelves
+        }
           shareScreen
           whisper
           stream {
@@ -195,7 +199,11 @@ const GET_MY_ACCESS_INFO_GLOBAL = `
             }
             participants
             rooms
-            shelves
+              shelves {
+          media
+          root
+          shelves
+        }
             shareScreen
             whisper
             stream {
