@@ -469,7 +469,7 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
           selectedEntry={selectedEntry}
           unSelectedEntry={unSelectedEntry}
           updateSingleCollectionItems={updateSingleCollectionItems}
-          dynamicFilterClient={allTags?.length ? JSON.stringify(allTags) : ""}
+          dynamicFilterClient={allTags?.length ? JSON.stringify(allTags) : "{}"}
           dynamicFilterServer={filteredEntries?.dynamicFilterServer || "{}"}
           showCollectionCheckbox={
             (selectedEntry?.length || [].length) > 0 &&

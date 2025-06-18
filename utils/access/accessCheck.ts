@@ -329,7 +329,7 @@ export async function checkUserAccess({
   const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
   const input = {
     tenantId: tenant,
-    spaceId: space,
+    spaceId: space || "home",
     roomId: pathname.includes("/rooms/")
       ? pathname.split("/rooms/")[1]?.split("/")[0] || ""
       : "",
