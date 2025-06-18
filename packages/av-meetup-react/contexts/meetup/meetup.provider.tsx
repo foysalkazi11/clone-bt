@@ -1295,10 +1295,10 @@ export class MeetupProvider extends Component<
 
       for (const track of localTracks) {
         if (track.kind === Track.Kind.Video) {
-          this.logger
-            .log
-            // `[disableCamera] Unpublishing video track: ${track.sid ?? "unknown"}`,
-            ();
+          // this.logger
+          //   .log
+          // `[disableCamera] Unpublishing video track: ${track.sid ?? "unknown"}`,
+          // ();
           await room.localParticipant.unpublishTrack(track);
 
           // this.logger.log("[disableCamera] Stopping video track");
