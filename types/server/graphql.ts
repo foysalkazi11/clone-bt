@@ -2247,7 +2247,7 @@ export type LibraryAccessControlType = {
   participants: RoleAccessEnum;
   rooms: RoleAccessEnum;
   shareScreen: RoleAccessEnum;
-  shelves: RoleAccessEnum;
+  shelves: ShelvesAccessControlType;
   stream: StreamAccessControlType;
   toolBox: ToolBoxAccessControlType;
   whisper: RoleAccessEnum;
@@ -3197,6 +3197,7 @@ export type Mutation = {
   /**  editSpaceArchive(input: EditSpaceArchive!): SimpleSpaceArchive! */
   editSpaceArchive: ShelfVersion;
   editSpaceArchiveNameOrIcon: SimpleSpaceArchive;
+  installDefaultRoleManager: Scalars["String"]["output"];
   joinASpace: Scalars["String"]["output"];
   leaveASpace: Scalars["String"]["output"];
   muteASpace: Scalars["Boolean"]["output"];
@@ -5242,6 +5243,13 @@ export type ShelfVersion = {
   settings: ArchiveSettingData;
   source?: Maybe<Scalars["String"]["output"]>;
   sourceFrom?: Maybe<ShelfTypeEnum>;
+};
+
+export type ShelvesAccessControlType = {
+  __typename?: "ShelvesAccessControlType";
+  media?: Maybe<RoleAccessEnum>;
+  root?: Maybe<RoleAccessEnum>;
+  shelves?: Maybe<RoleAccessEnum>;
 };
 
 export enum ShiftEnum {
@@ -17869,7 +17877,6 @@ export type LibraryAccessFragment = {
   directMessages: RoleAccessEnum;
   participants: RoleAccessEnum;
   rooms: RoleAccessEnum;
-  shelves: RoleAccessEnum;
   shareScreen: RoleAccessEnum;
   whisper: RoleAccessEnum;
   meetups: {
@@ -17880,6 +17887,12 @@ export type LibraryAccessFragment = {
     meeting: RoleAccessEnum;
     permalink: RoleAccessEnum;
     root: RoleAccessEnum;
+  };
+  shelves: {
+    __typename?: "ShelvesAccessControlType";
+    media?: RoleAccessEnum | null;
+    root?: RoleAccessEnum | null;
+    shelves?: RoleAccessEnum | null;
   };
   stream: {
     __typename?: "StreamAccessControlType";
@@ -18170,7 +18183,6 @@ export type GetMyAccessInfoGlobalQuery = {
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
-        shelves: RoleAccessEnum;
         shareScreen: RoleAccessEnum;
         whisper: RoleAccessEnum;
         meetups: {
@@ -18181,6 +18193,12 @@ export type GetMyAccessInfoGlobalQuery = {
           meeting: RoleAccessEnum;
           permalink: RoleAccessEnum;
           root: RoleAccessEnum;
+        };
+        shelves: {
+          __typename?: "ShelvesAccessControlType";
+          media?: RoleAccessEnum | null;
+          root?: RoleAccessEnum | null;
+          shelves?: RoleAccessEnum | null;
         };
         stream: {
           __typename?: "StreamAccessControlType";
@@ -18230,7 +18248,6 @@ export type GetMyAccessInfoGlobalQuery = {
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
-          shelves: RoleAccessEnum;
           shareScreen: RoleAccessEnum;
           whisper: RoleAccessEnum;
           meetups: {
@@ -18241,6 +18258,12 @@ export type GetMyAccessInfoGlobalQuery = {
             meeting: RoleAccessEnum;
             permalink: RoleAccessEnum;
             root: RoleAccessEnum;
+          };
+          shelves: {
+            __typename?: "ShelvesAccessControlType";
+            media?: RoleAccessEnum | null;
+            root?: RoleAccessEnum | null;
+            shelves?: RoleAccessEnum | null;
           };
           stream: {
             __typename?: "StreamAccessControlType";
@@ -22253,7 +22276,18 @@ export const LibraryAccessFragmentDoc = {
           },
           { kind: "Field", name: { kind: "Name", value: "participants" } },
           { kind: "Field", name: { kind: "Name", value: "rooms" } },
-          { kind: "Field", name: { kind: "Name", value: "shelves" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "shelves" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "media" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "shelves" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "shareScreen" } },
           { kind: "Field", name: { kind: "Name", value: "whisper" } },
           {
@@ -49575,7 +49609,18 @@ export const GetMyAccessInfoGlobalDocument = {
           },
           { kind: "Field", name: { kind: "Name", value: "participants" } },
           { kind: "Field", name: { kind: "Name", value: "rooms" } },
-          { kind: "Field", name: { kind: "Name", value: "shelves" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "shelves" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "media" } },
+                { kind: "Field", name: { kind: "Name", value: "root" } },
+                { kind: "Field", name: { kind: "Name", value: "shelves" } },
+              ],
+            },
+          },
           { kind: "Field", name: { kind: "Name", value: "shareScreen" } },
           { kind: "Field", name: { kind: "Name", value: "whisper" } },
           {

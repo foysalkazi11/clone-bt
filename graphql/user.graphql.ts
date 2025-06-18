@@ -114,7 +114,11 @@ gql(`
         }
         participants
         rooms
-        shelves
+        shelves {
+          media
+          root
+          shelves
+        }
         shareScreen
         whisper
         stream {
