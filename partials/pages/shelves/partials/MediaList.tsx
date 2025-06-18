@@ -34,8 +34,6 @@ import UserSelect from "@atomic/ui/users/Select";
 import DateRangePicker from "@atomic/ui/forms/date-range";
 import getContentTypes from "@atomic/pages/shelves/utils/getContentType";
 import { getCollections } from "@atomic/pages/toolbox/posts/data/filter";
-import { useUser } from "context/Auth.context";
-import { useMeetupContext } from "context/Meetup.context";
 import {
   faSharedShelf,
   faSourceShelf,
@@ -60,28 +58,18 @@ const MediaList = (props: MediaListProps) => {
   const { searchParams, onShowComments } = props;
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
   const archiveId = searchParams["shelves"] || "";
-  const chatId = searchParams["chatId"] || "";
-
   const navigation = useNavigation();
   const router = useRouter();
   const pathname = usePathname();
-  const params = useParams<Params & { archiveId: string }>();
-  const { id: userId } = useUser();
-
   const [sortBy, setSortBy] = useState<FileBundleSortEnum>(
     FileBundleSortEnum.NewFirst,
   );
   const [showUpload, setShowUpload] = useState(false);
-
   const { filters, dispatch } = useShelfFilters();
   const toggleShelf = useShelf({});
-  const { scheduleMeetId } = useMeetupContext();
-
   const { data, loading, fetchMore } = useMediaList({ sortBy });
   const { tags } = useMediaTags();
-
   const shelves = useShelves();
-
   const observer = useIntersectionObserver(fetchMore);
   const { data: media } = useGetAMediaData(mediaId);
 

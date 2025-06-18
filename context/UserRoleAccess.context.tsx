@@ -54,7 +54,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
   const { tenant, space, room, meetup } = useParams();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
-  const isHome = space === "home";
+  const isHome = space ? space === "home" : true;
   const user = useUser();
 
   const { data, refetch } = useQuery(GET_MY_ACCESS_INFO_GLOBAL, {
