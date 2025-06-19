@@ -136,7 +136,7 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
     return position;
   }, [isMd, isMeetupHide, toolbarPosition]);
 
-  const toolbarPlacementChange = React.useCallback(() => {
+  const toolbarPlacementChange = React.useMemo(() => {
     let positionChange = setToolbarPosition;
     if (isMd || isMeetupHide) {
       positionChange = () => {};
