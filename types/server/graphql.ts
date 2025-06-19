@@ -1900,6 +1900,7 @@ export type GetMeetUpsInput = {
 };
 
 export type GetMyAccessInfoInput = {
+  getAll?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
@@ -4311,6 +4312,7 @@ export type Query = {
   getMySpacesName: Array<SimpleSpace>;
   getNextGroupName: Scalars["String"]["output"];
   getOrCreateChatInfo: ChatInfo;
+  getRoleList: Array<RoleType>;
   getRoomInviteInfo: SpaceInvitesWithPagination;
   getSharedSpaces: SpacesWithPagination;
   getShelfAndFileExtendedInfo: ShelfAndFileExtendedInfo;
@@ -4753,6 +4755,10 @@ export type QueryGetMySpaceRoleArgs = {
 
 export type QueryGetOrCreateChatInfoArgs = {
   userIds: Array<Scalars["String"]["input"]>;
+};
+
+export type QueryGetRoleListArgs = {
+  input: GetMyAccessInfoInput;
 };
 
 export type QueryGetRoomInviteInfoArgs = {
@@ -18304,6 +18310,15 @@ export type GetMyAccessInfoGlobalQuery = {
       };
     };
   };
+};
+
+export type GetRoleListQueryVariables = Exact<{
+  input: GetMyAccessInfoInput;
+}>;
+
+export type GetRoleListQuery = {
+  __typename?: "Query";
+  getRoleList: Array<RoleType>;
 };
 
 export const ApplicationFragmentDoc = {
@@ -49698,3 +49713,48 @@ export const GetMyAccessInfoGlobalDocument = {
   GetMyAccessInfoGlobalQuery,
   GetMyAccessInfoGlobalQueryVariables
 >;
+export const GetRoleListDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetRoleList" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetMyAccessInfoInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getRoleList" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetRoleListQuery, GetRoleListQueryVariables>;

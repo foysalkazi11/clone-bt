@@ -353,3 +353,7 @@ export const GET_MY_ACCESS_INFO_GLOBAL =
     }
   }
 }`);
+export const GET_USER_ROLE_LIST =
+  gql(`query GetRoleList($input: GetMyAccessInfoInput!) {
+  getRoleList(input: $input)
+}`);

@@ -37,6 +37,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { TInviteUser } from "@atomic/organism/invite/sentInvite/SentInvite.component";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
+import useGetUserRole from "hooks/api/user/useGetUserRole";
 
 const InvitedList = ({ params, searchParams }: PageProps) => {
   const [searchInput, setSearchInput] = React.useState<string>("");
@@ -61,6 +62,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
     React.useState<boolean>(false);
   const [allTags, setTags] = React.useState<TUserFilterCriteria[]>([]);
   const debounceValue = useDebounce(searchInput, 300);
+  const { data: userRoleData } = useGetUserRole(true);
 
   // toggle filter panel
   const toggleFilterPanel = () => {
@@ -294,9 +296,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
     let filterCriteria = [
       {
         filterCriteria: "Role",
-        options: spaceId
-          ? ["Member", "User", "Guest", "Moderator", "Facilitator", "All"]
-          : ["Member", "Owner", "User", "Admin", "Organizer", "All"],
+        options: [...(userRoleData?.getRoleList || [])],
       },
 
       {
@@ -310,7 +310,7 @@ const InvitedList = ({ params, searchParams }: PageProps) => {
     ];
 
     return filterCriteria;
-  }, [spaceId]);
+  }, [userRoleData?.getRoleList]);
 
   let participantsRoute = "participants";
   if (spaceId) {
