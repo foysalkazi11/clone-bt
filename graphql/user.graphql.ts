@@ -100,6 +100,7 @@ gql(`
     mySpace
     root
     spaceHub
+    recommendedSpaces
   }
   fragment LibraryAccess on  LibraryAccessControlType {
      apps

@@ -5682,6 +5682,7 @@ export enum SpaceTypeForPublishedBlogEnum {
 export type SpacesAccessControlType = {
   __typename?: "SpacesAccessControlType";
   mySpace: RoleAccessEnum;
+  recommendedSpaces: RoleAccessEnum;
   root: RoleAccessEnum;
   spaceHub: RoleAccessEnum;
 };
@@ -17875,6 +17876,7 @@ export type SpaceAccessFragment = {
   mySpace: RoleAccessEnum;
   root: RoleAccessEnum;
   spaceHub: RoleAccessEnum;
+  recommendedSpaces: RoleAccessEnum;
 };
 
 export type LibraryAccessFragment = {
@@ -18241,6 +18243,7 @@ export type GetMyAccessInfoGlobalQuery = {
         mySpace: RoleAccessEnum;
         root: RoleAccessEnum;
         spaceHub: RoleAccessEnum;
+        recommendedSpaces: RoleAccessEnum;
       };
     };
     tenantAccess: {
@@ -18306,6 +18309,7 @@ export type GetMyAccessInfoGlobalQuery = {
           mySpace: RoleAccessEnum;
           root: RoleAccessEnum;
           spaceHub: RoleAccessEnum;
+          recommendedSpaces: RoleAccessEnum;
         };
       };
     };
@@ -22254,6 +22258,7 @@ export const SpaceAccessFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "mySpace" } },
           { kind: "Field", name: { kind: "Name", value: "root" } },
           { kind: "Field", name: { kind: "Name", value: "spaceHub" } },
+          { kind: "Field", name: { kind: "Name", value: "recommendedSpaces" } },
         ],
       },
     },
@@ -49705,6 +49710,7 @@ export const GetMyAccessInfoGlobalDocument = {
           { kind: "Field", name: { kind: "Name", value: "mySpace" } },
           { kind: "Field", name: { kind: "Name", value: "root" } },
           { kind: "Field", name: { kind: "Name", value: "spaceHub" } },
+          { kind: "Field", name: { kind: "Name", value: "recommendedSpaces" } },
         ],
       },
     },

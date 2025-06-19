@@ -62,6 +62,7 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
         mySpace: RoleAccessEnum.Na,
         root: RoleAccessEnum.Na,
         spaceHub: RoleAccessEnum.Na,
+        recommendedSpaces: RoleAccessEnum.Na,
       },
     },
     tenantAccess: {
@@ -117,6 +118,7 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
           mySpace: RoleAccessEnum.Na,
           root: RoleAccessEnum.Na,
           spaceHub: RoleAccessEnum.Na,
+          recommendedSpaces: RoleAccessEnum.Na,
         },
       },
       tenantSites: RoleAccessEnum.Na,
