@@ -139,38 +139,33 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
     <FormProvider {...methods}>
       <form
         style={{ minWidth: "280px" }}
-        className="row"
+        className="w-full"
         onSubmit={methods.handleSubmit(onSubmit)}
       >
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Dropdown options={dropdownOptions} name="role" label="Role" />
-          {/* <Textfield name="role" label="Role" /> */}
-        </fieldset>
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="displayName" label="Display Name" />
-        </fieldset>
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="firstName" label="First Name" />
-        </fieldset>
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="lastName" label="Last Name" />
-        </fieldset>
-        <fieldset className="col-12">
-          <Textfield name="email" label="Email Address" disabled />
-        </fieldset>
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="phoneNumber" label="Phone" disabled />
-        </fieldset>
-        <div
-          className={isMd ? "col-12" : "col-6"}
-          style={{ position: "relative" }}
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          <fieldset>
+            <Dropdown options={dropdownOptions} name="role" label="Role" />
+          </fieldset>
+          <fieldset>
+            <Textfield name="displayName" label="Display Name" />
+          </fieldset>
+          <fieldset>
+            <Textfield name="firstName" label="First Name" />
+          </fieldset>
+          <fieldset>
+            <Textfield name="lastName" label="Last Name" />
+          </fieldset>
+          <fieldset className="col-span-1 lg:col-span-2">
+            <Textfield name="email" label="Email Address" disabled />
+          </fieldset>
+          <fieldset>
+            <Textfield name="phoneNumber" label="Phone" disabled />
+          </fieldset>
           <fieldset>
             <Textfield name="location" label="Country" disabled />
           </fieldset>
         </div>
-
-        <fieldset className="col-12 flex justify-center">
+        <fieldset className="w-full flex justify-center">
           <Button
             type="submit"
             align="center"
