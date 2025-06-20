@@ -187,7 +187,7 @@ const Meetups = ({
           leftToggleHeading="Scheduled"
           rightToggleHeading="Past"
           headingStyle={{
-            padding: "15px 5px",
+            padding: "7px 5px",
           }}
         />
       </div>
