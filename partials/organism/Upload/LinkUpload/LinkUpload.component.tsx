@@ -240,7 +240,7 @@ export type LinkPreviewProps = {
   setLinkInfo: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
   showTagsOnly?: boolean;
   setSelectedFile?: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
-  removeLink?: (input: RemoveMultipleVersionsFromShelfInput) => void;
+  removeLink?: (mediaVersionId: string) => void;
 };
 
 export const LinkPreview = ({
@@ -255,7 +255,6 @@ export const LinkPreview = ({
   const { title, description, isUpdatedBackend, image } = linkInfo;
   const [isEdit, setIsEdit] = useState(false);
   const [isEditTags, setIsEditTags] = useState(false);
-  const params = useParams();
 
   const onTagsChange = (newTags: string[]) => {
     setLinkInfo((pre) =>
@@ -336,15 +335,9 @@ export const LinkPreview = ({
                       icon={faTrash}
                       color={"var(--foreground)"}
                       className="cursor-pointer"
-                      onClick={() => {
-                        removeLink({
-                          mediaVersionIds: [(linkInfo?._id as string) || ""],
-                          shelfVersionId:
-                            (params?.shelves as string) ||
-                            (params?.archiveId as string) ||
-                            "",
-                        });
-                      }}
+                      onClick={() =>
+                        removeLink((linkInfo.mediaInfo?._id as string) || "")
+                      }
                     />
                   </div>
                 )}

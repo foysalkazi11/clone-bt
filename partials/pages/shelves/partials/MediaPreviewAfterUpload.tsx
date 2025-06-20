@@ -18,7 +18,7 @@ import {
   useToUpdateMultipleMediaData,
 } from "@atomic/organism/Upload/partials/useToUpdateMediaData";
 import AddTags from "@atomic/organism/Upload/partials/AddTags.component";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 
 // Types for arrays of files and links, not single items
 export type MediaPreviewAfterUploadProps = {
@@ -53,6 +53,8 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
   const { onMultipleMediaUpdate } = useToUpdateMultipleMediaData();
   const { onMultipleMediaRemove } = useToRemoveMultipleMediaData();
   const params = useParams();
+  const searchParams = useSearchParams();
+  const shelvesId = searchParams?.get("shelves");
   const [selectedType, setSelectedType] = useState<"file" | "link" | null>(
     null,
   );
@@ -99,9 +101,7 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
                 await onMultipleMediaRemove({
                   mediaVersionIds: selectedFile.map((file) => file._id || ""),
                   shelfVersionId:
-                    (params?.shelves as string) ||
-                    (params?.archiveId as string) ||
-                    "",
+                    shelvesId || (params?.archiveId as string) || "",
                 });
               } catch (error) {
                 console.log(error);
@@ -118,9 +118,7 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
                     (file) => file?.mediaInfo?._id || "",
                   ),
                   shelfVersionId:
-                    (params?.shelves as string) ||
-                    (params?.archiveId as string) ||
-                    "",
+                    shelvesId || (params?.archiveId as string) || "",
                 });
               } catch (error) {
                 console.log(error);
@@ -199,13 +197,15 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
             setSelectedFile([]);
             setSelectedType(links.length > 0 ? "link" : null);
           }}
-          removeLink={async (value) => {
+          removeLink={async (mediaVersionId) => {
             try {
-              await onMultipleMediaRemove(value);
+              await onMultipleMediaRemove({
+                mediaVersionIds: [mediaVersionId],
+                shelfVersionId:
+                  shelvesId || (params?.archiveId as string) || "",
+              });
               setLinkInfo((pre) =>
-                pre?.filter(
-                  (file) => !value?.mediaVersionIds.includes(file?._id || ""),
-                ),
+                pre?.filter((file) => file?._id !== mediaVersionId),
               );
             } catch (error) {}
           }}
@@ -234,14 +234,15 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
                   ? selectedFile?.map((files) => files?._id).includes(file?._id)
                   : false
               }
-              removeFile={async (value) => {
+              removeFile={async (mediaVersionId) => {
                 try {
-                  await onMultipleMediaRemove(value);
+                  await onMultipleMediaRemove({
+                    mediaVersionIds: [mediaVersionId],
+                    shelfVersionId:
+                      shelvesId || (params?.archiveId as string) || "",
+                  });
                   setUploadedFiles((pre) =>
-                    pre?.filter(
-                      (file) =>
-                        !value?.mediaVersionIds?.includes(file?._id || ""),
-                    ),
+                    pre?.filter((file) => file?._id !== mediaVersionId),
                   );
                 } catch (error) {
                   console.log(error);
