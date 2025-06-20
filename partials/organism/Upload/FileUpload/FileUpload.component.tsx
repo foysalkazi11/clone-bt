@@ -417,7 +417,7 @@ export type FileSummeryProps = {
   onMediaUpdate?: (input: EditMediaFileInput) => Promise<void>;
   setSelectedFile?: React.Dispatch<React.SetStateAction<TFileInfo[]>>;
   showTagsOnly?: boolean;
-  removeFile?: (input: RemoveMultipleVersionsFromShelfInput) => void;
+  removeFile?: (mediaVersionId: string) => void;
 };
 //editAMediaData;
 export const FileSummery = (props: FileSummeryProps) => {
@@ -438,7 +438,6 @@ export const FileSummery = (props: FileSummeryProps) => {
 
   const [isEdit, setIsEdit] = useState(false);
   const [isEditTags, setIsEditTags] = useState(false);
-  const params = useParams();
 
   const onTagsChange = (newTags: string[]) => {
     updateUploadedFiles(singleFile?.id, { tags: newTags });
@@ -525,13 +524,7 @@ export const FileSummery = (props: FileSummeryProps) => {
                     color={"var(--foreground)"}
                     className="cursor-pointer"
                     onClick={() => {
-                      removeFile({
-                        mediaVersionIds: [(singleFile?._id as string) || ""],
-                        shelfVersionId:
-                          (params?.shelves as string) ||
-                          (params?.archiveId as string) ||
-                          "",
-                      });
+                      removeFile(singleFile?._id || "");
                     }}
                   />
                 </div>
