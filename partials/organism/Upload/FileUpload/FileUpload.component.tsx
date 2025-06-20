@@ -12,7 +12,11 @@ import {
   faTrash,
 } from "@fortawesome/pro-light-svg-icons";
 import styles from "./FileUpload.module.scss";
-import { EditMediaFileInput, MediaVersion } from "@type/graphql";
+import {
+  EditMediaFileInput,
+  MediaVersion,
+  RemoveMultipleVersionsFromShelfInput,
+} from "@type/graphql";
 import AddTags from "../partials/AddTags.component";
 import UpdateMediaInfo from "../partials/UpdateMediaInfo.component";
 import {
@@ -42,7 +46,7 @@ export type TFileInfo = {
   _id?: string;
 };
 
-type FileUploadProps = {
+export type FileUploadProps = {
   imageUploadFolder: string;
   onFileUploadToBacked: (file: TFileInfo[]) => Promise<any>;
   uploadedFiles: TFileInfo[];
@@ -371,7 +375,7 @@ const FileUpload = ({
           }}
         />
       )}
-      {uploadedFiles?.length ? (
+      {/* {uploadedFiles?.length ? (
         <ul className={styles.filesSummeryContainer}>
           {uploadedFiles?.map((file) => (
             <FileSummery
@@ -389,12 +393,12 @@ const FileUpload = ({
             />
           ))}
         </ul>
-      ) : null}
+      ) : null} */}
     </div>
   );
 };
 
-type FileSummeryProps = {
+export type FileSummeryProps = {
   singleFile: TFileInfo;
   updateUploadedFiles: (
     id: string,
@@ -413,9 +417,10 @@ type FileSummeryProps = {
   onMediaUpdate?: (input: EditMediaFileInput) => Promise<void>;
   setSelectedFile?: React.Dispatch<React.SetStateAction<TFileInfo[]>>;
   showTagsOnly?: boolean;
+  removeFile?: (input: RemoveMultipleVersionsFromShelfInput) => void;
 };
 //editAMediaData;
-const FileSummery = (props: FileSummeryProps) => {
+export const FileSummery = (props: FileSummeryProps) => {
   const {
     singleFile,
     onMediaUpdate = () => {},
@@ -423,6 +428,7 @@ const FileSummery = (props: FileSummeryProps) => {
     showMediaUpdateActionBtns = false,
     updateUploadedFiles = () => {},
     showTagsOnly = false,
+    removeFile = () => {},
   } = props;
   const { uploadProgress, file } = singleFile;
   const fileType = file.name.split(".").pop() ?? "";
@@ -432,6 +438,7 @@ const FileSummery = (props: FileSummeryProps) => {
 
   const [isEdit, setIsEdit] = useState(false);
   const [isEditTags, setIsEditTags] = useState(false);
+  const params = useParams();
 
   const onTagsChange = (newTags: string[]) => {
     updateUploadedFiles(singleFile?.id, { tags: newTags });
@@ -517,6 +524,15 @@ const FileSummery = (props: FileSummeryProps) => {
                     icon={faTrash}
                     color={"var(--foreground)"}
                     className="cursor-pointer"
+                    onClick={() => {
+                      removeFile({
+                        mediaVersionIds: [(singleFile?._id as string) || ""],
+                        shelfVersionId:
+                          (params?.shelves as string) ||
+                          (params?.archiveId as string) ||
+                          "",
+                      });
+                    }}
                   />
                 </div>
               )}

@@ -19,6 +19,7 @@ import {
   EditMediaFileInput,
   LinkPreviewQuery,
   MediaVersion,
+  RemoveMultipleVersionsFromShelfInput,
 } from "@type/graphql";
 import { faPen, faTag, faTrash } from "@fortawesome/pro-light-svg-icons";
 import AddTags from "../partials/AddTags.component";
@@ -32,7 +33,7 @@ import { useParams } from "next/navigation";
 import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
 
 const urlRegex =
-  /^(https?:\/\/)?((([a-z\d]([a-z\d-]*[a-z\d])*)\.)+[a-z]{2,}|((\d{1,3}\.){3}\d{1,3}))(:\d+)?(\/[-a-z\d%_.~+]*)*(\?[;&a-z\d%_.~+=-]*)?(\#[-a-z\d_]*)?$/i;
+  /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[\w\-._~:/?#[\]@!$&'()*+,;=]*)?$/i;
 
 const textFieldStyles: React.CSSProperties = {
   border: "1px dotted var(--secondary)",
@@ -51,7 +52,7 @@ export type TLinkInfo = LinkPreviewQuery["linkPreview"] & {
   tags?: string[];
   mediaInfo?: MediaVersion;
 };
-type LinkUploadProps = {
+export type LinkUploadProps = {
   onLinkUploadToBacked?: (file: TLinkInfo[]) => Promise<any>;
   linkInfo: TLinkInfo[];
   setLinkInfo: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
@@ -209,7 +210,7 @@ const LinkUpload = ({
         />
       )}
 
-      <div className={styles.linkPreviewContainer}>
+      {/* <div className={styles.linkPreviewContainer}>
         {linkInfo?.map((link) => (
           <LinkPreview
             key={link?._id}
@@ -225,33 +226,36 @@ const LinkUpload = ({
             setSelectedFile={setSelectedFile}
           />
         ))}
-      </div>
+      </div> */}
     </div>
   );
 };
 
 export default LinkUpload;
 
-type LinkPreviewProps = {
+export type LinkPreviewProps = {
   linkInfo: TLinkInfo;
   showMediaUpdateActionBtns?: boolean;
   onMediaUpdate: (input: EditMediaFileInput) => Promise<void>;
   setLinkInfo: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
   showTagsOnly?: boolean;
   setSelectedFile?: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
+  removeLink?: (input: RemoveMultipleVersionsFromShelfInput) => void;
 };
 
-const LinkPreview = ({
+export const LinkPreview = ({
   linkInfo,
   showMediaUpdateActionBtns = false,
   onMediaUpdate,
   setLinkInfo,
   showTagsOnly = false,
   setSelectedFile = () => {},
+  removeLink = () => {},
 }: LinkPreviewProps) => {
   const { title, description, isUpdatedBackend, image } = linkInfo;
   const [isEdit, setIsEdit] = useState(false);
   const [isEditTags, setIsEditTags] = useState(false);
+  const params = useParams();
 
   const onTagsChange = (newTags: string[]) => {
     setLinkInfo((pre) =>
@@ -332,6 +336,15 @@ const LinkPreview = ({
                       icon={faTrash}
                       color={"var(--foreground)"}
                       className="cursor-pointer"
+                      onClick={() => {
+                        removeLink({
+                          mediaVersionIds: [(linkInfo?._id as string) || ""],
+                          shelfVersionId:
+                            (params?.shelves as string) ||
+                            (params?.archiveId as string) ||
+                            "",
+                        });
+                      }}
                     />
                   </div>
                 )}
