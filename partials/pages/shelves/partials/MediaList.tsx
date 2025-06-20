@@ -248,7 +248,7 @@ const MediaList = (props: MediaListProps) => {
           )}
         </div>
         <ContentList
-          className="grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3"
+          className="grid-cols-2 lg:grid-cols-3  gap-3"
           inheritArchiveId={archiveId}
           loading={loading}
           contents={data?.mediaData! || []}
