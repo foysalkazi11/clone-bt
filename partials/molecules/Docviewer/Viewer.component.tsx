@@ -263,11 +263,11 @@ export const EmbedViewer = (props: ViewerProps) => {
       </header>
       <div
         className={styles.viewer__body}
-        style={{
-          height: `calc(100% - var(--header) * ${
-            content.mediaType === MediaTypeEnum.Image ? 1 : 2
-          })`,
-        }}
+        // style={{
+        //   height: `calc(100% - var(--header) * ${
+        //     content.mediaType === MediaTypeEnum.Image ? 1 : 2
+        //   })`,
+        // }}
       >
         <Frame {...content} contentFrom={props?.contentFrom} />
         <Thumbnails />
@@ -279,7 +279,7 @@ export const EmbedViewer = (props: ViewerProps) => {
           versionId: content?.versionId,
         }}
       />
-      {/* {content.mediaType !== MediaTypeEnum.Image && (
+      {/* {content.mediaType == MediaTypeEnum.Image && (
         <Footer
           content={{
             ...content,

@@ -186,7 +186,7 @@ const BlogHub = ({ params }: { params: Params }) => {
             </Unselect>
           )}
         </div>
-        <ul className="grid grid-cols-4 gap-4">
+        <ul className="grid grid-cols-2  lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {data?.getAllSpaceBlogs.blogs.map((blog) => (
             <Blog
               key={blog._id}

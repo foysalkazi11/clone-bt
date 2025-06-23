@@ -19,6 +19,7 @@ import {
   InviteStatusType,
   InviteType,
   MediaTypeEnum,
+  RoleAccessEnum,
   SpaceAccessEnum,
 } from "@type/graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
@@ -49,6 +50,7 @@ import TippyTooltip from "library/tippy";
 import { faInfoCircle, faLock } from "@fortawesome/pro-solid-svg-icons";
 import { theme } from "configs/themes";
 import ConfirmAction from "@atomic/organism/Alert/Confirm.component";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 type TRoom = GetAllRoomsQuery["getAllSpaceRooms"][number];
 const numberArray = createNumArray(5);
@@ -77,6 +79,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const [onCancelRequest] = useMutation(CANCEL_JOIN_REQUEST);
   const [deleteRoom] = useMutation(DELETE_ROOM);
+  const { currentLibraryAccess } = useUserRoleAccess();
 
   const showJoinRoomModal = (room: TRoom) => setRequestingRoom(room);
 
@@ -160,14 +163,15 @@ const RoomList = ({ showForm }: RoomListProps) => {
           onReset: () => setSearchTerm(""),
         }}
       >
-        {spaceId !== "home" && (
-          <IconButton
-            className="mr-2"
-            icon={faPlus}
-            variant="outline"
-            onClick={showForm}
-          />
-        )}
+        {currentLibraryAccess?.rooms === RoleAccessEnum.Create &&
+          spaceId !== "home" && (
+            <IconButton
+              className="mr-2"
+              icon={faPlus}
+              variant="outline"
+              onClick={showForm}
+            />
+          )}
         {/* <Searchbox
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value.trim())}

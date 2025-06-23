@@ -237,7 +237,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                         event.clipboardData &&
                         event.clipboardData.files &&
                         event.clipboardData.files.length;
-
                       if (!hasFiles) {
                         return;
                       }
@@ -258,7 +257,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           // Handle Enter key
           if (event.key === "Enter") {
             if (event.shiftKey) {
-              console.log("Enter shift key");
+              console.log("Shift + Enter shift key");
               // Shift + Enter: Insert line break
               event.preventDefault();
               editor?.chain().focus().setHardBreak().run();
