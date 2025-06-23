@@ -8,8 +8,13 @@ import styles from "../Sidemenu.module.scss";
 interface SettingsMenuProps {
   menus: TLink[];
   activeMenu: string;
+  onMenuClick?: () => void;
 }
-const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
+const SettingsMenu = ({
+  activeMenu,
+  menus,
+  onMenuClick = () => {},
+}: SettingsMenuProps) => {
   const navigate = useNavigation();
   const { space, room, meetup } = useParams<Params>();
   const queryParams = useSearchParams();
@@ -37,6 +42,7 @@ const SettingsMenu = ({ activeMenu, menus }: SettingsMenuProps) => {
           )}
           icon={menu.icon}
           active={menu.link === activeMenu}
+          onClick={onMenuClick}
         />
       ))}
     </div>
