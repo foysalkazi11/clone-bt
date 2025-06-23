@@ -17,6 +17,14 @@
       display: none;
     }
   }
+  @include respond(lg) {
+    th:not(:first-child):not(:nth-child(2)):not(:nth-child(3)):not(:last-child),
+    td:not(:first-child):not(:nth-child(2)):not(:nth-child(3)):not(
+        :last-child
+      ) {
+      display: none;
+    }
+  }
 
   @include respond(md) {
     th {
@@ -25,14 +33,14 @@
         top: 0;
         left: 0;
         z-index: 1;
-        background-color: var(--background-dark);
+        // background-color: var(--background-dark);
       }
       &:nth-child(2) {
         position: sticky;
         top: 0;
         left: 40px;
         z-index: 1;
-        background-color: var(--background-dark);
+        // background-color: var(--background-dark);
       }
     }
   }
