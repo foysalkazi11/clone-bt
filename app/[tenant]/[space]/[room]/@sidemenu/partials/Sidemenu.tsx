@@ -10,7 +10,7 @@ import {
   faGridRound,
   faHome,
 } from "@fortawesome/pro-solid-svg-icons";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { faSpacesSolid } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 import styles from "./Sidemenu.module.scss";
@@ -87,6 +87,13 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   }, [currentSettingAccess.root]);
 
   const [active, setActive] = useState<TMenuType>("Library");
+  useEffect(() => {
+    // Determine which menu should be active based on the current path
+    if (pathname?.includes("/settings")) {
+      setActive("Settings");
+    }
+    // You may need to adjust the above logic to match your actual route structure
+  }, [pathname]);
 
   const handlers = useSwipe({
     onSwipedLeft: () => toggle("left"),
@@ -166,7 +173,11 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             />
           ) : null}
           {active === "Settings" && settings.length ? (
-            <SettingsMenu activeMenu={activeMenu} menus={settings} />
+            <SettingsMenu
+              activeMenu={activeMenu}
+              menus={settings}
+              onMenuClick={() => setActive("Settings")}
+            />
           ) : null}
         </nav>
         <footer className={styles.menu__footer}>
