@@ -11,3 +11,4 @@ export * from "./useDirectCallNotifications";
 export * from "./useDmMeetNotifications";
 export * from "./useWhisperCalling";
 export * from "./useBrowserStorage";
+export * from "./useIntersectionObserver";
