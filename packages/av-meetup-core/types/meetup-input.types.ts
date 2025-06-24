@@ -22,10 +22,29 @@ export interface MeetupRecurrenceDto {
   monthlyDay?: AVMeetupDaysEnum;
 }
 
+export interface Pagination {
+  limit: number;
+  offset: number;
+}
+
+export type SortOrder = "ASC" | "DESC";
+
+export interface Sorting<T extends string = string> {
+  by: T;
+  order: SortOrder;
+}
+
+export type MeetupSortFields =
+  | "createdAt"
+  | "updatedAt"
+  | "startedAt"
+  | "title";
+
 export interface FilterOptionsInput {
   spaceId?: string;
   roomId?: string;
   date?: Date;
+  search?: string;
   status?: AVMeetupModeStatus[];
   startTime?: Date;
   endTime?: Date;
@@ -36,6 +55,8 @@ export interface FilterOptionsInput {
   durationUnit?: DurationUnit;
   tenantId?: string;
   metadata?: Record<string, string>;
+  pagination?: Pagination;
+  sort?: Sorting<MeetupSortFields>;
 }
 
 export interface CreateMeetupParticipantInput {
