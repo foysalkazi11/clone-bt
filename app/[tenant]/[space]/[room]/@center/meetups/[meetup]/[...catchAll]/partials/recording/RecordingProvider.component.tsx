@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useMemo,
   useState,
+  useRef,
 } from "react";
 import { ModalState, RecordingData } from "./recording";
 import { useMeetup } from "@av-meetup-react/contexts";
@@ -44,12 +45,20 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
   const { meetup, space } = useParams();
 
   // Timer effect
+  const prevModalState = useRef<ModalState>(modalState);
+  const elapsedSecondsRef = useRef<number>(0);
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (modalState === "recording") {
-      let seconds = 0;
+    // Reset and start timer only when transitioning from 'setup' to 'recording'
+    if (prevModalState.current === "setup" && modalState === "recording") {
+      elapsedSecondsRef.current = 0;
+      setTimer("00:00:00");
+    }
+    // Start or keep timer running in 'recording' or 'stop' state
+    if (modalState === "recording" || modalState === "stop") {
       interval = setInterval(() => {
-        seconds++;
+        elapsedSecondsRef.current++;
+        const seconds = elapsedSecondsRef.current;
         const hrs = Math.floor(seconds / 3600);
         const mins = Math.floor((seconds % 3600) / 60);
         const secs = seconds % 60;
@@ -58,6 +67,7 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
         );
       }, 1000);
     }
+    prevModalState.current = modalState;
     return () => clearInterval(interval);
   }, [modalState]);
 
@@ -96,6 +106,8 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
     setModalState("closed");
     setRecordingData(null);
     setTimer("00:00:00");
+    setIsOpenModal(false);
+    elapsedSecondsRef.current = 0; // Reset elapsed seconds on close
   }, []);
 
   const startRecording = useCallback(
