@@ -3,8 +3,7 @@ import React from "react";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useSwipe from "library/swipeable";
-import { usePathname } from "next/navigation";
-import { useUser } from "context/Auth.context";
+
 import styles from "../page.module.scss";
 import { getCenterWidthForMeetup } from "utils/ui/getCenterWidth";
 
@@ -21,8 +20,6 @@ const ClientWrapper = ({ children, isMeetupHide }: ClientWrapperProps) => {
     onSwipedLeft: () => toggle("right"),
     onSwipedRight: () => toggle("left"),
   });
-  const pathName = usePathname();
-  const { tenant, token } = useUser();
 
   return (
     <div
