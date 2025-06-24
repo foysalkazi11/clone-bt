@@ -1082,7 +1082,9 @@ export class MeetupService {
     }
   }
 
-  async getMeetups(filter?: FilterOptionsInput): Promise<AVMeetup[]> {
+  async getMeetups(
+    filter?: FilterOptionsInput,
+  ): Promise<GetMeetupsResponse["getMeetups"]> {
     try {
       const response = await this.client.query<
         GetMeetupsResponse,
@@ -1091,7 +1093,8 @@ export class MeetupService {
         query: GET_MEETUPS,
         variables: { filter },
       });
-      return response.data.getMeetups;
+
+      return response.data.getMeetups; // ✅ { totalMeetup, items }
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }

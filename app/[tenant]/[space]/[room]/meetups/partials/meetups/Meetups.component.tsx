@@ -1,7 +1,7 @@
 "use client";
 
 import { faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
@@ -72,7 +72,7 @@ const Meetups = ({
   updateEditMeetupId = () => {},
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
-  const { currentMeetups } = useMeetupContext();
+  const { currentMeetups, lastMeetupRef } = useMeetupContext();
   const { room, meetup, space } = useParams();
   const [permalink, setPermalink] = useState<AVMeetup | undefined>();
   // const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
@@ -164,15 +164,30 @@ const Meetups = ({
     meetupAccess.permalink,
   ]);
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    currentMeetups.setPage(0);
+    currentMeetups.setSearchTerm(e.target.value);
+  };
+
   return (
-    <>
+    <div>
       <Actionbar title="Meetups">
         <div className={styles.meetupActionButtons}>
+          <input
+            type="text"
+            onChange={handleChange}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                currentMeetups.handleGetMeetups();
+              }
+            }}
+            placeholder="Search meetups..."
+            className="flex-grow px-4 py-2 text-sm text-gray-800 bg-transparent outline-none"
+          />
           {!toggler && <IconButton variant="outline" icon={faSearch} />}
           <Menu items={menu}>
             <IconButton variant="outline" icon={faPlus} />
           </Menu>
-
           {/* <IconButton variant="outline" icon={faCalendarDays} /> */}
         </div>
       </Actionbar>
@@ -193,24 +208,36 @@ const Meetups = ({
         <div className={styles.meetups__items__messagesContainer}>
           {toggler ? (
             <>
-              {currentMeetups?.loading ? (
+              {currentMeetups?.loading && currentMeetups.page === 0 ? (
                 <MeetupSkeleton />
               ) : (
-                [...(currentMeetups?.meetups || [])]
-                  .reverse()
-                  // .filter(isMeetupToday)
-                  .map((meetup) => {
-                    return (
-                      meetsDisplayCriteria(meetup, space) && (
-                        <SingleMeetup
-                          key={meetup.id}
-                          meetup={meetup}
-                          changePanel={changePanel}
-                          updateEditMeetupId={updateEditMeetupId}
-                        />
-                      )
-                    );
-                  })
+                <>
+                  {[...currentMeetups.meetups]
+                    .reverse()
+                    .map((meetup, index) => {
+                      const isLast = index === 0;
+                      if (isLast)
+                        console.log(
+                          "👁️ Ref attached to last meetup:",
+                          meetup.id,
+                        );
+                      return (
+                        meetsDisplayCriteria(meetup, space) && (
+                          <div
+                            key={meetup.id}
+                            ref={isLast ? lastMeetupRef : null}
+                          >
+                            <SingleMeetup
+                              meetup={meetup}
+                              changePanel={changePanel}
+                              updateEditMeetupId={updateEditMeetupId}
+                            />
+                          </div>
+                        )
+                      );
+                    })}
+                  {currentMeetups.loadingMore && <MeetupSkeleton />}
+                </>
               )}
             </>
           ) : (
@@ -218,7 +245,7 @@ const Meetups = ({
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
