@@ -30,9 +30,9 @@ const RecordingSetup: React.FC<RecordingSetupProps> = ({
       second: "2-digit",
     });
     setRecordingName(
-      `${currentMeetups.createMeetup.name || "New Record"} - ${dateStr}, ${timeStr}`,
+      `${currentMeetups.currentMeetup?.title || "New Record"} - ${dateStr}, ${timeStr}`,
     );
-  }, [currentMeetups.createMeetup.name]);
+  }, [currentMeetups.currentMeetup?.title]);
 
   const handleStartRecording = (): void => {
     onStartRecording({ recordingType, recordingName });

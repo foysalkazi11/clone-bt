@@ -55,7 +55,7 @@ const Recording: React.FC = () => {
     <SimpleModal
       isOpen={isOpenModal}
       onClose={() => (modalState === "stop" ? () => {} : setIsOpenModal(false))}
-      isBackdropCloseModal
+      isBackdropCloseModal={false}
     >
       {renderModalContent()}
     </SimpleModal>
