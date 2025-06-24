@@ -35,10 +35,10 @@ const Toolbar = (props: ToolbarProps) => {
   return (
     <div className={styles.toolbar}>
       <div className={styles.toolbar__btns}>
-        <Tippy content="Enter">
+        <Tippy content="New Line">
           <button
             className={getBtnClass(false, "", disabled)}
-            onClick={() => editor.commands.enter()}
+            onClick={() => editor.chain().focus().setHardBreak().run()}
             disabled={disabled}
           >
             <Icon icon={faArrowTurnDownRight} size={13} />

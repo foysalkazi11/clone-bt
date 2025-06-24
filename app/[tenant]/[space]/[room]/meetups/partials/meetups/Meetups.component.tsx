@@ -185,9 +185,13 @@ const Meetups = ({
             className="flex-grow px-4 py-2 text-sm text-gray-800 bg-transparent outline-none"
           />
           {!toggler && <IconButton variant="outline" icon={faSearch} />}
-          <Menu items={menu}>
-            <IconButton variant="outline" icon={faPlus} />
-          </Menu>
+
+          {meetupAccess.root === RoleAccessEnum.Create && (
+            <Menu items={menu}>
+              <IconButton variant="outline" icon={faPlus} />
+            </Menu>
+          )}
+
           {/* <IconButton variant="outline" icon={faCalendarDays} /> */}
         </div>
       </Actionbar>
@@ -200,7 +204,7 @@ const Meetups = ({
           leftToggleHeading="Scheduled"
           rightToggleHeading="Past"
           headingStyle={{
-            padding: "15px 5px",
+            padding: "7px 5px",
           }}
         />
       </div>

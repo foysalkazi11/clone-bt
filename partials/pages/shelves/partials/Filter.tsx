@@ -11,6 +11,7 @@ import {
   GetArchivesQuery,
   InviteType,
   MediaTypeEnum,
+  RoleAccessEnum,
   SpaceAccessEnum,
 } from "@type/graphql";
 import {
@@ -43,6 +44,7 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import dynamic from "next/dynamic";
 import { useShelves } from "hooks/api/useShelf";
 import { useMediaTags } from "hooks/interface/useMediaTags";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 const ShelfEditForm = dynamic(() => import("./ShelfEdit"), { ssr: false });
 
@@ -51,16 +53,12 @@ const ShelfFilter = () => {
   const { filters, dispatch } = useShelfFilters();
   const { slug } = useTenant();
   const { id: spaceId } = useSpace();
-  const { id: userId } = useUser();
   const { closePanel } = usePanel();
   const isMobile = useMediaQuery("md");
-
+  const { currentLibraryAccess } = useUserRoleAccess();
   const params = useParams<Params & { archiveId: string }>();
   const searchParams = useSearchParams();
   const activeArchiveId = searchParams.get("shelves");
-  const isRoom = params?.room !== "room";
-  const { scheduleMeetId } = useMeetupContext();
-  const chatId = searchParams?.get("chatId");
   const [requestingShelf, setRequestingShelf] = useState<TShelf | null>(null);
   const [showShelfEditForm, setShowShelfEditForm] = useState(false);
   const shelves = useShelves();
@@ -114,7 +112,9 @@ const ShelfFilter = () => {
             onClick={() => setShowShelfEditForm(true)}
           />
         ) : (
-          <AddToArchive />
+          currentLibraryAccess?.shelves?.shelves === RoleAccessEnum.Create && (
+            <AddToArchive />
+          )
         )}
       </Actionbar>
       <section className="p-6">

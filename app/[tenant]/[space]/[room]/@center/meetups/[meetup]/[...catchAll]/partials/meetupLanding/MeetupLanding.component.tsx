@@ -13,15 +13,11 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useJoinMeetup from "../hooks/useJoinMeetup";
-import Button from "@atomic/ui/button/default/Button.component";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { faCircleChevronRight } from "@fortawesome/pro-regular-svg-icons";
 import PreviewProvider from "@av-meetup-react/contexts/preview/preview.provider";
 import Picked from "@atomic/organism/peek/Peek.component";
 import PeekProvider from "@av-meetup-react/contexts/peek/peek.provider";
 import { useTenant } from "context/Tenant.context";
 import { useUser } from "context/Auth.context";
-import { MeetingAccessLevel } from "@av-meetup-core/enums/meetup-access";
 import notification from "library/notification";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
@@ -33,7 +29,7 @@ const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
   const { meetupId, currentMeetups } = useMeetupContext();
-  const { id, email } = useUser();
+  const { id, image, email, name } = useUser();
   const router = useRouter();
   const { tenant } = useParams();
   const pathname = usePathname();
@@ -114,7 +110,20 @@ const MeetupLanding = () => {
       <p className={styles.meetupLandingContainer__description}>
         {meetup?.description}
       </p>
-      <span className="text-sm text-gray-400 font-light italic">{email}</span>
+      <div className="flex items-center gap-2">
+        {image && (
+          <img
+            src={image}
+            alt="img"
+            width={24}
+            height={24}
+            className="object-cover"
+          />
+        )}
+
+        <span className="text-sm text-gray-400 font-light italic">{name}</span>
+        <span className="text-sm text-gray-400 font-light italic">{email}</span>
+      </div>
       {meetup?.session?.startedAt && (
         <div
           className={styles.meetupLandingContainer__meetingCountDownContainer}

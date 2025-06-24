@@ -19,6 +19,7 @@ import {
   NewMediaDataInput,
 } from "@type/graphql";
 import LinkUpload, {
+  LinkPreview,
   TLinkInfo,
 } from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -30,6 +31,8 @@ import {
   faSharedShelf,
   faSourceShelf,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
+import MediaPreviewAfterUpload from "./MediaPreviewAfterUpload";
+import { FileSummeryProps } from "@atomic/organism/Upload/FileUpload/FileUpload.component";
 
 interface MediaUploadProps {
   shelfId: string;
@@ -182,7 +185,7 @@ const MediaUpload = (props: MediaUploadProps) => {
           </div>
         </Actionbar>
         <div className="px-5">
-          <ToggleCard
+          {/* <ToggleCard
             noRoute
             toggler={toggler}
             setTogglerFunc={setToggler}
@@ -191,25 +194,35 @@ const MediaUpload = (props: MediaUploadProps) => {
             headingStyle={{
               padding: "15px 5px",
             }}
-          />
+          /> */}
         </div>
-        <div className="py-4 px-7">
-          {toggler ? (
-            <FileUpload
-              imageUploadFolder={shelfId}
-              onFileUploadToBacked={onFileUploadToBacked}
-              uploadedFiles={uploadedFiles}
-              setUploadedFiles={setUploadedFiles}
-              showMediaUpdateActionBtns={true}
-            />
-          ) : (
-            <LinkUpload
-              linkInfo={linkInfo}
-              setLinkInfo={setLinkInfo}
-              onLinkUploadToBacked={onLinkUploadToBacked}
-              showMediaUpdateActionBtns={true}
-            />
-          )}
+        <div className="py-8 px-6 flex flex-col gap-8">
+          <LinkUpload
+            linkInfo={linkInfo}
+            setLinkInfo={setLinkInfo}
+            onLinkUploadToBacked={onLinkUploadToBacked}
+            showMediaUpdateActionBtns={true}
+          />
+          <FileUpload
+            imageUploadFolder={shelfId}
+            onFileUploadToBacked={onFileUploadToBacked}
+            uploadedFiles={uploadedFiles}
+            setUploadedFiles={setUploadedFiles}
+            showMediaUpdateActionBtns={true}
+          />
+          <MediaPreviewAfterUpload
+            filesProps={{
+              imageUploadFolder: shelfId,
+              onFileUploadToBacked,
+              uploadedFiles,
+              setUploadedFiles,
+            }}
+            linksProps={{
+              linkInfo,
+              setLinkInfo,
+              onLinkUploadToBacked,
+            }}
+          />
         </div>
       </Fragment>
     </SpaceWrapper>
