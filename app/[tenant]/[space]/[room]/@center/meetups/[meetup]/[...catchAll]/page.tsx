@@ -12,6 +12,8 @@ import GroupStream from "app/[tenant]/[space]/[room]/meetups/[meetup]/stream/par
 import AcceptOrRejectGuestRequestReminder from "./partials/acceptOrRejectGuestRequest/AcceptOrRejectGuestRequest.component";
 import ClientWrapper from "./partials/ClientWrapper";
 import ClientPages from "./partials/ClientPages";
+import Recording from "./partials/recording/Recording.component";
+import { RecordingProvider } from "./partials/recording/RecordingProvider.component";
 
 const MeetupIndexPage = (props: PageProps) => {
   const { userMeetupStatus } = useMeetupContext();
@@ -32,10 +34,12 @@ const MeetupIndexPage = (props: PageProps) => {
 
   return (
     <ClientWrapper isMeetupHide={isMeetupHide}>
-      <ToolBarWrapper>
-        <MeetupPage />
-        {isMeetupHide && <ClientPages pageProps={props} />}
-      </ToolBarWrapper>
+      <RecordingProvider>
+        <ToolBarWrapper>
+          <MeetupPage />
+          {isMeetupHide && <ClientPages pageProps={props} />}
+        </ToolBarWrapper>
+      </RecordingProvider>
     </ClientWrapper>
   );
 };
@@ -48,6 +52,7 @@ const MeetupPage = () => {
       <IdleReminder />
       <EdnReminder />
       <AcceptOrRejectGuestRequestReminder />
+      <Recording />
     </div>
   );
 };
