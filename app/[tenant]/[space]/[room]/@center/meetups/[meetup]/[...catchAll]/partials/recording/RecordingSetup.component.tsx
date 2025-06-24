@@ -1,20 +1,20 @@
 // components/RecordingSetup.tsx
 import React, { useState, useEffect } from "react";
 import { RecordingData, RecordingType } from "./recording";
+import { useMeetupContext } from "context/Meetup.context";
 
 interface RecordingSetupProps {
   onClose: () => void;
   onStartRecording: (data: RecordingData) => void;
-  meetingRecodingName?: string;
 }
 
 const RecordingSetup: React.FC<RecordingSetupProps> = ({
   onClose,
   onStartRecording,
-  meetingRecodingName = "",
 }) => {
   const [recordingType, setRecordingType] = useState<RecordingType>("screen");
   const [recordingName, setRecordingName] = useState<string>("");
+  const { currentMeetups } = useMeetupContext();
 
   useEffect(() => {
     const now = new Date();
@@ -30,9 +30,9 @@ const RecordingSetup: React.FC<RecordingSetupProps> = ({
       second: "2-digit",
     });
     setRecordingName(
-      `${meetingRecodingName || "New Record"} - ${dateStr}, ${timeStr}`,
+      `${currentMeetups.createMeetup.name || "New Record"} - ${dateStr}, ${timeStr}`,
     );
-  }, [meetingRecodingName]);
+  }, [currentMeetups.createMeetup.name]);
 
   const handleStartRecording = (): void => {
     onStartRecording({ recordingType, recordingName });

@@ -46,12 +46,24 @@ const Panel: React.FC<PanelProps> = (props) => {
     className,
     ...swiperHandlers
   } = props;
-
+  const { scrollAreaRef } = useMeetupContext();
   const [hoverRef, hover] = useHover();
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const { isMeetupShowInCenterPanel } = useMeetupContext();
 
   const isMd = useMediaQuery("md");
+
+  function mergeRefs<T = any>(...refs: (React.Ref<T> | undefined)[]) {
+    return (value: T) => {
+      refs.forEach((ref) => {
+        if (typeof ref === "function") {
+          ref(value);
+        } else if (ref && typeof ref === "object") {
+          (ref as React.MutableRefObject<T | null>).current = value;
+        }
+      });
+    };
+  }
 
   useEffect(() => {
     const handleResize = () => {
@@ -91,7 +103,11 @@ const Panel: React.FC<PanelProps> = (props) => {
           </div>
         )}
       </div>
-      <div className={styles.overlay} ref={hoverRef}>
+      <div
+        id="scrollArea"
+        className={styles.overlay}
+        ref={mergeRefs(scrollAreaRef, hoverRef)}
+      >
         {children}
       </div>
     </aside>
