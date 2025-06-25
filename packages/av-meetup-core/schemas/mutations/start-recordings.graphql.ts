@@ -1,8 +1,8 @@
 import { gql } from "@apollo/client";
 
 export const START_RECORDING = gql`
-  mutation StartRecording($meetupId: String!) {
-    startRecording(input: { meetupId: $meetupId }) {
+  mutation StartRecording($input: StartRecordingInput!) {
+    startRecording(input: $input) {
       egressId
       meetupId
       status
@@ -10,8 +10,9 @@ export const START_RECORDING = gql`
   }
 `;
 
-export type StartRecordingArgs = {
+export type StartRecordingInput = {
   meetupId: string;
+  title: string;
 };
 
 export type StartRecordingResponse = {
