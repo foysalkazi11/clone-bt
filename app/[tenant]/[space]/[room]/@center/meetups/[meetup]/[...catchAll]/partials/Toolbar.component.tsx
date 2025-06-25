@@ -16,6 +16,7 @@ import {
   faFaceSmile,
   faHand,
   faMessageQuestion,
+  faRecordVinyl,
   faRectangleXmark,
   faScreencast,
 } from "@fortawesome/pro-regular-svg-icons";
@@ -53,6 +54,8 @@ import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticip
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 import { useLogger } from "@av-meetup-react/hooks/useLogger";
 import { useMeetupContext } from "../../../../../../../../../context/Meetup.context";
+import { useRecording } from "./recording/useRecording";
+import { useRecordingContext } from "./recording/RecordingProvider.component";
 
 const toolBoxMenus: {
   name: string;
@@ -109,7 +112,8 @@ const Toolbar = () => {
   );
   const { toolbarPosition, setToolbarPosition, isMeetupHide } =
     useMeetupLayout();
-  const logger = useLogger();
+  const { modalState, setIsOpenModal, openRecordingSetup } =
+    useRecordingContext();
 
   // logger.log("state in toolbarPosition", state);
 
@@ -180,6 +184,7 @@ const Toolbar = () => {
       });
   }, [service, meetup]);
 
+
   const toolbarMenus: {
     name: string;
     icon: TFontawesomeIcon;
@@ -231,10 +236,10 @@ const Toolbar = () => {
       },
       {
         name: state.isRecording ? "Stop Recording" : "Start Recording",
-        icon: state.isRecording ? faVideoSlash : faVideoCamera,
-        handler: state.isRecording ? handleStopRecording : handleStartRecording,
+        icon: faRecordVinyl,
+        handler: openRecordingSetup,
         active: state.isRecording,
-        activeColor: "#E7942D",
+        activeColor: "rgb(239 68 68/1)",
       },
       {
         name: "Pause",
@@ -247,14 +252,13 @@ const Toolbar = () => {
     ],
     [
       state.isMicrophoneEnabled,
-      state.isRecording,
       state.isCameraEnabled,
       state.isScreenShared,
+      state.isRecording,
       currentLibraryAccess?.shareScreen,
       mirrorRoute,
       pathname,
-      handleStopRecording,
-      handleStartRecording,
+      openRecordingSetup,
       participantState.isPaused,
       actions,
     ],
