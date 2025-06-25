@@ -337,45 +337,36 @@ const MeetupContextProvider: React.FC<{
   }, []);
 
   useEffect(() => {
-    const intersectionCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        const container = scrollAreaRef.current;
+
+        if (!container) return;
+
         if (
           entry.isIntersecting &&
-          entry.intersectionRatio >= 0.75 &&
+          entry.intersectionRatio >= 0.5 &&
           hasScrolled &&
           !loadingMore &&
           currentMeetups.meetups.length < currentMeetups.total
         ) {
-          const container = scrollAreaRef.current;
-          if (container) {
-            previousScrollHeightRef.current = container.scrollHeight;
-            previousScrollTopRef.current = container.scrollTop;
-          }
+          previousScrollHeightRef.current = container.scrollHeight;
+          previousScrollTopRef.current = container.scrollTop;
 
           setLoadingMore(true);
-          setTimeout(() => {
-            setPage((prev) => prev + 1);
-          }, 1000); // delay in ms
           setPage((prev) => prev + 1);
         }
-      });
-    };
-
-    const observerOptions = {
-      root: scrollAreaRef.current,
-      threshold: 1.0,
-    };
-
-    const observer = new IntersectionObserver(
-      intersectionCallback,
-      observerOptions,
+      },
+      {
+        root: scrollAreaRef.current,
+        threshold: 0.5, // relaxed threshold
+      },
     );
 
     const target = lastMeetupRef.current;
     if (target) {
       observer.observe(target);
-    } else {
-      console.warn("⚠️ lastMeetupRef is null, cannot observe.");
     }
 
     return () => {
@@ -409,7 +400,7 @@ const MeetupContextProvider: React.FC<{
         },
         sort: {
           by: "createdAt",
-          order: "DESC",
+          order: "ASC",
         },
         search: searchTerm,
       });
@@ -436,15 +427,27 @@ const MeetupContextProvider: React.FC<{
       setLoadingMore(false);
 
       // Preserve scroll position
-      requestAnimationFrame(() => {
-        const container = scrollAreaRef.current;
-        if (container && previousScrollHeightRef.current) {
-          const newScrollHeight = container.scrollHeight;
-          container.scrollTop =
-            previousScrollTopRef.current +
-            (newScrollHeight - previousScrollHeightRef.current);
-        }
-      });
+      const isAppending = page > 0;
+
+      if (isAppending) {
+        requestAnimationFrame(() => {
+          const container = scrollAreaRef.current;
+          if (container && previousScrollHeightRef.current) {
+            const newScrollHeight = container.scrollHeight;
+            const scrollDiff =
+              newScrollHeight - previousScrollHeightRef.current;
+            container.scrollTop = previousScrollTopRef.current + scrollDiff;
+          }
+        });
+      } else {
+        // ✅ Scroll to top after new search / initial load
+        requestAnimationFrame(() => {
+          const container = scrollAreaRef.current;
+          if (container) {
+            container.scrollTop = 0;
+          }
+        });
+      }
     } catch (error: any) {
       console.log(error);
       setCurrentMeetupsLoading(false);

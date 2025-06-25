@@ -110,7 +110,6 @@ const Toolbar = () => {
   const { toolbarPosition, setToolbarPosition, isMeetupHide } =
     useMeetupLayout();
   const logger = useLogger();
-  console.log("currentMeetup title", currentMeetup?.title);
 
   // logger.log("state in toolbarPosition", state);
 
