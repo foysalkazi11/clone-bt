@@ -7,6 +7,7 @@ import RecordingSetup from "./RecordingSetup.component";
 import StopRecording from "./StopRecording.component";
 import { useRecordingContext } from "./RecordingProvider.component";
 import SimpleModal from "@atomic/molecules/Modal/SimpleModal.component";
+import RecordingStartConfirmation from "./RecordingStartConfirmation.componen";
 
 const Recording: React.FC = () => {
   const {
@@ -20,6 +21,8 @@ const Recording: React.FC = () => {
     confirmStopRecording,
     isOpenModal,
     setIsOpenModal,
+    startRecordingConfirmation,
+    confirmStartRecording,
   } = useRecordingContext();
 
   const renderModalContent = (): React.ReactNode => {
@@ -52,13 +55,24 @@ const Recording: React.FC = () => {
   };
 
   return (
-    <SimpleModal
-      isOpen={isOpenModal}
-      onClose={() => (modalState === "stop" ? () => {} : setIsOpenModal(false))}
-      isBackdropCloseModal={false}
-    >
-      {renderModalContent()}
-    </SimpleModal>
+    <>
+      <SimpleModal
+        isOpen={isOpenModal}
+        onClose={() =>
+          modalState === "stop" ? () => {} : setIsOpenModal(false)
+        }
+        isBackdropCloseModal={false}
+      >
+        {renderModalContent()}
+      </SimpleModal>
+      <SimpleModal
+        isOpen={startRecordingConfirmation}
+        onClose={() => {}}
+        isBackdropCloseModal={false}
+      >
+        <RecordingStartConfirmation onCancel={confirmStartRecording} />
+      </SimpleModal>
+    </>
   );
 };
 
