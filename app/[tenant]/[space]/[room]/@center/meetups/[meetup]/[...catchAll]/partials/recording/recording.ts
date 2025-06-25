@@ -29,3 +29,7 @@ export interface StopRecordingProps {
   onCancel: () => void;
   onConfirmStop: () => void;
 }
+
+export interface StartMeetingConfirmationProps {
+  onCancel: () => void;
+}

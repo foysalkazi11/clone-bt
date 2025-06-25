@@ -52,7 +52,7 @@ const RecordingSetup: React.FC<RecordingSetupProps> = ({
       </div>
 
       {/* Recording Options */}
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <p className="text-gray-600 mb-4">Select what you want to record:</p>
 
         <div className="space-y-3">
@@ -86,7 +86,7 @@ const RecordingSetup: React.FC<RecordingSetupProps> = ({
             <span className="ml-3 text-gray-700">Record only this tab</span>
           </label>
         </div>
-      </div>
+      </div> */}
 
       {/* Recording Name */}
       <div className="mb-6">

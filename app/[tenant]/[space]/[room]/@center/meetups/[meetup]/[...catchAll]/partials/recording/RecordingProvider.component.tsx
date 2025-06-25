@@ -24,6 +24,8 @@ export interface UseRecordingReturn {
   setModalState: (state: ModalState) => void;
   isOpenModal: boolean;
   setIsOpenModal: (state: boolean) => void;
+  startRecordingConfirmation: boolean;
+  confirmStartRecording: () => void;
 }
 
 // 1. Create the context
@@ -43,6 +45,8 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isOpenModal, setIsOpenModal] = useState(false);
   const { state, actions, service } = useMeetup();
   const { meetup, space } = useParams();
+  const [startRecordingConfirmation, setStartRecordingConfirmation] =
+    useState(false);
 
   // Timer effect
   const prevModalState = useRef<ModalState>(modalState);
@@ -115,7 +119,8 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
       setRecordingData(data);
       setModalState("recording");
       setTimer("00:00:00");
-      setIsOpenModal(true);
+      setIsOpenModal(false);
+      setStartRecordingConfirmation(true);
       // Add your actual recording start logic here
       handleStartRecording();
       console.log("Starting recording:", data);
@@ -141,6 +146,14 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsOpenModal(false);
   }, [recordingData, closeModal, handleStopRecording]);
 
+  const confirmStartRecording = useCallback((): void => {
+    // Add your actual recording stop logic here
+
+    console.log("Recording started:", recordingData);
+    setStartRecordingConfirmation(false);
+    setIsOpenModal(false);
+  }, [recordingData]);
+
   // Memoize to avoid unnecessary re-renders
 
   return (
@@ -158,6 +171,8 @@ export const RecordingProvider: React.FC<{ children: React.ReactNode }> = ({
         setModalState,
         isOpenModal,
         setIsOpenModal,
+        startRecordingConfirmation,
+        confirmStartRecording,
       }}
     >
       {children}
