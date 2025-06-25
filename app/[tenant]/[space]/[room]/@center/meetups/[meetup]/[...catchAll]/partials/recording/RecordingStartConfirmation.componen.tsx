@@ -23,7 +23,7 @@ const RecordingStartConfirmation: React.FC<StartMeetingConfirmationProps> = ({
           onClick={onCancel}
           className="flex items-center justify-center w-40 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition-colors"
         >
-          Cancel
+          Close
         </button>
         {/* <button
           onClick={onConfirmStop}

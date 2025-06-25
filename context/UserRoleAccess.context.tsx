@@ -36,6 +36,12 @@ interface UserRoleContextType {
   currentSpaceAccess: SpacesAccessControlType;
   accessibleMenu: (menuItems: MenuItem[], menuType?: MenuType) => MenuItem[];
   isNotShowUserMessage: boolean;
+  defaultRoleAccess: {
+    userDefaultRoleAccess: AccessControlType;
+    defaultLibraryAccess: LibraryAccessControlType;
+    defaultSettingAccess: SettingsAccessControlType;
+    defaultSpaceAccess: SpacesAccessControlType;
+  };
 }
 
 const UserRoleAccessContext = createContext<UserRoleContextType | undefined>(
@@ -68,10 +74,62 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
       },
     },
   });
+  const { data: roleAccessInfoGlobal, refetch: roleAccessInfoGlobalRefetch } =
+    useQuery(GET_MY_ACCESS_INFO_GLOBAL, {
+      variables: {
+        input: {
+          tenantId: (tenant as string) || "",
+          spaceId: (space as string) || "home",
+          roomId: isRoom ? (room as string) : "",
+          meetId: isMeetup ? (meetup as string) : "",
+          userId: user?.id || "",
+        },
+      },
+    });
 
   useEffect(() => {
     refetch();
-  }, [tenant, space, room, meetup, refetch]);
+    roleAccessInfoGlobalRefetch();
+  }, [tenant, space, room, meetup, refetch, roleAccessInfoGlobalRefetch]);
+
+  const userDefaultRoleAccess = React.useMemo(
+    () => roleAccessInfoGlobal?.getMyAccessInfoGlobal || defaultUserAccess,
+    [roleAccessInfoGlobal?.getMyAccessInfoGlobal],
+  );
+  const defaultLibraryAccess = React.useMemo(
+    () =>
+      !isHome
+        ? userDefaultRoleAccess?.entityAccess?.library
+        : userDefaultRoleAccess?.tenantAccess?.hubAccess?.library,
+    [
+      userDefaultRoleAccess?.entityAccess?.library,
+      userDefaultRoleAccess?.tenantAccess?.hubAccess?.library,
+      isHome,
+    ],
+  );
+
+  const defaultSettingAccess = React.useMemo(
+    () =>
+      !isHome
+        ? userDefaultRoleAccess?.entityAccess?.settings
+        : userDefaultRoleAccess?.tenantAccess?.hubAccess?.settings,
+    [
+      userDefaultRoleAccess?.entityAccess?.settings,
+      userDefaultRoleAccess?.tenantAccess?.hubAccess?.settings,
+      isHome,
+    ],
+  );
+  const defaultSpaceAccess = React.useMemo(
+    () =>
+      !isHome
+        ? userDefaultRoleAccess?.entityAccess?.spaces
+        : userDefaultRoleAccess?.tenantAccess?.hubAccess?.spaces,
+    [
+      userDefaultRoleAccess?.entityAccess?.spaces,
+      userDefaultRoleAccess?.tenantAccess?.hubAccess?.spaces,
+      isHome,
+    ],
+  );
 
   const currentUserAccess = React.useMemo(
     () => data?.getMyAccessInfoGlobal || defaultUserAccess,
@@ -89,6 +147,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
       isHome,
     ],
   );
+
   const currentSettingAccess = React.useMemo(
     () =>
       !isHome
@@ -186,6 +245,12 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
         currentLibraryAccess,
         accessibleMenu,
         isNotShowUserMessage,
+        defaultRoleAccess: {
+          userDefaultRoleAccess,
+          defaultLibraryAccess,
+          defaultSettingAccess,
+          defaultSpaceAccess,
+        },
       }}
     >
       {children}

@@ -46,14 +46,17 @@ export const useRecording = (): UseRecordingReturn => {
 
   const handleStartRecording = useCallback(() => {
     service
-      ?.startRecording({ meetupId: meetup as string })
+      ?.startRecording({
+        meetupId: meetup as string,
+        title: recordingData?.recordingName || "Meeting Recording",
+      })
       .then((result) => {
         console.log("Recording started:", result.egressId);
       })
       .catch((error) => {
         console.error("Failed to start recording:", error);
       });
-  }, [service, meetup]);
+  }, [service, meetup, recordingData?.recordingName]);
 
   const handleStopRecording = useCallback(() => {
     service
