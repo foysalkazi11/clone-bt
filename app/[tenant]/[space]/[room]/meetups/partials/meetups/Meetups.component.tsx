@@ -229,7 +229,11 @@ const Meetups = ({
                         meetsDisplayCriteria(meetup, space) && (
                           <div
                             key={meetup.id}
-                            ref={isLast ? lastMeetupRef : null}
+                            ref={
+                              index === currentMeetups.meetups.length - 1
+                                ? lastMeetupRef
+                                : null
+                            }
                           >
                             <SingleMeetup
                               meetup={meetup}

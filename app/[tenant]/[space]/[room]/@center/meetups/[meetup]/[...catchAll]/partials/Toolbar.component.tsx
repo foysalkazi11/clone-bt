@@ -53,6 +53,7 @@ import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 import { useLogger } from "@av-meetup-react/hooks/useLogger";
+import { useMeetupContext } from "../../../../../../../../../context/Meetup.context";
 import { useRecording } from "./recording/useRecording";
 import { useRecordingContext } from "./recording/RecordingProvider.component";
 
@@ -104,7 +105,11 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-
+  const { currentMeetups } = useMeetupContext();
+  const currentMeetup = React.useMemo(
+    () => currentMeetups?.findMeetup(meetup as string),
+    [currentMeetups, meetup],
+  );
   const { toolbarPosition, setToolbarPosition, isMeetupHide } =
     useMeetupLayout();
   const { modalState, setIsOpenModal, openRecordingSetup } =
@@ -152,27 +157,33 @@ const Toolbar = () => {
     // toggle("right");
   }, [router, navigation, meetup, queryParamsObject]);
 
-  // const handleStartRecording = useCallback(() => {
-  //   service
-  //     ?.startRecording({ meetupId: meetup as string })
-  //     .then((result) => {
-  //       console.log("Recording started:", result.egressId);
-  //     })
-  //     .catch((error) => {
-  //       console.error("Failed to start recording:", error);
-  //     });
-  // }, [service, meetup]);
+  const handleStartRecording = useCallback(() => {
+    service
+      ?.startRecording({
+        meetupId: meetup as string,
+        title: currentMeetup!.title,
+      })
+      .then((result) => {
+        console.log("Recording started:", result.egressId);
+      })
+      .catch((error) => {
+        console.error("Failed to start recording:", error);
+      });
+  }, [service, meetup, currentMeetup]);
 
-  // const handleStopRecording = useCallback(() => {
-  //   service
-  //     ?.stopRecording({ meetupId: meetup as string })
-  //     .then((result) => {
-  //       console.log("Recording stopped:", result.message);
-  //     })
-  //     .catch((error) => {
-  //       console.error("Failed to stop recording:", error);
-  //     });
-  // }, [service, meetup]);
+  const handleStopRecording = useCallback(() => {
+    if (!meetup) return;
+
+    service
+      ?.stopRecording({ meetupId: meetup as string })
+      .then((result) => {
+        console.log("Recording stopped:", result.message);
+      })
+      .catch((error) => {
+        console.error("Failed to stop recording:", error);
+      });
+  }, [service, meetup]);
+
 
   const toolbarMenus: {
     name: string;

@@ -117,10 +117,10 @@ import {
   SessionEndedResponse,
   SessionStartedResponse,
   START_RECORDING,
-  StartRecordingArgs,
+  StartRecordingInput,
   StartRecordingResponse,
   STOP_RECORDING,
-  StopRecordingArgs,
+  StopRecordingInput,
   StopRecordingResponse,
   UNPIN_SPEAKER,
   UnpinSpeakerResponse,
@@ -522,14 +522,14 @@ export class MeetupService {
   }
 
   async startRecording(
-    data: StartRecordingArgs,
+    data: StartRecordingInput,
   ): Promise<StartRecordingResponse["startRecording"]> {
     const response = await this.client.mutate<
       StartRecordingResponse,
-      StartRecordingArgs
+      { input: StartRecordingInput }
     >({
       mutation: START_RECORDING,
-      variables: data,
+      variables: { input: data },
     });
 
     if (response.data?.startRecording) {
@@ -540,14 +540,14 @@ export class MeetupService {
   }
 
   async stopRecording(
-    data: StopRecordingArgs,
+    data: StopRecordingInput,
   ): Promise<StopRecordingResponse["stopRecording"]> {
     const response = await this.client.mutate<
       StopRecordingResponse,
-      StopRecordingArgs
+      { input: StopRecordingInput }
     >({
       mutation: STOP_RECORDING,
-      variables: data,
+      variables: { input: data },
     });
 
     if (response.data?.stopRecording) {
