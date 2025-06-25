@@ -1,15 +1,15 @@
 import { gql } from "@apollo/client";
 
 export const STOP_RECORDING = gql`
-  mutation StopRecording($meetupId: String!) {
-    stopRecording(input: { meetupId: $meetupId }) {
+  mutation StopRecording($input: StopRecordingInput!) {
+    stopRecording(input: $input) {
       success
       message
     }
   }
 `;
 
-export type StopRecordingArgs = {
+export type StopRecordingInput = {
   meetupId: string;
 };
 

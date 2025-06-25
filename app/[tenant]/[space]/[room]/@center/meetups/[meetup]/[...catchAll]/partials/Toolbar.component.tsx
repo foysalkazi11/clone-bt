@@ -52,6 +52,7 @@ import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 import { useLogger } from "@av-meetup-react/hooks/useLogger";
+import { useMeetupContext } from "../../../../../../../../../context/Meetup.context";
 
 const toolBoxMenus: {
   name: string;
@@ -101,10 +102,15 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-
+  const { currentMeetups } = useMeetupContext();
+  const currentMeetup = React.useMemo(
+    () => currentMeetups?.findMeetup(meetup as string),
+    [currentMeetups, meetup],
+  );
   const { toolbarPosition, setToolbarPosition, isMeetupHide } =
     useMeetupLayout();
   const logger = useLogger();
+  console.log("currentMeetup title", currentMeetup?.title);
 
   // logger.log("state in toolbarPosition", state);
 
@@ -150,16 +156,21 @@ const Toolbar = () => {
 
   const handleStartRecording = useCallback(() => {
     service
-      ?.startRecording({ meetupId: meetup as string })
+      ?.startRecording({
+        meetupId: meetup as string,
+        title: currentMeetup!.title,
+      })
       .then((result) => {
         console.log("Recording started:", result.egressId);
       })
       .catch((error) => {
         console.error("Failed to start recording:", error);
       });
-  }, [service, meetup]);
+  }, [service, meetup, currentMeetup]);
 
   const handleStopRecording = useCallback(() => {
+    if (!meetup) return;
+
     service
       ?.stopRecording({ meetupId: meetup as string })
       .then((result) => {
