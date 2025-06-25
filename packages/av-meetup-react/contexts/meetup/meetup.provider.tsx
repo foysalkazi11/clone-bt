@@ -303,7 +303,7 @@ export class MeetupProvider extends Component<
 
       throw new Error("Failed to retrieve WebRTC token.");
     } catch (error) {
-      console.error("🚨 Error fetching token:", error);
+      console.log("🚨 Error fetching token:", error);
       throw error;
     }
   }
@@ -313,9 +313,17 @@ export class MeetupProvider extends Component<
 
     if (!this.state.externalState.room) {
       console.log("⚠ Room is not initialized, attempting to connect...");
-      const { token, serverUri } = await this.getTokenForMeetup(); // Get token and server URI
+      const { token, serverUri } = await this.getTokenForMeetup();
+      console.log(
+        "Trying to connect room with token: ",
+        token,
+        " and serverUri: ",
+        serverUri,
+      );
       await this.connectRoom(serverUri, token);
+      console.log("Room connected");
       await this.initializeRoom();
+      console.log("Room  initialized", this.room);
     }
   }
   async initializeRoom() {
@@ -701,33 +709,52 @@ export class MeetupProvider extends Component<
     localTracks: LocalTrack[];
   }> {
     return new Promise(async (resolve) => {
+      console.log("🔧 Starting setupRoomAndTracks...");
+
       let { room, localTracks } = this.state.externalState;
 
       // Initialize the room if it doesn't exist
-      room = room || new Room({ stopLocalTrackOnUnpublish: true });
+      if (!room) {
+        console.log("🏠 No existing room found. Creating new Room instance.");
+        room = new Room({ stopLocalTrackOnUnpublish: true });
+      } else {
+        console.log("🏠 Reusing existing Room instance.");
+      }
+
       const participantSession = this.storage?.getItem("session-state");
+      console.log(
+        "🗂️ Retrieved session-state from storage:",
+        participantSession,
+      );
 
       const audioEnabled =
         isAudioEnabled ?? this.state.externalState.isMicrophoneEnabled;
       const videoEnabled =
         isVideoEnabled ?? this.state.externalState.isCameraEnabled;
-      const devices = await navigator.mediaDevices.enumerateDevices();
 
-      console.log("checking devices", devices);
+      console.log("🎛️ Media preferences:", {
+        audioEnabled,
+        videoEnabled,
+      });
+
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      console.log("📦 Available media devices:", devices);
 
       const audio = devices.filter((device) => device.kind === "audioinput");
       const video = devices.filter((device) => device.kind === "videoinput");
       const videoDevice = video[0];
       const audioDevice = audio[0];
 
-      console.log("checking audio", audio);
-      console.log("checking audio video", video);
-      // Resolve early if neither camera nor microphone is enabled
+      console.log("🎙️ Detected audio inputs:", audio);
+      console.log("📹 Detected video inputs:", video);
+
       if (
-        (audioDevice.deviceId === "" && videoDevice.deviceId === "") ||
+        (audioDevice?.deviceId === "" && videoDevice?.deviceId === "") ||
         (!audioEnabled && !videoEnabled)
       ) {
-        console.log("User joining without camera or microphone.");
+        console.log(
+          "🙅‍♂️ No usable camera or microphone OR user opted out. Skipping track setup.",
+        );
         this.setState(
           (state) => ({
             externalState: {
@@ -736,14 +763,17 @@ export class MeetupProvider extends Component<
               localTracks: localTracks,
             },
           }),
-          () => resolve({ room, localTracks: [] }),
+          () => {
+            console.log("✅ Resolved room setup without tracks.");
+            resolve({ room, localTracks: [] });
+          },
         );
         return;
       }
 
       const options: CreateLocalTracksOptions = {
         audio:
-          audioEnabled && audioDevice.deviceId !== ""
+          audioEnabled && audioDevice?.deviceId
             ? {
                 deviceId: {
                   exact:
@@ -757,7 +787,7 @@ export class MeetupProvider extends Component<
             : false,
 
         video:
-          videoEnabled && videoDevice.deviceId !== ""
+          videoEnabled && videoDevice?.deviceId
             ? {
                 deviceId: {
                   exact:
@@ -767,11 +797,13 @@ export class MeetupProvider extends Component<
             : false,
       };
 
+      console.log("🧰 Creating local tracks with options:", options);
       const newTracks = await room.localParticipant.createTracks(options);
+      console.log("🎬 Created local tracks:", newTracks);
 
-      console.log("Applying filters to tracks: ", newTracks);
+      console.log("🎨 Applying filters to tracks...");
       await this.applyFilters(newTracks);
-      console.log("Filters applied to tracks: ", newTracks);
+      console.log("✨ Filters applied successfully.");
 
       this.setState(
         (state) => ({
@@ -781,7 +813,12 @@ export class MeetupProvider extends Component<
             localTracks: newTracks,
           },
         }),
-        () => resolve({ room, localTracks: newTracks }),
+        () => {
+          console.log(
+            "✅ setupRoomAndTracks complete. Returning room and tracks.",
+          );
+          resolve({ room, localTracks: newTracks });
+        },
       );
     });
   }
@@ -792,28 +829,50 @@ export class MeetupProvider extends Component<
     options?: { audio?: boolean; video?: boolean },
   ) {
     if (!this.props.pusher) {
+      console.log("🚫 Cannot connect room: pusher instance not found.");
       return;
     }
+
     try {
+      console.log("🔄 Setting up room and local media tracks...");
       const { room, localTracks } = await this.setupRoomAndTracks();
+
       if (room) {
-        console.log("✅ WhisperRoom connectRoom initialized successfully.");
+        console.log("✅ Room and localTracks setup complete.");
+        console.log("ℹ️ Room Name:", room.name);
+        console.log("🔗 Connecting to room with server URI:", serverUri);
+
         this.roomConnectListeners(room);
-        await room.connect(serverUri, token, { autoSubscribe: true });
+
+        await room.connect(serverUri, token, {
+          autoSubscribe: true,
+          websocketTimeout: 500000,
+          peerConnectionTimeout: 500000,
+          maxRetries: 3,
+        });
+
+        console.log("✅ Successfully connected to LiveKit room.");
 
         if (options?.audio || options?.video) {
+          console.log("🎚️ Enabling media options:", options);
+
           if (options?.audio) {
+            console.log("🎤 Enabling microphone...");
             await room.localParticipant.setMicrophoneEnabled(true);
           }
 
           if (options?.video) {
+            console.log("📷 Enabling camera...");
             await room.localParticipant.setCameraEnabled(true);
           }
         } else {
+          console.log("📤 Publishing local tracks manually...");
           for (const track of localTracks) {
             if (track.kind === Track.Kind.Video && !track.isMuted) {
+              console.log("📷 Publishing video track:", track);
               await room.localParticipant.publishTrack(track);
             } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
+              console.log("🎤 Publishing audio track:", track);
               await room.localParticipant.publishTrack(track, {
                 audioPreset: AudioPresets.speech,
                 dtx: false,
@@ -823,8 +882,7 @@ export class MeetupProvider extends Component<
           }
         }
 
-        // ✅ After successful connection, initialize Whisper Room
-        console.log("✅ Room connected! Creating WhisperRoom...");
+        console.log("✅ Room connected! Initializing WhisperRoom...");
 
         this.setState((prevState) => ({
           externalState: {
@@ -843,21 +901,27 @@ export class MeetupProvider extends Component<
                 actions: this.actions,
               },
               (isWhisperMicrophoneEnabled) => {
-                this.setState((prev) => {
-                  return {
-                    externalState: {
-                      ...prev.externalState,
-                      isWhisperMicrophoneEnabled,
-                    },
-                  };
-                });
+                console.log(
+                  "🔄 Whisper microphone state changed:",
+                  isWhisperMicrophoneEnabled,
+                );
+                this.setState((prev) => ({
+                  externalState: {
+                    ...prev.externalState,
+                    isWhisperMicrophoneEnabled,
+                  },
+                }));
               },
             ),
           },
         }));
+
+        console.log("✅ WhisperRoom initialized and ready.");
+      } else {
+        console.log("⚠️ No room returned from setup.");
       }
     } catch (error) {
-      console.error("Error connecting room:", error);
+      console.log("❌ Error connecting room:", error);
     }
   }
 
@@ -1026,7 +1090,7 @@ export class MeetupProvider extends Component<
     }
 
     if (!room || typeof room !== "object") {
-      console.error("Room is not an object or is undefined:", room);
+      console.log("Room is not an object or is undefined:", room);
       return;
     }
 
@@ -1475,7 +1539,7 @@ export class MeetupProvider extends Component<
           options,
         );
       } catch (error) {
-        console.error(error);
+        console.log(error);
       }
     }
   }
@@ -1820,7 +1884,7 @@ export class MeetupProvider extends Component<
       try {
         return JSON.parse(metadata);
       } catch (error) {
-        console.error("Error parsing localParticipant metadata:", error);
+        console.log("Error parsing localParticipant metadata:", error);
       }
     }
 
