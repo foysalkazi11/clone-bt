@@ -1,7 +1,9 @@
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
-import { RoleAccessEnum } from "@type/graphql";
+import { RoleAccessEnum, RoleType, UpdateRoleAccessInput } from "@type/graphql";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
-import useGetUserRole from "hooks/api/user/useGetUserRole";
+import useGetUserRole, {
+  useToGetUserDefaultRole,
+} from "hooks/api/user/useGetUserRole";
 import React, { useState, useEffect } from "react";
 import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import Icon from "partials/atoms/Icon/Icon.component";
@@ -10,6 +12,12 @@ import {
   faChevronRight,
 } from "@fortawesome/pro-solid-svg-icons";
 import _cloneDeep from "lodash/cloneDeep"; // or use structuredClone if available
+import Button from "@atomic/ui/button/default/Button.component";
+import { useMutation } from "@apollo/client";
+import { UPDATE_ROLE_ACCESS_INFO_GLOBAL } from "@graphql/user.graphql";
+import { useSpace } from "context/Space.context";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import notification from "library/notification";
 
 // Types for access control objects
 interface AccessControlBase {
@@ -124,36 +132,115 @@ const DynamicAccessControl: React.FC<DynamicAccessControlProps> = ({
   );
 };
 
+// Utility to recursively remove __typename from an object
+function stripTypename(obj: any): any {
+  if (Array.isArray(obj)) {
+    return obj.map(stripTypename);
+  } else if (obj && typeof obj === "object") {
+    const newObj: any = {};
+    for (const key in obj) {
+      if (
+        key !== "__typename" &&
+        Object.prototype.hasOwnProperty.call(obj, key)
+      ) {
+        newObj[key] = stripTypename(obj[key]);
+      }
+    }
+    return newObj;
+  }
+  return obj;
+}
+
 const RoleAccessSettings = () => {
-  const { defaultRoleAccess } = useUserRoleAccess();
+  const {
+    userDefaultRoleAccess,
+    defaultLibraryAccess,
+    defaultSettingAccess,
+    defaultSpaceAccess,
+    selectedUserRole,
+    setSelectedUserRole,
+    input,
+  } = useToGetUserDefaultRole();
   const userRoles = useGetUserRole();
   const currentUserRoles = userRoles?.data?.getRoleList;
-  const [libraryAccessState, setLibraryAccessState] = useState({});
-  const [spaceAccessState, setSpaceAccessState] = useState({});
-  const [settingsAccessState, setSettingsAccessState] = useState({});
+  const [libraryAccessState, setLibraryAccessState] = useState<AccessState>({});
+  const [spaceAccessState, setSpaceAccessState] = useState<AccessState>({});
+  const [settingsAccessState, setSettingsAccessState] = useState<AccessState>(
+    {},
+  );
+
+  const [updateRoleAccess, { loading }] = useMutation(
+    UPDATE_ROLE_ACCESS_INFO_GLOBAL,
+  );
+  const { isHome } = useSpace();
+
+  const handleUpdateRoleAccess = async () => {
+    const roleAccessUpdateInput: UpdateRoleAccessInput = {
+      roleInfo: input,
+      accessControl: {
+        entityAccess: {
+          library: stripTypename(
+            isHome ? defaultLibraryAccess : libraryAccessState,
+          ),
+          settings: stripTypename(
+            isHome ? defaultSettingAccess : settingsAccessState,
+          ),
+          spaces: stripTypename(isHome ? defaultSpaceAccess : spaceAccessState),
+        },
+        tenantAccess: {
+          hubAccess: {
+            library: stripTypename(
+              isHome ? libraryAccessState : defaultLibraryAccess,
+            ),
+            settings: stripTypename(
+              isHome ? settingsAccessState : defaultSettingAccess,
+            ),
+            spaces: stripTypename(
+              isHome ? spaceAccessState : defaultSpaceAccess,
+            ),
+          },
+          tenantSites: stripTypename(
+            userDefaultRoleAccess?.tenantAccess?.tenantSites,
+          ),
+        },
+      },
+    };
+    try {
+      await updateRoleAccess({ variables: { input: roleAccessUpdateInput } });
+      notification("success", "Updated successfully");
+    } catch (error) {
+      // handle error
+      notification("error", "Failed to Update");
+    }
+  };
+
+  // useEffect(() => {
+  //   console.log({ settingsAccessState, libraryAccessState, spaceAccessState });
+  // }, [libraryAccessState, settingsAccessState, spaceAccessState]);
+
+  React.useEffect(() => {
+    if (currentUserRoles && currentUserRoles?.length) {
+      setSelectedUserRole(currentUserRoles[currentUserRoles?.length - 1]);
+    }
+  }, [currentUserRoles, setSelectedUserRole]);
 
   useEffect(() => {
-    if (defaultRoleAccess?.defaultLibraryAccess) {
-      setLibraryAccessState(_cloneDeep(defaultRoleAccess.defaultLibraryAccess));
-    }
-    if (defaultRoleAccess?.defaultSpaceAccess) {
-      setSpaceAccessState(_cloneDeep(defaultRoleAccess.defaultSpaceAccess));
-    }
-    if (defaultRoleAccess?.defaultSettingAccess) {
-      setSettingsAccessState(
-        _cloneDeep(defaultRoleAccess.defaultSettingAccess),
+    if (defaultLibraryAccess) {
+      setLibraryAccessState(
+        _cloneDeep(defaultLibraryAccess) as unknown as AccessState,
       );
     }
-  }, [
-    defaultRoleAccess?.defaultLibraryAccess,
-    defaultRoleAccess.defaultSpaceAccess,
-    defaultRoleAccess.defaultSettingAccess,
-  ]);
-
-  console.log({
-    defaultRoleAccess: defaultRoleAccess?.defaultLibraryAccess,
-    libraryAccessState,
-  });
+    if (defaultSpaceAccess) {
+      setSpaceAccessState(
+        _cloneDeep(defaultSpaceAccess) as unknown as AccessState,
+      );
+    }
+    if (defaultSettingAccess) {
+      setSettingsAccessState(
+        _cloneDeep(defaultSettingAccess) as unknown as AccessState,
+      );
+    }
+  }, [defaultLibraryAccess, defaultSpaceAccess, defaultSettingAccess]);
 
   // Helper to update nested state
   const updateLibraryAccess = (
@@ -203,7 +290,7 @@ const RoleAccessSettings = () => {
 
   return (
     <div className="max-w-full mx-auto  space-y-6">
-      <div className="flex items-center justify-between max-w-sm mx-auto py-4">
+      <div className="flex items-center justify-between max-w-sm mx-auto p-4 rounded-lg shadow-sm border">
         <label htmlFor="Role">Roles</label>
         <Dropdown
           options={
@@ -213,29 +300,97 @@ const RoleAccessSettings = () => {
             })) || []
           }
           placeholder="Roles"
+          value={selectedUserRole}
+          onChange={(e) => setSelectedUserRole(e?.target?.value as RoleType)}
           //   showPlaceholderLabel={true}
           //   label="Roles"
         />
       </div>
-      <div className="grid grid-cols-3 gap-4 flex-wrap">
+      <div className="w-full flex items-center justify-center">
+        <Button
+          type="button"
+          butSize="lg"
+          color="primary"
+          onClick={handleUpdateRoleAccess}
+          disabled={loading}
+        >
+          {loading ? <Spinner /> : "Update"}
+        </Button>
+      </div>
+      <div className="w-full mx-auto bg-white rounded-lg shadow-sm border-b "></div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-4 pt-4">
         <div className="w-full mx-auto bg-white rounded-lg shadow-sm border p-6">
-          <span className="text-gray-600 font-semibold">Library Access</span>
+          {Object.prototype.hasOwnProperty.call(libraryAccessState, "root") ? (
+            <div className="flex items-center justify-between py-2">
+              <span className="text-gray-600 font-semibold">
+                Library Access
+              </span>
+              <Dropdown
+                options={accessOptions}
+                value={libraryAccessState.root as RoleAccessEnum}
+                onChange={(e) =>
+                  updateLibraryAccess(
+                    ["root"],
+                    e.target.value as RoleAccessEnum,
+                  )
+                }
+              />
+            </div>
+          ) : (
+            <span className="text-gray-600 font-semibold">Library Access</span>
+          )}
+
           <DynamicAccessControl
             data={libraryAccessState}
             onChange={updateLibraryAccess}
           />
         </div>
         <div className="w-full mx-auto bg-white rounded-lg shadow-sm border p-6">
-          <span className="text-gray-600 font-semibold">
-            Space and Room Access
-          </span>
+          {Object.prototype.hasOwnProperty.call(spaceAccessState, "root") ? (
+            <div className="flex items-center justify-between py-2">
+              <span className="text-gray-600 font-semibold">
+                Space and Room Access
+              </span>
+              <Dropdown
+                options={accessOptions}
+                value={spaceAccessState.root as RoleAccessEnum}
+                onChange={(e) =>
+                  updateSpaceAccess(["root"], e.target.value as RoleAccessEnum)
+                }
+              />
+            </div>
+          ) : (
+            <span className="text-gray-600 font-semibold">
+              Space and Room Access
+            </span>
+          )}
+
           <DynamicAccessControl
             data={spaceAccessState}
             onChange={updateSpaceAccess}
           />
         </div>
         <div className="w-full mx-auto bg-white rounded-lg shadow-sm border p-6">
-          <span className="text-gray-600 font-semibold">Settings Access</span>
+          {Object.prototype.hasOwnProperty.call(settingsAccessState, "root") ? (
+            <div className="flex items-center justify-between py-2">
+              <span className="text-gray-600 font-semibold">
+                Settings Access
+              </span>
+              <Dropdown
+                options={accessOptions}
+                value={settingsAccessState.root as RoleAccessEnum}
+                onChange={(e) =>
+                  updateSettingsAccess(
+                    ["root"],
+                    e.target.value as RoleAccessEnum,
+                  )
+                }
+              />
+            </div>
+          ) : (
+            <span className="text-gray-600 font-semibold">Settings Access</span>
+          )}
+
           <DynamicAccessControl
             data={settingsAccessState}
             onChange={updateSettingsAccess}
