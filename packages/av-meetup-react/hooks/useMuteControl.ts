@@ -1,4 +1,4 @@
-import { RemoteParticipant, Track } from "livekit-client";
+import { RemoteParticipant } from "livekit-client";
 import { useMeetupActions, useMeetupState } from "@av-meetup-react/contexts";
 import { useCallback, useEffect } from "react";
 import {
@@ -12,13 +12,22 @@ export function useMuteControl(participants: RemoteParticipant[]) {
   const state = useMeetupState();
 
   const onAudioControlEvent = useCallback(
-    (event: MeetupDataStreamEventsDataChannelPayload<AudioControlEvent>) => {
-      switch (event.payload.action) {
+    async (
+      event: MeetupDataStreamEventsDataChannelPayload<AudioControlEvent>,
+    ) => {
+      const { action } = event.payload;
+
+      switch (action) {
         case AudioControlActions.Mute:
-          actions.disableMicrophone();
+          await actions.disableMicrophone();
           break;
+
         case AudioControlActions.Unmute:
-          actions.enableMicrophone();
+          await actions.enableMicrophone();
+          break;
+
+        default:
+          console.error("[onAudioControlEvent] Unknown action:", action);
       }
     },
     [actions],
@@ -26,25 +35,36 @@ export function useMuteControl(participants: RemoteParticipant[]) {
 
   useEffect(() => {
     const observer = state.dataChannel.on("audio-control");
-    console.log("muteAll useEffect");
+
     const subscription = observer.subscribe({
-      next: onAudioControlEvent,
+      next: (event) => {
+        onAudioControlEvent(event);
+      },
+      error: (err) => {
+        console.error("[AudioControlEvent] Error:", err);
+      },
     });
+
     return () => {
       subscription.unsubscribe();
     };
   }, [state.dataChannel, onAudioControlEvent]);
 
   const muteAll = () => {
-    console.log("muteAll emitDataMessage ");
-    actions.emitDataMessage("audio-control", {
-      action: AudioControlActions.Mute,
-    });
+    if (!state.dataChannel) {
+      return;
+    }
+    actions.emitDataMessage(
+      "audio-control",
+      { action: AudioControlActions.Mute },
+      {
+        reliable: true,
+        topic: "audio-control",
+      },
+    );
   };
 
   const muteAllExceptSpeaker = () => {
-    console.log("muteAllExceptSpeaker() called");
-    // Identify the speaker (participant with the highest audio level)
     const speaker = participants.length
       ? participants.reduce(
           (prev, curr) => (prev.audioLevel > curr.audioLevel ? prev : curr),
@@ -52,51 +72,56 @@ export function useMuteControl(participants: RemoteParticipant[]) {
         )
       : null;
 
-    if (!speaker) return; // Avoid unnecessary operations
+    if (!speaker) {
+      return;
+    }
 
-    // Filter out the speaker
     const participantsToMute = participants.filter(
       (p) => p.sid !== speaker.sid,
     );
 
-    // Mute all except the speaker
     participantsToMute.forEach((participant) => {
       actions.emitDataMessage(
         "audio-control",
-        {
-          action: AudioControlActions.Mute,
-        },
+        { action: AudioControlActions.Mute },
         {
           reliable: true,
           destinationIdentities: [participant.identity],
+          topic: "audio-control",
         },
       );
     });
-
-    console.log("Muted all except", speaker.name, speaker.identity);
   };
 
   const unmuteAll = () => {
-    console.log("unmuteAll emitDataMessage ");
-    actions.emitDataMessage("audio-control", {
-      action: AudioControlActions.Unmute,
-    });
+    actions.emitDataMessage(
+      "audio-control",
+      { action: AudioControlActions.Unmute },
+      {
+        reliable: true,
+        topic: "audio-control",
+      },
+    );
   };
 
   const mute = (participantId: string) => {
-    console.log("mute emitDataMessage");
     const participant = participants.find((p) => p.sid === participantId);
     if (participant) {
+      if (!state.dataChannel) {
+        return;
+      }
+
       actions.emitDataMessage(
         "audio-control",
-        {
-          action: AudioControlActions.Mute,
-        },
+        { action: AudioControlActions.Mute },
         {
           reliable: true,
           destinationIdentities: [participant.identity],
+          topic: "audio-control",
         },
       );
+    } else {
+      console.error(`[mute] Participant not found: ${participantId}`);
     }
   };
 
@@ -105,14 +130,15 @@ export function useMuteControl(participants: RemoteParticipant[]) {
     if (participant) {
       actions.emitDataMessage(
         "audio-control",
-        {
-          action: AudioControlActions.Unmute,
-        },
+        { action: AudioControlActions.Unmute },
         {
           reliable: true,
           destinationIdentities: [participant.identity],
+          topic: "audio-control",
         },
       );
+    } else {
+      console.log(`[unmute] Participant not found: ${participantId}`);
     }
   };
 
