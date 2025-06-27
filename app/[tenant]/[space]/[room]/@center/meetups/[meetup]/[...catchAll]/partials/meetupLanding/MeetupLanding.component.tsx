@@ -25,6 +25,8 @@ import { AVMeetupType, DurationUnit } from "@av-meetup-core/enums";
 import { AVMeetupSession } from "@av-meetup-core/types";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { formatMeetupTitle } from "utils/string/formatMeetupTitle";
+
 const MeetupLanding = () => {
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
@@ -106,22 +108,23 @@ const MeetupLanding = () => {
           meetup?.session as AVMeetupSession,
         )}{" "}
       </span>
-      <h1 className={styles.meetupLandingContainer__title}>{meetup?.title}</h1>
+      <h1 className={styles.meetupLandingContainer__title}>
+        {formatMeetupTitle(meetup?.title || "")}
+      </h1>
       <p className={styles.meetupLandingContainer__description}>
         {meetup?.description}
       </p>
       <div className="flex items-center gap-2">
+        <span className="text-sm text-gray-400 font-light italic">{name}</span>
         {image && (
           <img
             src={image}
             alt="img"
             width={24}
             height={24}
-            className="object-cover"
+            className="object-cover rounded-full"
           />
         )}
-
-        <span className="text-sm text-gray-400 font-light italic">{name}</span>
         <span className="text-sm text-gray-400 font-light italic">{email}</span>
       </div>
       {meetup?.session?.startedAt && (
