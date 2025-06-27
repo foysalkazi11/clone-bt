@@ -290,26 +290,27 @@ const RoleAccessSettings = () => {
 
   return (
     <div className="max-w-full mx-auto  space-y-6">
-      <div className="flex items-center justify-between max-w-sm mx-auto p-4 rounded-lg shadow-sm border">
-        <label htmlFor="Role">Roles</label>
-        <Dropdown
-          options={
-            currentUserRoles?.map((role: string) => ({
-              id: capitalizeFirstLetter(role.toLowerCase()),
-              value: role,
-            })) || []
-          }
-          placeholder="Roles"
-          value={selectedUserRole}
-          onChange={(e) => setSelectedUserRole(e?.target?.value as RoleType)}
-          //   showPlaceholderLabel={true}
-          //   label="Roles"
-        />
-      </div>
-      <div className="w-full flex items-center justify-center">
+      <div className="flex items-center justify-center gap-6 max-w-md mx-auto flex-wrap">
+        <div className="flex items-center justify-between flex-grow p-4 rounded-lg shadow-sm border ">
+          <label htmlFor="Role">Roles</label>
+          <Dropdown
+            options={
+              currentUserRoles?.map((role: string) => ({
+                id: capitalizeFirstLetter(role.toLowerCase()),
+                value: role,
+              })) || []
+            }
+            placeholder="Roles"
+            value={selectedUserRole}
+            onChange={(e) => setSelectedUserRole(e?.target?.value as RoleType)}
+            //   showPlaceholderLabel={true}
+            //   label="Roles"
+          />
+        </div>
+
         <Button
           type="button"
-          butSize="lg"
+          butSize="md"
           color="primary"
           onClick={handleUpdateRoleAccess}
           disabled={loading}
@@ -317,8 +318,35 @@ const RoleAccessSettings = () => {
           {loading ? <Spinner /> : "Update"}
         </Button>
       </div>
+
       <div className="w-full mx-auto bg-white rounded-lg shadow-sm border-b "></div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  gap-4 pt-4">
+        <div className="w-full mx-auto bg-white rounded-lg shadow-sm border p-6">
+          {Object.prototype.hasOwnProperty.call(settingsAccessState, "root") ? (
+            <div className="flex items-center justify-between py-2">
+              <span className="text-gray-600 font-semibold">
+                Settings Access
+              </span>
+              <Dropdown
+                options={accessOptions}
+                value={settingsAccessState.root as RoleAccessEnum}
+                onChange={(e) =>
+                  updateSettingsAccess(
+                    ["root"],
+                    e.target.value as RoleAccessEnum,
+                  )
+                }
+              />
+            </div>
+          ) : (
+            <span className="text-gray-600 font-semibold">Settings Access</span>
+          )}
+
+          <DynamicAccessControl
+            data={settingsAccessState}
+            onChange={updateSettingsAccess}
+          />
+        </div>
         <div className="w-full mx-auto bg-white rounded-lg shadow-sm border p-6">
           {Object.prototype.hasOwnProperty.call(libraryAccessState, "root") ? (
             <div className="flex items-center justify-between py-2">
@@ -368,32 +396,6 @@ const RoleAccessSettings = () => {
           <DynamicAccessControl
             data={spaceAccessState}
             onChange={updateSpaceAccess}
-          />
-        </div>
-        <div className="w-full mx-auto bg-white rounded-lg shadow-sm border p-6">
-          {Object.prototype.hasOwnProperty.call(settingsAccessState, "root") ? (
-            <div className="flex items-center justify-between py-2">
-              <span className="text-gray-600 font-semibold">
-                Settings Access
-              </span>
-              <Dropdown
-                options={accessOptions}
-                value={settingsAccessState.root as RoleAccessEnum}
-                onChange={(e) =>
-                  updateSettingsAccess(
-                    ["root"],
-                    e.target.value as RoleAccessEnum,
-                  )
-                }
-              />
-            </div>
-          ) : (
-            <span className="text-gray-600 font-semibold">Settings Access</span>
-          )}
-
-          <DynamicAccessControl
-            data={settingsAccessState}
-            onChange={updateSettingsAccess}
           />
         </div>
       </div>
