@@ -1,8 +1,9 @@
 // hooks/useRecording.ts
-import { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { ModalState, RecordingData } from "./recording";
 import { useMeetup } from "@av-meetup-react/contexts";
 import { useParams } from "next/navigation";
+import { useMeetupContext } from "../../../../../../../../../../context/Meetup.context";
 
 export interface UseRecordingReturn {
   modalState: ModalState;
@@ -25,6 +26,11 @@ export const useRecording = (): UseRecordingReturn => {
   const [timer, setTimer] = useState<string>("00:00:00");
   const { state, actions, service } = useMeetup();
   const { meetup, space } = useParams();
+  const { currentMeetups } = useMeetupContext();
+  const currentMeetup = React.useMemo(
+    () => currentMeetups?.findMeetup(meetup as string),
+    [currentMeetups, meetup],
+  );
 
   // Timer effect
   useEffect(() => {
@@ -46,14 +52,17 @@ export const useRecording = (): UseRecordingReturn => {
 
   const handleStartRecording = useCallback(() => {
     service
-      ?.startRecording({ meetupId: meetup as string })
+      ?.startRecording({
+        meetupId: meetup as string,
+        title: currentMeetup!.title,
+      })
       .then((result) => {
         console.log("Recording started:", result.egressId);
       })
       .catch((error) => {
         console.error("Failed to start recording:", error);
       });
-  }, [service, meetup]);
+  }, [service, currentMeetup, meetup]);
 
   const handleStopRecording = useCallback(() => {
     service
