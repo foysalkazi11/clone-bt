@@ -343,11 +343,11 @@ export const useToCreateDirectCallMeetup = () => {
 
     try {
       const response = await handleCreateNewDirectCall(dataCreateDC);
-      // const chatId = await handleCreateChatId(
-      //   participants?.length
-      //     ? participants?.map((participant) => participant.id)
-      //     : [member?._id!],
-      // );
+      const chatId = await handleCreateChatId(
+        participants?.length
+          ? participants?.map((participant) => participant.id)
+          : [member?._id!],
+      );
 
       const input: MeetForStreamInput = {
         meetId: response.id || "",
@@ -362,8 +362,8 @@ export const useToCreateDirectCallMeetup = () => {
         meetupType: MeetupTypeEnum.DirectCall,
         //    users: selectedUsers?.map((user) => user?._id),
         meetStatus: MeetStatusEnum.Created,
-        // chatId: chatId?.createNewChat || "",
-        // receiverId: chatId?.createNewChat || "",
+        chatId: chatId?.createNewChat || "",
+        receiverId: chatId?.createNewChat || "",
       };
 
       const data = await handleCreateMeetupForStream(
