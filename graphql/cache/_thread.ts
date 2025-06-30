@@ -1,9 +1,5 @@
 import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
-import {
-  MessageInput,
-  MessageOrderType,
-  SpaceMessageInput,
-} from "@type/graphql";
+import { MeetupTypeEnum } from "@type/graphql";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { ApolloCache, FieldFunctionOptions, Reference } from "@apollo/client";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -104,6 +100,21 @@ export const QUERY_POLICIES = {
   },
 };
 
+function getMeetupSource(meetupType: MeetupTypeEnum | undefined): string {
+  if (meetupType === MeetupTypeEnum.Meeting) {
+    return "Meeting";
+  } else if (meetupType === MeetupTypeEnum.DirectCall) {
+    return "Direct Call";
+  } else if (meetupType === MeetupTypeEnum.Meet) {
+    return "Direct Meet";
+  } else if (meetupType === MeetupTypeEnum.MeetNow) {
+    return "Meet Now";
+  } else if (meetupType === MeetupTypeEnum.Permalink) {
+    return "Permanent Link";
+  }
+  return "Direct Meet";
+}
+
 function getLink(
   extension: string,
   { tenant, space, room }: { tenant?: string; space?: string; room?: string },
@@ -122,7 +133,7 @@ export const TYPE_POLICIES = {
           const mediaInfo = readField<Reference>("mediaInfo");
           const chatInfo = readField<Reference>("chatInfo");
           const blogInfo = readField<Reference>("blogInfo");
-          const meetInfo = readField<Reference>("meetInfo");
+          const meetInfo = readField<Message["meetInfo"]>("meetInfo");
 
           // Media Handle
           if (mediaInfo) {
@@ -181,8 +192,14 @@ export const TYPE_POLICIES = {
             // Hub Level
             if (space === "home") {
               if (meetInfo) {
+                const meetupType: MeetupTypeEnum | undefined = readField(
+                  "meetupType",
+                  meetInfo,
+                );
+
+                let source = getMeetupSource(meetupType);
                 return {
-                  source: "Direct Meet",
+                  source,
                   link: getLink(
                     `${routes.library.messages}/${readField("_id", chatInfo)}/${routes.library.participants}?${SearchParams.MESSAGE_POINTER}=${readField("_id")}`,
                     { tenant, space: "home" },
