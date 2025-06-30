@@ -14,6 +14,7 @@ import { parseISO, isSameDay, format, isToday, isYesterday } from "date-fns";
 import PostForMeet from "@atomic/molecules/Post/postForMeet/PostForMeet.component";
 import AccessStatus from "@atomic/molecules/Post/AccessStatus/AccessStatus.component";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import PostForMeeting from "@atomic/molecules/Post/postForMeet/PostForMeeting.component";
 
 export type MessageViewFrom = "client" | "admin";
 
@@ -106,6 +107,20 @@ export const Streams = (props: StreamsProps) => {
               onReply={() =>
                 onReplies({ parent: stream, sibling: null }, "MEET")
               }
+            />
+          ) : stream.meetInfo &&
+            //@ts-ignore
+            stream.meetInfo?.meetupType === MeetupTypeEnum.Meeting &&
+            !stream?.parentId ? (
+            <PostForMeeting
+              onModal={methods?.onModal}
+              isReply={methods?.isReply}
+              isComment={methods?.isComment}
+              message={stream}
+              onReply={() => onReplies({ parent: stream, sibling: null })}
+              viewFrom={viewFrom}
+              // onEdit={methods.onEdit}
+              // onDelete={methods.onDelete}
             />
           ) : (
             <Post
