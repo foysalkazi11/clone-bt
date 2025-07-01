@@ -72,7 +72,7 @@ const Meetups = ({
   updateEditMeetupId = () => {},
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
-  const { currentMeetups, lastMeetupRef } = useMeetupContext();
+  const { currentMeetups, lastMeetupRef, pastMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
   const [permalink, setPermalink] = useState<AVMeetup | undefined>();
   // const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
@@ -169,23 +169,36 @@ const Meetups = ({
     currentMeetups.setSearchTerm(e.target.value);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      currentMeetups.handleGetMeetups();
+    }
+  };
+  const handleChangePastMeetups = (e: React.ChangeEvent<HTMLInputElement>) => {
+    pastMeetups.setPage(0);
+    pastMeetups.setSearchTerm(e.target.value);
+  };
+
+  const handleKeyDownPastMeetups = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (e.key === "Enter") {
+      pastMeetups.handleGetMeetups();
+    }
+  };
+
   return (
     <div>
-      <Actionbar title="Meetups">
+      <Actionbar
+        title="Meetups"
+        hasSearch
+        searchboxProps={{
+          value: toggler ? currentMeetups.searchTerm : pastMeetups.searchTerm,
+          onChange: toggler ? handleChange : handleChangePastMeetups,
+          onKeyDown: toggler ? handleKeyDown : handleKeyDownPastMeetups,
+        }}
+      >
         <div className={styles.meetupActionButtons}>
-          <input
-            type="text"
-            onChange={handleChange}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                currentMeetups.handleGetMeetups();
-              }
-            }}
-            placeholder="Search meetups..."
-            className="flex-grow px-4 py-2 text-sm text-gray-800 bg-transparent outline-none"
-          />
-          {!toggler && <IconButton variant="outline" icon={faSearch} />}
-
           {meetupAccess.root === RoleAccessEnum.Create && (
             <Menu items={menu}>
               <IconButton variant="outline" icon={faPlus} />
@@ -268,46 +281,7 @@ export const MeetUpStatus = ({
   showUnderParticipants = false,
   ...rest
 }: MeetUpStatusProps): React.ReactNode => {
-  // const [duration, setDuration] = React.useState(
-  //   calculateTimeDuration(meetInfo.startedTime, ""),
-  // );
-
-  // React.useEffect(() => {
-  //   if (
-  //     meetInfo.meetStatus === MeetStatusEnum.Started &&
-  //     meetInfo.startedTime
-  //   ) {
-  //     const intervalId = setInterval(() => {
-  //       const duration = calculateTimeDuration(meetInfo?.startedTime || "", "");
-  //       setDuration(duration);
-  //     }, 60000); // Update every minute
-
-  //     // Cleanup function to clear the interval on unmount
-  //     return () => clearInterval(intervalId);
-  //   }
-  // }, [meetInfo.startedTime, meetInfo.meetStatus]);
-
-  // if (!meetInfo) return "";
-  // if (type === ) {
-
-  // }
   let text = "";
-  // switch (meetInfo.meetStatus) {
-  //   case MeetStatusEnum.Created:
-  //     text = "Today, Now";
-  //     break;
-  //   case MeetStatusEnum.Started:
-  //     text = `Today, Now ${duration ? `(${duration})` : ""}`;
-  //     break;
-  //   case MeetStatusEnum.Closed:
-  //     text = calculateTimeDuration(meetInfo.createdAt, meetInfo.meetNowEndTime);
-  //     break;
-  //   // case MeetStatusEnum.COMPLETED:
-  //   //   status = "Completed";
-  //   default:
-  //     text = "Not Started";
-  //     break;
-  // }
 
   return (
     <span className={styles.post__participants__status} {...rest}>

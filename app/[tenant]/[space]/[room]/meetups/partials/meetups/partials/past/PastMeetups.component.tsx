@@ -31,6 +31,8 @@ import { GET_MEETUP_LIST } from "@graphql/meetup.graphql";
 import { MeetupPanel } from "../../../../page";
 import notification from "library/notification";
 import { useMeetupContext } from "context/Meetup.context";
+import { AVMeetup } from "@av-meetup-core/types";
+import { AVMeetupType } from "@av-meetup-core/enums";
 
 type TPastMeetups = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -46,67 +48,44 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
   const { updateUserMeetupStatus } = useMeetupContext();
-  //const { pastMeetups } = useMeetupContext();
-  ///console.log(pastMeetups.meetups);
+  const { pastMeetups } = useMeetupContext();
 
-  const { data, loading } = useQuery(GET_MEETUP_LIST, {
-    variables: {
-      input: {
-        meetFilter: {
-          meetStatus: MeetStatusEnum.Closed,
-          meetupType: MeetupTypeEnum.All,
-        },
-        space: space as string,
-        room: isRoom ? (room as string) : "",
-      },
-    },
-    fetchPolicy: "cache-and-network",
-  });
-
-  //console.log(data);
-
-  // const { data, loading, fetchMore, subscribeToMore } = useSpaceMessage(
-  //   {
-  //     meetFilter: {
-  //       meetStatus: MeetStatusEnum.Closed,
-  //       meetupType: MeetupTypeEnum.All,
+  // const { data, loading } = useQuery(GET_MEETUP_LIST, {
+  //   variables: {
+  //     input: {
+  //       meetFilter: {
+  //         meetStatus: MeetStatusEnum.Closed,
+  //         meetupType: MeetupTypeEnum.All,
+  //       },
+  //       space: space as string,
+  //       room: isRoom ? (room as string) : "",
   //     },
-  //     space: space as string,
-  //     room: isRoom ? (room as string) : "",
   //   },
-  //   true,
-  //   () => {
-  //     /**
-  //      * When we fetch message list by messagePointer, while fetching prevPage by prevToken then problem occurs
-  //      * It keeps fetching until to the last position of the list
-  //      * We want to restrict that, It should fetch one page at a time unless we reach the last position
-  //      */
-  //     if (prevPosition.current) {
-  //       postsRef.current?.scrollIntoView({
-  //         behavior: "instant",
-  //         block: "end",
-  //       });
-  //     }
+  //   fetchPolicy: "cache-and-network",
+  // });
+  // const { data, loading } = useQuery(GET_MEETUP_LIST, {
+  //   variables: {
+  //     input: {
+  //       meetFilter: {
+  //         meetStatus: MeetStatusEnum.Closed,
+  //         meetupType: MeetupTypeEnum.All,
+  //       },
+  //       space: space as string,
+  //       room: isRoom ? (room as string) : "",
+  //     },
   //   },
-  //   "cache-and-network",
-  // );
+  //   fetchPolicy: "cache-and-network",
+  // });
 
-  // const { topRef, bottomRef } = usePagination(
-  //   data,
-  //   loading,
-  //   fetchMore,
-  //   prevPosition,
-  // );
+  const meetups = pastMeetups.meetups;
 
-  const meetups = data?.getMeetUpList || [];
-
-  const meetIcon = (meetupType: MeetupTypeEnum) => {
+  const meetIcon = (meetupType: AVMeetupType) => {
     let icon = faCirclePlay;
     switch (meetupType) {
-      case MeetupTypeEnum.Meet:
+      case AVMeetupType.Meeting:
         icon = faCameraWeb;
         break;
-      case MeetupTypeEnum.Meeting:
+      case AVMeetupType.ScheduledMeeting:
         icon = faCalendarDays;
         break;
 
@@ -207,21 +186,18 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
       >
         {meetups?.map((meetInfo) => {
           return (
-            <div key={meetInfo?._id} className={styles.meetup}>
+            <div key={meetInfo?.id} className={styles.meetup}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1 pb-2">
-                  <Icon
-                    icon={meetIcon(meetInfo?.meetupType as MeetupTypeEnum)}
-                    color="primary"
-                  />
+                  <Icon icon={meetIcon(meetInfo?.type)} color="primary" />
                   <h3
-                    onClick={() => navigateToStream(meetInfo as BasicMeetup)}
+                    // onClick={() => navigateToStream(meetInfo as BasicMeetup)}
                     className={styles.meetup__title}
                   >
-                    {meetInfo?.name}
+                    {meetInfo?.title}
                   </h3>{" "}
                 </div>
-                {renderMenu(meetInfo as BasicMeetup)}
+                {/* {renderMenu(meetInfo as BasicMeetup)} */}
               </div>
 
               <p>{meetInfo?.description}</p>
@@ -230,22 +206,25 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
                 {/* @ts-ignore */}
                 <div className="flex items-center gap-1">
                   <span className={styles.meetup__timeAndDate}>
-                    {getLocaleDateString(new Date(meetInfo?.createdAt)).slice(
-                      0,
-                      12,
-                    )}
+                    {getLocaleDateString(
+                      new Date(
+                        meetInfo?.startTime || "2025-01-03T06:59:20.335Z",
+                      ),
+                    ).slice(0, 12)}
                   </span>{" "}
                   <span className={styles.meetup__time}>
-                    {getLocaleDateString(new Date(meetInfo?.createdAt)).slice(
-                      12,
-                    )}
+                    {getLocaleDateString(
+                      new Date(
+                        meetInfo?.startTime || "2025-01-03T06:59:20.335Z",
+                      ),
+                    ).slice(12)}
                   </span>
                 </div>
-                <MeetUpStatus
+                {/* <MeetUpStatus
                   style={{ color: "var(--foreground-light)" }}
-                  meetInfo={meetInfo as BasicMeetup}
+                  meetInfo={meetInfo as AVMeetup}
                   showUnderParticipants
-                />
+                /> */}
                 {/* @ts-ignore */}
                 <ParticipantsView participants={meetInfo?.participants} />
               </div>

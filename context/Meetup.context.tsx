@@ -35,6 +35,7 @@ import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
 import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-Meet-event";
 import { useIntersectionObserver } from "@av-meetup-react/hooks";
+import useDebounce from "hooks/useDebounce";
 
 export enum WhisperMeetEventEnum {
   INITIATED = "whisper.initiated",
@@ -148,7 +149,21 @@ interface IMeetupContext {
   scrollAreaRef: React.RefObject<HTMLDivElement> | null;
   pastMeetups: {
     meetups: AVMeetup[];
-    setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
+    setMeetups: React.Dispatch<
+      React.SetStateAction<{
+        meetups: AVMeetup[];
+        total: number;
+        loading: boolean;
+      }>
+    >;
+    total: number; // Total count from backend
+    loading: boolean; // Loading state
+    loadingMore: boolean;
+    searchTerm: string;
+    setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
+    setPage: React.Dispatch<React.SetStateAction<number>>;
+    page: number;
+    handleGetMeetups: () => void;
   };
 
   meetupCalling: {
@@ -201,6 +216,14 @@ const MeetupContext = createContext<IMeetupContext>({
   pastMeetups: {
     meetups: [],
     setMeetups: () => {},
+    total: 0,
+    loading: false,
+    loadingMore: false,
+    searchTerm: "",
+    setSearchTerm: () => {},
+    setPage: () => {},
+    page: 0,
+    handleGetMeetups: () => {},
   },
   meetupCalling: {
     calling: null,
@@ -267,7 +290,15 @@ const MeetupContextProvider: React.FC<{
     loading: false,
     total: 0,
   });
-  const [pastMeetups, setPastMeetups] = React.useState<AVMeetup[]>([]);
+  const [pastMeetups, setPastMeetups] = React.useState<{
+    meetups: AVMeetup[];
+    total: number;
+    loading: boolean;
+  }>({
+    meetups: [],
+    total: 0,
+    loading: false,
+  });
   const [calling, setCalling] = useState<ICall | null>(null);
   const [currentMeetupsLoading, setCurrentMeetupsLoading] =
     React.useState(false);
@@ -289,6 +320,12 @@ const MeetupContextProvider: React.FC<{
   const [loadingMore, setLoadingMore] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [pastPage, setPastPage] = useState(0);
+  const [pastLoadingMore, setPastLoadingMore] = useState(false);
+  const [pastSearchTerm, setPastSearchTerm] = useState("");
+  const [pastHasScrolled, setPastHasScrolled] = useState(false);
+  const pastMeetupSearchDebounce = useDebounce(pastSearchTerm, 500);
+  const currentMeetupSearchDebounce = useDebounce(searchTerm, 500);
 
   const meetupId = useMemo(
     () => (meetup as string) || (searchParams.get("meetupId") as string),
@@ -379,7 +416,44 @@ const MeetupContextProvider: React.FC<{
     loadingMore,
   ]);
 
-  const handleGetMeetups = React.useCallback(async () => {
+  const handleGetPastMeetups = React.useCallback(async () => {
+    if (!service) return;
+    try {
+      setPastLoadingMore(true);
+      //AVMeetupType.DMMeet
+      const endMeetupStatus = await service.getMeetups({
+        spaceId: space as string,
+        type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
+        roomId: isRoom ? (room as string) : "",
+        status: [AVMeetupModeStatus.Closed],
+        pagination: {
+          limit: 20,
+          offset: pastPage * 20,
+        },
+        sort: {
+          by: "createdAt",
+          order: "ASC",
+        },
+        search: pastMeetupSearchDebounce,
+      });
+      setPastMeetups((prev) => ({
+        ...prev,
+        meetups:
+          pastPage === 0
+            ? endMeetupStatus.items
+            : [...prev.meetups, ...endMeetupStatus.items], // append on scroll
+        loading: false,
+        total: endMeetupStatus.totalMeetup,
+      }));
+
+      setPastLoadingMore(false);
+    } catch (error) {
+      console.log(error);
+      setPastLoadingMore(false);
+    }
+  }, [isRoom, pastPage, pastMeetupSearchDebounce, room, service, space]);
+
+  const handleGetCurrentMeetups = React.useCallback(async () => {
     if (!service) return;
 
     try {
@@ -402,7 +476,7 @@ const MeetupContextProvider: React.FC<{
           by: "createdAt",
           order: "ASC",
         },
-        search: searchTerm,
+        search: currentMeetupSearchDebounce,
       });
 
       setCurrentMeetups((prev) => ({
@@ -412,17 +486,6 @@ const MeetupContextProvider: React.FC<{
         loading: false,
         total: response.totalMeetup,
       }));
-
-      //AVMeetupType.DMMeet
-      // const endMeetupStatus = await service.getMeetups({
-      //   spaceId: space as string,
-      //   type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
-      //   roomId: isRoom ? (room as string) : "",
-      //   status: [AVMeetupModeStatus.Closed],
-      // });
-      // setPastMeetups(endMeetupStatus);
-      //console.log({ endMeetupStatus });
-
       setCurrentMeetupsLoading(false);
       setLoadingMore(false);
 
@@ -457,7 +520,16 @@ const MeetupContextProvider: React.FC<{
       //   error?.response?.data?.message || "Error getting  meetups",
       // );
     }
-  }, [isRoom, searchTerm, page, room, service, space]);
+  }, [service, space, isRoom, room, page, currentMeetupSearchDebounce]);
+
+  const handleGetMeetups = React.useCallback(async () => {
+    try {
+      handleGetCurrentMeetups();
+      handleGetPastMeetups();
+    } catch (error) {
+      console.log(error);
+    }
+  }, [handleGetCurrentMeetups, handleGetPastMeetups]);
 
   // get meetups by ID
 
@@ -510,11 +582,12 @@ const MeetupContextProvider: React.FC<{
         : [...prev.meetups, meetup], // append new meetup
     }));
     if (meetup.status === AVMeetupModeStatus.Closed) {
-      setPastMeetups((preMeetups) =>
-        preMeetups.find((meet) => meet?.id === meetup?.id)
-          ? preMeetups
-          : [...preMeetups, meetup],
-      );
+      setPastMeetups((prev) => ({
+        ...prev,
+        meetups: prev.meetups.some((m) => m.id === meetup.id)
+          ? prev.meetups // already exists → no change
+          : [...prev.meetups, meetup], // append new meetup
+      }));
     }
     console.log({ createMeetup: meetup });
   };
@@ -526,9 +599,10 @@ const MeetupContextProvider: React.FC<{
     }));
 
     if (meetup.status === AVMeetupModeStatus.Closed) {
-      setPastMeetups((preMeetups) =>
-        preMeetups?.filter((meet) => meet?.id !== meetup?.id),
-      );
+      setPastMeetups((prev) => ({
+        ...prev,
+        meetups: prev.meetups.filter((m) => m.id !== meetup.id),
+      }));
     }
     console.log({ removeMeetup: meetup });
   }, []);
@@ -541,11 +615,12 @@ const MeetupContextProvider: React.FC<{
       ),
     }));
     if (meetup.status === AVMeetupModeStatus.Closed) {
-      setPastMeetups((preMeetups) =>
-        preMeetups?.map((meet) =>
-          meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+      setPastMeetups((prev) => ({
+        ...prev,
+        meetups: prev.meetups.map((m) =>
+          m.id === meetup.id ? { ...m, ...meetup } : m,
         ),
-      );
+      }));
     }
     console.log({ updateMeetup: meetup });
 
@@ -570,11 +645,12 @@ const MeetupContextProvider: React.FC<{
           ),
         }));
         if (meetup.status === AVMeetupModeStatus.Closed) {
-          setPastMeetups((preMeetups) =>
-            preMeetups?.map((meet) =>
-              meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+          setPastMeetups((prev) => ({
+            ...prev,
+            meetups: prev.meetups.map((m) =>
+              m.id === meetup.id ? { ...m, ...meetup } : m,
             ),
-          );
+          }));
         }
         console.log({ reminderMeetup: meetup });
       } else {
@@ -655,6 +731,10 @@ const MeetupContextProvider: React.FC<{
 
   React.useEffect(() => {
     if (space && userId) {
+      // setPage(0);
+      // setPastPage(0);
+      // setSearchTerm("");
+      // setPastSearchTerm("");
       handleGetMeetups();
     }
   }, [handleGetMeetups, space, userId]);
@@ -733,7 +813,7 @@ const MeetupContextProvider: React.FC<{
           setSearchTerm,
           page,
           loadingMore,
-          handleGetMeetups,
+          handleGetMeetups: handleGetCurrentMeetups,
           updateMeetup,
           createMeetup,
           getMeetupById,
@@ -741,8 +821,16 @@ const MeetupContextProvider: React.FC<{
         },
         lastMeetupRef,
         pastMeetups: {
-          meetups: pastMeetups,
+          meetups: pastMeetups.meetups,
           setMeetups: setPastMeetups,
+          total: pastMeetups.total,
+          loading: pastMeetups.loading,
+          loadingMore: pastLoadingMore,
+          searchTerm: pastSearchTerm,
+          setSearchTerm: setPastSearchTerm,
+          setPage: setPastPage,
+          page: pastPage,
+          handleGetMeetups: handleGetPastMeetups,
         },
         meetupCalling: {
           calling,
