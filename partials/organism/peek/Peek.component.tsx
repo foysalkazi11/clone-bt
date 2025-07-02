@@ -35,47 +35,20 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
 
   const participants = state.remoteParticipant || [];
 
-  // Improved hexagonal layout generator with better spacing
+  // Dynamic hexagonal layout generator
   const generateHexagonalLayout = (participantCount: number) => {
     const positions = [];
 
-    // Adjust avatar size and spacing based on participant count
-    const getLayoutConfig = (count: number) => {
-      if (count <= 12)
-        return {
-          size: 112, // 7rem
-          rowSpacing: 120, // Increased vertical spacing
-          colSpacing: 140, // Horizontal spacing between columns
-          centerOffset: 70, // Offset for alternating rows
-        };
-      if (count <= 25)
-        return {
-          size: 80, // 5rem
-          rowSpacing: 100,
-          colSpacing: 110,
-          centerOffset: 55,
-        };
-      if (count <= 50)
-        return {
-          size: 64, // 4rem
-          rowSpacing: 85,
-          colSpacing: 90,
-          centerOffset: 45,
-        };
-      return {
-        size: 48, // 3rem
-        rowSpacing: 70,
-        colSpacing: 75,
-        centerOffset: 37,
-      };
+    // Adjust avatar size based on participant count
+    const getAvatarSize = (count: number) => {
+      const extraSpacing = 20;
+      if (count <= 12) return { size: 112, spacing: 80 + extraSpacing }; // 7rem = 112px, spacing 80px
+      if (count <= 25) return { size: 80, spacing: 60 + extraSpacing }; // 5rem = 80px, spacing 60px
+      if (count <= 50) return { size: 64, spacing: 50 + extraSpacing }; // 4rem = 64px, spacing 50px
+      return { size: 48, spacing: 40 + extraSpacing }; // 3rem = 48px, spacing 40px
     };
 
-    const {
-      size: avatarSize,
-      rowSpacing,
-      colSpacing,
-      centerOffset,
-    } = getLayoutConfig(participantCount);
+    const { size: avatarSize, spacing } = getAvatarSize(participantCount);
 
     let participantIndex = 0;
     let rowIndex = 0;
@@ -83,45 +56,29 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
     // Generate positions for hexagonal pattern
     while (participantIndex < participantCount) {
       const isEvenRow = rowIndex % 2 === 0;
-
-      // Determine number of participants in this row
-      let participantsInRow;
-      if (participantCount <= 3) {
-        // For 1-3 participants: 1, 2, or 1-2-0 pattern
-        if (rowIndex === 0) participantsInRow = Math.min(1, participantCount);
-        else if (rowIndex === 1)
-          participantsInRow = Math.min(2, participantCount - 1);
-        else participantsInRow = Math.max(0, participantCount - 3);
-      } else {
-        // Standard hexagonal pattern: alternating 1-2-1-2...
-        participantsInRow = isEvenRow ? 1 : 2;
-      }
+      const participantsInRow = isEvenRow ? 2 : 1;
 
       for (
         let colIndex = 0;
         colIndex < participantsInRow && participantIndex < participantCount;
         colIndex++
       ) {
-        let leftPosition;
+        let leftPercentage;
 
         if (participantsInRow === 1) {
           // Single participant - center
-          leftPosition = 50;
+          leftPercentage = 50;
         } else {
-          // Two participants - better spacing
-          if (isEvenRow) {
-            // Even rows (2 participants) - offset for hexagonal pattern
-            leftPosition =
-              colIndex === 0 ? 50 - centerOffset : 50 + centerOffset;
-          } else {
-            // Odd rows (1 participant) - center
-            leftPosition = 50;
-          }
+          const spreadFactor = Math.max(
+            35, // was 20, now 35 for more space
+            60 - Math.floor(participantCount / 10), // was 40, now 60 for more space
+          );
+          leftPercentage = colIndex === 0 ? spreadFactor : 100 - spreadFactor;
         }
 
         positions.push({
-          top: rowIndex * rowSpacing,
-          leftPercentage: leftPosition,
+          top: rowIndex * spacing,
+          leftPercentage,
           avatarSize,
           index: participantIndex,
         });
@@ -132,13 +89,10 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
       rowIndex++;
     }
 
-    // Calculate container height with padding
-    const containerHeight = Math.max(
-      400,
-      rowIndex * rowSpacing + avatarSize + 50,
-    );
-
-    return { positions, containerHeight };
+    return {
+      positions,
+      containerHeight: Math.max(400, (rowIndex + 1) * spacing),
+    };
   };
 
   const { positions, containerHeight } = generateHexagonalLayout(
@@ -168,7 +122,7 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
         }}
       >
         <div
-          className="relative w-full px-4" // Added horizontal padding
+          className="relative w-full"
           style={{ height: `${containerHeight}px` }}
         >
           {participants.map((participant, index) => {
@@ -178,7 +132,7 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
             return (
               <div
                 key={participant.name + "." + index}
-                className="absolute flex flex-col items-center justify-center transition-all duration-300 ease-in-out"
+                className="absolute flex flex-col items-center justify-center transition-all duration-300"
                 style={{
                   top: `${position.top}px`,
                   left: `${position.leftPercentage}%`,
@@ -235,7 +189,7 @@ const ParticipantViewContainer = ({ avatarSize }: { avatarSize: number }) => {
         noVideoOverlay={<Avatar src={userInfo?.image} size={avatarSize} />}
       />
       <MeetupUserInfoBar
-        className={`mt-2 w-full text-center flex justify-center ${textSizeClass} text-gray-700 max-w-28 truncate`}
+        className={`mt-1 w-full text-center flex justify-center ${textSizeClass} text-gray-700 max-w-24 truncate`}
       />
     </div>
   );
