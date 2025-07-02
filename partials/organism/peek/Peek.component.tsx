@@ -70,8 +70,8 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
           leftPercentage = 50;
         } else {
           const spreadFactor = Math.max(
-            35, // was 20, now 35 for more space
-            60 - Math.floor(participantCount / 10), // was 40, now 60 for more space
+            5, // was 20, now 35 for more space
+            20 - Math.floor(participantCount / 10), // was 40, now 60 for more space
           );
           leftPercentage = colIndex === 0 ? spreadFactor : 100 - spreadFactor;
         }
