@@ -1,5 +1,4 @@
-import React from "react";
-import styles from "./Peek.module.scss";
+import React, { useMemo } from "react";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { faEyes } from "@fortawesome/pro-regular-svg-icons";
@@ -33,95 +32,169 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // rearranges the participants into an array of arrays, with two participants in each array for even indices, and one participant in each array for odd indices
-  const arrangedParticipants = React.useMemo(() => {
-    const participants = state.remoteParticipant || [];
-    const rearrangedParticipants: RemoteParticipant[][] = [];
-    for (let i = 0; i < participants.length; i++) {
-      if (rearrangedParticipants.length % 2 === 0) {
-        // For even indices, push two participants as an array if available
-        if (i + 1 < participants.length) {
-          rearrangedParticipants.push([participants[i], participants[i + 1]]);
-          i++; // Skip an extra index since we grouped two participants
+
+  const participants = useMemo(
+    () => state.remoteParticipant || [],
+    [state.remoteParticipant],
+  );
+  console.log({ peekParticipant: participants });
+
+  // Dynamic hexagonal layout generator
+  const generateHexagonalLayout = (participantCount: number) => {
+    const positions = [];
+
+    // Adjust avatar size based on participant count
+    const getAvatarSize = (count: number) => {
+      if (count <= 12) return { size: 112, spacing: 80 }; // 7rem = 112px, spacing 80px
+      if (count <= 25) return { size: 80, spacing: 60 }; // 5rem = 80px, spacing 60px
+      if (count <= 50) return { size: 64, spacing: 50 }; // 4rem = 64px, spacing 50px
+      return { size: 48, spacing: 40 }; // 3rem = 48px, spacing 40px
+    };
+
+    const { size: avatarSize, spacing } = getAvatarSize(participantCount);
+
+    let participantIndex = 0;
+    let rowIndex = 0;
+
+    // Generate positions for hexagonal pattern
+    while (participantIndex < participantCount) {
+      const isEvenRow = rowIndex % 2 === 0;
+      const participantsInRow = isEvenRow ? 2 : 1;
+
+      for (
+        let colIndex = 0;
+        colIndex < participantsInRow && participantIndex < participantCount;
+        colIndex++
+      ) {
+        let leftPercentage;
+
+        if (participantsInRow === 1) {
+          // Single participant - center
+          leftPercentage = 50;
         } else {
-          rearrangedParticipants.push([participants[i]]); // Handle odd count of participants
+          // Two participants - spread them out
+          const spreadFactor = Math.max(
+            20,
+            40 - Math.floor(participantCount / 10),
+          ); // Adjust spread based on count
+          leftPercentage = colIndex === 0 ? spreadFactor : 100 - spreadFactor;
         }
-      } else {
-        // For odd indices, push a single participant as an array
-        rearrangedParticipants.push([participants[i]]);
+
+        positions.push({
+          top: rowIndex * spacing,
+          leftPercentage,
+          avatarSize,
+          index: participantIndex,
+        });
+
+        participantIndex++;
       }
+
+      rowIndex++;
     }
-    return rearrangedParticipants;
-  }, [state.remoteParticipant]);
+
+    return {
+      positions,
+      containerHeight: Math.max(400, (rowIndex + 1) * spacing),
+    };
+  };
+
+  const { positions, containerHeight } = generateHexagonalLayout(
+    participants.length,
+  );
+
+  // Calculate scroll container height - limit to viewport but allow scrolling
+  const maxContainerHeight = Math.min(
+    containerHeight,
+    window.innerHeight * 0.7,
+  );
 
   return (
-    <div className={styles.pickedContainer}>
+    <div className="w-full max-w-lg h-auto flex flex-col border border-gray-200 rounded-md p-5">
       <div className="flex items-center justify-center gap-2 mb-5">
         <IconButton icon={faEyes} variant="secondaryLight" />
-        <h2 className={styles.pickedContainer__pickedTitle}>Peek</h2>
+        <h2 className="text-xl text-gray-800 text-center font-semibold">
+          Peek ({participants.length})
+        </h2>
       </div>
 
-      <ul className={styles.pickedContainer__participantsGridContainer}>
-        {state.remoteParticipant &&
-          arrangedParticipants.map((participants, index) => {
-            const isOdd = index % 2 !== 0;
-            const isEvenRow = Math.floor(index / 2) % 2 !== 0;
+      <div
+        className="relative w-full overflow-y-auto overflow-x-hidden"
+        style={{
+          height: `${maxContainerHeight}px`,
+          scrollbarWidth: "thin",
+        }}
+      >
+        <div
+          className="relative w-full"
+          style={{ height: `${containerHeight}px` }}
+        >
+          {participants.map((participant, index) => {
+            const position = positions[index];
+            if (!position) return null;
 
             return (
-              <li
-                key={index}
-                className={`${styles.pickedContainer__participantsGridContainer__row} ${
-                  styles[
-                    isOdd
-                      ? participants?.length === 1
-                        ? "pickedContainer__participantsGridContainer__row--odd"
-                        : "pickedContainer__participantsGridContainer__row--even"
-                      : "pickedContainer__participantsGridContainer__row--odd"
-                  ]
-                }`}
+              <div
+                key={participant.name + "." + index}
+                className="absolute flex flex-col items-center justify-center transition-all duration-300"
+                style={{
+                  top: `${position.top}px`,
+                  left: `${position.leftPercentage}%`,
+                  transform: "translateX(-50%)",
+                }}
               >
-                {participants.map((participant, index) => (
-                  <div
-                    key={participant.name + "." + index}
-                    className={
-                      styles.pickedContainer__participantsGridContainer__item
-                    }
-                  >
-                    <MeetupParticipantProvider participant={participant}>
-                      <ParticipantViewContainer />
-                    </MeetupParticipantProvider>
-                  </div>
-                ))}
-              </li>
+                <MeetupParticipantProvider participant={participant}>
+                  <ParticipantViewContainer avatarSize={position.avatarSize} />
+                </MeetupParticipantProvider>
+              </div>
             );
           })}
-      </ul>
+        </div>
+      </div>
+
+      {participants.length > 12 && (
+        <div className="mt-3 text-xs text-gray-500 text-center">
+          Scroll to view more participants
+        </div>
+      )}
     </div>
   );
 };
 
 export default Peek;
 
-const ParticipantViewContainer = () => {
+const ParticipantViewContainer = ({ avatarSize }: { avatarSize: number }) => {
   const { state } = useMeetupParticipant();
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};
 
-  return (
-    <>
-      <ParticipantView
-        // containerClassName={`${styles.meetupGridContainer__participantContainer} ${state?.isSpeaking && styles["meetupGridContainer__participantContainer--isSpeaking"]} `}
+  // Responsive text size based on avatar size
+  const getTextSize = (size: number) => {
+    if (size >= 112) return "text-sm";
+    if (size >= 80) return "text-xs";
+    return "text-xs";
+  };
 
-        className={`${styles.pickedContainer__participantsGridContainer__videoPreview} ${state?.isSpeaking && styles["pickedContainer__participantsGridContainer__videoPreview--isSpeaking"]}`}
-        noVideoOverlay={<Avatar src={userInfo?.image} size={120} />}
+  const textSizeClass = getTextSize(avatarSize);
+
+  return (
+    <div className="flex flex-col items-center">
+      <ParticipantView
+        className={`object-cover rounded-full bg-gray-100 border-2 border-transparent transition-all duration-300 ${
+          state?.isSpeaking
+            ? "border-blue-500 shadow-lg shadow-blue-500/50"
+            : ""
+        }`}
+        style={{
+          width: `${avatarSize}px`,
+          height: `${avatarSize}px`,
+        }}
+        noVideoOverlay={<Avatar src={userInfo?.image} size={avatarSize} />}
       />
       <MeetupUserInfoBar
-        className={
-          styles.pickedContainer__participantsGridContainer__userInfoBar
-        }
-        // userInfo={userInfo}
+        className={`mt-1 w-full text-center flex justify-center ${textSizeClass} text-gray-700 max-w-24 truncate`}
       />
-    </>
+    </div>
   );
 };
