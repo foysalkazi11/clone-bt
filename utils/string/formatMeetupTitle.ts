@@ -10,7 +10,6 @@ export const formatMeetupTitle = (title: string | undefined): string => {
   const timestampPattern =
     /^(.*?)\s*-\s*(\d{2}\/\d{2}\/\d{4},\s*\d{2}:\d{2}:\d{2})$/;
   const match = title.match(timestampPattern);
-  console.log({ match });
 
   if (!match) {
     // No timestamp found, return title as is
