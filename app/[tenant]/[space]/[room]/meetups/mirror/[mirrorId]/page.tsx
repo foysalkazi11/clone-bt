@@ -53,7 +53,7 @@ const MeetupMirror = ({ params }: PageProps) => {
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
-  const { updateUserMeetupStatus } = useMeetupContext();
+  const { updateUserMeetupStatus, currentMeetups } = useMeetupContext();
   const { openPanel, closePanel } = usePanel();
   const { checkAndRequestPermissions } = useMediaPermissionBanner();
   const methods = useForm({
@@ -61,6 +61,12 @@ const MeetupMirror = ({ params }: PageProps) => {
     resolver: zodResolver(meetupDetailsSchema),
   });
   const isMd = useMediaQuery("md");
+
+  const { currentMeetup } = currentMeetups;
+  const timeStamp = React.useMemo(
+    () => currentMeetup?.session?.startedAt,
+    [currentMeetup?.session?.startedAt],
+  );
 
   const { handleJoinMeet: handleJoinMeetup, loading } = useJoinMeetup(mirrorId);
 
@@ -134,7 +140,7 @@ const MeetupMirror = ({ params }: PageProps) => {
           <TabContent id="Peek" value={tabValue}>
             {mirrorId ? (
               <PeekProvider tenantId={tenantId}>
-                <Picked meetupId={mirrorId} />
+                <Picked meetupId={mirrorId} timeStamp={timeStamp} />
               </PeekProvider>
             ) : null}
           </TabContent>

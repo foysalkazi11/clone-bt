@@ -19,8 +19,6 @@ import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissio
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useJoinMeetup from "app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 
-const menu = ["Mirror", "Peek"] as const;
-
 const meetupDetailsSchema = z.object({
   meetupName: z.string(),
   description: z.string().nullable(),
@@ -43,8 +41,7 @@ const MeetupMirror = ({ params, searchParams }: PageProps) => {
   const { chat } = params;
   // const chatId = searchParams["chatId"];
   const meetup = searchParams["meetup"];
-  const [tabValue, setTabValue] =
-    React.useState<(typeof menu)[number]>("Mirror");
+
   const { room, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";
