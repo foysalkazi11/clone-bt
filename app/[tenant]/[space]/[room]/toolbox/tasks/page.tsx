@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQuery } from "@apollo/client";
+import { useMutation, useLazyQuery } from "@apollo/client";
 import AccordionGeneral from "@atomic/atoms/Accordion/AccordionGeneral.Component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -34,15 +34,30 @@ const Tasks = () => {
   const [showAllProjects, setShowAllProjects] = useState(false);
 
   const navigation = useNavigation();
-  const { data } = useQuery(GET_ALL_STORY, {
+  const [getStories, { data, loading }] = useLazyQuery(GET_ALL_STORY, {
     variables: {
       space: params.space,
       limit: showAllProjects ? 100 : 3,
       page: 1,
       room: params.room !== "" ? params.room : "",
+      storyType: StoryTypeEnum.Project,
     },
   });
 
+  // Execute query when component mounts and when showAllProjects changes
+  React.useEffect(() => {
+    getStories({
+      variables: {
+        space: params.space,
+        limit: showAllProjects ? 100 : 3,
+        page: 1,
+        room: params.room !== "" ? params.room : "",
+        storyType: StoryTypeEnum.Project,
+      },
+    });
+  }, [showAllProjects, params.space, params.room, getStories]);
+
+  console.log(showAllProjects);
   const handleViewAllToggle = () => {
     setShowAllProjects(!showAllProjects);
   };
@@ -71,22 +86,28 @@ const Tasks = () => {
           expandByDefault
         >
           <ul className="grid grid-cols-3 gap-2 mt-4">
-            {data?.getAllStories.stories.map((project) => (
-              <li className="" key={project._id}>
-                <Link
-                  href={navigation.toSpace({
-                    page: routes.library.tasks,
-                    extension: [project._id, "backlog"],
-                  })}
-                >
-                  <img
-                    src="https://bigtopa-bucket.s3.amazonaws.com/processed_images/poily/DO_001_tbn.png"
-                    alt={project.name}
-                  />
-                  <h4 className="text-sm">{project.name}</h4>
-                </Link>
+            {loading ? (
+              <li className="col-span-3 text-center py-4">
+                Loading projects...
               </li>
-            ))}
+            ) : (
+              data?.getAllStories.stories.map((project) => (
+                <li className="" key={project._id}>
+                  <Link
+                    href={navigation.toSpace({
+                      page: routes.library.tasks,
+                      extension: [project._id, "backlog"],
+                    })}
+                  >
+                    <img
+                      src="https://bigtopa-bucket.s3.amazonaws.com/processed_images/poily/DO_001_tbn.png"
+                      alt={project.name}
+                    />
+                    <h4 className="text-sm">{project.name}</h4>
+                  </Link>
+                </li>
+              ))
+            )}
           </ul>
           <footer className="text-center mt-2">
             <button onClick={handleViewAllToggle}>
