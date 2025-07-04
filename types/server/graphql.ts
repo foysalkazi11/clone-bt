@@ -1770,6 +1770,12 @@ export type GetASpaceByIdGlobalInput = {
   tenantId: Scalars["String"]["input"];
 };
 
+export type GetAllEntitiesInput = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  searchText?: InputMaybe<Scalars["String"]["input"]>;
+  sourceId?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
 export type GetAllGroupsForASpaceInput = {
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["ID"]["input"];
@@ -4261,6 +4267,7 @@ export type Query = {
   getAdminChatReference: Scalars["String"]["output"];
   getAllChatsForAUser: Array<ChatInfo>;
   getAllData?: Maybe<Scalars["String"]["output"]>;
+  getAllEntities: Array<TaskAndStoryEntity>;
   /**  Favorite */
   getAllFavoriteEntities: EntitiesWithPagination;
   getAllFeaturedBlogs: SpaceBlogsWithTotal;
@@ -4554,6 +4561,10 @@ export type QueryGetAdminChatReferenceArgs = {
 
 export type QueryGetAllChatsForAUserArgs = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetAllEntitiesArgs = {
+  input: GetAllEntitiesInput;
 };
 
 export type QueryGetAllFavoriteEntitiesArgs = {
@@ -6040,6 +6051,15 @@ export type Task = {
   taskId: Scalars["String"]["output"];
   type: IssueEnum;
   updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type TaskAndStoryEntity = {
+  __typename?: "TaskAndStoryEntity";
+  _id: Scalars["ID"]["output"];
+  id: Scalars["String"]["output"];
+  status?: Maybe<Scalars["String"]["output"]>;
+  taskType: TaskTypeEnum;
+  title: Scalars["String"]["output"];
 };
 
 export enum TaskLevelEnum {
@@ -14746,6 +14766,66 @@ export type EditATaskMutation = {
   };
 };
 
+export type RelatedTaskFragment = {
+  __typename?: "RelatedTaskData";
+  _id: string;
+  id: string;
+  relation: TaskRelationshipEnum;
+  status?: string | null;
+  taskType: TaskTypeEnum;
+  title: string;
+};
+
+export type RelatedTasksQueryVariables = Exact<{
+  sourceId: Scalars["ID"]["input"];
+}>;
+
+export type RelatedTasksQuery = {
+  __typename?: "Query";
+  getAllRelatedEntities: Array<{
+    __typename?: "RelatedTaskData";
+    _id: string;
+    id: string;
+    relation: TaskRelationshipEnum;
+    status?: string | null;
+    taskType: TaskTypeEnum;
+    title: string;
+  }>;
+};
+
+export type CreateNewTaskRelationMutationVariables = Exact<{
+  input: CreateTaskRelationshipInput;
+}>;
+
+export type CreateNewTaskRelationMutation = {
+  __typename?: "Mutation";
+  createNewTaskRelation: Array<{
+    __typename?: "RelatedTaskData";
+    _id: string;
+    id: string;
+    relation: TaskRelationshipEnum;
+    status?: string | null;
+    taskType: TaskTypeEnum;
+    title: string;
+  }>;
+};
+
+export type GetAllEntitiesQueryVariables = Exact<{
+  input: GetAllEntitiesInput;
+}>;
+
+export type GetAllEntitiesQuery = {
+  __typename?: "Query";
+  getAllEntities: Array<{
+    __typename?: "TaskAndStoryEntity";
+    id: string;
+    status?: string | null;
+    taskType: TaskTypeEnum;
+    title: string;
+    _id: string;
+  }>;
+};
+
 export type CreateTenantMutationVariables = Exact<{
   input: CreateNewTenantInput;
 }>;
@@ -21709,6 +21789,30 @@ export const TaskDetailFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<TaskDetailFragment, unknown>;
+export const RelatedTaskFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RelatedTask" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "RelatedTaskData" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "relation" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
+          { kind: "Field", name: { kind: "Name", value: "taskType" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<RelatedTaskFragment, unknown>;
 export const MessageFragmentFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -43650,6 +43754,207 @@ export const EditATaskDocument = {
     },
   ],
 } as unknown as DocumentNode<EditATaskMutation, EditATaskMutationVariables>;
+export const RelatedTasksDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "RelatedTasks" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "sourceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllRelatedEntities" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "sourceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "sourceId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "RelatedTask" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RelatedTask" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "RelatedTaskData" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "relation" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
+          { kind: "Field", name: { kind: "Name", value: "taskType" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<RelatedTasksQuery, RelatedTasksQueryVariables>;
+export const CreateNewTaskRelationDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateNewTaskRelation" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateTaskRelationshipInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createNewTaskRelation" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "RelatedTask" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "RelatedTask" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "RelatedTaskData" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "relation" } },
+          { kind: "Field", name: { kind: "Name", value: "status" } },
+          { kind: "Field", name: { kind: "Name", value: "taskType" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateNewTaskRelationMutation,
+  CreateNewTaskRelationMutationVariables
+>;
+export const GetAllEntitiesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllEntities" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllEntitiesInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllEntities" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                { kind: "Field", name: { kind: "Name", value: "taskType" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetAllEntitiesQuery, GetAllEntitiesQueryVariables>;
 export const CreateTenantDocument = {
   kind: "Document",
   definitions: [

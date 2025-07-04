@@ -26,11 +26,7 @@ const Tickets = (props: Tickets) => {
   }, [data?.getAllTasksForASprint]);
 
   return (
-    <ul
-      className={`transition-all duration-300 ${
-        expanded && "border border-gray-300 h-0 overflow-hidden"
-      }`}
-    >
+    <ul className="border border-gray-300 rounded-b-lg min-h-12 bg-white">
       <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
         {data?.getAllTasksForASprint.map((task) => (
           <Task key={task._id} {...task} />

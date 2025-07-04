@@ -14,7 +14,11 @@ import {
   faInfoCircle,
   faPlus,
 } from "@fortawesome/pro-light-svg-icons";
-import { faChevronDown, faEllipsisV } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faChevronDown,
+  faChevronUp,
+  faEllipsisV,
+} from "@fortawesome/pro-solid-svg-icons";
 import { CREATE_STORY, GET_ALL_STORY } from "@graphql/tasks.graphql";
 import { StoryTypeEnum } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
@@ -27,16 +31,21 @@ import routes from "routes";
 const Tasks = () => {
   const params = useParams<Params>();
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showAllProjects, setShowAllProjects] = useState(false);
 
   const navigation = useNavigation();
   const { data } = useQuery(GET_ALL_STORY, {
     variables: {
       space: params.space,
-      limit: 3,
+      limit: showAllProjects ? 100 : 3,
       page: 1,
       room: params.room !== "" ? params.room : "",
     },
   });
+
+  const handleViewAllToggle = () => {
+    setShowAllProjects(!showAllProjects);
+  };
 
   if (showAddForm)
     return <StoryFormOptions onClose={() => setShowAddForm(false)} />;
@@ -54,7 +63,7 @@ const Tasks = () => {
           customHeader={(expanded, setExpanded) => (
             <AccordionHeader
               icon={STORY_TYPE[StoryTypeEnum.Project].icon}
-              label="Recent Projects"
+              label={showAllProjects ? "All Projects" : "Recent Projects"}
               expanded={expanded}
               setExpanded={setExpanded}
             />
@@ -80,9 +89,13 @@ const Tasks = () => {
             ))}
           </ul>
           <footer className="text-center mt-2">
-            <button>
-              View All
-              <Icon icon={faChevronDown} className="ml-2" color="primary" />
+            <button onClick={handleViewAllToggle}>
+              {showAllProjects ? "Show Recent" : "View All"}
+              <Icon
+                icon={showAllProjects ? faChevronUp : faChevronDown}
+                className="ml-2"
+                color="primary"
+              />
             </button>
           </footer>
         </AccordionGeneral>
