@@ -212,6 +212,10 @@ type Documents = {
   "\n  query Task($taskId: ID!) {\n    getATask(taskId: $taskId) {\n      ...TaskDetail\n    }\n  }\n": typeof types.TaskDocument;
   "\n  mutation CreateTask($input: CreateNewTaskInput!) {\n    createNewTask(input: $input) {\n      ...Task\n    }\n  }\n": typeof types.CreateTaskDocument;
   "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n": typeof types.EditATaskDocument;
+  "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n": typeof types.RelatedTaskFragmentDoc;
+  "\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n": typeof types.RelatedTasksDocument;
+  "\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n": typeof types.CreateNewTaskRelationDocument;
+  "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n": typeof types.GetAllEntitiesDocument;
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n": typeof types.CreateTenantDocument;
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n": typeof types.CreateNewTenantUserDocument;
   "\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      description\n    }\n  }\n": typeof types.TenantGlobalInfoDocument;
@@ -657,6 +661,14 @@ const documents: Documents = {
     types.CreateTaskDocument,
   "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n":
     types.EditATaskDocument,
+  "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n":
+    types.RelatedTaskFragmentDoc,
+  "\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n":
+    types.RelatedTasksDocument,
+  "\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n":
+    types.CreateNewTaskRelationDocument,
+  "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n":
+    types.GetAllEntitiesDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
@@ -1955,6 +1967,30 @@ export function gql(
 export function gql(
   source: "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n",
 ): (typeof documents)["\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n",
+): (typeof documents)["\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n",
+): (typeof documents)["\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

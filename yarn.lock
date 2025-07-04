@@ -20550,6 +20550,7 @@ __metadata:
     socket.io-client: "npm:^4.8.1"
     storybook: "npm:7.6.7"
     subscriptions-transport-ws: "npm:^0.11.0"
+    tailwind-merge: "npm:^3.3.1"
     tailwindcss: "npm:3"
     typescript: "npm:^5"
     vaul: "npm:^0.9.1"
@@ -21131,6 +21132,13 @@ __metadata:
   dependencies:
     "@pkgr/core": "npm:^0.2.4"
   checksum: 10/9bb2cf11edaf31ba781f1c719dd58087323201bda6392254538aef4dea216aa02a32e25f06643bcfa1c1a2c95e0d84186d82cfb66f9a0ab3a2be4816c696a8a3
+  languageName: node
+  linkType: hard
+
+"tailwind-merge@npm:^3.3.1":
+  version: 3.3.1
+  resolution: "tailwind-merge@npm:3.3.1"
+  checksum: 10/ad97f0763afdfdce785b8de50bc546951bb3cc803ab4f809cb10d654d9b7e28b0d19dead70ab9070edf479af68622a5f6ba16a21584fa8c21236855709dc648f
   languageName: node
   linkType: hard
 

@@ -1,10 +1,7 @@
 "use client";
 import React, { useEffect } from "react";
 import styles from "./page.module.scss";
-import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
 import { useParams, useRouter } from "next/navigation";
@@ -16,8 +13,6 @@ import { usePanel } from "context/Panel.context";
 import { useMediaPermissionBanner } from "hooks/interface/meet/useMediaPermissionBanner";
 
 type MeetupPanel = "meetup" | "schedule" | "mirror";
-
-const preJoinMenu = ["Mirror", "Peek"] as const;
 
 const meetupDetailsSchema = z.object({
   meetupName: z.string(),
@@ -36,9 +31,6 @@ const defaultMeetupDetails: TMeetupDetails = {
 };
 
 const MeetupMirrorPage = () => {
-  const [toggler, setToggler] = React.useState(true);
-  const [tabValue, setTabValue] =
-    React.useState<(typeof preJoinMenu)[number]>("Mirror");
   const { room, meetup, space } = useParams();
   const navigate = useNavigation();
   const isRoom = room !== "room";

@@ -15,6 +15,7 @@ const Dropdown = (props: DropdownProps) => {
     className,
     options = [],
     name,
+    placeholder,
     showPlaceholderLabel = true,
     ...dropdownProps
   } = props;
@@ -28,7 +29,11 @@ const Dropdown = (props: DropdownProps) => {
   return (
     <div className={`${styles.field} ${className}`}>
       <select placeholder="" {...dropdownProps} {...register(name)}>
-        {showPlaceholderLabel && <option value="">{label}</option>}
+        {(showPlaceholderLabel || placeholder) && (
+          <option value="" disabled>
+            {placeholder || label}
+          </option>
+        )}
 
         {options.map((option) => (
           <option value={option?.value} key={option.id}>
@@ -36,7 +41,7 @@ const Dropdown = (props: DropdownProps) => {
           </option>
         ))}
       </select>
-      <label>{label}</label>
+      {label && <label>{label}</label>}
       {!dropdownProps.multiple && ( // Conditionally render the custom icon
         <svg
           xmlns="http://www.w3.org/2000/svg"

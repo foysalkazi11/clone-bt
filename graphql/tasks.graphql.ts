@@ -384,3 +384,46 @@ export const EDIT_TASKS = gql(`
     }
   }
 `);
+
+/**
+ * Task Related Queries
+ */
+
+gql(`
+  fragment RelatedTask on RelatedTaskData {
+    _id
+    id
+    relation
+    status
+    taskType
+    title
+  }
+`);
+
+export const GET_ALL_RELATED_ENTITIES = gql(`
+  query RelatedTasks($sourceId: ID!) {
+    getAllRelatedEntities(sourceId: $sourceId) {
+      ...RelatedTask
+    }
+  }
+`);
+
+export const CREATE_RELATED_TASK = gql(`
+  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {
+    createNewTaskRelation(input: $input) {
+      ...RelatedTask
+    }
+  }
+`);
+
+export const GET_ALL_ENTITIES = gql(`
+  query GetAllEntities($input: GetAllEntitiesInput!) {
+    getAllEntities(input: $input) {
+      id
+      status
+      taskType
+      title
+      _id
+    }
+  }
+`);

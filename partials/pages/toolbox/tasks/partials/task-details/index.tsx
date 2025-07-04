@@ -17,7 +17,7 @@ import {
   GET_ALL_PROJECT_STATE,
   GET_TASK,
 } from "@graphql/tasks.graphql";
-import { StoryTypeEnum } from "@type/graphql";
+import { StoryTypeEnum, TaskTypeEnum } from "@type/graphql";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -31,6 +31,7 @@ import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import useTicketDetail from "@atomic/pages/toolbox/tasks/hooks/useTicketDetail";
 import { ISSUE_TYPES } from "@atomic/pages/toolbox/tasks/data/Backlog";
+import Related from "./_partials/Related";
 
 const TaskDetail = () => {
   const params = useParams<
@@ -138,7 +139,7 @@ const TaskDetail = () => {
   }, [formValues, debouncedSubmit, isDirty]);
 
   const task = data?.getATask;
-  if (!task) return <p>Loading</p>;
+  if (!task || !taskId) return <p>Loading</p>;
   const taskType = ISSUE_TYPES[task.type];
   return (
     <FormProvider {...methods}>
@@ -230,7 +231,9 @@ const TaskDetail = () => {
             },
             {
               label: "Related",
-              content: <p>Comments</p>,
+              content: (
+                <Related ticketId={taskId} taskType={TaskTypeEnum.Task} />
+              ),
             },
           ]}
         />

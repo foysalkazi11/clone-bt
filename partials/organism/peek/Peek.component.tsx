@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { faEyes } from "@fortawesome/pro-regular-svg-icons";
@@ -10,9 +10,23 @@ import {
 import { ParticipantView } from "@av-meetup-react/components";
 import MeetupUserInfoBar from "@atomic/molecules/meetupUserInfoBar/MeetupUserInfoBar.component";
 import { RemoteParticipant } from "livekit-client";
+import MeetupTimerDuration, {
+  TMeetupTimer,
+} from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
+import useLocalStorage from "hooks/utils/useLocalStorage";
 
-const Peek = ({ meetupId }: { meetupId: string }) => {
+const Peek = ({
+  meetupId,
+  timeStamp = undefined,
+}: {
+  meetupId: string;
+  timeStamp?: Date | undefined;
+}) => {
   const { state, actions } = usePeek();
+  const [meetupTimer, setMeetupTimer] = useLocalStorage<TMeetupTimer>(
+    "meetupTimer",
+    "DURATION",
+  );
 
   const handleJoinPeek = async () => {
     try {
@@ -33,7 +47,10 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const participants = state.remoteParticipant || [];
+  const participants = useMemo(
+    () => state.remoteParticipant || [],
+    [state.remoteParticipant],
+  );
 
   // Dynamic hexagonal layout generator
   const generateHexagonalLayout = (participantCount: number) => {
@@ -70,8 +87,8 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
           leftPercentage = 50;
         } else {
           const spreadFactor = Math.max(
-            5, // was 20, now 35 for more space
-            20 - Math.floor(participantCount / 10), // was 40, now 60 for more space
+            10, // was 20, now 30 for more space
+            25 - Math.floor(participantCount / 10), // was 40, now 25 for more space
           );
           leftPercentage = colIndex === 0 ? spreadFactor : 100 - spreadFactor;
         }
@@ -107,11 +124,23 @@ const Peek = ({ meetupId }: { meetupId: string }) => {
 
   return (
     <div className="w-full max-w-lg h-auto flex flex-col border border-gray-200 rounded-md p-5">
-      <div className="flex items-center justify-center gap-2 mb-5">
-        <IconButton icon={faEyes} variant="secondaryLight" />
-        <h2 className="text-xl text-gray-800 text-center font-semibold">
-          Peek ({participants.length})
-        </h2>
+      <div className="flex items-center justify-between gap-2 mb-5">
+        <span className="text-sm"> Participants : {participants?.length}</span>
+        <div className="flex items-center gap-2">
+          <IconButton icon={faEyes} variant="secondaryLight" />
+          <h2 className="text-xl text-gray-800 text-center font-semibold">
+            Peek
+          </h2>
+        </div>
+        {timeStamp ? (
+          <MeetupTimerDuration
+            timeStamp={timeStamp}
+            meetupTimer={meetupTimer}
+            setMeetupTimer={setMeetupTimer}
+          />
+        ) : (
+          <div></div>
+        )}
       </div>
 
       <div
@@ -178,9 +207,7 @@ const ParticipantViewContainer = ({ avatarSize }: { avatarSize: number }) => {
     <div className="flex flex-col items-center">
       <ParticipantView
         className={`object-cover rounded-full bg-gray-100 border-2 border-transparent transition-all duration-300 ${
-          state?.isSpeaking
-            ? "border-blue-500 shadow-lg shadow-blue-500/50"
-            : ""
+          state?.isSpeaking ? "border-primary shadow-lg shadow-primary" : ""
         }`}
         style={{
           width: `${avatarSize}px`,
