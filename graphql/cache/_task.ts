@@ -15,3 +15,11 @@ export const TASK_POLICIES = {
     },
   },
 };
+
+export const TASK_TYPE_POLICIES = {
+  Story: {
+    keyFields: (object: any) => {
+      return `Story:${object._id}`;
+    },
+  },
+};

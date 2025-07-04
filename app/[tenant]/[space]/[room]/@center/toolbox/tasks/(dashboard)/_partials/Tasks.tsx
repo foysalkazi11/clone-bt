@@ -1,5 +1,5 @@
 "use client";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
@@ -11,8 +11,12 @@ import {
 import {
   faEllipsisV,
   faCommentLines,
+  faTrash,
 } from "@fortawesome/pro-regular-svg-icons";
-import { GET_TASKS_FOR_ALL_PROJECTS } from "@graphql/tasks.graphql";
+import {
+  DELETE_TASK,
+  GET_TASKS_FOR_ALL_PROJECTS,
+} from "@graphql/tasks.graphql";
 import {
   createColumnHelper,
   getCoreRowModel,
@@ -30,6 +34,7 @@ import { useSearchParams } from "next/navigation";
 import React, { Fragment, useState } from "react";
 import routes from "routes";
 import getUserName from "utils/string/userName";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
 
 interface TasksProps {
   tenant: string;
@@ -52,22 +57,7 @@ const Tasks = (props: TasksProps) => {
       },
     },
   });
-
-  const table = useReactTable({
-    data: data?.getAllTasksForMyProjects || [],
-    columns: getColumns(tenant),
-    manualPagination: true,
-    pageCount: -1,
-    onPaginationChange: setPagination,
-    enableMultiSort: true,
-    onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
-    getCoreRowModel: getCoreRowModel(),
-    state: {
-      pagination: { pageIndex, pageSize },
-      sorting,
-    },
-  });
+  const [deleteTask] = useMutation(DELETE_TASK);
 
   const onTaskClick = (row: Row<TaskFragment>) => {
     const task = row.original;
@@ -82,6 +72,34 @@ const Tasks = (props: TasksProps) => {
       }),
     );
   };
+
+  const onDeleteTask = (taskId: string) => {
+    deleteTask({
+      variables: {
+        taskId,
+      },
+      update: (cache) => {
+        cache.evict({ id: `Task:${taskId}` });
+      },
+    });
+  };
+
+  const table = useReactTable({
+    data: data?.getAllTasksForMyProjects || [],
+    columns: getColumns(tenant, onDeleteTask),
+    manualPagination: true,
+    pageCount: -1,
+    onPaginationChange: setPagination,
+    enableMultiSort: true,
+    onSortingChange: setSorting,
+    getSortedRowModel: getSortedRowModel(),
+    getCoreRowModel: getCoreRowModel(),
+    state: {
+      pagination: { pageIndex, pageSize },
+      sorting,
+    },
+  });
+
   return (
     <Fragment>
       <p className="my-4">
@@ -95,7 +113,7 @@ const Tasks = (props: TasksProps) => {
 export default Tasks;
 
 const columnHelper = createColumnHelper<TaskFragment>();
-const getColumns = (tenant: string, statuses?: any[]) => [
+const getColumns = (tenant: string, onDeleteTask: (taskId: string) => void) => [
   columnHelper.accessor("type", {
     header: "Type",
     size: 70,
@@ -168,8 +186,18 @@ const getColumns = (tenant: string, statuses?: any[]) => [
     size: 40,
     enableSorting: false,
     cell: (info) => (
-      <Menu items={[]}>
-        <Icon icon={faEllipsisV} size={18} />
+      <Menu
+        items={[
+          {
+            title: "Delete",
+            icon: faTrash,
+            handler() {
+              onDeleteTask(info.getValue());
+            },
+          },
+        ]}
+      >
+        <IconButton icon={faEllipsisV} size={18} variant="fade" />
       </Menu>
     ),
   }),
