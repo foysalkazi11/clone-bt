@@ -27,7 +27,6 @@ import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
 import { debounce } from "utils/debounce";
 import Properties from "./partials/Properties";
 import { format } from "date-fns";
-import useDebounce from "hooks/utils/useDebounceFn";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 
@@ -51,16 +50,6 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
     formState: { isDirty, errors },
   } = methods;
 
-  // Debug form state (only log when dirty)
-  useEffect(() => {
-    if (isDirty) {
-      console.log("Form is dirty:", {
-        errors,
-        formValues: methods.getValues(),
-      });
-    }
-  }, [isDirty, errors, methods]);
-
   const isInitialMount = useRef(true);
   const storyId = searchParams.storyId;
   const navigate = useNavigation();
@@ -73,7 +62,6 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
     onCompleted(data) {
       const story = data.getAStory;
       if (data) {
-        console.log("Resetting form with story data:", story);
         methods.reset({
           name: story.name || "",
           criteria: story.criteria || "",
@@ -92,7 +80,6 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
   const [editTodo] = useMutation(EDIT_TODO);
   const onSubmit = useCallback(
     async (data: TTodo) => {
-      console.log("onSubmit called with data:", data);
       try {
         await editTodo({
           variables: {
@@ -111,7 +98,6 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
             },
           },
         });
-        console.log("Edit todo mutation completed successfully");
         methods.reset(methods.getValues(), {
           keepValues: true,
           keepDirty: false,
@@ -153,13 +139,7 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
 
     // Only submit if the form is dirty (has changes) and no validation errors
     if (isDirty && Object.keys(errors).length === 0) {
-      console.log("Form is dirty and valid, triggering debounced submission", {
-        formValues,
-        errors,
-      });
       debouncedSubmit();
-    } else if (isDirty) {
-      console.log("Form is dirty but has errors:", errors);
     }
   }, [formValues, isDirty, errors, debouncedSubmit]);
 
@@ -264,20 +244,6 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
             Updated {format(todo?.updatedAt, "MMMM d, yyyy 'at' h:mm a")}
           </p>
         )}
-        {/* Temporary test button for debugging */}
-        {/* <button
-          type="button"
-          onClick={() => {
-            console.log("Manual submit clicked");
-            console.log("Current form values:", methods.getValues());
-            console.log("Form errors:", methods.formState.errors);
-            console.log("Form is dirty:", methods.formState.isDirty);
-            handleSubmit(onSubmit)();
-          }}
-          className="mt-4 px-4 py-2 bg-blue-500 text-white rounded"
-        >
-          Test Submit
-        </button> */}
 
         {/* Auto-save indicator */}
         {isDirty && (
