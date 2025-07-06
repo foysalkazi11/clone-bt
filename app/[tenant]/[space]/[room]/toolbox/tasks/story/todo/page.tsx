@@ -12,12 +12,19 @@ import {
   faEllipsis,
 } from "@fortawesome/pro-regular-svg-icons";
 import { EDIT_TODO, GET_TODO } from "@graphql/tasks.graphql";
-import { StoryTypeEnum } from "@type/graphql";
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import { StoryTypeEnum, SpaceAccessEnum } from "@type/graphql";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { defaultTodo, TTodo, todoSchema } from "./schema";
 import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
+import { debounce } from "utils/debounce";
 import Properties from "./partials/Properties";
 import { format } from "date-fns";
 import useDebounce from "hooks/utils/useDebounceFn";
@@ -44,6 +51,16 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
     formState: { isDirty, errors },
   } = methods;
 
+  // Debug form state (only log when dirty)
+  useEffect(() => {
+    if (isDirty) {
+      console.log("Form is dirty:", {
+        errors,
+        formValues: methods.getValues(),
+      });
+    }
+  }, [isDirty, errors, methods]);
+
   const isInitialMount = useRef(true);
   const storyId = searchParams.storyId;
   const navigate = useNavigation();
@@ -56,54 +73,75 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
     onCompleted(data) {
       const story = data.getAStory;
       if (data) {
+        console.log("Resetting form with story data:", story);
         methods.reset({
-          name: story.name,
-          criteria: story.criteria,
-          story: story.story,
-          author: story.createdBy?._id,
-          owner: story.owner?._id,
-          parentId: story.parentId?._id,
-          access: story.access!,
+          name: story.name || "",
+          criteria: story.criteria || "",
+          story: story.story || "",
+          author: story.createdBy?._id || "",
+          owner: story.owner?._id || "",
+          parentId: story.parentId?._id || "",
+          access: story.access || SpaceAccessEnum.Public,
           effortEstimate: story.effortEstimate || "",
         });
+        // Reset the initial mount flag after data loads
+        isInitialMount.current = false;
       }
     },
   });
   const [editTodo] = useMutation(EDIT_TODO);
   const onSubmit = useCallback(
     async (data: TTodo) => {
-      await editTodo({
-        variables: {
-          input: {
-            editId: storyId,
-            createEditStory: {
-              name: data.name,
-              author: data.author,
-              owner: data.owner,
-              access: data.access,
-              criteria: data.criteria,
-              story: data.story,
-              effortEstimate: data.effortEstimate,
-              parentId: data.parentId,
+      console.log("onSubmit called with data:", data);
+      try {
+        await editTodo({
+          variables: {
+            input: {
+              editId: storyId,
+              createEditStory: {
+                name: data.name,
+                author: data.author,
+                owner: data.owner,
+                access: data.access,
+                criteria: data.criteria,
+                story: data.story,
+                effortEstimate: data.effortEstimate,
+                parentId: data.parentId,
+              },
             },
           },
-        },
-      });
-      methods.reset(methods.getValues(), {
-        keepValues: true,
-        keepDirty: false,
-      });
+        });
+        console.log("Edit todo mutation completed successfully");
+        methods.reset(methods.getValues(), {
+          keepValues: true,
+          keepDirty: false,
+        });
+      } catch (error) {
+        console.error("Error in onSubmit:", error);
+      }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [editTodo, storyId],
   );
 
   const formValues = watch();
-  const submitHandler = useMemo(
-    () => handleSubmit(onSubmit),
-    [handleSubmit, onSubmit],
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Debounced submit function
+  const debouncedSubmit = useMemo(
+    () =>
+      debounce(async () => {
+        if (isSubmitting) return;
+
+        setIsSubmitting(true);
+        try {
+          await handleSubmit(onSubmit)();
+        } finally {
+          setIsSubmitting(false);
+        }
+      }, 1000), // 1 second delay`
+    [handleSubmit, onSubmit, isSubmitting],
   );
-  const debouncedSubmit = useDebounce(submitHandler, 500);
 
   // Effect to trigger submission when values change
   useEffect(() => {
@@ -113,18 +151,24 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
       return;
     }
 
-    // Only submit if the form is dirty (has changes)
-    if (isDirty) {
+    // Only submit if the form is dirty (has changes) and no validation errors
+    if (isDirty && Object.keys(errors).length === 0) {
+      console.log("Form is dirty and valid, triggering debounced submission", {
+        formValues,
+        errors,
+      });
       debouncedSubmit();
+    } else if (isDirty) {
+      console.log("Form is dirty but has errors:", errors);
     }
-  }, [formValues, debouncedSubmit, isDirty]);
+  }, [formValues, isDirty, errors, debouncedSubmit]);
 
   const todo = data?.getAStory;
   const progress = todo?.progress.percentage || 0;
   return (
     <FormProvider {...methods}>
       <Actionbar
-        title={todo?.id || ""}
+        title={todo?.storyId || ""}
         titlePrefix={
           <Icon
             icon={todoMeta.icon}
@@ -219,6 +263,27 @@ const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
             Created {format(todo?.createdAt, "MMMM d, yyyy 'at' h:mm a")} <br />
             Updated {format(todo?.updatedAt, "MMMM d, yyyy 'at' h:mm a")}
           </p>
+        )}
+        {/* Temporary test button for debugging */}
+        {/* <button
+          type="button"
+          onClick={() => {
+            console.log("Manual submit clicked");
+            console.log("Current form values:", methods.getValues());
+            console.log("Form errors:", methods.formState.errors);
+            console.log("Form is dirty:", methods.formState.isDirty);
+            handleSubmit(onSubmit)();
+          }}
+          className="mt-4 px-4 py-2 bg-blue-500 text-white rounded"
+        >
+          Test Submit
+        </button> */}
+
+        {/* Auto-save indicator */}
+        {isDirty && (
+          <div className="mt-2 text-sm text-gray-600">
+            {isSubmitting ? "Saving..." : "Changes will be saved automatically"}
+          </div>
         )}
       </section>
     </FormProvider>
