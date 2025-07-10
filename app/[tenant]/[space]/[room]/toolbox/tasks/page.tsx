@@ -148,10 +148,10 @@ const StoryFormOptions = ({ onClose }: { onClose: () => void }) => {
       });
       if (!cachedStories) return;
       const getAllStories = cachedStories.getAllStories;
-      const story: TStory = {
+      const story: TStory & { id?: string } = {
         __typename: newStory.__typename,
         _id: newStory._id,
-        id: newStory.id,
+        id: newStory._id,
         name: newStory.name,
         storyType: newStory.storyType,
         story: newStory.story,

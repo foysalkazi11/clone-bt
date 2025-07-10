@@ -47,7 +47,7 @@ export interface AVMeetup {
   participants: AVParticipant[];
   creatorId: string;
   status: AVMeetupModeStatus;
-  activityStatus:ActivityStatusEnum
+  activityStatus: ActivityStatusEnum;
   startTime?: Date;
   endTime?: Date;
   duration?: number;
@@ -77,7 +77,6 @@ export interface AVSessionRequests {
   createdAt?: string;
   updatedAt?: string;
 }
-
 
 // export interface AVMeetupResponse {
 //   _id?: string;
@@ -113,13 +112,15 @@ export interface AVMeetupSession {
   meetup?: AVMeetup;
   occurrence?: string;
   state: MeetupSessionStateEnum;
+  createdAt?: Date;
+  updatedAt?: Date;
+  endedAt?: Date;
   startedAt?: Date;
   closedAt?: Date;
   participants?: AVParticipant[];
   requests?: AVSessionRequests[];
   activeParticipants?: AVParticipant[];
 }
-
 
 export interface AVMeetupWithSession {
   meetup: AVMeetup;
