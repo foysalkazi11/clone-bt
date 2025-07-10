@@ -2,7 +2,7 @@
 import notification from "library/notification";
 import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
-import { AVMeetup, AVParticipant } from "@av-meetup-core/types";
+import { AVMeetup } from "@av-meetup-core/types";
 import {
   MeetupGuestSocketProvider,
   MeetupProvider,
@@ -520,7 +520,15 @@ const MeetupContextProvider: React.FC<{
       //   error?.response?.data?.message || "Error getting  meetups",
       // );
     }
-  }, [service, space, isRoom, room, page, currentMeetupSearchDebounce]);
+  }, [
+    service,
+    space,
+    isRoom,
+    userMeetupStatus,
+    room,
+    page,
+    currentMeetupSearchDebounce,
+  ]);
 
   const handleGetMeetups = React.useCallback(async () => {
     try {
