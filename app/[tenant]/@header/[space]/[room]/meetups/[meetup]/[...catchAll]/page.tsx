@@ -59,7 +59,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
             status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
           });
 
-          // ✅ Add null check for response
+          // Add null check for response
           if (response?.items) {
             currentMeetups.setMeetups((prev) => ({
               ...prev,
@@ -108,8 +108,6 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
     () => currentMeetup?.session?.startedAt || meetup?.session?.startedAt,
     [currentMeetup?.session?.startedAt, meetup?.session?.startedAt],
   );
-
-  console.log("timeStamp in page component -- ", timeStamp);
 
   React.useEffect(() => {
     if (!currentMeetup && isMeetup && meetupId) {
