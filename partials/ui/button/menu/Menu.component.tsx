@@ -154,7 +154,10 @@ const Menu = (props: MenuProps) => {
       }}
       onShow={() => onOpen && onOpen()}
       content={
-        <div className={`${styles.menu__list} ${styles["menu__list--show"]}`}>
+        <div
+          className={`${styles.menu__list} ${styles["menu__list--show"]}`}
+          onClick={(e) => e.stopPropagation()}
+        >
           <ul>
             {items.map(
               (item) =>
@@ -182,7 +185,7 @@ const Menu = (props: MenuProps) => {
         </div>
       }
     >
-      {children}
+      <div onClick={(e) => e.stopPropagation()}>{children}</div>
     </TippyPopover>
   );
 };
@@ -205,10 +208,19 @@ export const MenuOptionsWithinDrawer = (props: DrawerMenuOptionsProps) => {
       onRelease={onHideDrawer}
     >
       <Drawer.Portal>
-        <Drawer.Content className={styles.drawer}>
-          <Drawer.Handle className={styles.drawer__handle} />
+        <Drawer.Content
+          className={styles.drawer}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Drawer.Handle
+            className={styles.drawer__handle}
+            onClick={(e) => e.stopPropagation()}
+          />
 
-          <ul className={styles.drawer__menu}>
+          <ul
+            className={styles.drawer__menu}
+            onClick={(e) => e.stopPropagation()}
+          >
             {menu.map(
               (item) =>
                 !item.hide && (
@@ -217,7 +229,8 @@ export const MenuOptionsWithinDrawer = (props: DrawerMenuOptionsProps) => {
                     className={` ${item.isSelected && styles["drawer__menu--active"]}`}
                   >
                     <button
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         if (item?.handler) {
                           item?.handler(item);
                           onHideDrawer();
@@ -234,7 +247,10 @@ export const MenuOptionsWithinDrawer = (props: DrawerMenuOptionsProps) => {
         </Drawer.Content>
         <Drawer.Overlay
           className={styles.drawer__overlay}
-          onClick={onHideDrawer}
+          onClick={(e) => {
+            e.stopPropagation();
+            onHideDrawer();
+          }}
         />
       </Drawer.Portal>
     </Drawer.Root>

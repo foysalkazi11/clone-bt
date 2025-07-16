@@ -234,28 +234,24 @@ const Meetups = ({
                     .map((meetup, index) => {
                       const isLast = index === 0;
                       if (isLast)
-                        console.log(
-                          "👁️ Ref attached to last meetup:",
-                          meetup.id,
+                        return (
+                          meetsDisplayCriteria(meetup, space) && (
+                            <div
+                              key={meetup.id}
+                              ref={
+                                index === currentMeetups.meetups.length - 1
+                                  ? lastMeetupRef
+                                  : null
+                              }
+                            >
+                              <SingleMeetup
+                                meetup={meetup}
+                                changePanel={changePanel}
+                                updateEditMeetupId={updateEditMeetupId}
+                              />
+                            </div>
+                          )
                         );
-                      return (
-                        meetsDisplayCriteria(meetup, space) && (
-                          <div
-                            key={meetup.id}
-                            ref={
-                              index === currentMeetups.meetups.length - 1
-                                ? lastMeetupRef
-                                : null
-                            }
-                          >
-                            <SingleMeetup
-                              meetup={meetup}
-                              changePanel={changePanel}
-                              updateEditMeetupId={updateEditMeetupId}
-                            />
-                          </div>
-                        )
-                      );
                     })}
                   {currentMeetups.loadingMore && <MeetupSkeleton />}
                 </>

@@ -17,15 +17,21 @@ import {
   GET_ALL_PROJECT_STATE,
   GET_TASK,
 } from "@graphql/tasks.graphql";
-import { StoryTypeEnum, TaskTypeEnum } from "@type/graphql";
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import { StoryTypeEnum, TaskTypeEnum, SpaceAccessEnum } from "@type/graphql";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TTask, taskSchema, defaultTask } from "./schema";
 import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
 import Settings from "./_partials/Settings";
 import { format } from "date-fns";
-import useDebounce from "hooks/utils/useDebounceFn";
+import { debounce } from "utils/debounce";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
@@ -49,11 +55,23 @@ const TaskDetail = () => {
     register,
     handleSubmit,
     watch,
-    formState: { isDirty },
+    formState: { isDirty, errors },
   } = methods;
 
   const isInitialMount = useRef(true);
   const navigate = useNavigation();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Debug form state
+  useEffect(() => {
+    if (isDirty) {
+      console.log("Task form state changed:", {
+        isDirty,
+        errors,
+        formValues: methods.getValues(),
+      });
+    }
+  }, [isDirty, errors, methods]);
 
   const { data: states } = useQuery(GET_ALL_PROJECT_STATE, {
     variables: {
@@ -68,20 +86,23 @@ const TaskDetail = () => {
     onCompleted(data) {
       const story = data.getATask;
       if (data) {
+        console.log("Task data received:", story);
         methods.reset({
-          name: story.name,
-          description: story.description,
+          name: story.name || "",
+          description: story.description || "",
           labels: story.labels || [],
-          assignee: story.assignee?._id,
-          reporter: story.reporter?._id,
-          priority: story.priority,
-          sprintId: story.sprintId._id,
-          storyId: story.storyId?._id || "",
+          assignee: story.assignee?._id || "",
+          reporter: story.reporter?._id || "",
+          priority: story.priority || null,
+          sprintId: story.sprintId?._id || "",
+          storyId: story.storyId?._id || undefined,
           epic: "",
           effort: "",
-          access: story.access,
-          projectStateId: story.projectStateId,
+          access: story.access || SpaceAccessEnum.Public,
+          projectStateId: story.projectStateId || "",
         });
+        // Reset the initial mount flag after data loads
+        isInitialMount.current = false;
       }
     },
   });
@@ -89,40 +110,57 @@ const TaskDetail = () => {
   const onSubmit = useCallback(
     async (data: TTask) => {
       if (!taskId) return;
-      await editTask({
-        variables: {
-          input: {
-            editId: taskId,
-            createEditTask: {
-              name: data.name,
-              description: data.description,
-              labels: data.labels,
-              assignee: data.assignee,
-              reporter: data.reporter,
-              priority: data.priority,
-              sprintId: data.sprintId,
-              storyId: data.storyId,
-              effort: data.effort,
-              access: data.access,
-              projectStateId: data.projectStateId,
+      console.log("Task onSubmit called with data:", data);
+      try {
+        await editTask({
+          variables: {
+            input: {
+              editId: taskId,
+              createEditTask: {
+                name: data.name,
+                description: data.description,
+                labels: data.labels,
+                assignee: data.assignee,
+                reporter: data.reporter,
+                priority: data.priority,
+                sprintId: data.sprintId,
+                storyId: data.storyId || null,
+                effort: data.effort,
+                access: data.access,
+                projectStateId: data.projectStateId,
+              },
             },
           },
-        },
-      });
-      methods.reset(methods.getValues(), {
-        keepValues: true,
-        keepDirty: false,
-      });
+        });
+        console.log("Task edit mutation completed successfully");
+        methods.reset(methods.getValues(), {
+          keepValues: true,
+          keepDirty: false,
+        });
+      } catch (error) {
+        console.error("Error in onSubmit:", error);
+      }
     },
-    [editTask, methods, taskId],
+    [editTask, taskId],
   );
 
   const formValues = watch();
-  const submitHandler = useMemo(
-    () => handleSubmit(onSubmit),
-    [handleSubmit, onSubmit],
+
+  // Debounced submit function
+  const debouncedSubmit = useMemo(
+    () =>
+      debounce(async () => {
+        if (isSubmitting) return;
+
+        setIsSubmitting(true);
+        try {
+          await handleSubmit(onSubmit)();
+        } finally {
+          setIsSubmitting(false);
+        }
+      }, 1000), // 1 second delay
+    [handleSubmit, onSubmit, isSubmitting],
   );
-  const debouncedSubmit = useDebounce(submitHandler, 500);
 
   // Effect to trigger submission when values change
   useEffect(() => {
@@ -132,11 +170,14 @@ const TaskDetail = () => {
       return;
     }
 
-    // Only submit if the form is dirty (has changes)
-    if (isDirty) {
+    // Only submit if the form is dirty (has changes) and no validation errors
+    if (isDirty && Object.keys(errors).length === 0) {
+      console.log("Task form is dirty and valid, triggering submission");
       debouncedSubmit();
+    } else if (isDirty) {
+      console.log("Task form is dirty but has errors:", errors, formValues);
     }
-  }, [formValues, debouncedSubmit, isDirty]);
+  }, [formValues, isDirty, errors, debouncedSubmit]);
 
   const task = data?.getATask;
   if (!task || !taskId) return <p>Loading</p>;
@@ -239,9 +280,16 @@ const TaskDetail = () => {
         />
         {task && (
           <p className="text-base text-fg-light text-center">
-            Created {format(task?.createdAt, "MMMM d, yyyy 'at' h:mm a")} <br />
-            Updated {format(task?.updatedAt, "MMMM d, yyyy 'at' h:mm a")}
+            Created {format(task?.createdAt, "MMMM d, yyyy 'at' h:mm a")} <br />
+            Updated {format(task?.updatedAt, "MMMM d, yyyy 'at' h:mm a")}
           </p>
+        )}
+
+        {/* Auto-save indicator */}
+        {isDirty && (
+          <div className="mt-2 text-sm text-gray-600">
+            {isSubmitting ? "Saving..." : "Changes will be saved automatically"}
+          </div>
         )}
       </section>
     </FormProvider>

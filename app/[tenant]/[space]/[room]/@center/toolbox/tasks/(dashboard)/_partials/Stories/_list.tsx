@@ -9,7 +9,11 @@ import {
 import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
 import { TStory } from "@atomic/pages/toolbox/tasks/types";
 import Menu from "@atomic/ui/button/menu/Menu.component";
-import { faCommentLines, faEllipsisV } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faCommentLines,
+  faEllipsisV,
+  faTrash,
+} from "@fortawesome/pro-solid-svg-icons";
 import { GET_TASKS_FOR_ALL_PROJECTS } from "@graphql/tasks.graphql";
 import {
   PaginationState,
@@ -35,10 +39,11 @@ interface StoryListProps {
   total: number;
   loading: boolean;
   onFetchMore: () => void;
+  onDeleteStory: (storyId: string) => void;
 }
 
 const StoryList = (props: StoryListProps) => {
-  const { stories, total, onFetchMore } = props;
+  const { stories, total, onFetchMore, onDeleteStory } = props;
   const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
     pageIndex: 1,
     pageSize: 6,
@@ -63,7 +68,7 @@ const StoryList = (props: StoryListProps) => {
 
   const table = useReactTable({
     data: pageStories,
-    columns: getColumns(params.tenant),
+    columns: getColumns(params.tenant, onDeleteStory),
     manualPagination: true,
     pageCount: Math.ceil(total / 6) + 1,
     onPaginationChange: setPagination,
@@ -102,7 +107,10 @@ const StoryList = (props: StoryListProps) => {
 };
 
 const columnHelper = createColumnHelper<TStory>();
-const getColumns = (tenant: string, statuses?: any[]) => [
+const getColumns = (
+  tenant: string,
+  onDeleteStory: (storyId: string) => void,
+) => [
   columnHelper.accessor("storyType", {
     header: "Type",
     size: 70,
@@ -118,7 +126,7 @@ const getColumns = (tenant: string, statuses?: any[]) => [
       );
     },
   }),
-  columnHelper.accessor("id", {
+  columnHelper.accessor("storyId", {
     header: "Key",
     cell: (info) => info.getValue(),
   }),
@@ -134,9 +142,11 @@ const getColumns = (tenant: string, statuses?: any[]) => [
         domain: true,
       });
       return (
-        <h6 className="flex gap-1 items-center capitalize line-clamp-1">
+        <h6 className="flex gap-1 items-center capitalize">
           <Avatar src={avatar} size={30} />
-          {getUserName(info.getValue()).slice(0, 50)}
+          <span className="line-clamp-1">
+            {getUserName(info.getValue()).slice(0, 50)}
+          </span>
         </h6>
       );
     },
@@ -169,7 +179,17 @@ const getColumns = (tenant: string, statuses?: any[]) => [
     size: 40,
     enableSorting: false,
     cell: (info) => (
-      <Menu items={[]}>
+      <Menu
+        items={[
+          {
+            title: "Delete",
+            icon: faTrash,
+            handler() {
+              onDeleteStory(info.getValue());
+            },
+          },
+        ]}
+      >
         <Icon icon={faEllipsisV} size={18} />
       </Menu>
     ),

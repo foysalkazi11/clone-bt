@@ -1,28 +1,28 @@
 import {
   faLayerGroup,
   faHardDrive,
-  faLineColumns,
-  faSquareKanban,
+  faArrowProgress,
+  faLoader,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
   faLayerGroup as faLayerGroupSolid,
   faHardDrive as faHardDriveSolid,
-  faLineColumns as faLineColumnsSolid,
-  faSquareKanban as faMessagesSolid,
+  faArrowProgress as faArrowProgressSolid,
+  faLoader as faLoaderSolid,
 } from "@fortawesome/pro-solid-svg-icons";
 
 const CATEGORIES = [
+  {
+    title: "WIP",
+    icon: faLoader,
+    active: faLoaderSolid,
+    path: "work-in-progress",
+  },
   {
     title: "Backlog",
     icon: faHardDrive,
     active: faHardDriveSolid,
     path: "backlog",
-  },
-  {
-    title: "Kanban",
-    icon: faSquareKanban,
-    active: faMessagesSolid,
-    path: "kanban",
   },
   {
     title: "Reports",

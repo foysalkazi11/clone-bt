@@ -943,6 +943,7 @@ export type CreateEditTask = {
   order?: InputMaybe<Scalars["Int"]["input"]>;
   priority?: InputMaybe<TaskLevelEnum>;
   projectStateId?: InputMaybe<Scalars["ID"]["input"]>;
+  projectStateStartAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   reporter?: InputMaybe<Scalars["ID"]["input"]>;
   space?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1245,6 +1246,7 @@ export type CreateNewTaskInput = {
   parentId?: InputMaybe<Scalars["ID"]["input"]>;
   priority?: InputMaybe<TaskLevelEnum>;
   projectStateId?: InputMaybe<Scalars["ID"]["input"]>;
+  projectStateStartAt?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   reporter?: InputMaybe<Scalars["ID"]["input"]>;
   space?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1390,6 +1392,12 @@ export type EditAStreamControlSetting = {
 export type EditATask = {
   createEditTask: CreateEditTask;
   editId: Scalars["ID"]["input"];
+};
+
+export type EditATaskRelationshipInput = {
+  relatedEntitySourceId: Scalars["ID"]["input"];
+  relationship: TaskRelationshipEnum;
+  sourceId: Scalars["ID"]["input"];
 };
 
 export type EditApplicationSetting = {
@@ -3230,6 +3238,7 @@ export type Mutation = {
   /**   Stream Control */
   editAStreamControlSetting: ControlSetting;
   editATask: Task;
+  editATaskRelationship: Array<RelatedTaskData>;
   editATenant: Tenant;
   editMultipleMediaData: Array<MediaVersion>;
   /**  editSpaceArchive(input: EditSpaceArchive!): SimpleSpaceArchive! */
@@ -3254,6 +3263,7 @@ export type Mutation = {
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   removeMembersFromScheduleMeetup: BasicMeetup;
   removeMultipleVersionsFromShelf: Array<Scalars["String"]["output"]>;
+  removeTaskRelationships: Array<RelatedTaskData>;
   removeUserFromTenant: Scalars["String"]["output"];
   removeUsers: Scalars["String"]["output"];
   requestSpaceAccess: Scalars["String"]["output"];
@@ -3646,6 +3656,10 @@ export type MutationEditATaskArgs = {
   input: EditATask;
 };
 
+export type MutationEditATaskRelationshipArgs = {
+  input: EditATaskRelationshipInput;
+};
+
 export type MutationEditATenantArgs = {
   input: EditTenant;
 };
@@ -3732,6 +3746,10 @@ export type MutationRemoveMembersFromScheduleMeetupArgs = {
 
 export type MutationRemoveMultipleVersionsFromShelfArgs = {
   input: RemoveMultipleVersionsFromShelfInput;
+};
+
+export type MutationRemoveTaskRelationshipsArgs = {
+  input: RemoveTaskRelationshipsInput;
 };
 
 export type MutationRemoveUserFromTenantArgs = {
@@ -5063,6 +5081,11 @@ export type RemoveScheduleMember = {
   userId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type RemoveTaskRelationshipsInput = {
+  entityIds: Array<Scalars["String"]["input"]>;
+  sourceId: Scalars["String"]["input"];
+};
+
 export type RemoveUsersInput = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   space?: InputMaybe<Scalars["String"]["input"]>;
@@ -6042,6 +6065,7 @@ export type Task = {
   parentId?: Maybe<SimpleTask>;
   priority?: Maybe<TaskLevelEnum>;
   projectStateId: Scalars["String"]["output"];
+  projectStateStartAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   reporter: UserProfile;
   space?: Maybe<BasicSpace>;
   sprintId: Sprint;
@@ -13847,12 +13871,12 @@ export type GetSharedSpacesQuery = {
 export type StorySummaryFragment = {
   __typename?: "Story";
   _id: string;
-  id?: string | null;
   name: string;
   storyType: StoryTypeEnum;
   vision?: string | null;
   story?: string | null;
   createdAt?: any | null;
+  storyId?: string | null;
   owner?: {
     __typename?: "UserProfile";
     _id: string;
@@ -13866,12 +13890,12 @@ export type StorySummaryFragment = {
 export type StoryFragment = {
   __typename?: "Story";
   _id: string;
-  id?: string | null;
   name: string;
   storyType: StoryTypeEnum;
   updatedAt?: any | null;
   createdAt?: any | null;
   access?: SpaceAccessEnum | null;
+  storyId?: string | null;
   owner?: {
     __typename?: "UserProfile";
     _id: string;
@@ -13906,12 +13930,12 @@ export type GetStoriesQuery = {
     stories: Array<{
       __typename?: "Story";
       _id: string;
-      id?: string | null;
       name: string;
       storyType: StoryTypeEnum;
       vision?: string | null;
       story?: string | null;
       createdAt?: any | null;
+      storyId?: string | null;
       owner?: {
         __typename?: "UserProfile";
         _id: string;
@@ -13949,12 +13973,12 @@ export type CreateStoryMutation = {
   createNewStory: {
     __typename?: "Story";
     _id: string;
-    id?: string | null;
     name: string;
     storyType: StoryTypeEnum;
     vision?: string | null;
     story?: string | null;
     createdAt?: any | null;
+    storyId?: string | null;
     owner?: {
       __typename?: "UserProfile";
       _id: string;
@@ -13966,18 +13990,27 @@ export type CreateStoryMutation = {
   };
 };
 
+export type DeleteAStoryMutationVariables = Exact<{
+  storyId: Scalars["String"]["input"];
+}>;
+
+export type DeleteAStoryMutation = {
+  __typename?: "Mutation";
+  deleteAStory: string;
+};
+
 export type ThemeStoryFragment = {
   __typename?: "Story";
   vision?: string | null;
   goal?: string | null;
   mission?: string | null;
   _id: string;
-  id?: string | null;
   name: string;
   storyType: StoryTypeEnum;
   updatedAt?: any | null;
   createdAt?: any | null;
   access?: SpaceAccessEnum | null;
+  storyId?: string | null;
   owner?: {
     __typename?: "UserProfile";
     _id: string;
@@ -14008,12 +14041,12 @@ export type ThemeQuery = {
     goal?: string | null;
     mission?: string | null;
     _id: string;
-    id?: string | null;
     name: string;
     storyType: StoryTypeEnum;
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    storyId?: string | null;
     owner?: {
       __typename?: "UserProfile";
       _id: string;
@@ -14045,12 +14078,12 @@ export type EditThemeMutation = {
     goal?: string | null;
     mission?: string | null;
     _id: string;
-    id?: string | null;
     name: string;
     storyType: StoryTypeEnum;
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    storyId?: string | null;
     owner?: {
       __typename?: "UserProfile";
       _id: string;
@@ -14075,12 +14108,12 @@ export type MegadoStoryFragment = {
   story?: string | null;
   criteria?: string | null;
   _id: string;
-  id?: string | null;
   name: string;
   storyType: StoryTypeEnum;
   updatedAt?: any | null;
   createdAt?: any | null;
   access?: SpaceAccessEnum | null;
+  storyId?: string | null;
   owner?: {
     __typename?: "UserProfile";
     _id: string;
@@ -14110,12 +14143,12 @@ export type MegadoQuery = {
     story?: string | null;
     criteria?: string | null;
     _id: string;
-    id?: string | null;
     name: string;
     storyType: StoryTypeEnum;
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    storyId?: string | null;
     owner?: {
       __typename?: "UserProfile";
       _id: string;
@@ -14146,12 +14179,12 @@ export type EditMegadoMutation = {
     story?: string | null;
     criteria?: string | null;
     _id: string;
-    id?: string | null;
     name: string;
     storyType: StoryTypeEnum;
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    storyId?: string | null;
     owner?: {
       __typename?: "UserProfile";
       _id: string;
@@ -14178,12 +14211,12 @@ export type ProjectStoryFragment = {
   projectType?: ProjectTypeEnum | null;
   effortMethod?: EffortMethodEnum | null;
   _id: string;
-  id?: string | null;
   name: string;
   storyType: StoryTypeEnum;
   updatedAt?: any | null;
   createdAt?: any | null;
   access?: SpaceAccessEnum | null;
+  storyId?: string | null;
   owner?: {
     __typename?: "UserProfile";
     _id: string;
@@ -14215,12 +14248,12 @@ export type ProjectQuery = {
     projectType?: ProjectTypeEnum | null;
     effortMethod?: EffortMethodEnum | null;
     _id: string;
-    id?: string | null;
     name: string;
     storyType: StoryTypeEnum;
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    storyId?: string | null;
     owner?: {
       __typename?: "UserProfile";
       _id: string;
@@ -14253,12 +14286,12 @@ export type EditProjectMutation = {
     projectType?: ProjectTypeEnum | null;
     effortMethod?: EffortMethodEnum | null;
     _id: string;
-    id?: string | null;
     name: string;
     storyType: StoryTypeEnum;
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    storyId?: string | null;
     owner?: {
       __typename?: "UserProfile";
       _id: string;
@@ -14284,12 +14317,12 @@ export type TodoStoryFragment = {
   criteria?: string | null;
   effortEstimate?: string | null;
   _id: string;
-  id?: string | null;
   name: string;
   storyType: StoryTypeEnum;
   updatedAt?: any | null;
   createdAt?: any | null;
   access?: SpaceAccessEnum | null;
+  storyId?: string | null;
   progress: {
     __typename?: "ProgressType";
     done?: number | null;
@@ -14326,12 +14359,12 @@ export type TodoQuery = {
     criteria?: string | null;
     effortEstimate?: string | null;
     _id: string;
-    id?: string | null;
     name: string;
     storyType: StoryTypeEnum;
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    storyId?: string | null;
     progress: {
       __typename?: "ProgressType";
       done?: number | null;
@@ -14369,12 +14402,12 @@ export type EditTodoMutation = {
     criteria?: string | null;
     effortEstimate?: string | null;
     _id: string;
-    id?: string | null;
     name: string;
     storyType: StoryTypeEnum;
     updatedAt?: any | null;
     createdAt?: any | null;
     access?: SpaceAccessEnum | null;
+    storyId?: string | null;
     progress: {
       __typename?: "ProgressType";
       done?: number | null;
@@ -14764,6 +14797,15 @@ export type EditATaskMutation = {
       projectId: { __typename?: "Story"; _id: string; name: string };
     };
   };
+};
+
+export type DeleteTaskMutationVariables = Exact<{
+  taskId: Scalars["ID"]["input"];
+}>;
+
+export type DeleteTaskMutation = {
+  __typename?: "Mutation";
+  removeATask: string;
 };
 
 export type RelatedTaskFragment = {
@@ -21115,7 +21157,11 @@ export const StorySummaryFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "storyType" } },
           { kind: "Field", name: { kind: "Name", value: "vision" } },
@@ -21164,7 +21210,11 @@ export const StoryFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -21253,7 +21303,11 @@ export const ThemeStoryFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -21341,7 +21395,11 @@ export const MegadoStoryFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -21431,7 +21489,11 @@ export const ProjectStoryFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -21532,7 +21594,11 @@ export const TodoStoryFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -41416,7 +41482,11 @@ export const GetStoriesDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "storyType" } },
           { kind: "Field", name: { kind: "Name", value: "vision" } },
@@ -41575,7 +41645,11 @@ export const CreateStoryDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           { kind: "Field", name: { kind: "Name", value: "storyType" } },
           { kind: "Field", name: { kind: "Name", value: "vision" } },
@@ -41610,6 +41684,54 @@ export const CreateStoryDocument = {
     },
   ],
 } as unknown as DocumentNode<CreateStoryMutation, CreateStoryMutationVariables>;
+export const DeleteAStoryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteAStory" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "storyId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteAStory" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "storyId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "storyId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteAStoryMutation,
+  DeleteAStoryMutationVariables
+>;
 export const ThemeDocument = {
   kind: "Document",
   definitions: [
@@ -41667,7 +41789,11 @@ export const ThemeDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -41805,7 +41931,11 @@ export const EditThemeDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -41937,7 +42067,11 @@ export const MegadoDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -42074,7 +42208,11 @@ export const EditMegadoDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -42205,7 +42343,11 @@ export const ProjectDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -42344,7 +42486,11 @@ export const EditProjectDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -42477,7 +42623,11 @@ export const TodoDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -42627,7 +42777,11 @@ export const EditTodoDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          {
+            kind: "Field",
+            alias: { kind: "Name", value: "storyId" },
+            name: { kind: "Name", value: "id" },
+          },
           { kind: "Field", name: { kind: "Name", value: "name" } },
           {
             kind: "Field",
@@ -43754,6 +43908,48 @@ export const EditATaskDocument = {
     },
   ],
 } as unknown as DocumentNode<EditATaskMutation, EditATaskMutationVariables>;
+export const DeleteTaskDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteTask" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "taskId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "removeATask" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "taskId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "taskId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<DeleteTaskMutation, DeleteTaskMutationVariables>;
 export const RelatedTasksDocument = {
   kind: "Document",
   definitions: [
