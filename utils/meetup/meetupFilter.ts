@@ -23,8 +23,8 @@ export const meetsDisplayCriteria = (
   space: string | string[],
 ): boolean => {
   return (
-    meetup?.status !== AVMeetupModeStatus.Closed &&
-    meetup.type !== AVMeetupType.DMMeet &&
+    (meetup?.status !== AVMeetupModeStatus.Closed ||
+      meetup.type !== AVMeetupType.DMMeet) &&
     meetup.spaceId === space &&
     (meetup.type === AVMeetupType.ScheduledMeeting ||
       meetup.type === AVMeetupType.Meeting ||
