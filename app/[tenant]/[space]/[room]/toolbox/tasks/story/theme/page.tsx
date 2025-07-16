@@ -111,7 +111,7 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
         console.error("Error in onSubmit:", error);
       }
     },
-    [editTheme, storyId],
+    [editTheme, methods, storyId],
   );
 
   const formValues = watch();

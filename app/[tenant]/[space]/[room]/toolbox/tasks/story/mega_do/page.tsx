@@ -106,7 +106,7 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
         console.error("Error in onSubmit:", error);
       }
     },
-    [editMegado, storyId],
+    [editMegado, methods, storyId],
   );
 
   const formValues = watch();

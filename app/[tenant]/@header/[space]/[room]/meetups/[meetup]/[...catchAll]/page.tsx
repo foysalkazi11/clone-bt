@@ -44,60 +44,60 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
   const { service } = useMeetup();
   const isRoom = room !== "room";
 
-  React.useEffect(() => {
-    const fetchMeetups = async () => {
-      if (userMeetupStatus.isJoined || userMeetupStatus.isPreviewed) {
-        try {
-          const response = await service?.getMeetups({
-            spaceId: space as string,
-            type: [
-              AVMeetupType.Meeting,
-              AVMeetupType.ScheduledMeeting,
-              AVMeetupType.Permalink,
-            ],
-            roomId: isRoom ? (room as string) : "",
-            status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
-          });
+  // React.useEffect(() => {
+  //   const fetchMeetups = async () => {
+  //     if (userMeetupStatus.isJoined || userMeetupStatus.isPreviewed) {
+  //       try {
+  //         const response = await service?.getMeetups({
+  //           spaceId: space as string,
+  //           type: [
+  //             AVMeetupType.Meeting,
+  //             AVMeetupType.ScheduledMeeting,
+  //             AVMeetupType.Permalink,
+  //           ],
+  //           roomId: isRoom ? (room as string) : "",
+  //           status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
+  //         });
 
-          // Add null check for response
-          if (response?.items) {
-            currentMeetups.setMeetups((prev) => ({
-              ...prev,
-              meetups: response.items,
-              loading: false,
-              total: response.totalMeetup ?? 0, // fallback to 0 if undefined
-            }));
-          } else {
-            // Optional: handle empty response fallback
-            currentMeetups.setMeetups((prev) => ({
-              ...prev,
-              meetups: [],
-              loading: false,
-              total: 0,
-            }));
-          }
-        } catch (error) {
-          console.error("Failed to fetch meetups:", error);
-          currentMeetups.setMeetups((prev) => ({
-            ...prev,
-            meetups: [],
-            loading: false,
-            total: 0,
-          }));
-        }
-      }
-    };
+  //         // Add null check for response
+  //         if (response?.items) {
+  //           currentMeetups.setMeetups((prev) => ({
+  //             ...prev,
+  //             meetups: response.items,
+  //             loading: false,
+  //             total: response.totalMeetup ?? 0, // fallback to 0 if undefined
+  //           }));
+  //         } else {
+  //           // Optional: handle empty response fallback
+  //           currentMeetups.setMeetups((prev) => ({
+  //             ...prev,
+  //             meetups: [],
+  //             loading: false,
+  //             total: 0,
+  //           }));
+  //         }
+  //       } catch (error) {
+  //         console.error("Failed to fetch meetups:", error);
+  //         currentMeetups.setMeetups((prev) => ({
+  //           ...prev,
+  //           meetups: [],
+  //           loading: false,
+  //           total: 0,
+  //         }));
+  //       }
+  //     }
+  //   };
 
-    fetchMeetups();
-  }, [
-    userMeetupStatus.isJoined,
-    userMeetupStatus.isPreviewed,
-    room,
-    space,
-    service,
-    isRoom,
-    currentMeetups,
-  ]);
+  //   fetchMeetups();
+  // }, [
+  //   userMeetupStatus.isJoined,
+  //   userMeetupStatus.isPreviewed,
+  //   room,
+  //   space,
+  //   service,
+  //   isRoom,
+  //   currentMeetups,
+  // ]);
 
   const meetup = React.useMemo(() => {
     return currentMeetups?.meetups?.find((m) => m.id === meetupId) ?? null;
