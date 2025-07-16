@@ -6,11 +6,12 @@ import styles from "./layout.module.scss";
 import { usePathname } from "next/navigation";
 export type ToolbarPositionType = "Show - Hide" | "Dock Top" | "Dock Bottom";
 export type MeetupParticipantLayout =
-  | "normal"
+  | "grid"
   | "screenShare"
-  | "presenter"
-  | "focus"
-  | "fullScreenShare";
+  | "speakersFocus"
+  | "speakersOnly"
+  | "pictureInPicture"
+  | "pinSpeakers";
 
 type ShowHideTilesState = {
   hidMe?: boolean;
@@ -50,7 +51,7 @@ export type MeetupLayoutContentProps = {
 const meetupLayoutContentDefaultData: MeetupLayoutContentProps = {
   setToolbarPosition: () => {},
   toolbarPosition: "Show - Hide",
-  meetupParticipantLayout: "normal",
+  meetupParticipantLayout: "grid",
   setMeetupParticipantLayout: () => {},
   showHideTilesState: showHideTilesDefaultValue,
   setShowHideTileState: () => {},
@@ -73,7 +74,7 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
   const [toolbarPosition, setToolbarPosition] =
     useLocalStorage<ToolbarPositionType>("toolbarPosition", "Show - Hide");
   const [meetupParticipantLayout, setMeetupParticipantLayout] =
-    useState<MeetupParticipantLayout>("normal");
+    useState<MeetupParticipantLayout>("grid");
   const [showHideTilesState, setShowHideTileState] =
     React.useState<ShowHideTilesState>(showHideTilesDefaultValue);
   const isMd = useMediaQuery("md");
@@ -136,7 +137,7 @@ const MeetupLayoutContainer = (props: PropsWithChildren<{ params: any }>) => {
     return position;
   }, [isMd, isMeetupHide, toolbarPosition]);
 
-  const toolbarPlacementChange = React.useCallback(() => {
+  const toolbarPlacementChange = React.useMemo(() => {
     let positionChange = setToolbarPosition;
     if (isMd || isMeetupHide) {
       positionChange = () => {};

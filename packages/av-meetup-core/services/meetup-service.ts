@@ -116,6 +116,12 @@ import {
   SESSION_STARTED_SUBSCRIPTION,
   SessionEndedResponse,
   SessionStartedResponse,
+  START_RECORDING,
+  StartRecordingInput,
+  StartRecordingResponse,
+  STOP_RECORDING,
+  StopRecordingInput,
+  StopRecordingResponse,
   UNPIN_SPEAKER,
   UnpinSpeakerResponse,
   UnpinSpeakerVariables,
@@ -225,13 +231,12 @@ import {
 import {
   ACCEPT_JOIN_REQUEST,
   AcceptJoinRequestResponse,
-  AcceptJoinRequestTypes,
-  AcceptJoinRequestVariables,
+  AuthenticateUserAcceptDto,
 } from "@av-meetup-core/schemas/mutations/accept-join-request.graphql";
 import {
   DENY_JOIN_REQUEST,
   DenyJoinRequestResponse,
-  DenyJoinRequestVariables,
+  AuthenticateUserDenyDto,
 } from "@av-meetup-core/schemas/mutations/deny-join-request.graphql";
 import {
   JOIN_REQUEST_ACTION,
@@ -429,10 +434,10 @@ export class MeetupService {
     throw response.errors;
   }
 
-  async acceptJoinRequest(data: AcceptJoinRequestVariables): Promise<string> {
+  async acceptJoinRequest(data: AuthenticateUserAcceptDto): Promise<string> {
     const response = await this.client.mutate<
       AcceptJoinRequestResponse,
-      AcceptJoinRequestVariables
+      AuthenticateUserAcceptDto
     >({
       mutation: ACCEPT_JOIN_REQUEST,
       variables: data,
@@ -461,10 +466,10 @@ export class MeetupService {
     throw response.errors;
   }
 
-  async denyJoinRequest(data: DenyJoinRequestVariables): Promise<string> {
+  async denyJoinRequest(data: AuthenticateUserDenyDto): Promise<string> {
     const response = await this.client.mutate<
       DenyJoinRequestResponse,
-      DenyJoinRequestVariables
+      AuthenticateUserDenyDto
     >({
       mutation: DENY_JOIN_REQUEST,
       variables: data,
@@ -514,6 +519,42 @@ export class MeetupService {
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
+  }
+
+  async startRecording(
+    data: StartRecordingInput,
+  ): Promise<StartRecordingResponse["startRecording"]> {
+    const response = await this.client.mutate<
+      StartRecordingResponse,
+      { input: StartRecordingInput }
+    >({
+      mutation: START_RECORDING,
+      variables: { input: data },
+    });
+
+    if (response.data?.startRecording) {
+      return response.data.startRecording;
+    }
+
+    throw response.errors;
+  }
+
+  async stopRecording(
+    data: StopRecordingInput,
+  ): Promise<StopRecordingResponse["stopRecording"]> {
+    const response = await this.client.mutate<
+      StopRecordingResponse,
+      { input: StopRecordingInput }
+    >({
+      mutation: STOP_RECORDING,
+      variables: { input: data },
+    });
+
+    if (response.data?.stopRecording) {
+      return response.data.stopRecording;
+    }
+
+    throw response.errors;
   }
 
   async joinPeek(id: string): Promise<JoinPeekResponse["joinPeek"]> {
@@ -1041,7 +1082,9 @@ export class MeetupService {
     }
   }
 
-  async getMeetups(filter?: FilterOptionsInput): Promise<AVMeetup[]> {
+  async getMeetups(
+    filter?: FilterOptionsInput,
+  ): Promise<GetMeetupsResponse["getMeetups"]> {
     try {
       const response = await this.client.query<
         GetMeetupsResponse,
@@ -1050,7 +1093,8 @@ export class MeetupService {
         query: GET_MEETUPS,
         variables: { filter },
       });
-      return response.data.getMeetups;
+
+      return response.data.getMeetups; // ✅ { totalMeetup, items }
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }

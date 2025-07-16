@@ -10,14 +10,15 @@ import {
   faHorizontalRule,
   faMicrophone,
   faMicrophoneSlash,
+  faVideoSlash,
 } from "@fortawesome/pro-solid-svg-icons";
 import {
   faFaceSmile,
   faHand,
   faMessageQuestion,
+  faRecordVinyl,
   faRectangleXmark,
   faScreencast,
-  IconDefinition,
 } from "@fortawesome/pro-regular-svg-icons";
 import TippyTooltip, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -38,6 +39,7 @@ import {
   faEllipsisV,
   faEye,
   faToolbox,
+  faVideoCamera,
 } from "@fortawesome/pro-light-svg-icons";
 import useUpdateMeetStatus from "hooks/api/useUpdateMeetStatus";
 import { MeetStatusEnum, RoleAccessEnum } from "@type/graphql";
@@ -50,6 +52,10 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useRoomDisconnect } from "@av-meetup-react/hooks/useRoomDisconnect";
 import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticipantProvider";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { useLogger } from "@av-meetup-react/hooks/useLogger";
+import { useMeetupContext } from "../../../../../../../../../context/Meetup.context";
+import { useRecording } from "./recording/useRecording";
+import { useRecordingContext } from "./recording/RecordingProvider.component";
 
 const toolBoxMenus: {
   name: string;
@@ -99,13 +105,21 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-
+  const { currentMeetups } = useMeetupContext();
+  const currentMeetup = React.useMemo(
+    () => currentMeetups?.findMeetup(meetup as string),
+    [currentMeetups, meetup],
+  );
   const { toolbarPosition, setToolbarPosition, isMeetupHide } =
     useMeetupLayout();
+  const { modalState, setIsOpenModal, openRecordingSetup } =
+    useRecordingContext();
+
+  // logger.log("state in toolbarPosition", state);
 
   const leaveMeetup = React.useCallback(async () => {
     try {
-      handleLeaveMeetup();
+      await handleLeaveMeetup();
       handleRedirect();
     } catch (error) {
       handleRedirect();
@@ -114,8 +128,8 @@ const Toolbar = () => {
 
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
-      handleEndMeetupForAll();
-      handleUpdateMeetStatus({
+      await handleEndMeetupForAll();
+      await handleUpdateMeetStatus({
         createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
         editId: (meetup as string) || "",
       });
@@ -143,6 +157,34 @@ const Toolbar = () => {
     // toggle("right");
   }, [router, navigation, meetup, queryParamsObject]);
 
+  const handleStartRecording = useCallback(() => {
+    service
+      ?.startRecording({
+        meetupId: meetup as string,
+        title: currentMeetup!.title,
+      })
+      .then((result) => {
+        console.log("Recording started:", result.egressId);
+      })
+      .catch((error) => {
+        console.error("Failed to start recording:", error);
+      });
+  }, [service, meetup, currentMeetup]);
+
+  const handleStopRecording = useCallback(() => {
+    if (!meetup) return;
+
+    service
+      ?.stopRecording({ meetupId: meetup as string })
+      .then((result) => {
+        console.log("Recording stopped:", result.message);
+      })
+      .catch((error) => {
+        console.error("Failed to stop recording:", error);
+      });
+  }, [service, meetup]);
+
+
   const toolbarMenus: {
     name: string;
     icon: TFontawesomeIcon;
@@ -155,19 +197,23 @@ const Toolbar = () => {
         name: "Microphone",
         icon: state.isMicrophoneEnabled ? faMicrophone : faMicrophoneSlash,
         active: state.isMicrophoneEnabled,
-        handler: () =>
+        handler: () => {
+          // logger.log("Microphone toggled", state.isMicrophoneEnabled);
           state.isMicrophoneEnabled
             ? actions.disableMicrophone()
-            : actions.enableMicrophone(),
+            : actions.enableMicrophone();
+        },
       },
       {
         name: "Video",
         icon: state.isCameraEnabled ? faCameraWeb : faCameraWebSlash,
         active: state.isCameraEnabled,
-        handler: () =>
+        handler: () => {
+          // logger.log("Camera enabled:", state.isCameraEnabled);
           state.isCameraEnabled
             ? actions.disableCamera()
-            : actions.enableCamera(),
+            : actions.enableCamera();
+        },
       },
       ...(currentLibraryAccess?.shareScreen !== RoleAccessEnum.Na
         ? [
@@ -189,6 +235,13 @@ const Toolbar = () => {
         active: pathname.includes("/mirror"),
       },
       {
+        name: state.isRecording ? "Stop Recording" : "Start Recording",
+        icon: faRecordVinyl,
+        handler: openRecordingSetup,
+        active: state.isRecording,
+        activeColor: "rgb(239 68 68/1)",
+      },
+      {
         name: "Pause",
         icon: faCirclePause,
         handler: () =>
@@ -201,9 +254,11 @@ const Toolbar = () => {
       state.isMicrophoneEnabled,
       state.isCameraEnabled,
       state.isScreenShared,
+      state.isRecording,
       currentLibraryAccess?.shareScreen,
       mirrorRoute,
       pathname,
+      openRecordingSetup,
       participantState.isPaused,
       actions,
     ],

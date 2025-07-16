@@ -237,13 +237,11 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                         event.clipboardData &&
                         event.clipboardData.files &&
                         event.clipboardData.files.length;
-
                       if (!hasFiles) {
                         return;
                       }
                       event.preventDefault();
                       onContentsUpload(event.clipboardData.files);
-                      // onUpload(event.clipboardData.files);
                       return true; // handled
                     },
                   },
@@ -255,6 +253,25 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         CodeBlock.configure({}),
       ],
       editorProps: {
+        handleKeyDown: (view, event) => {
+          // Handle Enter key
+          if (event.key === "Enter") {
+            if (event.shiftKey) {
+              console.log("Shift + Enter shift key");
+              // Shift + Enter: Insert line break
+              event.preventDefault();
+              editor?.chain().focus().setHardBreak().run();
+              return true; // Handled
+            } else {
+              console.log("Enter enter key");
+              // Enter only: Submit message
+              event.preventDefault();
+              onSubmit();
+              return true; // Handled
+            }
+          }
+          return false; // Let TipTap handle other keys
+        },
         handleDrop: function (view, event, slice, moved) {
           if (
             !moved &&
@@ -270,7 +287,6 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       },
       autofocus: false,
       onUpdate: ({ editor }) => {
-        //console.log(editor.getJSON());
         onSaveText(editor);
       },
     });
@@ -298,8 +314,16 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
        * Editor is focused
        * Enter + Shift was not pressed together
        */
-      if (e.keyCode === 13 && editor?.isFocused && !e.shiftKey) {
-        onSubmit();
+      if (e.key === "Enter" && editor?.isFocused) {
+        if (e.shiftKey) {
+          // Shift + Enter: Insert a line break
+          e.preventDefault();
+          editor.chain().focus().setHardBreak().run();
+        } else {
+          // Enter only: Submit the message
+          e.preventDefault();
+          onSubmit();
+        }
       }
     };
 
@@ -374,7 +398,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               }}
               className={`${styles.editor__field}`}
               onClick={() => !editor.isFocused && editor.chain().focus()}
-              onKeyDown={onEnterPress}
+              // Remove onKeyDown from here since we handle it in editorProps
             />
             {contents?.length ? (
               <section className={styles.images}>

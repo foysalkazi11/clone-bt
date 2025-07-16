@@ -33,7 +33,7 @@ import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import Collections from "@atomic/molecules/Collections/Collections.component";
 import { VIEW_ITEMS_IN_A_USER_GROUP } from "@graphql/collection.graphql";
-import { Exact, InviteType, UserFilterInput } from "@type/graphql";
+import { Exact, InviteType, RoleType, UserFilterInput } from "@type/graphql";
 import notification from "library/notification";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useDebounce from "hooks/useDebounce";
@@ -53,6 +53,8 @@ import {
   TENANT_USER_TYPE,
   UserType,
 } from "data/users";
+import useGetUserRole from "hooks/api/user/useGetUserRole";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
 type TCollectionData = {
   items?: string[];
@@ -114,6 +116,7 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
   const tenant = params?.tenant;
   const spaceId = params?.space !== "home" ? params?.space : "";
   const roomId = params?.room !== "room" ? params?.room : "";
+  const { data: userRoleData } = useGetUserRole(true);
 
   // const { data, fetchMore } = useQuery(GET_ALL_MEMBERS, {
   //   variables: {
@@ -295,9 +298,11 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
     let filterCriteria = [
       {
         filterCriteria: "Participant Type",
-        options: spaceSlug
-          ? ["Member", "User", "Guest", "Moderator", "Facilitator", "All"]
-          : ["Member", "Owner", "User", "Admin", "Organizer", "All"],
+        options: [...(userRoleData?.getRoleList || [])]?.map((role) =>
+          role === RoleType.GuestUser
+            ? "GuestUser"
+            : capitalizeFirstLetter(role.toLowerCase()),
+        ),
       },
       {
         filterCriteria: "Space",
@@ -318,7 +323,7 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
     }
 
     return filterCriteria;
-  }, [spaceSlug]);
+  }, [spaceSlug, userRoleData?.getRoleList]);
 
   useEffect(() => {
     addTag({ filterCriteria: "Search Text", value: debounceValue });
@@ -469,7 +474,7 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
           selectedEntry={selectedEntry}
           unSelectedEntry={unSelectedEntry}
           updateSingleCollectionItems={updateSingleCollectionItems}
-          dynamicFilterClient={allTags?.length ? JSON.stringify(allTags) : ""}
+          dynamicFilterClient={allTags?.length ? JSON.stringify(allTags) : "{}"}
           dynamicFilterServer={filteredEntries?.dynamicFilterServer || "{}"}
           showCollectionCheckbox={
             (selectedEntry?.length || [].length) > 0 &&

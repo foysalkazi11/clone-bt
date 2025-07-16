@@ -2,7 +2,7 @@
 import notification from "library/notification";
 import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
-import { AVMeetup, AVParticipant } from "@av-meetup-core/types";
+import { AVMeetup } from "@av-meetup-core/types";
 import {
   MeetupGuestSocketProvider,
   MeetupProvider,
@@ -18,7 +18,14 @@ import {
   useSearchParams,
   useRouter,
 } from "next/navigation";
-import React, { useCallback, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useMemo,
+  useState,
+  SetStateAction,
+} from "react";
 import { createContext, useContext } from "react";
 import { useTenant } from "./Tenant.context";
 import { useUser } from "./Auth.context";
@@ -27,6 +34,8 @@ import routes from "routes";
 import Call, { ICall } from "@atomic/organism/Alert/Call.component";
 import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
 import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-Meet-event";
+import { useIntersectionObserver } from "@av-meetup-react/hooks";
+import useDebounce from "hooks/useDebounce";
 
 export enum WhisperMeetEventEnum {
   INITIATED = "whisper.initiated",
@@ -112,46 +121,88 @@ interface IMeetupContext {
   isMeetupShowInCenterPanel?: boolean;
   meetupId: string;
   scheduleMeetId: string;
+
   currentMeetups: {
-    meetups: AVMeetup[];
-    setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
+    meetups: AVMeetup[]; // Array of meetups
+    total: number; // Total count from backend
+    loading: boolean; // Loading state
+    loadingMore: boolean;
+    searchTerm: string;
+    setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
+    setPage: React.Dispatch<React.SetStateAction<number>>;
+    page: number;
+    setMeetups: React.Dispatch<
+      React.SetStateAction<{
+        meetups: AVMeetup[];
+        total: number;
+        loading: boolean;
+      }>
+    >;
     findMeetup: (meetupId: string) => AVMeetup | undefined | null;
     handleGetMeetups: () => void;
     updateMeetup: (meetup: AVMeetup) => void;
     createMeetup: (meetup: AVMeetup) => void;
     getMeetupById: (id: string) => void;
     currentMeetup: AVMeetup | undefined;
-    loading?: boolean;
   };
+  lastMeetupRef: React.RefObject<HTMLDivElement> | null;
+  scrollAreaRef: React.RefObject<HTMLDivElement> | null;
   pastMeetups: {
     meetups: AVMeetup[];
-    setMeetups: React.Dispatch<React.SetStateAction<AVMeetup[]>>;
+    setMeetups: React.Dispatch<
+      React.SetStateAction<{
+        meetups: AVMeetup[];
+        total: number;
+        loading: boolean;
+      }>
+    >;
+    total: number; // Total count from backend
+    loading: boolean; // Loading state
+    loadingMore: boolean;
+    searchTerm: string;
+    setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
+    setPage: React.Dispatch<React.SetStateAction<number>>;
+    page: number;
+    handleGetMeetups: () => void;
   };
+
   meetupCalling: {
     calling: ICall | null;
     setCalling: React.Dispatch<React.SetStateAction<ICall | null>>;
   };
+
   meetupDirectCall: {
     state: DirectCallState;
     setDirectCallState: React.Dispatch<React.SetStateAction<DirectCallState>>;
   };
+
   meetupDirectMeet: {
     state: DirectMeetState;
     setDirectMeetState: React.Dispatch<React.SetStateAction<DirectMeetState>>;
   };
+
   meetupWhisperMeet: {
     state: WhisperMeetState;
     setWhisperMeetState: React.Dispatch<React.SetStateAction<WhisperMeetState>>;
   };
 }
+
 const MeetupContext = createContext<IMeetupContext>({
   userMeetupStatus: { isPreviewed: false, isJoined: false },
   updateUserMeetupStatus: () => {},
   isMeetup: false,
   meetupId: "",
   scheduleMeetId: "",
+
   currentMeetups: {
     meetups: [],
+    total: 0,
+    loading: false,
+    page: 0,
+    loadingMore: false,
+    searchTerm: "",
+    setSearchTerm: () => {},
+    setPage: () => {},
     setMeetups: () => {},
     findMeetup: () => null,
     handleGetMeetups: () => {},
@@ -159,17 +210,20 @@ const MeetupContext = createContext<IMeetupContext>({
     createMeetup: () => {},
     getMeetupById: () => {},
     currentMeetup: undefined,
-    loading: false,
   },
+  scrollAreaRef: null,
+  lastMeetupRef: null,
   pastMeetups: {
     meetups: [],
     setMeetups: () => {},
-    // findMeetup: () => null,
-    // handleGetMeetups: () => {},
-    // updateMeetup: () => {},
-    // createMeetup: () => {},
-    // getMeetupById: () => {},
-    // currentMeetup: undefined,
+    total: 0,
+    loading: false,
+    loadingMore: false,
+    searchTerm: "",
+    setSearchTerm: () => {},
+    setPage: () => {},
+    page: 0,
+    handleGetMeetups: () => {},
   },
   meetupCalling: {
     calling: null,
@@ -227,8 +281,24 @@ const MeetupContextProvider: React.FC<{
     isPreviewed: false,
     isJoined: false,
   });
-  const [currentMeetups, setCurrentMeetups] = React.useState<AVMeetup[]>([]);
-  const [pastMeetups, setPastMeetups] = React.useState<AVMeetup[]>([]);
+  const [currentMeetups, setCurrentMeetups] = useState<{
+    meetups: AVMeetup[];
+    loading: boolean;
+    total: number;
+  }>({
+    meetups: [],
+    loading: false,
+    total: 0,
+  });
+  const [pastMeetups, setPastMeetups] = React.useState<{
+    meetups: AVMeetup[];
+    total: number;
+    loading: boolean;
+  }>({
+    meetups: [],
+    total: 0,
+    loading: false,
+  });
   const [calling, setCalling] = useState<ICall | null>(null);
   const [currentMeetupsLoading, setCurrentMeetupsLoading] =
     React.useState(false);
@@ -246,6 +316,17 @@ const MeetupContextProvider: React.FC<{
   const hasDenyRef = React.useRef(false);
   const router = useRouter();
   const navigate = useNavigation();
+  const [page, setPage] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [hasScrolled, setHasScrolled] = useState(false);
+  const [pastPage, setPastPage] = useState(0);
+  const [pastLoadingMore, setPastLoadingMore] = useState(false);
+  const [pastSearchTerm, setPastSearchTerm] = useState("");
+  const [pastHasScrolled, setPastHasScrolled] = useState(false);
+  const pastMeetupSearchDebounce = useDebounce(pastSearchTerm, 500);
+  const currentMeetupSearchDebounce = useDebounce(searchTerm, 500);
+
   const meetupId = useMemo(
     () => (meetup as string) || (searchParams.get("meetupId") as string),
     [meetup, searchParams],
@@ -276,43 +357,187 @@ const MeetupContextProvider: React.FC<{
     ],
   );
 
-  const handleGetMeetups = React.useCallback(async () => {
-    if (service) {
-      try {
-        setCurrentMeetupsLoading(true);
-        // const response = await service.getActiveMeetups(space as string);
-        const response = await service.getMeetups({
-          spaceId: space as string,
-          type: [
-            AVMeetupType.Meeting,
-            AVMeetupType.ScheduledMeeting,
-            AVMeetupType.Permalink,
-          ],
-          roomId: isRoom ? (room as string) : "",
-          status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
-        });
+  const lastMeetupRef = useRef<HTMLDivElement | null>(null);
+  const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
-        //AVMeetupType.DMMeet
-        setCurrentMeetups(response);
-        // const endMeetupStatus = await service.getMeetups({
-        //   spaceId: space as string,
-        //   type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
-        //   roomId: isRoom ? (room as string) : "",
-        //   status: [AVMeetupModeStatus.Closed],
-        // });
-        // setPastMeetups(endMeetupStatus);
-        //console.log({ endMeetupStatus });
-        setCurrentMeetupsLoading(false);
-      } catch (error: any) {
-        console.log(error);
-        setCurrentMeetupsLoading(false);
-        // notification(
-        //   "error",
-        //   error?.response?.data?.message || "Error getting  meetups",
-        // );
-      }
+  const previousScrollHeightRef = useRef<number>(0);
+  const previousScrollTopRef = useRef<number>(0);
+
+  useEffect(() => {
+    const el = scrollAreaRef.current;
+    if (!el) return;
+
+    const handleScroll = () => setHasScrolled(true);
+    el.addEventListener("scroll", handleScroll);
+
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        const container = scrollAreaRef.current;
+
+        if (!container) return;
+
+        if (
+          entry.isIntersecting &&
+          entry.intersectionRatio >= 0.5 &&
+          hasScrolled &&
+          !loadingMore &&
+          currentMeetups.meetups.length < currentMeetups.total
+        ) {
+          previousScrollHeightRef.current = container.scrollHeight;
+          previousScrollTopRef.current = container.scrollTop;
+
+          setLoadingMore(true);
+          setPage((prev) => prev + 1);
+        }
+      },
+      {
+        root: scrollAreaRef.current,
+        threshold: 0.5, // relaxed threshold
+      },
+    );
+
+    const target = lastMeetupRef.current;
+    if (target) {
+      observer.observe(target);
     }
-  }, [isRoom, room, service, space]);
+
+    return () => {
+      if (target) observer.unobserve(target);
+    };
+  }, [
+    currentMeetups.meetups.length,
+    currentMeetups.total,
+    hasScrolled,
+    loadingMore,
+  ]);
+
+  const handleGetPastMeetups = React.useCallback(async () => {
+    if (!service) return;
+    try {
+      setPastLoadingMore(true);
+      //AVMeetupType.DMMeet
+      const endMeetupStatus = await service.getMeetups({
+        spaceId: space as string,
+        type: [AVMeetupType.Meeting, AVMeetupType.ScheduledMeeting],
+        roomId: isRoom ? (room as string) : "",
+        status: [AVMeetupModeStatus.Closed],
+        pagination: {
+          limit: 20,
+          offset: pastPage * 20,
+        },
+        sort: {
+          by: "createdAt",
+          order: "ASC",
+        },
+        search: pastMeetupSearchDebounce,
+      });
+      setPastMeetups((prev) => ({
+        ...prev,
+        meetups:
+          pastPage === 0
+            ? endMeetupStatus.items
+            : [...prev.meetups, ...endMeetupStatus.items], // append on scroll
+        loading: false,
+        total: endMeetupStatus.totalMeetup,
+      }));
+
+      setPastLoadingMore(false);
+    } catch (error) {
+      console.log(error);
+      setPastLoadingMore(false);
+    }
+  }, [isRoom, pastPage, pastMeetupSearchDebounce, room, service, space]);
+
+  const handleGetCurrentMeetups = React.useCallback(async () => {
+    if (!service) return;
+
+    try {
+      setCurrentMeetupsLoading(true);
+
+      const response = await service.getMeetups({
+        spaceId: space as string,
+        type: [
+          AVMeetupType.Meeting,
+          AVMeetupType.ScheduledMeeting,
+          AVMeetupType.Permalink,
+        ],
+        roomId: isRoom ? (room as string) : "",
+        status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
+        pagination: {
+          limit: 20,
+          offset: page * 20,
+        },
+        sort: {
+          by: "createdAt",
+          order: "ASC",
+        },
+        search: currentMeetupSearchDebounce,
+      });
+
+      setCurrentMeetups((prev) => ({
+        ...prev,
+        meetups:
+          page === 0 ? response.items : [...prev.meetups, ...response.items], // append on scroll
+        loading: false,
+        total: response.totalMeetup,
+      }));
+      setCurrentMeetupsLoading(false);
+      setLoadingMore(false);
+
+      // Preserve scroll position
+      const isAppending = page > 0;
+
+      if (isAppending) {
+        requestAnimationFrame(() => {
+          const container = scrollAreaRef.current;
+          if (container && previousScrollHeightRef.current) {
+            const newScrollHeight = container.scrollHeight;
+            const scrollDiff =
+              newScrollHeight - previousScrollHeightRef.current;
+            container.scrollTop = previousScrollTopRef.current + scrollDiff;
+          }
+        });
+      } else {
+        // ✅ Scroll to top after new search / initial load
+        requestAnimationFrame(() => {
+          const container = scrollAreaRef.current;
+          if (container) {
+            container.scrollTop = 0;
+          }
+        });
+      }
+    } catch (error: any) {
+      console.log(error);
+      setCurrentMeetupsLoading(false);
+
+      // notification(
+      //   "error",
+      //   error?.response?.data?.message || "Error getting  meetups",
+      // );
+    }
+  }, [
+    service,
+    space,
+    isRoom,
+    userMeetupStatus,
+    room,
+    page,
+    currentMeetupSearchDebounce,
+  ]);
+
+  const handleGetMeetups = React.useCallback(async () => {
+    try {
+      handleGetCurrentMeetups();
+      handleGetPastMeetups();
+    } catch (error) {
+      console.log(error);
+    }
+  }, [handleGetCurrentMeetups, handleGetPastMeetups]);
 
   // get meetups by ID
 
@@ -352,51 +577,58 @@ const MeetupContextProvider: React.FC<{
 
   const findMeetup = React.useCallback(
     (meetupId: string) => {
-      return currentMeetups.find((meet) => meet?.id === meetupId);
+      return currentMeetups.meetups.find((meet) => meet?.id === meetupId);
     },
     [currentMeetups],
   );
 
   const createMeetup = (meetup: AVMeetup) => {
-    setCurrentMeetups((preMeetups) =>
-      preMeetups.find((meet) => meet?.id === meetup?.id)
-        ? preMeetups
-        : [...preMeetups, meetup],
-    );
+    setCurrentMeetups((prev) => ({
+      ...prev, // keep loading & total unchanged
+      meetups: prev.meetups.some((m) => m.id === meetup.id)
+        ? prev.meetups // already exists → no change
+        : [...prev.meetups, meetup], // append new meetup
+    }));
     if (meetup.status === AVMeetupModeStatus.Closed) {
-      setPastMeetups((preMeetups) =>
-        preMeetups.find((meet) => meet?.id === meetup?.id)
-          ? preMeetups
-          : [...preMeetups, meetup],
-      );
+      setPastMeetups((prev) => ({
+        ...prev,
+        meetups: prev.meetups.some((m) => m.id === meetup.id)
+          ? prev.meetups // already exists → no change
+          : [...prev.meetups, meetup], // append new meetup
+      }));
     }
     console.log({ createMeetup: meetup });
   };
 
   const removeMeetup = React.useCallback((meetup: AVMeetup) => {
-    setCurrentMeetups((preMeetups) =>
-      preMeetups?.filter((meet) => meet?.id !== meetup?.id),
-    );
+    setCurrentMeetups((prev) => ({
+      ...prev, // keeps loading and total the same
+      meetups: prev.meetups.filter((meet) => meet?.id !== meetup?.id),
+    }));
+
     if (meetup.status === AVMeetupModeStatus.Closed) {
-      setPastMeetups((preMeetups) =>
-        preMeetups?.filter((meet) => meet?.id !== meetup?.id),
-      );
+      setPastMeetups((prev) => ({
+        ...prev,
+        meetups: prev.meetups.filter((m) => m.id !== meetup.id),
+      }));
     }
     console.log({ removeMeetup: meetup });
   }, []);
 
   const updateMeetup = React.useCallback((meetup: AVMeetup) => {
-    setCurrentMeetups((preMeetups) =>
-      preMeetups?.map((meet) =>
+    setCurrentMeetups((prev) => ({
+      ...prev,
+      meetups: prev.meetups.map((meet) =>
         meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
       ),
-    );
+    }));
     if (meetup.status === AVMeetupModeStatus.Closed) {
-      setPastMeetups((preMeetups) =>
-        preMeetups?.map((meet) =>
-          meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+      setPastMeetups((prev) => ({
+        ...prev,
+        meetups: prev.meetups.map((m) =>
+          m.id === meetup.id ? { ...m, ...meetup } : m,
         ),
-      );
+      }));
     }
     console.log({ updateMeetup: meetup });
 
@@ -414,17 +646,19 @@ const MeetupContextProvider: React.FC<{
   const reminderMeetup = useCallback(
     (meetup: AVMeetup) => {
       if (findMeetup(meetup?.id || "")) {
-        setCurrentMeetups((preMeetups) =>
-          preMeetups?.map((meet) =>
+        setCurrentMeetups((prev) => ({
+          ...prev,
+          meetups: prev.meetups.map((meet) =>
             meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
           ),
-        );
+        }));
         if (meetup.status === AVMeetupModeStatus.Closed) {
-          setPastMeetups((preMeetups) =>
-            preMeetups?.map((meet) =>
-              meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+          setPastMeetups((prev) => ({
+            ...prev,
+            meetups: prev.meetups.map((m) =>
+              m.id === meetup.id ? { ...m, ...meetup } : m,
             ),
-          );
+          }));
         }
         console.log({ reminderMeetup: meetup });
       } else {
@@ -505,6 +739,10 @@ const MeetupContextProvider: React.FC<{
 
   React.useEffect(() => {
     if (space && userId) {
+      // setPage(0);
+      // setPastPage(0);
+      // setSearchTerm("");
+      // setPastSearchTerm("");
       handleGetMeetups();
     }
   }, [handleGetMeetups, space, userId]);
@@ -573,20 +811,34 @@ const MeetupContextProvider: React.FC<{
         isMeetupShowInCenterPanel,
         meetupId,
         scheduleMeetId,
+        scrollAreaRef,
         currentMeetups: {
-          meetups: currentMeetups,
+          ...currentMeetups,
           setMeetups: setCurrentMeetups,
           findMeetup,
-          handleGetMeetups,
+          searchTerm,
+          setPage,
+          setSearchTerm,
+          page,
+          loadingMore,
+          handleGetMeetups: handleGetCurrentMeetups,
           updateMeetup,
           createMeetup,
           getMeetupById,
           currentMeetup,
-          loading: currentMeetupsLoading,
         },
+        lastMeetupRef,
         pastMeetups: {
-          meetups: pastMeetups,
+          meetups: pastMeetups.meetups,
           setMeetups: setPastMeetups,
+          total: pastMeetups.total,
+          loading: pastMeetups.loading,
+          loadingMore: pastLoadingMore,
+          searchTerm: pastSearchTerm,
+          setSearchTerm: setPastSearchTerm,
+          setPage: setPastPage,
+          page: pastPage,
+          handleGetMeetups: handleGetPastMeetups,
         },
         meetupCalling: {
           calling,

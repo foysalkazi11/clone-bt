@@ -1,4 +1,4 @@
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
 import ToggleButton from "@atomic/ui/button/Toggle.component";
@@ -9,7 +9,7 @@ import {
   faLineColumns,
   faSquareKanban,
 } from "@fortawesome/pro-regular-svg-icons";
-import { GET_ALL_STORY } from "@graphql/tasks.graphql";
+import { DELETE_STORY, GET_ALL_STORY } from "@graphql/tasks.graphql";
 import { GetStoriesQuery } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import Link from "next/link";
@@ -18,6 +18,8 @@ import React, { Fragment, useState } from "react";
 import routes from "routes";
 import StoryBoard from "./_board";
 import StoryList from "./_list";
+import { toast } from "react-toastify";
+import { toastError, toastSuccess } from "library/toast";
 
 const Stories = () => {
   const params = useParams<Params>();
@@ -29,6 +31,7 @@ const Stories = () => {
       limit: 6,
     },
   });
+  const [deleteStory] = useMutation(DELETE_STORY);
   const onFetchMore = async () => {
     await fetchMore({
       variables: {
@@ -36,6 +39,22 @@ const Stories = () => {
       },
     });
     setPage((prev) => prev + 1);
+  };
+  const onDeleteStory = (storyId: string) => {
+    deleteStory({
+      variables: {
+        storyId,
+      },
+      update: (cache) => {
+        cache.evict({ id: `Story:${storyId}` });
+      },
+      onCompleted: () => {
+        toastSuccess("Story deleted successfully");
+      },
+      onError: (error) => {
+        toastError(error.message);
+      },
+    });
   };
   return (
     <Fragment>
@@ -65,6 +84,7 @@ const Stories = () => {
           stories={data?.getAllStories.stories || []}
           total={data?.getAllStories.total || 0}
           onInfiniteScroll={onFetchMore}
+          onDeleteStory={onDeleteStory}
         />
       ) : (
         <StoryList
@@ -72,6 +92,7 @@ const Stories = () => {
           total={data?.getAllStories.total || 0}
           onFetchMore={onFetchMore}
           loading={loading}
+          onDeleteStory={onDeleteStory}
         />
       )}
     </Fragment>

@@ -16,15 +16,21 @@ import {
 } from "@fortawesome/pro-regular-svg-icons";
 import { faInfoCircle } from "@fortawesome/pro-solid-svg-icons";
 import { EDIT_THEME, GET_THEME } from "@graphql/tasks.graphql";
-import { IssueEnum, StoryTypeEnum } from "@type/graphql";
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import { IssueEnum, StoryTypeEnum, SpaceAccessEnum } from "@type/graphql";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { defaultTheme, themeSchema, TTheme } from "./schema";
 import { STORY_TYPE } from "@atomic/pages/toolbox/tasks/data/Story";
 import Properties from "./partials/Properties";
 import { format } from "date-fns";
-import useDebounce from "hooks/utils/useDebounceFn";
+import { debounce } from "utils/debounce";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
@@ -46,12 +52,13 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
     register,
     handleSubmit,
     watch,
-    formState: { isDirty },
+    formState: { isDirty, errors },
   } = methods;
 
   const isInitialMount = useRef(true);
   const storyId = searchParams.storyId;
   const navigate = useNavigation();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { data } = useQuery(GET_THEME, {
     variables: {
@@ -62,52 +69,68 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
       const story = data.getAStory;
       if (data) {
         methods.reset({
-          name: story.name,
-          mission: story.mission,
-          vision: story.vision,
-          goal: story.goal,
-          author: story.createdBy?._id,
-          owner: story.owner?._id,
-          space: story.spaceId?.slug,
-          access: story.access!,
+          name: story.name || "",
+          mission: story.mission || "",
+          vision: story.vision || "",
+          goal: story.goal || "",
+          author: story.createdBy?._id || "",
+          owner: story.owner?._id || "",
+          space: story.spaceId?.slug || "",
+          access: story.access || SpaceAccessEnum.Public,
         });
+        // Reset the initial mount flag after data loads
+        isInitialMount.current = false;
       }
     },
   });
   const [editTheme] = useMutation(EDIT_THEME);
   const onSubmit = useCallback(
     async (data: TTheme) => {
-      await editTheme({
-        variables: {
-          input: {
-            editId: storyId,
-            createEditStory: {
-              name: data.name,
-              mission: data.mission,
-              vision: data.vision,
-              goal: data.goal,
-              author: data.author,
-              owner: data.owner,
-              access: data.access,
+      try {
+        await editTheme({
+          variables: {
+            input: {
+              editId: storyId,
+              createEditStory: {
+                name: data.name,
+                mission: data.mission,
+                vision: data.vision,
+                goal: data.goal,
+                author: data.author,
+                owner: data.owner,
+                access: data.access,
+              },
             },
           },
-        },
-      });
-      methods.reset(methods.getValues(), {
-        keepValues: true,
-        keepDirty: false,
-      });
+        });
+        methods.reset(methods.getValues(), {
+          keepValues: true,
+          keepDirty: false,
+        });
+      } catch (error) {
+        console.error("Error in onSubmit:", error);
+      }
     },
-
     [editTheme, methods, storyId],
   );
 
   const formValues = watch();
-  const submitHandler = useMemo(
-    () => handleSubmit(onSubmit),
-    [handleSubmit, onSubmit],
+
+  // Debounced submit function
+  const debouncedSubmit = useMemo(
+    () =>
+      debounce(async () => {
+        if (isSubmitting) return;
+
+        setIsSubmitting(true);
+        try {
+          await handleSubmit(onSubmit)();
+        } finally {
+          setIsSubmitting(false);
+        }
+      }, 1000), // 1 second delay
+    [handleSubmit, onSubmit, isSubmitting],
   );
-  const debouncedSubmit = useDebounce(submitHandler, 500);
 
   // Effect to trigger submission when values change
   useEffect(() => {
@@ -117,17 +140,17 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
       return;
     }
 
-    // Only submit if the form is dirty (has changes)
-    if (isDirty) {
+    // Only submit if the form is dirty (has changes) and no validation errors
+    if (isDirty && Object.keys(errors).length === 0) {
       debouncedSubmit();
     }
-  }, [formValues, debouncedSubmit, isDirty]);
+  }, [formValues, isDirty, errors, debouncedSubmit]);
 
   const theme = data?.getAStory;
   return (
     <FormProvider {...methods}>
       <Actionbar
-        title={theme?.id || ""}
+        title={theme?.storyId || ""}
         titlePrefix={
           <Icon
             icon={themeMeta.icon}
@@ -213,10 +236,17 @@ const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
         />
         {theme && (
           <p className="text-base text-fg-light text-center">
-            Created {format(theme?.createdAt, "MMMM d, yyyy 'at' h:mm a")}{" "}
+            Created {format(theme?.createdAt, "MMMM d, yyyy 'at' h:mm a")}{" "}
             <br />
-            Updated {format(theme?.updatedAt, "MMMM d, yyyy 'at' h:mm a")}
+            Updated {format(theme?.updatedAt, "MMMM d, yyyy 'at' h:mm a")}
           </p>
+        )}
+
+        {/* Auto-save indicator */}
+        {isDirty && (
+          <div className="mt-2 text-sm text-gray-600">
+            {isSubmitting ? "Saving..." : "Changes will be saved automatically"}
+          </div>
         )}
       </section>
     </FormProvider>

@@ -1,7 +1,7 @@
 "use client";
 
 import { faPlus, faSearch } from "@fortawesome/pro-regular-svg-icons";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./Meetups.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
@@ -72,7 +72,7 @@ const Meetups = ({
   updateEditMeetupId = () => {},
 }: MeetupProps) => {
   const [toggler, setToggler] = useState(true);
-  const { currentMeetups } = useMeetupContext();
+  const { currentMeetups, lastMeetupRef, pastMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
   const [permalink, setPermalink] = useState<AVMeetup | undefined>();
   // const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
@@ -164,14 +164,46 @@ const Meetups = ({
     meetupAccess.permalink,
   ]);
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    currentMeetups.setPage(0);
+    currentMeetups.setSearchTerm(e.target.value);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      currentMeetups.handleGetMeetups();
+    }
+  };
+  const handleChangePastMeetups = (e: React.ChangeEvent<HTMLInputElement>) => {
+    pastMeetups.setPage(0);
+    pastMeetups.setSearchTerm(e.target.value);
+  };
+
+  const handleKeyDownPastMeetups = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (e.key === "Enter") {
+      pastMeetups.handleGetMeetups();
+    }
+  };
+
   return (
-    <>
-      <Actionbar title="Meetups">
+    <div>
+      <Actionbar
+        title="Meetups"
+        hasSearch
+        searchboxProps={{
+          value: toggler ? currentMeetups.searchTerm : pastMeetups.searchTerm,
+          onChange: toggler ? handleChange : handleChangePastMeetups,
+          onKeyDown: toggler ? handleKeyDown : handleKeyDownPastMeetups,
+        }}
+      >
         <div className={styles.meetupActionButtons}>
-          {!toggler && <IconButton variant="outline" icon={faSearch} />}
-          <Menu items={menu}>
-            <IconButton variant="outline" icon={faPlus} />
-          </Menu>
+          {meetupAccess.root === RoleAccessEnum.Create && (
+            <Menu items={menu}>
+              <IconButton variant="outline" icon={faPlus} />
+            </Menu>
+          )}
 
           {/* <IconButton variant="outline" icon={faCalendarDays} /> */}
         </div>
@@ -185,7 +217,7 @@ const Meetups = ({
           leftToggleHeading="Scheduled"
           rightToggleHeading="Past"
           headingStyle={{
-            padding: "15px 5px",
+            padding: "7px 5px",
           }}
         />
       </div>
@@ -193,24 +225,36 @@ const Meetups = ({
         <div className={styles.meetups__items__messagesContainer}>
           {toggler ? (
             <>
-              {currentMeetups?.loading ? (
+              {currentMeetups?.loading && currentMeetups.page === 0 ? (
                 <MeetupSkeleton />
               ) : (
-                [...(currentMeetups?.meetups || [])]
-                  .reverse()
-                  // .filter(isMeetupToday)
-                  .map((meetup) => {
-                    return (
-                      meetsDisplayCriteria(meetup, space) && (
-                        <SingleMeetup
-                          key={meetup.id}
-                          meetup={meetup}
-                          changePanel={changePanel}
-                          updateEditMeetupId={updateEditMeetupId}
-                        />
-                      )
-                    );
-                  })
+                <>
+                  {[...currentMeetups.meetups]
+                    .reverse()
+                    .map((meetup, index) => {
+                      // const isLast = index === 0;
+                      // if (isLast)
+                      return (
+                        meetsDisplayCriteria(meetup, space) && (
+                          <div
+                            key={meetup.id}
+                            ref={
+                              index === currentMeetups.meetups.length - 1
+                                ? lastMeetupRef
+                                : null
+                            }
+                          >
+                            <SingleMeetup
+                              meetup={meetup}
+                              changePanel={changePanel}
+                              updateEditMeetupId={updateEditMeetupId}
+                            />
+                          </div>
+                        )
+                      );
+                    })}
+                  {currentMeetups.loadingMore && <MeetupSkeleton />}
+                </>
               )}
             </>
           ) : (
@@ -218,7 +262,7 @@ const Meetups = ({
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
@@ -233,46 +277,7 @@ export const MeetUpStatus = ({
   showUnderParticipants = false,
   ...rest
 }: MeetUpStatusProps): React.ReactNode => {
-  // const [duration, setDuration] = React.useState(
-  //   calculateTimeDuration(meetInfo.startedTime, ""),
-  // );
-
-  // React.useEffect(() => {
-  //   if (
-  //     meetInfo.meetStatus === MeetStatusEnum.Started &&
-  //     meetInfo.startedTime
-  //   ) {
-  //     const intervalId = setInterval(() => {
-  //       const duration = calculateTimeDuration(meetInfo?.startedTime || "", "");
-  //       setDuration(duration);
-  //     }, 60000); // Update every minute
-
-  //     // Cleanup function to clear the interval on unmount
-  //     return () => clearInterval(intervalId);
-  //   }
-  // }, [meetInfo.startedTime, meetInfo.meetStatus]);
-
-  // if (!meetInfo) return "";
-  // if (type === ) {
-
-  // }
   let text = "";
-  // switch (meetInfo.meetStatus) {
-  //   case MeetStatusEnum.Created:
-  //     text = "Today, Now";
-  //     break;
-  //   case MeetStatusEnum.Started:
-  //     text = `Today, Now ${duration ? `(${duration})` : ""}`;
-  //     break;
-  //   case MeetStatusEnum.Closed:
-  //     text = calculateTimeDuration(meetInfo.createdAt, meetInfo.meetNowEndTime);
-  //     break;
-  //   // case MeetStatusEnum.COMPLETED:
-  //   //   status = "Completed";
-  //   default:
-  //     text = "Not Started";
-  //     break;
-  // }
 
   return (
     <span className={styles.post__participants__status} {...rest}>

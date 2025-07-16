@@ -68,7 +68,7 @@ export const SpaceMenu = () => {
     null,
   );
   const [mySpaceId, setMySpaceId] = useState("");
-
+  const { currentSpaceAccess } = useUserRoleAccess();
   const [createChat, { loading }] = useMutation(START_CONVERSATION);
   const { currentSpaceAccess: spaceAccess } = useUserRoleAccess();
   const { data: myspaces, loading: myspacesloading } = useQuery(
@@ -90,7 +90,10 @@ export const SpaceMenu = () => {
   );
   const { data: globalSpaces, loading: globalSpacesLoading } = useQuery(
     GET_GLOBAL_SPACE_LIST,
-    { variables: globalVariables },
+    {
+      variables: globalVariables,
+      skip: currentSpaceAccess?.recommendedSpaces === RoleAccessEnum.Na,
+    },
   );
 
   const client = useApolloClient();

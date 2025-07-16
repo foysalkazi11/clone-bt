@@ -58,6 +58,7 @@ const StreamLayout = ({ children }: any) => {
 
   if (isMeetup && !userMeetupStatus?.isJoined) return null;
   if (pathname.includes("/shelves")) return children;
+  if (pathname.includes("/canvas")) return children;
 
   const togglePanel = () => {
     if (isMeetup && pathname.includes("/mirror") && right) {

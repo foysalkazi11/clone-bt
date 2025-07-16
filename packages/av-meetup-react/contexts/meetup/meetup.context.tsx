@@ -34,6 +34,7 @@ const defaultState: MeetupState = {
   isPinned: false,
   isActive: false,
   isMicrophoneEnabled: false,
+  isRecording: false,
   isWhisperMicrophoneEnabled: true,
   isCameraEnabled: false,
   isSpeakerEnabled: true,

@@ -100,6 +100,7 @@ gql(`
     mySpace
     root
     spaceHub
+    recommendedSpaces
   }
   fragment LibraryAccess on  LibraryAccessControlType {
      apps
@@ -114,7 +115,11 @@ gql(`
         }
         participants
         rooms
-        shelves
+        shelves {
+          media
+          root
+          shelves
+        }
         shareScreen
         whisper
         stream {
@@ -348,4 +353,68 @@ export const GET_MY_ACCESS_INFO_GLOBAL =
       tenantSites
     }
   }
+}`);
+export const GET_ROLE_ACCESS_INFO_GLOBAL =
+  gql(`query GetARoleAccessInfoGlobal($input: GetARoleAccessInput!) {
+  getARoleAccessInfoGlobal(input: $input) {
+    entityAccess {
+      library {
+        ...LibraryAccess
+      }
+      settings {
+        ...SettingAccess
+      }
+      spaces {
+        ...SpaceAccess
+      }
+    }
+    tenantAccess {
+      hubAccess {
+        library {
+          ...LibraryAccess
+        }
+        settings {
+          ...SettingAccess
+        }
+        spaces {
+          ...SpaceAccess
+        }
+      }
+      tenantSites
+    }
+  }
+}`);
+export const UPDATE_ROLE_ACCESS_INFO_GLOBAL =
+  gql(`mutation UpdateRoleAccessInfo($input: UpdateRoleAccessInput!) {
+  updateRoleAccessInfo(input: $input) {
+    entityAccess {
+      library {
+        ...LibraryAccess
+      }
+      settings {
+        ...SettingAccess
+      }
+      spaces {
+        ...SpaceAccess
+      }
+    }
+    tenantAccess {
+      hubAccess {
+        library {
+          ...LibraryAccess
+        }
+        settings {
+          ...SettingAccess
+        }
+        spaces {
+          ...SpaceAccess
+        }
+      }
+      tenantSites
+    }
+  }
+}`);
+export const GET_USER_ROLE_LIST =
+  gql(`query GetRoleList($input: GetMyAccessInfoInput!) {
+  getRoleList(input: $input)
 }`);

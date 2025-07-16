@@ -38,7 +38,7 @@ const ToggleCard = ({
   nonActiveBorderColor = nonActiveBorderColor || "#eeeeee";
   togglerStyle = togglerStyle || {};
   nonActiveTogglerHeight = nonActiveTogglerHeight || "1px";
-  activeTogglerHeight = activeTogglerHeight || "2px";
+  activeTogglerHeight = activeTogglerHeight || "3px";
 
   const activeToggleBorderStyle = {
     borderBottom: `${activeTogglerHeight} solid ${activeBorderColor}`,

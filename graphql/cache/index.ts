@@ -9,13 +9,14 @@ import {
 import { SPACE_POLICIES } from "./_space";
 import { CONTENT_POLICIES } from "./_content";
 import { HubShelfContentQuery } from "@type/graphql";
-import { TASK_POLICIES } from "./_task";
+import { TASK_POLICIES, TASK_TYPE_POLICIES } from "./_task";
 type HubShelfContent =
   HubShelfContentQuery["getAllMediaDataByArchiveIdsForHub"];
 const cache: InMemoryCacheConfig = {
   typePolicies: {
     ...USER_POLICIES,
     ...THREAD_TYPE_POLICIES,
+    ...TASK_TYPE_POLICIES,
     ChatParticipant: {
       keyFields: ["user", ["_id"]],
     },

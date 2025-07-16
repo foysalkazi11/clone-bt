@@ -31,7 +31,7 @@ import Link from "next/link";
 import React, { Fragment, useEffect, useState } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
-import { SpaceFragment } from "@type/graphql";
+import { RoleAccessEnum, SpaceFragment } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
 import {
   HideOnDesktop,
@@ -57,6 +57,7 @@ import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
 import { useMeetupService } from "@av-meetup-react/contexts";
 import { GET_LATEST_BLOG, GET_POPULAR_BLOGS } from "@graphql/blog.graphql";
 import RecentPost from "@atomic/organism/Cards/recentPost/RecentPost.component";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 const menu = [
   { menu: "Recent Spaces", disable: false },
@@ -391,6 +392,7 @@ const LinkButtons = () => {
   const [showBtn, setShowBtn] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const params = useParams();
+  const { currentSpaceAccess } = useUserRoleAccess();
   // const { data: mySpaceCount } = useQuery(GET_MY_SPACE_COUNT, {
   //   skip: !existInTenant,
   // });
@@ -522,13 +524,16 @@ const LinkButtons = () => {
           </Button>
         )}
       </div>
-      <LinkBtn
-        href={navigation.toTenant(routes.hub)}
-        btnText="Spaces Hub"
-        icon={<Icon className="mr-2" icon={faBtHub} size={20} />}
-        // counter={mySpaceCount?.getMySpacesCount}
-        isMobile={isMd}
-      />
+      {currentSpaceAccess?.spaceHub !== RoleAccessEnum.Na && (
+        <LinkBtn
+          href={navigation.toTenant(routes.hub)}
+          btnText="Spaces Hub"
+          icon={<Icon className="mr-2" icon={faBtHub} size={20} />}
+          // counter={mySpaceCount?.getMySpacesCount}
+          isMobile={isMd}
+        />
+      )}
+
       {/* <LinkBtn
         counter={mySpaceCount?.getMySpacesCount}
         btnText="My Meetups"

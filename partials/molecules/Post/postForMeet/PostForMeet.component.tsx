@@ -129,8 +129,8 @@ const PostForMeet = (props: PostProps) => {
     meetInfo,
     receiverInfo,
     chatId,
+    roomInfo,
   } = message;
-  //console.log({ postForMeet: meetInfo });
 
   const params = useParams<MessageParams>();
   const searchParams = useSearchParams();
@@ -150,10 +150,12 @@ const PostForMeet = (props: PostProps) => {
       meetupInfo: BasicMeetup,
       receiverInfo: UserProfile,
       chatId: string,
+      roomInfo?: Message["roomInfo"],
     ) => {
       if (!meetupInfo?.meetId)
         return notification("error", "No meetup found !!!");
       let streamRoute = "";
+      const isRoomSlug = roomInfo?.slug !== "";
 
       if (meetupInfo?.meetupType === MeetupTypeEnum.Meet) {
         streamRoute = toSpace({
@@ -170,14 +172,15 @@ const PostForMeet = (props: PostProps) => {
             space: spaceInfo?.slug,
             page: "meetups",
             extension: ["mirror", meetupInfo?.meetId],
+            room: roomInfo?.slug || "",
           },
-          isRoom,
+          isRoomSlug,
         );
       }
 
       router.push(streamRoute);
     },
-    [router, toSpace, spaceInfo?.slug, isRoom],
+    [router, toSpace, spaceInfo?.slug],
   );
 
   let touchTimer: any;
@@ -322,6 +325,7 @@ const PostForMeet = (props: PostProps) => {
                   meetInfo as BasicMeetup,
                   receiverInfo,
                   chatId as string,
+                  roomInfo,
                 )
               }
             />

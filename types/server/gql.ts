@@ -181,11 +181,12 @@ type Documents = {
   "\n  query MySpaceList {\n    getMySpaces {\n      ...SpaceList\n      roomCount\n    }\n  }\n": typeof types.MySpaceListDocument;
   "\n  query RecommendedSpaceList($input: GetSpaceInput!) {\n    getAllSpaces(input: $input) {\n      spaces {\n        ...SpaceList\n        accessStatus\n        description\n        hubSettingInfo {\n          settings {\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n": typeof types.RecommendedSpaceListDocument;
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n": typeof types.GetSharedSpacesDocument;
-  "\n  fragment StorySummary on Story {\n    _id\n    id\n    name\n    storyType\n    vision\n    story\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n      name\n    }\n    createdAt\n  }\n": typeof types.StorySummaryFragmentDoc;
-  "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n": typeof types.StoryFragmentDoc;
+  "\n  fragment StorySummary on Story {\n    _id\n    storyId: id\n    name\n    storyType\n    vision\n    story\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n      name\n    }\n    createdAt\n  }\n": typeof types.StorySummaryFragmentDoc;
+  "\n  fragment Story on Story {\n    _id\n    storyId: id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n": typeof types.StoryFragmentDoc;
   "\n  query GetStories(\n    $limit: Int\n    $page: Int\n    $space: String\n    $storyType: StoryTypeEnum\n    $room: String\n  ) {\n    getAllStories(\n      input: {\n        limit: $limit\n        page: $page\n        space: $space\n        storyType: $storyType\n        room: $room\n      }\n    ) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n": typeof types.GetStoriesDocument;
   "\n  query StoryOptions($getAllStoriesInput2: getAllProjectInput!) {\n    getAllStories(input: $getAllStoriesInput2) {\n      stories {\n         _id\n        name\n      }\n    }\n  }\n": typeof types.StoryOptionsDocument;
   "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n": typeof types.CreateStoryDocument;
+  "\n  mutation DeleteAStory($storyId: String!) {\n    deleteAStory(storyId: $storyId)\n  }\n": typeof types.DeleteAStoryDocument;
   "\n  fragment ThemeStory on Story {\n    ...Story\n    vision\n    goal\n    mission\n  }\n": typeof types.ThemeStoryFragmentDoc;
   "\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n": typeof types.ThemeDocument;
   "\n  mutation EditTheme($input: EditStoryInput!) {\n    editAStory(input: $input) {\n      ...ThemeStory\n    }\n  }\n": typeof types.EditThemeDocument;
@@ -212,6 +213,11 @@ type Documents = {
   "\n  query Task($taskId: ID!) {\n    getATask(taskId: $taskId) {\n      ...TaskDetail\n    }\n  }\n": typeof types.TaskDocument;
   "\n  mutation CreateTask($input: CreateNewTaskInput!) {\n    createNewTask(input: $input) {\n      ...Task\n    }\n  }\n": typeof types.CreateTaskDocument;
   "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n": typeof types.EditATaskDocument;
+  "\n  mutation DeleteTask($taskId: ID!) {\n    removeATask(taskId: $taskId)\n  }\n": typeof types.DeleteTaskDocument;
+  "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n": typeof types.RelatedTaskFragmentDoc;
+  "\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n": typeof types.RelatedTasksDocument;
+  "\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n": typeof types.CreateNewTaskRelationDocument;
+  "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n": typeof types.GetAllEntitiesDocument;
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n": typeof types.CreateTenantDocument;
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n": typeof types.CreateNewTenantUserDocument;
   "\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      description\n    }\n  }\n": typeof types.TenantGlobalInfoDocument;
@@ -246,7 +252,7 @@ type Documents = {
   "\n  query SpaceRole($spaceId: String!) {\n    getMySpaceRole(spaceId: $spaceId)\n  }\n": typeof types.SpaceRoleDocument;
   "\nmutation RemoveUsers($input: RemoveUsersInput!) {\n  removeUsers(input: $input)\n}\n": typeof types.RemoveUsersDocument;
   "\n  query UserName($userId: String) {\n    getUserInfo(userId: $userId) {\n      firstName\n      lastName\n    }\n  }\n": typeof types.UserNameDocument;
-  "\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n\n  fragment SettingAccess on SettingsAccessControlType {\n    access\n    dashboard\n    market\n    monetize\n    participant\n    profile\n    root\n    blogs\n    spaces\n  }\n  fragment SpaceAccess on SpacesAccessControlType {\n    mySpace\n    root\n    spaceHub\n  }\n  fragment LibraryAccess on  LibraryAccessControlType {\n     apps\n        directMessages\n        meetups {\n          call\n          meet\n          meetNow\n          meeting\n          permalink\n          root\n        }\n        participants\n        rooms\n        shelves\n        shareScreen\n        whisper\n        stream {\n          comments\n          content\n          mentions\n          messages\n          root\n          savedItems\n        }\n        toolBox {\n          board\n          notes\n          posts\n          root\n          tasks\n    }\n}\n \n": typeof types.ThreadFlowFragmentDoc;
+  "\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n\n  fragment SettingAccess on SettingsAccessControlType {\n    access\n    dashboard\n    market\n    monetize\n    participant\n    profile\n    root\n    blogs\n    spaces\n  }\n  fragment SpaceAccess on SpacesAccessControlType {\n    mySpace\n    root\n    spaceHub\n    recommendedSpaces\n  }\n  fragment LibraryAccess on  LibraryAccessControlType {\n     apps\n        directMessages\n        meetups {\n          call\n          meet\n          meetNow\n          meeting\n          permalink\n          root\n        }\n        participants\n        rooms\n        shelves {\n          media\n          root\n          shelves\n        }\n        shareScreen\n        whisper\n        stream {\n          comments\n          content\n          mentions\n          messages\n          root\n          savedItems\n        }\n        toolBox {\n          board\n          notes\n          posts\n          root\n          tasks\n    }\n}\n \n": typeof types.ThreadFlowFragmentDoc;
   '\n  query UserProfile {\n    getControlSetting(spaceId: "home") {\n      soundControlSettings {\n        direct_message {\n          sound {\n            url\n          }\n          isTurnedOn\n          soundPercentage\n        }\n        direct_meet {\n          sound {\n            url\n          }\n          isTurnedOn\n          soundPercentage\n        }\n        meet_now {\n          sound {\n            url\n          }\n          isTurnedOn\n          soundPercentage\n        }\n        meetings {\n          sound {\n            url\n          }\n          isTurnedOn\n          soundPercentage\n        }\n      }\n      quietHours {\n        from\n        to\n      }\n    }\n  }\n': typeof types.UserProfileDocument;
   '\n  query UserNotificationSetting {\n    getControlSetting(spaceId: "home") {\n      notificationControlSetting{\n        activityUpdates\n        systemAlerts\n        remainders\n        promotional\n      }\n      streamControlSetting {\n        streams {\n          ...ThreadFlow\n        }\n        comments {\n          ...ThreadFlow\n        }\n        meetups {\n          ...ThreadFlow\n        }\n      }\n      soundControlSettings {\n        direct_message {\n          ...SoundSettings\n        }\n        direct_meet {\n          ...SoundSettings\n        }\n        meet_now {\n          ...SoundSettings\n        }\n        meetings {\n          ...SoundSettings\n        }\n      }\n      quietHours{\n        from\n        to\n      }\n    }\n  }\n': typeof types.UserNotificationSettingDocument;
   "\n  query Ringtones {\n    getAllNotificationsSounds {\n      _id\n      soundName\n      url\n      soundType\n    }\n  }\n": typeof types.RingtonesDocument;
@@ -256,6 +262,9 @@ type Documents = {
   "\nquery GetAllRecentAndFavoriteUsers($limit: Int) {\n  getAllRecentAndFavoriteUsers(limit: $limit) {\n    favoriteUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n    recentUsers {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isInMeet\n      lastName\n    }\n  }\n}\n": typeof types.GetAllRecentAndFavoriteUsersDocument;
   "\nquery ListRecentContacts($input: RecentContactsInput!) {\n  listRecentContacts(input: $input) {\n    nextToken\n    items {\n      messageType\n      createdAt\n      senderInfo {\n        _id\n        displayName\n        firstName\n        lastName\n        image\n      }\n      spaceInfo {\n        _id\n        slug\n      }\n      chatInfo {\n        _id\n      }\n      meetInfo {\n        _id\n        meetId\n        meetupType\n      }\n      roomInfo {\n        _id\n        slug\n      }\n      space\n    }\n  }\n}\n": typeof types.ListRecentContactsDocument;
   "query GetMyAccessInfoGlobal($input: GetMyAccessInfoInput!) {\n  getMyAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}": typeof types.GetMyAccessInfoGlobalDocument;
+  "query GetARoleAccessInfoGlobal($input: GetARoleAccessInput!) {\n  getARoleAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}": typeof types.GetARoleAccessInfoGlobalDocument;
+  "mutation UpdateRoleAccessInfo($input: UpdateRoleAccessInput!) {\n  updateRoleAccessInfo(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}": typeof types.UpdateRoleAccessInfoDocument;
+  "query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}": typeof types.GetRoleListDocument;
 };
 const documents: Documents = {
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID, $chatId: String) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom, chatId: $chatId }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n      chatUserName\n    }\n  }\n":
@@ -592,9 +601,9 @@ const documents: Documents = {
     types.RecommendedSpaceListDocument,
   "\n  query GetSharedSpaces($input: GetSpaceInput!) {\n  getSharedSpaces(input: $input) {\n    total\n    spaces {\n      _id\n        name\n        description\n        slug\n        spaceType\n      spaceImage {\n        hash\n        url\n      }\n    }\n  }\n}\n":
     types.GetSharedSpacesDocument,
-  "\n  fragment StorySummary on Story {\n    _id\n    id\n    name\n    storyType\n    vision\n    story\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n      name\n    }\n    createdAt\n  }\n":
+  "\n  fragment StorySummary on Story {\n    _id\n    storyId: id\n    name\n    storyType\n    vision\n    story\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n      name\n    }\n    createdAt\n  }\n":
     types.StorySummaryFragmentDoc,
-  "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n":
+  "\n  fragment Story on Story {\n    _id\n    storyId: id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n":
     types.StoryFragmentDoc,
   "\n  query GetStories(\n    $limit: Int\n    $page: Int\n    $space: String\n    $storyType: StoryTypeEnum\n    $room: String\n  ) {\n    getAllStories(\n      input: {\n        limit: $limit\n        page: $page\n        space: $space\n        storyType: $storyType\n        room: $room\n      }\n    ) {\n      stories {\n        ...StorySummary\n      }\n      total\n    }\n  }\n":
     types.GetStoriesDocument,
@@ -602,6 +611,8 @@ const documents: Documents = {
     types.StoryOptionsDocument,
   "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n":
     types.CreateStoryDocument,
+  "\n  mutation DeleteAStory($storyId: String!) {\n    deleteAStory(storyId: $storyId)\n  }\n":
+    types.DeleteAStoryDocument,
   "\n  fragment ThemeStory on Story {\n    ...Story\n    vision\n    goal\n    mission\n  }\n":
     types.ThemeStoryFragmentDoc,
   "\n  query Theme($storyId: String) {\n    getAStory(storyId: $storyId) {\n      ...ThemeStory\n    }\n  }\n":
@@ -654,6 +665,16 @@ const documents: Documents = {
     types.CreateTaskDocument,
   "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n":
     types.EditATaskDocument,
+  "\n  mutation DeleteTask($taskId: ID!) {\n    removeATask(taskId: $taskId)\n  }\n":
+    types.DeleteTaskDocument,
+  "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n":
+    types.RelatedTaskFragmentDoc,
+  "\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n":
+    types.RelatedTasksDocument,
+  "\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n":
+    types.CreateNewTaskRelationDocument,
+  "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n":
+    types.GetAllEntitiesDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n":
@@ -722,7 +743,7 @@ const documents: Documents = {
     types.RemoveUsersDocument,
   "\n  query UserName($userId: String) {\n    getUserInfo(userId: $userId) {\n      firstName\n      lastName\n    }\n  }\n":
     types.UserNameDocument,
-  "\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n\n  fragment SettingAccess on SettingsAccessControlType {\n    access\n    dashboard\n    market\n    monetize\n    participant\n    profile\n    root\n    blogs\n    spaces\n  }\n  fragment SpaceAccess on SpacesAccessControlType {\n    mySpace\n    root\n    spaceHub\n  }\n  fragment LibraryAccess on  LibraryAccessControlType {\n     apps\n        directMessages\n        meetups {\n          call\n          meet\n          meetNow\n          meeting\n          permalink\n          root\n        }\n        participants\n        rooms\n        shelves\n        shareScreen\n        whisper\n        stream {\n          comments\n          content\n          mentions\n          messages\n          root\n          savedItems\n        }\n        toolBox {\n          board\n          notes\n          posts\n          root\n          tasks\n    }\n}\n \n":
+  "\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n\n  fragment SettingAccess on SettingsAccessControlType {\n    access\n    dashboard\n    market\n    monetize\n    participant\n    profile\n    root\n    blogs\n    spaces\n  }\n  fragment SpaceAccess on SpacesAccessControlType {\n    mySpace\n    root\n    spaceHub\n    recommendedSpaces\n  }\n  fragment LibraryAccess on  LibraryAccessControlType {\n     apps\n        directMessages\n        meetups {\n          call\n          meet\n          meetNow\n          meeting\n          permalink\n          root\n        }\n        participants\n        rooms\n        shelves {\n          media\n          root\n          shelves\n        }\n        shareScreen\n        whisper\n        stream {\n          comments\n          content\n          mentions\n          messages\n          root\n          savedItems\n        }\n        toolBox {\n          board\n          notes\n          posts\n          root\n          tasks\n    }\n}\n \n":
     types.ThreadFlowFragmentDoc,
   '\n  query UserProfile {\n    getControlSetting(spaceId: "home") {\n      soundControlSettings {\n        direct_message {\n          sound {\n            url\n          }\n          isTurnedOn\n          soundPercentage\n        }\n        direct_meet {\n          sound {\n            url\n          }\n          isTurnedOn\n          soundPercentage\n        }\n        meet_now {\n          sound {\n            url\n          }\n          isTurnedOn\n          soundPercentage\n        }\n        meetings {\n          sound {\n            url\n          }\n          isTurnedOn\n          soundPercentage\n        }\n      }\n      quietHours {\n        from\n        to\n      }\n    }\n  }\n':
     types.UserProfileDocument,
@@ -742,6 +763,12 @@ const documents: Documents = {
     types.ListRecentContactsDocument,
   "query GetMyAccessInfoGlobal($input: GetMyAccessInfoInput!) {\n  getMyAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}":
     types.GetMyAccessInfoGlobalDocument,
+  "query GetARoleAccessInfoGlobal($input: GetARoleAccessInput!) {\n  getARoleAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}":
+    types.GetARoleAccessInfoGlobalDocument,
+  "mutation UpdateRoleAccessInfo($input: UpdateRoleAccessInput!) {\n  updateRoleAccessInfo(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}":
+    types.UpdateRoleAccessInfoDocument,
+  "query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}":
+    types.GetRoleListDocument,
 };
 
 /**
@@ -1764,14 +1791,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment StorySummary on Story {\n    _id\n    id\n    name\n    storyType\n    vision\n    story\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n      name\n    }\n    createdAt\n  }\n",
-): (typeof documents)["\n  fragment StorySummary on Story {\n    _id\n    id\n    name\n    storyType\n    vision\n    story\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n      name\n    }\n    createdAt\n  }\n"];
+  source: "\n  fragment StorySummary on Story {\n    _id\n    storyId: id\n    name\n    storyType\n    vision\n    story\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n      name\n    }\n    createdAt\n  }\n",
+): (typeof documents)["\n  fragment StorySummary on Story {\n    _id\n    storyId: id\n    name\n    storyType\n    vision\n    story\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n      name\n    }\n    createdAt\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n",
-): (typeof documents)["\n  fragment Story on Story {\n    _id\n    id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n"];
+  source: "\n  fragment Story on Story {\n    _id\n    storyId: id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n",
+): (typeof documents)["\n  fragment Story on Story {\n    _id\n    storyId: id\n    name\n    owner {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    createdBy {\n      _id\n      firstName\n      lastName\n      displayName\n    }\n    parentId {\n      _id\n    }\n    storyType\n    spaceId {\n      slug\n      name\n    }\n    updatedAt\n    createdAt\n    access\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1790,6 +1817,12 @@ export function gql(
 export function gql(
   source: "\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n",
 ): (typeof documents)["\n  mutation CreateStory($input: CreateNewStoryInput!) {\n    createNewStory(input: $input) {\n      ...StorySummary\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteAStory($storyId: String!) {\n    deleteAStory(storyId: $storyId)\n  }\n",
+): (typeof documents)["\n  mutation DeleteAStory($storyId: String!) {\n    deleteAStory(storyId: $storyId)\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1946,6 +1979,36 @@ export function gql(
 export function gql(
   source: "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n",
 ): (typeof documents)["\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DeleteTask($taskId: ID!) {\n    removeATask(taskId: $taskId)\n  }\n",
+): (typeof documents)["\n  mutation DeleteTask($taskId: ID!) {\n    removeATask(taskId: $taskId)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n",
+): (typeof documents)["\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n",
+): (typeof documents)["\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n",
+): (typeof documents)["\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -2154,8 +2217,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n\n  fragment SettingAccess on SettingsAccessControlType {\n    access\n    dashboard\n    market\n    monetize\n    participant\n    profile\n    root\n    blogs\n    spaces\n  }\n  fragment SpaceAccess on SpacesAccessControlType {\n    mySpace\n    root\n    spaceHub\n  }\n  fragment LibraryAccess on  LibraryAccessControlType {\n     apps\n        directMessages\n        meetups {\n          call\n          meet\n          meetNow\n          meeting\n          permalink\n          root\n        }\n        participants\n        rooms\n        shelves\n        shareScreen\n        whisper\n        stream {\n          comments\n          content\n          mentions\n          messages\n          root\n          savedItems\n        }\n        toolBox {\n          board\n          notes\n          posts\n          root\n          tasks\n    }\n}\n \n",
-): (typeof documents)["\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n\n  fragment SettingAccess on SettingsAccessControlType {\n    access\n    dashboard\n    market\n    monetize\n    participant\n    profile\n    root\n    blogs\n    spaces\n  }\n  fragment SpaceAccess on SpacesAccessControlType {\n    mySpace\n    root\n    spaceHub\n  }\n  fragment LibraryAccess on  LibraryAccessControlType {\n     apps\n        directMessages\n        meetups {\n          call\n          meet\n          meetNow\n          meeting\n          permalink\n          root\n        }\n        participants\n        rooms\n        shelves\n        shareScreen\n        whisper\n        stream {\n          comments\n          content\n          mentions\n          messages\n          root\n          savedItems\n        }\n        toolBox {\n          board\n          notes\n          posts\n          root\n          tasks\n    }\n}\n \n"];
+  source: "\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n\n  fragment SettingAccess on SettingsAccessControlType {\n    access\n    dashboard\n    market\n    monetize\n    participant\n    profile\n    root\n    blogs\n    spaces\n  }\n  fragment SpaceAccess on SpacesAccessControlType {\n    mySpace\n    root\n    spaceHub\n    recommendedSpaces\n  }\n  fragment LibraryAccess on  LibraryAccessControlType {\n     apps\n        directMessages\n        meetups {\n          call\n          meet\n          meetNow\n          meeting\n          permalink\n          root\n        }\n        participants\n        rooms\n        shelves {\n          media\n          root\n          shelves\n        }\n        shareScreen\n        whisper\n        stream {\n          comments\n          content\n          mentions\n          messages\n          root\n          savedItems\n        }\n        toolBox {\n          board\n          notes\n          posts\n          root\n          tasks\n    }\n}\n \n",
+): (typeof documents)["\n  fragment ThreadFlow on ThreadSetting {\n    email\n    feedFlow\n    notification\n  }\n\n  fragment SoundSettings on soundSetting {\n    sound {\n      _id\n      soundName\n      url\n      soundType\n    }\n    isTurnedOn\n    soundPercentage\n  }\n\n  fragment SettingAccess on SettingsAccessControlType {\n    access\n    dashboard\n    market\n    monetize\n    participant\n    profile\n    root\n    blogs\n    spaces\n  }\n  fragment SpaceAccess on SpacesAccessControlType {\n    mySpace\n    root\n    spaceHub\n    recommendedSpaces\n  }\n  fragment LibraryAccess on  LibraryAccessControlType {\n     apps\n        directMessages\n        meetups {\n          call\n          meet\n          meetNow\n          meeting\n          permalink\n          root\n        }\n        participants\n        rooms\n        shelves {\n          media\n          root\n          shelves\n        }\n        shareScreen\n        whisper\n        stream {\n          comments\n          content\n          mentions\n          messages\n          root\n          savedItems\n        }\n        toolBox {\n          board\n          notes\n          posts\n          root\n          tasks\n    }\n}\n \n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -2210,6 +2273,24 @@ export function gql(
 export function gql(
   source: "query GetMyAccessInfoGlobal($input: GetMyAccessInfoInput!) {\n  getMyAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}",
 ): (typeof documents)["query GetMyAccessInfoGlobal($input: GetMyAccessInfoInput!) {\n  getMyAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "query GetARoleAccessInfoGlobal($input: GetARoleAccessInput!) {\n  getARoleAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}",
+): (typeof documents)["query GetARoleAccessInfoGlobal($input: GetARoleAccessInput!) {\n  getARoleAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "mutation UpdateRoleAccessInfo($input: UpdateRoleAccessInput!) {\n  updateRoleAccessInfo(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}",
+): (typeof documents)["mutation UpdateRoleAccessInfo($input: UpdateRoleAccessInput!) {\n  updateRoleAccessInfo(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}",
+): (typeof documents)["query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};

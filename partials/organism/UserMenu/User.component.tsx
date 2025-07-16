@@ -215,13 +215,14 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
             iconSize={15}
           />
         ))}
-
-      <IconButton
-        onClick={handleRedirectUserProfile}
-        icon={faCircleUser}
-        size={25}
-        iconSize={15}
-      />
+      {currentLibraryAccess?.directMessages !== RoleAccessEnum.Na && (
+        <IconButton
+          onClick={handleRedirectUserProfile}
+          icon={faCircleUser}
+          size={25}
+          iconSize={15}
+        />
+      )}
     </div>
   );
 };

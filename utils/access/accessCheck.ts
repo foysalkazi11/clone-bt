@@ -26,7 +26,11 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
         },
         participants: RoleAccessEnum.Na,
         rooms: RoleAccessEnum.Na,
-        shelves: RoleAccessEnum.Na,
+        shelves: {
+          media: RoleAccessEnum.Na,
+          root: RoleAccessEnum.Na,
+          shelves: RoleAccessEnum.Na,
+        },
         stream: {
           comments: RoleAccessEnum.Na,
           content: RoleAccessEnum.Na,
@@ -58,6 +62,7 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
         mySpace: RoleAccessEnum.Na,
         root: RoleAccessEnum.Na,
         spaceHub: RoleAccessEnum.Na,
+        recommendedSpaces: RoleAccessEnum.Na,
       },
     },
     tenantAccess: {
@@ -77,7 +82,11 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
           },
           participants: RoleAccessEnum.Na,
           rooms: RoleAccessEnum.Na,
-          shelves: RoleAccessEnum.Na,
+          shelves: {
+            media: RoleAccessEnum.Na,
+            root: RoleAccessEnum.Na,
+            shelves: RoleAccessEnum.Na,
+          },
           stream: {
             comments: RoleAccessEnum.Na,
             content: RoleAccessEnum.Na,
@@ -109,6 +118,7 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
           mySpace: RoleAccessEnum.Na,
           root: RoleAccessEnum.Na,
           spaceHub: RoleAccessEnum.Na,
+          recommendedSpaces: RoleAccessEnum.Na,
         },
       },
       tenantSites: RoleAccessEnum.Na,
@@ -136,7 +146,11 @@ const GET_MY_ACCESS_INFO_GLOBAL = `
           }
           participants
           rooms
+            shelves {
+          media
+          root
           shelves
+        }
           shareScreen
           whisper
           stream {
@@ -187,7 +201,11 @@ const GET_MY_ACCESS_INFO_GLOBAL = `
             }
             participants
             rooms
-            shelves
+              shelves {
+          media
+          root
+          shelves
+        }
             shareScreen
             whisper
             stream {
@@ -313,7 +331,7 @@ export async function checkUserAccess({
   const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
   const input = {
     tenantId: tenant,
-    spaceId: space,
+    spaceId: space || "home",
     roomId: pathname.includes("/rooms/")
       ? pathname.split("/rooms/")[1]?.split("/")[0] || ""
       : "",

@@ -1,5 +1,4 @@
 "use client";
-
 import { faBooks, faGear } from "@fortawesome/pro-light-svg-icons";
 import {
   faBooks as faBooksSolid,
@@ -11,7 +10,7 @@ import {
   faGridRound,
   faHome,
 } from "@fortawesome/pro-solid-svg-icons";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { faSpacesSolid } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
 import styles from "./Sidemenu.module.scss";
@@ -35,9 +34,12 @@ import SettingsMenu from "./menu/Settings";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faArrowRight } from "@fortawesome/pro-regular-svg-icons";
 import { MobileSidePanelMenu } from "@atomic/organism/UserMenu/User.component";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { RoleAccessEnum } from "@type/graphql";
 
-const PARENT_MENU = ["Spaces", "Library", "Settings"] as const;
-type TMenuType = (typeof PARENT_MENU)[number];
+// Define the base menu items as a simple array, not a readonly tuple
+const BASE_PARENT_MENU = ["Spaces", "Library", "Settings"];
+type TMenuType = "Spaces" | "Library" | "Settings"; // Explicitly define TMenuType
 
 const PARENT_MENU_ICONS = {
   Spaces: { icon: faSpacesSolid, iconSolid: faSpacesSolid },
@@ -67,20 +69,31 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   } = props;
   const { space } = params;
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
-  const { image } = useUser();
   const { left, toggle, right, closePanel } = usePanel();
+  const { currentSettingAccess } = useUserRoleAccess();
 
   const navigation = useNavigation();
 
   const pathname = usePathname();
   const activeMenu = pathname?.split(`${space}/`)[1] || "";
 
-  // const [active, setActive] = useState<TMenuType>(
-  //   isHome ? "Spaces" : "Library",
-  // );
-  const [active, setActive] = useState<TMenuType>("Library");
+  // Dynamically create PARENT_MENU based on access
+  const PARENT_MENU = React.useMemo(() => {
+    let menu: TMenuType[] = [...(BASE_PARENT_MENU as TMenuType[])]; // Explicitly cast BASE_PARENT_MENU
+    if (currentSettingAccess.root === RoleAccessEnum.Na) {
+      menu = menu.filter((m) => m !== "Settings");
+    }
+    return menu;
+  }, [currentSettingAccess.root]);
 
-  const isLibrary = active === "Library";
+  const [active, setActive] = useState<TMenuType>("Library");
+  useEffect(() => {
+    // Determine which menu should be active based on the current path
+    if (pathname?.includes("/settings")) {
+      setActive("Settings");
+    }
+    // You may need to adjust the above logic to match your actual route structure
+  }, [pathname]);
 
   const handlers = useSwipe({
     onSwipedLeft: () => toggle("left"),
@@ -160,7 +173,11 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
             />
           ) : null}
           {active === "Settings" && settings.length ? (
-            <SettingsMenu activeMenu={activeMenu} menus={settings} />
+            <SettingsMenu
+              activeMenu={activeMenu}
+              menus={settings}
+              onMenuClick={() => setActive("Settings")}
+            />
           ) : null}
         </nav>
         <footer className={styles.menu__footer}>

@@ -30,8 +30,8 @@ const Sprint = (props: Sprint) => {
         sprintName={name}
         hideModal={() => setShowActiveSprintForm(false)}
       />
-      <article className="bg-gray-100 px-2 py-4 rounded-lg mb-4">
-        <header className="flex justify-between items-center">
+      <article className="bg-gray-100 px-2 pb-2 rounded-lg mb-4">
+        <header className="flex justify-between items-center h-12">
           <div className="flex items-center flex-1">
             <button className={`rounded-full p-1`} onClick={onToggle}>
               <svg
@@ -93,14 +93,20 @@ const Sprint = (props: Sprint) => {
             </Menu>
           </div>
         </header>
-        <Tickets
-          sprintId={_id}
-          expanded={isExpanded}
-          showForm={showAddTask}
-          onHideForm={() => {
-            setShowAddTask(false);
-          }}
-        />
+        <div
+          className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            isExpanded ? "h-auto min-h-24 opacity-100" : "h-0 opacity-0"
+          }`}
+        >
+          <Tickets
+            sprintId={_id}
+            expanded={isExpanded}
+            showForm={showAddTask}
+            onHideForm={() => {
+              setShowAddTask(false);
+            }}
+          />
+        </div>
       </article>
     </Fragment>
   );

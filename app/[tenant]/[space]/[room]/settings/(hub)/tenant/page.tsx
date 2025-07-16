@@ -8,6 +8,7 @@ import React, { useState } from "react";
 import routes from "routes";
 import TenantProfile from "./partials/profile/TenantProfile.component";
 import Subscription from "./partials/subscription/Subscription.compoent";
+import RoleAccessSettings from "./partials/integrations/RoleAccessSettings.component";
 const Menu = ["Profile", "Subscription", "Integrations"] as const;
 
 const TenantPage = ({ params }: PageProps) => {
@@ -39,7 +40,7 @@ const TenantPage = ({ params }: PageProps) => {
           <Subscription />
         </TabContent>
         <TabContent id="Integrations" value={tabValue} className="mt-12">
-          Integrations
+          <RoleAccessSettings />
         </TabContent>
       </TabMenu>
     </SettingPageWrapper>

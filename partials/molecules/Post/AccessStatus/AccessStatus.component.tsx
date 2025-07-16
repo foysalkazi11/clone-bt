@@ -51,7 +51,7 @@ import { useTenant } from "context/Tenant.context";
 import useNavigation from "hooks/useNavigation";
 import { MessageViewFrom } from "@atomic/organism/Streams/Streams.component";
 
-interface AccessStatusProps {
+export interface AccessStatusProps {
   /** If the post is a comment */
   isComment?: boolean;
   /** If the post is a reply */
@@ -156,7 +156,7 @@ const AccessStatus = (props: AccessStatusProps) => {
 
 export default AccessStatus;
 
-const MeetupInviteMessage = (props: AccessStatusProps) => {
+export const MeetupInviteMessage = (props: AccessStatusProps) => {
   const {
     message,
     onReply,
@@ -169,7 +169,6 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
   } = props;
   const {
     createdAt,
-    inviteInfo,
     senderInfo,
     meetInfo,
     inheritance,
@@ -178,9 +177,8 @@ const MeetupInviteMessage = (props: AccessStatusProps) => {
     files,
     links,
   } = message;
-  const { inviteType, status } = inviteInfo!;
+
   const date = parseISO(createdAt);
-  const inviteStatus = STATUS[status];
   const { profile } = useParams<MessageParams>();
   const { email } = useUser();
   const { slug: tenant } = useTenant();
