@@ -149,7 +149,7 @@ const Layout = () => {
       }
     } else {
       setActivePresenter(""); // No presenter
-      setMeetupParticipantLayout("normal");
+      setMeetupParticipantLayout("grid");
       setShowHideTileState(showHideTilesDefaultValue);
     }
   }, [
@@ -167,10 +167,10 @@ const Layout = () => {
       ) || state.presenters[0];
 
     const actualLayoutMode =
-      meetupParticipantLayout === "fullScreenShare"
-        ? "fullScreenShare"
+      meetupParticipantLayout === "pictureInPicture"
+        ? "pictureInPicture"
         : "screenShare";
-    const isFullScreenView = meetupParticipantLayout === "fullScreenShare";
+    const isFullScreenView = meetupParticipantLayout === "pictureInPicture";
 
     return (
       <div
@@ -310,7 +310,6 @@ type ParticipantViewContainerProps = {
 
 const ParticipantViewContainer = ({
   containerStyle = {},
-  layoutMode = "normal",
   isActiveScreenShare,
   setActivePresenter = () => {},
   isFullScreenView = false,
@@ -403,7 +402,7 @@ const ParticipantViewContainer = ({
 
 const ParticipantScreenShareContainer = ({
   containerStyle = {},
-  layoutMode = "normal",
+  layoutMode = "grid",
   activeScreen = false,
   showFullScreenIcon,
 }: ParticipantViewContainerProps & {
@@ -438,7 +437,7 @@ const ParticipantScreenShareContainer = ({
           containerClassName={`
             ${styles.meetupGridContainer__participantContainer} 
             ${styles["meetupGridContainer__participantContainer--screenSharing"]}
-            ${layoutMode === "fullScreenShare" && styles["meetupGridContainer__participantContainer--fullScreenSharing"]}
+            ${layoutMode === "pictureInPicture" && styles["meetupGridContainer__participantContainer--fullScreenSharing"]}
           `}
           className={styles.meetupGridContainer__participant}
         >
@@ -473,7 +472,7 @@ const ScreenShareUserInfo = ({
     setMeetupParticipantLayout,
     setShowHideTileState,
   } = useMeetupLayout();
-  const isFullScreenView = meetupParticipantLayout === "fullScreenShare";
+  const isFullScreenView = meetupParticipantLayout === "pictureInPicture";
   return (
     <div className={`${parentClassName} flex items-center gap-2`}>
       <Icon icon={faDesktop} />
@@ -486,7 +485,7 @@ const ScreenShareUserInfo = ({
               setMeetupParticipantLayout("screenShare");
               setShowHideTileState(showHideTilesDefaultValue);
             } else {
-              setMeetupParticipantLayout("fullScreenShare");
+              setMeetupParticipantLayout("pictureInPicture");
             }
           }}
           icon={

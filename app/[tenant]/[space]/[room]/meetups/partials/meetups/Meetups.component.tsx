@@ -232,26 +232,26 @@ const Meetups = ({
                   {[...currentMeetups.meetups]
                     .reverse()
                     .map((meetup, index) => {
-                      const isLast = index === 0;
-                      if (isLast)
-                        return (
-                          meetsDisplayCriteria(meetup, space) && (
-                            <div
-                              key={meetup.id}
-                              ref={
-                                index === currentMeetups.meetups.length - 1
-                                  ? lastMeetupRef
-                                  : null
-                              }
-                            >
-                              <SingleMeetup
-                                meetup={meetup}
-                                changePanel={changePanel}
-                                updateEditMeetupId={updateEditMeetupId}
-                              />
-                            </div>
-                          )
-                        );
+                      // const isLast = index === 0;
+                      // if (isLast)
+                      return (
+                        meetsDisplayCriteria(meetup, space) && (
+                          <div
+                            key={meetup.id}
+                            ref={
+                              index === currentMeetups.meetups.length - 1
+                                ? lastMeetupRef
+                                : null
+                            }
+                          >
+                            <SingleMeetup
+                              meetup={meetup}
+                              changePanel={changePanel}
+                              updateEditMeetupId={updateEditMeetupId}
+                            />
+                          </div>
+                        )
+                      );
                     })}
                   {currentMeetups.loadingMore && <MeetupSkeleton />}
                 </>
