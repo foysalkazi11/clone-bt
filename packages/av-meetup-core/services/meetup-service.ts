@@ -1094,7 +1094,7 @@ export class MeetupService {
         variables: { filter },
       });
 
-      return response.data.getMeetups; // ✅ { totalMeetup, items }
+      return response.data.getMeetups;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }

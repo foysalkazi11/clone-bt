@@ -1,8 +1,9 @@
 import { gql } from "@apollo/client/core";
-import { AVMeetupSession, AVPermissions } from "../../types";
+import { AVMeetup, AVMeetupSession, AVPermissions } from "../../types";
 import {
   AV_MEETUP_PERMISSIONS_GQL_SCHEMA,
   AV_MEETUP_SESSION_GQL_SCHEMA,
+  AV_MEETUP_GQL_SCHEMA_PERMALINK,
 } from "@av-meetup-core/schemas/general";
 
 export const JOIN_MEETUP = gql(`
@@ -14,6 +15,9 @@ export const JOIN_MEETUP = gql(`
       }
       session {
       ${AV_MEETUP_SESSION_GQL_SCHEMA}
+      }
+      meetup {
+      ${AV_MEETUP_GQL_SCHEMA_PERMALINK}
       }
       time { 
         startTime
@@ -33,6 +37,7 @@ export interface JoinMeetupResponse {
       token: string;
     };
     permissions: AVPermissions;
+    meetup: AVMeetup;
     session: AVMeetupSession;
     time?: {
       startTime?: Date;

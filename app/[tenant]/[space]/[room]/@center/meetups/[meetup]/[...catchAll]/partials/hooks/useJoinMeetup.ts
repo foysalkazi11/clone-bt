@@ -126,14 +126,19 @@ const useJoinMeetup = (meetId?: string) => {
     }
     // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
     try {
-      await previewActions.exitPreview();
-      await actions.joinMeetup(
+      previewActions.exitPreview();
+      const response = await actions.joinMeetup(
         (meetup as string) || "",
         (space as string) || "",
       );
+
+      const joinedMeetup = response?.meetup;
+      currentMeetups?.setJoinedMeetup?.(joinedMeetup);
+      console.log("Joined meetup returned by response", joinedMeetup);
       // setJoin(true);
+      meetup;
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
-      handleUpdateMeetStatus({
+      await handleUpdateMeetStatus({
         createEditMeetStream: {
           meetStatus: MeetStatusEnum.Started,
           participants: [id],
@@ -154,6 +159,7 @@ const useJoinMeetup = (meetId?: string) => {
       // handleRedirect();
     }
   }, [
+    currentMeetups,
     meetup,
     previewActions,
     actions,

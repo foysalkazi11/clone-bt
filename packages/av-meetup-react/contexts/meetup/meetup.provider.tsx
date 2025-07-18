@@ -1814,6 +1814,7 @@ export class MeetupProvider extends Component<
           const {
             permissions,
             tokenResponse: { token, serverUri },
+            meetup,
           } = response;
 
           const { time } = response;
@@ -1852,7 +1853,7 @@ export class MeetupProvider extends Component<
               }, oneMinuteBefore - currentTime);
             }
           }
-          console.log("connectRoomconnectRoom=============");
+          console.log("connectRoom connectRoom=============");
           await this.connectRoom(serverUri, token, options);
 
           // Update state with connection information and permissions
@@ -1868,7 +1869,7 @@ export class MeetupProvider extends Component<
               ...permissions,
             },
           }));
-
+          console.log("Returning response from join meetup", response);
           return response;
         }
 
