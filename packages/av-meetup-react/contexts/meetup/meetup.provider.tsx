@@ -1809,7 +1809,6 @@ export class MeetupProvider extends Component<
         // Update session state with camera and microphone availability
 
         const response = await this.meetupService.joinMeetup(id, spaceId);
-        console.log("checking response", response);
         if (response) {
           const {
             permissions,
@@ -1869,7 +1868,6 @@ export class MeetupProvider extends Component<
               ...permissions,
             },
           }));
-          console.log("Returning response from join meetup", response);
           return response;
         }
 

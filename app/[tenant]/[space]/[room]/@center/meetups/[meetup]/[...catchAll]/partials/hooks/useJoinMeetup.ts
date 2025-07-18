@@ -134,7 +134,6 @@ const useJoinMeetup = (meetId?: string) => {
 
       const joinedMeetup = response?.meetup;
       currentMeetups?.setJoinedMeetup?.(joinedMeetup);
-      console.log("Joined meetup returned by response", joinedMeetup);
       // setJoin(true);
       meetup;
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });

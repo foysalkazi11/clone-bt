@@ -34,18 +34,6 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
   const { meetupId, currentMeetups, userMeetupStatus, isMeetup } =
     useMeetupContext();
   const { currentMeetup } = currentMeetups;
-  const { handleJoinMeet } = useJoinMeetup();
-
-  // Call and store the meetup
-  // const getMeetup = React.useCallback(async () => {
-  //   try {
-  //     const meetup = await handleJoinMeet();
-  //     console.log("Meetup returned from handleJoinMeet:", meetup);
-  //     setJoinedMeetup(meetup);
-  //   } catch (error) {
-  //     console.error("Error in getMeetup:", error);
-  //   }
-  // }, [handleJoinMeet, setJoinedMeetup]);
 
   const timeStamp = React.useMemo(() => {
     return (
@@ -56,12 +44,6 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
     currentMeetups?.currentMeetup?.session?.startedAt,
     currentMeetups.joinedMeetup?.session?.startedAt,
   ]);
-
-  console.log("Meetup returned by join meetup:", currentMeetups.joinedMeetup);
-  console.log(
-    "Session started at timeStamp:",
-    currentMeetups.joinedMeetup?.session?.startedAt,
-  );
 
   React.useEffect(() => {
     if (!currentMeetup && isMeetup && meetupId) {
