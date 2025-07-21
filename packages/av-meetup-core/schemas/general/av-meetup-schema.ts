@@ -75,8 +75,6 @@ export const AV_SESSION_GQL_SCHEMA = `
   }
 `;
 
-
-
 export const AV_MEETUP_GQL_SCHEMA = `
   id
   uid
