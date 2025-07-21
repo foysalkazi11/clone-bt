@@ -131,6 +131,8 @@ interface IMeetupContext {
     setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
     setPage: React.Dispatch<React.SetStateAction<number>>;
     page: number;
+    joinedMeetup?: AVMeetup;
+    setJoinedMeetup?: (meetup: AVMeetup) => void;
     setMeetups: React.Dispatch<
       React.SetStateAction<{
         meetups: AVMeetup[];
@@ -326,6 +328,7 @@ const MeetupContextProvider: React.FC<{
   const [pastHasScrolled, setPastHasScrolled] = useState(false);
   const pastMeetupSearchDebounce = useDebounce(pastSearchTerm, 500);
   const currentMeetupSearchDebounce = useDebounce(searchTerm, 500);
+  const [joinedMeetup, setJoinedMeetup] = useState<AVMeetup>();
 
   const meetupId = useMemo(
     () => (meetup as string) || (searchParams.get("meetupId") as string),
@@ -473,7 +476,7 @@ const MeetupContextProvider: React.FC<{
           offset: page * 20,
         },
         sort: {
-          by: "createdAt",
+          by: "startedAt",
           order: "ASC",
         },
         search: currentMeetupSearchDebounce,
@@ -532,8 +535,8 @@ const MeetupContextProvider: React.FC<{
 
   const handleGetMeetups = React.useCallback(async () => {
     try {
-      handleGetCurrentMeetups();
-      handleGetPastMeetups();
+      await handleGetCurrentMeetups();
+      await handleGetPastMeetups();
     } catch (error) {
       console.log(error);
     }
@@ -817,6 +820,8 @@ const MeetupContextProvider: React.FC<{
           setMeetups: setCurrentMeetups,
           findMeetup,
           searchTerm,
+          joinedMeetup,
+          setJoinedMeetup,
           setPage,
           setSearchTerm,
           page,
