@@ -135,9 +135,8 @@ const useJoinMeetup = (meetId?: string) => {
       const joinedMeetup = response?.meetup;
       currentMeetups?.setJoinedMeetup?.(joinedMeetup);
       // setJoin(true);
-      meetup;
       updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
-      await handleUpdateMeetStatus({
+      handleUpdateMeetStatus({
         createEditMeetStream: {
           meetStatus: MeetStatusEnum.Started,
           participants: [id],
