@@ -29,6 +29,8 @@ interface AccordionProps extends TLink {
   count?: number;
   /** To distinguish if it is active */
   active?: boolean;
+  /** Custom onClick handler */
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   onExpand?: () => void;
 }
 const Accordion = (props: AccordionProps) => {
@@ -41,6 +43,7 @@ const Accordion = (props: AccordionProps) => {
     loadingSubmenu,
     count,
     link,
+    onClick,
     onExpand,
   } = props;
   const [isExpanded, setIsExpanded] = useState(false);
@@ -57,22 +60,41 @@ const Accordion = (props: AccordionProps) => {
     setIsExpanded((prev) => !prev);
   };
 
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    openPanel("right");
+
+    if ((e.target as HTMLElement).closest("button")) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+
+    if (isSubmenu) {
+      if (onClick) {
+        onClick(e);
+        return;
+      }
+      if (link) {
+        navigate.push(link);
+        return;
+      }
+      return;
+    }
+
+    if (onClick) {
+      onClick(e);
+    } else if (link) {
+      navigate.push(link);
+    }
+  };
+
   return (
     <Fragment>
       <Anchor
         panel="right"
         href={link}
         className={`${styles.link} ${isExpanded ? styles["link--active"] : ""} ${isSubmenu ? "pl-2" : ""}`}
-        onClick={(e) => {
-          openPanel("right");
-          if ((e.target as HTMLElement).closest("button")) {
-            e.preventDefault(); // Prevent navigation if clicking inside a button
-            e.stopPropagation();
-            return;
-          }
-          if (isSubmenu) return;
-          navigate.push(link);
-        }}
+        onClick={handleClick}
       >
         <Icon
           className={styles.link__icon}
@@ -101,21 +123,24 @@ const Accordion = (props: AccordionProps) => {
             </svg>
           </button>
         )}
-        {/* {children && isExpanded && <div className="bg-white">{children}</div>} */}
       </Anchor>
       {isExpanded && hasSubmenu && (
         <ul>
           {loadingSubmenu
             ? [...Array(count)].map((_, index) => <Link.Skeleton key={index} />)
             : submenu?.map((menu) => (
-                <li key={menu.link}>
+                <li key={menu.link || menu.title}>
                   <Accordion
                     {...menu}
                     isSubmenu
-                    link={navigate.toSpace({
-                      keepContext: true,
-                      page: menu.link,
-                    })}
+                    link={
+                      menu.link
+                        ? navigate.toSpace({
+                            keepContext: true,
+                            page: menu.link,
+                          })
+                        : ""
+                    }
                   />
                 </li>
               ))}

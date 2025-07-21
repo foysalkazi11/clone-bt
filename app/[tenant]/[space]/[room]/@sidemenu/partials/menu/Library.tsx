@@ -3,6 +3,8 @@ import {
   GetArchivesQuery,
   InviteStatusType,
   GetAllRoomsQuery,
+  InviteType,
+  AccessStatus,
 } from "@type/graphql";
 import { useNotification } from "context/Notification.context";
 import { TLink } from "data/menu";
@@ -12,7 +14,7 @@ import { useState, Fragment, useMemo } from "react";
 import Accordion from "../utils/Accordion";
 import Link from "../utils/Link";
 import { usePanel } from "context/Panel.context";
-import { useLazyQuery, useQuery } from "@apollo/client";
+import { useLazyQuery, useQuery, useMutation } from "@apollo/client";
 import { faDoorOpen } from "@fortawesome/pro-solid-svg-icons";
 import { GET_ALL_ROOMS } from "@graphql/room.graphql";
 import { SPACE_ICON } from "data/spaces";
@@ -20,6 +22,8 @@ import routes from "routes";
 import { useSpace } from "context/Space.context";
 import { MenuItem } from "utils/ui/accessibleMenu";
 import router from "next/router";
+import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
+import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
 
@@ -78,6 +82,10 @@ const LibraryMenu = (props: LibraryMenuProps) => {
 const RoomAccordion = ({ menu }: { menu: MenuItem }) => {
   const space = useSpace()?.space;
   const navigate = useNavigation();
+  const [requestingRoom, setRequestingRoom] = useState<
+    GetAllRoomsQuery["getAllSpaceRooms"][number] | null
+  >(null);
+
   const { data, loading } = useQuery(GET_ALL_ROOMS, {
     variables: {
       input: {
@@ -85,6 +93,9 @@ const RoomAccordion = ({ menu }: { menu: MenuItem }) => {
       },
     },
   });
+
+  const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
+
   const rooms = useMemo(
     () => data?.getAllSpaceRooms || [],
     [data?.getAllSpaceRooms],
@@ -96,8 +107,36 @@ const RoomAccordion = ({ menu }: { menu: MenuItem }) => {
   );
 
   const hasSubmenu = Boolean(isRooms);
+
+  const onJoinPrivateRoom = (notes: string) => {
+    onRequestPrivate({
+      variables: {
+        input: {
+          inviteType: InviteType.Room,
+          spaceId: requestingRoom?.spaceId?.slug!,
+          note: notes,
+          roomId: requestingRoom?.slug,
+        },
+      },
+      update: (cache) => {
+        cache.modify({
+          id: cache.identify({
+            __typename: requestingRoom?.__typename,
+            id: requestingRoom?._id,
+          }),
+          fields: {
+            accessStatus() {
+              return AccessStatus.Pending;
+            },
+          },
+        });
+      },
+    });
+  };
+
   const onRoomEnter = (room: GetAllRoomsQuery["getAllSpaceRooms"][number]) => {
-    if (!room.accessStatus) return;
+    console.log("room", room);
+    if (!room.accessStatus) return setRequestingRoom(room);
     if (room.accessStatus === InviteStatusType.Accepted) {
       router.push(
         navigate.toSpace({
@@ -110,36 +149,53 @@ const RoomAccordion = ({ menu }: { menu: MenuItem }) => {
   };
 
   return (
-    <Accordion
-      key={menu.link}
-      title={menu.title}
-      link={navigate.toSpace({
-        page: menu.link,
-        keepContext: true,
-        keepExistingSearchParams: true,
-      })}
-      icon={menu.icon}
-      hasSubmenu={hasSubmenu}
-      count={isRooms ? rooms.length : 0}
-      loadingSubmenu={loading}
-      submenu={
-        hasSubmenu
-          ? rooms.map((room) => {
-              const { accessStatus } = room;
-              return {
-                title: room.name,
-                icon: faDoorOpen,
-                link: `/rooms/${room.slug}/stream`,
-                // onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
-                //   e.preventDefault();
-                //   onRoomEnter(room);
-                // },
-              };
-            })
-          : []
-      }
-      onExpand={() => {}}
-    />
+    <Fragment>
+      <RequestAccess
+        name={requestingRoom?.name}
+        type="room"
+        show={requestingRoom !== null}
+        onSubmit={onJoinPrivateRoom}
+        hideModal={() => setRequestingRoom(null)}
+      />
+      <Accordion
+        key={menu.link}
+        title={menu.title}
+        link={navigate.toSpace({
+          page: menu.link,
+          keepContext: true,
+          keepExistingSearchParams: true,
+        })}
+        icon={menu.icon}
+        hasSubmenu={hasSubmenu}
+        count={isRooms ? rooms.length : 0}
+        loadingSubmenu={loading}
+        submenu={
+          hasSubmenu
+            ? rooms.map((room) => {
+                const { accessStatus } = room;
+                const hasAccess = accessStatus === InviteStatusType.Accepted;
+
+                return {
+                  title: room.name,
+                  icon: faDoorOpen,
+                  link: hasAccess ? `/rooms/${room.slug}/stream` : "",
+                  isSubmenu: true,
+                  ...(hasAccess
+                    ? {}
+                    : {
+                        onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+                          console.log("onClick", e);
+
+                          onRoomEnter(room);
+                        },
+                      }),
+                };
+              })
+            : []
+        }
+        onExpand={() => {}}
+      />
+    </Fragment>
   );
 };
 
