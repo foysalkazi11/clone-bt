@@ -61,6 +61,7 @@ import {
   MeetUsersTypeEnum,
   RoleAccessEnum,
 } from "@type/graphql";
+import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 
 type MeetupProps = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -300,6 +301,7 @@ const SingleMeetup = ({
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
   const { updateUserMeetupStatus } = useMeetupContext();
   const user = useUser();
+  const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
 
   // const duration = "";
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
@@ -482,7 +484,9 @@ const SingleMeetup = ({
             showMeetingDetailsViewPanel(meetup?.type, meetup?.id || "")
           }
         >
-          {meetup?.title}
+          {meetup?.type === AVMeetupType.Permalink
+            ? changeMeetupPermalinkTitle(meetup?.title)
+            : meetup?.title}
         </h3>
         <div className="flex items-center gap-2">
           {meetup.type === AVMeetupType.ScheduledMeeting && (

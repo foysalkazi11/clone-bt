@@ -45,7 +45,7 @@ const MeetupUserInfoBar = ({
       <div className={`${styles.meetupUserInfoBar__userName}`}>
         <Icon icon={state.isAudioEnabled ? faMicrophone : faMicrophoneSlash} />
         {/* <span>{state.participant?.name || state?.title}</span> */}
-        <span className="line-clamp-1">
+        <span className="truncate">
           {getUserName(userInfo)} {!userInfo?.userId && "| Guest"}
         </span>
       </div>

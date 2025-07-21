@@ -26,6 +26,7 @@ import { AVMeetupSession } from "@av-meetup-core/types";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import { formatMeetupTitle } from "utils/string/formatMeetupTitle";
+import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 
 const MeetupLanding = () => {
   const today = new Date();
@@ -45,6 +46,7 @@ const MeetupLanding = () => {
   const { handleJoinMeet, loading } = useJoinMeetup();
   const { slug: tenantId } = useTenant();
   const { checkAndRequestPermissions } = useMediaPermissionBanner();
+  const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
   useEffect(() => {
     checkAndRequestPermissions();
   }, [checkAndRequestPermissions]);
@@ -109,23 +111,28 @@ const MeetupLanding = () => {
         )}{" "}
       </span>
       <h1 className={styles.meetupLandingContainer__title}>
-        {formatMeetupTitle(meetup?.title || "")}
+        {meetup?.type === AVMeetupType.Permalink
+          ? changeMeetupPermalinkTitle(meetup?.title)
+          : meetup?.title || ""}
       </h1>
       <p className={styles.meetupLandingContainer__description}>
         {meetup?.description}
       </p>
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-gray-400 font-light italic">{name}</span>
+      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg flex-wrap">
         {image && (
           <img
             src={image}
-            alt="img"
-            width={24}
-            height={24}
-            className="object-cover rounded-full"
+            alt={`${name}'s profile`}
+            width={32}
+            height={32}
+            className="object-cover rounded-full border-2 border-white shadow-sm flex-shrink-0"
           />
         )}
-        <span className="text-sm text-gray-400 font-light italic">{email}</span>
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
+          <span className="text-sm font-medium text-gray-700">{name}</span>
+          <span className="text-xs text-gray-500">•</span>
+          <span className="text-xs text-gray-500 truncate">{email}</span>
+        </div>
       </div>
       {meetup?.session?.startedAt && (
         <div
