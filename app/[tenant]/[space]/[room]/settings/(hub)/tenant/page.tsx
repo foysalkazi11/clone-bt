@@ -9,7 +9,7 @@ import routes from "routes";
 import TenantProfile from "./partials/profile/TenantProfile.component";
 import Subscription from "./partials/subscription/Subscription.compoent";
 import RoleAccessSettings from "./partials/integrations/RoleAccessSettings.component";
-const Menu = ["Profile", "Subscription", "Integrations"] as const;
+const Menu = ["Profile", "Subscription", "Roles"] as const;
 
 const TenantPage = ({ params }: PageProps) => {
   const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("Profile");
@@ -39,7 +39,7 @@ const TenantPage = ({ params }: PageProps) => {
         <TabContent id="Subscription" value={tabValue} className="mt-12">
           <Subscription />
         </TabContent>
-        <TabContent id="Integrations" value={tabValue} className="mt-12">
+        <TabContent id="Roles" value={tabValue} className="mt-12">
           <RoleAccessSettings />
         </TabContent>
       </TabMenu>

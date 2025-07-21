@@ -56,8 +56,15 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
             <Contents />
           ) : (
             <Fragment>
-              <div className={styles.feed__imageBox}>
+              {banner && (
                 <div
+                  className="relative h-[300px] bg-cover bg-center transition-all duration-1000 flex-shrink-0"
+                  style={{
+                    backgroundImage: `url(${banner})`,
+                  }}
+                />
+              )}
+              {/* <div
                   className={styles.feed__imageBlurBox}
                   style={{
                     backgroundImage: `url(${banner})`,
@@ -78,8 +85,8 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
                       img.style.display = "none";
                     }
                   }}
-                />
-              </div>
+                /> */}
+
               <SpaceThread key="Thread" />
             </Fragment>
           )}
