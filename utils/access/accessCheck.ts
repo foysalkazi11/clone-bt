@@ -12,6 +12,7 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
   {
     entityAccess: {
       library: {
+        canSendAdminMessage: RoleAccessEnum.Na,
         apps: RoleAccessEnum.Na,
         directMessages: RoleAccessEnum.Na,
         shareScreen: RoleAccessEnum.Na,
@@ -68,6 +69,7 @@ export const defaultUserAccess: GetMyAccessInfoGlobalQuery["getMyAccessInfoGloba
     tenantAccess: {
       hubAccess: {
         library: {
+          canSendAdminMessage: RoleAccessEnum.Na,
           apps: RoleAccessEnum.Na,
           directMessages: RoleAccessEnum.Na,
           shareScreen: RoleAccessEnum.Na,

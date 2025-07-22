@@ -60,7 +60,11 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
   const [editMessage] = useMutation(EDIT_POST);
 
   const handlePost = useCallback(
-    async (content: MessageContent, editId: string) => {
+    async (
+      content: MessageContent,
+      editId: string,
+      isAdminMessage?: boolean,
+    ) => {
       if (isEmpty(content)) return;
       const createdAt = getTimestamp();
       const optimisticPost: DirectMessageFragment = {
@@ -106,7 +110,7 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
           variables: {
             input: {
               chatId: selected.parent?.chatId,
-              isAdminMessage: true,
+              // isAdminMessage: isAdminMessage ?? false,
               space: spaceId,
               room: roomSlug,
               parentId: selected.parent?._id,

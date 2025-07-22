@@ -84,7 +84,11 @@ const usePostMessage = (
   const [editMessage] = useMutation(EDIT_POST);
 
   const handlePost = useCallback(
-    async (content: MessageContent, editId: string) => {
+    async (
+      content: MessageContent,
+      editId: string,
+      isAdminMessage?: boolean,
+    ) => {
       if (isEmpty(content)) return;
       // const createdAt = getTimestamp();
       const createdAt = new Date().toISOString();
@@ -174,6 +178,7 @@ const usePostMessage = (
               personalMessageId: chat ? id : "",
               ...content,
               files: removeTypenameAndId(content?.files),
+              isAdminMessage: isAdminMessage ?? false,
             },
           },
           // optimisticResponse: {
