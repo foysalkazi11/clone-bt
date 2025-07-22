@@ -12,6 +12,7 @@ import {
 } from "graphql/user.graphql";
 import styles from "./Admin.module.scss";
 import { uploadImage } from "utils/image/uploadImage";
+import notification from "library/notification";
 
 interface TAdmin {
   alias: string;
@@ -71,7 +72,6 @@ const Admin = () => {
       image = response?.data?.data?.file_url;
       setValue("profilePicture", response?.data?.data?.file_url);
     }
-    console.log(image);
     try {
       await updateAdminSettings({
         variables: {
@@ -87,7 +87,9 @@ const Admin = () => {
           },
         },
       });
+      notification("success", "Admin settings updated successfully");
     } catch (error) {
+      notification("error", "Error updating admin settings");
       console.error("Error updating admin settings:", error);
     } finally {
       setIsLoading(false);

@@ -54,6 +54,7 @@ import Toolbar from "./partials/Toolbar";
 import { getMediaType } from "./partials/Toolbar/_File";
 import { useUser } from "context/Auth.context";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import AdminMessageToggle from "./partials/AdminMessageToggle";
 
 export interface MessageContent {
   content: string;
@@ -63,12 +64,17 @@ export interface MessageContent {
   isPrivate: boolean;
   privateMessageReceivers: string[];
   plainContent: string;
+  isAdminMessage: boolean;
 }
 interface DocumentEditorProps {
   id?: string;
   draftKeys?: string[];
   placeholder?: string;
-  onClick: (content: MessageContent, editId: string) => void;
+  onClick: (
+    content: MessageContent,
+    editId: string,
+    isAdminMessage: boolean,
+  ) => void;
   loading?: boolean;
 }
 
@@ -89,6 +95,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na ||
       currentLibraryAccess?.stream?.messages === RoleAccessEnum.Read ||
       currentLibraryAccess?.stream?.messages === RoleAccessEnum.Edit;
+    const [isAdminMessage, setIsAdminMessage] = useState(false);
 
     // const { contents, setContents, onContentsUpload } = useContents(id);
     const [contents, setContents] = useState<ContentFragment[]>([]);
@@ -343,8 +350,10 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           isPrivate: privateMentions.length > 0,
           privateMessageReceivers: privateMentions,
           plainContent,
+          isAdminMessage: isAdminMessage,
         },
         editId,
+        isAdminMessage,
       );
       localStorage.removeItem("tiptap:" + draftKey);
       setHeight(initialHeight);
@@ -400,6 +409,14 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               onClick={() => !editor.isFocused && editor.chain().focus()}
               // Remove onKeyDown from here since we handle it in editorProps
             />
+            {/* Admin message toggle */}
+            {currentLibraryAccess?.canSendAdminMessage !==
+              RoleAccessEnum.Na && (
+              <AdminMessageToggle
+                isAdminMessage={isAdminMessage}
+                setIsAdminMessage={setIsAdminMessage}
+              />
+            )}
             {contents?.length ? (
               <section className={styles.images}>
                 {contents.map((content, idx) => (

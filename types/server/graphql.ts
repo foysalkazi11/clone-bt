@@ -2327,6 +2327,7 @@ export type LibraryAccessControlInput = {
 export type LibraryAccessControlType = {
   __typename?: "LibraryAccessControlType";
   apps: RoleAccessEnum;
+  canSendAdminMessage?: Maybe<RoleAccessEnum>;
   directMessages: RoleAccessEnum;
   meetups: MeetupAccessControlType;
   participants: RoleAccessEnum;
@@ -2988,6 +2989,7 @@ export type Message = ICommonMessage & {
   mediaInfo?: Maybe<BasicMediaDataType>;
   meetInfo?: Maybe<BasicMeetup>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
+  messageAsAdmin?: Maybe<Scalars["Boolean"]["output"]>;
   messageType?: Maybe<Scalars["String"]["output"]>;
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
@@ -3058,6 +3060,7 @@ export type MessageInput = {
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   /**   images: [ImageInput] */
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  messageAsAdmin?: InputMaybe<Scalars["Boolean"]["input"]>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   personalMessageId?: InputMaybe<Scalars["ID"]["input"]>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
@@ -18293,6 +18296,7 @@ export type SpaceAccessFragment = {
 export type LibraryAccessFragment = {
   __typename?: "LibraryAccessControlType";
   apps: RoleAccessEnum;
+  canSendAdminMessage?: RoleAccessEnum | null;
   directMessages: RoleAccessEnum;
   participants: RoleAccessEnum;
   rooms: RoleAccessEnum;
@@ -18599,6 +18603,7 @@ export type GetMyAccessInfoGlobalQuery = {
       library: {
         __typename?: "LibraryAccessControlType";
         apps: RoleAccessEnum;
+        canSendAdminMessage?: RoleAccessEnum | null;
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
@@ -18665,6 +18670,7 @@ export type GetMyAccessInfoGlobalQuery = {
         library: {
           __typename?: "LibraryAccessControlType";
           apps: RoleAccessEnum;
+          canSendAdminMessage?: RoleAccessEnum | null;
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
@@ -18740,6 +18746,7 @@ export type GetARoleAccessInfoGlobalQuery = {
       library: {
         __typename?: "LibraryAccessControlType";
         apps: RoleAccessEnum;
+        canSendAdminMessage?: RoleAccessEnum | null;
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
@@ -18806,6 +18813,7 @@ export type GetARoleAccessInfoGlobalQuery = {
         library: {
           __typename?: "LibraryAccessControlType";
           apps: RoleAccessEnum;
+          canSendAdminMessage?: RoleAccessEnum | null;
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
@@ -18881,6 +18889,7 @@ export type UpdateRoleAccessInfoMutation = {
       library: {
         __typename?: "LibraryAccessControlType";
         apps: RoleAccessEnum;
+        canSendAdminMessage?: RoleAccessEnum | null;
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
@@ -18947,6 +18956,7 @@ export type UpdateRoleAccessInfoMutation = {
         library: {
           __typename?: "LibraryAccessControlType";
           apps: RoleAccessEnum;
+          canSendAdminMessage?: RoleAccessEnum | null;
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
@@ -23045,6 +23055,10 @@ export const LibraryAccessFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "apps" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "canSendAdminMessage" },
+          },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -50709,6 +50723,10 @@ export const GetMyAccessInfoGlobalDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "apps" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "canSendAdminMessage" },
+          },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -50994,6 +51012,10 @@ export const GetARoleAccessInfoGlobalDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "apps" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "canSendAdminMessage" },
+          },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -51279,6 +51301,10 @@ export const UpdateRoleAccessInfoDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "apps" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "canSendAdminMessage" },
+          },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
