@@ -214,10 +214,10 @@ type Documents = {
   "\n  mutation CreateTask($input: CreateNewTaskInput!) {\n    createNewTask(input: $input) {\n      ...Task\n    }\n  }\n": typeof types.CreateTaskDocument;
   "\n  mutation EditATask($input: EditATask!) {\n    editATask(input: $input) {\n      ...Task\n    }\n  }\n": typeof types.EditATaskDocument;
   "\n  mutation DeleteTask($taskId: ID!) {\n    removeATask(taskId: $taskId)\n  }\n": typeof types.DeleteTaskDocument;
-  "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n": typeof types.RelatedTaskFragmentDoc;
+  "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    storyId\n    relation\n    status\n    taskType\n    title\n  }\n": typeof types.RelatedTaskFragmentDoc;
   "\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n": typeof types.RelatedTasksDocument;
   "\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n": typeof types.CreateNewTaskRelationDocument;
-  "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n": typeof types.GetAllEntitiesDocument;
+  "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      storyId\n      status\n      taskType\n      title\n      _id\n    }\n  }\n": typeof types.GetAllEntitiesDocument;
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n": typeof types.CreateTenantDocument;
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n": typeof types.CreateNewTenantUserDocument;
   "\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      description\n    }\n  }\n": typeof types.TenantGlobalInfoDocument;
@@ -265,6 +265,8 @@ type Documents = {
   "query GetARoleAccessInfoGlobal($input: GetARoleAccessInput!) {\n  getARoleAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}": typeof types.GetARoleAccessInfoGlobalDocument;
   "mutation UpdateRoleAccessInfo($input: UpdateRoleAccessInput!) {\n  updateRoleAccessInfo(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}": typeof types.UpdateRoleAccessInfoDocument;
   "query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}": typeof types.GetRoleListDocument;
+  "query GetAdminRoleSettings($input: GetAdminRoleSettings!) {\n  getAdminRoleSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}": typeof types.GetAdminRoleSettingsDocument;
+  "mutation UpdateAdminSettings($input: UpdateAdminSettings!) {\n  updateAdminSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}": typeof types.UpdateAdminSettingsDocument;
 };
 const documents: Documents = {
   "\n  query Breadcrumb($space: String!, $room: String, $meetup: ID, $bRoom: ID, $chatId: String) {\n    getBreadCrumb(\n      input: { space: $space, room: $room, meetUp: $meetup, bRoom: $bRoom, chatId: $chatId }\n    ) {\n      space {\n        name\n        slug\n        spaceType\n      }\n      room {\n        name\n        slug\n      }\n      meetup {\n        slug\n        name\n      }\n      bRoom {\n        slug\n        name\n      }\n      chatUserName\n    }\n  }\n":
@@ -667,13 +669,13 @@ const documents: Documents = {
     types.EditATaskDocument,
   "\n  mutation DeleteTask($taskId: ID!) {\n    removeATask(taskId: $taskId)\n  }\n":
     types.DeleteTaskDocument,
-  "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n":
+  "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    storyId\n    relation\n    status\n    taskType\n    title\n  }\n":
     types.RelatedTaskFragmentDoc,
   "\n  query RelatedTasks($sourceId: ID!) {\n    getAllRelatedEntities(sourceId: $sourceId) {\n      ...RelatedTask\n    }\n  }\n":
     types.RelatedTasksDocument,
   "\n  mutation CreateNewTaskRelation($input: CreateTaskRelationshipInput!) {\n    createNewTaskRelation(input: $input) {\n      ...RelatedTask\n    }\n  }\n":
     types.CreateNewTaskRelationDocument,
-  "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n":
+  "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      storyId\n      status\n      taskType\n      title\n      _id\n    }\n  }\n":
     types.GetAllEntitiesDocument,
   "\n  mutation CreateTenant($input: CreateNewTenantInput!) {\n    createNewTenant(input: $input) {\n      ownerInfo {\n        _id\n        displayName\n        email\n        image\n        role\n      }\n    }\n  }\n":
     types.CreateTenantDocument,
@@ -769,6 +771,10 @@ const documents: Documents = {
     types.UpdateRoleAccessInfoDocument,
   "query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}":
     types.GetRoleListDocument,
+  "query GetAdminRoleSettings($input: GetAdminRoleSettings!) {\n  getAdminRoleSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}":
+    types.GetAdminRoleSettingsDocument,
+  "mutation UpdateAdminSettings($input: UpdateAdminSettings!) {\n  updateAdminSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}":
+    types.UpdateAdminSettingsDocument,
 };
 
 /**
@@ -1989,8 +1995,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n",
-): (typeof documents)["\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    id\n    relation\n    status\n    taskType\n    title\n  }\n"];
+  source: "\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    storyId\n    relation\n    status\n    taskType\n    title\n  }\n",
+): (typeof documents)["\n  fragment RelatedTask on RelatedTaskData {\n    _id\n    storyId\n    relation\n    status\n    taskType\n    title\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -2007,8 +2013,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n",
-): (typeof documents)["\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      id\n      status\n      taskType\n      title\n      _id\n    }\n  }\n"];
+  source: "\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      storyId\n      status\n      taskType\n      title\n      _id\n    }\n  }\n",
+): (typeof documents)["\n  query GetAllEntities($input: GetAllEntitiesInput!) {\n    getAllEntities(input: $input) {\n      storyId\n      status\n      taskType\n      title\n      _id\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -2291,6 +2297,18 @@ export function gql(
 export function gql(
   source: "query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}",
 ): (typeof documents)["query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "query GetAdminRoleSettings($input: GetAdminRoleSettings!) {\n  getAdminRoleSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}",
+): (typeof documents)["query GetAdminRoleSettings($input: GetAdminRoleSettings!) {\n  getAdminRoleSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "mutation UpdateAdminSettings($input: UpdateAdminSettings!) {\n  updateAdminSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}",
+): (typeof documents)["mutation UpdateAdminSettings($input: UpdateAdminSettings!) {\n  updateAdminSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}"];
 
 export function gql(source: string) {
   return (documents as any)[source] ?? {};
