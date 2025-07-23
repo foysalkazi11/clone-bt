@@ -57,7 +57,6 @@ const InvitePanel = (props: InvitePanelProps) => {
   const { tenant, space: spaceSlug, room } = useParams<Params>();
 
   const space = defaultSpace || spaceSlug;
-  console.log(space);
   const [type, setType] = useState<"People" | "Groups">("People");
   const [show, setShow] = showState;
   const [showSuggestion, setShowSuggestion] = useState(false);

@@ -47,9 +47,7 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import ParticipantList from "./partials/participantList/ParticipantList.component";
 import CollectionList from "./partials/groupList/GroupList.component";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
-import InvitePanel, {
-  User,
-} from "../../../participants/members/partials/invite/InvitePanel";
+import { User } from "../../../participants/members/partials/invite/InvitePanel";
 import { SPACE_USER_TYPE } from "data/users";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus } from "@fortawesome/pro-solid-svg-icons";

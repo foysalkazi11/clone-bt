@@ -193,7 +193,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
 
   const accessibleMenu = React.useCallback(
     (menuItems: MenuItem[], menuType: MenuType = "library") => {
-      console.log({ currentUserAccess });
+      // console.log({ currentUserAccess });
 
       const hasAccess = (title: string): boolean => {
         // Get the appropriate access object based on menuType and isHome

@@ -16,6 +16,8 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "library/notification";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
+import useGetUserRole from "hooks/api/user/useGetUserRole";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
 const userSchema = z.object({
   firstName: z.string().optional().nullable(),
@@ -121,17 +123,28 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
   };
 
   let dropdownOptions: Option[] = TENANT_USER_TYPE;
+  const { data: userRoleData } = useGetUserRole();
+  const roles =
+    userRoleData?.getRoleList
+      ?.filter((role) => role !== RoleType.All)
+      .map((role) => ({
+        id:
+          role === RoleType.GuestUser
+            ? "Guest User"
+            : capitalizeFirstLetter(role.toLowerCase()),
+        value: role,
+      })) || [];
 
   if (tenant && space && roomId) {
-    dropdownOptions = SPACE_USER_TYPE;
+    dropdownOptions = roles;
   } else if (tenant && space) {
     if (space === "home") {
-      dropdownOptions = TENANT_USER_TYPE;
+      dropdownOptions = roles;
     } else {
-      dropdownOptions = SPACE_USER_TYPE;
+      dropdownOptions = roles;
     }
   } else {
-    dropdownOptions = TENANT_USER_TYPE;
+    dropdownOptions = roles;
   }
 
   const isMd = useMediaQuery("md");
