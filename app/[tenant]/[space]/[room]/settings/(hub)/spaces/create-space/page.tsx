@@ -158,6 +158,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                 description: data?.description,
                 spaceType: data.spaceType,
                 meetupSolutions: solutions,
+                //spaceAccess: data.spaceAccess,
                 // groupIds,
                 // userIds,
               },
@@ -178,6 +179,7 @@ const CreateSpace = ({ searchParams, params }: PageProps) => {
                 message: "",
                 userId: user._id,
               })),
+              spaceAccess: data.spaceAccess,
             },
           },
           optimisticResponse: {

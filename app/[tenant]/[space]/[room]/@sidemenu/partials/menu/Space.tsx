@@ -338,6 +338,9 @@ const RoomAccordion = (space: MySpace) => {
       submenu={
         hasSubmenu
           ? data?.getAllSpaceRooms.map((room) => ({
+              isPrivate:
+                room.hubSettingInfo?.settings?.spaceAccess ===
+                SpaceAccessEnum.Private,
               title: room.name,
               icon: faDoorOpen,
               link: `/rooms/${room.slug}/stream`,
