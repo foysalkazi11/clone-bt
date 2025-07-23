@@ -17,6 +17,8 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import MeetupTimerDuration from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
 import useJoinMeetup from "../../../../../../[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 import { AVMeetup } from "@av-meetup-core/types";
+import { AVMeetupType } from "@av-meetup-core/enums";
+import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 
 interface HeaderProps {
   params: Params;
@@ -34,6 +36,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
   const { meetupId, currentMeetups, userMeetupStatus, isMeetup } =
     useMeetupContext();
   const { currentMeetup } = currentMeetups;
+  const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
 
   const timeStamp = React.useMemo(() => {
     return (
@@ -105,7 +108,9 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
                     : "100%",
                 }}
               >
-                {currentMeetup?.title}
+                {currentMeetup?.type === AVMeetupType?.Permalink
+                  ? changeMeetupPermalinkTitle(currentMeetup?.title)
+                  : currentMeetup?.title}
               </h2>
             </div>
             <MeetupTimerDuration
