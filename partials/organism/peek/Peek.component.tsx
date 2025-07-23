@@ -123,7 +123,10 @@ const Peek = ({
   );
 
   return (
-    <div className="w-full max-w-lg h-auto flex flex-col border border-gray-200 rounded-md p-5">
+    <div
+      className="w-full max-w-lg h-auto flex flex-col border border-gray-200 rounded-md p-5"
+      style={{ minWidth: "25rem" }}
+    >
       <div className="flex items-center justify-between gap-2 mb-5">
         <span className="text-sm"> Participants : {participants?.length}</span>
         <div className="flex items-center gap-2">
