@@ -67,6 +67,7 @@ export type TLink = {
   icon: TFontawesomeIcon;
   iconSolid?: TFontawesomeIcon;
   size?: number;
+  isPrivate?: boolean;
   submenu?: TLink[];
 };
 

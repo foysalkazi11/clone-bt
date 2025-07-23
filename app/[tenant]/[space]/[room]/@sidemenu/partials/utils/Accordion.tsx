@@ -3,20 +3,12 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { TLink } from "data/menu";
 import React, { Fragment, useState } from "react";
-
 import styles from "../Sidemenu.module.scss";
 import Anchor from "@atomic/atoms/Anchor/Anchor.component";
-import { faComments } from "@fortawesome/pro-regular-svg-icons";
-import {
-  faAt,
-  faComma,
-  faLayerGroup,
-  faThumbTack,
-} from "@fortawesome/pro-light-svg-icons";
-import { useRouter } from "next-nprogress-bar";
 import Link from "./Link";
 import useNavigation from "hooks/useNavigation";
 import { usePanel } from "context/Panel.context";
+import { faLock } from "@fortawesome/pro-solid-svg-icons";
 
 interface AccordionProps extends TLink {
   /** To distinguish if it is a submenu */
@@ -32,6 +24,8 @@ interface AccordionProps extends TLink {
   /** Custom onClick handler */
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   onExpand?: () => void;
+  /** To distinguish if it is a private menu */
+  isPrivate?: boolean;
 }
 const Accordion = (props: AccordionProps) => {
   const {
@@ -45,6 +39,7 @@ const Accordion = (props: AccordionProps) => {
     link,
     onClick,
     onExpand,
+    isPrivate,
   } = props;
   const [isExpanded, setIsExpanded] = useState(false);
   const navigate = useNavigation();
@@ -101,7 +96,10 @@ const Accordion = (props: AccordionProps) => {
           icon={icon}
           size={isSubmenu ? 16 : 20}
         />
-        <h4>{title}</h4>
+        <h4>
+          {title}{" "}
+          {isPrivate && <Icon icon={faLock} size={12} className="ml-1" />}
+        </h4>
         {!isSubmenu && (hasSubmenu || (submenu && submenu.length > 0)) && (
           <button
             className={`rounded-full p-1 ${styles.link__submenu}`}
@@ -133,6 +131,7 @@ const Accordion = (props: AccordionProps) => {
                   <Accordion
                     {...menu}
                     isSubmenu
+                    isPrivate={menu?.isPrivate}
                     link={
                       menu.link
                         ? navigate.toSpace({
