@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { useSpace } from "context/Space.context";
 import { useMutation } from "@apollo/client";
 import { DELETE_SPACE, EDIT_SPACE } from "@graphql/space.graphql";
@@ -11,13 +11,17 @@ import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.comp
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
+import RoleAccessSettings from "../../(hub)/tenant/partials/integrations/RoleAccessSettings.component";
+
+const Menu = ["Profile", "Roles"] as const;
 
 const SpaceProfile = ({ params }: PageProps) => {
   const { space } = useSpace();
   // const [show, setShow] = React.useState(false);
   const router = useRouter();
   const navigate = useNavigation();
-
+  const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("Profile");
   const [changeSettings, { loading: editSpaceLoading }] =
     useMutation(EDIT_SPACE);
   const [removeASpace, { loading: spaceDeleteLoading }] =
@@ -78,7 +82,22 @@ const SpaceProfile = ({ params }: PageProps) => {
         middleText: updateProfileProps.headerTitle,
       }}
     >
-      <ProfileSettings {...updateProfileProps} />
+      <TabMenu
+        fluid
+        className="mt-5 ml-5 mr-5"
+        variant="outlined"
+        size="normal"
+        menus={Menu}
+        value={tabValue}
+        setTabValue={setTabValue}
+      >
+        <TabContent id="Profile" value={tabValue} className="mt-12">
+          <ProfileSettings {...updateProfileProps} />
+        </TabContent>
+        <TabContent id="Roles" value={tabValue} className="mt-12">
+          <RoleAccessSettings />
+        </TabContent>
+      </TabMenu>
     </SettingPageWrapper>
   );
 };
