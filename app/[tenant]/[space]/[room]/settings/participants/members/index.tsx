@@ -344,7 +344,7 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
   // if (params?.space !== "home") {
   //   inviteListRoute = inviteListRoute + `?space=${params.space}`;
   // }
-  console.log(showInvitePanel);
+  // console.log(showInvitePanel);
 
   const isMd = useMediaQuery("md");
   return (
@@ -440,7 +440,7 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
       </div>
       <InvitePanel
         showState={[showInvitePanel, setShowInvitePanel]}
-        {...getInvitePanelInfo(params)}
+        {...getInvitePanelInfo(params, usrRoleData?.getRoleList || [])}
       />
       <AbsolutePanelPanel
         open={isOpenFilterPanel}
@@ -487,33 +487,45 @@ const Participants = ({ moreMenu = "" }: ParticipantsProps) => {
   );
 };
 
-function getInvitePanelInfo(params: Params): {
+function getInvitePanelInfo(
+  params: Params,
+  userRole: RoleType[],
+): {
   emailOnly: boolean;
   usersOnly: boolean;
   inviteType: InviteType;
   roles: UserType[];
 } {
   const { space, room } = params;
+  const roles = userRole
+    ?.filter((role) => role !== RoleType.All)
+    .map((role) => ({
+      id:
+        role === RoleType.GuestUser
+          ? "Guest User"
+          : capitalizeFirstLetter(role.toLowerCase()),
+      value: role,
+    }));
   if (space === "home") {
     return {
       emailOnly: true,
       usersOnly: true,
       inviteType: InviteType.Tenant,
-      roles: TENANT_USER_TYPE,
+      roles,
     };
   } else if (space !== "home" && room === "room") {
     return {
       emailOnly: false,
       usersOnly: false,
       inviteType: InviteType.Space,
-      roles: SPACE_USER_TYPE,
+      roles,
     };
   } else {
     return {
       emailOnly: false,
       usersOnly: false,
       inviteType: InviteType.Room,
-      roles: ROOM_USER_TYPE,
+      roles,
     };
   }
 }
