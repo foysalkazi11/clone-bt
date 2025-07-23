@@ -6,12 +6,16 @@ import ProfileSettings, {
   TEditableObject,
 } from "@atomic/templates/profileSettings/ProfileSettings.component";
 import { DELETE_ROOM, EDIT_ROOM, GET_ROOM } from "@graphql/room.graphql";
-import React from "react";
+import React, { useState } from "react";
 import { faCircleUser } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
+import RoleAccessSettings from "../../(hub)/tenant/partials/integrations/RoleAccessSettings.component";
+
+const Menu = ["Profile", "Roles"] as const;
 
 const RoomProfile = () => {
   const { name, description, roomImage, discoveryImage, spaceId, slug, _id } =
@@ -23,7 +27,7 @@ const RoomProfile = () => {
   const [deleteRoom, { loading: deleteRoomLoading }] = useMutation(DELETE_ROOM);
   const router = useRouter();
   const navigate = useNavigation();
-
+  const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("Profile");
   const onDeleteRoom = React.useCallback(async () => {
     try {
       await deleteRoom({
@@ -122,7 +126,22 @@ const RoomProfile = () => {
         middleText: updateProfileProps.headerTitle,
       }}
     >
-      <ProfileSettings {...updateProfileProps} />
+      <TabMenu
+        fluid
+        className="mt-5 ml-5 mr-5"
+        variant="outlined"
+        size="normal"
+        menus={Menu}
+        value={tabValue}
+        setTabValue={setTabValue}
+      >
+        <TabContent id="Profile" value={tabValue} className="mt-12">
+          <ProfileSettings {...updateProfileProps} />
+        </TabContent>
+        <TabContent id="Roles" value={tabValue} className="mt-12">
+          <RoleAccessSettings />
+        </TabContent>
+      </TabMenu>
     </SettingPageWrapper>
   );
 };
