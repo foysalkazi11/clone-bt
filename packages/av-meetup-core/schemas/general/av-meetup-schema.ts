@@ -131,3 +131,41 @@ export const AV_MEETUP_GQL_SCHEMA = `
   ${AV_MEETUP_SESSION_GQL_SCHEMA}
   }
 `.trim();
+
+export const UPCOMING_MEETUP_GQL_SCHEMA = `
+  id
+  _id
+  title
+  description
+  participants{
+    firstName
+    email
+  }
+  status
+  startTime
+  endTime
+  duration
+  durationUnit
+  spaceId
+  roomId
+  type
+  everyone
+  recurring
+  status
+  recurrence{
+    interval
+    endDate
+  }
+  waitingRoom{
+    participantsType
+  }
+  
+  session{
+    _id
+  }
+  
+  occurrences {
+    date
+    status
+  }
+`.trim();
