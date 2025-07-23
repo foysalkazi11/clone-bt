@@ -70,7 +70,6 @@
     width: 100%;
     height: auto;
     display: flex;
-    // align-items: center;
     justify-content: center;
     gap: 1.25rem;
     margin-top: 1.25rem;
@@ -84,7 +83,6 @@
     width: 100%;
     max-width: 31.25rem;
     height: auto;
-
     padding: 1.25rem;
     border: 1px solid var(--border);
     border-radius: 0.3125rem;
@@ -93,8 +91,18 @@
   &__previewTitle {
     font-size: 1.3125rem;
     color: var(--foreground-dark);
-    // padding-bottom: 1.25rem;
     text-align: center;
     font-weight: 600;
   }
+}
+
+.mobileTabs {
+  width: 100%;
+  max-width: 31.25rem;
+  margin: 0 auto;
+}
+
+.tabContent {
+  margin-top: 1.25rem;
+  width: 100%;
 }

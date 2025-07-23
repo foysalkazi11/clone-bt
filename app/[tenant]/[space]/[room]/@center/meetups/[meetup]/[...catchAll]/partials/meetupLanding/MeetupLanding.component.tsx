@@ -1,6 +1,6 @@
 "use client";
 import { format } from "date-fns";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./MeetupLanding.module.scss";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
@@ -27,6 +27,8 @@ import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
 import { formatMeetupTitle } from "utils/string/formatMeetupTitle";
 import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
+import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
+import { useMediaQuery } from "hooks/interface/useMediaQuery";
 
 const MeetupLanding = () => {
   const today = new Date();
@@ -36,6 +38,8 @@ const MeetupLanding = () => {
   const router = useRouter();
   const { tenant } = useParams();
   const pathname = usePathname();
+  const isTablet = useMediaQuery("lg");
+  const [activeTab, setActiveTab] = useState("Mirror");
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
   // const currentMeetup = React.useMemo(
   //   () => currentMeetups?.findMeetup(meetupId),
@@ -101,6 +105,8 @@ const MeetupLanding = () => {
     }
   };
 
+  const tabs = ["Mirror", "Participants"];
+
   return (
     <div className={styles.meetupLandingContainer}>
       <span className={styles.meetupLandingContainer__todayDate}>
@@ -145,47 +151,71 @@ const MeetupLanding = () => {
         <MeetupButton
           butText="Enter Meetup"
           onClick={handleJoinMeetup}
-          // className="mb-5"
           variant={"primaryContain"}
           loading={loading}
         />
+      </div>
 
-        {/* <Button disabled={loading} onClick={handleJoinMeetup} butSize="lg">
-          <div className="flex items-center gap-2">
-            <span>Enter Meetup</span>
-            {loading ? (
-              <Spinner variant="white" size={20} />
-            ) : (
-              <Icon icon={faCircleChevronRight} size={20} />
-            )}
-          </div>
-        </Button> */}
-      </div>
-      {/* <MeetupButton
-        className={styles.meetupLandingContainer__joinBtn}
-        butText="Enter Meetup"
-        onClick={handleJoinMeet}
-        loading={loading}
-        variant="primary"
-      /> */}
-      <div className={styles.meetupLandingContainer__contentContainer}>
-        <div className={styles.meetupLandingContainer__previewContainer}>
-          <div className="flex items-center justify-center gap-1 pb-2">
-            <IconButton icon={faMagnifyingGlass} variant="secondaryLight" />
-            <h2 className={styles.meetupLandingContainer__previewTitle}>
-              Mirror
-            </h2>
-          </div>
-          <PreviewProvider>
-            <Mirror showJoinButton={false} />
-          </PreviewProvider>
+      {isTablet ? (
+        <div className={styles.meetupLandingContainer__contentContainer}>
+          <TabMenu
+            menus={tabs}
+            value={activeTab}
+            setTabValue={setActiveTab}
+            variant="outlined"
+            size="normal"
+            fluid
+            className={styles.mobileTabs}
+          >
+            <div className={styles.tabContent}>
+              <TabContent id="Mirror" value={activeTab}>
+                <div
+                  className={styles.meetupLandingContainer__previewContainer}
+                >
+                  <div className="flex items-center justify-center gap-1 pb-2">
+                    <IconButton
+                      icon={faMagnifyingGlass}
+                      variant="secondaryLight"
+                    />
+                    <h2 className={styles.meetupLandingContainer__previewTitle}>
+                      Mirror
+                    </h2>
+                  </div>
+                  <PreviewProvider>
+                    <Mirror showJoinButton={false} />
+                  </PreviewProvider>
+                </div>
+              </TabContent>
+              <TabContent id="Participants" value={activeTab}>
+                {meetupId && (
+                  <PeekProvider tenantId={tenantId}>
+                    <Picked meetupId={meetupId} />
+                  </PeekProvider>
+                )}
+              </TabContent>
+            </div>
+          </TabMenu>
         </div>
-        {meetupId ? (
-          <PeekProvider tenantId={tenantId}>
-            <Picked meetupId={meetupId} />
-          </PeekProvider>
-        ) : null}
-      </div>
+      ) : (
+        <div className={styles.meetupLandingContainer__contentContainer}>
+          <div className={styles.meetupLandingContainer__previewContainer}>
+            <div className="flex items-center justify-center gap-1 pb-2">
+              <IconButton icon={faMagnifyingGlass} variant="secondaryLight" />
+              <h2 className={styles.meetupLandingContainer__previewTitle}>
+                Mirror
+              </h2>
+            </div>
+            <PreviewProvider>
+              <Mirror showJoinButton={false} />
+            </PreviewProvider>
+          </div>
+          {meetupId ? (
+            <PeekProvider tenantId={tenantId}>
+              <Picked meetupId={meetupId} />
+            </PeekProvider>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 };

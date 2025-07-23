@@ -109,7 +109,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
                 }}
               >
                 {currentMeetup?.type === AVMeetupType?.Permalink
-                  ? changeMeetupPermalinkTitle(currentMeetup?.title)
+                  ? currentMeetup?.title?.split("-")[0] || currentMeetup?.title
                   : currentMeetup?.title}
               </h2>
             </div>
