@@ -2313,6 +2313,7 @@ export type LeaveASpaceInput = {
 
 export type LibraryAccessControlInput = {
   apps: RoleAccessEnum;
+  canSendAdminMessage?: InputMaybe<RoleAccessEnum>;
   directMessages: RoleAccessEnum;
   meetups: MeetupAccessControlInput;
   participants: RoleAccessEnum;
@@ -11365,6 +11366,7 @@ export type UserMessagesQuery = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -11381,6 +11383,7 @@ export type UserMessagesQuery = {
         senderId?: string | null;
         chatId?: string | null;
         isPrivate?: boolean | null;
+        messageAsAdmin?: boolean | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -11397,6 +11400,7 @@ export type UserMessagesQuery = {
           firstName?: string | null;
           lastName?: string | null;
           isInMeet?: boolean | null;
+          image?: string | null;
         } | null;
         receiverInfo?: {
           __typename?: "UserProfile";
@@ -11558,6 +11562,7 @@ export type UserMessagesQuery = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -15342,6 +15347,7 @@ export type SpaceMessageQuery = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -15358,6 +15364,7 @@ export type SpaceMessageQuery = {
         senderId?: string | null;
         chatId?: string | null;
         isPrivate?: boolean | null;
+        messageAsAdmin?: boolean | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -15374,6 +15381,7 @@ export type SpaceMessageQuery = {
           firstName?: string | null;
           lastName?: string | null;
           isInMeet?: boolean | null;
+          image?: string | null;
         } | null;
         receiverInfo?: {
           __typename?: "UserProfile";
@@ -15535,6 +15543,7 @@ export type SpaceMessageQuery = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -15753,6 +15762,7 @@ export type SpaceMessageGlobalQuery = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -15769,6 +15779,7 @@ export type SpaceMessageGlobalQuery = {
         senderId?: string | null;
         chatId?: string | null;
         isPrivate?: boolean | null;
+        messageAsAdmin?: boolean | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -15785,6 +15796,7 @@ export type SpaceMessageGlobalQuery = {
           firstName?: string | null;
           lastName?: string | null;
           isInMeet?: boolean | null;
+          image?: string | null;
         } | null;
         receiverInfo?: {
           __typename?: "UserProfile";
@@ -15946,6 +15958,7 @@ export type SpaceMessageGlobalQuery = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -16117,6 +16130,7 @@ export type OnSpaceMessageSubscription = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -16133,6 +16147,7 @@ export type OnSpaceMessageSubscription = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -16149,6 +16164,7 @@ export type OnSpaceMessageSubscription = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -16310,6 +16326,7 @@ export type OnSpaceMessageSubscription = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -16476,6 +16493,7 @@ export type OnHubMessageSubscription = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -16492,6 +16510,7 @@ export type OnHubMessageSubscription = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -16508,6 +16527,7 @@ export type OnHubMessageSubscription = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -16669,6 +16689,7 @@ export type OnHubMessageSubscription = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -16834,6 +16855,7 @@ export type CreatePostMutation = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -16850,6 +16872,7 @@ export type CreatePostMutation = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -16866,6 +16889,7 @@ export type CreatePostMutation = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -17027,6 +17051,7 @@ export type CreatePostMutation = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -17192,6 +17217,7 @@ export type EditPostMutation = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -17208,6 +17234,7 @@ export type EditPostMutation = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -17224,6 +17251,7 @@ export type EditPostMutation = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -17385,6 +17413,7 @@ export type EditPostMutation = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -17598,6 +17627,7 @@ export type MessageFragmentFragment = {
   senderId?: string | null;
   chatId?: string | null;
   isPrivate?: boolean | null;
+  messageAsAdmin?: boolean | null;
   receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
@@ -17614,6 +17644,7 @@ export type MessageFragmentFragment = {
     firstName?: string | null;
     lastName?: string | null;
     isInMeet?: boolean | null;
+    image?: string | null;
   } | null;
   receiverInfo?: {
     __typename?: "UserProfile";
@@ -17772,6 +17803,7 @@ export type MessageFragment = {
   senderId?: string | null;
   chatId?: string | null;
   isPrivate?: boolean | null;
+  messageAsAdmin?: boolean | null;
   receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
@@ -17788,6 +17820,7 @@ export type MessageFragment = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -17804,6 +17837,7 @@ export type MessageFragment = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -17961,6 +17995,7 @@ export type MessageFragment = {
     firstName?: string | null;
     lastName?: string | null;
     isInMeet?: boolean | null;
+    image?: string | null;
   } | null;
   receiverInfo?: {
     __typename?: "UserProfile";
@@ -22126,6 +22161,7 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -22147,6 +22183,7 @@ export const MessageFragmentFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -22720,6 +22757,7 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -22741,6 +22779,7 @@ export const MessageFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -33840,6 +33879,7 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -33861,6 +33901,7 @@ export const UserMessagesDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -45826,6 +45867,7 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -45847,6 +45889,7 @@ export const SpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -46667,6 +46710,7 @@ export const SpaceMessageGlobalDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -46688,6 +46732,7 @@ export const SpaceMessageGlobalDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -47167,6 +47212,7 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -47188,6 +47234,7 @@ export const OnSpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -47673,6 +47720,7 @@ export const OnHubMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -47694,6 +47742,7 @@ export const OnHubMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -48154,6 +48203,7 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -48175,6 +48225,7 @@ export const CreatePostDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -48635,6 +48686,7 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -48656,6 +48708,7 @@ export const EditPostDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
