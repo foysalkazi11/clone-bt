@@ -584,6 +584,7 @@ export class MeetupProvider extends Component<
         audio: {
           deviceId: { exact: deviceId },
           noiseSuppression: true,
+          autoGainControl: false,
           echoCancellation: true,
           channelCount: 1,
         },
@@ -783,6 +784,7 @@ export class MeetupProvider extends Component<
                     audioDevice?.deviceId,
                 },
                 noiseSuppression: true,
+                autoGainControl: false,
                 echoCancellation: true,
                 channelCount: 1,
               }
@@ -1425,6 +1427,7 @@ export class MeetupProvider extends Component<
           exact: participantSession?.defaultMicrophone ?? audioDevice?.deviceId,
         },
         noiseSuppression: true,
+        autoGainControl: false,
         echoCancellation: true,
         channelCount: 1,
       });

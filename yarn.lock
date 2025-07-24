@@ -3835,7 +3835,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@livekit/mutex@npm:1.1.1":
+"@livekit/krisp-noise-filter@npm:^0.3.4":
+  version: 0.3.4
+  resolution: "@livekit/krisp-noise-filter@npm:0.3.4"
+  dependencies:
+    "@livekit/mutex": "npm:^1.1.1"
+  peerDependencies:
+    livekit-client: ^2.0.8
+  checksum: 10/bf4fff50e57c74d6fbeca9b3c65c99ebd110587cb81dd320fd2a270d1441831ae1ebf2fc3ecff5ce194f993f7715f0bc442edc725c8197b631dfa1c2908156f9
+  languageName: node
+  linkType: hard
+
+"@livekit/mutex@npm:1.1.1, @livekit/mutex@npm:^1.1.1":
   version: 1.1.1
   resolution: "@livekit/mutex@npm:1.1.1"
   checksum: 10/63e2d402615ad2787c823e0bc55db0d65958e645dc3dff8e11d5f94d35aacdcdf6e8ba75e812e5cca71152183129ec06ebaa0c6dd46258c4524366053cff1212
@@ -20467,6 +20478,7 @@ __metadata:
     "@graphql-codegen/client-preset": "npm:^4.1.0"
     "@graphql-typed-document-node/core": "npm:^3.2.0"
     "@hookform/resolvers": "npm:^3.3.4"
+    "@livekit/krisp-noise-filter": "npm:^0.3.4"
     "@livekit/track-processors": "npm:^0.5.7"
     "@notionhq/client": "npm:^2.2.15"
     "@storybook/addon-essentials": "npm:7.6.7"
