@@ -462,33 +462,45 @@ const MeetupContextProvider: React.FC<{
     try {
       setCurrentMeetupsLoading(true);
 
-      const response = await service.getMeetups({
-        spaceId: space as string,
-        type: [
-          AVMeetupType.Meeting,
-          AVMeetupType.ScheduledMeeting,
-          AVMeetupType.Permalink,
-        ],
-        roomId: isRoom ? (room as string) : "",
-        status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
-        pagination: {
-          limit: 20,
-          offset: page * 20,
-        },
-        sort: {
-          by: "startedAt",
-          order: "ASC",
-        },
-        search: currentMeetupSearchDebounce,
-      });
+      const [response, upcomingMeetups] = await Promise.all([
+        service.getMeetups({
+          spaceId: space as string,
+          type: [
+            AVMeetupType.Meeting,
+            AVMeetupType.ScheduledMeeting,
+            AVMeetupType.Permalink,
+          ],
+          roomId: isRoom ? (room as string) : "",
+          status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
+          pagination: {
+            limit: 20,
+            offset: page * 20,
+          },
+          sort: {
+            by: "startedAt",
+            order: "ASC",
+          },
+          search: currentMeetupSearchDebounce,
+        }),
+        service.getUpcomingMeetups(),
+      ]);
+
+      const normalizedUpcoming = upcomingMeetups.data.map((item: any) => ({
+        ...item,
+        id: item._id,
+      }));
 
       setCurrentMeetups((prev) => ({
         ...prev,
-        meetups:
-          page === 0 ? response.items : [...prev.meetups, ...response.items], // append on scroll
+        meetups: [
+          ...(page === 0 ? [] : prev.meetups),
+          ...response.items,
+          ...normalizedUpcoming,
+        ],
         loading: false,
-        total: response.totalMeetup,
+        total: response.totalMeetup + upcomingMeetups.meta.total,
       }));
+
       setCurrentMeetupsLoading(false);
       setLoadingMore(false);
 
@@ -523,15 +535,7 @@ const MeetupContextProvider: React.FC<{
       //   error?.response?.data?.message || "Error getting  meetups",
       // );
     }
-  }, [
-    service,
-    space,
-    isRoom,
-    userMeetupStatus,
-    room,
-    page,
-    currentMeetupSearchDebounce,
-  ]);
+  }, [service, space, isRoom, room, page, currentMeetupSearchDebounce]);
 
   const handleGetMeetups = React.useCallback(async () => {
     try {
