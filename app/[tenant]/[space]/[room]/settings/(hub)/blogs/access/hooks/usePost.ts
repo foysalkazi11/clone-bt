@@ -63,7 +63,7 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
     async (
       content: MessageContent,
       editId: string,
-      isAdminMessage?: boolean,
+      messageAsAdmin?: boolean,
     ) => {
       if (isEmpty(content)) return;
       const createdAt = getTimestamp();

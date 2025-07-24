@@ -1,13 +1,13 @@
 import React from "react";
 
 interface AdminMessageToggleProps {
-  isAdminMessage: boolean;
-  setIsAdminMessage: (value: boolean) => void;
+  messageAsAdmin: boolean;
+  setMessageAsAdmin: (value: boolean) => void;
 }
 //focus:ring-[var(--primary)] focus:ring-2 focus:ring-offset-0
 const AdminMessageToggle: React.FC<AdminMessageToggleProps> = ({
-  isAdminMessage,
-  setIsAdminMessage,
+  messageAsAdmin,
+  setMessageAsAdmin,
 }) => {
   return (
     <div className="flex items-center gap-3 px-4 py-2 border-t border-gray-200 bg-gray-50/50">
@@ -15,8 +15,8 @@ const AdminMessageToggle: React.FC<AdminMessageToggleProps> = ({
         <input
           type="checkbox"
           id="adminMessage"
-          checked={isAdminMessage}
-          onChange={() => setIsAdminMessage(!isAdminMessage)}
+          checked={messageAsAdmin}
+          onChange={() => setMessageAsAdmin(!messageAsAdmin)}
           className="w-4 h-4 text-[var(--primary)] bg-white border-gray-300 rounded "
         />
         <label
@@ -26,7 +26,7 @@ const AdminMessageToggle: React.FC<AdminMessageToggleProps> = ({
           Send as admin message
         </label>
       </div>
-      {isAdminMessage && (
+      {messageAsAdmin && (
         <div className="flex items-center gap-1 px-2 py-1 bg-[var(--primary-light-10)] text-[var(--primary-dark-3)] text-xs font-medium rounded-full">
           <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
             <path
