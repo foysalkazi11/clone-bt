@@ -252,6 +252,10 @@ import {
   PUSHER_WHISPER_REQUEST,
   PusherWhisperRequest,
 } from "@av-meetup-core/schemas/mutations/pusher-whisper-request.graphql";
+import {
+  GET_UPCOMING_MEETUPS,
+  GetUpcomingMeetupsResponse,
+} from "@av-meetup-core/schemas/quries/get-upcoming-meetups.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -1110,6 +1114,24 @@ export class MeetupService {
       return response.data.getActiveMeetups;
     } catch (error) {
       console.error("Error fetching active meetups:", error);
+      throw error;
+    }
+  }
+
+  async getUpcomingMeetups(
+    spaceId?: string,
+    page: number = 1,
+    limit: number = 10,
+  ): Promise<GetUpcomingMeetupsResponse["getUpcomingMeetups"]> {
+    try {
+      const response = await this.client.query<GetUpcomingMeetupsResponse>({
+        query: GET_UPCOMING_MEETUPS,
+        variables: { spaceId, page, limit },
+      });
+
+      return response.data.getUpcomingMeetups;
+    } catch (error) {
+      console.error("Error fetching upcoming meetups:", error);
       throw error;
     }
   }
