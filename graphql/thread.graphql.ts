@@ -258,6 +258,7 @@ gql(`
     senderId
     chatId
     isPrivate
+    messageAsAdmin
     privateMessageReceivers{
       _id
     }
@@ -267,6 +268,7 @@ gql(`
       firstName
       lastName
       isInMeet
+      image
     }
     receiverId
     receiverInfo {
