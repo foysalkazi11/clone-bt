@@ -40,8 +40,8 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
 
   const timeStamp = React.useMemo(() => {
     return (
-      currentMeetups?.currentMeetup?.session?.startedAt ||
-      currentMeetups.joinedMeetup?.session?.startedAt
+      currentMeetups.joinedMeetup?.session?.startedAt ||
+      currentMeetups?.currentMeetup?.session?.startedAt
     );
   }, [
     currentMeetups?.currentMeetup?.session?.startedAt,
