@@ -87,7 +87,7 @@ const usePostMessage = (
     async (
       content: MessageContent,
       editId: string,
-      isAdminMessage?: boolean,
+      messageAsAdmin?: boolean,
     ) => {
       if (isEmpty(content)) return;
       // const createdAt = getTimestamp();
@@ -178,7 +178,7 @@ const usePostMessage = (
               personalMessageId: chat ? id : "",
               ...content,
               files: removeTypenameAndId(content?.files),
-              isAdminMessage: isAdminMessage ?? false,
+              messageAsAdmin: messageAsAdmin ?? false,
             },
           },
           // optimisticResponse: {

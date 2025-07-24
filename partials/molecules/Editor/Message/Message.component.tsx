@@ -64,7 +64,7 @@ export interface MessageContent {
   isPrivate: boolean;
   privateMessageReceivers: string[];
   plainContent: string;
-  isAdminMessage: boolean;
+  messageAsAdmin: boolean;
 }
 interface DocumentEditorProps {
   id?: string;
@@ -73,7 +73,7 @@ interface DocumentEditorProps {
   onClick: (
     content: MessageContent,
     editId: string,
-    isAdminMessage: boolean,
+    messageAsAdmin: boolean,
   ) => void;
   loading?: boolean;
 }
@@ -95,7 +95,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na ||
       currentLibraryAccess?.stream?.messages === RoleAccessEnum.Read ||
       currentLibraryAccess?.stream?.messages === RoleAccessEnum.Edit;
-    const [isAdminMessage, setIsAdminMessage] = useState(false);
+    const [messageAsAdmin, setMessageAsAdmin] = useState(false);
 
     // const { contents, setContents, onContentsUpload } = useContents(id);
     const [contents, setContents] = useState<ContentFragment[]>([]);
@@ -350,10 +350,10 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           isPrivate: privateMentions.length > 0,
           privateMessageReceivers: privateMentions,
           plainContent,
-          isAdminMessage: isAdminMessage,
+          messageAsAdmin: messageAsAdmin,
         },
         editId,
-        isAdminMessage,
+        messageAsAdmin,
       );
       localStorage.removeItem("tiptap:" + draftKey);
       setHeight(initialHeight);
@@ -413,8 +413,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             {currentLibraryAccess?.canSendAdminMessage !==
               RoleAccessEnum.Na && (
               <AdminMessageToggle
-                isAdminMessage={isAdminMessage}
-                setIsAdminMessage={setIsAdminMessage}
+                messageAsAdmin={messageAsAdmin}
+                setMessageAsAdmin={setMessageAsAdmin}
               />
             )}
             {contents?.length ? (

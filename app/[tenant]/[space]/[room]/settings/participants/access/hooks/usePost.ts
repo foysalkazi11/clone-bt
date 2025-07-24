@@ -63,7 +63,7 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
     async (
       content: MessageContent,
       editId: string,
-      isAdminMessage?: boolean,
+      messageAsAdmin?: boolean,
     ) => {
       if (isEmpty(content)) return;
       const createdAt = getTimestamp();
@@ -110,7 +110,7 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
           variables: {
             input: {
               chatId: selected.parent?.chatId,
-              // isAdminMessage: isAdminMessage ?? false,
+              // messageAsAdmin: messageAsAdmin ?? false,
               space: spaceId,
               room: roomSlug,
               parentId: selected.parent?._id,
