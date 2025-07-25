@@ -584,7 +584,7 @@ export class MeetupProvider extends Component<
         audio: {
           deviceId: { exact: deviceId },
           noiseSuppression: true,
-          autoGainControl: false,
+          autoGainControl: true,
           echoCancellation: true,
           channelCount: 1,
         },
@@ -642,9 +642,6 @@ export class MeetupProvider extends Component<
   private applyVirtualBackgroundProcessor = async (
     url: string,
   ): Promise<ProcessorWrapper<BackgroundOptions>> => {
-    console.log(
-      `[PreviewProvider] Creating virtual background processor with URL: ${url}`,
-    );
     return VirtualBackground(url);
   };
 
@@ -652,14 +649,10 @@ export class MeetupProvider extends Component<
     level: PreviewBlurLevel,
   ): Promise<ProcessorWrapper<BackgroundOptions> | null> => {
     if (level === null) {
-      console.log("[PreviewProvider] No blur level set, skipping processor.");
       return null;
     }
 
     const radius = this.blurRadiusMap[level];
-    console.log(
-      `[PreviewProvider] Creating blur processor with radius: ${radius}`,
-    );
 
     return BackgroundBlur(radius);
   };
@@ -671,16 +664,9 @@ export class MeetupProvider extends Component<
     if (!cameraTrack) return;
 
     const stored = this.storage?.getItem("session-state");
-    console.log("[meetup-participant-provider] Loaded settings:", stored);
     if (!stored) return;
 
-    console.log("stored session state: ", stored);
     const { backgroundType, blurLevel, virtualBackgroundUrl } = stored;
-    console.log("Parsed session state:", {
-      backgroundType,
-      blurLevel,
-      virtualBackgroundUrl,
-    });
 
     await cameraTrack.stopProcessor();
 
@@ -694,9 +680,7 @@ export class MeetupProvider extends Component<
     }
 
     if (processor) {
-      console.log("[PreviewProvider] Applying processor", processor);
       await cameraTrack.setProcessor(processor);
-      console.log("[PreviewProvider] Processor applied to track");
     } else {
       console.log(
         "[PreviewProvider] No processor was created, skipping application",
@@ -784,7 +768,7 @@ export class MeetupProvider extends Component<
                     audioDevice?.deviceId,
                 },
                 noiseSuppression: true,
-                autoGainControl: false,
+                autoGainControl: true,
                 echoCancellation: true,
                 channelCount: 1,
               }
@@ -805,9 +789,7 @@ export class MeetupProvider extends Component<
       const newTracks = await room.localParticipant.createTracks(options);
       console.log("🎬 Created local tracks:", newTracks);
 
-      console.log("🎨 Applying filters to tracks...");
       await this.applyFilters(newTracks);
-      console.log("✨ Filters applied successfully.");
 
       this.setState(
         (state) => ({
@@ -1427,7 +1409,7 @@ export class MeetupProvider extends Component<
           exact: participantSession?.defaultMicrophone ?? audioDevice?.deviceId,
         },
         noiseSuppression: true,
-        autoGainControl: false,
+        autoGainControl: true,
         echoCancellation: true,
         channelCount: 1,
       });

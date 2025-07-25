@@ -1,14 +1,12 @@
 import { useParams, usePathname } from "next/navigation";
-import React, { useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./PastMeetups.module.scss";
 import {
   faCalendarCircleMinus,
   faCalendarClock,
-  faCalendarDay,
   faCalendarDays,
   faCameraWeb,
   faCirclePlay,
-  faCommentLines,
   faEllipsisV,
   faEye,
 } from "@fortawesome/pro-light-svg-icons";
@@ -31,8 +29,9 @@ import { GET_MEETUP_LIST } from "@graphql/meetup.graphql";
 import { MeetupPanel } from "../../../../page";
 import notification from "library/notification";
 import { useMeetupContext } from "context/Meetup.context";
-import { AVMeetup } from "@av-meetup-core/types";
+import { AVMeetup, PastMeetup } from "@av-meetup-core/types";
 import { AVMeetupType } from "@av-meetup-core/enums";
+import { useMeetupService } from "@av-meetup-react/contexts";
 
 type TPastMeetups = {
   changePanel?: (panel: MeetupPanel, meetupId?: string) => void;
@@ -49,6 +48,10 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
   const { updateUserMeetupStatus } = useMeetupContext();
   const { pastMeetups } = useMeetupContext();
+  const meetupService = useMeetupService();
+  const [pastMeetupsByQuery, setPastMeetupsByQuery] = useState<PastMeetup[]>(
+    [],
+  );
 
   // const { data, loading } = useQuery(GET_MEETUP_LIST, {
   //   variables: {
@@ -78,7 +81,7 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
   // });
 
   const meetups = pastMeetups.meetups;
-
+  console.log("Past Meetups received", pastMeetups);
   const meetIcon = (meetupType: AVMeetupType) => {
     let icon = faCirclePlay;
     switch (meetupType) {
@@ -95,6 +98,25 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
 
     return icon;
   };
+
+  useEffect(() => {
+    const fetchPastMeetups = async () => {
+      try {
+        console.log("Are we really getting past meetups?");
+        const response = await meetupService?.getPastMeetups(
+          space as string,
+          1,
+          25,
+        );
+        console.log("Past Meetups -- ", response);
+        setPastMeetupsByQuery(response?.data || []);
+      } catch (error) {
+        console.error("Failed to fetch past meetups:", error);
+      }
+    };
+
+    fetchPastMeetups();
+  }, [space, meetupService]);
 
   const navigateToStream = (meetInfo: BasicMeetup) => {
     // const { meetInfo, senderInfo } = message;
@@ -184,7 +206,7 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
         // style={{ display: "flex", flexDirection: "column-reverse" }}
         ref={postsRef}
       >
-        {meetups?.map((meetInfo) => {
+        {pastMeetupsByQuery?.map((meetInfo) => {
           return (
             <div key={meetInfo?.id} className={styles.meetup}>
               <div className="flex items-center justify-between">
