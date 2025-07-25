@@ -132,6 +132,26 @@ export const AV_MEETUP_GQL_SCHEMA = `
   }
 `.trim();
 
+export const PAST_MEETUP_GQL_SCHEMA = `
+      _id
+      title
+      description
+      startTime
+      endTime
+      status
+      recurring
+      spaceId
+      everyone
+      occurrence{
+        date
+        status
+      }
+
+      session {
+        _id
+      }
+`.trim();
+
 export const UPCOMING_MEETUP_GQL_SCHEMA = `
   id
   _id

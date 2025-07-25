@@ -256,6 +256,11 @@ import {
   GET_UPCOMING_MEETUPS,
   GetUpcomingMeetupsResponse,
 } from "@av-meetup-core/schemas/quries/get-upcoming-meetups.graphql";
+import {
+  GET_PAST_MEETUPS,
+  GetPastMeetupsResponse,
+  GetPastMeetupsVariables,
+} from "@av-meetup-core/schemas/quries/get-past-meetups.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -1099,6 +1104,26 @@ export class MeetupService {
       });
 
       return response.data.getMeetups;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getPastMeetups(
+    spaceId?: string,
+    page?: number,
+    limit?: number,
+  ): Promise<GetPastMeetupsResponse["getPastMeetups"]> {
+    try {
+      const response = await this.client.query<
+        GetPastMeetupsResponse,
+        GetPastMeetupsVariables
+      >({
+        query: GET_PAST_MEETUPS,
+        variables: { spaceId, page, limit },
+      });
+
+      return response.data.getPastMeetups;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
