@@ -1,0 +1,145 @@
+"use client";
+import Icon from "@atomic/atoms/Icon/Icon.component";
+import Upload from "@atomic/organism/Upload/Upload.component";
+import { faCamera } from "@fortawesome/pro-light-svg-icons";
+import { Fragment, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { useParams } from "next/navigation";
+import { useMutation, useQuery } from "@apollo/client";
+import {
+  GET_ADMIN_ROLE_SETTINGS,
+  UPDATE_ADMIN_ROLE_SETTINGS,
+} from "graphql/user.graphql";
+import styles from "./Admin.module.scss";
+import { uploadImage } from "utils/image/uploadImage";
+import notification from "library/notification";
+
+interface TAdmin {
+  alias: string;
+  profilePicture: File | string;
+}
+
+const Admin = () => {
+  const { register, watch, setValue } = useForm<TAdmin>();
+  const params = useParams();
+  const { data: adminData } = useQuery(GET_ADMIN_ROLE_SETTINGS, {
+    variables: {
+      input: {
+        spaceId: params.space as string,
+        roomId: params.room !== "room" ? (params.room as string) : null,
+      },
+    },
+  });
+  const [updateAdminSettings] = useMutation(UPDATE_ADMIN_ROLE_SETTINGS);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const profilePicture = watch("profilePicture");
+  const alias = watch("alias");
+
+  const image =
+    profilePicture instanceof File
+      ? URL.createObjectURL(profilePicture)
+      : profilePicture
+        ? profilePicture
+        : adminData?.getAdminRoleSettings?.profilePicture ||
+          "/assets/images/placeholder/default-user.jpg";
+
+  useEffect(() => {
+    if (adminData?.getAdminRoleSettings) {
+      setValue("alias", adminData.getAdminRoleSettings.alias || "");
+      setValue(
+        "profilePicture",
+        adminData.getAdminRoleSettings.profilePicture || "",
+      );
+    }
+  }, [adminData, setValue]);
+
+  const onImageUpload = (files: FileList) => {
+    setValue("profilePicture", files[0]);
+  };
+
+  const handleSave = async () => {
+    setIsLoading(true);
+    let image = profilePicture;
+    if (image instanceof File) {
+      const response = await uploadImage({
+        file: image,
+        folderName: "admin",
+        config: {
+          maxWidthOrHeight: 150,
+        },
+      });
+      image = response?.data?.data?.file_url;
+      setValue("profilePicture", response?.data?.data?.file_url);
+    }
+    try {
+      await updateAdminSettings({
+        variables: {
+          input: {
+            filter: {
+              spaceId: params.space as string,
+              roomId: params.room !== "room" ? (params.room as string) : null,
+            },
+            updatedData: {
+              alias: alias,
+              profilePicture: image as string,
+            },
+          },
+        },
+      });
+      notification("success", "Admin settings updated successfully");
+    } catch (error) {
+      notification("error", "Error updating admin settings");
+      console.error("Error updating admin settings:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className={styles["admin-settings"]}>
+      <div className={styles["admin-settings__header"]}>
+        <h2>Admin Settings</h2>
+        <button
+          onClick={handleSave}
+          disabled={isLoading}
+          className={styles["admin-settings__save-btn"]}
+        >
+          {isLoading ? "Saving..." : "Save Changes"}
+        </button>
+      </div>
+
+      <div className={styles["admin-settings__content"]}>
+        <div className={styles["admin-settings__image-section"]}>
+          <Upload
+            className={styles["admin-settings__image"]}
+            onUpload={onImageUpload}
+          >
+            {() => (
+              <Fragment>
+                <img src={image} alt="Admin Profile Image" />
+                <span className={styles["admin-settings__upload"]}>
+                  <Icon icon={faCamera} size={16} />
+                </span>
+              </Fragment>
+            )}
+          </Upload>
+        </div>
+
+        <div className={styles["admin-settings__form"]}>
+          <div className={styles["admin-settings__field"]}>
+            <label htmlFor="alias">Admin Name</label>
+            <input
+              id="alias"
+              type="text"
+              placeholder="Enter admin name"
+              {...register("alias")}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Admin;

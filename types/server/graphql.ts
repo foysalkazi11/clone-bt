@@ -179,6 +179,12 @@ export type AdminMessageSendData = {
   inviteId?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type AdminSettings = {
+  __typename?: "AdminSettings";
+  alias: Scalars["String"]["output"];
+  profilePicture: Scalars["String"]["output"];
+};
+
 export type Application = {
   __typename?: "Application";
   _id: Scalars["ID"]["output"];
@@ -981,6 +987,13 @@ export type CreateEditUser = {
   title?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type CreateEditWorkLog = {
+  date?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  duration?: InputMaybe<EstimatedTimeInput>;
+  time?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type CreateMeetInviteInput = {
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   scheduleMeetMembers: Array<ScheduleMessageMemberInput>;
@@ -1075,17 +1088,17 @@ export type CreateNewSpace = {
    *  isPrivate: Boolean
    */
   duration?: InputMaybe<Scalars["Float"]["input"]>;
-  /**
-   *   accessTo: AccessToType
-   *  participantsSettings: ParticipantsSettingsInput
-   *  streamSettings: StreamSettingsInput
-   *  spaceAccess: SpaceAccessEnum
-   */
   groupIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   meetupSolutions: MeetupSolutionsInput;
   members?: InputMaybe<Array<FacilitatorInput>>;
   name: Scalars["String"]["input"];
   slug?: InputMaybe<Scalars["String"]["input"]>;
+  /**
+   *   accessTo: AccessToType
+   *  participantsSettings: ParticipantsSettingsInput
+   *  streamSettings: StreamSettingsInput
+   */
+  spaceAccess?: InputMaybe<SpaceAccessEnum>;
   spaceImage?: InputMaybe<ImageInput>;
   spaceType: SpaceType;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1240,6 +1253,7 @@ export type CreateNewTaskInput = {
   dueDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
   effort?: InputMaybe<Scalars["String"]["input"]>;
   energy?: InputMaybe<TaskLevelEnum>;
+  estimatedTime?: InputMaybe<EstimatedTimeInput>;
   labels?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name: Scalars["String"]["input"];
   order?: InputMaybe<Scalars["Int"]["input"]>;
@@ -1279,6 +1293,11 @@ export type CreateNewTenantInput = {
 
 export type CreateNewTenantUserInput = {
   tenantId: Scalars["String"]["input"];
+};
+
+export type CreateNewWorkLogInput = {
+  taskId: Scalars["ID"]["input"];
+  workLog: WorkLogInput;
 };
 
 export type CreateReoccurringMeetInviteInput = {
@@ -1398,6 +1417,12 @@ export type EditATaskRelationshipInput = {
   relatedEntitySourceId: Scalars["ID"]["input"];
   relationship: TaskRelationshipEnum;
   sourceId: Scalars["ID"]["input"];
+};
+
+export type EditAWorkLogInput = {
+  createEditWorkLog: CreateEditWorkLog;
+  taskId: Scalars["ID"]["input"];
+  workLogId: Scalars["ID"]["input"];
 };
 
 export type EditApplicationSetting = {
@@ -1608,6 +1633,19 @@ export type EntityType = {
   spaceType?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type EstimatedTimeInput = {
+  inMinutes?: InputMaybe<Scalars["Int"]["input"]>;
+  isTimeInPomodoro?: InputMaybe<Scalars["Boolean"]["input"]>;
+  timeText: Scalars["String"]["input"];
+};
+
+export type EstimatedTimeType = {
+  __typename?: "EstimatedTimeType";
+  inMinutes: Scalars["Int"]["output"];
+  isTimeInPomodoro?: Maybe<Scalars["Boolean"]["output"]>;
+  timeText: Scalars["String"]["output"];
+};
+
 export type EventTicket = {
   meetups?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name: Scalars["String"]["input"];
@@ -1778,6 +1816,11 @@ export type GetASpaceByIdGlobalInput = {
   tenantId: Scalars["String"]["input"];
 };
 
+export type GetAdminRoleSettings = {
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type GetAllEntitiesInput = {
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   searchText?: InputMaybe<Scalars["String"]["input"]>;
@@ -1874,6 +1917,11 @@ export type GetAllSubmittedToHubBlogInput = {
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   sortBy?: InputMaybe<FileBundleSortEnum>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type GetAllTaskReportForAProjectInput = {
+  date: Scalars["String"]["input"];
+  projectId: Scalars["ID"]["input"];
 };
 
 export type GetAllTasksForMyProjectsInput = {
@@ -2265,6 +2313,7 @@ export type LeaveASpaceInput = {
 
 export type LibraryAccessControlInput = {
   apps: RoleAccessEnum;
+  canSendAdminMessage?: InputMaybe<RoleAccessEnum>;
   directMessages: RoleAccessEnum;
   meetups: MeetupAccessControlInput;
   participants: RoleAccessEnum;
@@ -2279,6 +2328,7 @@ export type LibraryAccessControlInput = {
 export type LibraryAccessControlType = {
   __typename?: "LibraryAccessControlType";
   apps: RoleAccessEnum;
+  canSendAdminMessage?: Maybe<RoleAccessEnum>;
   directMessages: RoleAccessEnum;
   meetups: MeetupAccessControlType;
   participants: RoleAccessEnum;
@@ -2940,6 +2990,7 @@ export type Message = ICommonMessage & {
   mediaInfo?: Maybe<BasicMediaDataType>;
   meetInfo?: Maybe<BasicMeetup>;
   mentions?: Maybe<Array<Scalars["String"]["output"]>>;
+  messageAsAdmin?: Maybe<Scalars["Boolean"]["output"]>;
   messageType?: Maybe<Scalars["String"]["output"]>;
   modifiedAt?: Maybe<Scalars["String"]["output"]>;
   parentId?: Maybe<Scalars["String"]["output"]>;
@@ -3010,6 +3061,7 @@ export type MessageInput = {
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   /**   images: [ImageInput] */
   mentions?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  messageAsAdmin?: InputMaybe<Scalars["Boolean"]["input"]>;
   parentId?: InputMaybe<Scalars["String"]["input"]>;
   personalMessageId?: InputMaybe<Scalars["ID"]["input"]>;
   plainContent?: InputMaybe<Scalars["String"]["input"]>;
@@ -3121,6 +3173,8 @@ export type Mutation = {
   addNewNotificationSound?: Maybe<Scalars["String"]["output"]>;
   addNewParticipantsToDirectMeet: Scalars["String"]["output"];
   addNewParticipantsToMeet: Scalars["String"]["output"];
+  /**   Task Work Log */
+  addNewWorkLogForATask: WorkLogWithTimeSummary;
   /**  Favorite */
   addOrRemoveAnEntityToFavoriteList: EntitiesWithPagination;
   addOrRemoveContentsToASpaceArchive: Scalars["String"]["output"];
@@ -3240,6 +3294,7 @@ export type Mutation = {
   editATask: Task;
   editATaskRelationship: Array<RelatedTaskData>;
   editATenant: Tenant;
+  editAWorkLog: WorkLogWithTimeSummary;
   editMultipleMediaData: Array<MediaVersion>;
   /**  editSpaceArchive(input: EditSpaceArchive!): SimpleSpaceArchive! */
   editSpaceArchive: ShelfVersion;
@@ -3256,6 +3311,7 @@ export type Mutation = {
   removeASprint: Scalars["String"]["output"];
   removeATask: Scalars["String"]["output"];
   removeAVersionFromShelf: Scalars["String"]["output"];
+  removeAWorkLogFromATask: TimeSummaryWithRemovedLogId;
   removeAllInternalEntity: Scalars["String"]["output"];
   removeAllTenantMedias: Scalars["String"]["output"];
   removeMeetScheduleMembers: BasicMeetup;
@@ -3275,6 +3331,8 @@ export type Mutation = {
   togglePinMessage: Scalars["Boolean"]["output"];
   toggleUserOnlineStatus?: Maybe<UserOnlineStatus>;
   updateAGroup: Group;
+  /**  admin settings */
+  updateAdminSettings: AdminSettings;
   updateAnApplicationSettingForAdmin: ApplicationSetting;
   updateAnApplicationSettingForUser: ApplicationSetting;
   updateFileInfo: UpdatedMediaDataType;
@@ -3359,6 +3417,10 @@ export type MutationAddNewParticipantsToDirectMeetArgs = {
 
 export type MutationAddNewParticipantsToMeetArgs = {
   input: AddNewParticipantsToMeet;
+};
+
+export type MutationAddNewWorkLogForATaskArgs = {
+  input?: InputMaybe<CreateNewWorkLogInput>;
 };
 
 export type MutationAddOrRemoveAnEntityToFavoriteListArgs = {
@@ -3664,6 +3726,10 @@ export type MutationEditATenantArgs = {
   input: EditTenant;
 };
 
+export type MutationEditAWorkLogArgs = {
+  input: EditAWorkLogInput;
+};
+
 export type MutationEditMultipleMediaDataArgs = {
   input: Array<EditMediaFileInput>;
 };
@@ -3718,6 +3784,10 @@ export type MutationRemoveATaskArgs = {
 
 export type MutationRemoveAVersionFromShelfArgs = {
   input: RemoveAVersionFromShelfInput;
+};
+
+export type MutationRemoveAWorkLogFromATaskArgs = {
+  input: RemoveAWorkLogInput;
 };
 
 export type MutationRemoveAllInternalEntityArgs = {
@@ -3797,6 +3867,10 @@ export type MutationToggleUserOnlineStatusArgs = {
 
 export type MutationUpdateAGroupArgs = {
   input: EditGroup;
+};
+
+export type MutationUpdateAdminSettingsArgs = {
+  input: UpdateAdminSettings;
 };
 
 export type MutationUpdateAnApplicationSettingForAdminArgs = {
@@ -4282,7 +4356,11 @@ export type Query = {
   /**   Tenant */
   getATenantByTenantId: Tenant;
   getATenantByTenantIdGlobal: TenantGlobal;
+  /**   task work log */
+  getAWorkLogFromATask: WorkLogType;
   getAdminChatReference: Scalars["String"]["output"];
+  /**  admin settings */
+  getAdminRoleSettings: AdminSettings;
   getAllChatsForAUser: Array<ChatInfo>;
   getAllData?: Maybe<Scalars["String"]["output"]>;
   getAllEntities: Array<TaskAndStoryEntity>;
@@ -4292,6 +4370,7 @@ export type Query = {
   getAllGroupsForASpace: Array<Group>;
   /**   Group */
   getAllGroupsForATenant: Array<Group>;
+  getAllHistoriesOfATask: Array<TaskHistory>;
   /**   Application */
   getAllInstalledApps: Array<ApplicationSetting>;
   getAllInstalledAppsForAdmin: Array<ApplicationSetting>;
@@ -4348,6 +4427,7 @@ export type Query = {
   getAllSprintsInShapeForAProject: Array<Sprint>;
   getAllStories: StoriesWithTotal;
   getAllSubmittedBlogsToHub: SpaceBlogsWithTotal;
+  getAllTaskReportForAProject: TaskWithTimeSummary;
   getAllTasksForAProject: Array<SprintTask>;
   /**   task */
   getAllTasksForASprint: Array<Task>;
@@ -4355,6 +4435,8 @@ export type Query = {
   getAllTasksForMyProjects: Array<Task>;
   /**   User Chat */
   getAllUsersFromAChatId: Array<Member>;
+  getAllWorkLogsOfATask: WorkLogsWithTimeSummary;
+  getAllWorkLogsReportForAProject: WorkLogsWithTimeSummary;
   getApplicationBySlugForAdmin: Application;
   getApplicationSettingId: Scalars["String"]["output"];
   getBasicSpaceInfoById: BasicSpace;
@@ -4573,8 +4655,16 @@ export type QueryGetATenantByTenantIdGlobalArgs = {
   tenantId: Scalars["String"]["input"];
 };
 
+export type QueryGetAWorkLogFromATaskArgs = {
+  input?: InputMaybe<RemoveAWorkLogInput>;
+};
+
 export type QueryGetAdminChatReferenceArgs = {
   input: AdminChatReferenceContext;
+};
+
+export type QueryGetAdminRoleSettingsArgs = {
+  input: GetAdminRoleSettings;
 };
 
 export type QueryGetAllChatsForAUserArgs = {
@@ -4599,6 +4689,10 @@ export type QueryGetAllGroupsForASpaceArgs = {
 
 export type QueryGetAllGroupsForATenantArgs = {
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetAllHistoriesOfATaskArgs = {
+  taskId: Scalars["String"]["input"];
 };
 
 export type QueryGetAllInstalledAppsArgs = {
@@ -4745,6 +4839,10 @@ export type QueryGetAllSubmittedBlogsToHubArgs = {
   input: GetAllSubmittedToHubBlogInput;
 };
 
+export type QueryGetAllTaskReportForAProjectArgs = {
+  input: GetAllTaskReportForAProjectInput;
+};
+
 export type QueryGetAllTasksForAProjectArgs = {
   projectId: Scalars["ID"]["input"];
 };
@@ -4763,6 +4861,14 @@ export type QueryGetAllTasksForMyProjectsArgs = {
 
 export type QueryGetAllUsersFromAChatIdArgs = {
   chatId: Scalars["String"]["input"];
+};
+
+export type QueryGetAllWorkLogsOfATaskArgs = {
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type QueryGetAllWorkLogsReportForAProjectArgs = {
+  input: GetAllTaskReportForAProjectInput;
 };
 
 export type QueryGetApplicationBySlugForAdminArgs = {
@@ -5037,9 +5143,9 @@ export enum RecurringEnum {
 export type RelatedTaskData = {
   __typename?: "RelatedTaskData";
   _id: Scalars["ID"]["output"];
-  id: Scalars["String"]["output"];
   relation: TaskRelationshipEnum;
   status?: Maybe<Scalars["String"]["output"]>;
+  storyId: Scalars["String"]["output"];
   taskType: TaskTypeEnum;
   title: Scalars["String"]["output"];
 };
@@ -5048,6 +5154,11 @@ export type RemoveAVersionFromShelfInput = {
   mediaVersionId: Scalars["String"]["input"];
   shelfVersionId: Scalars["String"]["input"];
   stopThrowError?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+export type RemoveAWorkLogInput = {
+  taskId: Scalars["String"]["input"];
+  workLogId: Scalars["String"]["input"];
 };
 
 export type RemoveMeetScheduleMembersInput = {
@@ -5165,6 +5276,7 @@ export enum RoleType {
   Owner = "OWNER",
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
+  Supervisor = "SUPERVISOR",
   Unauthorized = "UNAUTHORIZED",
   User = "USER",
 }
@@ -5181,6 +5293,7 @@ export enum RoleTypeForRoleManager {
   Owner = "OWNER",
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
+  Supervisor = "SUPERVISOR",
   User = "USER",
 }
 
@@ -5435,8 +5548,8 @@ export type SimpleSpaceRoom = {
 export type SimpleStory = {
   __typename?: "SimpleStory";
   _id: Scalars["ID"]["output"];
-  id: Scalars["String"]["output"];
   name: Scalars["String"]["output"];
+  storyId: Scalars["String"]["output"];
   storyType: StoryTypeEnum;
 };
 
@@ -5683,6 +5796,7 @@ export enum SpaceRoleType {
   Moderator = "MODERATOR",
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
+  Supervisor = "SUPERVISOR",
 }
 
 export type SpaceRoom = {
@@ -5752,6 +5866,7 @@ export enum SpaceRoomRoleType {
   GuestUser = "GUEST_USER",
   Participant = "PARTICIPANT",
   Restricted = "RESTRICTED",
+  Supervisor = "SUPERVISOR",
 }
 
 export type SpaceTree = {
@@ -5880,6 +5995,7 @@ export type Story = {
   roomId?: Maybe<BasicRoom>;
   spaceId?: Maybe<BasicSpace>;
   story?: Maybe<Scalars["String"]["output"]>;
+  storyId?: Maybe<Scalars["String"]["output"]>;
   storyType: StoryTypeEnum;
   tags?: Maybe<Array<Scalars["String"]["output"]>>;
   thumbnail?: Maybe<Scalars["String"]["output"]>;
@@ -6059,6 +6175,7 @@ export type Task = {
   dueDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
   effort?: Maybe<Scalars["String"]["output"]>;
   energy?: Maybe<TaskLevelEnum>;
+  estimatedTime?: Maybe<EstimatedTimeType>;
   labels?: Maybe<Array<Scalars["String"]["output"]>>;
   name: Scalars["String"]["output"];
   order?: Maybe<Scalars["Int"]["output"]>;
@@ -6080,10 +6197,19 @@ export type Task = {
 export type TaskAndStoryEntity = {
   __typename?: "TaskAndStoryEntity";
   _id: Scalars["ID"]["output"];
-  id: Scalars["String"]["output"];
   status?: Maybe<Scalars["String"]["output"]>;
+  storyId: Scalars["String"]["output"];
   taskType: TaskTypeEnum;
   title: Scalars["String"]["output"];
+};
+
+export type TaskHistory = {
+  __typename?: "TaskHistory";
+  _id: Scalars["ID"]["output"];
+  daysInStage?: Maybe<Scalars["Int"]["output"]>;
+  entryDate: Scalars["AWSDateTime"]["output"];
+  projectState: Scalars["ID"]["output"];
+  withdrawDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
 };
 
 export enum TaskLevelEnum {
@@ -6110,6 +6236,12 @@ export enum TaskTypeEnum {
   Subtask = "SUBTASK",
   Task = "TASK",
 }
+
+export type TaskWithTimeSummary = {
+  __typename?: "TaskWithTimeSummary";
+  tasks: Array<Task>;
+  timeSummary: TimeSummaryType;
+};
 
 export type Tenant = {
   __typename?: "Tenant";
@@ -6241,6 +6373,24 @@ export type ThumbUploadConfirmation = {
   thumbnailUrl?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type TimeSummaryType = {
+  __typename?: "TimeSummaryType";
+  entries: Scalars["Int"]["output"];
+  estimatedTimesInMinutes: Scalars["Int"]["output"];
+  totalLogTimesInMinutes: Scalars["Int"]["output"];
+};
+
+export type TimeSummaryWithRemovedLogId = {
+  __typename?: "TimeSummaryWithRemovedLogId";
+  timeSummary: TimeSummaryType;
+  workLogId: Scalars["ID"]["output"];
+};
+
+export type TimeWorkForTaskInput = {
+  amOrPm?: InputMaybe<ShiftEnum>;
+  timeText: Scalars["String"]["input"];
+};
+
 export type ToolBoxAccessControlInput = {
   board: RoleAccessEnum;
   notes: RoleAccessEnum;
@@ -6262,6 +6412,16 @@ export type TurnOnMeetActiveStatusInput = {
   meetId: Scalars["String"]["input"];
   status: MeetActiveStatus;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UpdateAdminSettings = {
+  filter: GetAdminRoleSettings;
+  updatedData: UpdateAdminSettingsInput;
+};
+
+export type UpdateAdminSettingsInput = {
+  alias?: InputMaybe<Scalars["String"]["input"]>;
+  profilePicture?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type UpdateAnApplicationSettingForAdminInput = {
@@ -6685,6 +6845,39 @@ export type WithdrawInviteInput = {
   roomId?: InputMaybe<Scalars["Boolean"]["input"]>;
   shelfVersionId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
+};
+
+export type WorkLogInput = {
+  date: Scalars["AWSDateTime"]["input"];
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  duration: EstimatedTimeInput;
+  order?: InputMaybe<Scalars["Int"]["input"]>;
+  time?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type WorkLogType = {
+  __typename?: "WorkLogType";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  date: Scalars["AWSDateTime"]["output"];
+  description?: Maybe<Scalars["String"]["output"]>;
+  duration: EstimatedTimeType;
+  order?: Maybe<Scalars["Int"]["output"]>;
+  taskId?: Maybe<Scalars["String"]["output"]>;
+  time?: Maybe<Scalars["String"]["output"]>;
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type WorkLogWithTimeSummary = {
+  __typename?: "WorkLogWithTimeSummary";
+  timeSummary: TimeSummaryType;
+  workLog: WorkLogType;
+};
+
+export type WorkLogsWithTimeSummary = {
+  __typename?: "WorkLogsWithTimeSummary";
+  timeSummary: TimeSummaryType;
+  workLogs: Array<WorkLogType>;
 };
 
 export type BlogStatus = {
@@ -11173,6 +11366,7 @@ export type UserMessagesQuery = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -11189,6 +11383,7 @@ export type UserMessagesQuery = {
         senderId?: string | null;
         chatId?: string | null;
         isPrivate?: boolean | null;
+        messageAsAdmin?: boolean | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -11205,6 +11400,7 @@ export type UserMessagesQuery = {
           firstName?: string | null;
           lastName?: string | null;
           isInMeet?: boolean | null;
+          image?: string | null;
         } | null;
         receiverInfo?: {
           __typename?: "UserProfile";
@@ -11366,6 +11562,7 @@ export type UserMessagesQuery = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -14811,7 +15008,7 @@ export type DeleteTaskMutation = {
 export type RelatedTaskFragment = {
   __typename?: "RelatedTaskData";
   _id: string;
-  id: string;
+  storyId: string;
   relation: TaskRelationshipEnum;
   status?: string | null;
   taskType: TaskTypeEnum;
@@ -14827,7 +15024,7 @@ export type RelatedTasksQuery = {
   getAllRelatedEntities: Array<{
     __typename?: "RelatedTaskData";
     _id: string;
-    id: string;
+    storyId: string;
     relation: TaskRelationshipEnum;
     status?: string | null;
     taskType: TaskTypeEnum;
@@ -14844,7 +15041,7 @@ export type CreateNewTaskRelationMutation = {
   createNewTaskRelation: Array<{
     __typename?: "RelatedTaskData";
     _id: string;
-    id: string;
+    storyId: string;
     relation: TaskRelationshipEnum;
     status?: string | null;
     taskType: TaskTypeEnum;
@@ -14860,7 +15057,7 @@ export type GetAllEntitiesQuery = {
   __typename?: "Query";
   getAllEntities: Array<{
     __typename?: "TaskAndStoryEntity";
-    id: string;
+    storyId: string;
     status?: string | null;
     taskType: TaskTypeEnum;
     title: string;
@@ -15150,6 +15347,7 @@ export type SpaceMessageQuery = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -15166,6 +15364,7 @@ export type SpaceMessageQuery = {
         senderId?: string | null;
         chatId?: string | null;
         isPrivate?: boolean | null;
+        messageAsAdmin?: boolean | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -15182,6 +15381,7 @@ export type SpaceMessageQuery = {
           firstName?: string | null;
           lastName?: string | null;
           isInMeet?: boolean | null;
+          image?: string | null;
         } | null;
         receiverInfo?: {
           __typename?: "UserProfile";
@@ -15343,6 +15543,7 @@ export type SpaceMessageQuery = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -15561,6 +15762,7 @@ export type SpaceMessageGlobalQuery = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -15577,6 +15779,7 @@ export type SpaceMessageGlobalQuery = {
         senderId?: string | null;
         chatId?: string | null;
         isPrivate?: boolean | null;
+        messageAsAdmin?: boolean | null;
         receiverId?: string | null;
         parentId?: string | null;
         isPinned?: boolean | null;
@@ -15593,6 +15796,7 @@ export type SpaceMessageGlobalQuery = {
           firstName?: string | null;
           lastName?: string | null;
           isInMeet?: boolean | null;
+          image?: string | null;
         } | null;
         receiverInfo?: {
           __typename?: "UserProfile";
@@ -15754,6 +15958,7 @@ export type SpaceMessageGlobalQuery = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -15925,6 +16130,7 @@ export type OnSpaceMessageSubscription = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -15941,6 +16147,7 @@ export type OnSpaceMessageSubscription = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -15957,6 +16164,7 @@ export type OnSpaceMessageSubscription = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -16118,6 +16326,7 @@ export type OnSpaceMessageSubscription = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -16284,6 +16493,7 @@ export type OnHubMessageSubscription = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -16300,6 +16510,7 @@ export type OnHubMessageSubscription = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -16316,6 +16527,7 @@ export type OnHubMessageSubscription = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -16477,6 +16689,7 @@ export type OnHubMessageSubscription = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -16642,6 +16855,7 @@ export type CreatePostMutation = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -16658,6 +16872,7 @@ export type CreatePostMutation = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -16674,6 +16889,7 @@ export type CreatePostMutation = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -16835,6 +17051,7 @@ export type CreatePostMutation = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -17000,6 +17217,7 @@ export type EditPostMutation = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -17016,6 +17234,7 @@ export type EditPostMutation = {
       senderId?: string | null;
       chatId?: string | null;
       isPrivate?: boolean | null;
+      messageAsAdmin?: boolean | null;
       receiverId?: string | null;
       parentId?: string | null;
       isPinned?: boolean | null;
@@ -17032,6 +17251,7 @@ export type EditPostMutation = {
         firstName?: string | null;
         lastName?: string | null;
         isInMeet?: boolean | null;
+        image?: string | null;
       } | null;
       receiverInfo?: {
         __typename?: "UserProfile";
@@ -17193,6 +17413,7 @@ export type EditPostMutation = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -17406,6 +17627,7 @@ export type MessageFragmentFragment = {
   senderId?: string | null;
   chatId?: string | null;
   isPrivate?: boolean | null;
+  messageAsAdmin?: boolean | null;
   receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
@@ -17422,6 +17644,7 @@ export type MessageFragmentFragment = {
     firstName?: string | null;
     lastName?: string | null;
     isInMeet?: boolean | null;
+    image?: string | null;
   } | null;
   receiverInfo?: {
     __typename?: "UserProfile";
@@ -17580,6 +17803,7 @@ export type MessageFragment = {
   senderId?: string | null;
   chatId?: string | null;
   isPrivate?: boolean | null;
+  messageAsAdmin?: boolean | null;
   receiverId?: string | null;
   parentId?: string | null;
   isPinned?: boolean | null;
@@ -17596,6 +17820,7 @@ export type MessageFragment = {
     senderId?: string | null;
     chatId?: string | null;
     isPrivate?: boolean | null;
+    messageAsAdmin?: boolean | null;
     receiverId?: string | null;
     parentId?: string | null;
     isPinned?: boolean | null;
@@ -17612,6 +17837,7 @@ export type MessageFragment = {
       firstName?: string | null;
       lastName?: string | null;
       isInMeet?: boolean | null;
+      image?: string | null;
     } | null;
     receiverInfo?: {
       __typename?: "UserProfile";
@@ -17769,6 +17995,7 @@ export type MessageFragment = {
     firstName?: string | null;
     lastName?: string | null;
     isInMeet?: boolean | null;
+    image?: string | null;
   } | null;
   receiverInfo?: {
     __typename?: "UserProfile";
@@ -18104,6 +18331,7 @@ export type SpaceAccessFragment = {
 export type LibraryAccessFragment = {
   __typename?: "LibraryAccessControlType";
   apps: RoleAccessEnum;
+  canSendAdminMessage?: RoleAccessEnum | null;
   directMessages: RoleAccessEnum;
   participants: RoleAccessEnum;
   rooms: RoleAccessEnum;
@@ -18410,6 +18638,7 @@ export type GetMyAccessInfoGlobalQuery = {
       library: {
         __typename?: "LibraryAccessControlType";
         apps: RoleAccessEnum;
+        canSendAdminMessage?: RoleAccessEnum | null;
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
@@ -18476,6 +18705,7 @@ export type GetMyAccessInfoGlobalQuery = {
         library: {
           __typename?: "LibraryAccessControlType";
           apps: RoleAccessEnum;
+          canSendAdminMessage?: RoleAccessEnum | null;
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
@@ -18551,6 +18781,7 @@ export type GetARoleAccessInfoGlobalQuery = {
       library: {
         __typename?: "LibraryAccessControlType";
         apps: RoleAccessEnum;
+        canSendAdminMessage?: RoleAccessEnum | null;
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
@@ -18617,6 +18848,7 @@ export type GetARoleAccessInfoGlobalQuery = {
         library: {
           __typename?: "LibraryAccessControlType";
           apps: RoleAccessEnum;
+          canSendAdminMessage?: RoleAccessEnum | null;
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
@@ -18692,6 +18924,7 @@ export type UpdateRoleAccessInfoMutation = {
       library: {
         __typename?: "LibraryAccessControlType";
         apps: RoleAccessEnum;
+        canSendAdminMessage?: RoleAccessEnum | null;
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
@@ -18758,6 +18991,7 @@ export type UpdateRoleAccessInfoMutation = {
         library: {
           __typename?: "LibraryAccessControlType";
           apps: RoleAccessEnum;
+          canSendAdminMessage?: RoleAccessEnum | null;
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
@@ -18827,6 +19061,32 @@ export type GetRoleListQueryVariables = Exact<{
 export type GetRoleListQuery = {
   __typename?: "Query";
   getRoleList: Array<RoleType>;
+};
+
+export type GetAdminRoleSettingsQueryVariables = Exact<{
+  input: GetAdminRoleSettings;
+}>;
+
+export type GetAdminRoleSettingsQuery = {
+  __typename?: "Query";
+  getAdminRoleSettings: {
+    __typename?: "AdminSettings";
+    alias: string;
+    profilePicture: string;
+  };
+};
+
+export type UpdateAdminSettingsMutationVariables = Exact<{
+  input: UpdateAdminSettings;
+}>;
+
+export type UpdateAdminSettingsMutation = {
+  __typename?: "Mutation";
+  updateAdminSettings: {
+    __typename?: "AdminSettings";
+    alias: string;
+    profilePicture: string;
+  };
 };
 
 export const ApplicationFragmentDoc = {
@@ -21869,7 +22129,7 @@ export const RelatedTaskFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "storyId" } },
           { kind: "Field", name: { kind: "Name", value: "relation" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
           { kind: "Field", name: { kind: "Name", value: "taskType" } },
@@ -21901,6 +22161,7 @@ export const MessageFragmentFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -21922,6 +22183,7 @@ export const MessageFragmentFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -22495,6 +22757,7 @@ export const MessageFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -22516,6 +22779,7 @@ export const MessageFragmentDoc = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -22830,6 +23094,10 @@ export const LibraryAccessFragmentDoc = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "apps" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "canSendAdminMessage" },
+          },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -33611,6 +33879,7 @@ export const UserMessagesDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -33632,6 +33901,7 @@ export const UserMessagesDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -44010,7 +44280,7 @@ export const RelatedTasksDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "storyId" } },
           { kind: "Field", name: { kind: "Name", value: "relation" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
           { kind: "Field", name: { kind: "Name", value: "taskType" } },
@@ -44083,7 +44353,7 @@ export const CreateNewTaskRelationDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "id" } },
+          { kind: "Field", name: { kind: "Name", value: "storyId" } },
           { kind: "Field", name: { kind: "Name", value: "relation" } },
           { kind: "Field", name: { kind: "Name", value: "status" } },
           { kind: "Field", name: { kind: "Name", value: "taskType" } },
@@ -44138,7 +44408,7 @@ export const GetAllEntitiesDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "storyId" } },
                 { kind: "Field", name: { kind: "Name", value: "status" } },
                 { kind: "Field", name: { kind: "Name", value: "taskType" } },
                 { kind: "Field", name: { kind: "Name", value: "title" } },
@@ -45597,6 +45867,7 @@ export const SpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -45618,6 +45889,7 @@ export const SpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -46438,6 +46710,7 @@ export const SpaceMessageGlobalDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -46459,6 +46732,7 @@ export const SpaceMessageGlobalDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -46938,6 +47212,7 @@ export const OnSpaceMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -46959,6 +47234,7 @@ export const OnSpaceMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -47444,6 +47720,7 @@ export const OnHubMessageDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -47465,6 +47742,7 @@ export const OnHubMessageDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -47925,6 +48203,7 @@ export const CreatePostDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -47946,6 +48225,7 @@ export const CreatePostDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -48406,6 +48686,7 @@ export const EditPostDocument = {
           { kind: "Field", name: { kind: "Name", value: "senderId" } },
           { kind: "Field", name: { kind: "Name", value: "chatId" } },
           { kind: "Field", name: { kind: "Name", value: "isPrivate" } },
+          { kind: "Field", name: { kind: "Name", value: "messageAsAdmin" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "privateMessageReceivers" },
@@ -48427,6 +48708,7 @@ export const EditPostDocument = {
                 { kind: "Field", name: { kind: "Name", value: "firstName" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "isInMeet" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
               ],
             },
           },
@@ -50494,6 +50776,10 @@ export const GetMyAccessInfoGlobalDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "apps" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "canSendAdminMessage" },
+          },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -50779,6 +51065,10 @@ export const GetARoleAccessInfoGlobalDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "apps" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "canSendAdminMessage" },
+          },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -51064,6 +51354,10 @@ export const UpdateRoleAccessInfoDocument = {
         kind: "SelectionSet",
         selections: [
           { kind: "Field", name: { kind: "Name", value: "apps" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "canSendAdminMessage" },
+          },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -51217,3 +51511,119 @@ export const GetRoleListDocument = {
     },
   ],
 } as unknown as DocumentNode<GetRoleListQuery, GetRoleListQueryVariables>;
+export const GetAdminRoleSettingsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAdminRoleSettings" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAdminRoleSettings" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAdminRoleSettings" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "alias" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "profilePicture" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAdminRoleSettingsQuery,
+  GetAdminRoleSettingsQueryVariables
+>;
+export const UpdateAdminSettingsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdateAdminSettings" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "UpdateAdminSettings" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateAdminSettings" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "alias" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "profilePicture" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateAdminSettingsMutation,
+  UpdateAdminSettingsMutationVariables
+>;

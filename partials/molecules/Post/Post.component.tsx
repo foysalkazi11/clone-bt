@@ -112,6 +112,7 @@ const Post = (props: PostProps) => {
     mediaId,
     blogInfo,
     files,
+    messageAsAdmin,
   } = message;
 
   // const userInfo = adminSenderInfo || senderInfo;
@@ -165,7 +166,12 @@ const Post = (props: PostProps) => {
               //     ? imagePaths.tenant.logo(tenant, true)
               //     : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
               // }
-              src={imagePaths.profile(tenant, userInfo!._id, "avatar", true)}
+              src={
+                messageAsAdmin
+                  ? userInfo?.image ||
+                    imagePaths.profile(tenant, userInfo!._id, "avatar", true)
+                  : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
+              }
               className="mr-5"
             />
           </Link>

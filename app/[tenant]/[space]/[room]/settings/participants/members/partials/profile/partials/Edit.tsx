@@ -16,6 +16,8 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "library/notification";
 import { FILTER_USER } from "@graphql/tenant.graphql";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
+import useGetUserRole from "hooks/api/user/useGetUserRole";
+import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 
 const userSchema = z.object({
   firstName: z.string().optional().nullable(),
@@ -121,17 +123,28 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
   };
 
   let dropdownOptions: Option[] = TENANT_USER_TYPE;
+  const { data: userRoleData } = useGetUserRole();
+  const roles =
+    userRoleData?.getRoleList
+      ?.filter((role) => role !== RoleType.All)
+      .map((role) => ({
+        id:
+          role === RoleType.GuestUser
+            ? "Guest User"
+            : capitalizeFirstLetter(role.toLowerCase()),
+        value: role,
+      })) || [];
 
   if (tenant && space && roomId) {
-    dropdownOptions = SPACE_USER_TYPE;
+    dropdownOptions = roles;
   } else if (tenant && space) {
     if (space === "home") {
-      dropdownOptions = TENANT_USER_TYPE;
+      dropdownOptions = roles;
     } else {
-      dropdownOptions = SPACE_USER_TYPE;
+      dropdownOptions = roles;
     }
   } else {
-    dropdownOptions = TENANT_USER_TYPE;
+    dropdownOptions = roles;
   }
 
   const isMd = useMediaQuery("md");
@@ -139,12 +152,11 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
     <FormProvider {...methods}>
       <form
         style={{ minWidth: "280px" }}
-        className="row"
+        className="row gap-4"
         onSubmit={methods.handleSubmit(onSubmit)}
       >
         <fieldset className={isMd ? "col-12" : "col-6"}>
           <Dropdown options={dropdownOptions} name="role" label="Role" />
-          {/* <Textfield name="role" label="Role" /> */}
         </fieldset>
         <fieldset className={isMd ? "col-12" : "col-6"}>
           <Textfield name="displayName" label="Display Name" />
@@ -161,16 +173,11 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
         <fieldset className={isMd ? "col-12" : "col-6"}>
           <Textfield name="phoneNumber" label="Phone" disabled />
         </fieldset>
-        <div
-          className={isMd ? "col-12" : "col-6"}
-          style={{ position: "relative" }}
-        >
-          <fieldset>
-            <Textfield name="location" label="Country" disabled />
-          </fieldset>
-        </div>
+        <fieldset className={isMd ? "col-12" : "col-6"}>
+          <Textfield name="location" label="Country" disabled />
+        </fieldset>
 
-        <fieldset className="col-12 flex justify-center">
+        <fieldset className="col-12 flex justify-center mt-6">
           <Button
             type="submit"
             align="center"

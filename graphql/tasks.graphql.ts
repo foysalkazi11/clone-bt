@@ -404,7 +404,7 @@ export const DELETE_TASK = gql(`
 gql(`
   fragment RelatedTask on RelatedTaskData {
     _id
-    id
+    storyId
     relation
     status
     taskType
@@ -431,7 +431,7 @@ export const CREATE_RELATED_TASK = gql(`
 export const GET_ALL_ENTITIES = gql(`
   query GetAllEntities($input: GetAllEntitiesInput!) {
     getAllEntities(input: $input) {
-      id
+      storyId
       status
       taskType
       title

@@ -57,7 +57,6 @@ const InvitePanel = (props: InvitePanelProps) => {
   const { tenant, space: spaceSlug, room } = useParams<Params>();
 
   const space = defaultSpace || spaceSlug;
-  console.log(space);
   const [type, setType] = useState<"People" | "Groups">("People");
   const [show, setShow] = showState;
   const [showSuggestion, setShowSuggestion] = useState(false);
@@ -67,14 +66,14 @@ const InvitePanel = (props: InvitePanelProps) => {
   const [userForm, setUserForm] = useState<UserForm>({
     query: "",
     data: null,
-    role: roles[0].value as RoleType,
+    role: roles[0]?.value as RoleType,
   });
 
   const [selectedGroups, setSelectedGroups] = useState<Group[]>([]);
   const [groupForm, setGroupForm] = useState<GroupForm>({
     query: "",
     data: null,
-    role: roles[0].value as RoleType,
+    role: roles[0]?.value as RoleType,
   });
 
   const [getUsers, { data: userlist }] = useLazyQuery(
@@ -122,7 +121,7 @@ const InvitePanel = (props: InvitePanelProps) => {
     setUserForm({
       query: "",
       data: null,
-      role: roles[0].value as RoleType,
+      role: roles[0]?.value as RoleType,
     });
   };
 
@@ -169,7 +168,7 @@ const InvitePanel = (props: InvitePanelProps) => {
     setGroupForm({
       query: "",
       data: null,
-      role: roles[0].value as RoleType,
+      role: roles[0]?.value as RoleType,
     });
   };
 

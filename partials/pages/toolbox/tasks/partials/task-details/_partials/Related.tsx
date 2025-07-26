@@ -122,7 +122,7 @@ const Related = (props: RelatedProps) => {
                     className="mr-2"
                     size={16}
                   />
-                  {entity.id}
+                  {entity.storyId}
                 </span>
               </td>
               <td>{entity.title}</td>

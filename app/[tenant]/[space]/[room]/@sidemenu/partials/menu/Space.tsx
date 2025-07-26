@@ -322,6 +322,7 @@ const RoomAccordion = (space: MySpace) => {
     });
   };
   const hasSubmenu = Boolean(space.roomCount && space.roomCount > 0);
+
   return (
     <Accordion
       key={space.slug}
@@ -337,13 +338,12 @@ const RoomAccordion = (space: MySpace) => {
       submenu={
         hasSubmenu
           ? data?.getAllSpaceRooms.map((room) => ({
+              isPrivate:
+                room.hubSettingInfo?.settings?.spaceAccess ===
+                SpaceAccessEnum.Private,
               title: room.name,
               icon: faDoorOpen,
-              link: navigate.toSpace({
-                space: space.slug,
-                page: routes.library.rooms,
-                extension: [room.slug, routes.library.stream],
-              }),
+              link: `/rooms/${room.slug}/stream`,
             }))
           : []
       }

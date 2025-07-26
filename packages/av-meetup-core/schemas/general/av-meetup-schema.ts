@@ -75,8 +75,6 @@ export const AV_SESSION_GQL_SCHEMA = `
   }
 `;
 
-
-
 export const AV_MEETUP_GQL_SCHEMA = `
   id
   uid
@@ -131,5 +129,63 @@ export const AV_MEETUP_GQL_SCHEMA = `
   }
   session {
   ${AV_MEETUP_SESSION_GQL_SCHEMA}
+  }
+`.trim();
+
+export const PAST_MEETUP_GQL_SCHEMA = `
+      _id
+      title
+      description
+      startTime
+      endTime
+      status
+      recurring
+      spaceId
+      everyone
+      occurrence{
+        date
+        status
+      }
+
+      session {
+        _id
+      }
+`.trim();
+
+export const UPCOMING_MEETUP_GQL_SCHEMA = `
+  id
+  _id
+  title
+  description
+  participants{
+    firstName
+    email
+  }
+  status
+  startTime
+  endTime
+  duration
+  durationUnit
+  spaceId
+  roomId
+  type
+  everyone
+  recurring
+  status
+  recurrence{
+    interval
+    endDate
+  }
+  waitingRoom{
+    participantsType
+  }
+  
+  session{
+    _id
+  }
+  
+  occurrences {
+    date
+    status
   }
 `.trim();

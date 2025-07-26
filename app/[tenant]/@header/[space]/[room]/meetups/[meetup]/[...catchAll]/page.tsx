@@ -4,7 +4,6 @@ import React from "react";
 import styles from "./page.module.scss";
 import imagePaths from "configs/images";
 import TenantName from "app/[tenant]/@header/partials/TenantName";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import { useUser } from "context/Auth.context";
 import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -16,8 +15,10 @@ import UserMenu, {
 } from "@atomic/organism/UserMenu/User.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import MeetupTimerDuration from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
-import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
-import { useMeetup } from "@av-meetup-react/contexts";
+import useJoinMeetup from "../../../../../../[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
+import { AVMeetup } from "@av-meetup-core/types";
+import { AVMeetupType } from "@av-meetup-core/enums";
+import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 
 interface HeaderProps {
   params: Params;
@@ -35,79 +36,17 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
   const { meetupId, currentMeetups, userMeetupStatus, isMeetup } =
     useMeetupContext();
   const { currentMeetup } = currentMeetups;
-  // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  // const currentMeetup = React.useMemo(
-  //   () => currentMeetups?.findMeetup(meetupId),
-  //   [currentMeetups, meetupId],
-  // );
-  //console.log("running Meetups", currentMeetup);
-  const { service } = useMeetup();
-  const isRoom = room !== "room";
+  const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
 
-  // React.useEffect(() => {
-  //   const fetchMeetups = async () => {
-  //     if (userMeetupStatus.isJoined || userMeetupStatus.isPreviewed) {
-  //       try {
-  //         const response = await service?.getMeetups({
-  //           spaceId: space as string,
-  //           type: [
-  //             AVMeetupType.Meeting,
-  //             AVMeetupType.ScheduledMeeting,
-  //             AVMeetupType.Permalink,
-  //           ],
-  //           roomId: isRoom ? (room as string) : "",
-  //           status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
-  //         });
-
-  //         // Add null check for response
-  //         if (response?.items) {
-  //           currentMeetups.setMeetups((prev) => ({
-  //             ...prev,
-  //             meetups: response.items,
-  //             loading: false,
-  //             total: response.totalMeetup ?? 0, // fallback to 0 if undefined
-  //           }));
-  //         } else {
-  //           // Optional: handle empty response fallback
-  //           currentMeetups.setMeetups((prev) => ({
-  //             ...prev,
-  //             meetups: [],
-  //             loading: false,
-  //             total: 0,
-  //           }));
-  //         }
-  //       } catch (error) {
-  //         console.error("Failed to fetch meetups:", error);
-  //         currentMeetups.setMeetups((prev) => ({
-  //           ...prev,
-  //           meetups: [],
-  //           loading: false,
-  //           total: 0,
-  //         }));
-  //       }
-  //     }
-  //   };
-
-  //   fetchMeetups();
-  // }, [
-  //   userMeetupStatus.isJoined,
-  //   userMeetupStatus.isPreviewed,
-  //   room,
-  //   space,
-  //   service,
-  //   isRoom,
-  //   currentMeetups,
-  // ]);
-
-  const meetup = React.useMemo(() => {
-    return currentMeetups?.meetups?.find((m) => m.id === meetupId) ?? null;
-  }, [currentMeetups?.meetups, meetupId]);
-
-  const timeStamp = React.useMemo(
-    // () => currentMeetup?.session?.startedAt || new Date(),
-    () => currentMeetup?.session?.startedAt || meetup?.session?.startedAt,
-    [currentMeetup?.session?.startedAt, meetup?.session?.startedAt],
-  );
+  const timeStamp = React.useMemo(() => {
+    return (
+      currentMeetups.joinedMeetup?.session?.startedAt ||
+      currentMeetups?.currentMeetup?.session?.startedAt
+    );
+  }, [
+    currentMeetups?.currentMeetup?.session?.startedAt,
+    currentMeetups.joinedMeetup?.session?.startedAt,
+  ]);
 
   React.useEffect(() => {
     if (!currentMeetup && isMeetup && meetupId) {
@@ -169,7 +108,9 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
                     : "100%",
                 }}
               >
-                {currentMeetup?.title}
+                {currentMeetup?.type === AVMeetupType?.Permalink
+                  ? currentMeetup?.title?.split("-")[0] || currentMeetup?.title
+                  : currentMeetup?.title}
               </h2>
             </div>
             <MeetupTimerDuration

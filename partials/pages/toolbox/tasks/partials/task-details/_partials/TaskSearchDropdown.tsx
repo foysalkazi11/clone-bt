@@ -32,7 +32,7 @@ const TaskSearchDropdown: React.FC<TaskSearchDropdownProps> = ({
 
   // Display value for the input
   const displayValue = selectedTask
-    ? `${selectedTask.id} - ${selectedTask.title}`
+    ? `${selectedTask.storyId} - ${selectedTask.title}`
     : searchTerm;
 
   // Fetch all entities
@@ -61,7 +61,7 @@ const TaskSearchDropdown: React.FC<TaskSearchDropdownProps> = ({
 
     const filtered = entities.filter((entity: EntityType) => {
       const searchLower = searchTerm.toLowerCase();
-      const entityId = entity.id?.toLowerCase() || "";
+      const entityId = entity.storyId?.toLowerCase() || "";
       const title = entity.title?.toLowerCase() || "";
 
       return entityId.includes(searchLower) || title.includes(searchLower);
@@ -177,7 +177,7 @@ const TaskSearchDropdown: React.FC<TaskSearchDropdownProps> = ({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center space-x-2">
                           <span className="text-sm font-medium text-[var(--foreground)]">
-                            {entity.id}
+                            {entity.storyId}
                           </span>
                           <span className="text-sm text-[var(--foreground-light)] truncate">
                             {entity.title}

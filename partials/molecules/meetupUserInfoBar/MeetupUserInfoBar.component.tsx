@@ -26,7 +26,12 @@ const MeetupUserInfoBar = ({
   const params = useParams();
 
   return (
-    <div className={`${styles.meetupUserInfoBar} ${className}`} {...props}>
+    <div
+      className={`${styles.meetupUserInfoBar} ${className} ${
+        state.isScreenShared ? "w-[calc(100%-40px)]" : ""
+      }`}
+      {...props}
+    >
       {showUserImage && (
         <Avatar
           src={
@@ -42,10 +47,11 @@ const MeetupUserInfoBar = ({
           size={20}
         />
       )}
-      <div className={`${styles.meetupUserInfoBar__userName}`}>
+      <div
+        className={`${styles.meetupUserInfoBar__userName} truncate min-w-0 flex items-center`}
+      >
         <Icon icon={state.isAudioEnabled ? faMicrophone : faMicrophoneSlash} />
-        {/* <span>{state.participant?.name || state?.title}</span> */}
-        <span className="line-clamp-1">
+        <span className="truncate">
           {getUserName(userInfo)} {!userInfo?.userId && "| Guest"}
         </span>
       </div>

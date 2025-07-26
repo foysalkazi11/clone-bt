@@ -117,11 +117,11 @@ const UserProfile = ({ params }: { params: { tenant: string } }) => {
           version: false,
         });
         //Storing small version
-        await uploadImageByPath(image, path, {
-          maxWidthOrHeight: 50,
-        });
+        // await uploadImageByPath(image, path, {
+        //   maxWidthOrHeight: 50,
+        // });
         const response = await uploadImageByPath(image, path, {
-          maxWidthOrHeight: 600,
+          maxWidthOrHeight: 200,
         });
         image = response?.data?.data?.image;
         methods.setValue("image", response?.data?.data?.image);

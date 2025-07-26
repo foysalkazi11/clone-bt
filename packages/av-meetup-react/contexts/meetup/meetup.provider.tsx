@@ -486,8 +486,8 @@ export class MeetupProvider extends Component<
         } else if (track.kind === Track.Kind.Audio && !track.isMuted) {
           await room.localParticipant.publishTrack(track, {
             audioPreset: AudioPresets.speech,
-            dtx: false,
-            red: false,
+            dtx: true,
+            red: true,
           });
         }
       }
@@ -583,9 +583,10 @@ export class MeetupProvider extends Component<
       const options: CreateLocalTracksOptions = {
         audio: {
           deviceId: { exact: deviceId },
-          noiseSuppression: false,
-          echoCancellation: false,
-          channelCount: 2,
+          noiseSuppression: true,
+          autoGainControl: true,
+          echoCancellation: true,
+          channelCount: 1,
         },
       };
       const localTracks =
@@ -641,9 +642,6 @@ export class MeetupProvider extends Component<
   private applyVirtualBackgroundProcessor = async (
     url: string,
   ): Promise<ProcessorWrapper<BackgroundOptions>> => {
-    console.log(
-      `[PreviewProvider] Creating virtual background processor with URL: ${url}`,
-    );
     return VirtualBackground(url);
   };
 
@@ -651,14 +649,10 @@ export class MeetupProvider extends Component<
     level: PreviewBlurLevel,
   ): Promise<ProcessorWrapper<BackgroundOptions> | null> => {
     if (level === null) {
-      console.log("[PreviewProvider] No blur level set, skipping processor.");
       return null;
     }
 
     const radius = this.blurRadiusMap[level];
-    console.log(
-      `[PreviewProvider] Creating blur processor with radius: ${radius}`,
-    );
 
     return BackgroundBlur(radius);
   };
@@ -670,16 +664,9 @@ export class MeetupProvider extends Component<
     if (!cameraTrack) return;
 
     const stored = this.storage?.getItem("session-state");
-    console.log("[meetup-participant-provider] Loaded settings:", stored);
     if (!stored) return;
 
-    console.log("stored session state: ", stored);
     const { backgroundType, blurLevel, virtualBackgroundUrl } = stored;
-    console.log("Parsed session state:", {
-      backgroundType,
-      blurLevel,
-      virtualBackgroundUrl,
-    });
 
     await cameraTrack.stopProcessor();
 
@@ -693,9 +680,7 @@ export class MeetupProvider extends Component<
     }
 
     if (processor) {
-      console.log("[PreviewProvider] Applying processor", processor);
       await cameraTrack.setProcessor(processor);
-      console.log("[PreviewProvider] Processor applied to track");
     } else {
       console.log(
         "[PreviewProvider] No processor was created, skipping application",
@@ -782,9 +767,10 @@ export class MeetupProvider extends Component<
                     participantSession?.defaultMicrophone ??
                     audioDevice?.deviceId,
                 },
-                noiseSuppression: false,
-                echoCancellation: false,
-                channelCount: 2,
+                noiseSuppression: true,
+                autoGainControl: true,
+                echoCancellation: true,
+                channelCount: 1,
               }
             : false,
 
@@ -803,9 +789,7 @@ export class MeetupProvider extends Component<
       const newTracks = await room.localParticipant.createTracks(options);
       console.log("🎬 Created local tracks:", newTracks);
 
-      console.log("🎨 Applying filters to tracks...");
       await this.applyFilters(newTracks);
-      console.log("✨ Filters applied successfully.");
 
       this.setState(
         (state) => ({
@@ -877,8 +861,8 @@ export class MeetupProvider extends Component<
               console.log("🎤 Publishing audio track:", track);
               await room.localParticipant.publishTrack(track, {
                 audioPreset: AudioPresets.speech,
-                dtx: false,
-                red: false,
+                dtx: true,
+                red: true,
               });
             }
           }
@@ -1199,8 +1183,8 @@ export class MeetupProvider extends Component<
         if (this.room && this.room.localParticipant && this.isConnected) {
           await this.room.localParticipant.publishTrack(audioTrack, {
             audioPreset: AudioPresets.speech,
-            dtx: false,
-            red: false,
+            dtx: true,
+            red: true,
           });
 
           if (oldAudioTrack) {
@@ -1424,9 +1408,10 @@ export class MeetupProvider extends Component<
         deviceId: {
           exact: participantSession?.defaultMicrophone ?? audioDevice?.deviceId,
         },
-        noiseSuppression: false,
-        echoCancellation: false,
-        channelCount: 2,
+        noiseSuppression: true,
+        autoGainControl: true,
+        echoCancellation: true,
+        channelCount: 1,
       });
       // this.logger.log("Audio track created");
 
@@ -1441,8 +1426,8 @@ export class MeetupProvider extends Component<
         // this.logger.log("Publishing audio track...");
         await room.localParticipant.publishTrack(audioTrack, {
           audioPreset: AudioPresets.speech,
-          dtx: false,
-          red: false,
+          dtx: true,
+          red: true,
         });
 
         this.setState((prevState) => ({
@@ -1809,11 +1794,11 @@ export class MeetupProvider extends Component<
         // Update session state with camera and microphone availability
 
         const response = await this.meetupService.joinMeetup(id, spaceId);
-        console.log("checking response", response);
         if (response) {
           const {
             permissions,
             tokenResponse: { token, serverUri },
+            meetup,
           } = response;
 
           const { time } = response;
@@ -1852,7 +1837,7 @@ export class MeetupProvider extends Component<
               }, oneMinuteBefore - currentTime);
             }
           }
-          console.log("connectRoomconnectRoom=============");
+          console.log("connectRoom connectRoom =============");
           await this.connectRoom(serverUri, token, options);
 
           // Update state with connection information and permissions
@@ -1868,7 +1853,6 @@ export class MeetupProvider extends Component<
               ...permissions,
             },
           }));
-
           return response;
         }
 

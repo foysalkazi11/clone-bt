@@ -66,6 +66,26 @@ export interface AVMeetup {
   session?: AVMeetupSession;
 }
 
+export interface PastMeetup {
+  id?: string;
+  title: string;
+  type: AVMeetupType;
+  description?: string;
+  startTime?: Date;
+  endTime?: Date;
+  status?: string;
+  spaceId: string;
+  recurring: boolean;
+  occurrences?: {
+    date: Date;
+    status: string;
+  };
+  everyone: boolean;
+  session?: {
+    _id: string;
+  };
+}
+
 export interface AVSessionRequests {
   uuid?: string;
   clientId: string;

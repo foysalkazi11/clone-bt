@@ -252,6 +252,15 @@ import {
   PUSHER_WHISPER_REQUEST,
   PusherWhisperRequest,
 } from "@av-meetup-core/schemas/mutations/pusher-whisper-request.graphql";
+import {
+  GET_UPCOMING_MEETUPS,
+  GetUpcomingMeetupsResponse,
+} from "@av-meetup-core/schemas/quries/get-upcoming-meetups.graphql";
+import {
+  GET_PAST_MEETUPS,
+  GetPastMeetupsResponse,
+  GetPastMeetupsVariables,
+} from "@av-meetup-core/schemas/quries/get-past-meetups.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -1094,7 +1103,27 @@ export class MeetupService {
         variables: { filter },
       });
 
-      return response.data.getMeetups; // ✅ { totalMeetup, items }
+      return response.data.getMeetups;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+
+  async getPastMeetups(
+    spaceId?: string,
+    page?: number,
+    limit?: number,
+  ): Promise<GetPastMeetupsResponse["getPastMeetups"]> {
+    try {
+      const response = await this.client.query<
+        GetPastMeetupsResponse,
+        GetPastMeetupsVariables
+      >({
+        query: GET_PAST_MEETUPS,
+        variables: { spaceId, page, limit },
+      });
+
+      return response.data.getPastMeetups;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
@@ -1110,6 +1139,24 @@ export class MeetupService {
       return response.data.getActiveMeetups;
     } catch (error) {
       console.error("Error fetching active meetups:", error);
+      throw error;
+    }
+  }
+
+  async getUpcomingMeetups(
+    spaceId?: string,
+    page: number = 1,
+    limit: number = 10,
+  ): Promise<GetUpcomingMeetupsResponse["getUpcomingMeetups"]> {
+    try {
+      const response = await this.client.query<GetUpcomingMeetupsResponse>({
+        query: GET_UPCOMING_MEETUPS,
+        variables: { spaceId, page, limit },
+      });
+
+      return response.data.getUpcomingMeetups;
+    } catch (error) {
+      console.error("Error fetching upcoming meetups:", error);
       throw error;
     }
   }

@@ -104,6 +104,7 @@ gql(`
   }
   fragment LibraryAccess on  LibraryAccessControlType {
      apps
+     canSendAdminMessage
         directMessages
         meetups {
           call
@@ -417,4 +418,20 @@ export const UPDATE_ROLE_ACCESS_INFO_GLOBAL =
 export const GET_USER_ROLE_LIST =
   gql(`query GetRoleList($input: GetMyAccessInfoInput!) {
   getRoleList(input: $input)
+}`);
+
+export const GET_ADMIN_ROLE_SETTINGS =
+  gql(`query GetAdminRoleSettings($input: GetAdminRoleSettings!) {
+  getAdminRoleSettings(input: $input) {
+    alias
+    profilePicture
+  }
+}`);
+
+export const UPDATE_ADMIN_ROLE_SETTINGS =
+  gql(`mutation UpdateAdminSettings($input: UpdateAdminSettings!) {
+  updateAdminSettings(input: $input) {
+    alias
+    profilePicture
+  }
 }`);
