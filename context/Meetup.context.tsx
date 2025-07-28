@@ -463,25 +463,26 @@ const MeetupContextProvider: React.FC<{
       setCurrentMeetupsLoading(true);
 
       const [response, upcomingMeetups] = await Promise.all([
-        service.getMeetups({
-          spaceId: space as string,
-          type: [
-            AVMeetupType.Meeting,
-            AVMeetupType.ScheduledMeeting,
-            AVMeetupType.Permalink,
-          ],
-          roomId: isRoom ? (room as string) : "",
-          status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
-          pagination: {
-            limit: 20,
-            offset: page * 20,
-          },
-          sort: {
-            by: "startedAt",
-            order: "ASC",
-          },
-          search: currentMeetupSearchDebounce,
-        }),
+        // service.getMeetups({
+        //   spaceId: space as string,
+        //   type: [
+        //     AVMeetupType.Meeting,
+        //     AVMeetupType.ScheduledMeeting,
+        //     AVMeetupType.Permalink,
+        //   ],
+        //   roomId: isRoom ? (room as string) : "",
+        //   status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
+        //   pagination: {
+        //     limit: 20,
+        //     offset: page * 20,
+        //   },
+        //   sort: {
+        //     by: "startedAt",
+        //     order: "ASC",
+        //   },
+        //   search: currentMeetupSearchDebounce,
+        // }),
+        service.getActiveMeetups(space as string),
         service.getUpcomingMeetups(),
       ]);
 
@@ -494,11 +495,11 @@ const MeetupContextProvider: React.FC<{
         ...prev,
         meetups: [
           ...(page === 0 ? [] : prev.meetups),
-          ...response.items,
+          ...response,
           ...normalizedUpcoming,
         ],
         loading: false,
-        total: response.totalMeetup + upcomingMeetups.meta.total,
+        total: response.length + upcomingMeetups.meta.total,
       }));
 
       setCurrentMeetupsLoading(false);
