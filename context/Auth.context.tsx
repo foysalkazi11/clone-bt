@@ -14,7 +14,7 @@ import AmplifyConfig from "configs/aws";
 import notification from "library/notification";
 import { ITenantUser } from "utils/server/getUser";
 import { DEFAULT_USER } from "data/users";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import useActivitiyStatus from "hooks/api/useActivitiyStatus";
 import { v4 as uuidv4 } from "uuid";
 import { useQuery } from "@apollo/client";
@@ -96,6 +96,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const [isQuietHours, setIsQuietHours] = useState(false);
 
   const { tenant } = useParams<Params>();
+  const router = useRouter();
 
   const [deviceId, setDeviceId] = useState<string>("");
   const broadcastChannel = useRef<BroadcastChannel | null>(null);
@@ -127,8 +128,8 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
 
     // Listen for messages from other tabs
     broadcastChannel.current.onmessage = (event) => {
-      if (event.data === "logout") {
-        handleLogout();
+      if (event.data.type === "logout") {
+        handleLogoutFromOtherTab(event.data.redirectUrl);
       }
     };
 
@@ -141,8 +142,25 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   const socket = useActivitiyStatus(tenant, deviceId, profile);
 
   const handleLogout = async () => {
-    socket?.close();
-    setProfile(DEFAULT_USER);
+    try {
+      socket?.close();
+      await awsSignOut();
+      setProfile(DEFAULT_USER);
+
+      // Clear any auth-related data from localStorage/sessionStorage
+      localStorage.removeItem("authToken");
+      // Add any other auth-related cleanup here
+    } catch (error) {
+      console.error("Error during logout:", error);
+    }
+  };
+
+  const handleLogoutFromOtherTab = async (redirectUrl?: string) => {
+    await handleLogout();
+
+    // Redirect to login page or specified URL
+    const loginUrl = redirectUrl || `/${tenant}/login`;
+    router.replace(loginUrl);
   };
 
   const handleSignIn = async (
@@ -161,9 +179,25 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   };
 
   const signOut = async (redirect?: string) => {
-    broadcastChannel.current?.postMessage("logout");
-    await awsSignOut();
-    if (redirect) window.location.replace(redirect);
+    try {
+      // First, notify other tabs about the logout
+      const logoutMessage = {
+        type: "logout",
+        redirectUrl: redirect || `/${tenant}/login`,
+        timestamp: Date.now(),
+      };
+
+      broadcastChannel.current?.postMessage(logoutMessage);
+
+      // Then perform logout for current tab
+      await handleLogout();
+
+      // Redirect current tab
+      const redirectUrl = redirect || `/${tenant}/login`;
+      window.location.replace(redirectUrl);
+    } catch (error) {
+      console.error("Error during sign out:", error);
+    }
   };
 
   return (
