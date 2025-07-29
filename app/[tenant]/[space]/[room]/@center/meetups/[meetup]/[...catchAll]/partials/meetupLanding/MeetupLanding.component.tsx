@@ -1,6 +1,6 @@
 "use client";
 import { format } from "date-fns";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import styles from "./MeetupLanding.module.scss";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
@@ -10,6 +10,7 @@ import {
   faCalendar,
   faCalendarDays,
   faMagnifyingGlass,
+  faSpinner,
 } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useJoinMeetup from "../hooks/useJoinMeetup";
@@ -29,6 +30,19 @@ import { formatMeetupTitle } from "utils/string/formatMeetupTitle";
 import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { GET_MEETUP_TODAY_ACCESS_STATUS } from "@graphql/meetup.graphql";
+import { useQuery } from "@apollo/client";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+import SimpleModal from "@atomic/molecules/Modal/SimpleModal.component";
+import Button from "@atomic/ui/button/default/Button.component";
+import { SpaceCurrentStatus } from "@type/graphql";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
+import { useSpace } from "context/Space.context";
+import { useRoom } from "context/Room.context";
+import PublicJoin from "@atomic/organism/Alert/PublicJoin.component";
+import { faWebcam } from "@fortawesome/pro-solid-svg-icons";
+import MeetupLandingSkeleton from "./MeetupLandingSkeleton.component";
 
 const MeetupLanding = () => {
   const today = new Date();
@@ -40,11 +54,24 @@ const MeetupLanding = () => {
   const pathname = usePathname();
   const isTablet = useMediaQuery("lg");
   const [activeTab, setActiveTab] = useState("Mirror");
+  const space = useSpace();
+  const room = useRoom();
+  const spaceName = space?.space?.name;
+  const roomName = room?.name;
+
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
   // const currentMeetup = React.useMemo(
   //   () => currentMeetups?.findMeetup(meetupId),
   //   [meetupId, currentMeetups],
   // );
+  const { data: meetupAccessStatusData, loading: meetupAccessStatusLoading } =
+    useQuery(GET_MEETUP_TODAY_ACCESS_STATUS, {
+      variables: {
+        meetId: meetupId,
+      },
+      skip: !meetupId,
+    });
+  console.log({ meetupAccessStatusData });
 
   const { currentMeetup: meetup } = currentMeetups;
   const { handleJoinMeet, loading } = useJoinMeetup();
@@ -106,6 +133,51 @@ const MeetupLanding = () => {
   };
 
   const tabs = ["Mirror", "Participants"];
+  const meetupAccessStatus = useMemo(
+    () => meetupAccessStatusData?.getMeetAccessStatus,
+    [meetupAccessStatusData],
+  );
+
+  if (!id) {
+    return <SignInModal />;
+  }
+
+  if (
+    meetupAccessStatus === SpaceCurrentStatus.NotInSpacePrivate ||
+    meetupAccessStatus === SpaceCurrentStatus.NotInRoomPrivate
+  ) {
+    return (
+      <RequestAccess
+        show={true}
+        name={spaceName}
+        type="private space"
+        onSubmit={() => {}}
+        hideModal={() => {
+          router.push(`/${tenant}`);
+        }}
+        message={`You need to be a member of ${spaceName} private space to enter this meeting. You can choose “Request Access`}
+      />
+    );
+  }
+
+  if (meetupAccessStatus === SpaceCurrentStatus.NotInSpacePublic) {
+    return (
+      <PublicJoin
+        title="Join Space"
+        name={spaceName}
+        type="public space"
+        show={true}
+        onSubmit={() => {}}
+        hideModal={() => {
+          router.push(`/${tenant}`);
+        }}
+        message={`You need to be a member of ${spaceName} public space to enter this meeting. Choose Join now to enter.`}
+      />
+    );
+  }
+  if (meetupAccessStatusLoading) {
+    return <MeetupLandingSkeleton />;
+  }
 
   return (
     <div className={styles.meetupLandingContainer}>
@@ -221,3 +293,54 @@ const MeetupLanding = () => {
 };
 
 export default MeetupLanding;
+
+const SignInModal = () => {
+  const { tenant } = useParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  return (
+    <SimpleModal isOpen={true} onClose={() => {}}>
+      <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+        <div className="mb-6">
+          <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-4 mx-auto bg-[var(--primary-light-5)]">
+            <Icon
+              icon={faWebcam}
+              className="text-xl text-primary"
+              color="primary"
+            />
+          </div>
+          <h1 className="text-2xl font-semibold text-gray-900 mb-2">
+            Join the Meetup
+          </h1>
+          <p className="text-gray-600 max-w-sm">
+            Sign in to your account to participate in this meeting
+          </p>
+        </div>
+
+        <div className="space-y-3 w-full max-w-xs">
+          <Button
+            variant="contained"
+            butSize="lg"
+            onClick={() =>
+              router.push(`/${tenant}/login?redirectUrl=${pathname}`)
+            }
+            className="w-full"
+          >
+            Sign In
+          </Button>
+          <p className="text-xs text-gray-500">
+            Don&apos;t have an account?{" "}
+            <button
+              className="font-medium hover:opacity-80 transition-opacity text-secondary"
+              onClick={() =>
+                router.push(`/${tenant}/signup?redirectUrl=${pathname}`)
+              }
+            >
+              Create one
+            </button>
+          </p>
+        </div>
+      </div>
+    </SimpleModal>
+  );
+};

@@ -68,7 +68,7 @@ const MeetupsToday = () => {
               ) : (
                 [...(todayMeetups || [])]
                   .reverse()
-                  // .filter(isMeetupToday)
+                  //.filter(isMeetupToday)
                   .map((meetup) => {
                     return (
                       meetsDisplayCriteria(meetup, space) && (

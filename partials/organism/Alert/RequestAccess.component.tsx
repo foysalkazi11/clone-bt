@@ -8,9 +8,17 @@ interface RequestAccessProps extends Partial<ModalProps> {
   name?: string;
   type?: string;
   onSubmit: (notes: string) => void;
+  message?: string | React.ReactNode;
 }
 const RequestAccess = (props: RequestAccessProps) => {
-  const { name, type, onSubmit, hideModal, ...modalProps } = props;
+  const {
+    name,
+    type,
+    onSubmit,
+    hideModal,
+    message = "",
+    ...modalProps
+  } = props;
   const [notes, setNotes] = useState("");
 
   const submitRequest = () => {
@@ -40,10 +48,14 @@ const RequestAccess = (props: RequestAccessProps) => {
           onClick={closeModal}
         />
       </header>
-      <p className={styles.alert__message}>
-        You’re requesting access to the <strong>{name}</strong>{" "}
-        {type?.toLowerCase()}. The space admin will respond soon.
-      </p>
+      {message ? (
+        <p className={styles.alert__message}>{message}</p>
+      ) : (
+        <p className={styles.alert__message}>
+          You’re requesting access to the <strong>{name}</strong>{" "}
+          {type?.toLowerCase()}. The admin will respond soon.
+        </p>
+      )}
       <textarea
         placeholder="Note"
         className={styles.alert__note}
