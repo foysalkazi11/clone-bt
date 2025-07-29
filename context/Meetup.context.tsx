@@ -462,7 +462,9 @@ const MeetupContextProvider: React.FC<{
     try {
       setCurrentMeetupsLoading(true);
 
-      const [response, upcomingMeetups] = await Promise.all([
+      const [activeMeetups, upcomingMeetups] = await Promise.all([
+        service.getActiveMeetups(),
+        service.getUpcomingMeetups(),
         // service.getMeetups({
         //   spaceId: space as string,
         //   type: [
@@ -482,8 +484,6 @@ const MeetupContextProvider: React.FC<{
         //   },
         //   search: currentMeetupSearchDebounce,
         // }),
-        service.getActiveMeetups(space as string),
-        service.getUpcomingMeetups(),
       ]);
 
       const normalizedUpcoming = upcomingMeetups.data.map((item: any) => ({
@@ -495,11 +495,11 @@ const MeetupContextProvider: React.FC<{
         ...prev,
         meetups: [
           ...(page === 0 ? [] : prev.meetups),
-          ...response,
+          ...activeMeetups,
           ...normalizedUpcoming,
         ],
         loading: false,
-        total: response.length + upcomingMeetups.meta.total,
+        total: activeMeetups.length + upcomingMeetups.meta.total,
       }));
 
       setCurrentMeetupsLoading(false);
@@ -536,7 +536,7 @@ const MeetupContextProvider: React.FC<{
       //   error?.response?.data?.message || "Error getting  meetups",
       // );
     }
-  }, [service, space, isRoom, room, page, currentMeetupSearchDebounce]);
+  }, [service, page]);
 
   const handleGetMeetups = React.useCallback(async () => {
     try {
@@ -630,7 +630,18 @@ const MeetupContextProvider: React.FC<{
         meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
       ),
     }));
-    if (meetup.status === AVMeetupModeStatus.Closed) {
+    if (
+      meetup.status === AVMeetupModeStatus.Closed ||
+      !meetup.session ||
+      meetup.session.state === "CLOSED"
+    ) {
+      // Remove from currentMeetups
+      setCurrentMeetups((prev) => ({
+        ...prev,
+        meetups: prev.meetups.filter((m) => m.id !== meetup.id),
+      }));
+      handleGetMeetups();
+
       setPastMeetups((prev) => ({
         ...prev,
         meetups: prev.meetups.map((m) =>
