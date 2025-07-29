@@ -4452,6 +4452,7 @@ export type Query = {
   /**   Invite */
   getInviteInfo: InviteListWithTotal;
   getMediaMuteStatus: Scalars["Boolean"]["output"];
+  getMeetAccessStatus: SpaceCurrentStatus;
   getMeetUpList: Array<BasicMeetup>;
   getMuteStatus: MuteStatus;
   getMyAccessInfoGlobal: AccessControlType;
@@ -4917,6 +4918,10 @@ export type QueryGetInviteInfoArgs = {
 
 export type QueryGetMediaMuteStatusArgs = {
   mediaId: Scalars["String"]["input"];
+};
+
+export type QueryGetMeetAccessStatusArgs = {
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type QueryGetMeetUpListArgs = {
@@ -5708,6 +5713,14 @@ export type SpaceBlogsWithTotal = {
   blogs: Array<SpaceBlog>;
   total: Scalars["Float"]["output"];
 };
+
+export enum SpaceCurrentStatus {
+  AccessDenied = "ACCESS_DENIED",
+  AlreadyMember = "ALREADY_MEMBER",
+  NotInRoomPrivate = "NOT_IN_ROOM_PRIVATE",
+  NotInSpacePrivate = "NOT_IN_SPACE_PRIVATE",
+  NotInSpacePublic = "NOT_IN_SPACE_PUBLIC",
+}
 
 export type SpaceEvent = {
   __typename?: "SpaceEvent";
@@ -10969,6 +10982,15 @@ export type RemoveMembersFromScheduleMeetupMutation = {
       MAYBE: number;
     } | null;
   };
+};
+
+export type GetMeetAccessStatusQueryVariables = Exact<{
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type GetMeetAccessStatusQuery = {
+  __typename?: "Query";
+  getMeetAccessStatus: SpaceCurrentStatus;
 };
 
 export type MentionFragment = {
@@ -31972,6 +31994,48 @@ export const RemoveMembersFromScheduleMeetupDocument = {
 } as unknown as DocumentNode<
   RemoveMembersFromScheduleMeetupMutation,
   RemoveMembersFromScheduleMeetupMutationVariables
+>;
+export const GetMeetAccessStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMeetAccessStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMeetAccessStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "meetId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "meetId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetMeetAccessStatusQuery,
+  GetMeetAccessStatusQueryVariables
 >;
 export const MentionsDocument = {
   kind: "Document",

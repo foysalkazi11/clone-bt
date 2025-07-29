@@ -364,3 +364,9 @@ mutation RemoveMembersFromScheduleMeetup($input: MeetRemoveScheduleMember!) {
   }
 }
 `);
+
+export const GET_MEETUP_TODAY_ACCESS_STATUS = gql(`
+query GetMeetAccessStatus($meetId: String) {
+  getMeetAccessStatus(meetId: $meetId)
+}
+`);

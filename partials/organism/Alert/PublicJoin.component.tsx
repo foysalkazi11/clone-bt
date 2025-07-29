@@ -9,9 +9,11 @@ interface PublicJoinProps extends Partial<ModalProps> {
   name?: string;
   type?: string;
   onSubmit: () => void;
+  message?: string | React.ReactNode;
 }
 const PublicJoin = (props: PublicJoinProps) => {
-  const { title, name, type, onSubmit, hideModal, ...modalProps } = props;
+  const { title, name, type, onSubmit, hideModal, message, ...modalProps } =
+    props;
 
   const submitRequest = async () => {
     await onSubmit();
@@ -38,10 +40,14 @@ const PublicJoin = (props: PublicJoinProps) => {
           onClick={closeModal}
         />
       </header>
-      <p className={styles.alert__message}>
-        You’re joining the <strong>{name}</strong> {type?.toLowerCase()}. The
-        space admin will send you a welcome email.
-      </p>
+      {message ? (
+        <p className={styles.alert__message}>{message}</p>
+      ) : (
+        <p className={styles.alert__message}>
+          You’re joining the <strong>{name}</strong> {type?.toLowerCase()}. The
+          space admin will send you a welcome email.
+        </p>
+      )}
       <footer className={styles.alert__actions}>
         <button onClick={closeModal}>Cancel</button>
         <button onClick={submitRequest}>Join Now</button>
