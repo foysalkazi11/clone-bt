@@ -6,17 +6,20 @@ import React, {
   useEffect,
 } from "react";
 import { settingsApi } from "../settingsApi";
+import { useBrowserStorage } from "@av-meetup-react/hooks";
+import { AVStorageMap, PreviewBlurLevel } from "@av-meetup-react/types";
 
 // Types
 export interface BackgroundSettings {
   backgroundBlur: {
     enabled: boolean;
-    level: "light" | "medium" | "strong";
+    level: PreviewBlurLevel;
   };
   virtualBackground: {
-    type: "none" | "preset" | "custom";
-    presetId?: string;
-    customUrl?: string;
+    virtualBackgroundUrl?: string;
+  };
+  backgroundType?: {
+    backgroundType: "blur" | "virtual" | "none" | undefined;
   };
 }
 
@@ -45,7 +48,7 @@ interface MirrorContextType {
 // Default settings
 export const defaultBackgroundSettings: BackgroundSettings = {
   backgroundBlur: { enabled: false, level: "light" },
-  virtualBackground: { type: "none" },
+  virtualBackground: { virtualBackgroundUrl: "none" },
 };
 
 export const defaultAppearanceSettings: AppearanceSettings = {
