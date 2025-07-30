@@ -3,6 +3,7 @@ import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
 import { faTimes } from "@fortawesome/pro-regular-svg-icons";
 import React, { useState } from "react";
 import styles from "./PublicJoin.module.scss";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 interface PublicJoinProps extends Partial<ModalProps> {
   title?: string;
@@ -10,14 +11,23 @@ interface PublicJoinProps extends Partial<ModalProps> {
   type?: string;
   onSubmit: () => void;
   message?: string | React.ReactNode;
+  loading?: boolean;
 }
 const PublicJoin = (props: PublicJoinProps) => {
-  const { title, name, type, onSubmit, hideModal, message, ...modalProps } =
-    props;
+  const {
+    title,
+    name,
+    type,
+    onSubmit,
+    hideModal,
+    message,
+    loading,
+    ...modalProps
+  } = props;
 
   const submitRequest = async () => {
     await onSubmit();
-    closeModal();
+    // closeModal();
   };
 
   const closeModal = () => {
@@ -50,7 +60,11 @@ const PublicJoin = (props: PublicJoinProps) => {
       )}
       <footer className={styles.alert__actions}>
         <button onClick={closeModal}>Cancel</button>
-        <button onClick={submitRequest}>Join Now</button>
+        <button disabled={loading} onClick={submitRequest}>
+          <span className="flex  justify-center ">
+            {loading ? "Joining..." : "Join Now"}
+          </span>
+        </button>
       </footer>
     </Modal>
   );

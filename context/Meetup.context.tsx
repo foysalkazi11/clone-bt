@@ -557,8 +557,8 @@ const MeetupContextProvider: React.FC<{
           if (userId) {
             data = await service?.getMeetup(id);
           } else {
-            if (!passcode)
-              return notification("error", "Meetup passcode not found");
+            if (!passcode) return;
+            // return notification("error", "Meetup passcode not found");
             data = await service?.getGuestMeetup({
               id,
               passcode: passcode || "",
@@ -591,15 +591,16 @@ const MeetupContextProvider: React.FC<{
   );
 
   const createMeetup = (meetup: AVMeetup) => {
-    setCurrentMeetups((prev) => ({
-      ...prev, // keep loading & total unchanged
-      meetups: prev.meetups.some((m) => m.id === meetup.id)
-        ? prev.meetups // already exists → no change
-        : [...prev.meetups, meetup], // append new meetup
-    }));
     if (meetup.status === AVMeetupModeStatus.Closed) {
       setPastMeetups((prev) => ({
         ...prev,
+        meetups: prev.meetups.some((m) => m.id === meetup.id)
+          ? prev.meetups // already exists → no change
+          : [...prev.meetups, meetup], // append new meetup
+      }));
+    } else {
+      setCurrentMeetups((prev) => ({
+        ...prev, // keep loading & total unchanged
         meetups: prev.meetups.some((m) => m.id === meetup.id)
           ? prev.meetups // already exists → no change
           : [...prev.meetups, meetup], // append new meetup
