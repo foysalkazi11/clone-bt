@@ -69,12 +69,6 @@ export class PreviewManager {
     const backgroundType = this.backgroundType.value;
     const blurLevel = this.blurLevel.value;
     const virtualBackgroundUrl = this.virtualBackgroundUrl.value;
-    console.log(
-      "updateStateToStorage",
-      backgroundType,
-      blurLevel,
-      virtualBackgroundUrl,
-    );
     this.storage?.setItem("session-state", {
       isCameraEnabled: cameraEnabled,
       isMicrophoneEnabled: microphoneEnabled,
@@ -106,23 +100,23 @@ export class PreviewManager {
   private applyBlurProcessor = async (
     level: PreviewBlurLevel,
   ): Promise<ProcessorWrapper<BackgroundOptions> | null> => {
+    console.log(`[PreviewProvider] Received blur level: ${level}`);
     if (level === null) {
-      console.log("[PreviewProvider] No blur level set, skipping processor.");
+      console.error("[PreviewProvider] No blur level set, skipping processor.");
       return null;
     }
 
     const radius = this.blurRadiusMap[level];
-    console.log(
-      `[PreviewProvider] Creating blur processor with radius: ${radius}`,
-    );
-
     return BackgroundBlur(radius);
   };
 
   applyProcessorToTrack = async (
     track: LocalTrack<Track.Kind>,
   ): Promise<void> => {
-    if (!supportsBackgroundProcessors) return;
+    if (!supportsBackgroundProcessors) {
+      console.warn("[PreviewProvider] Background processors not supported.");
+      return;
+    }
 
     const level = this.blurLevel.value;
     const type = this.backgroundType.value;
@@ -130,31 +124,32 @@ export class PreviewManager {
 
     // Stop the existing processor
     await track.stopProcessor();
-    console.log("[PreviewProvider] Stopped any existing processor");
 
     let processor: ProcessorWrapper<BackgroundOptions> | null = null;
 
     if (type === "blur" && level) {
       processor = await this.applyBlurProcessor(level);
-    } else if (type === "virtual" && url) {
+    } else if (type === "virtual" && url && url !== "none") {
       processor = await this.applyVirtualBackgroundProcessor(url);
     }
 
     if (processor) {
-      console.log("[PreviewProvider] Applying processor", processor);
       await track.setProcessor(processor);
-      console.log("[PreviewProvider] Processor applied to track");
     } else {
-      console.log(
+      console.error(
         "[PreviewProvider] No processor was created, skipping application",
       );
     }
   };
 
   private applyProcessor = async () => {
+    // Wait for 1.5 seconds
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
     const tracks = this.tracks.value.filter(
       (track) => track.kind === Track.Kind.Video,
     );
+
     for (const track of tracks) {
       await this.applyProcessorToTrack(track);
     }

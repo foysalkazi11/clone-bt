@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUpload } from "@fortawesome/pro-solid-svg-icons";
 import {
@@ -8,6 +8,8 @@ import {
 } from "./contexts/MirrorContext";
 import notification from "library/notification";
 import { usePreview } from "@av-meetup-react/contexts";
+import { useBrowserStorage } from "@av-meetup-react/hooks";
+import { AVStorageMap, PreviewBlurLevel } from "@av-meetup-react/types";
 
 interface BackgroundPreset {
   id: string;
@@ -141,66 +143,34 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
   initialBackgroundSettings,
 }) => {
   const { backgroundSettings, updateBackgroundSettings } = useMirror();
-  const [selectedBackgroundId, setSelectedBackgroundId] = useState<
-    string | null
-  >("none");
+  const [selectedBackgroundId, setSelectedBackgroundId] =
+    useState<string>("none");
   const [selectedBlurLevel, setSelectedBlurLevel] = useState<
     "light" | "medium" | "strong" | null
   >(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [isToggled, setIsToggled] = useState(false);
   const { actions } = usePreview();
+  const { getValue } = useBrowserStorage<AVStorageMap>("session");
+  const [sessionState, setSessionState] = useState<
+    AVStorageMap["session-state"] | null
+  >(null);
 
-  // Background handlers
+  useEffect(() => {
+    const storedState = getValue("session-state");
+    if (storedState) {
+      setSessionState(storedState);
+    }
+  }, [getValue]);
 
-  // const handleBlurToggle = useCallback(() => {
-  //   console.log("onBlurToggle", backgroundSettings);
-  //   console.log("Toggling blur:", backgroundSettings?.backgroundBlur.enabled);
-  //   if (!backgroundSettings) return;
-  //   const newSettings = {
-  //     ...backgroundSettings,
-  //     backgroundBlur: {
-  //       ...backgroundSettings.backgroundBlur,
-  //       enabled: !backgroundSettings.backgroundBlur.enabled,
-  //     },
-  //   };
-  //   setIsToggled((prev) => !prev);
-  //   updateBackgroundSettings(newSettings);
-  //   onBackgroundChange?.(newSettings);
-  // }, [backgroundSettings]);
+  useEffect(() => {
+    if (!sessionState) return;
 
-  const handleBlurToggle = () => {
-    setIsToggled((prev) => !prev);
-  };
+    const { virtualBackgroundUrl, backgroundType, blurLevel } = sessionState;
 
-  const handleBlurLevelChange = useCallback(
-    (level: "light" | "medium" | "strong") => {
-      console.log("Changing blur level to:", level);
-      setSelectedBlurLevel(level);
-
-      // const newSettings = {
-      //   ...backgroundSettings,
-      //   backgroundBlur: {
-      //     ...backgroundSettings.backgroundBlur,
-      //     level,
-      //   },
-      // };
-      actions.removeFilters();
-      actions.updateBlurLevel(level);
-      // updateBackgroundSettings(newSettings);
-      // onBackgroundChange?.(newSettings);
-    },
-    [actions],
-  );
-
-  const handleBackgroundSelect = useCallback(
-    (type: "none" | "preset", presetId?: string) => {
-      console.log("Selecting background:", type, presetId);
-
-      setSelectedBackgroundId(presetId ?? "none"); // track selection in state
-
+    if (backgroundType === "virtual" && virtualBackgroundUrl) {
       const selectedPreset = presetBackgrounds.find(
-        (preset) => preset.id === presetId,
+        (preset) => preset.id === virtualBackgroundUrl,
       );
 
       if (selectedPreset?.id === "none") {
@@ -208,27 +178,121 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
         return;
       }
 
-      const customUrl = imageURL(selectedPreset!.thumbnail);
+      const customUrl = imageURL(
+        selectedPreset?.thumbnail || virtualBackgroundUrl,
+      );
 
-      // const newSettings = {
-      //   ...backgroundSettings,
-      //   virtualBackground: {
-      //     type,
-      //     presetId,
-      //     customUrl,
-      //   },
-      //   // Ensure backgroundBlur is always defined
-      //   backgroundBlur: {
-      //     enabled: backgroundSettings.backgroundBlur?.enabled ?? false,
-      //     level: backgroundSettings.backgroundBlur?.level ?? "medium",
-      //   },
-      // };
+      const newSettings = {
+        ...backgroundSettings,
+        virtualBackground: {
+          type: "virtual",
+          virtualBackgroundUrl: customUrl,
+        },
+        backgroundBlur: {
+          type: backgroundSettings?.backgroundType,
+          enabled: false,
+          level: backgroundSettings?.backgroundBlur?.level ?? "none",
+        },
+      };
+
       actions.removeFilters();
       actions.updateVirtualBackgroundUrl(customUrl);
-      // updateBackgroundSettings(newSettings);
-      // onBackgroundChange?.(newSettings);
+      updateBackgroundSettings(newSettings);
+      onBackgroundChange?.(newSettings);
+      setSelectedBackgroundId(virtualBackgroundUrl); // Keep UI in sync
+    }
+
+    if (backgroundType === "blur" && blurLevel && blurLevel !== "none") {
+      setIsToggled(true);
+      const newSettings = {
+        ...backgroundSettings,
+        virtualBackground: {
+          type: "virtual",
+          virtualBackgroundUrl: "",
+        },
+        backgroundBlur: {
+          type: backgroundSettings?.backgroundType,
+          enabled: true,
+          level: backgroundSettings?.backgroundBlur?.level ?? "none",
+        },
+      };
+
+      actions.removeFilters();
+      actions.updateVirtualBackgroundUrl("");
+      actions.updateBlurLevel(blurLevel);
+      updateBackgroundSettings(newSettings);
+      onBackgroundChange?.(newSettings);
+      setSelectedBlurLevel(blurLevel);
+    }
+  }, [sessionState]);
+
+  const handleBlurToggle = useCallback(() => {
+    if (!backgroundSettings) return;
+
+    const newEnabled = !backgroundSettings.backgroundBlur.enabled;
+    setIsToggled(newEnabled);
+  }, [backgroundSettings]);
+
+  const handleBlurLevelChange = useCallback(
+    (level: "light" | "medium" | "strong") => {
+      setSelectedBlurLevel(level);
+
+      const newSettings: BackgroundSettings = {
+        ...backgroundSettings,
+        backgroundBlur: {
+          ...backgroundSettings?.backgroundBlur,
+          enabled: false,
+          level: level || selectedBlurLevel,
+        },
+        virtualBackground: {
+          virtualBackgroundUrl: "",
+        },
+        backgroundType: {
+          backgroundType: "blur",
+        },
+      };
+
+      actions.updateBlurLevel(level);
+      updateBackgroundSettings(newSettings);
+      onBackgroundChange?.(newSettings);
     },
-    [actions],
+    [
+      actions,
+      backgroundSettings,
+      onBackgroundChange,
+      selectedBlurLevel,
+      updateBackgroundSettings,
+    ],
+  );
+
+  const handleBackgroundSelect = useCallback(
+    (virtualBackgroundUrl?: string) => {
+      setSelectedBackgroundId(virtualBackgroundUrl ?? "none");
+
+      const selectedPreset = presetBackgrounds.find(
+        (preset) => preset.id === virtualBackgroundUrl,
+      );
+
+      const customUrl = imageURL(selectedPreset!.thumbnail);
+
+      const newSettings = {
+        ...backgroundSettings,
+        virtualBackground: {
+          type: "virtual",
+          virtualBackgroundUrl: customUrl,
+        },
+        // Ensure backgroundBlur is always defined
+        backgroundBlur: {
+          type: backgroundSettings?.backgroundType,
+          enabled: false,
+          level: backgroundSettings?.backgroundBlur?.level ?? "none",
+        },
+      };
+      actions.updateVirtualBackgroundUrl(customUrl);
+      updateBackgroundSettings(newSettings);
+      onBackgroundChange?.(newSettings);
+    },
+    [actions, onBackgroundChange, updateBackgroundSettings, backgroundSettings],
   );
 
   const handleCustomBackgroundUpload = useCallback(
@@ -238,34 +302,35 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
       if (file && file.size <= 5 * 1024 * 1024) {
         // 5MB limit
         const url = URL.createObjectURL(file);
-        // const newSettings = {
-        //   ...backgroundSettings,
-        //   virtualBackground: {
-        //     type: "custom" as const,
-        //     customUrl: url,
-        //   },
-        // };
-        console.log("Uploading custom background:", file?.name);
-        console.log("Generated object URL:", url);
+        const newSettings = {
+          ...backgroundSettings,
+          virtualBackground: {
+            type: "virtual",
+            virtualBackgroundUrl: url,
+          },
+        };
 
-        // updateBackgroundSettings(newSettings);
-        // onBackgroundChange?.(newSettings);
-        actions.removeFilters();
+        updateBackgroundSettings(newSettings);
+        onBackgroundChange?.(newSettings);
         actions.updateVirtualBackgroundUrl(url!);
       } else {
         notification("error", "Please select a JPG or PNG file under 5MB");
       }
     },
-    [backgroundSettings, actions],
+    [backgroundSettings, updateBackgroundSettings, onBackgroundChange, actions],
   );
 
   const handleResetBackground = useCallback(() => {
-    // if (!backgroundSettings) return;
-    // updateBackgroundSettings(defaultBackgroundSettings);
-    // onBackgroundChange?.(defaultBackgroundSettings);
+    if (!backgroundSettings) return;
+    updateBackgroundSettings(defaultBackgroundSettings);
+    onBackgroundChange?.(defaultBackgroundSettings);
     actions.removeFilters();
-    console.log("Resetting background to default");
-  }, [actions]);
+  }, [
+    actions,
+    backgroundSettings,
+    onBackgroundChange,
+    updateBackgroundSettings,
+  ]);
 
   return (
     <div className="space-y-6">
@@ -308,12 +373,7 @@ const BackgroundTab: React.FC<BackgroundTabProps> = ({
           {presetBackgrounds.map((bg) => (
             <button
               key={bg.id}
-              onClick={() =>
-                handleBackgroundSelect(
-                  bg.id === "none" ? "none" : "preset",
-                  bg.id,
-                )
-              }
+              onClick={() => handleBackgroundSelect(bg.id)}
               className={`aspect-video rounded-md overflow-hidden border-2 transition-colors border-solid ${
                 selectedBackgroundId === bg.id
                   ? "border-orange-500"

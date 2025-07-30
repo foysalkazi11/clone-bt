@@ -12,6 +12,7 @@ interface PublicJoinProps extends Partial<ModalProps> {
   onSubmit: () => void;
   message?: string | React.ReactNode;
   loading?: boolean;
+  isCloseModalAfterSubmit?: boolean;
 }
 const PublicJoin = (props: PublicJoinProps) => {
   const {
@@ -22,12 +23,15 @@ const PublicJoin = (props: PublicJoinProps) => {
     hideModal,
     message,
     loading,
+    isCloseModalAfterSubmit = true,
     ...modalProps
   } = props;
 
   const submitRequest = async () => {
     await onSubmit();
-    // closeModal();
+    if (isCloseModalAfterSubmit) {
+      closeModal();
+    }
   };
 
   const closeModal = () => {
