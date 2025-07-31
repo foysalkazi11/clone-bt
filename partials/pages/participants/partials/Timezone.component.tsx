@@ -58,7 +58,9 @@ function Clock({ status = "", gmtOffset = 0 }: TimeZoneDataType) {
   if (status !== "OK") return null;
 
   return (
-    <p className={styles.timeAndLocationContainer__location}>{currentTime}</p>
+    <p className={styles.timeAndLocationContainer__location + " truncate"}>
+      {currentTime}
+    </p>
   );
 }
 
@@ -74,7 +76,10 @@ export const LocationAndTime = ({
   // const tooltip = useTooltip("#post", { content: "Hello world", trigger: "click" });
 
   return (
-    <div className={styles.timeAndLocationContainer} style={containerStyle}>
+    <div
+      className={styles.timeAndLocationContainer + " truncate max-w-full"}
+      style={containerStyle}
+    >
       <Tippy
         content={
           <LocationUnderTooltip location={location || "Not found !!!"} />
