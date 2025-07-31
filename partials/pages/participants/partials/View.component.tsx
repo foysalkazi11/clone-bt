@@ -173,7 +173,7 @@ export const List = (props: IParticipants) => {
     <article ref={ref} className={styles.list__card}>
       <Avatar src={member?.image} />
       <div className={styles.list__content}>
-        <header className={styles.list__header}>
+        <div className={styles.list__header}>
           <h3>
             {onlineStatus[member._id].isInMeet ? (
               <Icon
@@ -196,7 +196,7 @@ export const List = (props: IParticipants) => {
             location={member?.location || ""}
             timeZone={member?.timeZone || ""}
           />
-        </header>
+        </div>
         <menu className={styles.list__menu}>
           <Link
             href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}
