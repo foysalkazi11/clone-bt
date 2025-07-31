@@ -176,6 +176,8 @@ const RoomAccordion = ({ menu }: { menu: MenuItem }) => {
                 const hasAccess = accessStatus === InviteStatusType.Accepted;
 
                 return {
+                  isPrivate: !hasAccess,
+                  accessStatus: accessStatus,
                   title: room.name,
                   icon: faDoorOpen,
                   link: hasAccess ? `/rooms/${room.slug}/stream` : "",
