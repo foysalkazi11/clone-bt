@@ -9,6 +9,7 @@ import {
 import { BehaviorSubject } from "rxjs";
 import { BrowserStorage } from "@av-meetup-core/utility/browser-storage";
 import {
+  AVSessionRoomState,
   AVStorageMap,
   PreviewBackgroundType,
   PreviewBlurLevel,
@@ -22,8 +23,10 @@ import {
   supportsBackgroundProcessors,
   VirtualBackground,
 } from "@livekit/track-processors";
+import { SessionState } from "@aws-amplify/core/internals/utils";
 
 export class PreviewManager {
+  private static _shared: PreviewManager;
   readonly id = uuidV4();
   private readonly room = new Room({ stopLocalTrackOnUnpublish: true });
   private readonly storage = new BrowserStorage<AVStorageMap>(sessionStorage);
@@ -38,6 +41,11 @@ export class PreviewManager {
   blurLevel = new BehaviorSubject<PreviewBlurLevel>(null);
   virtualBackgroundUrl = new BehaviorSubject<string>("");
 
+  static get shared() {
+    if (!this._shared) this._shared = new PreviewManager();
+    return this._shared;
+  }
+
   constructor() {
     this.updateStateFromStorage();
   }
@@ -47,8 +55,8 @@ export class PreviewManager {
     if (!sessionState) {
       return;
     }
-    this.cameraEnabled.next(true);
-    this.microphoneEnabled.next(true);
+    this.cameraEnabled.next(sessionState.isCameraEnabled);
+    this.microphoneEnabled.next(sessionState.isMicrophoneEnabled);
     this.activeDeviceMap.next({
       camera: sessionState.defaultCamera,
       microphone: sessionState.defaultMicrophone,
@@ -60,18 +68,19 @@ export class PreviewManager {
   }
 
   private updateStateToStorage() {
-    const cameraEnabled = this.cameraEnabled.value;
-    const microphoneEnabled = this.microphoneEnabled.value;
+    const sessionState = this.storage.getItem("session-state");
+    const cameraEnabled = sessionState?.isCameraEnabled;
+    const microphoneEnabled = sessionState?.isMicrophoneEnabled;
     const activeDeviceMap = this.activeDeviceMap.value;
-    const defaultCamera = activeDeviceMap.camera;
-    const defaultMicrophone = activeDeviceMap.microphone;
+    const defaultCamera = this.activeDeviceMap.value.camera;
+    const defaultMicrophone = this.activeDeviceMap.value.microphone;
     const defaultSpeaker = activeDeviceMap.speaker;
     const backgroundType = this.backgroundType.value;
     const blurLevel = this.blurLevel.value;
     const virtualBackgroundUrl = this.virtualBackgroundUrl.value;
     this.storage?.setItem("session-state", {
-      isCameraEnabled: cameraEnabled,
-      isMicrophoneEnabled: microphoneEnabled,
+      isCameraEnabled: cameraEnabled!,
+      isMicrophoneEnabled: microphoneEnabled!,
       backgroundType,
       blurLevel,
       virtualBackgroundUrl,
@@ -163,10 +172,15 @@ export class PreviewManager {
     await this.applyProcessor();
   };
 
-  updateBlurLevel = async (level: PreviewBlurLevel | "none" = "none") => {
+  updateBlurLevel = async (
+    level: PreviewBlurLevel | "none" = "none",
+    storeValue: boolean = true,
+  ) => {
     this.blurLevel.next(level);
     this.backgroundType.next("blur");
-    this.updateStateToStorage();
+    if (storeValue) {
+      this.updateStateToStorage();
+    }
     await this.applyProcessor();
   };
 
@@ -184,7 +198,52 @@ export class PreviewManager {
     return { audioInput, videoInput, audioOutput };
   }
 
-  private async createTracks(): Promise<CreateLocalTracksOptions> {
+  private async createTrackOptionsFromSession(
+    sessionState?: AVSessionRoomState,
+  ): Promise<CreateLocalTracksOptions | undefined> {
+    if (!sessionState) return undefined;
+    const devices = await this.getDevices();
+    const activeDeviceMap = this.activeDeviceMap.value;
+
+    const audio = devices.audioInput;
+    const video = devices.videoInput;
+    let videoDevice: MediaDeviceInfo | undefined = undefined;
+    if (sessionState.isCameraEnabled) {
+      videoDevice = sessionState.defaultCamera
+        ? video.find((item) => item.deviceId === sessionState.defaultCamera)
+        : video[0];
+    }
+    let audioDevice: MediaDeviceInfo | undefined = undefined;
+    if (sessionState.isMicrophoneEnabled) {
+      audioDevice = sessionState.defaultMicrophone
+        ? audio.find((item) => item.deviceId === sessionState.defaultMicrophone)
+        : audio[0];
+    }
+    this.activeDeviceMap.next({
+      ...activeDeviceMap,
+      camera: videoDevice?.deviceId,
+      microphone: audioDevice?.deviceId,
+    });
+
+    if (!videoDevice && !audioDevice) {
+      console.log("returning as both are off");
+      return {
+        video: undefined,
+        audio: undefined,
+      };
+    }
+
+    return {
+      video: videoDevice?.deviceId
+        ? { deviceId: { exact: videoDevice.deviceId } }
+        : undefined,
+      audio: audioDevice?.deviceId
+        ? { deviceId: { exact: audioDevice.deviceId } }
+        : undefined,
+    };
+  }
+
+  private async createTrackOptions(): Promise<CreateLocalTracksOptions> {
     const devices = await this.getDevices();
     const activeDeviceMap = this.activeDeviceMap.value;
 
@@ -230,7 +289,7 @@ export class PreviewManager {
       };
     }
 
-    console.log("both are available");
+    console.log("both camera and mic are available");
 
     const defaultCamera = activeDeviceMap.camera || video[0]?.deviceId;
     const defaultMicrophone = activeDeviceMap.microphone || audio[0]?.deviceId;
@@ -247,13 +306,14 @@ export class PreviewManager {
 
   async startPreview() {
     return navigator.locks.request(this.lockKey, async () => {
-      const tracksOptions = await this.createTracks();
-      console.log("checking track options", tracksOptions);
+      const sessionState = this.storage.getItem("session-state");
+      const tracksOptions = sessionState
+        ? await this.createTrackOptionsFromSession(sessionState)
+        : await this.createTrackOptions();
 
       if (tracksOptions) {
         const tracks =
           await this.room.localParticipant.createTracks(tracksOptions);
-        console.log("checking tracks", tracksOptions);
 
         this.tracks.next(tracks);
         this.updateStateToStorage();
