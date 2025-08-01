@@ -1,5 +1,7 @@
-"usa client";
-import React, { useCallback, useEffect, useRef } from "react";
+import { AVStorageMap } from "@av-meetup-react/types";
+
+("usa client");
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./Mirror.module.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGear, faPlay } from "@fortawesome/pro-solid-svg-icons";
@@ -18,6 +20,7 @@ import {
   useAudioInputDevices,
   useVideoInputDevices,
   useAudioOutputDevices,
+  useBrowserStorage,
 } from "@av-meetup-react/hooks";
 import Dropdown from "@atomic/atoms/Forms/dropdown/Dropdown.component";
 import useNavigation from "hooks/useNavigation";
@@ -65,6 +68,41 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
     string | undefined
   >(state.activeDeviceMap.speaker || "");
 
+  const { getValue } = useBrowserStorage<AVStorageMap>("session");
+  const [sessionState, setSessionState] = useState<
+    AVStorageMap["session-state"] | null
+  >(null);
+
+  useEffect(() => {
+    const storedState = getValue("session-state");
+    if (storedState) {
+      setSessionState(storedState);
+    }
+  }, [getValue]);
+
+  useEffect(() => {
+    const storedState = getValue("session-state");
+    if (storedState) {
+      setSessionState(storedState);
+
+      // Apply saved devices immediately
+      if (storedState.defaultCamera) {
+        setSelectedVideoDevice(storedState.defaultCamera);
+        actions.switchCameraDevice(storedState.defaultCamera);
+      }
+
+      if (storedState.defaultMicrophone) {
+        setSelectedAudioDevice(storedState.defaultMicrophone);
+        actions.switchMicrophoneDevice(storedState.defaultMicrophone);
+      }
+
+      if (storedState.defaultSpeaker) {
+        setSelectedSpeakerDevice(storedState.defaultSpeaker);
+        actions.switchSpeakerDevice(storedState.defaultSpeaker);
+      }
+    }
+  }, [getValue]);
+
   useEffect(() => {
     if (audioRef.current) {
       if (state.activeDeviceMap.speaker) {
@@ -86,10 +124,11 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
     setSelectedAudioDevice(deviceId);
     actions.switchMicrophoneDevice(deviceId);
   };
+
   const handleSpeakerChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const deviceId = event.target.value;
     setSelectedSpeakerDevice(deviceId);
-    actions.switchSpeakerDevice(deviceId); // change microphone to speaker device
+    actions.switchSpeakerDevice(deviceId);
   };
 
   const checkSpeakerStart = useCallback(() => {

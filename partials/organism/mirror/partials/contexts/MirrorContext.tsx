@@ -6,7 +6,6 @@ import React, {
   useEffect,
 } from "react";
 import { settingsApi } from "../settingsApi";
-import { useBrowserStorage } from "@av-meetup-react/hooks";
 import { AVStorageMap, PreviewBlurLevel } from "@av-meetup-react/types";
 
 // Types
