@@ -1968,6 +1968,17 @@ export class MeetupProvider extends Component<
           }));
 
           await this.disconnectRoom();
+          this.storage?.setItem("session-state", {
+            isCameraEnabled: true,
+            isMicrophoneEnabled: true,
+            backgroundType: "none",
+            blurLevel: "none",
+            virtualBackgroundUrl: "",
+            defaultCamera: this.state.externalState.activeDeviceMap.camera,
+            defaultMicrophone:
+              this.state.externalState.activeDeviceMap.microphone,
+            defaultSpeaker: this.state.externalState.activeDeviceMap.speaker,
+          });
           this.handleDisconnect();
           return {
             state: true,
@@ -1978,8 +1989,15 @@ export class MeetupProvider extends Component<
             track.stop();
           });
           this.storage?.setItem("session-state", {
-            isCameraEnabled: false,
-            isMicrophoneEnabled: false,
+            isCameraEnabled: true,
+            isMicrophoneEnabled: true,
+            backgroundType: "none",
+            blurLevel: "none",
+            virtualBackgroundUrl: "",
+            defaultCamera: this.state.externalState.activeDeviceMap.camera,
+            defaultMicrophone:
+              this.state.externalState.activeDeviceMap.microphone,
+            defaultSpeaker: this.state.externalState.activeDeviceMap.speaker,
           });
 
           this.setState((prevState) => ({
@@ -2012,8 +2030,15 @@ export class MeetupProvider extends Component<
           track.stop();
         });
         this.storage?.setItem("session-state", {
-          isCameraEnabled: false,
-          isMicrophoneEnabled: false,
+          isCameraEnabled: true,
+          isMicrophoneEnabled: true,
+          backgroundType: "none",
+          blurLevel: "none",
+          virtualBackgroundUrl: "",
+          defaultCamera: this.state.externalState.activeDeviceMap.camera,
+          defaultMicrophone:
+            this.state.externalState.activeDeviceMap.microphone,
+          defaultSpeaker: this.state.externalState.activeDeviceMap.speaker,
         });
         this.setState((prevState) => ({
           externalState: {
@@ -2060,6 +2085,16 @@ export class MeetupProvider extends Component<
   exitForAll = async (meetupId: string) => {
     if (this.state.permissions.canCloseMeetForAll) {
       await this.meetupService.exitForAll(meetupId);
+      this.storage?.setItem("session-state", {
+        isCameraEnabled: true,
+        isMicrophoneEnabled: true,
+        backgroundType: "none",
+        blurLevel: "none",
+        virtualBackgroundUrl: "",
+        defaultCamera: this.state.externalState.activeDeviceMap.camera,
+        defaultMicrophone: this.state.externalState.activeDeviceMap.microphone,
+        defaultSpeaker: this.state.externalState.activeDeviceMap.speaker,
+      });
       this.setState((prevState) => ({
         externalState: {
           ...prevState.externalState,
