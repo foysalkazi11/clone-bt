@@ -10,11 +10,15 @@ import { useParams, useRouter } from "next/navigation";
 const PrivateSpaceAccessRequest = () => {
   const space = useSpace();
   const room = useRoom();
-  const spaceName = space?.space?.name;
-  const { tenant, meetup } = useParams();
+  const { tenant, meetup, space: spaceSlug, room: roomSlug } = useParams();
   const router = useRouter();
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const meetupId = meetup;
+  // console.log({ spaceSlug, roomSlug, room });
+  const isRoom = roomSlug !== "room";
+  const spaceName = isRoom
+    ? room?.name || space?.space?.name
+    : space?.space?.name;
 
   const onJoinPrivateSpace = async (notes: string) => {
     if (!meetupId) return;
@@ -22,9 +26,9 @@ const PrivateSpaceAccessRequest = () => {
       await onRequestPrivate({
         variables: {
           input: {
-            inviteType: room?.isRoom ? InviteType.Room : InviteType.Space,
-            spaceId: space?.space?.slug,
-            roomId: room?.slug,
+            inviteType: isRoom ? InviteType.Room : InviteType.Space,
+            spaceId: spaceSlug as string,
+            roomId: isRoom ? (roomSlug as string) : "",
             note: notes,
           },
         },
