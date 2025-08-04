@@ -1129,11 +1129,14 @@ export class MeetupService {
     }
   }
 
-  async getActiveMeetups(spaceId?: string): Promise<AVMeetup[]> {
+  async getActiveMeetups(
+    spaceId?: string,
+    roomId?: string,
+  ): Promise<AVMeetup[]> {
     try {
       const response = await this.client.query<GetActiveMeetupsResponse>({
         query: GET_ACTIVE_MEETUPS,
-        variables: { spaceId },
+        variables: { spaceId, roomId },
       });
 
       return response.data.getActiveMeetups;

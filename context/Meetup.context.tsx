@@ -463,8 +463,11 @@ const MeetupContextProvider: React.FC<{
       setCurrentMeetupsLoading(true);
 
       const [activeMeetups, upcomingMeetups] = await Promise.all([
-        service.getActiveMeetups(),
-        service.getUpcomingMeetups(),
+        service.getActiveMeetups(
+          space as string,
+          isRoom ? (room as string) : "",
+        ),
+        service.getUpcomingMeetups(space as string),
         // service.getMeetups({
         //   spaceId: space as string,
         //   type: [
@@ -703,10 +706,10 @@ const MeetupContextProvider: React.FC<{
   //   }),
   //   [isRoom, room, space],
   // );
-  // const subScriptionVariableSchedule: MeetupSubscriptionInput = useMemo(
+  // const subScriptionVariableSchedule: MeetupSubscriptionIroomnput = useMemo(
   //   () => ({
   //     spaceId: space as string,
-  //     roomId: isRoom ? (room as string) : "",
+  //     roomId: isRoom ? ( as string) : "",
   //     type: [AVMeetupType.ScheduledMeeting],
   //   }),
   //   [isRoom, room, space],
