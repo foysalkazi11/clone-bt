@@ -340,6 +340,7 @@ export async function checkUserAccess({
     meetId: meetupId !== "mirror" ? meetupId : "",
     userId: userId,
   };
+  // console.log({ input });
   try {
     const fetchOptions: RequestInit = {
       method: "POST",

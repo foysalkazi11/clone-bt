@@ -1,6 +1,12 @@
 "use client";
 
-import { PropsWithChildren, useCallback, useEffect, useRef } from "react";
+import {
+  PropsWithChildren,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { PreviewManager } from "@av-meetup-core/utility";
 import {
   AVStorageMap,
@@ -15,9 +21,40 @@ import { useMeetup } from "@av-meetup-react/contexts";
 
 function PreviewProvider({ children }: PropsWithChildren) {
   const { actions: meetupActions } = useMeetup();
-  const { setValue } = useBrowserStorage<AVStorageMap>("session");
+  const previewManager = useRef(PreviewManager.shared);
+  const { getValue, setValue } = useBrowserStorage<AVStorageMap>("session");
+  const [sessionState, setSessionState] = useState<
+    AVStorageMap["session-state"] | null
+  >(null);
 
-  const previewManager = useRef(new PreviewManager());
+  useEffect(() => {
+    const storedState = getValue("session-state");
+    if (storedState) {
+      setSessionState(storedState);
+    }
+  }, [getValue]);
+
+  useEffect(() => {
+    if (sessionState) {
+      previewManager.current.cameraEnabled.next(
+        sessionState.isCameraEnabled ?? true,
+      );
+      previewManager.current.microphoneEnabled.next(
+        sessionState.isMicrophoneEnabled ?? true,
+      );
+
+      previewManager.current.backgroundType.next(
+        sessionState.backgroundType ?? "none",
+      );
+
+      previewManager.current.virtualBackgroundUrl.next(
+        sessionState.virtualBackgroundUrl ?? "",
+      );
+
+      previewManager.current.blurLevel.next(sessionState.blurLevel ?? "none");
+    }
+  }, [sessionState]);
+
   const localTracks = useBehaviorSubject(previewManager.current.tracks);
   const isCameraEnabled = useBehaviorSubject(
     previewManager.current.cameraEnabled,
@@ -36,6 +73,10 @@ function PreviewProvider({ children }: PropsWithChildren) {
     previewManager.current.backgroundType,
   );
 
+  const mediaDevice = useBehaviorSubject(
+    previewManager.current.activeDeviceMap,
+  );
+
   const virtualBackgroundUrl = useBehaviorSubject(
     previewManager.current.virtualBackgroundUrl,
   );
@@ -44,18 +85,22 @@ function PreviewProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     const settings: AVSessionRoomState = {
-      isMicrophoneEnabled,
-      isCameraEnabled,
+      isMicrophoneEnabled: previewManager.current.microphoneEnabled.value,
+      isCameraEnabled: previewManager.current.cameraEnabled.value,
       backgroundType,
       blurLevel,
       virtualBackgroundUrl: virtualBackgroundUrl ?? "none",
+      defaultMicrophone: mediaDevice.microphone,
+      defaultCamera: mediaDevice.camera,
+      defaultSpeaker: mediaDevice.speaker,
     };
     setValue("session-state", settings);
-    console.log("[PreviewProvider] Updated session state:", settings);
+    console.log("session state updated", settings);
   }, [
     backgroundType,
     isMicrophoneEnabled,
     isCameraEnabled,
+    mediaDevice,
     blurLevel,
     virtualBackgroundUrl,
     setValue,
@@ -76,10 +121,13 @@ function PreviewProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     console.log("start preview triggered");
+
+    const previewManagerRef = previewManager.current;
     meetupActions.pause();
-    previewManager.current.startPreview();
+    previewManagerRef.startPreview();
+
     return () => {
-      previewManager.current.stopPreview();
+      previewManagerRef.stopPreview();
     };
   }, [meetupActions]);
 
