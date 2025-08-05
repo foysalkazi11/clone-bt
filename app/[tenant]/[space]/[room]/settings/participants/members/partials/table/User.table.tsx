@@ -74,7 +74,7 @@ export const columns = (userFilterInput: UserFilterInput = {}) => [
       const member = info.row.original;
       const isSupervisor = member?.isSupervisor;
       return isSupervisor
-        ? info.getValue() || "" + " (Supervisor)"
+        ? info.getValue() + " (Supervisor)" || ""
         : info.getValue() || "";
     },
     header: () => "Member Type",

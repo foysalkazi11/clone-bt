@@ -40,9 +40,11 @@ export const GET_SPACE_MEMBERS = gql(`
           timeZone
           createdAt
           isInMeet
+          
         }
         roleType
         postCount
+        isSupervisor
       }
       total
     }

@@ -1876,6 +1876,7 @@ export type GetAllMembersOfASpaceInput = {
   filter?: InputMaybe<FileBundleFilter>;
   forFacilitators?: InputMaybe<Scalars["Boolean"]["input"]>;
   getAll?: InputMaybe<Scalars["Boolean"]["input"]>;
+  hasAdmin?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -2898,6 +2899,7 @@ export type MemberFacilitator = {
   __typename?: "MemberFacilitator";
   email?: Maybe<Scalars["String"]["output"]>;
   invitedBy?: Maybe<Member>;
+  isSupervisor?: Maybe<Scalars["Boolean"]["output"]>;
   message?: Maybe<Scalars["String"]["output"]>;
   postCount?: Maybe<Scalars["Float"]["output"]>;
   roleType: RoleType;
@@ -5569,6 +5571,7 @@ export type SimpleTask = {
 };
 
 export type SingleUserMessagesInput = {
+  isSupervisor?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
@@ -5775,6 +5778,7 @@ export type SpaceMessageInput = {
   hubMessageFilterType?: InputMaybe<HubMessageFilterTypeEnum>;
   inviteId?: InputMaybe<Scalars["String"]["input"]>;
   isAdminList?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isSupervisor?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   meetFilter?: InputMaybe<MeetFilterInput>;
@@ -6788,6 +6792,7 @@ export type UsersForSpaceInviteListInput = {
 
 export type UsersWithPagination = {
   __typename?: "UsersWithPagination";
+  hasAdmin?: Maybe<Scalars["Boolean"]["output"]>;
   total: Scalars["Float"]["output"];
   users: Array<MemberFacilitator>;
 };
@@ -11320,6 +11325,7 @@ export type GetAllMembersQuery = {
       __typename?: "MemberFacilitator";
       roleType: RoleType;
       postCount?: number | null;
+      isSupervisor?: boolean | null;
       member: {
         __typename?: "Member";
         _id: string;
@@ -33519,6 +33525,10 @@ export const GetAllMembersDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "postCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isSupervisor" },
                       },
                     ],
                   },
