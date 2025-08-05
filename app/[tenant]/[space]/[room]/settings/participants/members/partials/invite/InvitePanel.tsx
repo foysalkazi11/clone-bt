@@ -209,7 +209,7 @@ const InvitePanel = (props: InvitePanelProps) => {
   return (
     <Panel
       float
-      always={false}
+      always={true}
       width="200px"
       className={styles.invite}
       icon={faPaperPlane}

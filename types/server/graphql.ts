@@ -979,6 +979,7 @@ export type CreateEditUser = {
   displayName?: InputMaybe<Scalars["String"]["input"]>;
   firstName?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
+  isSupervisor?: InputMaybe<Scalars["Boolean"]["input"]>;
   lastName?: InputMaybe<Scalars["String"]["input"]>;
   location?: InputMaybe<Scalars["String"]["input"]>;
   phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
@@ -1541,6 +1542,7 @@ export type EditUser = {
   editId?: InputMaybe<Scalars["ID"]["input"]>;
   editUserLevel?: InputMaybe<InviteType>;
   editableObject: CreateEditUser;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -6672,6 +6674,7 @@ export type UserProfile = {
   firstName?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   isInMeet?: Maybe<Scalars["Boolean"]["output"]>;
+  isSupervisor?: Maybe<Scalars["Boolean"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
   online?: Maybe<Scalars["Boolean"]["output"]>;
@@ -15226,6 +15229,7 @@ export type FilterUserQuery = {
       location?: string | null;
       phoneNumber?: string | null;
       role?: RoleType | null;
+      isSupervisor?: boolean | null;
     }>;
   };
 };
@@ -45031,6 +45035,10 @@ export const FilterUserDocument = {
                         name: { kind: "Name", value: "phoneNumber" },
                       },
                       { kind: "Field", name: { kind: "Name", value: "role" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isSupervisor" },
+                      },
                     ],
                   },
                 },
