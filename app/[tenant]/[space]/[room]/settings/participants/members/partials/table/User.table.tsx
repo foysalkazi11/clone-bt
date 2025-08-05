@@ -70,7 +70,13 @@ export const columns = (userFilterInput: UserFilterInput = {}) => [
     header: () => "Location",
   }),
   columnHelper.accessor("role", {
-    cell: (info) => info.getValue() || "",
+    cell: (info) => {
+      const member = info.row.original;
+      const isSupervisor = member?.isSupervisor;
+      return isSupervisor
+        ? info.getValue() || "" + " (Supervisor)"
+        : info.getValue() || "";
+    },
     header: () => "Member Type",
     size: 100,
   }),

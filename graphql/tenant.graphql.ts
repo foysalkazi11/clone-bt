@@ -104,6 +104,7 @@ query FilterUser($input: UserFilterInput!) {
       location
       phoneNumber
       role
+      isSupervisor
     }
     total
     dynamicFilterServer

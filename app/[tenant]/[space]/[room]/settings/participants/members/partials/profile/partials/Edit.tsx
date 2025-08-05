@@ -27,6 +27,7 @@ const userSchema = z.object({
   role: z.nativeEnum(RoleType),
   phoneNumber: z.string().optional().nullable(),
   location: z.string().optional().nullable(),
+  isSupervisor: z.boolean().optional().nullable(),
 });
 type TUser = z.infer<typeof userSchema>;
 const userDefault: TUser = {
@@ -37,6 +38,7 @@ const userDefault: TUser = {
   displayName: "",
   phoneNumber: "",
   location: "",
+  isSupervisor: false,
 };
 
 type EditUserProps = { member: FilterUser; userFilterInput?: UserFilterInput };
@@ -50,7 +52,6 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
     defaultValues: userDefault,
   });
 
-  // const [updateUser, updateState] = useMutation(UPDATE_USER);
   const { handleUpdateUserProfile, ...updateState } = useUpdateUserProfile();
 
   useEffect(() => {
@@ -63,6 +64,7 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
       phoneNumber: member.phoneNumber,
       location: member.location,
       email: member.email as string,
+      isSupervisor: member.isSupervisor,
     });
   }, [member, methods]);
 
@@ -84,6 +86,7 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
         {
           editId: member?._id,
           spaceId: space as string,
+          roomId: isRoom ? roomId : "",
           //@ts-ignore
           editUserLevel: inviteType,
           editableObject: {
@@ -93,6 +96,7 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
             roleData: data.role,
             phoneNumber: data.phoneNumber,
             location: data.location,
+            isSupervisor: data.isSupervisor,
           },
         },
 
@@ -147,49 +151,108 @@ const Edituser = ({ member, userFilterInput = {} }: EditUserProps) => {
     dropdownOptions = roles;
   }
 
-  const isMd = useMediaQuery("md");
   return (
-    <FormProvider {...methods}>
-      <form
-        style={{ minWidth: "280px" }}
-        className="row gap-4"
-        onSubmit={methods.handleSubmit(onSubmit)}
-      >
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Dropdown options={dropdownOptions} name="role" label="Role" />
-        </fieldset>
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="displayName" label="Display Name" />
-        </fieldset>
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="firstName" label="First Name" />
-        </fieldset>
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="lastName" label="Last Name" />
-        </fieldset>
-        <fieldset className="col-12">
-          <Textfield name="email" label="Email Address" disabled />
-        </fieldset>
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="phoneNumber" label="Phone" disabled />
-        </fieldset>
-        <fieldset className={isMd ? "col-12" : "col-6"}>
-          <Textfield name="location" label="Country" disabled />
-        </fieldset>
-
-        <fieldset className="col-12 flex justify-center mt-6">
-          <Button
-            type="submit"
-            align="center"
-            variant="contained"
-            color="secondary"
-            width={200}
+    <div>
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[80vh] flex flex-col">
+        <FormProvider {...methods}>
+          <form
+            className="flex-1 overflow-y-auto"
+            onSubmit={methods.handleSubmit(onSubmit)}
           >
-            {updateState.loading ? <Spinner /> : "Update Profile"}
-          </Button>
-        </fieldset>
-      </form>
-    </FormProvider>
+            <div className="">
+              <div className="rounded-lg p-4">
+                <h4 className="text-sm font-medium text-gray-900 mb-4">
+                  Basic Information
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Dropdown
+                      options={dropdownOptions}
+                      name="role"
+                      label="Role"
+                    />
+                  </div>
+                  <div>
+                    <Textfield name="displayName" label="Display Name" />
+                  </div>
+                  <div>
+                    <Textfield name="firstName" label="First Name" />
+                  </div>
+                  <div>
+                    <Textfield name="lastName" label="Last Name" />
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-lg p-4">
+                <h4 className="text-sm font-medium text-gray-900 mb-4">
+                  Permissions
+                </h4>
+                <div className="flex items-center justify-between p-3 bg-white rounded border">
+                  <div>
+                    <label className="text-sm font-medium text-gray-900">
+                      Supervisor Access
+                    </label>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Grant supervisor privileges
+                    </p>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="sr-only peer"
+                      {...methods.register("isSupervisor")}
+                    />
+                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-light-3 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-dark-6"></div>
+                  </label>
+                </div>
+              </div>
+
+              <div className="rounded-lg p-4">
+                <h4 className="text-sm font-medium text-gray-900 mb-4">
+                  Contact Information
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <Textfield name="email" label="Email Address" disabled />
+                  </div>
+                  <div>
+                    <Textfield
+                      name="phoneNumber"
+                      label="Phone Number"
+                      disabled
+                    />
+                  </div>
+                  <div>
+                    <Textfield name="location" label="Country" disabled />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex-shrink-0 p-6 border-t border-gray-200">
+              <div className="flex justify-end gap-3">
+                <Button
+                  type="submit"
+                  variant="contained"
+                  color="primary"
+                  className="px-6 py-2"
+                  disabled={updateState.loading}
+                >
+                  {updateState.loading ? (
+                    <div className="flex items-center gap-2">
+                      <Spinner />
+                      <span>Updating...</span>
+                    </div>
+                  ) : (
+                    "Update Profile"
+                  )}
+                </Button>
+              </div>
+            </div>
+          </form>
+        </FormProvider>
+      </div>
+    </div>
   );
 };
 
