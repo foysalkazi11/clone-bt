@@ -120,11 +120,12 @@ const Toolbar = () => {
   const leaveMeetup = React.useCallback(async () => {
     try {
       await handleLeaveMeetup();
+      await currentMeetups.handleGetMeetups();
       handleRedirect();
     } catch (error) {
       handleRedirect();
     }
-  }, [handleLeaveMeetup, handleRedirect]);
+  }, [handleLeaveMeetup, currentMeetups, handleRedirect]);
 
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
@@ -183,7 +184,6 @@ const Toolbar = () => {
         console.error("Failed to stop recording:", error);
       });
   }, [service, meetup]);
-
 
   const toolbarMenus: {
     name: string;
