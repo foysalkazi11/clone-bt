@@ -29,6 +29,8 @@ import {
   VIEW_ITEMS_IN_A_USER_GROUP,
 } from "@graphql/collection.graphql";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import notification from "library/notification";
+import Button from "@atomic/ui/button/default/Button.component";
 
 interface InvitePanelProps {
   // Default panel open
@@ -175,26 +177,34 @@ const InvitePanel = (props: InvitePanelProps) => {
 
   const onInviteSubmit = async () => {
     if (onSubmit) return onSubmit(selectedUsers, message);
-    const inviteUserPromises = selectedUsers.map((user) => {
-      return inviteUsers({
-        variables: {
-          input: {
-            inviteType,
-            spaceId: space,
-            tenantId: tenant,
-            roomId: room === "room" ? "" : room,
-            userId: user._id,
-            email: user.email,
-            message: message,
-            role: user.role,
+
+    console.log({ selectedUsers });
+
+    try {
+      const inviteUserPromises = selectedUsers.map((user) => {
+        return inviteUsers({
+          variables: {
+            input: {
+              inviteType,
+              spaceId: space,
+              tenantId: tenant,
+              roomId: room === "room" ? "" : room,
+              userId: user._id,
+              email: user.email,
+              message: message,
+              role: user.role,
+            },
           },
-        },
+        });
       });
-    });
-    await Promise.all(inviteUserPromises);
-    setSelectedGroups([]);
-    setSelectedUsers([]);
-    setMessage("");
+      await Promise.all(inviteUserPromises);
+      setSelectedGroups([]);
+      setSelectedUsers([]);
+      setMessage("");
+      notification("success", "Invitation sent");
+    } catch (error) {
+      notification("error", "Failed to Invitation sent");
+    }
   };
 
   return (
@@ -472,13 +482,17 @@ const InvitePanel = (props: InvitePanelProps) => {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
-        <button
+        <Button
+          type="button"
+          variant="contained"
+          color="secondary"
+          butSize="lg"
           disabled={inviteUserLoading}
-          className={styles.invite__submit}
+          // className={styles.invite__submit}
           onClick={onInviteSubmit}
         >
           {inviteUserLoading ? <Spinner /> : "Send Invitation"}
-        </button>
+        </Button>
       </section>
     </Panel>
   );
