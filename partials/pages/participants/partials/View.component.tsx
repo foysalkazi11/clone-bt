@@ -25,7 +25,7 @@ import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
 import { faWifi } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 interface IParticipants extends Member {
   onlineStatus: {
@@ -39,7 +39,7 @@ interface IParticipants extends Member {
 }
 
 export const Grid = (props: IParticipants) => {
-  const { ref, postCount, onlineStatus, ...member } = props;
+  const { ref, postCount, onlineStatus, isSupervisor, ...member } = props;
   const navigation = useNavigation();
   const { space } = useSpace();
   const { id: userId } = useUser();
@@ -47,34 +47,43 @@ export const Grid = (props: IParticipants) => {
     space.hubSettingInfo!?.settings.profileVisibility;
   const isMobile = useMediaQuery("md");
   const params = useParams();
+  const router = useRouter();
+  console.log({ isSupervisor, member });
+
+  const handleRedirectToUserProfile = () => {
+    if (isSupervisor) return;
+    const link = navigation.toSpace(
+      params?.chat
+        ? {
+            page: routes.library.messages,
+            extension: [
+              params.chat as string,
+              "conversation",
+              routes.library.participants,
+              member._id,
+            ],
+          }
+        : {
+            page: routes.library.participants,
+            extension: [member._id],
+          },
+    );
+    router.push(link);
+  };
 
   return (
     <article ref={ref} className={styles.member}>
       <figure className={styles.member__main}>
         <TippyTooltip
-          content={<UserPopupMenu userInfo={member} />}
+          content={isSupervisor ? null : <UserPopupMenu userInfo={member} />}
           interactive={true}
         >
-          <Link
-            href={navigation.toSpace(
-              params?.chat
-                ? {
-                    page: routes.library.messages,
-                    extension: [
-                      params.chat as string,
-                      "conversation",
-                      routes.library.participants,
-                      member._id,
-                    ],
-                  }
-                : {
-                    page: routes.library.participants,
-                    extension: [member._id],
-                  },
-            )}
+          <div
+            onClick={handleRedirectToUserProfile}
+            className={`${"cursor-pointer"}`}
           >
             <img src={member.image!} alt={member.displayName!} />
-          </Link>
+          </div>
         </TippyTooltip>
 
         <figcaption className={styles.member__content}>
@@ -173,9 +182,9 @@ export const List = (props: IParticipants) => {
     <article ref={ref} className={styles.list__card}>
       <Avatar src={member?.image} />
       <div className={styles.list__content}>
-        <header className={styles.list__header}>
+        <div className={styles.list__header}>
           <h3>
-            {onlineStatus[member._id].isInMeet ? (
+            {onlineStatus[member._id]?.isInMeet ? (
               <Icon
                 icon={faWifi}
                 size={16}
@@ -186,7 +195,7 @@ export const List = (props: IParticipants) => {
             ) : (
               <Status
                 className="mr-2"
-                online={onlineStatus[member._id].online}
+                online={onlineStatus[member._id]?.online}
               />
             )}
 
@@ -196,7 +205,7 @@ export const List = (props: IParticipants) => {
             location={member?.location || ""}
             timeZone={member?.timeZone || ""}
           />
-        </header>
+        </div>
         <menu className={styles.list__menu}>
           <Link
             href={`/${tenant}/${id}/messages/${member._id}?user=${member.displayName}`}

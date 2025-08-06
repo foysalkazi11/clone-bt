@@ -9,6 +9,8 @@ import Link from "./Link";
 import useNavigation from "hooks/useNavigation";
 import { usePanel } from "context/Panel.context";
 import { faLock } from "@fortawesome/pro-solid-svg-icons";
+import { InviteStatusType } from "@type/graphql";
+import { theme } from "configs/themes";
 
 interface AccordionProps extends TLink {
   /** To distinguish if it is a submenu */
@@ -26,6 +28,7 @@ interface AccordionProps extends TLink {
   onExpand?: () => void;
   /** To distinguish if it is a private menu */
   isPrivate?: boolean;
+  accessStatus?: InviteStatusType | null | undefined;
 }
 const Accordion = (props: AccordionProps) => {
   const {
@@ -40,6 +43,7 @@ const Accordion = (props: AccordionProps) => {
     onClick,
     onExpand,
     isPrivate,
+    accessStatus,
   } = props;
   const [isExpanded, setIsExpanded] = useState(false);
   const navigate = useNavigation();
@@ -98,7 +102,14 @@ const Accordion = (props: AccordionProps) => {
         />
         <h4>
           {title}{" "}
-          {isPrivate && <Icon icon={faLock} size={12} className="ml-1" />}
+          {isPrivate && (
+            <Icon
+              icon={faLock}
+              size={12}
+              className="ml-1"
+              color={theme.status[accessStatus || "default"]}
+            />
+          )}
         </h4>
         {!isSubmenu && (hasSubmenu || (submenu && submenu.length > 0)) && (
           <button

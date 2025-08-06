@@ -979,6 +979,7 @@ export type CreateEditUser = {
   displayName?: InputMaybe<Scalars["String"]["input"]>;
   firstName?: InputMaybe<Scalars["String"]["input"]>;
   image?: InputMaybe<Scalars["String"]["input"]>;
+  isSupervisor?: InputMaybe<Scalars["Boolean"]["input"]>;
   lastName?: InputMaybe<Scalars["String"]["input"]>;
   location?: InputMaybe<Scalars["String"]["input"]>;
   phoneNumber?: InputMaybe<Scalars["String"]["input"]>;
@@ -1541,6 +1542,7 @@ export type EditUser = {
   editId?: InputMaybe<Scalars["ID"]["input"]>;
   editUserLevel?: InputMaybe<InviteType>;
   editableObject: CreateEditUser;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -1874,6 +1876,7 @@ export type GetAllMembersOfASpaceInput = {
   filter?: InputMaybe<FileBundleFilter>;
   forFacilitators?: InputMaybe<Scalars["Boolean"]["input"]>;
   getAll?: InputMaybe<Scalars["Boolean"]["input"]>;
+  hasAdmin?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   page?: InputMaybe<Scalars["Float"]["input"]>;
@@ -2896,6 +2899,7 @@ export type MemberFacilitator = {
   __typename?: "MemberFacilitator";
   email?: Maybe<Scalars["String"]["output"]>;
   invitedBy?: Maybe<Member>;
+  isSupervisor?: Maybe<Scalars["Boolean"]["output"]>;
   message?: Maybe<Scalars["String"]["output"]>;
   postCount?: Maybe<Scalars["Float"]["output"]>;
   roleType: RoleType;
@@ -4452,6 +4456,7 @@ export type Query = {
   /**   Invite */
   getInviteInfo: InviteListWithTotal;
   getMediaMuteStatus: Scalars["Boolean"]["output"];
+  getMeetAccessStatus: SpaceCurrentStatus;
   getMeetUpList: Array<BasicMeetup>;
   getMuteStatus: MuteStatus;
   getMyAccessInfoGlobal: AccessControlType;
@@ -4917,6 +4922,10 @@ export type QueryGetInviteInfoArgs = {
 
 export type QueryGetMediaMuteStatusArgs = {
   mediaId: Scalars["String"]["input"];
+};
+
+export type QueryGetMeetAccessStatusArgs = {
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type QueryGetMeetUpListArgs = {
@@ -5562,6 +5571,7 @@ export type SimpleTask = {
 };
 
 export type SingleUserMessagesInput = {
+  isSupervisor?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
@@ -5709,6 +5719,14 @@ export type SpaceBlogsWithTotal = {
   total: Scalars["Float"]["output"];
 };
 
+export enum SpaceCurrentStatus {
+  AccessDenied = "ACCESS_DENIED",
+  AlreadyMember = "ALREADY_MEMBER",
+  NotInRoomPrivate = "NOT_IN_ROOM_PRIVATE",
+  NotInSpacePrivate = "NOT_IN_SPACE_PRIVATE",
+  NotInSpacePublic = "NOT_IN_SPACE_PUBLIC",
+}
+
 export type SpaceEvent = {
   __typename?: "SpaceEvent";
   _id: Scalars["ID"]["output"];
@@ -5760,6 +5778,7 @@ export type SpaceMessageInput = {
   hubMessageFilterType?: InputMaybe<HubMessageFilterTypeEnum>;
   inviteId?: InputMaybe<Scalars["String"]["input"]>;
   isAdminList?: InputMaybe<Scalars["Boolean"]["input"]>;
+  isSupervisor?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   mediaId?: InputMaybe<Scalars["String"]["input"]>;
   meetFilter?: InputMaybe<MeetFilterInput>;
@@ -6659,6 +6678,7 @@ export type UserProfile = {
   firstName?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
   isInMeet?: Maybe<Scalars["Boolean"]["output"]>;
+  isSupervisor?: Maybe<Scalars["Boolean"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
   online?: Maybe<Scalars["Boolean"]["output"]>;
@@ -6772,6 +6792,7 @@ export type UsersForSpaceInviteListInput = {
 
 export type UsersWithPagination = {
   __typename?: "UsersWithPagination";
+  hasAdmin?: Maybe<Scalars["Boolean"]["output"]>;
   total: Scalars["Float"]["output"];
   users: Array<MemberFacilitator>;
 };
@@ -10971,6 +10992,15 @@ export type RemoveMembersFromScheduleMeetupMutation = {
   };
 };
 
+export type GetMeetAccessStatusQueryVariables = Exact<{
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+}>;
+
+export type GetMeetAccessStatusQuery = {
+  __typename?: "Query";
+  getMeetAccessStatus: SpaceCurrentStatus;
+};
+
 export type MentionFragment = {
   __typename?: "MentionedMessages";
   _id?: string | null;
@@ -11295,6 +11325,7 @@ export type GetAllMembersQuery = {
       __typename?: "MemberFacilitator";
       roleType: RoleType;
       postCount?: number | null;
+      isSupervisor?: boolean | null;
       member: {
         __typename?: "Member";
         _id: string;
@@ -15204,6 +15235,7 @@ export type FilterUserQuery = {
       location?: string | null;
       phoneNumber?: string | null;
       role?: RoleType | null;
+      isSupervisor?: boolean | null;
     }>;
   };
 };
@@ -31973,6 +32005,48 @@ export const RemoveMembersFromScheduleMeetupDocument = {
   RemoveMembersFromScheduleMeetupMutation,
   RemoveMembersFromScheduleMeetupMutationVariables
 >;
+export const GetMeetAccessStatusDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMeetAccessStatus" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "meetId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMeetAccessStatus" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "meetId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "meetId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetMeetAccessStatusQuery,
+  GetMeetAccessStatusQueryVariables
+>;
 export const MentionsDocument = {
   kind: "Document",
   definitions: [
@@ -33451,6 +33525,10 @@ export const GetAllMembersDocument = {
                       {
                         kind: "Field",
                         name: { kind: "Name", value: "postCount" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isSupervisor" },
                       },
                     ],
                   },
@@ -44967,6 +45045,10 @@ export const FilterUserDocument = {
                         name: { kind: "Name", value: "phoneNumber" },
                       },
                       { kind: "Field", name: { kind: "Name", value: "role" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isSupervisor" },
+                      },
                     ],
                   },
                 },

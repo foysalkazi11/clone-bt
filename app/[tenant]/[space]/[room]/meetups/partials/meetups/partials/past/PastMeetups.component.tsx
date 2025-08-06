@@ -102,13 +102,11 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
   useEffect(() => {
     const fetchPastMeetups = async () => {
       try {
-        console.log("Are we really getting past meetups?");
         const response = await meetupService?.getPastMeetups(
           space as string,
           1,
-          25,
+          50,
         );
-        console.log("Past Meetups -- ", response);
         setPastMeetupsByQuery(response?.data || []);
       } catch (error) {
         console.error("Failed to fetch past meetups:", error);

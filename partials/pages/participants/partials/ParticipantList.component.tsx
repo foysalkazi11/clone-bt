@@ -4,9 +4,7 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { useParams } from "next/navigation";
 import { useSpace } from "context/Space.context";
 import { useRoom } from "context/Room.context";
-import { useMutation, useQuery, useReactiveVar } from "@apollo/client";
-import { userStatus } from "hooks/api/useActivitiyStatus";
-import { GET_SPACE_MEMBERS } from "@graphql/participant.graphql";
+import { useMutation } from "@apollo/client";
 import { UPDATE_LAST_SPACE_ACCESS } from "@graphql/space.graphql";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import routes from "routes";
@@ -78,7 +76,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
               <GridSkeleton />
             ) : (
               data?.getAllMembersOfASpace?.users.map(
-                ({ member, postCount }, index) => (
+                ({ member, postCount, isSupervisor }, index) => (
                   <li
                     key={member!._id}
                     className="relative"
@@ -92,6 +90,7 @@ const ParticipantList = (props: { searchTerm: string }) => {
                       {...member}
                       postCount={postCount}
                       onlineStatus={status}
+                      isSupervisor={isSupervisor}
                     />
                   </li>
                 ),

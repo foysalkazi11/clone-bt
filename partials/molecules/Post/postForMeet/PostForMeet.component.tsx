@@ -55,6 +55,7 @@ import notification from "library/notification";
 import { useRoom } from "context/Room.context";
 import getUserName from "utils/string/userName";
 import { calculateTimeDuration } from "utils/date/calculateTimeDuration";
+import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -135,6 +136,7 @@ const PostForMeet = (props: PostProps) => {
   const params = useParams<MessageParams>();
   const searchParams = useSearchParams();
   const profile = params.profile || searchParams.get("profile");
+  const changePermalinkMeetName = useChangeMeetupPermalinkTitle();
 
   const { id: userId } = useUser();
   // console.log({ meetInfo, senderInfo, spaceInfo });
@@ -245,7 +247,11 @@ const PostForMeet = (props: PostProps) => {
           )}
           <header className={styles.post__header}>
             <div className={styles.post__info}>
-              <h4>{meetInfo?.name}</h4>
+              <h4>
+                {meetInfo?.meetupType === MeetupTypeEnum.Permalink
+                  ? changePermalinkMeetName(meetInfo?.name || "")
+                  : meetInfo?.name}
+              </h4>
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={getDateAgo(date)}>

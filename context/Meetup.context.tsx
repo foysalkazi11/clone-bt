@@ -462,27 +462,31 @@ const MeetupContextProvider: React.FC<{
     try {
       setCurrentMeetupsLoading(true);
 
-      const [response, upcomingMeetups] = await Promise.all([
-        service.getMeetups({
-          spaceId: space as string,
-          type: [
-            AVMeetupType.Meeting,
-            AVMeetupType.ScheduledMeeting,
-            AVMeetupType.Permalink,
-          ],
-          roomId: isRoom ? (room as string) : "",
-          status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
-          pagination: {
-            limit: 20,
-            offset: page * 20,
-          },
-          sort: {
-            by: "startedAt",
-            order: "ASC",
-          },
-          search: currentMeetupSearchDebounce,
-        }),
-        service.getUpcomingMeetups(),
+      const [activeMeetups, upcomingMeetups] = await Promise.all([
+        service.getActiveMeetups(
+          space as string,
+          isRoom ? (room as string) : "",
+        ),
+        service.getUpcomingMeetups(space as string),
+        // service.getMeetups({
+        //   spaceId: space as string,
+        //   type: [
+        //     AVMeetupType.Meeting,
+        //     AVMeetupType.ScheduledMeeting,
+        //     AVMeetupType.Permalink,
+        //   ],
+        //   roomId: isRoom ? (room as string) : "",
+        //   status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
+        //   pagination: {
+        //     limit: 20,
+        //     offset: page * 20,
+        //   },
+        //   sort: {
+        //     by: "startedAt",
+        //     order: "ASC",
+        //   },
+        //   search: currentMeetupSearchDebounce,
+        // }),
       ]);
 
       const normalizedUpcoming = upcomingMeetups.data.map((item: any) => ({
@@ -494,11 +498,11 @@ const MeetupContextProvider: React.FC<{
         ...prev,
         meetups: [
           ...(page === 0 ? [] : prev.meetups),
-          ...response.items,
+          ...activeMeetups,
           ...normalizedUpcoming,
         ],
         loading: false,
-        total: response.totalMeetup + upcomingMeetups.meta.total,
+        total: activeMeetups.length + upcomingMeetups.meta.total,
       }));
 
       setCurrentMeetupsLoading(false);
@@ -535,7 +539,7 @@ const MeetupContextProvider: React.FC<{
       //   error?.response?.data?.message || "Error getting  meetups",
       // );
     }
-  }, [service, space, isRoom, room, page, currentMeetupSearchDebounce]);
+  }, [service, page]);
 
   const handleGetMeetups = React.useCallback(async () => {
     try {
@@ -556,8 +560,8 @@ const MeetupContextProvider: React.FC<{
           if (userId) {
             data = await service?.getMeetup(id);
           } else {
-            if (!passcode)
-              return notification("error", "Meetup passcode not found");
+            if (!passcode) return;
+            // return notification("error", "Meetup passcode not found");
             data = await service?.getGuestMeetup({
               id,
               passcode: passcode || "",
@@ -590,15 +594,16 @@ const MeetupContextProvider: React.FC<{
   );
 
   const createMeetup = (meetup: AVMeetup) => {
-    setCurrentMeetups((prev) => ({
-      ...prev, // keep loading & total unchanged
-      meetups: prev.meetups.some((m) => m.id === meetup.id)
-        ? prev.meetups // already exists → no change
-        : [...prev.meetups, meetup], // append new meetup
-    }));
     if (meetup.status === AVMeetupModeStatus.Closed) {
       setPastMeetups((prev) => ({
         ...prev,
+        meetups: prev.meetups.some((m) => m.id === meetup.id)
+          ? prev.meetups // already exists → no change
+          : [...prev.meetups, meetup], // append new meetup
+      }));
+    } else {
+      setCurrentMeetups((prev) => ({
+        ...prev, // keep loading & total unchanged
         meetups: prev.meetups.some((m) => m.id === meetup.id)
           ? prev.meetups // already exists → no change
           : [...prev.meetups, meetup], // append new meetup
@@ -622,34 +627,40 @@ const MeetupContextProvider: React.FC<{
     console.log({ removeMeetup: meetup });
   }, []);
 
-  const updateMeetup = React.useCallback((meetup: AVMeetup) => {
-    setCurrentMeetups((prev) => ({
-      ...prev,
-      meetups: prev.meetups.map((meet) =>
-        meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-      ),
-    }));
-    if (meetup.status === AVMeetupModeStatus.Closed) {
-      setPastMeetups((prev) => ({
-        ...prev,
-        meetups: prev.meetups.map((m) =>
-          m.id === meetup.id ? { ...m, ...meetup } : m,
-        ),
-      }));
-    }
-    console.log({ updateMeetup: meetup });
+  const updateMeetup = React.useCallback(
+    (meetup: AVMeetup) => {
+      if (meetup.status === AVMeetupModeStatus.Closed) {
+        // Update pastMeetups
+        const isPastMeetupExist = pastMeetups.meetups.find(
+          (m) => m.id === meetup.id,
+        );
+        if (isPastMeetupExist) {
+          setPastMeetups((prev) => ({
+            ...prev,
+            meetups: prev.meetups.map((m) =>
+              m.id === meetup.id ? { ...m, ...meetup } : m,
+            ),
+          }));
+        } else {
+          setPastMeetups((prev) => ({
+            ...prev,
+            meetups: [meetup, ...prev.meetups],
+          }));
+        }
+      } else {
+        // Update currentMeetups
+        setCurrentMeetups((prev) => ({
+          ...prev,
+          meetups: prev.meetups.map((meet) =>
+            meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+          ),
+        }));
+      }
+      console.log({ updateMeetup: meetup });
+    },
+    [pastMeetups.meetups],
+  );
 
-    // if (meetup?.status === AVMeetupModeStatus.Closed) {
-    //   removeMeetup(meetup);
-    // } else {
-    //   setCurrentMeetups((preMeetups) =>
-    //     preMeetups?.map((meet) =>
-    //       meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-    //     ),
-    //   );
-    //   console.log({ updateMeetup: meetup });
-    // }
-  }, []);
   const reminderMeetup = useCallback(
     (meetup: AVMeetup) => {
       if (findMeetup(meetup?.id || "")) {
@@ -695,10 +706,10 @@ const MeetupContextProvider: React.FC<{
   //   }),
   //   [isRoom, room, space],
   // );
-  // const subScriptionVariableSchedule: MeetupSubscriptionInput = useMemo(
+  // const subScriptionVariableSchedule: MeetupSubscriptionIroomnput = useMemo(
   //   () => ({
   //     spaceId: space as string,
-  //     roomId: isRoom ? (room as string) : "",
+  //     roomId: isRoom ? ( as string) : "",
   //     type: [AVMeetupType.ScheduledMeeting],
   //   }),
   //   [isRoom, room, space],

@@ -36,7 +36,7 @@ const DotAnimation: React.FC<DotAnimationProps> = ({ className }) => {
           `}
         </style>
 
-        <g transform="translate(50, 10)">
+        <g transform="translate(135, 10)">
           <circle className="dot dot-1" cx="-120" cy="0" r="6" />
           <circle className="dot dot-2" cx="-90" cy="0" r="6" />
           <circle className="dot dot-3" cx="-60" cy="0" r="6" />

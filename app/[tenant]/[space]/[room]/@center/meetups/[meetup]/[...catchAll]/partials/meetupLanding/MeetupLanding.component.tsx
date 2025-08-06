@@ -1,13 +1,12 @@
 "use client";
 import { format } from "date-fns";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import styles from "./MeetupLanding.module.scss";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import Mirror from "@atomic/organism/mirror/Mirror.component";
 import { useMeetupContext } from "context/Meetup.context";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
-  faCalendar,
   faCalendarDays,
   faMagnifyingGlass,
 } from "@fortawesome/pro-regular-svg-icons";
@@ -25,10 +24,19 @@ import { AVMeetupType, DurationUnit } from "@av-meetup-core/enums";
 import { AVMeetupSession } from "@av-meetup-core/types";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
-import { formatMeetupTitle } from "utils/string/formatMeetupTitle";
 import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { GET_MEETUP_TODAY_ACCESS_STATUS } from "@graphql/meetup.graphql";
+import { useQuery } from "@apollo/client";
+import { SpaceCurrentStatus } from "@type/graphql";
+import { useSpace } from "context/Space.context";
+import { useRoom } from "context/Room.context";
+import MeetupLandingSkeleton from "./partials/MeetupLandingSkeleton.component";
+import SignInModal from "./partials/SingInModal.component";
+import AccessDeniedModal from "./partials/AccessDeniedModal.component";
+import PrivateSpaceAccessRequest from "./partials/PrivateSpaceAccessRequest.component";
+import PublicSpaceJoinRequest from "./partials/PublicSpaceJoinRequest.component";
 
 const MeetupLanding = () => {
   const today = new Date();
@@ -40,11 +48,24 @@ const MeetupLanding = () => {
   const pathname = usePathname();
   const isTablet = useMediaQuery("lg");
   const [activeTab, setActiveTab] = useState("Mirror");
+  const space = useSpace();
+  const room = useRoom();
+  const spaceName = space?.space?.name;
+  const roomName = room?.name;
+
   // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
   // const currentMeetup = React.useMemo(
   //   () => currentMeetups?.findMeetup(meetupId),
   //   [meetupId, currentMeetups],
   // );
+  const { data: meetupAccessStatusData, loading: meetupAccessStatusLoading } =
+    useQuery(GET_MEETUP_TODAY_ACCESS_STATUS, {
+      variables: {
+        meetId: meetupId,
+      },
+      skip: !meetupId,
+    });
+  console.log({ meetupAccessStatusData });
 
   const { currentMeetup: meetup } = currentMeetups;
   const { handleJoinMeet, loading } = useJoinMeetup();
@@ -106,6 +127,31 @@ const MeetupLanding = () => {
   };
 
   const tabs = ["Mirror", "Participants"];
+  const meetupAccessStatus = useMemo(
+    () => meetupAccessStatusData?.getMeetAccessStatus,
+    [meetupAccessStatusData],
+  );
+
+  if (!id) {
+    return <SignInModal />;
+  }
+
+  if (
+    meetupAccessStatus === SpaceCurrentStatus.NotInSpacePrivate ||
+    meetupAccessStatus === SpaceCurrentStatus.NotInRoomPrivate
+  ) {
+    return <PrivateSpaceAccessRequest />;
+  }
+
+  if (meetupAccessStatus === SpaceCurrentStatus.NotInSpacePublic) {
+    return <PublicSpaceJoinRequest />;
+  }
+  if (meetupAccessStatus === SpaceCurrentStatus.AccessDenied) {
+    return <AccessDeniedModal />;
+  }
+  if (meetupAccessStatusLoading) {
+    return <MeetupLandingSkeleton />;
+  }
 
   return (
     <div className={styles.meetupLandingContainer}>

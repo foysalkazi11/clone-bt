@@ -230,6 +230,7 @@ $toolbar-height: 72px;
       gap: 0.625rem;
       padding: 0.3125rem;
       object-fit: contain;
+      overflow: auto;
 
       @include respond(md) {
         grid-column: 1;

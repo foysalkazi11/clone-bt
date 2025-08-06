@@ -3,19 +3,35 @@ import Modal, { ModalProps } from "@atomic/molecules/Modal/Modal.component";
 import { faTimes } from "@fortawesome/pro-regular-svg-icons";
 import React, { useState } from "react";
 import styles from "./PublicJoin.module.scss";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 interface PublicJoinProps extends Partial<ModalProps> {
   title?: string;
   name?: string;
   type?: string;
   onSubmit: () => void;
+  message?: string | React.ReactNode;
+  loading?: boolean;
+  isCloseModalAfterSubmit?: boolean;
 }
 const PublicJoin = (props: PublicJoinProps) => {
-  const { title, name, type, onSubmit, hideModal, ...modalProps } = props;
+  const {
+    title,
+    name,
+    type,
+    onSubmit,
+    hideModal,
+    message,
+    loading,
+    isCloseModalAfterSubmit = true,
+    ...modalProps
+  } = props;
 
   const submitRequest = async () => {
     await onSubmit();
-    closeModal();
+    if (isCloseModalAfterSubmit) {
+      closeModal();
+    }
   };
 
   const closeModal = () => {
@@ -38,13 +54,21 @@ const PublicJoin = (props: PublicJoinProps) => {
           onClick={closeModal}
         />
       </header>
-      <p className={styles.alert__message}>
-        You’re joining the <strong>{name}</strong> {type?.toLowerCase()}. The
-        space admin will send you a welcome email.
-      </p>
+      {message ? (
+        <p className={styles.alert__message}>{message}</p>
+      ) : (
+        <p className={styles.alert__message}>
+          You’re joining the <strong>{name}</strong> {type?.toLowerCase()}. The
+          space admin will send you a welcome email.
+        </p>
+      )}
       <footer className={styles.alert__actions}>
         <button onClick={closeModal}>Cancel</button>
-        <button onClick={submitRequest}>Join Now</button>
+        <button disabled={loading} onClick={submitRequest}>
+          <span className="flex  justify-center ">
+            {loading ? "Joining..." : "Join Now"}
+          </span>
+        </button>
       </footer>
     </Modal>
   );
