@@ -1922,6 +1922,13 @@ export type GetAllSubmittedToHubBlogInput = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type GetAllSupervisor = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  page?: InputMaybe<Scalars["Int"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+};
+
 export type GetAllTaskReportForAProjectInput = {
   date: Scalars["String"]["input"];
   projectId: Scalars["ID"]["input"];
@@ -2318,6 +2325,7 @@ export type LibraryAccessControlInput = {
   apps: RoleAccessEnum;
   canSendAdminMessage?: InputMaybe<RoleAccessEnum>;
   directMessages: RoleAccessEnum;
+  isDirectAdmin?: InputMaybe<RoleAccessEnum>;
   meetups: MeetupAccessControlInput;
   participants: RoleAccessEnum;
   rooms: RoleAccessEnum;
@@ -2333,6 +2341,7 @@ export type LibraryAccessControlType = {
   apps: RoleAccessEnum;
   canSendAdminMessage?: Maybe<RoleAccessEnum>;
   directMessages: RoleAccessEnum;
+  isDirectAdmin?: Maybe<RoleAccessEnum>;
   meetups: MeetupAccessControlType;
   participants: RoleAccessEnum;
   rooms: RoleAccessEnum;
@@ -2533,6 +2542,7 @@ export type MediaFileInput = {
   image: Scalars["String"]["input"];
   imageHash?: InputMaybe<Scalars["String"]["input"]>;
   imageMetaData?: InputMaybe<ImageMetaDataInput>;
+  isAdminMessage?: InputMaybe<Scalars["Boolean"]["input"]>;
   linkMetaData?: InputMaybe<LinkMetaDataInput>;
   linkType?: InputMaybe<LinkTypeEnum>;
   loading?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -3264,6 +3274,7 @@ export type Mutation = {
   createNewUserReference: Scalars["String"]["output"];
   createParticipantUserMessage?: Maybe<ChatParticipant>;
   createReoccurringMeetInvite: BasicMeetup;
+  createSupervisorInvite: Scalars["String"]["output"];
   createThumbUploadNotification?: Maybe<ThumbUploadConfirmation>;
   deleteAGroup: Scalars["String"]["output"];
   deleteAMessage: Scalars["String"]["output"];
@@ -3602,6 +3613,10 @@ export type MutationCreateParticipantUserMessageArgs = {
 
 export type MutationCreateReoccurringMeetInviteArgs = {
   input: CreateReoccurringMeetInviteInput;
+};
+
+export type MutationCreateSupervisorInviteArgs = {
+  input: Array<NewInviteInput>;
 };
 
 export type MutationCreateThumbUploadNotificationArgs = {
@@ -4431,6 +4446,7 @@ export type Query = {
   getAllSprintsInShapeForAProject: Array<Sprint>;
   getAllStories: StoriesWithTotal;
   getAllSubmittedBlogsToHub: SpaceBlogsWithTotal;
+  getAllSupervisors: UserProfileWithPagination;
   getAllTaskReportForAProject: TaskWithTimeSummary;
   getAllTasksForAProject: Array<SprintTask>;
   /**   task */
@@ -4842,6 +4858,10 @@ export type QueryGetAllStoriesArgs = {
 
 export type QueryGetAllSubmittedBlogsToHubArgs = {
   input: GetAllSubmittedToHubBlogInput;
+};
+
+export type QueryGetAllSupervisorsArgs = {
+  input: GetAllSupervisor;
 };
 
 export type QueryGetAllTaskReportForAProjectArgs = {
@@ -6579,6 +6599,7 @@ export type UserFileBundleInput = {
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   filter?: InputMaybe<FileBundleFilter>;
   fixedItems?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  isSupervisor?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit: Scalars["Int"]["input"];
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   nextToken?: InputMaybe<Scalars["String"]["input"]>;
@@ -23130,6 +23151,7 @@ export const LibraryAccessFragmentDoc = {
             kind: "Field",
             name: { kind: "Name", value: "canSendAdminMessage" },
           },
+          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -50863,6 +50885,7 @@ export const GetMyAccessInfoGlobalDocument = {
             name: { kind: "Name", value: "canSendAdminMessage" },
           },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "meetups" },
@@ -51152,6 +51175,7 @@ export const GetARoleAccessInfoGlobalDocument = {
             name: { kind: "Name", value: "canSendAdminMessage" },
           },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "meetups" },
@@ -51440,6 +51464,7 @@ export const UpdateRoleAccessInfoDocument = {
             kind: "Field",
             name: { kind: "Name", value: "canSendAdminMessage" },
           },
+          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",

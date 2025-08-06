@@ -341,6 +341,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       const content = editor.getJSON();
       const plainContent = editor.getText().trim();
       const privateMentions = parsePrivateMessages(content);
+      const adminMessage =
+        messageAsAdmin ||
+        currentLibraryAccess?.directMessages !== RoleAccessEnum.Na;
       onClick(
         {
           content: JSON.stringify(content),
@@ -350,10 +353,10 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           isPrivate: privateMentions.length > 0,
           privateMessageReceivers: privateMentions,
           plainContent,
-          messageAsAdmin: messageAsAdmin,
+          messageAsAdmin: adminMessage,
         },
         editId,
-        messageAsAdmin,
+        adminMessage,
       );
       localStorage.removeItem("tiptap:" + draftKey);
       setHeight(initialHeight);
