@@ -183,7 +183,7 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       // First, notify other tabs about the logout
       const logoutMessage = {
         type: "logout",
-        redirectUrl: redirect || `/${tenant}/login`,
+        redirectUrl: `/${tenant}/login`,
         timestamp: Date.now(),
       };
 

@@ -52,11 +52,14 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
   // };
 
   // sigh out if logged in with different email address
-  const handleSingOut = async (redirectCallBack: () => void = () => {}) => {
+  const handleSingOut = async (
+    redirectCallBack: () => void = () => {},
+    redirectUrl: string = "",
+  ) => {
     if (!email)
       return notification("error", "Doesn't have sufficient credentials");
     try {
-      await authMethods.signOut();
+      await authMethods.signOut(redirectUrl);
       await client.clearStore();
       redirectCallBack();
 
@@ -79,10 +82,11 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
     messageText: string | React.ReactNode = "",
     acceptBtnText: string = "",
     declineBtnText: string = "",
+    redirectUrl: string = "",
   ) => (
     <InviteContainer>
       {btnContainer(
-        () => handleSingOut(redirectCallBack),
+        () => handleSingOut(redirectCallBack, redirectUrl),
         false,
         messageText ||
           `You are logged in with a different email. Do you want to log out?`,

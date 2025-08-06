@@ -64,10 +64,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     () => inviteType === InviteType.Tenant,
     [inviteType],
   );
-
-  // for accept space invite first need to login tenant (if not already)
-  const tenantLoginWithRedirectLink = () => {
-    // let redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}${space ? `&space=${space}` : ""}${roomId ? `&roomId=${roomId}` : ""}`;
+  const redirectUrl = useMemo(() => {
     let url = tenantRedirectUrl;
     if (space && !roomId) {
       url = spaceRedirectUrl;
@@ -75,12 +72,26 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
     if (space && roomId) {
       url = roomRedirectUrl;
     }
+    return url;
+  }, [space, roomId, tenantRedirectUrl, spaceRedirectUrl, roomRedirectUrl]);
 
-    const encodedRedirectUrl = encodeURIComponent(url); // Encode for safe URL transmission
+  const encodedRedirectUrl = useMemo(() => {
+    return encodeURIComponent(redirectUrl);
+  }, [redirectUrl]);
 
-    router.push(
-      `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,
-    );
+  const finalRedirectUrl = useMemo(() => {
+    if (isSpaceInvite) {
+      return `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`;
+    } else {
+      return `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`;
+    }
+  }, [email, encodedRedirectUrl, isSpaceInvite, tenant]);
+
+  // for accept space invite first need to login tenant (if not already)
+  const tenantLoginWithRedirectLink = () => {
+    // let redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}${space ? `&space=${space}` : ""}${roomId ? `&roomId=${roomId}` : ""}`;
+    // const encodedRedirectUrl = encodeURIComponent(url); // Encode for safe URL transmission
+    router.push(finalRedirectUrl);
   };
 
   // accept space invite
@@ -217,7 +228,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
     if (user?.email && !isCurrentUser) {
       return renderLoggedInDifferentEmail(
-        tenantLoginWithRedirectLink,
+        () => {},
         <strong>
           You are signed in as:{" "}
           <span className={styles.tenantInviteContainer__content__smallText}>
@@ -230,6 +241,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
         </strong>,
         "Switch",
         "Stay",
+        finalRedirectUrl,
       );
     }
 
@@ -251,7 +263,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
           tenantLoginWithRedirectLink,
           false,
           `You are not logged in. Do you want to log in?`,
-          "Login",
+          "Signup",
         )}
       </InviteContainer>
     );
@@ -259,7 +271,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
   if (user?.email && !isCurrentUser) {
     return renderLoggedInDifferentEmail(
-      tenantLoginWithRedirectLink,
+      () => {},
       <strong>
         You are signed in as:{" "}
         <span className={styles.tenantInviteContainer__content__smallText}>
@@ -272,6 +284,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
       </strong>,
       "Switch",
       "Stay",
+      finalRedirectUrl,
     );
   }
 
