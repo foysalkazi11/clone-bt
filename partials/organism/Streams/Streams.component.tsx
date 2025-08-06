@@ -111,6 +111,7 @@ export const Streams = (props: StreamsProps) => {
           ) : stream.meetInfo &&
             //@ts-ignore
             stream.meetInfo?.meetupType === MeetupTypeEnum.Meeting &&
+            stream?.chatId &&
             !stream?.parentId ? (
             <PostForMeeting
               onModal={methods?.onModal}

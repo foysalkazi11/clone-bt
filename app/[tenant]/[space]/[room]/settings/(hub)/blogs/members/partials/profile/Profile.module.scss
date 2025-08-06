@@ -1,6 +1,6 @@
 @import "mixins";
 .modal {
-  padding: 2.5rem 1.875rem;
+  padding: 0.5rem 1.875rem;
   @include respond(md) {
     padding: 2.5rem 1.25rem;
   }
