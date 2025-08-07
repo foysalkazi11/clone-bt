@@ -249,6 +249,7 @@ type Documents = {
   "\n  query IdentifyUser($input: CheckUserExistenceInput!) {\n    checkUserExistence(input: $input)\n  }\n": typeof types.IdentifyUserDocument;
   "\n  mutation UpdateUser($input: EditUser!) {\n    updateUser(input: $input)\n  }\n": typeof types.UpdateUserDocument;
   "\n  mutation CreateInvite($input: [NewInviteInput!]!) {\n    createNewInvite(input: $input)\n  }\n": typeof types.CreateInviteDocument;
+  "\n mutation CreateSupervisorInvite($input: [NewInviteInput!]!) {\n  createSupervisorInvite(input: $input)\n}\n": typeof types.CreateSupervisorInviteDocument;
   "\n  mutation CreateTenantUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n": typeof types.CreateTenantUserDocument;
   "\n  query SpaceRole($spaceId: String!) {\n    getMySpaceRole(spaceId: $spaceId)\n  }\n": typeof types.SpaceRoleDocument;
   "\nmutation RemoveUsers($input: RemoveUsersInput!) {\n  removeUsers(input: $input)\n}\n": typeof types.RemoveUsersDocument;
@@ -740,6 +741,8 @@ const documents: Documents = {
     types.UpdateUserDocument,
   "\n  mutation CreateInvite($input: [NewInviteInput!]!) {\n    createNewInvite(input: $input)\n  }\n":
     types.CreateInviteDocument,
+  "\n mutation CreateSupervisorInvite($input: [NewInviteInput!]!) {\n  createSupervisorInvite(input: $input)\n}\n":
+    types.CreateSupervisorInviteDocument,
   "\n  mutation CreateTenantUser($input: CreateUserInput!) {\n    createNewUser(input: $input)\n  }\n":
     types.CreateTenantUserDocument,
   "\n  query SpaceRole($spaceId: String!) {\n    getMySpaceRole(spaceId: $spaceId)\n  }\n":
@@ -2204,6 +2207,12 @@ export function gql(
 export function gql(
   source: "\n  mutation CreateInvite($input: [NewInviteInput!]!) {\n    createNewInvite(input: $input)\n  }\n",
 ): (typeof documents)["\n  mutation CreateInvite($input: [NewInviteInput!]!) {\n    createNewInvite(input: $input)\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n mutation CreateSupervisorInvite($input: [NewInviteInput!]!) {\n  createSupervisorInvite(input: $input)\n}\n",
+): (typeof documents)["\n mutation CreateSupervisorInvite($input: [NewInviteInput!]!) {\n  createSupervisorInvite(input: $input)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

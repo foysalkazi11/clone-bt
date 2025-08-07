@@ -18300,6 +18300,15 @@ export type CreateInviteMutation = {
   createNewInvite: string;
 };
 
+export type CreateSupervisorInviteMutationVariables = Exact<{
+  input: Array<NewInviteInput> | NewInviteInput;
+}>;
+
+export type CreateSupervisorInviteMutation = {
+  __typename?: "Mutation";
+  createSupervisorInvite: string;
+};
+
 export type CreateTenantUserMutationVariables = Exact<{
   input: CreateUserInput;
 }>;
@@ -49634,6 +49643,60 @@ export const CreateInviteDocument = {
 } as unknown as DocumentNode<
   CreateInviteMutation,
   CreateInviteMutationVariables
+>;
+export const CreateSupervisorInviteDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateSupervisorInvite" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: {
+                  kind: "NamedType",
+                  name: { kind: "Name", value: "NewInviteInput" },
+                },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createSupervisorInvite" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateSupervisorInviteMutation,
+  CreateSupervisorInviteMutationVariables
 >;
 export const CreateTenantUserDocument = {
   kind: "Document",
