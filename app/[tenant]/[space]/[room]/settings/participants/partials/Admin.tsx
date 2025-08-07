@@ -13,6 +13,7 @@ import {
 import styles from "./Admin.module.scss";
 import { uploadImage } from "utils/image/uploadImage";
 import notification from "library/notification";
+import InviteSupervisor from "./InviteSupervisor.component";
 
 interface TAdmin {
   alias: string;
@@ -32,7 +33,7 @@ const Admin = () => {
   });
   const [updateAdminSettings] = useMutation(UPDATE_ADMIN_ROLE_SETTINGS);
   const [isLoading, setIsLoading] = useState(false);
-
+  const [showInviteSupervisor, setShowInviteSupervisor] = useState(false);
   const profilePicture = watch("profilePicture");
   const alias = watch("alias");
 
@@ -97,47 +98,65 @@ const Admin = () => {
   };
 
   return (
-    <div className={styles["admin-settings"]}>
-      <div className={styles["admin-settings__header"]}>
-        <h2>Admin Settings</h2>
-        <button
-          onClick={handleSave}
-          disabled={isLoading}
-          className={styles["admin-settings__save-btn"]}
-        >
-          {isLoading ? "Saving..." : "Save Changes"}
-        </button>
-      </div>
-
-      <div className={styles["admin-settings__content"]}>
-        <div className={styles["admin-settings__image-section"]}>
-          <Upload
-            className={styles["admin-settings__image"]}
-            onUpload={onImageUpload}
-          >
-            {() => (
-              <Fragment>
-                <img src={image} alt="Admin Profile Image" />
-                <span className={styles["admin-settings__upload"]}>
-                  <Icon icon={faCamera} size={16} />
-                </span>
-              </Fragment>
-            )}
-          </Upload>
+    <div className="flex flex-col gap-4">
+      <div className={styles["admin-settings"]}>
+        <div className={styles["admin-settings__header"]}>
+          <h2>Admin Settings</h2>
+          <div className="flex align-center gap-4">
+            <button
+              className={
+                styles["admin-settings__save-btn"] +
+                " " +
+                styles["admin-settings__save-btn__outlined"]
+              }
+              onClick={() => setShowInviteSupervisor(true)}
+            >
+              Invite Supervisor
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={isLoading}
+              className={styles["admin-settings__save-btn"]}
+            >
+              {isLoading ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
         </div>
 
-        <div className={styles["admin-settings__form"]}>
-          <div className={styles["admin-settings__field"]}>
-            <label htmlFor="alias">Admin Name</label>
-            <input
-              id="alias"
-              type="text"
-              placeholder="Enter admin name"
-              {...register("alias")}
-            />
+        <div className={styles["admin-settings__content"]}>
+          <div className={styles["admin-settings__image-section"]}>
+            <Upload
+              className={styles["admin-settings__image"]}
+              onUpload={onImageUpload}
+            >
+              {() => (
+                <Fragment>
+                  <img src={image} alt="Admin Profile Image" />
+                  <span className={styles["admin-settings__upload"]}>
+                    <Icon icon={faCamera} size={16} />
+                  </span>
+                </Fragment>
+              )}
+            </Upload>
+          </div>
+
+          <div className={styles["admin-settings__form"]}>
+            <div className={styles["admin-settings__field"]}>
+              <label htmlFor="alias">Admin Name</label>
+              <input
+                id="alias"
+                type="text"
+                placeholder="Enter admin name"
+                {...register("alias")}
+              />
+            </div>
           </div>
         </div>
       </div>
+      <InviteSupervisor
+        show={showInviteSupervisor}
+        onClose={() => setShowInviteSupervisor(false)}
+      />
     </div>
   );
 };
