@@ -1,12 +1,15 @@
 .admin-settings {
   padding: 2rem;
-  max-width: 600px;
+  width: 100%;
   margin: 0 auto;
+  max-width: 42rem;
 
   &__header {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 1rem;
     margin-bottom: 2rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--primary-light-9);
@@ -33,7 +36,17 @@
     }
 
     &:hover:not(:disabled) {
-      background: #0056b3;
+      background: var(--primary);
+    }
+
+    &__outlined {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      &:hover {
+        background: var(--primary);
+        color: white;
+      }
     }
   }
 

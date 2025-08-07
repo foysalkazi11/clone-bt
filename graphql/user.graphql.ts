@@ -39,6 +39,11 @@ export const INVITE_USER = gql(`
     createNewInvite(input: $input)
   }
 `);
+export const INVITE_SUPERVISOR = gql(`
+ mutation CreateSupervisorInvite($input: [NewInviteInput!]!) {
+  createSupervisorInvite(input: $input)
+}
+`);
 
 export const CREATE_USER = gql(`
   mutation CreateTenantUser($input: CreateUserInput!) {
@@ -419,6 +424,24 @@ export const UPDATE_ROLE_ACCESS_INFO_GLOBAL =
 export const GET_USER_ROLE_LIST =
   gql(`query GetRoleList($input: GetMyAccessInfoInput!) {
   getRoleList(input: $input)
+}`);
+
+export const GET_SUPERVISOR_LIST =
+  gql(`query GetAllSupervisors($input: GetAllSupervisor!) {
+  getAllSupervisors(input: $input) {
+    total
+    users {
+      _id
+      displayName
+      email
+      firstName
+      image
+      isSupervisor
+      lastName
+      phoneNumber
+      role
+    }
+  }
 }`);
 
 export const GET_ADMIN_ROLE_SETTINGS =

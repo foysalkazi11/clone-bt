@@ -413,13 +413,14 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               // Remove onKeyDown from here since we handle it in editorProps
             />
             {/* Admin message toggle */}
-            {currentLibraryAccess?.canSendAdminMessage !==
-              RoleAccessEnum.Na && (
-              <AdminMessageToggle
-                messageAsAdmin={messageAsAdmin}
-                setMessageAsAdmin={setMessageAsAdmin}
-              />
-            )}
+            {currentLibraryAccess?.directMessages === RoleAccessEnum.Na &&
+              currentLibraryAccess?.canSendAdminMessage !==
+                RoleAccessEnum.Na && (
+                <AdminMessageToggle
+                  messageAsAdmin={messageAsAdmin}
+                  setMessageAsAdmin={setMessageAsAdmin}
+                />
+              )}
             {contents?.length ? (
               <section className={styles.images}>
                 {contents.map((content, idx) => (
