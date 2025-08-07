@@ -1,4 +1,6 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import { faEllipsisVertical } from "@fortawesome/pro-regular-svg-icons";
 import { GetAllSupervisorsQuery } from "@type/graphql";
 import imagePaths from "configs/images";
 import { useParams } from "next/navigation";
@@ -57,11 +59,12 @@ const SupervisorList = ({
                   </div>
                 )}
               </div>
-              {supervisor.role && (
+              {/* {supervisor.role && (
                 <div className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded">
                   {supervisor.role}
                 </div>
-              )}
+              )} */}
+              <IconButton variant="outline" icon={faEllipsisVertical} />
             </div>
           ))}
         </div>
