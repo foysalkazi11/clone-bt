@@ -19125,6 +19125,30 @@ export type GetRoleListQuery = {
   getRoleList: Array<RoleType>;
 };
 
+export type GetAllSupervisorsQueryVariables = Exact<{
+  input: GetAllSupervisor;
+}>;
+
+export type GetAllSupervisorsQuery = {
+  __typename?: "Query";
+  getAllSupervisors: {
+    __typename?: "UserProfileWithPagination";
+    total: number;
+    users: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      email?: string | null;
+      firstName?: string | null;
+      image?: string | null;
+      isSupervisor?: boolean | null;
+      lastName?: string | null;
+      phoneNumber?: string | null;
+      role?: RoleType | null;
+    }>;
+  };
+};
+
 export type GetAdminRoleSettingsQueryVariables = Exact<{
   input: GetAdminRoleSettings;
 }>;
@@ -51681,6 +51705,93 @@ export const GetRoleListDocument = {
     },
   ],
 } as unknown as DocumentNode<GetRoleListQuery, GetRoleListQueryVariables>;
+export const GetAllSupervisorsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAllSupervisors" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetAllSupervisor" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAllSupervisors" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "users" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isSupervisor" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "phoneNumber" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "role" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAllSupervisorsQuery,
+  GetAllSupervisorsQueryVariables
+>;
 export const GetAdminRoleSettingsDocument = {
   kind: "Document",
   definitions: [

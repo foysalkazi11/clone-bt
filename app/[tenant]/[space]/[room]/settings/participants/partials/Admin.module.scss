@@ -2,7 +2,7 @@
   padding: 2rem;
   width: 100%;
   margin: 0 auto;
-  max-width: 600px;
+  max-width: 42rem;
 
   &__header {
     display: flex;
@@ -43,6 +43,10 @@
       background: transparent;
       color: var(--primary);
       border: 1px solid var(--primary);
+      &:hover {
+        background: var(--primary);
+        color: white;
+      }
     }
   }
 

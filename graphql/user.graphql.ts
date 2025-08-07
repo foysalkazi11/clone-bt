@@ -426,6 +426,24 @@ export const GET_USER_ROLE_LIST =
   getRoleList(input: $input)
 }`);
 
+export const GET_SUPERVISOR_LIST =
+  gql(`query GetAllSupervisors($input: GetAllSupervisor!) {
+  getAllSupervisors(input: $input) {
+    total
+    users {
+      _id
+      displayName
+      email
+      firstName
+      image
+      isSupervisor
+      lastName
+      phoneNumber
+      role
+    }
+  }
+}`);
+
 export const GET_ADMIN_ROLE_SETTINGS =
   gql(`query GetAdminRoleSettings($input: GetAdminRoleSettings!) {
   getAdminRoleSettings(input: $input) {
