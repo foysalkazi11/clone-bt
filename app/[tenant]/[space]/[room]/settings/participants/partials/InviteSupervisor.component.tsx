@@ -328,20 +328,21 @@ const InviteSupervisor = (props: InviteSupervisorProps) => {
                       <div className="flex items-center gap-3">
                         <Avatar
                           size={32}
-                          src={imagePaths.profile(
-                            tenant,
-                            user._id,
-                            "avatar",
-                            true,
-                          )}
+                          src={""}
+                          // src={imagePaths.profile(
+                          //   tenant,
+                          //   user._id,
+                          //   "avatar",
+                          //   true,
+                          // )}
                           className="flex-shrink-0"
                         />
                         <div>
                           <div className="font-medium text-gray-900">
-                            {user.displayName}
+                            {getUserName(user)}
                           </div>
                           <div className="text-sm text-gray-500">
-                            {getUserName(user)}
+                            {user?.email}
                           </div>
                         </div>
                       </div>
