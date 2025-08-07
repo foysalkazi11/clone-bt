@@ -267,6 +267,7 @@ type Documents = {
   "query GetARoleAccessInfoGlobal($input: GetARoleAccessInput!) {\n  getARoleAccessInfoGlobal(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}": typeof types.GetARoleAccessInfoGlobalDocument;
   "mutation UpdateRoleAccessInfo($input: UpdateRoleAccessInput!) {\n  updateRoleAccessInfo(input: $input) {\n    entityAccess {\n      library {\n        ...LibraryAccess\n      }\n      settings {\n        ...SettingAccess\n      }\n      spaces {\n        ...SpaceAccess\n      }\n    }\n    tenantAccess {\n      hubAccess {\n        library {\n          ...LibraryAccess\n        }\n        settings {\n          ...SettingAccess\n        }\n        spaces {\n          ...SpaceAccess\n        }\n      }\n      tenantSites\n    }\n  }\n}": typeof types.UpdateRoleAccessInfoDocument;
   "query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}": typeof types.GetRoleListDocument;
+  "query GetAllSupervisors($input: GetAllSupervisor!) {\n  getAllSupervisors(input: $input) {\n    total\n    users {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isSupervisor\n      lastName\n      phoneNumber\n      role\n    }\n  }\n}": typeof types.GetAllSupervisorsDocument;
   "query GetAdminRoleSettings($input: GetAdminRoleSettings!) {\n  getAdminRoleSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}": typeof types.GetAdminRoleSettingsDocument;
   "mutation UpdateAdminSettings($input: UpdateAdminSettings!) {\n  updateAdminSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}": typeof types.UpdateAdminSettingsDocument;
 };
@@ -777,6 +778,8 @@ const documents: Documents = {
     types.UpdateRoleAccessInfoDocument,
   "query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}":
     types.GetRoleListDocument,
+  "query GetAllSupervisors($input: GetAllSupervisor!) {\n  getAllSupervisors(input: $input) {\n    total\n    users {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isSupervisor\n      lastName\n      phoneNumber\n      role\n    }\n  }\n}":
+    types.GetAllSupervisorsDocument,
   "query GetAdminRoleSettings($input: GetAdminRoleSettings!) {\n  getAdminRoleSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}":
     types.GetAdminRoleSettingsDocument,
   "mutation UpdateAdminSettings($input: UpdateAdminSettings!) {\n  updateAdminSettings(input: $input) {\n    alias\n    profilePicture\n  }\n}":
@@ -2315,6 +2318,12 @@ export function gql(
 export function gql(
   source: "query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}",
 ): (typeof documents)["query GetRoleList($input: GetMyAccessInfoInput!) {\n  getRoleList(input: $input)\n}"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "query GetAllSupervisors($input: GetAllSupervisor!) {\n  getAllSupervisors(input: $input) {\n    total\n    users {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isSupervisor\n      lastName\n      phoneNumber\n      role\n    }\n  }\n}",
+): (typeof documents)["query GetAllSupervisors($input: GetAllSupervisor!) {\n  getAllSupervisors(input: $input) {\n    total\n    users {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isSupervisor\n      lastName\n      phoneNumber\n      role\n    }\n  }\n}"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

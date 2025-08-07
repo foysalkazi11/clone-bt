@@ -25,10 +25,11 @@
     color: var(--foreground);
     opacity: 0.5;
     cursor: pointer;
+    font-size: 1rem !important;
     &.active {
       opacity: 1;
       background-color: var(--primary, #fe5d1f);
-      color: var(--foreground-light);
+      color: #ffffff;
       pointer-events: none;
     }
 
