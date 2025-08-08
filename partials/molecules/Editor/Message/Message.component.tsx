@@ -343,7 +343,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       const privateMentions = parsePrivateMessages(content);
       const adminMessage =
         messageAsAdmin ||
-        currentLibraryAccess?.directMessages !== RoleAccessEnum.Na;
+        currentLibraryAccess?.isDirectAdmin !== RoleAccessEnum.Na;
       onClick(
         {
           content: JSON.stringify(content),
@@ -413,7 +413,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
               // Remove onKeyDown from here since we handle it in editorProps
             />
             {/* Admin message toggle */}
-            {currentLibraryAccess?.directMessages === RoleAccessEnum.Na &&
+            {currentLibraryAccess?.isDirectAdmin === RoleAccessEnum.Na &&
               currentLibraryAccess?.canSendAdminMessage !==
                 RoleAccessEnum.Na && (
                 <AdminMessageToggle

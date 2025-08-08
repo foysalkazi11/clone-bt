@@ -1,27 +1,71 @@
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { faEllipsisVertical } from "@fortawesome/pro-regular-svg-icons";
-import { GetAllSupervisorsQuery } from "@type/graphql";
+import {
+  faEllipsisVertical,
+  faTrash,
+} from "@fortawesome/pro-regular-svg-icons";
 import imagePaths from "configs/images";
 import { useParams } from "next/navigation";
 import React from "react";
+import { REMOVE_SUPERVISORS_FROM_SPACE } from "@graphql/tenant.graphql";
+import { useMutation, useQuery } from "@apollo/client";
+import { GET_SUPERVISOR_LIST } from "@graphql/user.graphql";
+import notification from "library/notification";
 
 type TSupervisorList = {
-  supervisorList: GetAllSupervisorsQuery["getAllSupervisors"]["users"];
-  total: number;
-  supervisorListLoading: boolean;
+  // supervisorList: GetAllSupervisorsQuery["getAllSupervisors"]["users"];
+  // total: number;
+  // supervisorListLoading: boolean;
 };
-const SupervisorList = ({
-  supervisorList,
-  supervisorListLoading,
-  total,
-}: TSupervisorList) => {
+const SupervisorList = ({}: TSupervisorList) => {
   const params = useParams();
+  const { space: spaceSlug, room } = params;
+  const isRoom = room !== "room";
+  const { data: supervisorListData, loading: supervisorListLoading } = useQuery(
+    GET_SUPERVISOR_LIST,
+    {
+      variables: {
+        input: {
+          limit: 10,
+          page: 1,
+          spaceId: params.space as string,
+          roomId: isRoom ? (params.room as string) : "",
+        },
+      },
+    },
+  );
+  const [removeSupervisor, { loading: removeSupervisorLoading }] = useMutation(
+    REMOVE_SUPERVISORS_FROM_SPACE,
+    { refetchQueries: [GET_SUPERVISOR_LIST] },
+  );
+  const handleRemoveSupervisor = async (supervisorId: string) => {
+    try {
+      await removeSupervisor({
+        variables: {
+          input: {
+            spaceId: spaceSlug as string,
+            users: [supervisorId],
+            roomId: isRoom ? (room as string) : "",
+          },
+        },
+      });
+      notification("success", "Supervisor removed successfully");
+    } catch (error) {
+      notification("error", "Failed to remove supervisor");
+    }
+  };
+  const supervisorList = React.useMemo(
+    () => supervisorListData?.getAllSupervisors?.users || [],
+    [supervisorListData],
+  );
   return (
     <div className="flex flex-col gap-4 w-full max-w-2xl mx-auto px-8">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900">Supervisors</h2>
-        <span className="text-sm text-gray-500">{total || 0} total</span>
+        <span className="text-sm text-gray-500">
+          {supervisorList.length || 0} total
+        </span>
       </div>
 
       {supervisorListLoading ? (
@@ -64,7 +108,17 @@ const SupervisorList = ({
                   {supervisor.role}
                 </div>
               )} */}
-              <IconButton variant="outline" icon={faEllipsisVertical} />
+              <Menu
+                items={[
+                  {
+                    title: "Remove",
+                    icon: faTrash,
+                    handler: () => handleRemoveSupervisor(supervisor._id),
+                  },
+                ]}
+              >
+                <IconButton variant="outline" icon={faEllipsisVertical} />
+              </Menu>
             </div>
           ))}
         </div>

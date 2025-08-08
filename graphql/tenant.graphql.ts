@@ -139,6 +139,37 @@ query getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {
 }
 `);
 
+export const GET_SUPERVISORS_FOR_SPACE_INVITE_LIST = gql(`
+query GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {
+  getSupervisorsForSpaceInviteList(input: $input) {
+    _id
+    displayName
+    email
+    firstName
+    image
+    lastName
+    role
+  }
+}
+`);
+export const REMOVE_SUPERVISORS_FROM_SPACE = gql(`
+mutation RemoveSupervisors($input: RemoveSupervisors!) {
+  removeSupervisors(input: $input) {
+    total
+    users {
+      _id
+      displayName
+      email
+      firstName
+      image
+      isSupervisor
+      lastName
+      phoneNumber
+      role
+    }
+  }
+}
+`);
 export const EDIT_TENANT_THEME = gql(`
   query TenantEditTheme($tenantId: String!) {
     getATenantByTenantIdGlobal(tenantId: $tenantId) {

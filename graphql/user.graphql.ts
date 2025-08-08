@@ -110,7 +110,7 @@ gql(`
   fragment LibraryAccess on  LibraryAccessControlType {
      apps
      canSendAdminMessage
-     directMessages
+     isDirectAdmin
         directMessages
         meetups {
           call
