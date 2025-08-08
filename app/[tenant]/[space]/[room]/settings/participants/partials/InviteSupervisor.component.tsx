@@ -391,7 +391,8 @@ const InviteSupervisor = (props: InviteSupervisorProps) => {
             disabled={selectedUsers.length === 0 || inviteLoading}
           >
             <Icon icon={faPaperPlane} className="text-sm" />
-            Send Invitation ({selectedUsers.length})
+            Send <span className="hidden md:inline">Invitation</span> (
+            {selectedUsers.length})
           </button>
         </div>
       </div>

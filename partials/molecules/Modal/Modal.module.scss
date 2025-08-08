@@ -16,7 +16,9 @@
   border-radius: 0.5rem;
   // padding: 0.625rem;
   // margin: 0.625rem;
+  height: calc(100vh - (var(--header) * 2));
   min-height: 12.5rem;
+  max-height: calc(100vh - (var(--header) * 2));
   min-width: 28.125rem;
   top: 50%;
   left: 50%;
@@ -25,7 +27,9 @@
   max-width: 100%;
   border: 1px solid var(--border);
   @include respond(md) {
-    min-height: 100%;
+    // min-height: 100%;
+    height: calc(100vh - var(--header));
+    max-height: calc(100vh - var(--header));
     min-width: 21.875rem;
   }
   &__title {
