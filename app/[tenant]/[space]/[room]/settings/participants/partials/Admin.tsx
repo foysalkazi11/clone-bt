@@ -175,8 +175,8 @@ const Admin = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
-        <TabMenu
+      <div className="flex flex-col gap-6 bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+        {/* <TabMenu
           fluid
           className="mb-0"
           variant="contained"
@@ -191,7 +191,9 @@ const Admin = () => {
           <TabContent id="Supervisors" value={activeTab}>
             <SupervisorsContent />
           </TabContent>
-        </TabMenu>
+        </TabMenu> */}
+        <AdminSettingsContent />
+        <SupervisorsContent />
       </div>
 
       <InviteSupervisor
