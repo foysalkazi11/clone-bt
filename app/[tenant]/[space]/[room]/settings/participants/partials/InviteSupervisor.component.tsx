@@ -1,7 +1,6 @@
 "use client";
 import {
   faPaperPlane,
-  faPlus,
   faTimes,
   faSearch,
 } from "@fortawesome/pro-regular-svg-icons";
@@ -13,17 +12,15 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { useParams } from "next/navigation";
 import { useLazyQuery, useMutation } from "@apollo/client";
-import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
-import { INVITE_SUPERVISOR, INVITE_USER } from "@graphql/user.graphql";
+import { GET_SUPERVISORS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
+import { INVITE_SUPERVISOR } from "@graphql/user.graphql";
 import {
-  GetUsersForSpaceInviteListQuery,
+  GetSupervisorsForSpaceInviteListQuery,
   InviteType,
   RoleType,
 } from "@type/graphql";
-import { UserType } from "data/users";
 import imagePaths from "configs/images";
 import getUserName from "utils/string/userName";
-import SimpleModal from "@atomic/molecules/Modal/SimpleModal.component";
 import notification from "library/notification";
 
 interface InviteSupervisorProps {
@@ -51,7 +48,7 @@ const InviteSupervisor = (props: InviteSupervisorProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [getUsers, { data: userList }] = useLazyQuery(
-    GET_USERS_FOR_SPACE_INVITE_LIST,
+    GET_SUPERVISORS_FOR_SPACE_INVITE_LIST,
   );
   const [inviteUsers, { loading: inviteLoading }] =
     useMutation(INVITE_SUPERVISOR);
@@ -184,7 +181,7 @@ const InviteSupervisor = (props: InviteSupervisorProps) => {
   };
 
   const filteredUsers =
-    userList?.getUsersForSpaceInviteList.filter(
+    userList?.getSupervisorsForSpaceInviteList.filter(
       (user) => !selectedUsers.find((selected) => selected._id === user._id),
     ) || [];
 
@@ -403,6 +400,6 @@ const InviteSupervisor = (props: InviteSupervisorProps) => {
 };
 
 export type User =
-  GetUsersForSpaceInviteListQuery["getUsersForSpaceInviteList"][number];
+  GetSupervisorsForSpaceInviteListQuery["getSupervisorsForSpaceInviteList"][number];
 
 export default InviteSupervisor;

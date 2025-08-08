@@ -32,19 +32,7 @@ const Admin = () => {
     "Profile",
   );
   const isRoom = params.room !== "room";
-  const { data: supervisorList, loading: supervisorListLoading } = useQuery(
-    GET_SUPERVISOR_LIST,
-    {
-      variables: {
-        input: {
-          limit: 10,
-          page: 1,
-          spaceId: params.space as string,
-          roomId: isRoom ? (params.room as string) : "",
-        },
-      },
-    },
-  );
+
   const { data: adminData } = useQuery(GET_ADMIN_ROLE_SETTINGS, {
     variables: {
       input: {
@@ -181,13 +169,7 @@ const Admin = () => {
     </div>
   );
 
-  const SupervisorsContent = () => (
-    <SupervisorList
-      supervisorList={supervisorList?.getAllSupervisors?.users || []}
-      total={supervisorList?.getAllSupervisors?.total || 0}
-      supervisorListLoading={supervisorListLoading}
-    />
-  );
+  const SupervisorsContent = () => <SupervisorList />;
 
   return (
     <div className="flex flex-col gap-6">
