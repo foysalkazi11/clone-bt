@@ -1923,6 +1923,7 @@ export type GetAllSubmittedToHubBlogInput = {
 };
 
 export type GetAllSupervisor = {
+  getAll?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   page?: InputMaybe<Scalars["Int"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
@@ -3334,6 +3335,7 @@ export type Mutation = {
   removeMemberFromASpaceRoom: Scalars["String"]["output"];
   removeMembersFromScheduleMeetup: BasicMeetup;
   removeMultipleVersionsFromShelf: Array<Scalars["String"]["output"]>;
+  removeSupervisors: UserProfileWithPagination;
   removeTaskRelationships: Array<RelatedTaskData>;
   removeUserFromTenant: Scalars["String"]["output"];
   removeUsers: Scalars["String"]["output"];
@@ -3835,6 +3837,10 @@ export type MutationRemoveMembersFromScheduleMeetupArgs = {
 
 export type MutationRemoveMultipleVersionsFromShelfArgs = {
   input: RemoveMultipleVersionsFromShelfInput;
+};
+
+export type MutationRemoveSupervisorsArgs = {
+  input: RemoveSupervisors;
 };
 
 export type MutationRemoveTaskRelationshipsArgs = {
@@ -4493,6 +4499,7 @@ export type Query = {
   getSpaceRoomById: SpaceRoomPopulated;
   getSpaceTree: Array<SpaceTree>;
   getSpacesWithPublishedBlogs: Array<SpacesWithPublishedBlogs>;
+  getSupervisorsForSpaceInviteList: Array<UserProfileAndEmail>;
   /**   Space Invite */
   getTenantInviteInfo: TenantInvitesWithPagination;
   /**
@@ -5004,6 +5011,10 @@ export type QueryGetSpacesWithPublishedBlogsArgs = {
   input: SpacesWithPublishedBlogsInput;
 };
 
+export type QueryGetSupervisorsForSpaceInviteListArgs = {
+  input: UsersForSpaceInviteListInput;
+};
+
 export type QueryGetTenantInviteInfoArgs = {
   input: GetTenantInviteInfoInput;
 };
@@ -5219,6 +5230,12 @@ export type RemoveMultipleVersionsFromShelfInput = {
 export type RemoveScheduleMember = {
   email?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type RemoveSupervisors = {
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId: Scalars["String"]["input"];
+  users: Array<Scalars["ID"]["input"]>;
 };
 
 export type RemoveTaskRelationshipsInput = {
@@ -15297,6 +15314,48 @@ export type GetUsersForSpaceInviteListQuery = {
   }>;
 };
 
+export type GetSupervisorsForSpaceInviteListQueryVariables = Exact<{
+  input: UsersForSpaceInviteListInput;
+}>;
+
+export type GetSupervisorsForSpaceInviteListQuery = {
+  __typename?: "Query";
+  getSupervisorsForSpaceInviteList: Array<{
+    __typename?: "UserProfileAndEmail";
+    _id: string;
+    displayName: string;
+    email: string;
+    firstName?: string | null;
+    image?: string | null;
+    lastName?: string | null;
+    role?: RoleType | null;
+  }>;
+};
+
+export type RemoveSupervisorsMutationVariables = Exact<{
+  input: RemoveSupervisors;
+}>;
+
+export type RemoveSupervisorsMutation = {
+  __typename?: "Mutation";
+  removeSupervisors: {
+    __typename?: "UserProfileWithPagination";
+    total: number;
+    users: Array<{
+      __typename?: "UserProfile";
+      _id: string;
+      displayName: string;
+      email?: string | null;
+      firstName?: string | null;
+      image?: string | null;
+      isSupervisor?: boolean | null;
+      lastName?: string | null;
+      phoneNumber?: string | null;
+      role?: RoleType | null;
+    }>;
+  };
+};
+
 export type TenantEditThemeQueryVariables = Exact<{
   tenantId: Scalars["String"]["input"];
 }>;
@@ -18394,6 +18453,7 @@ export type LibraryAccessFragment = {
   __typename?: "LibraryAccessControlType";
   apps: RoleAccessEnum;
   canSendAdminMessage?: RoleAccessEnum | null;
+  isDirectAdmin?: RoleAccessEnum | null;
   directMessages: RoleAccessEnum;
   participants: RoleAccessEnum;
   rooms: RoleAccessEnum;
@@ -18701,6 +18761,7 @@ export type GetMyAccessInfoGlobalQuery = {
         __typename?: "LibraryAccessControlType";
         apps: RoleAccessEnum;
         canSendAdminMessage?: RoleAccessEnum | null;
+        isDirectAdmin?: RoleAccessEnum | null;
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
@@ -18768,6 +18829,7 @@ export type GetMyAccessInfoGlobalQuery = {
           __typename?: "LibraryAccessControlType";
           apps: RoleAccessEnum;
           canSendAdminMessage?: RoleAccessEnum | null;
+          isDirectAdmin?: RoleAccessEnum | null;
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
@@ -18844,6 +18906,7 @@ export type GetARoleAccessInfoGlobalQuery = {
         __typename?: "LibraryAccessControlType";
         apps: RoleAccessEnum;
         canSendAdminMessage?: RoleAccessEnum | null;
+        isDirectAdmin?: RoleAccessEnum | null;
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
@@ -18911,6 +18974,7 @@ export type GetARoleAccessInfoGlobalQuery = {
           __typename?: "LibraryAccessControlType";
           apps: RoleAccessEnum;
           canSendAdminMessage?: RoleAccessEnum | null;
+          isDirectAdmin?: RoleAccessEnum | null;
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
@@ -18987,6 +19051,7 @@ export type UpdateRoleAccessInfoMutation = {
         __typename?: "LibraryAccessControlType";
         apps: RoleAccessEnum;
         canSendAdminMessage?: RoleAccessEnum | null;
+        isDirectAdmin?: RoleAccessEnum | null;
         directMessages: RoleAccessEnum;
         participants: RoleAccessEnum;
         rooms: RoleAccessEnum;
@@ -19054,6 +19119,7 @@ export type UpdateRoleAccessInfoMutation = {
           __typename?: "LibraryAccessControlType";
           apps: RoleAccessEnum;
           canSendAdminMessage?: RoleAccessEnum | null;
+          isDirectAdmin?: RoleAccessEnum | null;
           directMessages: RoleAccessEnum;
           participants: RoleAccessEnum;
           rooms: RoleAccessEnum;
@@ -23184,7 +23250,7 @@ export const LibraryAccessFragmentDoc = {
             kind: "Field",
             name: { kind: "Name", value: "canSendAdminMessage" },
           },
-          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          { kind: "Field", name: { kind: "Name", value: "isDirectAdmin" } },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -45280,6 +45346,153 @@ export const GetUsersForSpaceInviteListDocument = {
   GetUsersForSpaceInviteListQuery,
   GetUsersForSpaceInviteListQueryVariables
 >;
+export const GetSupervisorsForSpaceInviteListDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSupervisorsForSpaceInviteList" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "UsersForSpaceInviteListInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSupervisorsForSpaceInviteList" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
+                { kind: "Field", name: { kind: "Name", value: "firstName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "lastName" } },
+                { kind: "Field", name: { kind: "Name", value: "role" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSupervisorsForSpaceInviteListQuery,
+  GetSupervisorsForSpaceInviteListQueryVariables
+>;
+export const RemoveSupervisorsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RemoveSupervisors" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "RemoveSupervisors" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "removeSupervisors" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "total" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "users" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "displayName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "email" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "firstName" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "image" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isSupervisor" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "lastName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "phoneNumber" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "role" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RemoveSupervisorsMutation,
+  RemoveSupervisorsMutationVariables
+>;
 export const TenantEditThemeDocument = {
   kind: "Document",
   definitions: [
@@ -50971,7 +51184,7 @@ export const GetMyAccessInfoGlobalDocument = {
             kind: "Field",
             name: { kind: "Name", value: "canSendAdminMessage" },
           },
-          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          { kind: "Field", name: { kind: "Name", value: "isDirectAdmin" } },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -51261,7 +51474,7 @@ export const GetARoleAccessInfoGlobalDocument = {
             kind: "Field",
             name: { kind: "Name", value: "canSendAdminMessage" },
           },
-          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          { kind: "Field", name: { kind: "Name", value: "isDirectAdmin" } },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
@@ -51551,7 +51764,7 @@ export const UpdateRoleAccessInfoDocument = {
             kind: "Field",
             name: { kind: "Name", value: "canSendAdminMessage" },
           },
-          { kind: "Field", name: { kind: "Name", value: "directMessages" } },
+          { kind: "Field", name: { kind: "Name", value: "isDirectAdmin" } },
           { kind: "Field", name: { kind: "Name", value: "directMessages" } },
           {
             kind: "Field",
