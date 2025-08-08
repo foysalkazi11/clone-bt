@@ -1,8 +1,13 @@
+@import "mixins";
+
 .admin-settings {
   padding: 2rem;
   width: 100%;
   margin: 0 auto;
   max-width: 42rem;
+  @include respond(md) {
+    padding: 0rem;
+  }
 
   &__header {
     display: flex;

@@ -2,7 +2,7 @@
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import Upload from "@atomic/organism/Upload/Upload.component";
-import { faCamera } from "@fortawesome/pro-light-svg-icons";
+import { faCamera, faPlus } from "@fortawesome/pro-light-svg-icons";
 import { Fragment, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useParams } from "next/navigation";
@@ -19,6 +19,7 @@ import InviteSupervisor from "./InviteSupervisor.component";
 import imagePaths from "configs/images";
 import SupervisorList from "./SupervisorList.compoent";
 import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
+import { faPaperPlane } from "@fortawesome/pro-light-svg-icons";
 
 interface TAdmin {
   alias: string;
@@ -125,7 +126,8 @@ const Admin = () => {
             }
             onClick={() => setShowInviteSupervisor(true)}
           >
-            Invite Supervisor
+            <Icon icon={faPaperPlane} className="mr-2" />
+            Invite <span className="hidden md:inline">Supervisor</span>{" "}
           </button>
           <button
             onClick={handleSave}
