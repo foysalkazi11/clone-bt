@@ -29,27 +29,36 @@ const UserProfile = (props: UserProfileProps) => {
   return (
     <Modal show={show} hideModal={hideHandler}>
       <div className={styles.modal}>
-        <IconButton
+        {/* <IconButton
           icon={faTimes}
           size={24}
           iconSize={18}
           className={styles.modal__close}
           onClick={onHide}
-        />
+        /> */}
         <div className={styles.modal__header}>
           <Headline
             title={showEdit ? "Edit User" : "Member Profile"}
             icon={faUser}
           />
-          {showEdit ? null : (
+          <div className="flex items-center gap-2">
+            {showEdit ? null : (
+              <IconButton
+                icon={faPen}
+                variant="outline"
+                size={isMd ? 30 : 36}
+                iconSize={isMd ? 18 : 20}
+                onClick={() => setShowEdit(true)}
+              />
+            )}
             <IconButton
-              icon={faPen}
+              icon={faTimes}
               variant="outline"
               size={isMd ? 30 : 36}
               iconSize={isMd ? 18 : 20}
-              onClick={() => setShowEdit(true)}
+              onClick={onHide}
             />
-          )}
+          </div>
         </div>
         {member && showEdit ? (
           <EditUser member={member} userFilterInput={userFilterInput} />

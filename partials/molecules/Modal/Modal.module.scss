@@ -14,24 +14,36 @@
   position: absolute;
   background-color: var(--background-light);
   border-radius: 0.5rem;
-  // padding: 0.625rem;
-  // margin: 0.625rem;
-  height: calc(100vh - (var(--header) * 2));
-  min-height: 12.5rem;
-  max-height: calc(100vh - (var(--header) * 2));
-  min-width: 28.125rem;
+  border: 1px solid var(--border);
+  box-shadow:
+    0 20px 48px rgba(16, 24, 40, 0.18),
+    0 8px 20px rgba(16, 24, 40, 0.08);
+
+  /* Center */
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 9999999;
+
+  /* Sizing */
+  width: min(92vw, 720px);
   max-width: 100%;
-  border: 1px solid var(--border);
+  /* Robust viewport height for mobile; use dvh when available */
+  // height: min(90dvh, calc(100dvh - (var(--header) * 1.2)));
+  max-height: min(90vh, calc(100vh - (var(--header) * 1.2)));
+  min-height: 12.5rem;
+
+  /* Make the modal the scroll container */
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+
   @include respond(md) {
-    // min-height: 100%;
-    height: calc(100vh - var(--header));
-    max-height: calc(100vh - var(--header));
-    min-width: 21.875rem;
+    width: min(90vw, 760px);
+    // height: calc(100dvh - var(--header));
+    // max-height: calc(100vh - var(--header));
+    max-height: min(90vh, calc(100vh - (var(--header) * 1.2)));
   }
+
   &__title {
     padding: 0.3125rem;
   }
