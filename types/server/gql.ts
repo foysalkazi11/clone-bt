@@ -231,7 +231,7 @@ type Documents = {
   "\nmutation AcceptTenantInvite($token: String!) {\n  acceptTenantInvite(token: $token)\n}\n": typeof types.AcceptTenantInviteDocument;
   "\nmutation AcceptSpaceInvite($token: String!) {\n  acceptSpaceInvite(token: $token)\n}\n": typeof types.AcceptSpaceInviteDocument;
   "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n": typeof types.GetUsersForSpaceInviteListDocument;
-  "\nquery GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getSupervisorsForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n": typeof types.GetSupervisorsForSpaceInviteListDocument;
+  "\nquery GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getSupervisorsForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n    isAlreadyIncluded\n  }\n}\n": typeof types.GetSupervisorsForSpaceInviteListDocument;
   "\nmutation RemoveSupervisors($input: RemoveSupervisors!) {\n  removeSupervisors(input: $input) {\n    total\n    users {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isSupervisor\n      lastName\n      phoneNumber\n      role\n    }\n  }\n}\n": typeof types.RemoveSupervisorsDocument;
   "\n  query TenantEditTheme($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n    }\n  }\n": typeof types.TenantEditThemeDocument;
   "\n  query SpaceTree {\n    getSpaceTree {\n      _id\n      name\n      slug\n      spaceType\n      membersCount\n      hubSettingInfo {\n        settings {\n          spaceAccess\n        }\n      }\n      children {\n        _id\n        name\n        slug\n        membersCount\n        hubSettingInfo {\n          _id\n          settings{\n            spaceAccess\n          }\n        }\n      }\n    }\n  }\n": typeof types.SpaceTreeDocument;
@@ -708,7 +708,7 @@ const documents: Documents = {
     types.AcceptSpaceInviteDocument,
   "\nquery getUsersForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getUsersForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n":
     types.GetUsersForSpaceInviteListDocument,
-  "\nquery GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getSupervisorsForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n":
+  "\nquery GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getSupervisorsForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n    isAlreadyIncluded\n  }\n}\n":
     types.GetSupervisorsForSpaceInviteListDocument,
   "\nmutation RemoveSupervisors($input: RemoveSupervisors!) {\n  removeSupervisors(input: $input) {\n    total\n    users {\n      _id\n      displayName\n      email\n      firstName\n      image\n      isSupervisor\n      lastName\n      phoneNumber\n      role\n    }\n  }\n}\n":
     types.RemoveSupervisorsDocument,
@@ -2112,8 +2112,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\nquery GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getSupervisorsForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n",
-): (typeof documents)["\nquery GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getSupervisorsForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n  }\n}\n"];
+  source: "\nquery GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getSupervisorsForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n    isAlreadyIncluded\n  }\n}\n",
+): (typeof documents)["\nquery GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {\n  getSupervisorsForSpaceInviteList(input: $input) {\n    _id\n    displayName\n    email\n    firstName\n    image\n    lastName\n    role\n    isAlreadyIncluded\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -81,11 +81,19 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
 
   const finalRedirectUrl = useMemo(() => {
     if (isSpaceInvite) {
+      // let redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}${space ? `&space=${space}` : ""}${roomId ? `&roomId=${roomId}` : ""}`;
+      // const spaceRoomRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
       return `/${tenant}/login?loginEmail=${email}&redirectUrl=${encodedRedirectUrl}`;
     } else {
       return `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`;
     }
   }, [email, encodedRedirectUrl, isSpaceInvite, tenant]);
+
+  const SwitchRedirectUrl = useMemo(() => {
+    let redirectUrl = `/${tenant}/user/invite?itk=${token}&email=${email}&type=${inviteType}${space ? `&space=${space}` : ""}${roomId ? `&roomId=${roomId}` : ""}`;
+    const spaceRoomRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
+    return `/${tenant}/login?loginEmail=${email}&redirectUrl=${spaceRoomRedirectUrl}`;
+  }, [email, inviteType, roomId, space, tenant, token]);
 
   // for accept space invite first need to login tenant (if not already)
   const tenantLoginWithRedirectLink = () => {
@@ -241,7 +249,7 @@ const TenantInvite = ({ searchParams, params }: PageProps) => {
         </strong>,
         "Switch",
         "Stay",
-        finalRedirectUrl,
+        SwitchRedirectUrl,
       );
     }
 
