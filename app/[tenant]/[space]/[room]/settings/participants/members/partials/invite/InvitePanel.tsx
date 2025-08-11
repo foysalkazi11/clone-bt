@@ -86,10 +86,6 @@ const InvitePanel = (props: InvitePanelProps) => {
   const [viewGroupMembers] = useLazyQuery(VIEW_ITEMS_IN_A_USER_GROUP);
   const [inviteUsers] = useMutation(INVITE_USER);
 
-  useEffect(() => {
-    console.log({ selectedUsers });
-  }, [selectedUsers]);
-
   const onSelectUser = (e: any) => {
     e.preventDefault();
 
