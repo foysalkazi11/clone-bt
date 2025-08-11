@@ -1,6 +1,6 @@
 "use client";
 import { faPaperPlane, faPlus } from "@fortawesome/pro-regular-svg-icons";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./InvitePanel.module.scss";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -30,6 +30,7 @@ import {
 } from "@graphql/collection.graphql";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
+import notification from "library/notification";
 
 interface InvitePanelProps {
   // Default panel open
@@ -183,27 +184,35 @@ const InvitePanel = (props: InvitePanelProps) => {
   };
 
   const onInviteSubmit = async () => {
+    console.log({ onSubmit });
+
     if (onSubmit) return onSubmit(selectedUsers, message);
-    const inviteUserPromises = selectedUsers.map((user) => {
-      return inviteUsers({
-        variables: {
-          input: {
-            inviteType,
-            spaceId: space,
-            tenantId: tenant,
-            roomId: room === "room" ? "" : room,
-            userId: user._id,
-            email: user.email,
-            message: message,
-            role: user.role,
+
+    try {
+      const inviteUserPromises = selectedUsers.map((user) => {
+        return inviteUsers({
+          variables: {
+            input: {
+              inviteType,
+              spaceId: space,
+              tenantId: tenant,
+              roomId: room === "room" ? "" : room,
+              userId: user._id,
+              email: user.email,
+              message: message,
+              role: user.role,
+            },
           },
-        },
+        });
       });
-    });
-    await Promise.all(inviteUserPromises);
-    setSelectedGroups([]);
-    setSelectedUsers([]);
-    setMessage("");
+      await Promise.all(inviteUserPromises);
+      setSelectedGroups([]);
+      setSelectedUsers([]);
+      setMessage("");
+      notification("success", "Invitation sent");
+    } catch (error) {
+      notification("error", "Failed to invite users");
+    }
   };
 
   return (

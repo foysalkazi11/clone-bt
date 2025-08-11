@@ -149,6 +149,7 @@ query GetSupervisorsForSpaceInviteList($input: UsersForSpaceInviteListInput!) {
     image
     lastName
     role
+    isAlreadyIncluded
   }
 }
 `);
