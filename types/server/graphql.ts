@@ -6733,6 +6733,7 @@ export type UserProfileAndEmail = {
   email: Scalars["String"]["output"];
   firstName?: Maybe<Scalars["String"]["output"]>;
   image?: Maybe<Scalars["String"]["output"]>;
+  isAlreadyIncluded?: Maybe<Scalars["Boolean"]["output"]>;
   lastName?: Maybe<Scalars["String"]["output"]>;
   location?: Maybe<Scalars["String"]["output"]>;
   phoneNumber?: Maybe<Scalars["String"]["output"]>;
@@ -15329,6 +15330,7 @@ export type GetSupervisorsForSpaceInviteListQuery = {
     image?: string | null;
     lastName?: string | null;
     role?: RoleType | null;
+    isAlreadyIncluded?: boolean | null;
   }>;
 };
 
@@ -45395,6 +45397,10 @@ export const GetSupervisorsForSpaceInviteListDocument = {
                 { kind: "Field", name: { kind: "Name", value: "image" } },
                 { kind: "Field", name: { kind: "Name", value: "lastName" } },
                 { kind: "Field", name: { kind: "Name", value: "role" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "isAlreadyIncluded" },
+                },
               ],
             },
           },
