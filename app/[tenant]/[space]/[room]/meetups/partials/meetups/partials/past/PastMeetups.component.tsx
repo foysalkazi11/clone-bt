@@ -1,5 +1,5 @@
 import { useParams, usePathname } from "next/navigation";
-import React, { useState, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import styles from "./PastMeetups.module.scss";
 import {
   faCalendarCircleMinus,
@@ -47,11 +47,15 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
   const isRoom = room !== "room";
   const handleRemoveMeetup = useToRemoveMeetupAndStream();
   const { updateUserMeetupStatus } = useMeetupContext();
-  const { pastMeetups } = useMeetupContext();
+  // const { pastMeetups } = useMeetupContext();
   const meetupService = useMeetupService();
   const [pastMeetupsByQuery, setPastMeetupsByQuery] = useState<PastMeetup[]>(
     [],
   );
+  const [pastPage, setPastPage] = useState(1);
+  const [loadingPast, setLoadingPast] = useState(false);
+  const [hasMorePast, setHasMorePast] = useState(true);
+  const limit = 20;
 
   // const { data, loading } = useQuery(GET_MEETUP_LIST, {
   //   variables: {
@@ -80,8 +84,7 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
   //   fetchPolicy: "cache-and-network",
   // });
 
-  const meetups = pastMeetups.meetups;
-  console.log("Past Meetups received", pastMeetups);
+  // const meetups = pastMeetups.meetups;
   const meetIcon = (meetupType: AVMeetupType) => {
     let icon = faCirclePlay;
     switch (meetupType) {
@@ -100,21 +103,52 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
   };
 
   useEffect(() => {
+    if (!meetupService) return;
+
     const fetchPastMeetups = async () => {
       try {
-        const response = await meetupService?.getPastMeetups(
+        setLoadingPast(true);
+        const response = await meetupService.getPastMeetups(
           space as string,
-          1,
-          50,
+          pastPage,
+          limit,
         );
-        setPastMeetupsByQuery(response?.data || []);
+
+        const newMeetups = response?.data || [];
+
+        setPastMeetupsByQuery((prev) => [...prev, ...newMeetups]);
+
+        // If returned items < limit, then no more pages
+        if (newMeetups.length < limit) {
+          setHasMorePast(false);
+        }
       } catch (error) {
         console.error("Failed to fetch past meetups:", error);
+      } finally {
+        setLoadingPast(false);
       }
     };
 
     fetchPastMeetups();
-  }, [space, meetupService]);
+  }, [space, meetupService, pastPage]);
+
+  // Intersection Observer to trigger next page load
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const lastMeetupRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (loadingPast) return;
+      if (observerRef.current) observerRef.current.disconnect();
+
+      observerRef.current = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMorePast) {
+          setPastPage((prev) => prev + 1);
+        }
+      });
+
+      if (node) observerRef.current.observe(node);
+    },
+    [loadingPast, hasMorePast],
+  );
 
   const navigateToStream = (meetInfo: BasicMeetup) => {
     // const { meetInfo, senderInfo } = message;
@@ -204,9 +238,14 @@ const PastMeetups = ({ changePanel = () => {} }: TPastMeetups) => {
         // style={{ display: "flex", flexDirection: "column-reverse" }}
         ref={postsRef}
       >
-        {pastMeetupsByQuery?.map((meetInfo) => {
+        {pastMeetupsByQuery?.map((meetInfo, index) => {
+          const isLast = index === pastMeetupsByQuery.length - 1;
           return (
-            <div key={meetInfo?.id} className={styles.meetup}>
+            <div
+              key={meetInfo?.id}
+              className={styles.meetup}
+              ref={isLast ? lastMeetupRef : null}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1 pb-2">
                   <Icon icon={meetIcon(meetInfo?.type)} color="primary" />

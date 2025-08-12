@@ -462,31 +462,24 @@ const MeetupContextProvider: React.FC<{
     try {
       setCurrentMeetupsLoading(true);
 
+      // Only fetch active meetups if first page
+      const activeMeetupsPromise =
+        page === 0
+          ? service.getActiveMeetups(
+              space as string,
+              isRoom ? (room as string) : "",
+            )
+          : Promise.resolve([]);
+
+      const upcomingMeetupsPromise = service.getUpcomingMeetups(
+        page + 1,
+        10,
+        space as string,
+      );
+
       const [activeMeetups, upcomingMeetups] = await Promise.all([
-        service.getActiveMeetups(
-          space as string,
-          isRoom ? (room as string) : "",
-        ),
-        service.getUpcomingMeetups(space as string),
-        // service.getMeetups({
-        //   spaceId: space as string,
-        //   type: [
-        //     AVMeetupType.Meeting,
-        //     AVMeetupType.ScheduledMeeting,
-        //     AVMeetupType.Permalink,
-        //   ],
-        //   roomId: isRoom ? (room as string) : "",
-        //   status: [AVMeetupModeStatus.Created, AVMeetupModeStatus.Started],
-        //   pagination: {
-        //     limit: 20,
-        //     offset: page * 20,
-        //   },
-        //   sort: {
-        //     by: "startedAt",
-        //     order: "ASC",
-        //   },
-        //   search: currentMeetupSearchDebounce,
-        // }),
+        activeMeetupsPromise,
+        upcomingMeetupsPromise,
       ]);
 
       const normalizedUpcoming = upcomingMeetups.data.map((item: any) => ({
@@ -502,7 +495,8 @@ const MeetupContextProvider: React.FC<{
           ...normalizedUpcoming,
         ],
         loading: false,
-        total: activeMeetups.length + upcomingMeetups.meta.total,
+        total:
+          (page === 0 ? activeMeetups.length : 0) + upcomingMeetups.meta.total,
       }));
 
       setCurrentMeetupsLoading(false);
@@ -522,7 +516,7 @@ const MeetupContextProvider: React.FC<{
           }
         });
       } else {
-        // ✅ Scroll to top after new search / initial load
+        // Scroll to top on first load
         requestAnimationFrame(() => {
           const container = scrollAreaRef.current;
           if (container) {
@@ -533,13 +527,8 @@ const MeetupContextProvider: React.FC<{
     } catch (error: any) {
       console.log(error);
       setCurrentMeetupsLoading(false);
-
-      // notification(
-      //   "error",
-      //   error?.response?.data?.message || "Error getting  meetups",
-      // );
     }
-  }, [service, page]);
+  }, [service, space, isRoom, room, page]);
 
   const handleGetMeetups = React.useCallback(async () => {
     try {
