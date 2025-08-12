@@ -85,7 +85,11 @@ const CompleteProfile = () => {
             {...register("tenantId")}
           />
           <p>https://www.bigtopa.com/{watch("tenantId")}</p>
-          <button type="submit" className={styles.form__button}>
+          <button
+            type="submit"
+            className={styles.form__button}
+            disabled={loading}
+          >
             {loading ? <Spinner size={25} /> : "Submit"}
           </button>
           <label className={styles.form__checkbox}>

@@ -134,7 +134,7 @@ const JoinBigtopa = () => {
               <input type="checkbox" />
               Remember me
             </label>
-            <button className={styles.form__button}>
+            <button className={styles.form__button} disabled={signingIn}>
               {signingIn ? <Spinner size={14} /> : "Sign in"}
             </button>
           </form>

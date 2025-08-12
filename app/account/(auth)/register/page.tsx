@@ -158,7 +158,11 @@ const RegisterBigtopa = () => {
               <input type="checkbox" />
               Remember me
             </label>
-            <button type="submit" className={styles.form__button}>
+            <button
+              type="submit"
+              className={styles.form__button}
+              disabled={signingUp}
+            >
               {signingUp ? <Spinner size={14} /> : "Sign Up"}
             </button>
           </form>
