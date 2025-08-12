@@ -31,6 +31,7 @@ import {
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import notification from "library/notification";
+import Button from "@atomic/ui/button/default/Button.component";
 
 interface InvitePanelProps {
   // Default panel open
@@ -69,7 +70,13 @@ const InvitePanel = (props: InvitePanelProps) => {
     data: null,
     role: roles[0]?.value as RoleType,
   });
-
+  useEffect(() => {
+    setUserForm({
+      query: "",
+      data: null,
+      role: roles[0]?.value as RoleType,
+    });
+  }, [roles]);
   const [selectedGroups, setSelectedGroups] = useState<Group[]>([]);
   const [groupForm, setGroupForm] = useState<GroupForm>({
     query: "",
@@ -84,7 +91,7 @@ const InvitePanel = (props: InvitePanelProps) => {
     GET_ALL_GROUPS_FOR_A_SPACE,
   );
   const [viewGroupMembers] = useLazyQuery(VIEW_ITEMS_IN_A_USER_GROUP);
-  const [inviteUsers] = useMutation(INVITE_USER);
+  const [inviteUsers, { loading: inviteLoading }] = useMutation(INVITE_USER);
 
   const onSelectUser = (e: any) => {
     e.preventDefault();
@@ -515,9 +522,16 @@ const InvitePanel = (props: InvitePanelProps) => {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
-        <button className={styles.invite__submit} onClick={onInviteSubmit}>
+        <Button
+          // className={styles.invite__submit}
+          onClick={onInviteSubmit}
+          variant="contained"
+          color="secondary"
+          butSize="lg"
+          disabled={selectedUsers.length === 0 || inviteLoading}
+        >
           Send Invitation
-        </button>
+        </Button>
       </section>
     </Panel>
   );

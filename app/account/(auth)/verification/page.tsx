@@ -44,6 +44,7 @@ const Verification = () => {
         router.push(`/account/complete-profile`);
       }
     } catch (error: any) {
+      console.log({ error });
       toastError(error.message);
       setLoading(false);
     }
