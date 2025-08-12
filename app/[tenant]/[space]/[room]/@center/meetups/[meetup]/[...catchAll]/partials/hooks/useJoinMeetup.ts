@@ -46,6 +46,7 @@ const useJoinMeetup = (meetId?: string) => {
       await actions.leaveMeetup();
       await actions.disableCamera();
       await actions.disableMicrophone();
+      currentMeetups.handleGetMeetups();
     } catch (error) {
       console.log(error);
     }
@@ -55,6 +56,7 @@ const useJoinMeetup = (meetId?: string) => {
       await actions.exitForAll((meetup as string) || "");
       await actions.disableCamera();
       await actions.disableMicrophone();
+      currentMeetups.handleGetMeetups();
     } catch (error) {
       console.log(error);
     }

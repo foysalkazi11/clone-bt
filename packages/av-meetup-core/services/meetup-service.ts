@@ -1147,9 +1147,9 @@ export class MeetupService {
   }
 
   async getUpcomingMeetups(
+    page: number,
+    limit: number,
     spaceId?: string,
-    page: number = 1,
-    limit: number = 10,
   ): Promise<GetUpcomingMeetupsResponse["getUpcomingMeetups"]> {
     try {
       const response = await this.client.query<GetUpcomingMeetupsResponse>({
