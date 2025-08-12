@@ -6,4 +6,11 @@
   border-radius: 5px;
   background-color: var(--secondary);
   color: white;
+  &:disabled {
+    background-color: #9b9a9a;
+    cursor: not-allowed;
+  }
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

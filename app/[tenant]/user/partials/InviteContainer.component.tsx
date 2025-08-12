@@ -16,7 +16,7 @@ const InviteContainer = ({ children }: InviteContainerProps) => {
         <img
           className={styles.tenantInviteContainer__logo}
           src="/logo.png"
-          alt="logo"
+          alt="Blending Space logo"
         />
         {children}
       </div>
@@ -111,8 +111,12 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
     btnText = "Accept",
   ) => (
     <button
+      type="button"
       onClick={handleAccept}
       className={styles.tenantInviteContainer__button}
+      disabled={loading}
+      aria-busy={loading}
+      aria-label={btnText}
     >
       {loading ? <Spinner /> : btnText}
     </button>
@@ -120,8 +124,10 @@ export const useInviteUserUtilityFunction = (email: string, token: string) => {
 
   const declineBtn = (btnText: string = "") => (
     <button
+      type="button"
       onClick={handleDecline}
       className={`${styles.tenantInviteContainer__button} ${styles["tenantInviteContainer__button--outline"]}`}
+      aria-label={btnText || "Decline"}
     >
       {btnText || "Decline"}
     </button>

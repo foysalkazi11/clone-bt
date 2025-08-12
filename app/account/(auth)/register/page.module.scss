@@ -144,6 +144,13 @@
     border-radius: 1.875rem;
     margin-top: 3.125rem;
     background-color: var(--color-primary);
+    &:disabled {
+      background-color: #9b9a9a;
+      cursor: not-allowed;
+    }
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 

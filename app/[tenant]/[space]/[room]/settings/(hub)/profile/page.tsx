@@ -25,6 +25,7 @@ import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import useNavigation from "hooks/useNavigation";
 import { useTenant } from "context/Tenant.context";
+import notification from "library/notification";
 
 const tenantSchema = z.object({
   tenantName: z.string(),
@@ -111,20 +112,27 @@ const TenantProfilePage = ({ params }: PageProps) => {
     } else hubCoverUrl = hubCover;
 
     // console.log({ logoUrl, bannerUrl, hubCoverUrl });
-
-    await editTenant({
-      variables: {
-        input: {
-          editId: params.tenant,
-          editableObject: {
-            ...data,
-            logo: logoUrl,
-            banner: bannerUrl,
-            hubCover: hubCoverUrl,
+    try {
+      await editTenant({
+        variables: {
+          input: {
+            editId: params.tenant,
+            editableObject: {
+              ...data,
+              logo: logoUrl,
+              banner: bannerUrl,
+              hubCover: hubCoverUrl,
+            },
           },
         },
-      },
-    });
+      });
+      // notification("success", "Successfully updated the tenant");
+      router.push(participants);
+    } catch (error) {
+      console.log({ error });
+      notification("error", "Error updating tenant");
+    }
+
     // document.documentElement.style.setProperty('--primary-color', data.primaryColor);
     // document.documentElement.style.setProperty('--secondary-color', data.secondaryColor);
   };
