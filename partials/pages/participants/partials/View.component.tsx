@@ -25,7 +25,7 @@ import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
 import { faWifi } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 interface IParticipants extends Member {
   onlineStatus: {
@@ -48,16 +48,17 @@ export const Grid = (props: IParticipants) => {
   const isMobile = useMediaQuery("md");
   const params = useParams();
   const router = useRouter();
-  console.log({ isSupervisor, member });
+  const searchParams = useSearchParams();
+  const chatId = params?.chat || searchParams.get("chatId");
 
   const handleRedirectToUserProfile = () => {
     if (isSupervisor) return;
     const link = navigation.toSpace(
-      params?.chat
+      chatId
         ? {
             page: routes.library.messages,
             extension: [
-              params.chat as string,
+              chatId as string,
               "conversation",
               routes.library.participants,
               member._id,

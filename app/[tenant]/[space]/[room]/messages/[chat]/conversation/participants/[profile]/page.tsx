@@ -1,7 +1,7 @@
 "use client";
 import ProfileFeed from "@atomic/pages/participants/details";
 import useNavigation from "hooks/useNavigation";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 import routes from "routes";
 // interface PageProps {
@@ -16,11 +16,13 @@ const ParticipantDetails = (props: PageProps) => {
   const params = useParams();
   const router = useRouter();
   const navigation = useNavigation();
+  const searchParams = useSearchParams();
+  const chatId = params?.chat || searchParams.get("chatId");
   const onBack = () => {
     let route = navigation.toSpace({
       page: routes.library.messages,
       extension: [
-        params?.chat as string,
+        chatId as string,
         "conversation",
         routes.library.participants,
       ],

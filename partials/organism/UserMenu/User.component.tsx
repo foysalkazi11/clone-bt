@@ -11,7 +11,7 @@ import imagePaths from "configs/images";
 import { useAuthMethod, useUser } from "context/Auth.context";
 import { useTenant } from "context/Tenant.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { useMemo, useState } from "react";
 import routes from "routes";
 import styles from "./UserMenu.module.scss";
@@ -110,6 +110,8 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
   const { meetupDirectCall } = useMeetupContext();
   const { currentLibraryAccess } = useUserRoleAccess();
   const meetupAccess = currentLibraryAccess?.meetups;
+  const searchParams = useSearchParams();
+  const chatId = params?.chat || searchParams.get("chatId");
 
   const handleRedirectUserProfile = () => {
     let route = navigation.toSpace({
@@ -117,11 +119,11 @@ export const UserPopupMenu = ({ userInfo }: UserPopupMenu) => {
       extension: [userInfo!._id],
       keepContext: true,
     });
-    if (params?.chat) {
+    if (chatId) {
       route = navigation.toSpace({
         page: routes.library.messages,
         extension: [
-          params.chat,
+          chatId,
           "conversation",
           routes.library.participants,
           userInfo?._id,
