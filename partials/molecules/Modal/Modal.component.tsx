@@ -27,6 +27,8 @@ export interface ModalProps {
   hideModal?: () => any;
   /** Custom classname for styling */
   className?: string;
+  /** Custom style for modal */
+  style?: React.CSSProperties;
 }
 
 const Modal: React.FC<ModalProps> = (props) => {
@@ -49,6 +51,7 @@ const ModalBody: React.FC<ModalProps> = (props) => {
     overlay,
     overlayClass,
     className,
+    style,
   } = props;
   return (
     <Fragment>
@@ -63,6 +66,7 @@ const ModalBody: React.FC<ModalProps> = (props) => {
         style={{
           minHeight: typeof height === "number" ? `${height}px` : height,
           width: typeof width === "number" ? `${width}px` : width,
+          ...style,
         }}
       >
         {children}
