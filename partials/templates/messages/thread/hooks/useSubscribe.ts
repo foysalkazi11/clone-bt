@@ -7,8 +7,11 @@ import { useTenant } from "context/Tenant.context";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
-const useSubscribe = (subscribeToMore: any) => {
+// direct message subscription
+const useSubscribeForDirectMessage = (subscribeToMore: any) => {
   const params = useParams();
+  const searchParams = useSearchParams();
+  const chatId = params?.chat || searchParams.get("chatId");
   const { id: receiverId } = useUser();
   const { id: tenantId } = useTenant();
   const { cache } = useApolloClient();
@@ -16,7 +19,7 @@ const useSubscribe = (subscribeToMore: any) => {
   const onSubscribe = useCallback(() => {
     subscribeToMore({
       document: SUBSCRIBE_TO_DIRECT_MESSAGE,
-      variables: { tenantId, chatId: params?.chat },
+      variables: { tenantId, chatId },
       //@ts-ignore -> For not returning anything in updateQuery
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData) return prev;
@@ -30,8 +33,8 @@ const useSubscribe = (subscribeToMore: any) => {
         addDirectMessageToThread(cache, message);
       },
     });
-  }, [cache, params?.chat, receiverId, subscribeToMore, tenantId]);
+  }, [cache, chatId, receiverId, subscribeToMore, tenantId]);
   return onSubscribe;
 };
 
-export default useSubscribe;
+export default useSubscribeForDirectMessage;
