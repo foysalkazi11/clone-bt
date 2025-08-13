@@ -638,16 +638,33 @@ const MeetupContextProvider: React.FC<{
         }
       } else {
         // Update currentMeetups
-        setCurrentMeetups((prev) => ({
-          ...prev,
-          meetups: prev.meetups.map((meet) =>
-            meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-          ),
-        }));
+        const isCurrentMeetupExist = currentMeetups.meetups.find(
+          (m) => m.id === meetup.id,
+        );
+
+        setCurrentMeetups((prev) => {
+          const isCurrentMeetupExist = prev.meetups.find(
+            (m) => m.id === meetup.id,
+          );
+          if (isCurrentMeetupExist) {
+            return {
+              ...prev,
+              meetups: prev.meetups.map((meet) =>
+                meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
+              ),
+            };
+          } else {
+            return {
+              ...prev,
+              meetups: [meetup, ...prev.meetups],
+            };
+          }
+        });
       }
+
       console.log({ updateMeetup: meetup });
     },
-    [pastMeetups.meetups],
+    [currentMeetups.meetups, pastMeetups.meetups],
   );
 
   const reminderMeetup = useCallback(

@@ -7,8 +7,12 @@ $width: 70%;
   border-top-left-radius: 0.5rem;
   border-top-right-radius: 0.5rem;
   min-width: 305px;
+  /* Allow elements like the avatar to visually overflow the modal's top edge */
+  overflow: visible;
   &__contentContainer {
     position: relative;
+    /* Create room so the overlapping avatar doesn't crowd the content */
+    padding-top: 2.25rem;
   }
   &__header {
     display: flex;
@@ -27,14 +31,16 @@ $width: 70%;
   }
   &__avatar {
     position: absolute;
-    top: 0%; // Move up half the height of avatar
+    top: 0;
     left: 50%;
-    transform: translateX(-50%);
-    margin-top: -2rem;
+    transform: translate(-50%, -50%);
     border: 3px solid var(--color-white);
     border-radius: 50%;
     background: var(--color-white);
     z-index: 1;
+    box-shadow:
+      0 8px 20px rgba(16, 24, 40, 0.12),
+      0 2px 6px rgba(16, 24, 40, 0.08);
     // padding-bottom: 2rem;
   }
   &__users {
@@ -49,7 +55,7 @@ $width: 70%;
     margin: auto;
     // font-size: 1rem;
     // position: relative;
-    padding-top: 3rem;
+    padding-top: 2.75rem;
     p {
       line-height: 1.25rem;
       font-size: 1.5rem;
