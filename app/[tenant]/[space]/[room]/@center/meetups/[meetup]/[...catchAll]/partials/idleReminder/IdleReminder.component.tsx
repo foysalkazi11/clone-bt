@@ -1,6 +1,6 @@
 "use client";
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import React, { useCallback, useRef } from "react";
+import React, { useRef } from "react";
 import styles from "./IdleReminder.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faClockRotateLeft, faTimes } from "@fortawesome/pro-regular-svg-icons";
@@ -69,7 +69,7 @@ const IdleReminder = () => {
   }, [count]);
   return (
     <>
-      <Modal show={showModal}>
+      <Modal show={showModal} style={{ maxWidth: "28.125rem" }}>
         <div className={styles.idleReminderContainer}>
           <header className="flex items-center justify-between">
             <div className="flex items-center gap-5">

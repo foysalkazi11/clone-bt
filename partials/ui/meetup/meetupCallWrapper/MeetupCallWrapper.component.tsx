@@ -3,9 +3,7 @@ import MeetupDirectCall from "@atomic/organism/Alert/MeetupDirectCall.component"
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useSwipe from "library/swipeable";
-import getCenterWidth, {
-  getCenterWidthForMeetup,
-} from "utils/ui/getCenterWidth";
+import getCenterWidth from "utils/ui/getCenterWidth";
 import React from "react";
 import { useParams } from "next/navigation";
 import styles from "./MeetupCallWrapper.module.scss";

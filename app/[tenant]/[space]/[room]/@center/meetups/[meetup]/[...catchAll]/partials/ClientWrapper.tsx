@@ -5,7 +5,9 @@ import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useSwipe from "library/swipeable";
 
 import styles from "../page.module.scss";
-import { getCenterWidthForMeetup } from "utils/ui/getCenterWidth";
+import getCenterWidth, {
+  getCenterWidthForMeetup,
+} from "utils/ui/getCenterWidth";
 
 interface ClientWrapperProps {
   children: React.ReactNode;
@@ -23,7 +25,7 @@ const ClientWrapper = ({ children, isMeetupHide }: ClientWrapperProps) => {
 
   return (
     <div
-      style={getCenterWidthForMeetup(left, right, isMd, isLg)}
+      style={getCenterWidth(left, right, isMd, isLg)}
       {...centerPanel}
       className={`${styles.meetup}`}
     >
