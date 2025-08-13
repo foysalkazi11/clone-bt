@@ -145,7 +145,10 @@ const Meetups = ({
       meetupMenu.push({
         title: "Schedule",
         icon: faCalendarDaysLight,
-        handler: () => changePanel("scheduleMeetup"),
+        handler: () => {
+          updateEditMeetupId("");
+          changePanel("scheduleMeetup");
+        },
       });
     meetupAccess.permalink === RoleAccessEnum.Create &&
       meetupMenu.push({
@@ -163,6 +166,7 @@ const Meetups = ({
     meetupAccess.meet,
     meetupAccess.meeting,
     meetupAccess.permalink,
+    updateEditMeetupId,
   ]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

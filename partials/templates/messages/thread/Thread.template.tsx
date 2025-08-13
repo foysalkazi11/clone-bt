@@ -35,7 +35,7 @@ import useCopyMessage from "./hooks/useCopyMessage";
 import useDelete from "./hooks/useDelete";
 import usePinMessage from "./hooks/usePin";
 import usePost from "./hooks/usePost";
-import useSubscribe from "./hooks/useSubscribe";
+import useSubscribeForDirectMessage from "./hooks/useSubscribe";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 interface MessageThreadProps {
@@ -140,7 +140,7 @@ const MessageThread = (props: MessageThreadProps) => {
   const [showDrawer, setShowDrawer] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
 
-  const onSubscribe = useSubscribe(subscribeToMore);
+  const onSubscribe = useSubscribeForDirectMessage(subscribeToMore);
   // const { topRef, bottomRef } = usePagination(
   //   data!,
   //   loading,
