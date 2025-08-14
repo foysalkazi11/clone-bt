@@ -42,7 +42,7 @@ import {
   Participant,
   RemoteParticipant,
 } from "livekit-client";
-import { DEFAULT_IMAGE, getAvatarPath } from "configs/images";
+import imagePaths, { DEFAULT_IMAGE, getAvatarPath } from "configs/images";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 // import _ from "lodash";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
@@ -345,13 +345,11 @@ const ParticipantViewContainer = ({
               <Avatar
                 src={
                   userInfo?.userId
-                    ? getAvatarPath(
+                    ? imagePaths.profile(
                         params?.tenant as string,
                         userInfo?.userId,
-                        {
-                          domain: true,
-                          version: false,
-                        },
+                        "avatar",
+                        true,
                       ) ||
                       userInfo?.image ||
                       DEFAULT_IMAGE
