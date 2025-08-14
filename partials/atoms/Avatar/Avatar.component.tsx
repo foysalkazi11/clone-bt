@@ -38,6 +38,7 @@ const Avatar = (props: AvatarProps) => {
   const userImg = userId
     ? getAvatarPath(tenant, userId, {
         domain: true,
+        version: true,
       })
     : user?.id
       ? src
