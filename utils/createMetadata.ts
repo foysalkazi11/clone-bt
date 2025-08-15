@@ -67,8 +67,17 @@ export const createDynamicMetadata = async (
 ): Promise<Metadata> => {
   // read route params
   const { tenant, space, room, meetup } = params;
-  const isRoom = room !== "room";
+  const isRoom = room ? room !== "room" : false;
   const isMeetup = meetup ? meetup !== "meetup" : false;
+  console.log("params", {
+    params,
+    tenant,
+    space,
+    room,
+    meetup,
+    isRoom,
+    isMeetup,
+  });
   if (!tenant) return {};
 
   // fetch data
@@ -78,9 +87,7 @@ export const createDynamicMetadata = async (
     | GetEntitiesMetaInfoGlobalQuery["getEntitiesMetaInfoGlobal"]
     | null = null;
 
-  console.log("Loading Tenant 2", tenant);
   if (tenant && tenant !== "_next" && tenant !== "favicon.ico") {
-    console.log("Found Tenant 2", tenant);
     const input: GetEntitiesMetaInfoGlobalInput = {
       tenantId: tenant,
     };
@@ -129,8 +136,8 @@ export const createDynamicMetadata = async (
   let APP_TITLE_TEMPLATE = TENANT_NAME; // For template usage
 
   // Images
-  let APP_IMAGE = tenantInfo?.hubCover || tenantInfo?.banner || "";
-  const TENANT_IMAGE = tenantInfo?.hubCover || tenantInfo?.banner || "";
+  let APP_IMAGE = tenantInfo?.banner || tenantInfo?.hubCover || "";
+  const TENANT_IMAGE = tenantInfo?.banner || tenantInfo?.hubCover || "";
   const SPACE_IMAGE = spaceInfo?.discoveryImage || "";
   const ROOM_IMAGE = roomInfo?.discoveryImage || "";
   const APP_LOGO = tenantInfo?.logo || "";
@@ -162,6 +169,10 @@ export const createDynamicMetadata = async (
     description: APP_DESCRIPTION, // 3rd row: Description
     icons: APP_LOGO,
     manifest: "/manifest.json",
+    // icons: [
+    //   { rel: "apple-touch-icon", url: "/icons/apple-icon.png" },
+    //   { rel: "icon", url: "/icons/favicon.ico" },
+    // ],
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",
