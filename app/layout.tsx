@@ -10,11 +10,11 @@ import "intl-tel-input/styles";
 import "styles/main.scss";
 import "./global.css";
 
-import type { Metadata, Viewport } from "next";
+import type { Metadata, ResolvingMetadata, Viewport } from "next";
 import { ToastContainer } from "react-toastify";
 import getUser from "utils/server/getUser";
 import BannerProvider from "context/Banner.context";
-import { createMetadata } from "utils/createMetadata";
+import { createDynamicMetadata } from "utils/createMetadata";
 
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
@@ -33,7 +33,12 @@ const roboto = Roboto({
   display: "swap",
 });
 
-export const metadata: Metadata = createMetadata();
+export async function generateMetadata(
+  { params, searchParams }: PageProps,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  return await createDynamicMetadata({ params, searchParams }, parent);
+}
 export const viewport: Viewport = {
   themeColor: "#fe5d1f",
 };

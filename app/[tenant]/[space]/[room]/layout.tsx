@@ -13,6 +13,8 @@ import MuteStatusProvider from "context/Mute.context";
 import getUser from "utils/server/getUser";
 import MeetupCallWrapper from "@atomic/ui/meetup/meetupCallWrapper/MeetupCallWrapper.component";
 import ChildrenWrapper from "./ChildrenWrapper";
+import { createDynamicMetadata } from "utils/createMetadata";
+import { Metadata, ResolvingMetadata } from "next";
 // import { useUser } from "context/Auth.context";
 
 interface SpaceLayoutProps {
@@ -83,6 +85,12 @@ async function SpaceLayout(props: SpaceLayoutProps) {
 }
 
 export default SpaceLayout;
+export async function generateMetadata(
+  { params, searchParams }: PageProps,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  return await createDynamicMetadata({ params, searchParams }, parent);
+}
 
 const DEFAULT_SPACE: Partial<ApolloQueryResult<SpaceQuery>> = {
   data: {
