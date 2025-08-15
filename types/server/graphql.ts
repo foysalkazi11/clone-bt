@@ -413,6 +413,8 @@ export type BasicMeetupInputSubscription = {
 export type BasicRoom = {
   __typename?: "BasicRoom";
   _id?: Maybe<Scalars["ID"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  discoveryImage?: Maybe<Scalars["String"]["output"]>;
   name: Scalars["String"]["output"];
   slug: Scalars["String"]["output"];
 };
@@ -1585,6 +1587,14 @@ export type EmojiUserListInput = {
   userId: Scalars["ID"]["input"];
 };
 
+export type EntitiesMetaInfo = {
+  __typename?: "EntitiesMetaInfo";
+  meetInfo?: Maybe<BasicMeetup>;
+  roomInfo?: Maybe<BasicRoom>;
+  spaceInfo?: Maybe<BasicSpace>;
+  tenantInfo?: Maybe<TenantGlobal>;
+};
+
 export type EntitiesWithPagination = {
   __typename?: "EntitiesWithPagination";
   entities: Array<EntityType>;
@@ -1957,6 +1967,13 @@ export type GetBreadCrumbInput = {
 export type GetChatIdForAdminMessageInput = {
   meetId: Scalars["String"]["input"];
   userId: Scalars["String"]["input"];
+};
+
+export type GetEntitiesMetaInfoGlobalInput = {
+  meetId?: InputMaybe<Scalars["String"]["input"]>;
+  roomId?: InputMaybe<Scalars["String"]["input"]>;
+  spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GetInviteInfoInput = {
@@ -4473,6 +4490,7 @@ export type Query = {
   getChatIdForAdminMessage: AdminMessageSendData;
   /**   getSoundControlSetting: SoundControlSetting! */
   getControlSetting: ControlSetting;
+  getEntitiesMetaInfoGlobal: EntitiesMetaInfo;
   getFileLoadingStatus: Scalars["Boolean"]["output"];
   getHomeIds: Array<Scalars["String"]["output"]>;
   /**   Invite */
@@ -4937,6 +4955,10 @@ export type QueryGetChatIdForAdminMessageArgs = {
 
 export type QueryGetControlSettingArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetEntitiesMetaInfoGlobalArgs = {
+  input: GetEntitiesMetaInfoGlobalInput;
 };
 
 export type QueryGetFileLoadingStatusArgs = {
@@ -15189,6 +15211,47 @@ export type TenantMetaInfoQuery = {
     tenantName?: string | null;
     description?: string | null;
     logo?: string | null;
+  };
+};
+
+export type GetEntitiesMetaInfoGlobalQueryVariables = Exact<{
+  input: GetEntitiesMetaInfoGlobalInput;
+}>;
+
+export type GetEntitiesMetaInfoGlobalQuery = {
+  __typename?: "Query";
+  getEntitiesMetaInfoGlobal: {
+    __typename?: "EntitiesMetaInfo";
+    tenantInfo?: {
+      __typename?: "TenantGlobal";
+      tenantName?: string | null;
+      description?: string | null;
+      primaryColor?: string | null;
+      logo?: string | null;
+      hubCover?: string | null;
+      banner?: string | null;
+    } | null;
+    spaceInfo?: {
+      __typename?: "BasicSpace";
+      name: string;
+      description?: string | null;
+      discoveryImage?: string | null;
+    } | null;
+    roomInfo?: {
+      __typename?: "BasicRoom";
+      _id?: string | null;
+      slug: string;
+      name: string;
+      discoveryImage?: string | null;
+      description?: string | null;
+    } | null;
+    meetInfo?: {
+      __typename?: "BasicMeetup";
+      meetId?: string | null;
+      name?: string | null;
+      description?: string | null;
+      meetupType?: MeetupTypeEnum | null;
+    } | null;
   };
 };
 
@@ -44850,6 +44913,149 @@ export const TenantMetaInfoDocument = {
     },
   ],
 } as unknown as DocumentNode<TenantMetaInfoQuery, TenantMetaInfoQueryVariables>;
+export const GetEntitiesMetaInfoGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetEntitiesMetaInfoGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "GetEntitiesMetaInfoGlobalInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getEntitiesMetaInfoGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "tenantInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "tenantName" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "primaryColor" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "logo" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "hubCover" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "banner" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "spaceInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "discoveryImage" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "roomInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "discoveryImage" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "meetInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetId" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "description" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "meetupType" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetEntitiesMetaInfoGlobalQuery,
+  GetEntitiesMetaInfoGlobalQueryVariables
+>;
 export const GetATenantByTenantIdDocument = {
   kind: "Document",
   definitions: [
