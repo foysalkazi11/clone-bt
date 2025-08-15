@@ -223,6 +223,7 @@ type Documents = {
   "\n  mutation CreateNewTenantUser($input: CreateNewTenantUserInput!) {\n  createNewTenantUser(input: $input)\n}\n": typeof types.CreateNewTenantUserDocument;
   "\n  query TenantGlobalInfo($tenantId: String!) {\n    getATenantByTenantIdGlobal(tenantId: $tenantId) {\n      _id\n      tenantId\n      tenantName\n      description\n    }\n  }\n": typeof types.TenantGlobalInfoDocument;
   "\n  query TenantMetaInfo($tenantId: String!) {\n  getATenantByTenantIdGlobal(tenantId: $tenantId) {\n    tenantName\n    description\n    logo\n  }\n}\n": typeof types.TenantMetaInfoDocument;
+  "\n query GetEntitiesMetaInfoGlobal($input: GetEntitiesMetaInfoGlobalInput!) {\n  getEntitiesMetaInfoGlobal(input: $input) {\n      tenantInfo {\n      tenantName\n      description\n        primaryColor\n        logo\n        hubCover\n        banner\n      }\n    spaceInfo {\n      name\n      description\n      discoveryImage\n    }\n     roomInfo {\n      _id\n      slug\n      name\n      discoveryImage\n      description\n    }\n    meetInfo {\n      meetId\n      name\n      description\n      meetupType\n    }\n  }\n}\n": typeof types.GetEntitiesMetaInfoGlobalDocument;
   "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n    }\n  }\n": typeof types.GetATenantByTenantIdDocument;
   "\n  query TenantSummary($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n    }\n  }\n": typeof types.TenantSummaryDocument;
   "\n  mutation EditATenant($input: EditTenant!) {\n    editATenant(input: $input) {\n      _id\n    }\n  }\n": typeof types.EditATenantDocument;
@@ -692,6 +693,8 @@ const documents: Documents = {
     types.TenantGlobalInfoDocument,
   "\n  query TenantMetaInfo($tenantId: String!) {\n  getATenantByTenantIdGlobal(tenantId: $tenantId) {\n    tenantName\n    description\n    logo\n  }\n}\n":
     types.TenantMetaInfoDocument,
+  "\n query GetEntitiesMetaInfoGlobal($input: GetEntitiesMetaInfoGlobalInput!) {\n  getEntitiesMetaInfoGlobal(input: $input) {\n      tenantInfo {\n      tenantName\n      description\n        primaryColor\n        logo\n        hubCover\n        banner\n      }\n    spaceInfo {\n      name\n      description\n      discoveryImage\n    }\n     roomInfo {\n      _id\n      slug\n      name\n      discoveryImage\n      description\n    }\n    meetInfo {\n      meetId\n      name\n      description\n      meetupType\n    }\n  }\n}\n":
+    types.GetEntitiesMetaInfoGlobalDocument,
   "\n  query GetATenantByTenantId($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n      tenantId\n      description\n      logo\n      primaryColor\n      secondaryColor\n      replyToEmail\n      banner\n      hubCover\n    }\n  }\n":
     types.GetATenantByTenantIdDocument,
   "\n  query TenantSummary($tenantId: String!) {\n    getATenantByTenantId(tenantId: $tenantId) {\n      tenantName\n    }\n  }\n":
@@ -2060,6 +2063,12 @@ export function gql(
 export function gql(
   source: "\n  query TenantMetaInfo($tenantId: String!) {\n  getATenantByTenantIdGlobal(tenantId: $tenantId) {\n    tenantName\n    description\n    logo\n  }\n}\n",
 ): (typeof documents)["\n  query TenantMetaInfo($tenantId: String!) {\n  getATenantByTenantIdGlobal(tenantId: $tenantId) {\n    tenantName\n    description\n    logo\n  }\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query GetEntitiesMetaInfoGlobal($input: GetEntitiesMetaInfoGlobalInput!) {\n  getEntitiesMetaInfoGlobal(input: $input) {\n      tenantInfo {\n      tenantName\n      description\n        primaryColor\n        logo\n        hubCover\n        banner\n      }\n    spaceInfo {\n      name\n      description\n      discoveryImage\n    }\n     roomInfo {\n      _id\n      slug\n      name\n      discoveryImage\n      description\n    }\n    meetInfo {\n      meetId\n      name\n      description\n      meetupType\n    }\n  }\n}\n",
+): (typeof documents)["\n query GetEntitiesMetaInfoGlobal($input: GetEntitiesMetaInfoGlobalInput!) {\n  getEntitiesMetaInfoGlobal(input: $input) {\n      tenantInfo {\n      tenantName\n      description\n        primaryColor\n        logo\n        hubCover\n        banner\n      }\n    spaceInfo {\n      name\n      description\n      discoveryImage\n    }\n     roomInfo {\n      _id\n      slug\n      name\n      discoveryImage\n      description\n    }\n    meetInfo {\n      meetId\n      name\n      description\n      meetupType\n    }\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
