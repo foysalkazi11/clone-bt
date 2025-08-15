@@ -41,6 +41,39 @@ export const GET_TENANT_META_INFO = gql(`
 }
 `);
 
+export const GET_ENTITIES_META_INFO_GLOBAL = gql(`
+ query GetEntitiesMetaInfoGlobal($input: GetEntitiesMetaInfoGlobalInput!) {
+  getEntitiesMetaInfoGlobal(input: $input) {
+      tenantInfo {
+      tenantName
+      description
+        primaryColor
+        logo
+        hubCover
+        banner
+      }
+    spaceInfo {
+      name
+      description
+      discoveryImage
+    }
+     roomInfo {
+      _id
+      slug
+      name
+      discoveryImage
+      description
+    }
+    meetInfo {
+      meetId
+      name
+      description
+      meetupType
+    }
+  }
+}
+`);
+
 export const GET_TENANT = gql(`
   query GetATenantByTenantId($tenantId: String!) {
     getATenantByTenantId(tenantId: $tenantId) {
