@@ -583,6 +583,8 @@ const MeetupContextProvider: React.FC<{
   );
 
   const createMeetup = (meetup: AVMeetup) => {
+    if (!meetup) return;
+    if (!meetup.id) return;
     if (meetup.status === AVMeetupModeStatus.Closed) {
       setPastMeetups((prev) => ({
         ...prev,
@@ -602,6 +604,8 @@ const MeetupContextProvider: React.FC<{
   };
 
   const removeMeetup = React.useCallback((meetup: AVMeetup) => {
+    if (!meetup) return;
+    if (!meetup.id) return;
     setCurrentMeetups((prev) => ({
       ...prev, // keeps loading and total the same
       meetups: prev.meetups.filter((meet) => meet?.id !== meetup?.id),
@@ -618,6 +622,8 @@ const MeetupContextProvider: React.FC<{
 
   const updateMeetup = React.useCallback(
     (meetup: AVMeetup) => {
+      if (!meetup) return;
+      if (!meetup.id) return;
       if (meetup.status === AVMeetupModeStatus.Closed) {
         // Update pastMeetups
         const isPastMeetupExist = pastMeetups.meetups.find(
@@ -669,6 +675,8 @@ const MeetupContextProvider: React.FC<{
 
   const reminderMeetup = useCallback(
     (meetup: AVMeetup) => {
+      if (!meetup) return;
+      if (!meetup.id) return;
       if (findMeetup(meetup?.id || "")) {
         setCurrentMeetups((prev) => ({
           ...prev,

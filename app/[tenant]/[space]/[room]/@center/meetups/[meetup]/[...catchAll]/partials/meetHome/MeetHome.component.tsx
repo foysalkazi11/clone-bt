@@ -226,17 +226,24 @@ const Layout = () => {
           </div>
         ) : null}
 
-        <div
-          className={`${styles[`meetupGridContainer__participantContainer--inColumn`]} 
-          ${isFullScreenView ? styles[`meetupGridContainer__participantContainer--inColumn--fullScreen`] : ""}`}
-        >
-          {/* Combined participant loop */}
-          {isFullScreenView && (
+        {/* Menu outside of participants container so it stays visible when hiding all */}
+        {isFullScreenView && (
+          <div
+            className={`${styles.meetupGridContainer__menuTiles} ${showHideTilesState.hideAll ? styles.meetupGridContainer__menuTiles__hideAll : ""}`}
+          >
             <MenuTiles
               participantLength={state?.remoteParticipant?.length + 1}
               showHideMenu={participantShowHideMenu}
             />
-          )}
+          </div>
+        )}
+
+        <div
+          className={`${styles[`meetupGridContainer__participantContainer--inColumn`]} 
+          ${isFullScreenView ? styles[`meetupGridContainer__participantContainer--inColumn--fullScreen`] : ""}
+          ${isFullScreenView && showHideTilesState.hideAll ? styles[`meetupGridContainer__participantContainer--inColumn--hidden`] : ""}`}
+        >
+          {/* Combined participant loop */}
           {[
             // Screen sharing participants first
             ...[state.localParticipant, ...(state.remoteParticipant || [])]
@@ -331,8 +338,8 @@ const ParticipantViewContainer = ({
           ${styles.meetupGridContainer__participantContainer} 
           ${state?.isSpeaking && styles["meetupGridContainer__participantContainer--isSpeaking"]}
           ${isFullScreenView && styles["meetupGridContainer__participantContainer--fullScreenView"]}
-          ${isTilesCollapseView && "!h-9"}
-          ${isHideAllView && "!opacity-0 pointer-events-none !h-0"}
+          ${isTilesCollapseView && styles["meetupGridContainer__participantContainer--collapsed"]}
+          ${isHideAllView && styles["meetupGridContainer__participantContainer--hidden"]}
          `}
         containerStyle={containerStyle}
         className={styles.meetupGridContainer__participant}
@@ -505,7 +512,7 @@ const MenuTiles = ({
   showHideMenu: TMenu[];
 }) => {
   return (
-    <div className=" m-[5px] w-[calc(100%-10px)] px-2 h-9 rounded-md bg-[var(--background-light)] flex items-center justify-between">
+    <div className="px-2 h-9 rounded-md bg-[var(--background-light)] flex items-center justify-between w-full shadow-md border border-[var(--border)]">
       <p className="text-sm">
         participant{" "}
         <span className="px-1 text-[12px] rounded-full bg-[var(--background-dark)]">
