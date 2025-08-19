@@ -110,7 +110,7 @@ export enum ReoccurringIntervalEnum {
 
 const meetupDetailsSchema = z
   .object({
-    meetupName: z.string().trim().min(1, { message: "Meetup Name Required" }),
+    meetupName: z.string().trim().min(1, { message: "Name Required" }),
     description: z.string().optional().nullable(),
     date: z.string().trim().min(1, { message: "Start Date Required" }),
     time: z.string().trim().min(1, { message: "Time Required" }), // Required time field
