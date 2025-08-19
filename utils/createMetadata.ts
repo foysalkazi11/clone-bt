@@ -69,15 +69,15 @@ export const createDynamicMetadata = async (
   const { tenant, space, room, meetup } = params;
   const isRoom = room ? room !== "room" : false;
   const isMeetup = meetup ? meetup !== "meetup" : false;
-  console.log("params", {
-    params,
-    tenant,
-    space,
-    room,
-    meetup,
-    isRoom,
-    isMeetup,
-  });
+  // console.log("params", {
+  //   params,
+  //   tenant,
+  //   space,
+  //   room,
+  //   meetup,
+  //   isRoom,
+  //   isMeetup,
+  // });
   if (!tenant) return {};
 
   // fetch data
@@ -116,6 +116,8 @@ export const createDynamicMetadata = async (
   if (!metaData) {
     return {};
   }
+
+  //console.log("metaData", metaData);
   const tenantInfo = metaData.tenantInfo;
   const spaceInfo = metaData.spaceInfo;
   const roomInfo = metaData.roomInfo;
@@ -133,9 +135,9 @@ export const createDynamicMetadata = async (
 
   const TENANT_DESCRIPTION =
     tenantInfo?.description || "Virtual space and meetup";
-  const SPACE_DESCRIPTION = spaceInfo?.description || TENANT_DESCRIPTION;
-  const ROOM_DESCRIPTION = roomInfo?.description || TENANT_DESCRIPTION;
-  const MEET_DESCRIPTION = meetInfo?.description || TENANT_DESCRIPTION;
+  const SPACE_DESCRIPTION = spaceInfo?.description;
+  const ROOM_DESCRIPTION = roomInfo?.description;
+  const MEET_DESCRIPTION = meetInfo?.description;
 
   // Dynamic content based on current page context
   let APP_DEFAULT_TITLE = TENANT_NAME; // 2nd row: defaults to tenant name
@@ -160,6 +162,11 @@ export const createDynamicMetadata = async (
     TENANT_DESCRIPTION ||
     "Virtual space and meetup";
   APP_IMAGE = ROOM_IMAGE || SPACE_IMAGE || TENANT_IMAGE || "";
+  // console.log("APP_DEFAULT_TITLE", APP_DEFAULT_TITLE);
+  // console.log("APP_TITLE_TEMPLATE", APP_TITLE_TEMPLATE);
+  // console.log("APP_DESCRIPTION", APP_DESCRIPTION);
+  // console.log("APP_IMAGE", APP_IMAGE);
+  // console.log("APP_LOGO", APP_LOGO);
 
   // Override content based on current context (meetup > room > space)
   // if (meetInfo) {

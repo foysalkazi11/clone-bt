@@ -112,7 +112,7 @@ function mapSpaceAndRoomToSameRoute() {
       destination: "/:tenant/:space/:room/:path*",
     },
     {
-      source: "/:tenant/:space/:path*",
+      source: "/:tenant/:space/:path+",
       destination: "/:tenant/:space/room/:path*",
     },
   ];

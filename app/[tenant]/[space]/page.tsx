@@ -20,3 +20,16 @@ export default function SpaceDefaultPage({ params }: SpaceDefaultPageProps) {
 
   return null;
 }
+
+//  <div
+//    style={{
+//      display: "flex",
+//      justifyContent: "center",
+//      alignItems: "center",
+//      height: "50vh",
+//      fontSize: "16px",
+//      color: "#666",
+//    }}
+//  >
+//    Redirecting to stream...
+//  </div>;
