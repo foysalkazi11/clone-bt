@@ -127,8 +127,15 @@ export const createDynamicMetadata = async (
   // Base tenant information - always preserved
   const APP_NAME = tenantInfo?.tenantName || "BigTopa";
   const TENANT_NAME = tenantInfo?.tenantName || "BigTopa";
+  const ROOM_NAME = roomInfo?.name;
+  const SPACE_NAME = spaceInfo?.name;
+  const MEET_NAME = meetInfo?.name;
+
   const TENANT_DESCRIPTION =
     tenantInfo?.description || "Virtual space and meetup";
+  const SPACE_DESCRIPTION = spaceInfo?.description || TENANT_DESCRIPTION;
+  const ROOM_DESCRIPTION = roomInfo?.description || TENANT_DESCRIPTION;
+  const MEET_DESCRIPTION = meetInfo?.description || TENANT_DESCRIPTION;
 
   // Dynamic content based on current page context
   let APP_DEFAULT_TITLE = TENANT_NAME; // 2nd row: defaults to tenant name
@@ -142,22 +149,34 @@ export const createDynamicMetadata = async (
   const ROOM_IMAGE = roomInfo?.discoveryImage || "";
   const APP_LOGO = tenantInfo?.logo || "";
 
+  APP_DEFAULT_TITLE =
+    MEET_NAME || ROOM_NAME || SPACE_NAME || TENANT_NAME || "BigTopa";
+  APP_TITLE_TEMPLATE =
+    MEET_NAME || ROOM_NAME || SPACE_NAME || TENANT_NAME || "BigTopa";
+  APP_DESCRIPTION =
+    MEET_DESCRIPTION ||
+    ROOM_DESCRIPTION ||
+    SPACE_DESCRIPTION ||
+    TENANT_DESCRIPTION ||
+    "Virtual space and meetup";
+  APP_IMAGE = ROOM_IMAGE || SPACE_IMAGE || TENANT_IMAGE || "";
+
   // Override content based on current context (meetup > room > space)
-  if (meetInfo) {
-    APP_DEFAULT_TITLE = meetInfo?.name || TENANT_NAME;
-    APP_DESCRIPTION = meetInfo?.description || TENANT_DESCRIPTION;
-    APP_TITLE_TEMPLATE = TENANT_NAME; // Keep tenant name for template
-  } else if (roomInfo) {
-    APP_DEFAULT_TITLE = roomInfo?.name || TENANT_NAME;
-    APP_DESCRIPTION = roomInfo?.description || TENANT_DESCRIPTION;
-    APP_TITLE_TEMPLATE = TENANT_NAME; // Keep tenant name for template
-    APP_IMAGE = ROOM_IMAGE || SPACE_IMAGE || TENANT_IMAGE || "";
-  } else if (spaceInfo) {
-    APP_DEFAULT_TITLE = spaceInfo?.name || TENANT_NAME;
-    APP_DESCRIPTION = spaceInfo?.description || TENANT_DESCRIPTION;
-    APP_TITLE_TEMPLATE = TENANT_NAME; // Keep tenant name for template
-    APP_IMAGE = SPACE_IMAGE || TENANT_IMAGE || "";
-  }
+  // if (meetInfo) {
+  //   APP_DEFAULT_TITLE = meetInfo?.name || TENANT_NAME;
+  //   APP_DESCRIPTION = meetInfo?.description || TENANT_DESCRIPTION;
+  //   APP_TITLE_TEMPLATE = TENANT_NAME; // Keep tenant name for template
+  // } else if (roomInfo) {
+  //   APP_DEFAULT_TITLE = roomInfo?.name || TENANT_NAME;
+  //   APP_DESCRIPTION = roomInfo?.description || TENANT_DESCRIPTION;
+  //   APP_TITLE_TEMPLATE = TENANT_NAME; // Keep tenant name for template
+  //   APP_IMAGE = ROOM_IMAGE || SPACE_IMAGE || TENANT_IMAGE || "";
+  // } else if (spaceInfo) {
+  //   APP_DEFAULT_TITLE = spaceInfo?.name || TENANT_NAME;
+  //   APP_DESCRIPTION = spaceInfo?.description || TENANT_DESCRIPTION;
+  //   APP_TITLE_TEMPLATE = TENANT_NAME; // Keep tenant name for template
+  //   APP_IMAGE = SPACE_IMAGE || TENANT_IMAGE || "";
+  // }
 
   return {
     applicationName: APP_NAME, // 1st row: Application name (tenant name)
