@@ -9,6 +9,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
   faCalendarDays,
   faMagnifyingGlass,
+  faUsers,
 } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import useJoinMeetup from "../hooks/useJoinMeetup";
@@ -53,11 +54,6 @@ const MeetupLanding = () => {
   const spaceName = space?.space?.name;
   const roomName = room?.name;
 
-  // console.log({ meetupId: meetupId, currentMeetups: currentMeetups.meetups });
-  // const currentMeetup = React.useMemo(
-  //   () => currentMeetups?.findMeetup(meetupId),
-  //   [meetupId, currentMeetups],
-  // );
   const { data: meetupAccessStatusData, loading: meetupAccessStatusLoading } =
     useQuery(GET_MEETUP_TODAY_ACCESS_STATUS, {
       variables: {
@@ -65,13 +61,13 @@ const MeetupLanding = () => {
       },
       skip: !meetupId,
     });
-  console.log({ meetupAccessStatusData });
 
   const { currentMeetup: meetup } = currentMeetups;
   const { handleJoinMeet, loading } = useJoinMeetup();
   const { slug: tenantId } = useTenant();
   const { checkAndRequestPermissions } = useMediaPermissionBanner();
   const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
+
   useEffect(() => {
     checkAndRequestPermissions();
   }, [checkAndRequestPermissions]);
@@ -87,7 +83,7 @@ const MeetupLanding = () => {
         meetup?.startTime?.toString() as string,
         meetup?.endTime?.toString() as string,
         meetup?.duration as number,
-        meetup?.durationUnit || DurationUnit.Minutes, // Default to "Minutes"
+        meetup?.durationUnit || DurationUnit.Minutes,
       ),
     [
       meetup?.startTime,
@@ -112,14 +108,13 @@ const MeetupLanding = () => {
 
   const handleJoinMeetup = async () => {
     if (id) {
-      // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) {
       try {
         await handleJoinMeet();
       } catch (error) {
         console.log(error);
       }
     } else {
-      notification("error", "Please sing in to join meetup");
+      notification("error", "Please sign in to join meetup");
       router.push(
         `/${tenant}/signup?redirectUrl=${encodeURIComponent(pathname)}`,
       );
@@ -160,39 +155,47 @@ const MeetupLanding = () => {
         {meetupStatus(
           meetup?.type as AVMeetupType,
           meetup?.session as AVMeetupSession,
-        )}{" "}
+        )}
       </span>
+
       <h1 className={styles.meetupLandingContainer__title}>
         {meetup?.type === AVMeetupType.Permalink
           ? changeMeetupPermalinkTitle(meetup?.title)
           : meetup?.title || ""}
       </h1>
-      <p className={styles.meetupLandingContainer__description}>
-        {meetup?.description}
-      </p>
-      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg flex-wrap">
+
+      {meetup?.description && (
+        <p className={styles.meetupLandingContainer__description}>
+          {meetup?.description}
+        </p>
+      )}
+
+      <div className={styles.meetupLandingContainer__userProfile}>
         {image && (
           <img
             src={image}
             alt={`${name}'s profile`}
-            width={32}
-            height={32}
-            className="object-cover rounded-full border-2 border-white shadow-sm flex-shrink-0"
+            className={styles.meetupLandingContainer__userProfile__avatar}
           />
         )}
-        <div className="flex items-center gap-2 flex-wrap min-w-0">
-          <span className="text-sm font-medium text-gray-700">{name}</span>
-          <span className="text-xs text-gray-500">•</span>
-          <span className="text-xs text-gray-500 truncate">{email}</span>
+        <div className={styles.meetupLandingContainer__userProfile__info}>
+          <div className={styles.meetupLandingContainer__userProfile__name}>
+            {name}
+          </div>
+          <div className={styles.meetupLandingContainer__userProfile__email}>
+            {email}
+          </div>
         </div>
       </div>
+
       {meetup?.session?.startedAt && (
         <div
           className={styles.meetupLandingContainer__meetingCountDownContainer}
         >
-          <span> {duration}</span>
+          <span>{duration}</span>
         </div>
       )}
+
       <div className={styles.meetupLandingContainer__joinBtn}>
         <MeetupButton
           butText="Enter Meetup"
@@ -218,15 +221,13 @@ const MeetupLanding = () => {
                 <div
                   className={styles.meetupLandingContainer__previewContainer}
                 >
-                  <div className="flex items-center justify-center gap-1 pb-2">
+                  <h2 className={styles.meetupLandingContainer__previewTitle}>
                     <IconButton
                       icon={faMagnifyingGlass}
                       variant="secondaryLight"
                     />
-                    <h2 className={styles.meetupLandingContainer__previewTitle}>
-                      Mirror
-                    </h2>
-                  </div>
+                    Mirror
+                  </h2>
                   <PreviewProvider>
                     <Mirror showJoinButton={false} />
                   </PreviewProvider>
@@ -234,9 +235,26 @@ const MeetupLanding = () => {
               </TabContent>
               <TabContent id="Participants" value={activeTab}>
                 {meetupId && (
-                  <PeekProvider tenantId={tenantId}>
-                    <Picked meetupId={meetupId} />
-                  </PeekProvider>
+                  <div
+                    className={
+                      styles.meetupLandingContainer__participantsContainer
+                    }
+                  >
+                    <h2
+                      className={
+                        styles.meetupLandingContainer__participantsTitle
+                      }
+                    >
+                      <IconButton icon={faUsers} variant="secondaryLight" />
+                      Participants
+                    </h2>
+                    <PeekProvider tenantId={tenantId}>
+                      <Picked
+                        meetupId={meetupId}
+                        peekViewWithContainer={false}
+                      />
+                    </PeekProvider>
+                  </div>
                 )}
               </TabContent>
             </div>
@@ -245,21 +263,28 @@ const MeetupLanding = () => {
       ) : (
         <div className={styles.meetupLandingContainer__contentContainer}>
           <div className={styles.meetupLandingContainer__previewContainer}>
-            <div className="flex items-center justify-center gap-1 pb-2">
+            <h2 className={styles.meetupLandingContainer__previewTitle}>
               <IconButton icon={faMagnifyingGlass} variant="secondaryLight" />
-              <h2 className={styles.meetupLandingContainer__previewTitle}>
-                Mirror
-              </h2>
-            </div>
+              Mirror
+            </h2>
             <PreviewProvider>
               <Mirror showJoinButton={false} />
             </PreviewProvider>
           </div>
-          {meetupId ? (
-            <PeekProvider tenantId={tenantId}>
-              <Picked meetupId={meetupId} />
-            </PeekProvider>
-          ) : null}
+
+          {meetupId && (
+            <div
+              className={styles.meetupLandingContainer__participantsContainer}
+            >
+              <h2 className={styles.meetupLandingContainer__participantsTitle}>
+                <IconButton icon={faUsers} variant="secondaryLight" />
+                Participants
+              </h2>
+              <PeekProvider tenantId={tenantId}>
+                <Picked meetupId={meetupId} peekViewWithContainer={false} />
+              </PeekProvider>
+            </div>
+          )}
         </div>
       )}
     </div>
