@@ -9,24 +9,22 @@ import {
 } from "@av-meetup-react/contexts";
 import { ParticipantView } from "@av-meetup-react/components";
 import MeetupUserInfoBar from "@atomic/molecules/meetupUserInfoBar/MeetupUserInfoBar.component";
-import { RemoteParticipant } from "livekit-client";
 import MeetupTimerDuration, {
   TMeetupTimer,
 } from "@atomic/ui/meetup/meetupDuration/MeetupTimerDuration.component";
 import useLocalStorage from "hooks/utils/useLocalStorage";
+import { RemoteParticipant } from "livekit-client";
 
 const Peek = ({
   meetupId,
   timeStamp = undefined,
+  peekViewWithContainer = true,
 }: {
   meetupId: string;
   timeStamp?: Date | undefined;
+  peekViewWithContainer?: boolean;
 }) => {
   const { state, actions } = usePeek();
-  const [meetupTimer, setMeetupTimer] = useLocalStorage<TMeetupTimer>(
-    "meetupTimer",
-    "DURATION",
-  );
 
   const handleJoinPeek = async () => {
     try {
@@ -47,11 +45,120 @@ const Peek = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const participants = useMemo(
-    () => state.remoteParticipant || [],
-    [state.remoteParticipant],
+  return (
+    <>
+      {peekViewWithContainer ? (
+        <PeekViewContainer
+          participantsLength={state.remoteParticipant?.length}
+          timeStamp={timeStamp}
+        >
+          <PeekParticipant participants={state.remoteParticipant || []} />
+        </PeekViewContainer>
+      ) : (
+        <div className="w-full pt-5 h-auto flex flex-col">
+          <PeekParticipant participants={state.remoteParticipant || []} />
+        </div>
+      )}
+
+      {/* {participants.length > 12 && (
+        <div className="mt-3 text-xs text-gray-500 text-center">
+          Scroll to view more participants
+        </div>
+      )} */}
+    </>
+  );
+};
+
+export default Peek;
+
+const PeekViewContainer = ({
+  timeStamp,
+  participantsLength,
+  children,
+}: {
+  timeStamp?: Date | undefined;
+  participantsLength: number;
+  children: React.ReactNode;
+}) => {
+  const [meetupTimer, setMeetupTimer] = useLocalStorage<TMeetupTimer>(
+    "meetupTimer",
+    "DURATION",
   );
 
+  return (
+    <div
+      className="w-full max-w-lg h-auto flex flex-col border border-gray-200 rounded-md p-5"
+      style={{ minWidth: "25rem" }}
+    >
+      <div className="flex items-center justify-between gap-2 mb-5">
+        <span className="text-sm"> Participants : {participantsLength}</span>
+        <div className="flex items-center gap-2">
+          <IconButton icon={faEyes} variant="secondaryLight" />
+          <h2 className="text-xl text-gray-800 text-center font-semibold">
+            Peek
+          </h2>
+        </div>
+        {timeStamp ? (
+          <MeetupTimerDuration
+            timeStamp={timeStamp}
+            meetupTimer={meetupTimer}
+            setMeetupTimer={setMeetupTimer}
+          />
+        ) : (
+          <div></div>
+        )}
+      </div>
+
+      {children}
+
+      {/* {participants.length > 12 && (
+        <div className="mt-3 text-xs text-gray-500 text-center">
+          Scroll to view more participants
+        </div>
+      )} */}
+    </div>
+  );
+};
+
+const ParticipantViewContainer = ({ avatarSize }: { avatarSize: number }) => {
+  const { state } = useMeetupParticipant();
+  const userInfo = state.participant?.metadata
+    ? JSON.parse((state.participant?.metadata as string) || "")
+    : {};
+
+  // Responsive text size based on avatar size
+  const getTextSize = (size: number) => {
+    if (size >= 112) return "text-sm";
+    if (size >= 80) return "text-xs";
+    return "text-xs";
+  };
+
+  const textSizeClass = getTextSize(avatarSize);
+
+  return (
+    <div className="flex flex-col items-center">
+      <ParticipantView
+        className={`object-cover rounded-full bg-gray-100 border-2 border-transparent transition-all duration-300 ${
+          state?.isSpeaking ? "border-primary shadow-lg shadow-primary" : ""
+        }`}
+        style={{
+          width: `${avatarSize}px`,
+          height: `${avatarSize}px`,
+        }}
+        noVideoOverlay={<Avatar src={userInfo?.image} size={avatarSize} />}
+      />
+      <MeetupUserInfoBar
+        className={`mt-1 w-full text-center flex justify-center ${textSizeClass} text-gray-700 max-w-24 truncate`}
+      />
+    </div>
+  );
+};
+
+export const PeekParticipant = ({
+  participants,
+}: {
+  participants: RemoteParticipant[];
+}) => {
   // Dynamic hexagonal layout generator
   const generateHexagonalLayout = (participantCount: number) => {
     const positions = [];
@@ -124,103 +231,37 @@ const Peek = ({
 
   return (
     <div
-      className="w-full max-w-lg h-auto flex flex-col border border-gray-200 rounded-md p-5"
-      style={{ minWidth: "25rem" }}
+      className="relative w-full overflow-y-auto overflow-x-hidden"
+      style={{
+        height: `${maxContainerHeight}px`,
+        scrollbarWidth: "thin",
+      }}
     >
-      <div className="flex items-center justify-between gap-2 mb-5">
-        <span className="text-sm"> Participants : {participants?.length}</span>
-        <div className="flex items-center gap-2">
-          <IconButton icon={faEyes} variant="secondaryLight" />
-          <h2 className="text-xl text-gray-800 text-center font-semibold">
-            Peek
-          </h2>
-        </div>
-        {timeStamp ? (
-          <MeetupTimerDuration
-            timeStamp={timeStamp}
-            meetupTimer={meetupTimer}
-            setMeetupTimer={setMeetupTimer}
-          />
-        ) : (
-          <div></div>
-        )}
-      </div>
-
       <div
-        className="relative w-full overflow-y-auto overflow-x-hidden"
-        style={{
-          height: `${maxContainerHeight}px`,
-          scrollbarWidth: "thin",
-        }}
+        className="relative w-full"
+        style={{ height: `${containerHeight}px` }}
       >
-        <div
-          className="relative w-full"
-          style={{ height: `${containerHeight}px` }}
-        >
-          {participants.map((participant, index) => {
-            const position = positions[index];
-            if (!position) return null;
+        {participants.map((participant, index) => {
+          const position = positions[index];
+          if (!position) return null;
 
-            return (
-              <div
-                key={participant.name + "." + index}
-                className="absolute flex flex-col items-center justify-center transition-all duration-300"
-                style={{
-                  top: `${position.top}px`,
-                  left: `${position.leftPercentage}%`,
-                  transform: "translateX(-50%)",
-                }}
-              >
-                <MeetupParticipantProvider participant={participant}>
-                  <ParticipantViewContainer avatarSize={position.avatarSize} />
-                </MeetupParticipantProvider>
-              </div>
-            );
-          })}
-        </div>
+          return (
+            <div
+              key={participant.name + "." + index}
+              className="absolute flex flex-col items-center justify-center transition-all duration-300"
+              style={{
+                top: `${position.top}px`,
+                left: `${position.leftPercentage}%`,
+                transform: "translateX(-50%)",
+              }}
+            >
+              <MeetupParticipantProvider participant={participant}>
+                <ParticipantViewContainer avatarSize={position.avatarSize} />
+              </MeetupParticipantProvider>
+            </div>
+          );
+        })}
       </div>
-
-      {participants.length > 12 && (
-        <div className="mt-3 text-xs text-gray-500 text-center">
-          Scroll to view more participants
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default Peek;
-
-const ParticipantViewContainer = ({ avatarSize }: { avatarSize: number }) => {
-  const { state } = useMeetupParticipant();
-  const userInfo = state.participant?.metadata
-    ? JSON.parse((state.participant?.metadata as string) || "")
-    : {};
-
-  // Responsive text size based on avatar size
-  const getTextSize = (size: number) => {
-    if (size >= 112) return "text-sm";
-    if (size >= 80) return "text-xs";
-    return "text-xs";
-  };
-
-  const textSizeClass = getTextSize(avatarSize);
-
-  return (
-    <div className="flex flex-col items-center">
-      <ParticipantView
-        className={`object-cover rounded-full bg-gray-100 border-2 border-transparent transition-all duration-300 ${
-          state?.isSpeaking ? "border-primary shadow-lg shadow-primary" : ""
-        }`}
-        style={{
-          width: `${avatarSize}px`,
-          height: `${avatarSize}px`,
-        }}
-        noVideoOverlay={<Avatar src={userInfo?.image} size={avatarSize} />}
-      />
-      <MeetupUserInfoBar
-        className={`mt-1 w-full text-center flex justify-center ${textSizeClass} text-gray-700 max-w-24 truncate`}
-      />
     </div>
   );
 };
