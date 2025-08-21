@@ -115,17 +115,22 @@ const Drawer = ({
   const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
   const { updateUserMeetupStatus } = useMeetupContext();
   const [currentJoinMeetup, setCurrentJoinMeetup] = useState<string>("");
+  const [getMyActiveMeetupsLoading, setGetMyActiveMeetupsLoading] =
+    useState(false);
 
   const handleGetMyActiveMeetups = async () => {
     try {
+      setGetMyActiveMeetupsLoading(true);
       const myActiveMeetups = await service?.getMyActiveMeetups(
         spaceId,
         roomId,
       );
       console.log({ myActiveMeetups });
       setMyActiveMeetups(myActiveMeetups || []);
+      setGetMyActiveMeetupsLoading(false);
     } catch (error) {
       console.error(error);
+      setGetMyActiveMeetupsLoading(false);
     }
   };
   useEffect(() => {
@@ -210,43 +215,47 @@ const Drawer = ({
           />
         )}
       </header>
-      {myActiveMeetups.length > 0 && (
+      {
         <h3 className={styles.drawer__title}>
           Active Meetups <Icon icon={faWebcam} />
         </h3>
-      )}
+      }
       <ul className={["mt-2", styles.drawer__menu].join(" ")}>
-        {myActiveMeetups.map((meetup) => (
-          <li key={meetup.id}>
-            <div
-              className={`flex items-center gap-2 cursor-pointer  ${
-                meetupJoinLoading && currentJoinMeetup === meetup.id
-                  ? "cursor-not-allowed opacity-50"
-                  : ""
-              }`}
-              //href={`/${tenant}/${meetup.spaceId}/${routes.library.meetups}/${meetup.id}/${routes.library.stream}`}
-              onClick={() => handleJoinMeet(meetup)}
-            >
-              <Icon
-                size={16}
-                icon={meetIcon(meetup.type as AVMeetupType)}
-                color="primary"
-              />{" "}
-              {meetup?.type === AVMeetupType.Permalink
-                ? changeMeetupPermalinkTitle(meetup?.title)
-                : meetup?.title}
-              {meetupJoinLoading && currentJoinMeetup === meetup.id ? (
-                <Spinner size={16} />
-              ) : (
+        {getMyActiveMeetupsLoading ? (
+          <SkeletonsMyActiveMeetups />
+        ) : (
+          myActiveMeetups.map((meetup) => (
+            <li key={meetup.id}>
+              <div
+                className={`flex items-center gap-2 cursor-pointer  ${
+                  meetupJoinLoading && currentJoinMeetup === meetup.id
+                    ? "cursor-not-allowed opacity-50"
+                    : ""
+                }`}
+                //href={`/${tenant}/${meetup.spaceId}/${routes.library.meetups}/${meetup.id}/${routes.library.stream}`}
+                onClick={() => handleJoinMeet(meetup)}
+              >
                 <Icon
-                  icon={faRecordVinyl}
-                  color={meetup?.isPaused ? "pending" : "success"}
                   size={16}
-                />
-              )}
-            </div>
-          </li>
-        ))}
+                  icon={meetIcon(meetup.type as AVMeetupType)}
+                  color="primary"
+                />{" "}
+                {meetup?.type === AVMeetupType.Permalink
+                  ? changeMeetupPermalinkTitle(meetup?.title)
+                  : meetup?.title}
+                {meetupJoinLoading && currentJoinMeetup === meetup.id ? (
+                  <Spinner size={16} />
+                ) : (
+                  <Icon
+                    icon={faRecordVinyl}
+                    color={meetup?.isPaused ? "pending" : "success"}
+                    size={16}
+                  />
+                )}
+              </div>
+            </li>
+          ))
+        )}
       </ul>
 
       <ul className={["mt-2", styles.drawer__menu].join(" ")}>
@@ -313,6 +322,16 @@ const Drawer = ({
 
 const Skeletons = () => {
   return [1, 2, 3, 4].map((num) => (
+    <div key={num} className={styles.linkSkeleton}>
+      <Skeleton width={25} height={25} className={styles.linkSkeleton__icon} />
+      <div className={styles.linkSkeleton__content}>
+        <Skeleton height={25} width={"100%"} />
+      </div>
+    </div>
+  ));
+};
+const SkeletonsMyActiveMeetups = () => {
+  return [1, 2].map((num) => (
     <div key={num} className={styles.linkSkeleton}>
       <Skeleton width={25} height={25} className={styles.linkSkeleton__icon} />
       <div className={styles.linkSkeleton__content}>

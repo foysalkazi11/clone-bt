@@ -121,7 +121,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
           </div>
         </div>
       )}
-      {!isMd && userId && <UserAvatarWithMenu />}
+      {!isMd && userId && <UserMenu />}
       {/* {!userMeetupStatus.isPreviewed && userId && <UserAvatarWithMenu />} */}
 
       {/* <Avatar
