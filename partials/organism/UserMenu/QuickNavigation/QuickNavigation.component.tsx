@@ -8,7 +8,7 @@ import {
   faClock,
 } from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./QuickNavigation.module.scss";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_RECENT_SPACES } from "@graphql/space.graphql";
@@ -22,6 +22,8 @@ import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import { useMeetup } from "@av-meetup-react/contexts/meetup/use-meetup";
+import { useParams } from "next/navigation";
 
 const QuickNavigation = ({
   iconButtonProps,
@@ -91,6 +93,25 @@ const Drawer = ({
   hideModal?: () => void;
 }) => {
   const { slug: tenant } = useTenant();
+  const { space, room } = useParams();
+  const spaceId = (space as string) || "";
+  const roomId = (room as string) !== "room" ? (room as string) : "";
+  const { service } = useMeetup();
+
+  const handleGetMyActiveMeetups = async () => {
+    try {
+      const myActiveMeetups = await service?.getMyActiveMeetups(
+        spaceId,
+        roomId,
+      );
+      console.log({ myActiveMeetups });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  useEffect(() => {
+    handleGetMyActiveMeetups();
+  }, []);
   const { data: recent, loading: recentsLoading } = useQuery(
     GET_ALL_RECENT_SPACES,
     {

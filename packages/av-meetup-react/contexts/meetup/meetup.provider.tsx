@@ -522,13 +522,35 @@ export class MeetupProvider extends Component<
 
   async disconnectRoom() {
     if (this.state.externalState.room) {
+      console.log("🔄 Disconnecting room and cleaning up state...");
+
+      // Detach listeners first
+      this.detachRoomListeners(this.state.externalState.room);
+
+      // Disconnect the room
       await this.state.externalState.room.disconnect(true);
+
+      // Reset the state completely
       this.setState((prevState) => ({
         externalState: {
           ...prevState.externalState,
           room: undefined,
+          isConnected: false,
+          isActive: false,
+          remoteParticipant: [],
+          localParticipant: undefined,
+          localTracks: [],
+          isCameraEnabled: false,
+          isMicrophoneEnabled: false,
+          isScreenShared: false,
+          isCanvasStarted: false,
+          presenters: [],
+          pinnedSpeakers: [],
+          participantsInfo: [],
         },
       }));
+
+      console.log("✅ Room disconnected and state cleaned up");
     }
   }
 
@@ -1058,6 +1080,26 @@ export class MeetupProvider extends Component<
   onParticipantsChanged = async () => {
     const { room } = this.state.externalState;
 
+    // Early return if no room or room is being reset
+    if (!room || typeof room !== "object") {
+      console.log("Room is not an object or is undefined:", room);
+      return;
+    }
+
+    // Additional safety check: ensure room is connected
+    if (room.state === "disconnected") {
+      console.log("Room is not connected, skipping participant update");
+      return;
+    }
+
+    // Safety check: ensure we're not processing stale room data
+    if (!room.name || !room.localParticipant) {
+      console.log(
+        "Room is not properly initialized, skipping participant update",
+      );
+      return;
+    }
+
     const metadata = room?.metadata;
     let updatedMetadata: { layout: string; pinnedSpeakers: string[] };
     if (metadata) {
@@ -1070,11 +1112,6 @@ export class MeetupProvider extends Component<
         layout: "grid",
         pinnedSpeakers: [],
       };
-    }
-
-    if (!room || typeof room !== "object") {
-      console.log("Room is not an object or is undefined:", room);
-      return;
     }
 
     const remotes = room.remoteParticipants
@@ -1103,7 +1140,7 @@ export class MeetupProvider extends Component<
       room,
     );
 
-    console.log(room);
+    console.log({ room });
     this.setState((prevState) => ({
       externalState: {
         ...prevState.externalState,
@@ -1653,6 +1690,9 @@ export class MeetupProvider extends Component<
 
   private async joinMeetupAsGuest(data: GuestJoinMeetupInput) {
     try {
+      // Reset state before joining new meetup to prevent stale data
+      this.resetMeetupState();
+
       const participantSession = this.storage?.getItem("session-state");
 
       this.setState((prevState) => ({
@@ -1756,6 +1796,9 @@ export class MeetupProvider extends Component<
   ): Promise<JoinMeetupResponse["joinMeetup"]> {
     {
       try {
+        // Reset state before joining new meetup to prevent stale data
+        this.resetMeetupState();
+
         const participantSession = this.storage?.getItem("session-state");
 
         this.setState(
@@ -2115,6 +2158,48 @@ export class MeetupProvider extends Component<
 
   async changeLayout(data: ChangeLayoutInput): Promise<AVMeetup> {
     return this.meetupService.changeLayout(data);
+  }
+
+  private resetMeetupState() {
+    console.log("🔄 Resetting meetup state for new session...");
+
+    // Reset all meetup-related state
+    this.setState((prevState) => ({
+      externalState: {
+        ...prevState.externalState,
+        room: undefined,
+        isCameraEnabled: false,
+        isRecording: false,
+        isSpeakerEnabled: true,
+        isMicrophoneEnabled: false,
+        isWhisperMicrophoneEnabled: false,
+        isScreenShared: false,
+        isPinned: false,
+        isCanvasStarted: false,
+        remoteParticipant: [],
+        localParticipant: undefined,
+        isAuthenticated: false,
+        isConnected: false,
+        isActive: false,
+        localTracks: [],
+        layout: "grid",
+        pinnedSpeakers: [],
+        presenters: [],
+        isPreviewActive: false,
+        participantsInfo: [],
+      },
+    }));
+
+    // Reset subjects
+    this.subjects.roomDisconnect.next("reset");
+    this.dataChannel.reset();
+
+    // Close whisper room if exists
+    if (this.state.externalState.whisperRoom) {
+      this.state.externalState.whisperRoom.close();
+    }
+
+    console.log("✅ Meetup state reset complete");
   }
 
   private readonly actions: MeetupActions;

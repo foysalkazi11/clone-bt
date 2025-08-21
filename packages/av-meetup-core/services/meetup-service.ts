@@ -4,6 +4,7 @@ import {
   ApolloLink,
   createHttpLink,
   InMemoryCache,
+  QueryOptions,
   split,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
@@ -261,6 +262,10 @@ import {
   GetPastMeetupsResponse,
   GetPastMeetupsVariables,
 } from "@av-meetup-core/schemas/quries/get-past-meetups.graphql";
+import {
+  GET_MY_ACTIVE_MEETUPS,
+  GetMyActiveMeetupsResponse,
+} from "@av-meetup-core/schemas/quries/get-my-active-meetups.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -1140,6 +1145,24 @@ export class MeetupService {
       });
 
       return response.data.getActiveMeetups;
+    } catch (error) {
+      console.error("Error fetching active meetups:", error);
+      throw error;
+    }
+  }
+  async getMyActiveMeetups(
+    spaceId?: string,
+    roomId?: string,
+    queryOptions?: QueryOptions,
+  ): Promise<AVMeetup[]> {
+    try {
+      const response = await this.client.query<GetMyActiveMeetupsResponse>({
+        query: GET_MY_ACTIVE_MEETUPS,
+        variables: { spaceId, roomId },
+        ...queryOptions,
+      });
+
+      return response.data.getMyActiveMeetups;
     } catch (error) {
       console.error("Error fetching active meetups:", error);
       throw error;
