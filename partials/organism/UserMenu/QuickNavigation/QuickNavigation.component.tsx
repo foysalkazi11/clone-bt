@@ -6,6 +6,7 @@ import {
   faLocationDot,
   faStar,
   faClock,
+  faWebcam,
 } from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
 import React, { useEffect, useState } from "react";
@@ -23,7 +24,17 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useMeetup } from "@av-meetup-react/contexts/meetup/use-meetup";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { AVMeetup } from "@av-meetup-core/types";
+import { AVMeetupType } from "@av-meetup-core/enums/meetup-type";
+import { meetIcon } from "utils/meetup/meetupFilter";
+import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
+import useJoinMeetup from "app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
+import notification from "library/notification";
+import useNavigation from "hooks/useNavigation";
+import { useMeetupContext } from "context/Meetup.context";
+import { faRecordVinyl } from "@fortawesome/pro-regular-svg-icons";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const QuickNavigation = ({
   iconButtonProps,
@@ -33,6 +44,7 @@ const QuickNavigation = ({
   const [opened, setOpened] = useState(false);
   const isMd = useMediaQuery("md");
   const [showNavigation, setShowNavigation] = useState(false);
+
   if (isMd) {
     return (
       <>
@@ -96,7 +108,13 @@ const Drawer = ({
   const { space, room } = useParams();
   const spaceId = (space as string) || "";
   const roomId = (room as string) !== "room" ? (room as string) : "";
+  const [myActiveMeetups, setMyActiveMeetups] = useState<AVMeetup[]>([]);
   const { service } = useMeetup();
+  const navigate = useNavigation();
+  const router = useRouter();
+  const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
+  const { updateUserMeetupStatus } = useMeetupContext();
+  const [currentJoinMeetup, setCurrentJoinMeetup] = useState<string>("");
 
   const handleGetMyActiveMeetups = async () => {
     try {
@@ -105,6 +123,7 @@ const Drawer = ({
         roomId,
       );
       console.log({ myActiveMeetups });
+      setMyActiveMeetups(myActiveMeetups || []);
     } catch (error) {
       console.error(error);
     }
@@ -136,6 +155,42 @@ const Drawer = ({
       fetchPolicy: "cache-and-network",
     },
   );
+  const { handleJoinMeet: handleJoinMeetup, loading: meetupJoinLoading } =
+    useJoinMeetup();
+
+  const handleJoinMeet = async (meetup: AVMeetup) => {
+    const joinMeetupId = meetup.id;
+    const meetupSpaceId = meetup.spaceId || spaceId;
+    const meetupRoomId = meetup.roomId;
+
+    if (!joinMeetupId) return notification("error", "No meetup found !!!");
+    try {
+      setCurrentJoinMeetup(joinMeetupId);
+      await handleJoinMeetup(joinMeetupId);
+      // let streamRoute = navigate.toSpace(
+      //   {
+      //     space: meetupSpaceId,
+      //     room: meetupRoomId,
+      //     page: routes.library.meetups,
+      //     extension: [joinMeetupId, "stream"],
+      //   },
+      //   false,
+      //   true,
+      // );
+      let streamRoute = "";
+      streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
+      if (meetupRoomId) {
+        streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.rooms}/${meetupRoomId}/${routes.library.participants}`;
+      }
+      updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+      setCurrentJoinMeetup("");
+      router.push(streamRoute);
+    } catch (error) {
+      setCurrentJoinMeetup("");
+      notification("error", "Failed to join meetup !!!");
+      console.log(error);
+    }
+  };
   const loading = recentsLoading || favouritesLoading;
   return (
     <section className={styles.drawer} style={containerStyle}>
@@ -155,6 +210,45 @@ const Drawer = ({
           />
         )}
       </header>
+      {myActiveMeetups.length > 0 && (
+        <h3 className={styles.drawer__title}>
+          Active Meetups <Icon icon={faWebcam} />
+        </h3>
+      )}
+      <ul className={["mt-2", styles.drawer__menu].join(" ")}>
+        {myActiveMeetups.map((meetup) => (
+          <li key={meetup.id}>
+            <div
+              className={`flex items-center gap-2 cursor-pointer  ${
+                meetupJoinLoading && currentJoinMeetup === meetup.id
+                  ? "cursor-not-allowed opacity-50"
+                  : ""
+              }`}
+              //href={`/${tenant}/${meetup.spaceId}/${routes.library.meetups}/${meetup.id}/${routes.library.stream}`}
+              onClick={() => handleJoinMeet(meetup)}
+            >
+              <Icon
+                size={16}
+                icon={meetIcon(meetup.type as AVMeetupType)}
+                color="primary"
+              />{" "}
+              {meetup?.type === AVMeetupType.Permalink
+                ? changeMeetupPermalinkTitle(meetup?.title)
+                : meetup?.title}
+              {meetupJoinLoading && currentJoinMeetup === meetup.id ? (
+                <Spinner size={16} />
+              ) : (
+                <Icon
+                  icon={faRecordVinyl}
+                  color={meetup?.isPaused ? "pending" : "success"}
+                  size={16}
+                />
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+
       <ul className={["mt-2", styles.drawer__menu].join(" ")}>
         <li style={{ fontWeight: 500 }}>
           <Link href={`/${tenant}/map`}>

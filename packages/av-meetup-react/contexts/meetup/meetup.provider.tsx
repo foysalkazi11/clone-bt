@@ -1120,13 +1120,46 @@ export class MeetupProvider extends Component<
 
     const participants: Participant[] = [room.localParticipant, ...remotes];
 
-    const inactivityDetected = this.checkInactivity(participants);
+    console.log(
+      "🔍 Before filtering - Total participants:",
+      participants.length,
+    );
+    console.log(
+      "🔍 Remote participants before filtering:",
+      remotes.map((p) => ({ name: p.name, identity: p.identity })),
+    );
+
+    const filteredParticipants = this.filterDuplicateParticipants(participants);
+
+    // Separate local and remote participants after filtering
+    const filteredLocalParticipant = filteredParticipants.find(
+      (p) => p === room.localParticipant,
+    );
+    const filteredRemoteParticipants = filteredParticipants.filter(
+      (p) => p !== room.localParticipant,
+    );
+
+    console.log(
+      "🔍 After filtering - Total participants:",
+      filteredParticipants.length,
+    );
+    console.log(
+      "🔍 Remote participants after filtering:",
+      filteredRemoteParticipants.map((p) => ({
+        name: p.name,
+        identity: p.identity,
+      })),
+    );
+
+    const inactivityDetected = this.checkInactivity(filteredParticipants);
+    //const inactivityDetected = this.checkInactivity(participants);
     this.inactivityTimer$.next(inactivityDetected);
 
     // if (localParticipant)
     const presenters = this.getActivePresenters(
       room.localParticipant,
-      Array.from(room.remoteParticipants.values()),
+      filteredRemoteParticipants as RemoteParticipant[],
+      //Array.from(room.remoteParticipants.values()),
     );
 
     console.log(
@@ -1148,13 +1181,17 @@ export class MeetupProvider extends Component<
         isCameraEnabled: room.localParticipant.isCameraEnabled,
         isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
         isScreenShared: room.localParticipant.isScreenShareEnabled,
-        remoteParticipant: remotes,
+        remoteParticipant: filteredRemoteParticipants as RemoteParticipant[],
+        //remoteParticipant: remotes,
         layout: updatedMetadata.layout ?? "grid",
         pinnedSpeakers: updatedMetadata.pinnedSpeakers ?? [],
         presenters: presenters,
-        participantsInfo: participants.map((item) =>
+        participantsInfo: filteredParticipants.map((item: Participant) =>
           this.participantMetadataToJSON(item.metadata),
         ),
+        // participantsInfo: participants.map((item) =>
+        //   this.participantMetadataToJSON(item.metadata),
+        // ),
       },
     }));
   };
@@ -2203,6 +2240,80 @@ export class MeetupProvider extends Component<
   }
 
   private readonly actions: MeetupActions;
+
+  private filterDuplicateParticipants(
+    participants: Participant[],
+  ): Participant[] {
+    const seenUserIds = new Set<string>();
+    const filteredParticipants: Participant[] = [];
+    const duplicateParticipants: Participant[] = [];
+
+    // First pass: collect all participants and identify duplicates
+    for (const participant of participants) {
+      try {
+        const metadata = participant.metadata
+          ? JSON.parse(participant.metadata)
+          : null;
+        const userId = metadata?.userId;
+
+        if (!userId) {
+          // If no userId, include the participant (fallback)
+          filteredParticipants.push(participant);
+          continue;
+        }
+
+        if (!seenUserIds.has(userId)) {
+          seenUserIds.add(userId);
+          filteredParticipants.push(participant);
+        } else {
+          // This is a duplicate, but we'll keep track of it
+          duplicateParticipants.push(participant);
+          console.log(
+            `🔄 Found duplicate participant with userId: ${userId}, name: ${participant.name}, identity: ${participant.identity}`,
+          );
+        }
+      } catch (error) {
+        console.error("Error parsing participant metadata:", error);
+        // If parsing fails, include the participant (fallback)
+        filteredParticipants.push(participant);
+      }
+    }
+
+    // If we have duplicates, prioritize the local participant
+    if (duplicateParticipants.length > 0) {
+      const localParticipant = participants.find(
+        (p) => p instanceof LocalParticipant,
+      );
+      if (localParticipant) {
+        // Remove any remote duplicates of the local participant
+        const localMetadata = localParticipant.metadata
+          ? JSON.parse(localParticipant.metadata)
+          : null;
+        const localUserId = localMetadata?.userId;
+
+        if (localUserId) {
+          const filteredWithoutLocalDuplicates = filteredParticipants.filter(
+            (p) => {
+              if (p === localParticipant) return true; // Keep local participant
+              try {
+                const metadata = p.metadata ? JSON.parse(p.metadata) : null;
+                return metadata?.userId !== localUserId; // Remove remote duplicates of local user
+              } catch {
+                return true; // Keep if parsing fails
+              }
+            },
+          );
+
+          console.log(
+            `🔄 Removed ${filteredParticipants.length - filteredWithoutLocalDuplicates.length} remote duplicates of local user`,
+          );
+          return filteredWithoutLocalDuplicates;
+        }
+      }
+    }
+
+    return filteredParticipants;
+  }
 
   render() {
     const { children } = this.props;
