@@ -1159,10 +1159,11 @@ export class MeetupService {
       const response = await this.client.query<GetMyActiveMeetupsResponse>({
         query: GET_MY_ACTIVE_MEETUPS,
         variables: { spaceId, roomId },
+        fetchPolicy: "network-only",
         ...queryOptions,
       });
-
-      return response.data.getMyActiveMeetups;
+      //const loading = response.loading;
+      return response.data?.getMyActiveMeetups ?? [];
     } catch (error) {
       console.error("Error fetching active meetups:", error);
       throw error;

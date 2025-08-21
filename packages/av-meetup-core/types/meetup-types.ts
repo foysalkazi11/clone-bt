@@ -64,6 +64,7 @@ export interface AVMeetup {
   shortId?: string;
   metadata?: Record<string, string>;
   session?: AVMeetupSession;
+  isPaused?: boolean;
 }
 
 export interface PastMeetup {
