@@ -9,7 +9,7 @@ import {
   faWebcam,
 } from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import styles from "./QuickNavigation.module.scss";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_RECENT_SPACES } from "@graphql/space.graphql";
@@ -33,8 +33,10 @@ import useJoinMeetup from "app/[tenant]/[space]/[room]/@center/meetups/[meetup]/
 import notification from "library/notification";
 import useNavigation from "hooks/useNavigation";
 import { useMeetupContext } from "context/Meetup.context";
-import { faRecordVinyl } from "@fortawesome/pro-regular-svg-icons";
+import { faRecordVinyl, faXmark } from "@fortawesome/pro-regular-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import { useSecureNavigation } from "hooks/interface/useSecureNavigation";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const QuickNavigation = ({
   iconButtonProps,
@@ -118,7 +120,7 @@ const Drawer = ({
   const [getMyActiveMeetupsLoading, setGetMyActiveMeetupsLoading] =
     useState(false);
 
-  const handleGetMyActiveMeetups = async () => {
+  const handleGetMyActiveMeetups = useCallback(async () => {
     try {
       setGetMyActiveMeetupsLoading(true);
       const myActiveMeetups = await service?.getMyActiveMeetups(
@@ -132,10 +134,11 @@ const Drawer = ({
       console.error(error);
       setGetMyActiveMeetupsLoading(false);
     }
-  };
+  }, [service, spaceId, roomId]);
+
   useEffect(() => {
     handleGetMyActiveMeetups();
-  }, []);
+  }, [handleGetMyActiveMeetups]);
   const { data: recent, loading: recentsLoading } = useQuery(
     GET_ALL_RECENT_SPACES,
     {
@@ -162,6 +165,7 @@ const Drawer = ({
   );
   const { handleJoinMeet: handleJoinMeetup, loading: meetupJoinLoading } =
     useJoinMeetup();
+  const { navigateWithAccessCheck, isNavigating } = useSecureNavigation();
 
   const handleJoinMeet = async (meetup: AVMeetup) => {
     const joinMeetupId = meetup.id;
@@ -169,27 +173,32 @@ const Drawer = ({
     const meetupRoomId = meetup.roomId;
 
     if (!joinMeetupId) return notification("error", "No meetup found !!!");
+
     try {
       setCurrentJoinMeetup(joinMeetupId);
       await handleJoinMeetup(joinMeetupId);
-      // let streamRoute = navigate.toSpace(
-      //   {
-      //     space: meetupSpaceId,
-      //     room: meetupRoomId,
-      //     page: routes.library.meetups,
-      //     extension: [joinMeetupId, "stream"],
-      //   },
-      //   false,
-      //   true,
-      // );
+
+      // Construct the target route
       let streamRoute = "";
       streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
       if (meetupRoomId) {
         streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.rooms}/${meetupRoomId}/${routes.library.participants}`;
       }
-      updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
-      setCurrentJoinMeetup("");
-      router.push(streamRoute);
+
+      // Use secure navigation with access check
+      await navigateWithAccessCheck(streamRoute, {
+        space: meetupSpaceId,
+        meetupId: joinMeetupId,
+        onSuccess: () => {
+          updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+          setCurrentJoinMeetup("");
+        },
+        onError: (error) => {
+          setCurrentJoinMeetup("");
+          notification("error", `Access denied: ${error}`);
+        },
+        showNotifications: false, // We handle notifications manually
+      });
     } catch (error) {
       setCurrentJoinMeetup("");
       notification("error", "Failed to join meetup !!!");
@@ -227,31 +236,51 @@ const Drawer = ({
           myActiveMeetups.map((meetup) => (
             <li key={meetup.id}>
               <div
-                className={`flex items-center gap-2 cursor-pointer  ${
-                  meetupJoinLoading && currentJoinMeetup === meetup.id
+                className={`flex items-center gap-2 cursor-pointer justify-between  ${
+                  (meetupJoinLoading && currentJoinMeetup === meetup.id) ||
+                  isNavigating
                     ? "cursor-not-allowed opacity-50"
                     : ""
                 }`}
                 //href={`/${tenant}/${meetup.spaceId}/${routes.library.meetups}/${meetup.id}/${routes.library.stream}`}
                 onClick={() => handleJoinMeet(meetup)}
               >
-                <Icon
-                  size={16}
-                  icon={meetIcon(meetup.type as AVMeetupType)}
-                  color="primary"
-                />{" "}
-                {meetup?.type === AVMeetupType.Permalink
-                  ? changeMeetupPermalinkTitle(meetup?.title)
-                  : meetup?.title}
-                {meetupJoinLoading && currentJoinMeetup === meetup.id ? (
-                  <Spinner size={16} />
-                ) : (
+                <div className="flex items-center gap-2">
                   <Icon
-                    icon={faRecordVinyl}
-                    color={meetup?.isPaused ? "pending" : "success"}
                     size={16}
-                  />
-                )}
+                    icon={meetIcon(meetup.type as AVMeetupType)}
+                    color="primary"
+                  />{" "}
+                  <span
+                    className="truncate max-w-[250px]"
+                    title={meetup?.title}
+                  >
+                    {meetup?.type === AVMeetupType.Permalink
+                      ? changeMeetupPermalinkTitle(meetup?.title)
+                      : meetup?.title}
+                  </span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  {(meetupJoinLoading && currentJoinMeetup === meetup.id) ||
+                  isNavigating ? (
+                    <Spinner size={16} variant="primary" />
+                  ) : (
+                    <>
+                      <Icon
+                        icon={faRecordVinyl}
+                        color={meetup?.isPaused ? "#ffca1d" : "#22c55e"}
+                        size={16}
+                      />
+                      <Icon
+                        icon={faXmark}
+                        color="var(--color-default)"
+                        size={16}
+                        className="cursor-pointer"
+                        // onClick={() => handlePauseMeetup(meetup.id)}
+                      />
+                    </>
+                  )}
+                </div>
               </div>
             </li>
           ))

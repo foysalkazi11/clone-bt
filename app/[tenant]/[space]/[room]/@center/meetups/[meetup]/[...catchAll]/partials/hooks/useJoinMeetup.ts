@@ -41,7 +41,7 @@ const useJoinMeetup = (meetId?: string) => {
   const { currentMeetup } = currentMeetups;
   const hasJoinedRef = React.useRef(false);
 
-  const handleLeaveMeetup = async () => {
+  const handleLeaveMeetup = async (leaveMeetupId?: string) => {
     try {
       await actions.leaveMeetup();
       await actions.disableCamera();

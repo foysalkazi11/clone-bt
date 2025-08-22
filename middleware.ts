@@ -72,7 +72,9 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
       const isProtectedPage = defaultMenuItems?.some((page) =>
         pathname.includes(page?.link),
       );
+      console.log({ isProtectedPage });
       if (isProtectedPage) {
+        console.log("🔒 Access check start for:", pathname);
         const { hasAccess, userAccess } = await checkUserAccess({
           token,
           tenant,
@@ -81,6 +83,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
           meetupId,
           userId: user?.uId || "",
         });
+        console.log("🔒 Access check end", { hasAccess, pathname });
         const isIncludePublicPath = isPublicPath(
           pathname,
           tenant,
@@ -94,8 +97,10 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
 
         //If user doesn't have access, redirect to login
         if (!hasAccess && !isIncludePublicPath) {
+          console.log("❌ Access denied redirect for:", pathname);
           return createAccessDeniedRedirect(request, tenant);
         }
+        console.log("✅ Access granted, you are good to go:", pathname);
       }
 
       response.headers.set("id", user?.uId);
