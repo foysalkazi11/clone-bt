@@ -175,3 +175,5 @@ export function createAccessDeniedRedirect(
     return NextResponse.redirect(new URL(`/${tenant}`, request.url));
   }
 }
+
+// {"id":"5339416f-12da-4849-9ee0-3c9f5bca3fdd","type":"data","payload":{"data":{"onThumbnailUploadConfirmed":{"_id":"68a83c1f0967f7d9c95dbbe4","name":"download","url":"https://development-bigtopa-bucket.s3.amazonaws.com/upload/files/memn9pjm39b71959/download.png","image":"https://development-bigtopa-bucket.s3.amazonaws.com/file_thumbs/memn9pjm39b71959/download.png","downloadUrl":null,"loading":false,"type":"image/png","mediaType":"IMAGE","__typename":"UpdatedMediaDataType"}}}}
