@@ -236,25 +236,25 @@ const Drawer = ({
           myActiveMeetups.map((meetup) => (
             <li key={meetup.id}>
               <div
-                className={`flex items-center gap-2 cursor-pointer justify-between  ${
+                className={`flex items-center gap-2 justify-between  ${
                   (meetupJoinLoading && currentJoinMeetup === meetup.id) ||
                   isNavigating
                     ? "cursor-not-allowed opacity-50"
                     : ""
                 }`}
                 //href={`/${tenant}/${meetup.spaceId}/${routes.library.meetups}/${meetup.id}/${routes.library.stream}`}
-                onClick={() => handleJoinMeet(meetup)}
+                //onClick={() => handleJoinMeet(meetup)}
               >
-                <div className="flex items-center gap-2">
+                <div
+                  className="flex items-center gap-2 cursor-pointer"
+                  onClick={() => handleJoinMeet(meetup)}
+                >
                   <Icon
                     size={16}
                     icon={meetIcon(meetup.type as AVMeetupType)}
                     color="primary"
                   />{" "}
-                  <span
-                    className="truncate max-w-[250px]"
-                    title={meetup?.title}
-                  >
+                  <span className="w-[150px] truncate">
                     {meetup?.type === AVMeetupType.Permalink
                       ? changeMeetupPermalinkTitle(meetup?.title)
                       : meetup?.title}
@@ -265,20 +265,25 @@ const Drawer = ({
                   isNavigating ? (
                     <Spinner size={16} variant="primary" />
                   ) : (
-                    <>
-                      <Icon
+                    <div className="flex items-center gap-2">
+                      <FontAwesomeIcon
                         icon={faRecordVinyl}
-                        color={meetup?.isPaused ? "#ffca1d" : "#22c55e"}
-                        size={16}
+                        style={{
+                          color: meetup?.isPaused
+                            ? "var(--color-pending)"
+                            : "var(--color-accepted)",
+                        }}
+
+                        // size={16}
                       />
-                      <Icon
+                      <FontAwesomeIcon
                         icon={faXmark}
-                        color="var(--color-default)"
-                        size={16}
+                        style={{ color: "var(--color-default)" }}
+                        // size={16}
                         className="cursor-pointer"
                         // onClick={() => handlePauseMeetup(meetup.id)}
                       />
-                    </>
+                    </div>
                   )}
                 </div>
               </div>
