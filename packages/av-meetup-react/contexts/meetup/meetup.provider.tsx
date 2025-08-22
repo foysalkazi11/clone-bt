@@ -840,10 +840,18 @@ export class MeetupProvider extends Component<
       console.log("🚫 Cannot connect room: pusher instance not found.");
       return;
     }
-
+    console.log("🔄 Connecting to room with server URI:", {
+      serverUri,
+      token,
+      options,
+    });
     try {
       console.log("🔄 Setting up room and local media tracks...");
       const { room, localTracks } = await this.setupRoomAndTracks();
+      console.log("🔄 Room and localTracks setup complete:", {
+        room,
+        localTracks,
+      });
 
       if (room) {
         console.log("✅ Room and localTracks setup complete.");
