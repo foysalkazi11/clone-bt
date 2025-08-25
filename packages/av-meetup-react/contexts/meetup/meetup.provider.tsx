@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, createRef, PropsWithChildren } from "react";
+import { Component, createRef, PropsWithChildren, useMemo } from "react";
 import { AVWhisperRoom } from "@av-meetup-core/objects";
 import {
   createLocalAudioTrack,
@@ -512,12 +512,19 @@ export class MeetupProvider extends Component<
   }
 
   cleanupLocalTracks() {
-    console.log("Cleaning up local tracks");
-    if (this.state.externalState.localTracks.length)
-      this.state.externalState.localTracks.forEach((track) => {
-        track.mediaStreamTrack.stop();
-        track.stop();
+    const { localTracks } = this.state.externalState;
+    if (localTracks.length) {
+      localTracks.forEach((track) => {
+        try {
+          if (track.mediaStreamTrack) {
+            track.mediaStreamTrack.stop();
+          }
+          track.stop();
+        } catch (error) {
+          console.warn("Error cleaning up track:", error);
+        }
       });
+    }
   }
 
   async disconnectRoom() {
@@ -1137,14 +1144,15 @@ export class MeetupProvider extends Component<
       remotes.map((p) => ({ name: p.name, identity: p.identity })),
     );
 
-    const filteredParticipants = this.filterDuplicateParticipants(participants);
+    const filteredParticipants =
+      await this.filterDuplicateParticipants(participants);
 
     // Separate local and remote participants after filtering
     const filteredLocalParticipant = filteredParticipants.find(
-      (p) => p === room.localParticipant,
+      (p: Participant) => p === room.localParticipant,
     );
     const filteredRemoteParticipants = filteredParticipants.filter(
-      (p) => p !== room.localParticipant,
+      (p: Participant) => p !== room.localParticipant,
     );
 
     console.log(
@@ -1331,66 +1339,80 @@ export class MeetupProvider extends Component<
   };
 
   async enableCamera() {
-    return navigator.locks.request(this.lockKey, async () => {
-      if (this.isPaused) {
-        return;
-      }
-
-      const participantSession = this.storage?.getItem("session-state");
-      const videoInputDevices = await Room.getLocalDevices("videoinput", true);
-      const videoDevice = videoInputDevices[0];
-
-      const { room, localTracks } = this.state.externalState;
-      console.log("checking if room exists", room);
-      if (!room) return;
-      // this.logger.log("Room exists, Forwarding...");
-
-      // this.logger.log("State Updating");
-
-      this.updateSessionState({ isCameraEnabled: true });
-      // this.logger.log("State Updating");
-      this.setState((prevState) => ({
-        externalState: {
-          ...prevState.externalState,
-          isCameraEnabled: true,
-        },
-      }));
-      // this.logger.log("State Updated with new camera state");
-      const videoTrack = await createLocalVideoTrack({
-        deviceId: {
-          exact: participantSession?.defaultCamera ?? videoDevice?.deviceId,
-        },
-      });
-      // this.logger.log("Video tracks created ...");
-      for (const track of localTracks) {
-        if (track.kind === Track.Kind.Video) {
-          await room.localParticipant.unpublishTrack(track);
-          await this.stopTrack(track);
+    try {
+      return navigator.locks.request(this.lockKey, async () => {
+        if (this.isPaused) {
+          return;
         }
-      }
-      // this.logger.log("Stops previous tracks ...");
 
-      const newTracks = localTracks.filter(
-        (track) => track.kind !== Track.Kind.Video,
-      );
-      // this.logger.log("New Video tracks created ...");
+        const participantSession = this.storage?.getItem("session-state");
+        const videoInputDevices = await Room.getLocalDevices(
+          "videoinput",
+          true,
+        );
+        const videoDevice = videoInputDevices[0];
 
-      if (videoTrack) {
-        // this.logger.log("Video tracks found ...");
-        await room.localParticipant.publishTrack(videoTrack);
-        // await room.localParticipant.setCameraEnabled(true);
-        // this.logger.log("tracks published");
+        const { room, localTracks } = this.state.externalState;
+        console.log("checking if room exists", room);
+        if (!room) return;
+        // this.logger.log("Room exists, Forwarding...");
+
+        // this.logger.log("State Updating");
+
+        this.updateSessionState({ isCameraEnabled: true });
+        // this.logger.log("State Updating");
         this.setState((prevState) => ({
           externalState: {
             ...prevState.externalState,
             isCameraEnabled: true,
-            localTracks: [...newTracks, videoTrack],
           },
         }));
-        // this.logger.log("State Updated with tracks");
-      }
-      // this.logger.log("tracks existed, camera enabled");
-    });
+        // this.logger.log("State Updated with new camera state");
+        const videoTrack = await createLocalVideoTrack({
+          deviceId: {
+            exact: participantSession?.defaultCamera ?? videoDevice?.deviceId,
+          },
+        });
+        // this.logger.log("Video tracks created ...");
+        for (const track of localTracks) {
+          if (track.kind === Track.Kind.Video) {
+            await room.localParticipant.unpublishTrack(track);
+            await this.stopTrack(track);
+          }
+        }
+        // this.logger.log("Stops previous tracks ...");
+
+        const newTracks = localTracks.filter(
+          (track) => track.kind !== Track.Kind.Video,
+        );
+        // this.logger.log("New Video tracks created ...");
+
+        if (videoTrack) {
+          // this.logger.log("Video tracks found ...");
+          await room.localParticipant.publishTrack(videoTrack);
+          // await room.localParticipant.setCameraEnabled(true);
+          // this.logger.log("tracks published");
+          this.setState((prevState) => ({
+            externalState: {
+              ...prevState.externalState,
+              isCameraEnabled: true,
+              localTracks: [...newTracks, videoTrack],
+            },
+          }));
+          // this.logger.log("State Updated with tracks");
+        }
+        // this.logger.log("tracks existed, camera enabled");
+      });
+    } catch (error) {
+      console.error("Failed to enable camera:", error);
+      // Handle error gracefully
+      this.setState((prevState) => ({
+        externalState: {
+          ...prevState.externalState,
+          isCameraEnabled: false,
+        },
+      }));
+    }
   }
 
   async disableCamera() {
@@ -2249,9 +2271,9 @@ export class MeetupProvider extends Component<
 
   private readonly actions: MeetupActions;
 
-  private filterDuplicateParticipants(
+  private async filterDuplicateParticipants(
     participants: Participant[],
-  ): Participant[] {
+  ): Promise<Participant[]> {
     const seenUserIds = new Set<string>();
     const filteredParticipants: Participant[] = [];
     const duplicateParticipants: Participant[] = [];
@@ -2287,40 +2309,110 @@ export class MeetupProvider extends Component<
       }
     }
 
-    // If we have duplicates, prioritize the local participant
+    // If we have duplicates, prioritize the local participant and disconnect remote duplicates
     if (duplicateParticipants.length > 0) {
       const localParticipant = participants.find(
         (p) => p instanceof LocalParticipant,
       );
+
       if (localParticipant) {
-        // Remove any remote duplicates of the local participant
         const localMetadata = localParticipant.metadata
           ? JSON.parse(localParticipant.metadata)
           : null;
         const localUserId = localMetadata?.userId;
 
         if (localUserId) {
-          const filteredWithoutLocalDuplicates = filteredParticipants.filter(
-            (p) => {
-              if (p === localParticipant) return true; // Keep local participant
-              try {
-                const metadata = p.metadata ? JSON.parse(p.metadata) : null;
-                return metadata?.userId !== localUserId; // Remove remote duplicates of local user
-              } catch {
-                return true; // Keep if parsing fails
-              }
-            },
-          );
+          // Find remote duplicates of the local participant
+          const remoteDuplicates = duplicateParticipants.filter((p) => {
+            try {
+              const metadata = p.metadata ? JSON.parse(p.metadata) : null;
+              return (
+                metadata?.userId === localUserId &&
+                p instanceof RemoteParticipant
+              );
+            } catch {
+              return false;
+            }
+          });
+
+          // Disconnect remote duplicates from the room
+          for (const duplicate of remoteDuplicates) {
+            try {
+              console.log(
+                `🚫 Disconnecting duplicate remote participant: ${duplicate.name} (${duplicate.identity}) with userId: ${localUserId}`,
+              );
+
+              // Disconnect the remote participant from the room
+              await this.disconnectRemoteParticipant(
+                duplicate as RemoteParticipant,
+              );
+            } catch (error) {
+              console.error(
+                `❌ Failed to disconnect duplicate participant ${duplicate.identity}:`,
+                error,
+              );
+            }
+          }
 
           console.log(
-            `🔄 Removed ${filteredParticipants.length - filteredWithoutLocalDuplicates.length} remote duplicates of local user`,
+            `✅ Disconnected ${remoteDuplicates.length} remote duplicates of local user`,
           );
-          return filteredWithoutLocalDuplicates;
         }
       }
     }
 
     return filteredParticipants;
+  }
+
+  private async disconnectRemoteParticipant(
+    participant: RemoteParticipant,
+  ): Promise<void> {
+    try {
+      // Get the room instance
+      const { room } = this.state.externalState;
+      if (!room) {
+        console.warn("❌ No room available to disconnect participant");
+        return;
+      }
+
+      console.log(
+        `🔄 Attempting to kick duplicate remote participant: ${participant.identity}`,
+      );
+
+      // Use the existing kickParticipant method from MeetupService
+      // This will actually disconnect the participant from the server
+      await this.meetupService.kickParticipant({
+        roomName: room.name, // Use room name as roomName
+        identity: participant.identity,
+      });
+
+      console.log(
+        `✅ Successfully kicked duplicate participant: ${participant.identity}`,
+      );
+    } catch (error) {
+      console.error(
+        `❌ Error kicking remote participant ${participant.identity}:`,
+        error,
+      );
+
+      // Fallback: Try to send a data message to notify about duplicate
+      try {
+        const disconnectMessage = {
+          participantId: participant.identity,
+          reason: "duplicate_user_detected",
+        };
+
+        await this.emitDataMessage("roomMessage" as any, disconnectMessage);
+        console.log(
+          `📡 Fallback: Disconnect signal sent for participant: ${participant.identity}`,
+        );
+      } catch (fallbackError) {
+        console.error(
+          `❌ Fallback also failed for participant ${participant.identity}:`,
+          fallbackError,
+        );
+      }
+    }
   }
 
   render() {
