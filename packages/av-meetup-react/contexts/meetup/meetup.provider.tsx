@@ -128,6 +128,8 @@ export class MeetupProvider extends Component<
       isPreviewActive: false,
       participantsInfo: [],
       dataChannel: this.dataChannel,
+      meetupId: undefined,
+      spaceId: undefined,
     },
     permissions: {
       canAddParticipants: false,
@@ -1136,11 +1138,11 @@ export class MeetupProvider extends Component<
     const participants: Participant[] = [room.localParticipant, ...remotes];
 
     console.log(
-      "🔍 Before filtering - Total participants:",
+      "🔍 Before filtering duplicates - Total participants:",
       participants.length,
     );
     console.log(
-      "🔍 Remote participants before filtering:",
+      "🔍 Remote participants before filtering duplicates: at onParticipantsChanged",
       remotes.map((p) => ({ name: p.name, identity: p.identity })),
     );
 
@@ -1785,6 +1787,11 @@ export class MeetupProvider extends Component<
         defaultSpeaker: participantSession?.defaultSpeaker,
       });
 
+      // Check for and disconnect any existing duplicate participants before joining
+      // if (data.id) {
+      //   await this.disconnectExistingDuplicates(data.id, "");
+      // }
+
       const response = await this.meetupService.joinMeetupAsGuest(data);
       console.log("checking response", response);
       if (response) {
@@ -1872,6 +1879,8 @@ export class MeetupProvider extends Component<
           (prevState) => ({
             externalState: {
               ...prevState.externalState,
+              meetupId: id,
+              spaceId: spaceId,
               isCameraEnabled: participantSession?.isCameraEnabled ?? false,
               backgroundType: participantSession?.backgroundType,
               virtualBackgroundUrl: participantSession?.virtualBackgroundUrl,
@@ -1901,9 +1910,14 @@ export class MeetupProvider extends Component<
           },
         );
 
+        // Check for and disconnect any existing duplicate participants before joining
+        // console.log("disconnecting existing duplicates if any when joining");
+        // await this.disconnectExistingDuplicates(id, spaceId);
+
         // Update session state with camera and microphone availability
 
         const response = await this.meetupService.joinMeetup(id, spaceId);
+
         if (response) {
           const {
             permissions,
@@ -2254,6 +2268,8 @@ export class MeetupProvider extends Component<
         presenters: [],
         isPreviewActive: false,
         participantsInfo: [],
+        meetupId: undefined,
+        spaceId: undefined,
       },
     }));
 
@@ -2277,6 +2293,15 @@ export class MeetupProvider extends Component<
     const seenUserIds = new Set<string>();
     const filteredParticipants: Participant[] = [];
     const duplicateParticipants: Participant[] = [];
+
+    // Get current user ID for comparison
+    const currentUserId = this.props.userId;
+    if (!currentUserId) {
+      console.log(
+        "⚠️ No current user ID available, returning all participants",
+      );
+      return participants;
+    }
 
     // First pass: collect all participants and identify duplicates
     for (const participant of participants) {
@@ -2309,37 +2334,37 @@ export class MeetupProvider extends Component<
       }
     }
 
-    // If we have duplicates, prioritize the local participant and disconnect remote duplicates
+    // Only disconnect duplicates of the current user (not all duplicates)
     if (duplicateParticipants.length > 0) {
       const localParticipant = participants.find(
         (p) => p instanceof LocalParticipant,
       );
 
       if (localParticipant) {
-        const localMetadata = localParticipant.metadata
-          ? JSON.parse(localParticipant.metadata)
-          : null;
-        const localUserId = localMetadata?.userId;
+        // Find remote duplicates of the current user only
+        const remoteDuplicates = duplicateParticipants.filter((p) => {
+          try {
+            const metadata = p.metadata ? JSON.parse(p.metadata) : null;
+            return (
+              metadata?.userId === currentUserId &&
+              p instanceof RemoteParticipant
+            );
+          } catch {
+            return false;
+          }
+        });
 
-        if (localUserId) {
-          // Find remote duplicates of the local participant
-          const remoteDuplicates = duplicateParticipants.filter((p) => {
-            try {
-              const metadata = p.metadata ? JSON.parse(p.metadata) : null;
-              return (
-                metadata?.userId === localUserId &&
-                p instanceof RemoteParticipant
-              );
-            } catch {
-              return false;
-            }
-          });
+        // Only disconnect if we found duplicates of the current user
+        if (remoteDuplicates.length > 0) {
+          console.log(
+            `🚫 Found ${remoteDuplicates.length} remote duplicate(s) of current user (${currentUserId})`,
+          );
 
           // Disconnect remote duplicates from the room
           for (const duplicate of remoteDuplicates) {
             try {
               console.log(
-                `🚫 Disconnecting duplicate remote participant: ${duplicate.name} (${duplicate.identity}) with userId: ${localUserId}`,
+                `🔄 Disconnecting duplicate remote participant: ${duplicate.name} (${duplicate.identity})`,
               );
 
               // Disconnect the remote participant from the room
@@ -2355,7 +2380,11 @@ export class MeetupProvider extends Component<
           }
 
           console.log(
-            `✅ Disconnected ${remoteDuplicates.length} remote duplicates of local user`,
+            `✅ Disconnected ${remoteDuplicates.length} remote duplicates of current user`,
+          );
+        } else {
+          console.log(
+            `ℹ️ Found ${duplicateParticipants.length} duplicate(s) but none are of current user (${currentUserId})`,
           );
         }
       }
@@ -2364,12 +2393,96 @@ export class MeetupProvider extends Component<
     return filteredParticipants;
   }
 
+  private async disconnectExistingDuplicates(
+    meetupId: string,
+    spaceId: string,
+  ): Promise<void> {
+    try {
+      console.log(
+        `🔍 Checking for existing duplicate participants in meetup: ${meetupId}`,
+      );
+
+      // Get current user info from storage or props
+      const participantSession = this.storage?.getItem("session-state");
+      const currentUserId = this.props.userId;
+
+      if (!currentUserId) {
+        console.log(
+          "⚠️ No current user ID available, skipping duplicate check",
+        );
+        return;
+      }
+
+      // Get current room if it exists
+      const { room } = this.state.externalState;
+      if (room && room.name === meetupId) {
+        console.log(
+          "🏠 Room already exists, checking for duplicates in current room",
+        );
+
+        const remotes = room.remoteParticipants
+          ? Array.from(room.remoteParticipants.values())
+          : [];
+
+        // Find remote participants with the same userId
+        const duplicates = remotes.filter((participant) => {
+          try {
+            const metadata = participant.metadata
+              ? JSON.parse(participant.metadata)
+              : null;
+            return metadata?.userId === currentUserId;
+          } catch {
+            return false;
+          }
+        });
+
+        if (duplicates.length > 0) {
+          console.log(
+            `🚫 Found ${duplicates.length} existing duplicate(s) in current room`,
+          );
+
+          // Disconnect all duplicates
+          for (const duplicate of duplicates) {
+            try {
+              console.log(
+                `🔄 Disconnecting existing duplicate: ${duplicate.name} (${duplicate.identity})`,
+              );
+              await this.disconnectRemoteParticipant(duplicate);
+            } catch (error) {
+              console.error(
+                `❌ Failed to disconnect existing duplicate ${duplicate.identity}:`,
+                error,
+              );
+            }
+          }
+
+          console.log(
+            `✅ Disconnected ${duplicates.length} existing duplicate(s)`,
+          );
+        } else {
+          console.log("✅ No existing duplicates found in current room");
+        }
+      } else {
+        console.log(
+          "🏠 No existing room or different room, checking server for duplicates",
+        );
+
+        // If no room exists, we can't check for duplicates yet
+        // The duplicates will be handled after joining in onParticipantsChanged
+        console.log("ℹ️ Will check for duplicates after joining the room");
+      }
+    } catch (error) {
+      console.error("❌ Error checking for existing duplicates:", error);
+      // Don't throw error - we still want to join the meetup even if duplicate check fails
+    }
+  }
+
   private async disconnectRemoteParticipant(
     participant: RemoteParticipant,
   ): Promise<void> {
     try {
       // Get the room instance
-      const { room } = this.state.externalState;
+      const { room, meetupId, spaceId } = this.state.externalState;
       if (!room) {
         console.warn("❌ No room available to disconnect participant");
         return;
@@ -2385,6 +2498,17 @@ export class MeetupProvider extends Component<
         roomName: room.name, // Use room name as roomName
         identity: participant.identity,
       });
+      console.log("before calling rejoin meetup when duplicate participant", {
+        meetupId,
+        spaceId,
+      });
+      if (meetupId && spaceId) {
+        console.log("calling rejoin meetup when duplicate participant", {
+          meetupId,
+          spaceId,
+        });
+        await this.meetupService.reJoinMeetup(meetupId, spaceId);
+      }
 
       console.log(
         `✅ Successfully kicked duplicate participant: ${participant.identity}`,

@@ -30,6 +30,14 @@ export const JOIN_MEETUP = gql(`
   }
 `);
 
+export const RE_JOIN_MEETUP = gql(`
+  mutation ReJoinMeetup($id: String!, $spaceId: String!) {
+    rejoinAMeetup(data: {id: $id, spaceId: $spaceId}) {
+      success
+    }
+  }
+`);
+
 export interface JoinMeetupResponse {
   joinMeetup: {
     tokenResponse: {
@@ -43,6 +51,11 @@ export interface JoinMeetupResponse {
       startTime?: Date;
       endTime?: Date;
     };
+  };
+}
+export interface ReJoinMeetupResponse {
+  rejoinAMeetup: {
+    success: boolean;
   };
 }
 
