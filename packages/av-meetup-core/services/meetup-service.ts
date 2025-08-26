@@ -110,6 +110,8 @@ import {
   PIN_SPEAKER,
   PinSpeakerResponse,
   PinSpeakerVariables,
+  RE_JOIN_MEETUP,
+  ReJoinMeetupResponse,
   REMOVE_PARTICIPANT,
   RemoveParticipantResponse,
   RemoveParticipantVariables,
@@ -370,6 +372,26 @@ export class MeetupService {
       });
       if (response.data) {
         return response.data.joinMeetup;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+  async reJoinMeetup(
+    id: string,
+    spaceId: string,
+  ): Promise<ReJoinMeetupResponse["rejoinAMeetup"]> {
+    try {
+      const response = await this.client.mutate<
+        ReJoinMeetupResponse,
+        JoinMeetupVariables
+      >({
+        mutation: RE_JOIN_MEETUP,
+        variables: { id, spaceId },
+      });
+      if (response.data) {
+        return response.data.rejoinAMeetup;
       }
       throw response.errors;
     } catch (error) {
