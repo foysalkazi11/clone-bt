@@ -1137,47 +1137,43 @@ export class MeetupProvider extends Component<
 
     const participants: Participant[] = [room.localParticipant, ...remotes];
 
-    console.log(
-      "🔍 Before filtering duplicates - Total participants:",
-      participants.length,
-    );
+    // console.log(
+    //   "🔍 Before filtering duplicates - Total participants:",
+    //   participants.length,
+    // );
 
     // Check if there are any remote duplicates of the local participant before filtering
-    const hasRemoteDuplicates = this.checkForRemoteDuplicates(participants);
-
-    const filteredParticipants = hasRemoteDuplicates
-      ? await this.filterDuplicateParticipants(participants)
-      : participants;
+    //const hasRemoteDuplicates = this.checkForRemoteDuplicates(participants);
 
     // Separate local and remote participants after filtering
-    const filteredLocalParticipant = filteredParticipants.find(
-      (p: Participant) => p === room.localParticipant,
-    );
-    const filteredRemoteParticipants = filteredParticipants.filter(
-      (p: Participant) => p !== room.localParticipant,
-    );
+    // const filteredLocalParticipant = filteredParticipants.find(
+    //   (p: Participant) => p === room.localParticipant,
+    // );
+    // const filteredRemoteParticipants = filteredParticipants.filter(
+    //   (p: Participant) => p !== room.localParticipant,
+    // );
 
-    console.log(
-      "🔍 After filtering - Total participants:",
-      filteredParticipants.length,
-    );
-    console.log(
-      "🔍 Remote participants after filtering:",
-      filteredRemoteParticipants.map((p) => ({
-        name: p.name,
-        identity: p.identity,
-      })),
-    );
+    // console.log(
+    //   "🔍 After filtering - Total participants:",
+    //   filteredParticipants.length,
+    // );
+    // console.log(
+    //   "🔍 Remote participants after filtering:",
+    //   filteredRemoteParticipants.map((p) => ({
+    //     name: p.name,
+    //     identity: p.identity,
+    //   })),
+    // );
 
-    const inactivityDetected = this.checkInactivity(filteredParticipants);
-    //const inactivityDetected = this.checkInactivity(participants);
+    //const inactivityDetected = this.checkInactivity(filteredParticipants);
+    const inactivityDetected = this.checkInactivity(participants);
     this.inactivityTimer$.next(inactivityDetected);
 
     // if (localParticipant)
     const presenters = this.getActivePresenters(
       room.localParticipant,
-      filteredRemoteParticipants as RemoteParticipant[],
-      //Array.from(room.remoteParticipants.values()),
+      //filteredRemoteParticipants as RemoteParticipant[],
+      remotes,
     );
 
     console.log(
@@ -1199,17 +1195,17 @@ export class MeetupProvider extends Component<
         isCameraEnabled: room.localParticipant.isCameraEnabled,
         isMicrophoneEnabled: room.localParticipant.isMicrophoneEnabled,
         isScreenShared: room.localParticipant.isScreenShareEnabled,
-        remoteParticipant: filteredRemoteParticipants as RemoteParticipant[],
-        //remoteParticipant: remotes,
+        //remoteParticipant: filteredRemoteParticipants as RemoteParticipant[],
+        remoteParticipant: remotes,
         layout: updatedMetadata.layout ?? "grid",
         pinnedSpeakers: updatedMetadata.pinnedSpeakers ?? [],
         presenters: presenters,
-        participantsInfo: filteredParticipants.map((item: Participant) =>
-          this.participantMetadataToJSON(item.metadata),
-        ),
-        // participantsInfo: participants.map((item) =>
+        // participantsInfo: filteredParticipants.map((item: Participant) =>
         //   this.participantMetadataToJSON(item.metadata),
         // ),
+        participantsInfo: participants.map((item) =>
+          this.participantMetadataToJSON(item.metadata),
+        ),
       },
     }));
   };

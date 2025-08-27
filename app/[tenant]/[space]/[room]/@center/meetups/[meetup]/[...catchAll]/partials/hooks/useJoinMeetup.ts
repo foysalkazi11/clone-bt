@@ -130,7 +130,9 @@ const useJoinMeetup = (meetId?: string) => {
       }
       // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
       try {
-        previewActions.exitPreview();
+        if (previewActions) {
+          await previewActions.exitPreview();
+        }
         const response = await actions.joinMeetup(
           (finalMeetupId as string) || "",
           (space as string) || "",
