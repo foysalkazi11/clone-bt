@@ -120,6 +120,25 @@ const Drawer = ({
   const [getMyActiveMeetupsLoading, setGetMyActiveMeetupsLoading] =
     useState(false);
 
+  const handleKickTheMeetupParticipant = useCallback(
+    async (meetupId: string) => {
+      if (!meetupId) return notification("error", "No meetup found !!!");
+      if (!service) return notification("error", "Service not found !!!");
+      setCurrentJoinMeetup(meetupId);
+      try {
+        const response = await service?.kickTheMeetupParticipant(meetupId);
+        console.log({ response });
+        setCurrentJoinMeetup("");
+        notification("success", "Left the meetup successfully !!!");
+      } catch (error) {
+        console.error(error);
+        setCurrentJoinMeetup("");
+        notification("error", "Failed to leave the meetup !!!");
+      }
+    },
+    [service],
+  );
+
   const handleGetMyActiveMeetups = useCallback(async () => {
     try {
       setGetMyActiveMeetupsLoading(true);
@@ -237,8 +256,7 @@ const Drawer = ({
             <li key={meetup.id}>
               <div
                 className={`flex items-center gap-2 justify-between  ${
-                  (meetupJoinLoading && currentJoinMeetup === meetup.id) ||
-                  isNavigating
+                  currentJoinMeetup === meetup.id
                     ? "cursor-not-allowed opacity-50"
                     : ""
                 }`}
@@ -261,8 +279,7 @@ const Drawer = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-center gap-2">
-                  {(meetupJoinLoading && currentJoinMeetup === meetup.id) ||
-                  isNavigating ? (
+                  {currentJoinMeetup === meetup.id ? (
                     <Spinner size={16} variant="primary" />
                   ) : (
                     <div className="flex items-center gap-2">
@@ -281,7 +298,9 @@ const Drawer = ({
                         style={{ color: "var(--color-default)" }}
                         // size={16}
                         className="cursor-pointer"
-                        // onClick={() => handlePauseMeetup(meetup.id)}
+                        onClick={() =>
+                          handleKickTheMeetupParticipant(meetup.id || "")
+                        }
                       />
                     </div>
                   )}

@@ -1141,13 +1141,13 @@ export class MeetupProvider extends Component<
       "🔍 Before filtering duplicates - Total participants:",
       participants.length,
     );
-    console.log(
-      "🔍 Remote participants before filtering duplicates: at onParticipantsChanged",
-      remotes.map((p) => ({ name: p.name, identity: p.identity })),
-    );
 
-    const filteredParticipants =
-      await this.filterDuplicateParticipants(participants);
+    // Check if there are any remote duplicates of the local participant before filtering
+    const hasRemoteDuplicates = this.checkForRemoteDuplicates(participants);
+
+    const filteredParticipants = hasRemoteDuplicates
+      ? await this.filterDuplicateParticipants(participants)
+      : participants;
 
     // Separate local and remote participants after filtering
     const filteredLocalParticipant = filteredParticipants.find(
@@ -2286,6 +2286,53 @@ export class MeetupProvider extends Component<
   }
 
   private readonly actions: MeetupActions;
+
+  private checkForRemoteDuplicates(participants: Participant[]): boolean {
+    const currentUserId = this.props.userId;
+    const { room } = this.state.externalState;
+    if (!currentUserId) {
+      console.log("⚠️ No current user ID available, skipping duplicate check");
+      return false;
+    }
+
+    // Find local participant
+    // const localParticipant = participants.find(
+    //   (p) => p instanceof LocalParticipant,
+    // );
+    const localParticipant = room?.localParticipant;
+
+    if (!localParticipant) {
+      console.log("⚠️ No local participant found, skipping duplicate check");
+      return false;
+    }
+
+    // Check if there are any remote participants with the same userId as local participant
+    const remoteDuplicates = participants.filter((p) => {
+      if (p instanceof LocalParticipant) {
+        return false; // Skip local participant
+      }
+
+      try {
+        const metadata = p.metadata ? JSON.parse(p.metadata) : null;
+        const userId = metadata?.userId;
+        return userId === currentUserId;
+      } catch (error) {
+        console.error("Error parsing participant metadata:", error);
+        return false;
+      }
+    });
+
+    if (remoteDuplicates.length > 0) {
+      console.log(
+        `🔍 Found ${remoteDuplicates.length} remote duplicate(s) of current user (${currentUserId})`,
+        remoteDuplicates.map((p) => ({ name: p.name, identity: p.identity })),
+      );
+      return true;
+    }
+
+    console.log("✅ No remote duplicates found, skipping filtering");
+    return false;
+  }
 
   private async filterDuplicateParticipants(
     participants: Participant[],

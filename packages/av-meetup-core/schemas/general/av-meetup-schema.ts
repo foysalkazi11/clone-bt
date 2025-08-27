@@ -142,14 +142,10 @@ export const GET_MY_ACTIVE_MEETUPS_GQL_SCHEMA = `
   roomId
   description
   status
-  activityStatus
-  startTime
-  endTime
   duration
   durationUnit
   isPaused
   recurring
-  shortId
 `.trim();
 
 export const PAST_MEETUP_GQL_SCHEMA = `
