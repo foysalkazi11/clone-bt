@@ -69,11 +69,16 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
 
     // If the user exists in this tenant and is logged in
     if (user?.uId) {
+      let skipAccessCheck = false;
+      if (meetupId) {
+        skipAccessCheck = pathname.includes(`/${meetupId}/stream`);
+        console.log({ skipAccessCheck });
+      }
       const isProtectedPage = defaultMenuItems?.some((page) =>
         pathname.includes(page?.link),
       );
       console.log({ isProtectedPage });
-      if (isProtectedPage) {
+      if (!skipAccessCheck && isProtectedPage) {
         console.log("🔒 Access check start for:", pathname);
         const { hasAccess, userAccess } = await checkUserAccess({
           token,

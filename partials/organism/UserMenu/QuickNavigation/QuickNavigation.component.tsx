@@ -201,23 +201,26 @@ const Drawer = ({
       let streamRoute = "";
       streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
       if (meetupRoomId) {
-        streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.rooms}/${meetupRoomId}/${routes.library.participants}`;
+        streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.rooms}/${meetupRoomId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
       }
+      updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+      setCurrentJoinMeetup("");
+      router.push(streamRoute);
 
       // Use secure navigation with access check
-      await navigateWithAccessCheck(streamRoute, {
-        space: meetupSpaceId,
-        meetupId: joinMeetupId,
-        onSuccess: () => {
-          updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
-          setCurrentJoinMeetup("");
-        },
-        onError: (error) => {
-          setCurrentJoinMeetup("");
-          notification("error", `Access denied: ${error}`);
-        },
-        showNotifications: false, // We handle notifications manually
-      });
+      // await navigateWithAccessCheck(streamRoute, {
+      //   space: meetupSpaceId,
+      //   meetupId: joinMeetupId,
+      //   onSuccess: () => {
+      //     updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+      //     setCurrentJoinMeetup("");
+      //   },
+      //   onError: (error) => {
+      //     setCurrentJoinMeetup("");
+      //     notification("error", `Access denied: ${error}`);
+      //   },
+      //   showNotifications: false, // We handle notifications manually
+      // });
     } catch (error) {
       setCurrentJoinMeetup("");
       notification("error", "Failed to join meetup !!!");
