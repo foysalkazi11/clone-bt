@@ -268,6 +268,11 @@ import {
   GET_MY_ACTIVE_MEETUPS,
   GetMyActiveMeetupsResponse,
 } from "@av-meetup-core/schemas/quries/get-my-active-meetups.graphql";
+import {
+  KICK_THE_MEETUP_PARTICIPANT,
+  KickTheMeetupParticipantResponse,
+  KickTheMeetupParticipantVariables,
+} from "@av-meetup-core/schemas/mutations/kick-the-participant.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -1299,6 +1304,20 @@ export class MeetupService {
       });
       console.log(response.data!.kickParticipant); // Log the response
       return response.data!.kickParticipant;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+  async kickTheMeetupParticipant(meetupId: string): Promise<string> {
+    try {
+      const response = await this.client.mutate<
+        KickTheMeetupParticipantResponse,
+        KickTheMeetupParticipantVariables
+      >({
+        mutation: KICK_THE_MEETUP_PARTICIPANT,
+        variables: { meetupId },
+      });
+      return response.data?.kickTheParticipant ?? "";
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
