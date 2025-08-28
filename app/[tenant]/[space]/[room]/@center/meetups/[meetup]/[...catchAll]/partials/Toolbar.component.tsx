@@ -105,7 +105,7 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-  const { currentMeetups } = useMeetupContext();
+  const { currentMeetups, switchingMeetup } = useMeetupContext();
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(meetup as string),
     [currentMeetups, meetup],
@@ -318,7 +318,9 @@ const Toolbar = () => {
 
   useRoomDisconnect(() => {
     console.log("Meeting closed");
-    leaveMeetup();
+    if (!switchingMeetup.isSwitching) {
+      leaveMeetup();
+    }
   });
 
   const isMd = useMediaQuery("md");

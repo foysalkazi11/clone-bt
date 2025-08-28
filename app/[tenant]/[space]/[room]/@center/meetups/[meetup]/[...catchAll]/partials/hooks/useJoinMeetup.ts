@@ -63,6 +63,8 @@ const useJoinMeetup = (meetId?: string) => {
   };
 
   const handleRedirect = React.useCallback(() => {
+    console.log("handleRedirect called meetup");
+
     if (chatId) {
       if (meetupCalling?.calling) {
         const calling = meetupCalling?.calling;
