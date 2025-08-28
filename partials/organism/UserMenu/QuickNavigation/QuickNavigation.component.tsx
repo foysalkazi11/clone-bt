@@ -111,14 +111,17 @@ const Drawer = ({
   const spaceId = (space as string) || "";
   const roomId = (room as string) !== "room" ? (room as string) : "";
   const [myActiveMeetups, setMyActiveMeetups] = useState<AVMeetup[]>([]);
-  const { service } = useMeetup();
+  const { service, actions } = useMeetup();
   const navigate = useNavigation();
   const router = useRouter();
   const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
-  const { updateUserMeetupStatus } = useMeetupContext();
+  const { updateUserMeetupStatus, switchingMeetup } = useMeetupContext();
   const [currentJoinMeetup, setCurrentJoinMeetup] = useState<string>("");
   const [getMyActiveMeetupsLoading, setGetMyActiveMeetupsLoading] =
     useState(false);
+  const { handleJoinMeet: handleJoinMeetup, loading: meetupJoinLoading } =
+    useJoinMeetup();
+  const { navigateWithAccessCheck, isNavigating } = useSecureNavigation();
 
   const handleKickTheMeetupParticipant = useCallback(
     async (meetupId: string) => {
@@ -182,9 +185,6 @@ const Drawer = ({
       fetchPolicy: "cache-and-network",
     },
   );
-  const { handleJoinMeet: handleJoinMeetup, loading: meetupJoinLoading } =
-    useJoinMeetup();
-  const { navigateWithAccessCheck, isNavigating } = useSecureNavigation();
 
   const handleJoinMeet = async (meetup: AVMeetup) => {
     const joinMeetupId = meetup.id;
@@ -195,7 +195,10 @@ const Drawer = ({
 
     try {
       setCurrentJoinMeetup(joinMeetupId);
+      switchingMeetup.setIsSwitching(true);
+      await actions?.pause(true);
       await handleJoinMeetup(joinMeetupId);
+      console.log("Called after join meetup");
 
       // Construct the target route
       let streamRoute = "";
@@ -203,28 +206,15 @@ const Drawer = ({
       if (meetupRoomId) {
         streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.rooms}/${meetupRoomId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
       }
-      updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+      // updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
       setCurrentJoinMeetup("");
       router.push(streamRoute);
-
-      // Use secure navigation with access check
-      // await navigateWithAccessCheck(streamRoute, {
-      //   space: meetupSpaceId,
-      //   meetupId: joinMeetupId,
-      //   onSuccess: () => {
-      //     updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
-      //     setCurrentJoinMeetup("");
-      //   },
-      //   onError: (error) => {
-      //     setCurrentJoinMeetup("");
-      //     notification("error", `Access denied: ${error}`);
-      //   },
-      //   showNotifications: false, // We handle notifications manually
-      // });
     } catch (error) {
       setCurrentJoinMeetup("");
       notification("error", "Failed to join meetup !!!");
       console.log(error);
+    } finally {
+      switchingMeetup.setIsSwitching(false);
     }
   };
   const loading = recentsLoading || favouritesLoading;
@@ -301,9 +291,10 @@ const Drawer = ({
                         style={{ color: "var(--color-default)" }}
                         // size={16}
                         className="cursor-pointer"
-                        onClick={() =>
-                          handleKickTheMeetupParticipant(meetup.id || "")
-                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleKickTheMeetupParticipant(meetup.id || "");
+                        }}
                       />
                     </div>
                   )}

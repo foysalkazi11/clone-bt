@@ -167,6 +167,10 @@ interface IMeetupContext {
     page: number;
     handleGetMeetups: () => void;
   };
+  switchingMeetup: {
+    isSwitching: boolean;
+    setIsSwitching: React.Dispatch<React.SetStateAction<boolean>>;
+  };
 
   meetupCalling: {
     calling: ICall | null;
@@ -242,6 +246,10 @@ const MeetupContext = createContext<IMeetupContext>({
   meetupWhisperMeet: {
     state: whisperMeetDefaultData,
     setWhisperMeetState: () => {},
+  },
+  switchingMeetup: {
+    isSwitching: false,
+    setIsSwitching: () => {},
   },
 });
 
@@ -325,10 +333,10 @@ const MeetupContextProvider: React.FC<{
   const [pastPage, setPastPage] = useState(0);
   const [pastLoadingMore, setPastLoadingMore] = useState(false);
   const [pastSearchTerm, setPastSearchTerm] = useState("");
-  const [pastHasScrolled, setPastHasScrolled] = useState(false);
   const pastMeetupSearchDebounce = useDebounce(pastSearchTerm, 500);
   const currentMeetupSearchDebounce = useDebounce(searchTerm, 500);
   const [joinedMeetup, setJoinedMeetup] = useState<AVMeetup>();
+  const [isSwitchingMeetup, setIsSwitchingMeetup] = useState(false);
 
   const meetupId = useMemo(
     () => (meetup as string) || (searchParams.get("meetupId") as string),
@@ -889,6 +897,10 @@ const MeetupContextProvider: React.FC<{
         meetupWhisperMeet: {
           state: whisperMeetState,
           setWhisperMeetState,
+        },
+        switchingMeetup: {
+          isSwitching: isSwitchingMeetup,
+          setIsSwitching: setIsSwitchingMeetup,
         },
       }}
     >

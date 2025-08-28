@@ -357,7 +357,7 @@ export class MeetupProvider extends Component<
   }
 
   pauseMediaStream = (disableSpeaker: boolean) => {
-    console.log("pause triggered");
+    console.log("Meetup pause triggered");
     const { room, localTracks } = this.state.externalState;
     if (room) {
       if (localTracks) {
