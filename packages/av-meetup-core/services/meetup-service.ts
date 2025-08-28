@@ -33,6 +33,7 @@ import {
   UpdateParticipantRoleInput,
   CreateDirectCallDto,
   AVMeetupSession,
+  MyActiveMeetupResponse,
 } from "../types";
 
 import {
@@ -273,6 +274,11 @@ import {
   KickTheMeetupParticipantResponse,
   KickTheMeetupParticipantVariables,
 } from "@av-meetup-core/schemas/mutations/kick-the-participant.graphql";
+import {
+  GET_MY_ACTIVE_MEETUPS_SUBSCRIPTION,
+  GetMyActiveMeetupsSubscriptionResponse,
+  GetMyActiveMeetupsSubscriptionVariables,
+} from "@av-meetup-core/schemas/subscriptions/get-my-active-meetups-subscription.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -1181,12 +1187,12 @@ export class MeetupService {
     spaceId?: string,
     roomId?: string,
     queryOptions?: QueryOptions,
-  ): Promise<AVMeetup[]> {
+  ): Promise<MyActiveMeetupResponse[]> {
     try {
       const response = await this.client.query<GetMyActiveMeetupsResponse>({
         query: GET_MY_ACTIVE_MEETUPS,
         variables: { spaceId, roomId },
-        fetchPolicy: "network-only",
+        // fetchPolicy: "network-only",
         ...queryOptions,
       });
       //const loading = response.loading;
@@ -1496,6 +1502,28 @@ export class MeetupService {
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
+  }
+
+  async onMyActiveMeetupsUpdated(
+    callback: (meetup: MyActiveMeetupResponse[]) => void,
+    variables?: GetMyActiveMeetupsSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<GetMyActiveMeetupsSubscriptionResponse>({
+        query: GET_MY_ACTIVE_MEETUPS_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          //  console.log("Subscription received data:", response);
+          if (response.data) {
+            callback(response.data.myActiveMeetupsUpdated);
+          }
+        },
+        error(err) {
+          console.error("onMyActiveMeetupsUpdated Subscription error:", err);
+        },
+      });
   }
 
   async onMeetupUpdated(

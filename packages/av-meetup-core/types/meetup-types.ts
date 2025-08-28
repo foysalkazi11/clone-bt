@@ -190,3 +190,22 @@ export type AVPermissions = {
   role?: AVMeetupParticipantRoleType;
   userType?: string;
 };
+
+export type MyActiveMeetupResponse = {
+  creatorId: string;
+  description: string;
+  duration: number;
+  durationUnit: DurationUnit;
+  email: string;
+  id: string;
+  isPaused: boolean;
+  recurring: boolean;
+  roomId: string;
+  spaceId: string;
+  status: string;
+  tenantId: string;
+  title: string;
+  type: AVMeetupType;
+  uid: string;
+  userId: string;
+};
