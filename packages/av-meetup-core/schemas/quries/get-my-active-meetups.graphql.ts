@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client/core";
-import { AVMeetup } from "../../types";
+import { AVMeetup, MyActiveMeetupResponse } from "../../types";
 import { GET_MY_ACTIVE_MEETUPS_GQL_SCHEMA } from "@av-meetup-core/schemas/general";
 
 export const GET_MY_ACTIVE_MEETUPS = gql`
@@ -11,5 +11,5 @@ export const GET_MY_ACTIVE_MEETUPS = gql`
 `;
 
 export interface GetMyActiveMeetupsResponse {
-  getMyActiveMeetups: AVMeetup[];
+  getMyActiveMeetups: MyActiveMeetupResponse[];
 }

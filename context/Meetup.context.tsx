@@ -2,7 +2,7 @@
 import notification from "library/notification";
 import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
 import { MeetupSubscriptionInput } from "@av-meetup-core/schemas";
-import { AVMeetup } from "@av-meetup-core/types";
+import { AVMeetup, MyActiveMeetupResponse } from "@av-meetup-core/types";
 import {
   MeetupGuestSocketProvider,
   MeetupProvider,
@@ -36,6 +36,7 @@ import { DirectCallEventEnum } from "@av-meetup-core/enums/direct-call-event";
 import { DMMeetEventEnum } from "@av-meetup-core/enums/dm-Meet-event";
 import { useIntersectionObserver } from "@av-meetup-react/hooks";
 import useDebounce from "hooks/useDebounce";
+import { GetMyActiveMeetupsSubscriptionVariables } from "@av-meetup-core/schemas/subscriptions/get-my-active-meetups-subscription.graphql";
 
 export enum WhisperMeetEventEnum {
   INITIATED = "whisper.initiated",
@@ -170,6 +171,10 @@ interface IMeetupContext {
   switchingMeetup: {
     isSwitching: boolean;
     setIsSwitching: React.Dispatch<React.SetStateAction<boolean>>;
+    myActiveMeetups: MyActiveMeetupResponse[];
+    setMyActiveMeetups: React.Dispatch<
+      React.SetStateAction<MyActiveMeetupResponse[]>
+    >;
   };
 
   meetupCalling: {
@@ -250,6 +255,8 @@ const MeetupContext = createContext<IMeetupContext>({
   switchingMeetup: {
     isSwitching: false,
     setIsSwitching: () => {},
+    myActiveMeetups: [],
+    setMyActiveMeetups: () => {},
   },
 });
 
@@ -312,7 +319,7 @@ const MeetupContextProvider: React.FC<{
   const [calling, setCalling] = useState<ICall | null>(null);
   const [currentMeetupsLoading, setCurrentMeetupsLoading] =
     React.useState(false);
-  const { id: userId } = useUser();
+  const { id: userId, email } = useUser();
   const searchParams = useSearchParams();
   const { tenant, meetup, space, room } = useParams();
 
@@ -337,7 +344,9 @@ const MeetupContextProvider: React.FC<{
   const currentMeetupSearchDebounce = useDebounce(searchTerm, 500);
   const [joinedMeetup, setJoinedMeetup] = useState<AVMeetup>();
   const [isSwitchingMeetup, setIsSwitchingMeetup] = useState(false);
-
+  const [myActiveMeetups, setMyActiveMeetups] = useState<
+    MyActiveMeetupResponse[]
+  >([]);
   const meetupId = useMemo(
     () => (meetup as string) || (searchParams.get("meetupId") as string),
     [meetup, searchParams],
@@ -707,6 +716,22 @@ const MeetupContextProvider: React.FC<{
     },
     [findMeetup],
   );
+  const handleMyActiveMeetupsUpdated = React.useCallback(
+    (meetups: MyActiveMeetupResponse[]) => {
+      console.log({ handleMyActiveMeetupsUpdated: meetups });
+      setMyActiveMeetups(meetups);
+    },
+    [],
+  );
+
+  const subscriptionVariableMyActiveMeetups: GetMyActiveMeetupsSubscriptionVariables =
+    useMemo(
+      () => ({
+        userId: (userId as string) || "",
+        emailId: (email as string) || "",
+      }),
+      [userId, email],
+    );
 
   const subScriptionVariableMeetup: MeetupSubscriptionInput = useMemo(
     () => ({
@@ -817,15 +842,18 @@ const MeetupContextProvider: React.FC<{
       service?.onMeetupReminder(reminderMeetup, {
         data: subScriptionVariableMeetup,
       });
+      service?.onMyActiveMeetupsUpdated(handleMyActiveMeetupsUpdated, {
+        ...subscriptionVariableMyActiveMeetups,
+      });
     }
   }, [
     service,
-    // subScriptionVariableSchedule,
-    // subScriptionVariableMeetNow,
     subScriptionVariableMeetup,
     updateMeetup,
     removeMeetup,
     reminderMeetup,
+    handleMyActiveMeetupsUpdated,
+    subscriptionVariableMyActiveMeetups,
   ]);
 
   const updateUserMeetupStatus = (
@@ -898,9 +926,12 @@ const MeetupContextProvider: React.FC<{
           state: whisperMeetState,
           setWhisperMeetState,
         },
+
         switchingMeetup: {
           isSwitching: isSwitchingMeetup,
           setIsSwitching: setIsSwitchingMeetup,
+          myActiveMeetups,
+          setMyActiveMeetups,
         },
       }}
     >

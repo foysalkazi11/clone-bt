@@ -25,7 +25,7 @@ import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { useMeetup } from "@av-meetup-react/contexts/meetup/use-meetup";
 import { useParams, useRouter } from "next/navigation";
-import { AVMeetup } from "@av-meetup-core/types";
+import { MyActiveMeetupResponse } from "@av-meetup-core/types";
 import { AVMeetupType } from "@av-meetup-core/enums/meetup-type";
 import { meetIcon } from "utils/meetup/meetupFilter";
 import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
@@ -110,7 +110,7 @@ const Drawer = ({
   const { space, room } = useParams();
   const spaceId = (space as string) || "";
   const roomId = (room as string) !== "room" ? (room as string) : "";
-  const [myActiveMeetups, setMyActiveMeetups] = useState<AVMeetup[]>([]);
+
   const { service, actions } = useMeetup();
   const navigate = useNavigation();
   const router = useRouter();
@@ -150,17 +150,18 @@ const Drawer = ({
         roomId,
       );
       console.log({ myActiveMeetups });
-      setMyActiveMeetups(myActiveMeetups || []);
+      switchingMeetup.setMyActiveMeetups(myActiveMeetups || []);
       setGetMyActiveMeetupsLoading(false);
     } catch (error) {
       console.error(error);
       setGetMyActiveMeetupsLoading(false);
     }
-  }, [service, spaceId, roomId]);
+  }, [service, spaceId, roomId, switchingMeetup]);
 
   useEffect(() => {
     handleGetMyActiveMeetups();
-  }, [handleGetMyActiveMeetups]);
+  }, []);
+
   const { data: recent, loading: recentsLoading } = useQuery(
     GET_ALL_RECENT_SPACES,
     {
@@ -186,7 +187,7 @@ const Drawer = ({
     },
   );
 
-  const handleJoinMeet = async (meetup: AVMeetup) => {
+  const handleJoinMeet = async (meetup: MyActiveMeetupResponse) => {
     const joinMeetupId = meetup.id;
     const meetupSpaceId = meetup.spaceId || spaceId;
     const meetupRoomId = meetup.roomId;
@@ -245,7 +246,7 @@ const Drawer = ({
         {getMyActiveMeetupsLoading ? (
           <SkeletonsMyActiveMeetups />
         ) : (
-          myActiveMeetups.map((meetup) => (
+          switchingMeetup.myActiveMeetups.map((meetup) => (
             <li key={meetup.id}>
               <div
                 className={`flex items-center gap-2 justify-between  ${
