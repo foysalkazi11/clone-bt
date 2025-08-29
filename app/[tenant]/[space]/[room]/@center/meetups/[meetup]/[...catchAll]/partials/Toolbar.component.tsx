@@ -316,12 +316,12 @@ const Toolbar = () => {
     return className;
   }, [toolbarPosition]);
 
-  // useRoomDisconnect(() => {
-  //   console.log("Meeting closed");
-  //   if (!switchingMeetup.isSwitching) {
-  //     leaveMeetup();
-  //   }
-  // });
+  useRoomDisconnect(() => {
+    console.log("Meeting closed");
+    // if (!switchingMeetup.isSwitching) {
+    //   leaveMeetup();
+    // }
+  });
 
   const isMd = useMediaQuery("md");
   //const isMd = false;

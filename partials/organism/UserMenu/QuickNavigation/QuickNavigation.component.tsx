@@ -158,6 +158,42 @@ const Drawer = ({
     }
   }, [service, spaceId, roomId, switchingMeetup]);
 
+  const handleJoinMeet = async (meetup: MyActiveMeetupResponse) => {
+    const joinMeetupId = meetup.id;
+    const meetupSpaceId = meetup.spaceId || spaceId;
+    const meetupRoomId = meetup.roomId;
+    const isActiveMeetup = meetup.isPaused === false;
+
+    if (!joinMeetupId) return notification("error", "No meetup found !!!");
+    // Construct the target route
+    let streamRoute = "";
+    streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
+    if (meetupRoomId) {
+      streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.rooms}/${meetupRoomId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
+    }
+
+    try {
+      if (isActiveMeetup) {
+        return router.push(streamRoute);
+      }
+      setCurrentJoinMeetup(joinMeetupId);
+      switchingMeetup.setIsSwitching(true);
+      await actions?.pause(true);
+      await handleJoinMeetup(joinMeetupId);
+      console.log("Called after join meetup");
+
+      // updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
+      setCurrentJoinMeetup("");
+      router.push(streamRoute);
+    } catch (error) {
+      setCurrentJoinMeetup("");
+      notification("error", "Failed to join meetup !!!");
+      console.log(error);
+    } finally {
+      switchingMeetup.setIsSwitching(false);
+    }
+  };
+
   useEffect(() => {
     handleGetMyActiveMeetups();
   }, [handleGetMyActiveMeetups]);
@@ -186,37 +222,6 @@ const Drawer = ({
     },
   );
 
-  const handleJoinMeet = async (meetup: MyActiveMeetupResponse) => {
-    const joinMeetupId = meetup.id;
-    const meetupSpaceId = meetup.spaceId || spaceId;
-    const meetupRoomId = meetup.roomId;
-
-    if (!joinMeetupId) return notification("error", "No meetup found !!!");
-
-    try {
-      setCurrentJoinMeetup(joinMeetupId);
-      switchingMeetup.setIsSwitching(true);
-      await actions?.pause(true);
-      await handleJoinMeetup(joinMeetupId);
-      console.log("Called after join meetup");
-
-      // Construct the target route
-      let streamRoute = "";
-      streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
-      if (meetupRoomId) {
-        streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.rooms}/${meetupRoomId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
-      }
-      // updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
-      setCurrentJoinMeetup("");
-      router.push(streamRoute);
-    } catch (error) {
-      setCurrentJoinMeetup("");
-      notification("error", "Failed to join meetup !!!");
-      console.log(error);
-    } finally {
-      switchingMeetup.setIsSwitching(false);
-    }
-  };
   const loading = recentsLoading || favouritesLoading;
   return (
     <section className={styles.drawer} style={containerStyle}>
