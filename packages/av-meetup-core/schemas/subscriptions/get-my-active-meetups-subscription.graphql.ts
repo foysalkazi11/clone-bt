@@ -7,7 +7,7 @@ export const GET_MY_ACTIVE_MEETUPS_SUBSCRIPTION = gql`
     $userId: String
     $emailId: String
   ) {
-    myActiveMeetupsUpdated(data: { userId: $userId, emailId: $emailId }) {
+    myActiveMeetupsUpdated(data: { userId: $userId, email: $emailId }) {
       ${GET_MY_ACTIVE_MEETUPS_GQL_SCHEMA}
     }
   }

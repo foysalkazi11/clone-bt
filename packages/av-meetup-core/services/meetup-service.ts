@@ -1192,7 +1192,7 @@ export class MeetupService {
       const response = await this.client.query<GetMyActiveMeetupsResponse>({
         query: GET_MY_ACTIVE_MEETUPS,
         variables: { spaceId, roomId },
-        fetchPolicy: "network-only",
+        // fetchPolicy: "network-only",
         ...queryOptions,
       });
       //const loading = response.loading;

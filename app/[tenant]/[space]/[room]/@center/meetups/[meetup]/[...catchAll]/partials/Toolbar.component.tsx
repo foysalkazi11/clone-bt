@@ -119,13 +119,14 @@ const Toolbar = () => {
 
   const leaveMeetup = React.useCallback(async () => {
     try {
-      await handleLeaveMeetup();
+      // await handleLeaveMeetup();
+      await service?.kickTheMeetupParticipant(meetup as string);
       await currentMeetups.handleGetMeetups();
       handleRedirect();
     } catch (error) {
       handleRedirect();
     }
-  }, [handleLeaveMeetup, currentMeetups, handleRedirect]);
+  }, [service, meetup, currentMeetups, handleRedirect]);
 
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
