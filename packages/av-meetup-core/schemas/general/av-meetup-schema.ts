@@ -147,7 +147,7 @@ export const GET_MY_ACTIVE_MEETUPS_GQL_SCHEMA = `
   isPaused
   recurring
   userId
-  emailId
+  email
 `.trim();
 
 export const PAST_MEETUP_GQL_SCHEMA = `
