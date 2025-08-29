@@ -146,6 +146,8 @@ export const GET_MY_ACTIVE_MEETUPS_GQL_SCHEMA = `
   durationUnit
   isPaused
   recurring
+  userId
+  emailId
 `.trim();
 
 export const PAST_MEETUP_GQL_SCHEMA = `
