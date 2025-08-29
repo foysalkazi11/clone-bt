@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import styles from "./Toolbar.module.scss";
 import {
   faCameraWeb,
@@ -19,6 +19,7 @@ import {
   faRecordVinyl,
   faRectangleXmark,
   faScreencast,
+  faSpinner,
 } from "@fortawesome/pro-regular-svg-icons";
 import TippyTooltip, { TippyPopover } from "library/tippy";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -56,6 +57,7 @@ import { useLogger } from "@av-meetup-react/hooks/useLogger";
 import { useMeetupContext } from "../../../../../../../../../context/Meetup.context";
 import { useRecording } from "./recording/useRecording";
 import { useRecordingContext } from "./recording/RecordingProvider.component";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 const toolBoxMenus: {
   name: string;
@@ -114,19 +116,26 @@ const Toolbar = () => {
     useMeetupLayout();
   const { modalState, setIsOpenModal, openRecordingSetup } =
     useRecordingContext();
+  const [leaveMeetupLoading, setLeaveMeetupLoading] = useState(false);
 
   // logger.log("state in toolbarPosition", state);
 
   const leaveMeetup = React.useCallback(async () => {
     try {
+      setLeaveMeetupLoading(true);
       // await handleLeaveMeetup();
       await service?.kickTheMeetupParticipant(meetup as string);
-      await currentMeetups.handleGetMeetups();
+      setLeaveMeetupLoading(false);
+      // await currentMeetups.handleGetMeetups();
       handleRedirect();
     } catch (error) {
+      console.error(error);
+      setLeaveMeetupLoading(false);
       handleRedirect();
+    } finally {
+      setLeaveMeetupLoading(false);
     }
-  }, [service, meetup, currentMeetups, handleRedirect]);
+  }, [service, meetup, handleRedirect]);
 
   const leaveMeetupForAll = React.useCallback(async () => {
     try {
@@ -359,6 +368,7 @@ const Toolbar = () => {
             <LeaveMeetingPopover
               leaveMeetup={leaveMeetup}
               leaveMeetupForAll={leaveMeetupForAll}
+              leaveMeetupLoading={leaveMeetupLoading}
             />
           ) : (
             ""
@@ -367,17 +377,21 @@ const Toolbar = () => {
       >
         <TippyTooltip content="Close">
           <i>
-            <Icon
-              color={"var(--primary)"}
-              icon={faRectangleXmark}
-              size={isMd ? 20 : 24}
-              className="pointer"
-              onClick={
-                participantState.userInfo?.permissions?.canCloseMeetForAll
-                  ? () => {}
-                  : leaveMeetup
-              }
-            />
+            {leaveMeetupLoading ? (
+              <Spinner size={isMd ? 20 : 24} variant="primary" />
+            ) : (
+              <Icon
+                color={"var(--primary)"}
+                icon={faRectangleXmark}
+                size={isMd ? 20 : 24}
+                className="pointer"
+                onClick={
+                  participantState.userInfo?.permissions?.canCloseMeetForAll
+                    ? () => {}
+                    : leaveMeetup
+                }
+              />
+            )}
           </i>
         </TippyTooltip>
       </TippyPopover>
@@ -406,11 +420,13 @@ const Toolbar = () => {
 type LeaveMeetingPopoverProps = {
   leaveMeetup: () => void;
   leaveMeetupForAll: () => void;
+  leaveMeetupLoading: boolean;
 };
 
 const LeaveMeetingPopover = ({
   leaveMeetup,
   leaveMeetupForAll,
+  leaveMeetupLoading,
 }: LeaveMeetingPopoverProps) => {
   // const { state, actions, service } = useMeetup();
   // const { state: participantState, actions: participantStateActions } =
@@ -426,10 +442,10 @@ const LeaveMeetingPopover = ({
           butSize="lg"
           variant="contained"
           color="primary"
+          disabled={leaveMeetupLoading}
           onClick={leaveMeetup}
         >
-          {" "}
-          Only Me
+          {leaveMeetupLoading ? "Leaving..." : "Only Me"}
         </Button>
         <Button
           butSize="lg"
