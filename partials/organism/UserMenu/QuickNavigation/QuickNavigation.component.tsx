@@ -119,8 +119,11 @@ const Drawer = ({
   const [currentJoinMeetup, setCurrentJoinMeetup] = useState<string>("");
   const [getMyActiveMeetupsLoading, setGetMyActiveMeetupsLoading] =
     useState(false);
-  const { handleJoinMeet: handleJoinMeetup, loading: meetupJoinLoading } =
-    useJoinMeetup();
+  const {
+    handleJoinMeet: handleJoinMeetup,
+    loading: meetupJoinLoading,
+    handleRedirect,
+  } = useJoinMeetup();
   const { navigateWithAccessCheck, isNavigating } = useSecureNavigation();
 
   const handleKickTheMeetupParticipant = useCallback(
@@ -133,6 +136,7 @@ const Drawer = ({
         console.log({ response });
         setCurrentJoinMeetup("");
         notification("success", "Left the meetup successfully !!!");
+        handleRedirect();
       } catch (error) {
         console.error(error);
         setCurrentJoinMeetup("");
