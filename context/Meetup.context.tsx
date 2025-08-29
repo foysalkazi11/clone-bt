@@ -842,9 +842,9 @@ const MeetupContextProvider: React.FC<{
       service?.onMeetupReminder(reminderMeetup, {
         data: subScriptionVariableMeetup,
       });
-      service?.onMyActiveMeetupsUpdated(handleMyActiveMeetupsUpdated, {
-        ...subscriptionVariableMyActiveMeetups,
-      });
+      // service?.onMyActiveMeetupsUpdated(handleMyActiveMeetupsUpdated, {
+      //   ...subscriptionVariableMyActiveMeetups,
+      // });
     }
   }, [
     service,
@@ -853,7 +853,7 @@ const MeetupContextProvider: React.FC<{
     removeMeetup,
     reminderMeetup,
     handleMyActiveMeetupsUpdated,
-    subscriptionVariableMyActiveMeetups,
+    //subscriptionVariableMyActiveMeetups,
   ]);
 
   const updateUserMeetupStatus = (

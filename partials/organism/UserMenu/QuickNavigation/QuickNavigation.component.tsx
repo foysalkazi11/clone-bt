@@ -196,7 +196,7 @@ const Drawer = ({
 
   useEffect(() => {
     handleGetMyActiveMeetups();
-  }, [handleGetMyActiveMeetups]);
+  }, []);
   const { data: recent, loading: recentsLoading } = useQuery(
     GET_ALL_RECENT_SPACES,
     {
