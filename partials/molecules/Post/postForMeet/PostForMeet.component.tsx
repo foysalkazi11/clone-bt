@@ -56,6 +56,8 @@ import { useRoom } from "context/Room.context";
 import getUserName from "utils/string/userName";
 import { calculateTimeDuration } from "utils/date/calculateTimeDuration";
 import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
+import { AVMeetup } from "@av-meetup-core/types";
+import { AVMeetupType } from "@av-meetup-core/enums/meetup-type";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -359,13 +361,13 @@ const PostForMeet = (props: PostProps) => {
 
 export default PostForMeet;
 
-export const meetIcon = (meetupType: MeetupTypeEnum) => {
+export const meetIcon = (meetupType: MeetupTypeEnum | AVMeetupType) => {
   let icon = faCirclePlay;
   switch (meetupType) {
-    case MeetupTypeEnum.Meet:
+    case MeetupTypeEnum.Meet || AVMeetupType.Meeting:
       icon = faCameraWeb;
       break;
-    case MeetupTypeEnum.Meeting:
+    case MeetupTypeEnum.Meeting || AVMeetupType.ScheduledMeeting:
       icon = faCalendarClock;
       break;
 

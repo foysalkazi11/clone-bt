@@ -82,6 +82,8 @@ export interface MeetupState {
   backgroundType?: PreviewBackgroundType;
   blurLevel?: PreviewBlurLevel | "none";
   virtualBackgroundUrl?: string | "none";
+  meetupId?: string;
+  spaceId?: string;
 }
 
 export interface CreateTokenResponse {

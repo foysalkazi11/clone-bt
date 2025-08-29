@@ -13,9 +13,9 @@ interface ContentProps {
 }
 const Content = (props: ContentProps) => {
   const { content, onViewContent } = props;
-  const { _id, name, image, type, mediaType } = content;
+  const { _id, name, image, type, mediaType, url } = content;
   const { icon } = getImage(content);
-
+  const imageUrl = image || url;
   const isLink = mediaType === MediaTypeEnum.Link;
 
   const isEmoji = (str: string) => {
@@ -64,7 +64,7 @@ const Content = (props: ContentProps) => {
         )}
       </p>
       <figure key={_id} onClick={() => onViewContent(content)}>
-        {image && <img src={image} alt={name} />}
+        {imageUrl && <img src={imageUrl} alt={name} />}
         <figcaption>
           <h6 className="line-clamp-2">{name}</h6>
         </figcaption>

@@ -4,6 +4,7 @@ import {
   ApolloLink,
   createHttpLink,
   InMemoryCache,
+  QueryOptions,
   split,
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
@@ -32,6 +33,7 @@ import {
   UpdateParticipantRoleInput,
   CreateDirectCallDto,
   AVMeetupSession,
+  MyActiveMeetupResponse,
 } from "../types";
 
 import {
@@ -109,6 +111,8 @@ import {
   PIN_SPEAKER,
   PinSpeakerResponse,
   PinSpeakerVariables,
+  RE_JOIN_MEETUP,
+  ReJoinMeetupResponse,
   REMOVE_PARTICIPANT,
   RemoveParticipantResponse,
   RemoveParticipantVariables,
@@ -261,6 +265,20 @@ import {
   GetPastMeetupsResponse,
   GetPastMeetupsVariables,
 } from "@av-meetup-core/schemas/quries/get-past-meetups.graphql";
+import {
+  GET_MY_ACTIVE_MEETUPS,
+  GetMyActiveMeetupsResponse,
+} from "@av-meetup-core/schemas/quries/get-my-active-meetups.graphql";
+import {
+  KICK_THE_MEETUP_PARTICIPANT,
+  KickTheMeetupParticipantResponse,
+  KickTheMeetupParticipantVariables,
+} from "@av-meetup-core/schemas/mutations/kick-the-participant.graphql";
+import {
+  GET_MY_ACTIVE_MEETUPS_SUBSCRIPTION,
+  GetMyActiveMeetupsSubscriptionResponse,
+  GetMyActiveMeetupsSubscriptionVariables,
+} from "@av-meetup-core/schemas/subscriptions/get-my-active-meetups-subscription.graphql";
 
 const serviceURL = new URL("/graphql", process.env.NEXT_PUBLIC_AV_MEETUP_URI);
 
@@ -365,6 +383,26 @@ export class MeetupService {
       });
       if (response.data) {
         return response.data.joinMeetup;
+      }
+      throw response.errors;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+  async reJoinMeetup(
+    id: string,
+    spaceId: string,
+  ): Promise<ReJoinMeetupResponse["rejoinAMeetup"]> {
+    try {
+      const response = await this.client.mutate<
+        ReJoinMeetupResponse,
+        JoinMeetupVariables
+      >({
+        mutation: RE_JOIN_MEETUP,
+        variables: { id, spaceId },
+      });
+      if (response.data) {
+        return response.data.rejoinAMeetup;
       }
       throw response.errors;
     } catch (error) {
@@ -1145,6 +1183,25 @@ export class MeetupService {
       throw error;
     }
   }
+  async getMyActiveMeetups(
+    spaceId?: string,
+    roomId?: string,
+    queryOptions?: QueryOptions,
+  ): Promise<MyActiveMeetupResponse[]> {
+    try {
+      const response = await this.client.query<GetMyActiveMeetupsResponse>({
+        query: GET_MY_ACTIVE_MEETUPS,
+        variables: { spaceId, roomId },
+        fetchPolicy: "network-only",
+        ...queryOptions,
+      });
+      //const loading = response.loading;
+      return response.data?.getMyActiveMeetups ?? [];
+    } catch (error) {
+      console.error("Error fetching active meetups:", error);
+      throw error;
+    }
+  }
 
   async getUpcomingMeetups(
     page: number,
@@ -1253,6 +1310,20 @@ export class MeetupService {
       });
       console.log(response.data!.kickParticipant); // Log the response
       return response.data!.kickParticipant;
+    } catch (error) {
+      throw new ApolloError(error as ApolloError);
+    }
+  }
+  async kickTheMeetupParticipant(meetupId: string): Promise<string> {
+    try {
+      const response = await this.client.mutate<
+        KickTheMeetupParticipantResponse,
+        KickTheMeetupParticipantVariables
+      >({
+        mutation: KICK_THE_MEETUP_PARTICIPANT,
+        variables: { meetupId },
+      });
+      return response.data?.kickTheParticipant ?? "";
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
@@ -1431,6 +1502,28 @@ export class MeetupService {
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
+  }
+
+  async onMyActiveMeetupsUpdated(
+    callback: (meetup: MyActiveMeetupResponse[]) => void,
+    variables?: GetMyActiveMeetupsSubscriptionVariables,
+  ): Promise<void> {
+    this.client
+      .subscribe<GetMyActiveMeetupsSubscriptionResponse>({
+        query: GET_MY_ACTIVE_MEETUPS_SUBSCRIPTION,
+        variables: variables || {},
+      })
+      .subscribe({
+        next(response) {
+          //  console.log("Subscription received data:", response);
+          if (response.data) {
+            callback(response.data.myActiveMeetupsUpdated);
+          }
+        },
+        error(err) {
+          console.error("onMyActiveMeetupsUpdated Subscription error:", err);
+        },
+      });
   }
 
   async onMeetupUpdated(

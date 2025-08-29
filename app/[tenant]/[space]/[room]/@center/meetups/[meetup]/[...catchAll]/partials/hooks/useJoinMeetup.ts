@@ -41,7 +41,7 @@ const useJoinMeetup = (meetId?: string) => {
   const { currentMeetup } = currentMeetups;
   const hasJoinedRef = React.useRef(false);
 
-  const handleLeaveMeetup = async () => {
+  const handleLeaveMeetup = async (leaveMeetupId?: string) => {
     try {
       await actions.leaveMeetup();
       await actions.disableCamera();
@@ -63,6 +63,8 @@ const useJoinMeetup = (meetId?: string) => {
   };
 
   const handleRedirect = React.useCallback(() => {
+    console.log("handleRedirect called meetup");
+
     if (chatId) {
       if (meetupCalling?.calling) {
         const calling = meetupCalling?.calling;
@@ -120,54 +122,60 @@ const useJoinMeetup = (meetId?: string) => {
   }, [chatId, meetupCalling?.calling, router, navigate, isRoom]);
 
   // handle joining meetup
-  const handleJoinMeet = React.useCallback(async () => {
-    setLoading(true);
-    if (!meetup) {
-      // return notification("error", "Meetup not found");
-      throw new Error("Meetup not found");
-    }
-    // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
-    try {
-      previewActions.exitPreview();
-      const response = await actions.joinMeetup(
-        (meetup as string) || "",
-        (space as string) || "",
-      );
+  const handleJoinMeet = React.useCallback(
+    async (meetupJoinId?: string) => {
+      const finalMeetupId = meetupJoinId || meetup;
+      setLoading(true);
+      if (!finalMeetupId) {
+        // return notification("error", "Meetup not found");
+        throw new Error("Meetup not found");
+      }
+      // if (currentMeetup?.meetingAccess?.level === MeetingAccessLevel.Private) return notification("error", "Please sing in to join a private meetup");
+      try {
+        if (previewActions) {
+          await previewActions.exitPreview();
+        }
+        const response = await actions.joinMeetup(
+          (finalMeetupId as string) || "",
+          (space as string) || "",
+        );
 
-      const joinedMeetup = response?.meetup;
-      currentMeetups?.setJoinedMeetup?.(joinedMeetup);
-      // setJoin(true);
-      updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
-      handleUpdateMeetStatus({
-        createEditMeetStream: {
-          meetStatus: MeetStatusEnum.Started,
-          participants: [id],
-        },
-        editId: meetup as string,
-      });
-      // service?.updateMeetup({ startTime: new Date() });
-      setLoading(false);
-    } catch (error: any) {
-      // updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
-      setLoading(false);
-      notification(
-        "error",
-        error?.response?.data?.message || "Not able to join meeting",
-      );
-      throw error;
+        const joinedMeetup = response?.meetup;
+        currentMeetups?.setJoinedMeetup?.(joinedMeetup);
+        // setJoin(true);
+        updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
+        handleUpdateMeetStatus({
+          createEditMeetStream: {
+            meetStatus: MeetStatusEnum.Started,
+            participants: [id],
+          },
+          editId: finalMeetupId as string,
+        });
+        // service?.updateMeetup({ startTime: new Date() });
+        setLoading(false);
+      } catch (error: any) {
+        // updateUserMeetupStatus({ isJoined: true, isPreviewed: true });
+        setLoading(false);
+        notification(
+          "error",
+          error?.response?.data?.message || "Not able to join meeting",
+        );
+        throw error;
 
-      // handleRedirect();
-    }
-  }, [
-    currentMeetups,
-    meetup,
-    previewActions,
-    actions,
-    space,
-    updateUserMeetupStatus,
-    handleUpdateMeetStatus,
-    id,
-  ]);
+        // handleRedirect();
+      }
+    },
+    [
+      meetup,
+      previewActions,
+      actions,
+      space,
+      currentMeetups,
+      updateUserMeetupStatus,
+      handleUpdateMeetStatus,
+      id,
+    ],
+  );
 
   const handleJoinMeetForGuest = React.useCallback(async () => {
     if (!meetup) {

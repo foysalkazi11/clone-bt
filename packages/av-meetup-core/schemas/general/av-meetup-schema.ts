@@ -74,7 +74,6 @@ export const AV_SESSION_GQL_SCHEMA = `
     createdAt
   }
 `;
-
 export const AV_MEETUP_GQL_SCHEMA = `
   id
   uid
@@ -130,6 +129,25 @@ export const AV_MEETUP_GQL_SCHEMA = `
   session {
   ${AV_MEETUP_SESSION_GQL_SCHEMA}
   }
+`.trim();
+
+export const GET_MY_ACTIVE_MEETUPS_GQL_SCHEMA = `
+  id
+  uid
+  type
+  title
+  creatorId 
+  spaceId
+  tenantId
+  roomId
+  description
+  status
+  duration
+  durationUnit
+  isPaused
+  recurring
+  userId
+  email
 `.trim();
 
 export const PAST_MEETUP_GQL_SCHEMA = `

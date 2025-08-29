@@ -285,6 +285,10 @@ const Layout = () => {
       </div>
     );
   }
+  console.log({
+    localParticipantMeetup: state.localParticipant,
+    remoteParticipantMeetup: state.remoteParticipant,
+  });
 
   return (
     <div
@@ -323,6 +327,7 @@ const ParticipantViewContainer = ({
 }: ParticipantViewContainerProps) => {
   const params = useParams();
   const { state } = useMeetupParticipant();
+
   const userInfo = state.participant?.metadata
     ? JSON.parse((state.participant?.metadata as string) || "")
     : {};

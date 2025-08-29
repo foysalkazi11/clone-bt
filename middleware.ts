@@ -69,10 +69,17 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
 
     // If the user exists in this tenant and is logged in
     if (user?.uId) {
+      let skipAccessCheck = false;
+      if (meetupId) {
+        skipAccessCheck = pathname.includes(`/${meetupId}/stream`);
+        console.log({ skipAccessCheck });
+      }
       const isProtectedPage = defaultMenuItems?.some((page) =>
         pathname.includes(page?.link),
       );
-      if (isProtectedPage) {
+      console.log({ isProtectedPage });
+      if (!skipAccessCheck && isProtectedPage) {
+        console.log("🔒 Access check start for:", pathname);
         const { hasAccess, userAccess } = await checkUserAccess({
           token,
           tenant,
@@ -81,6 +88,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
           meetupId,
           userId: user?.uId || "",
         });
+        console.log("🔒 Access check end", { hasAccess, pathname });
         const isIncludePublicPath = isPublicPath(
           pathname,
           tenant,
@@ -94,8 +102,10 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
 
         //If user doesn't have access, redirect to login
         if (!hasAccess && !isIncludePublicPath) {
+          console.log("❌ Access denied redirect for:", pathname);
           return createAccessDeniedRedirect(request, tenant);
         }
+        console.log("✅ Access granted, you are good to go:", pathname);
       }
 
       response.headers.set("id", user?.uId);
@@ -170,3 +180,5 @@ export function createAccessDeniedRedirect(
     return NextResponse.redirect(new URL(`/${tenant}`, request.url));
   }
 }
+
+// {"id":"5339416f-12da-4849-9ee0-3c9f5bca3fdd","type":"data","payload":{"data":{"onThumbnailUploadConfirmed":{"_id":"68a83c1f0967f7d9c95dbbe4","name":"download","url":"https://development-bigtopa-bucket.s3.amazonaws.com/upload/files/memn9pjm39b71959/download.png","image":"https://development-bigtopa-bucket.s3.amazonaws.com/file_thumbs/memn9pjm39b71959/download.png","downloadUrl":null,"loading":false,"type":"image/png","mediaType":"IMAGE","__typename":"UpdatedMediaDataType"}}}}
