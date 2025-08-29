@@ -107,9 +107,10 @@ const Drawer = ({
   hideModal?: () => void;
 }) => {
   const { slug: tenant } = useTenant();
-  const { space, room } = useParams();
+  const { space, room, meetup } = useParams();
   const spaceId = (space as string) || "";
   const roomId = (room as string) !== "room" ? (room as string) : "";
+  const meetupId = (meetup as string) !== "meetup" ? (meetup as string) : "";
 
   const { service, actions } = useMeetup();
   const navigate = useNavigation();
@@ -136,7 +137,9 @@ const Drawer = ({
         console.log({ response });
         setCurrentJoinMeetup("");
         notification("success", "Left the meetup successfully !!!");
-        handleRedirect();
+        if (meetup === meetupId) {
+          handleRedirect();
+        }
       } catch (error) {
         console.error(error);
         setCurrentJoinMeetup("");
@@ -166,7 +169,7 @@ const Drawer = ({
     const joinMeetupId = meetup.id;
     const meetupSpaceId = meetup.spaceId || spaceId;
     const meetupRoomId = meetup.roomId;
-    const isActiveMeetup = meetup.isPaused === false;
+    const isActiveMeetup = joinMeetupId === meetupId;
 
     if (!joinMeetupId) return notification("error", "No meetup found !!!");
     // Construct the target route
