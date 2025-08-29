@@ -17,6 +17,11 @@ const Content = (props: ContentProps) => {
   const { icon } = getImage(content);
   const imageUrl = image || url;
   const isLink = mediaType === MediaTypeEnum.Link;
+  
+  // Hide content if there's no meaningful content to display
+  if (!url && !image) {
+    return null;
+  }
 
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
