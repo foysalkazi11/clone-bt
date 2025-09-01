@@ -37,6 +37,7 @@ import { faRecordVinyl, faXmark } from "@fortawesome/pro-regular-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useSecureNavigation } from "hooks/interface/useSecureNavigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { slugToTitle } from "utils/string/slugToTitle";
 
 const QuickNavigation = ({
   iconButtonProps,
@@ -112,7 +113,7 @@ const Drawer = ({
   const roomId = (room as string) !== "room" ? (room as string) : "";
   const meetupId = (meetup as string) !== "meetup" ? (meetup as string) : "";
 
-  const { service, actions } = useMeetup();
+  const { service, actions, state } = useMeetup();
   const navigate = useNavigation();
   const router = useRouter();
   const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
@@ -169,7 +170,7 @@ const Drawer = ({
     const joinMeetupId = meetup.id;
     const meetupSpaceId = meetup.spaceId || spaceId;
     const meetupRoomId = meetup.roomId;
-    const isActiveMeetup = joinMeetupId === meetupId;
+    const isActiveMeetup = joinMeetupId === state.meetupId;
 
     if (!joinMeetupId) return notification("error", "No meetup found !!!");
     // Construct the target route
@@ -248,11 +249,11 @@ const Drawer = ({
           />
         )}
       </header>
-      {
+      {switchingMeetup.myActiveMeetups.length > 0 && (
         <h3 className={styles.drawer__title}>
           Active Meetups <Icon icon={faWebcam} />
         </h3>
-      }
+      )}
       <ul className={["mt-2", styles.drawer__menu].join(" ")}>
         {getMyActiveMeetupsLoading ? (
           <SkeletonsMyActiveMeetups />
@@ -279,7 +280,11 @@ const Drawer = ({
                   />{" "}
                   <span className="w-[150px] truncate">
                     {meetup?.type === AVMeetupType.Permalink
-                      ? changeMeetupPermalinkTitle(meetup?.title)
+                      ? changeMeetupPermalinkTitle(
+                          meetup?.title,
+                          slugToTitle(meetup.spaceId as string),
+                          slugToTitle(meetup.roomId as string),
+                        )
                       : meetup?.title}
                   </span>
                 </div>
