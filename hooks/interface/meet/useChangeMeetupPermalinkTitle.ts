@@ -11,18 +11,22 @@ export const useChangeMeetupPermalinkTitle = () => {
   const { space } = params;
 
   const changeMeetupPermalinkTitle = React.useCallback(
-    (meetupTitle: string) => {
+    (
+      meetupTitle: string,
+      spaceUnderMeetup?: string,
+      roomUnderMeetup?: string,
+    ) => {
       if (!meetupTitle) return "";
       let title = meetupTitle?.split("-")[0] || "";
       if (!title) return meetupTitle;
       const spaceName = currentSpace?.space?.name || "";
       const spaceSlug = currentSpace?.space?.slug || "";
       const roomName = currentRoom?.name || "";
-      if (currentRoom?.isRoom) {
-        title = `${roomName} - ${title}`;
+      if (roomUnderMeetup || currentRoom?.isRoom) {
+        title = `${roomUnderMeetup || roomName} - ${title}`;
       } else {
         title =
-          spaceSlug === space
+          spaceUnderMeetup || spaceSlug === space
             ? `${spaceName} - ${title}`
             : slugToTitle(Array.isArray(space) ? space[0] : space) +
               " - " +
