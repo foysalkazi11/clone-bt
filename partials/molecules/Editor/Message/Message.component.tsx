@@ -341,7 +341,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       const plainContent = editor.getText().trim();
       
       // Check if plainContent is empty and all files have empty URLs
-      const hasEmptyFiles = contents.every(file => !file.url && !file.image);
+      const hasEmptyFiles = contents.every(file => !file.url);
       const hasEmptyContent = !plainContent || plainContent.trim() === '';
       
       if (hasEmptyContent && hasEmptyFiles) {
