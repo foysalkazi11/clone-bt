@@ -208,4 +208,6 @@ export type MyActiveMeetupResponse = {
   type: AVMeetupType;
   uid: string;
   userId: string;
+  spaceName: string;
+  roomName: string;
 };

@@ -2265,9 +2265,9 @@ export class MeetupProvider extends Component<
     this.dataChannel.reset();
 
     // Close whisper room if exists
-    if (this.state.externalState.whisperRoom) {
-      this.state.externalState.whisperRoom.close();
-    }
+    // if (this.state.externalState.whisperRoom) {
+    //   this.state.externalState.whisperRoom.close();
+    // }
 
     console.log("✅ Meetup state reset complete");
   }

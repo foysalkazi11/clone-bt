@@ -3,11 +3,10 @@ import IconButton, {
   IconButtonProps,
 } from "@atomic/ui/button/icon/IconButton.component";
 import {
-  faLocationDot,
+  faAddressBook,
   faStar,
   faClock,
   faWifi,
-  faAddressBook,
 } from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
 import React, { useState } from "react";
@@ -15,18 +14,23 @@ import styles from "./QuickContract.module.scss";
 import { useQuery, useReactiveVar } from "@apollo/client";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { GET_ALL_RECENT_AND_FAVORITE_USER_LIST } from "@graphql/user.graphql";
-import Avatar from "@atomic/atoms/Avatar/Avatar.component";
 import getUserName from "utils/string/userName";
-import Status from "@atomic/atoms/Status/Status.component";
 import { userStatus } from "hooks/api/useActivitiyStatus";
 import { useUser } from "context/Auth.context";
 import TippyTooltip from "library/tippy";
 import { UserPopupMenu } from "../User.component";
 import useStartConversation from "hooks/api/direct-message/useStartConversation";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { faTimes } from "@fortawesome/pro-light-svg-icons";
-import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import Modal from "@atomic/molecules/Modal/Modal.component";
+
+// Import reusable navigation components
+import {
+  NavigationContainer,
+  NavigationHeader,
+  NavigationSection,
+  NavigationList,
+  ContactNavigationItem,
+} from "../QuickNavigation/components";
 
 const QuickContract = ({
   iconButtonProps,
@@ -36,6 +40,7 @@ const QuickContract = ({
   const [opened, setOpened] = useState(false);
   const isMd = useMediaQuery("md");
   const [showContract, setShowContract] = useState(false);
+
   if (isMd) {
     return (
       <>
@@ -45,8 +50,7 @@ const QuickContract = ({
           show={showContract}
           hideModal={() => setShowContract(false)}
         >
-          <Drawer
-            containerStyle={{ boxShadow: "none" }}
+          <QuickContractContent
             isMobileView={true}
             hideModal={() => setShowContract(false)}
           />
@@ -64,12 +68,12 @@ const QuickContract = ({
       </>
     );
   }
+
   return (
     <Tippy
-      content={opened ? <Drawer /> : <></>}
+      content={opened ? <QuickContractContent /> : <></>}
       trigger="click"
       interactive
-      // onShown={() => setOpened(true)}
       onHide={() => setOpened(false)}
     >
       <IconButton
@@ -86,12 +90,11 @@ const QuickContract = ({
 
 export default QuickContract;
 
-const Drawer = ({
-  containerStyle = {},
+// Main QuickContract Content Component
+const QuickContractContent = ({
   isMobileView = false,
   hideModal = () => {},
 }: {
-  containerStyle?: React.CSSProperties;
   isMobileView?: boolean;
   hideModal?: () => void;
 }) => {
@@ -109,114 +112,89 @@ const Drawer = ({
   const recentAndFavoriteUserList =
     recentAndFavoriteDate?.getAllRecentAndFavoriteUsers;
 
+  const handleContactClick = (user: any) => {
+    if (user?._id !== userId && !startConversationLoading) {
+      startConversation([user?._id!]);
+    }
+  };
+
   return (
-    <section className={styles.drawer} style={containerStyle}>
-      <header className={styles.drawer__header}>
-        <div className="flex items-center">
-          <Icon icon={faAddressBook} size={21} />
-          <h2>Quick Contact</h2>
-        </div>
-        {isMobileView && (
-          <IconButton
-            size={24}
-            iconSize={16}
-            variant="gray"
-            iconColor="gray"
-            icon={faTimes}
-            onClick={hideModal}
-          />
-        )}
-      </header>
+    <NavigationContainer>
+      <NavigationHeader
+        title="Quick Contact"
+        icon={faAddressBook}
+        showCloseButton={isMobileView}
+        onClose={hideModal}
+      />
 
-      <h3 className={styles.drawer__title}>
-        Recent <Icon icon={faClock} />
-      </h3>
-      <ul className={styles.drawer__menu}>
-        {loading ? (
-          <Skeletons />
-        ) : (
-          recentAndFavoriteUserList?.recentUsers.map((user) => {
-            return (
-              <TippyTooltip
-                key={user?._id}
-                content={
-                  user?._id === userId ? null : (
-                    <UserPopupMenu userInfo={user} />
-                  )
-                }
-                interactive={true}
-              >
-                <li>
-                  <Avatar
-                    // statusPosition="top-right"
+      {/* Recent Contacts Section */}
+      <NavigationSection title="Recent" icon={faClock}>
+        <NavigationList>
+          {loading ? (
+            <Skeletons />
+          ) : (
+            recentAndFavoriteUserList?.recentUsers.map((user) => (
+              <li key={user?._id}>
+                <TippyTooltip
+                  content={
+                    user?._id === userId ? null : (
+                      <UserPopupMenu userInfo={user} />
+                    )
+                  }
+                  interactive={true}
+                >
+                  <ContactNavigationItem
+                    avatarSrc={user?.image || ""}
                     status={status[user._id]?.online ? "online" : "offline"}
-                    src={user?.image}
-                    avatarClick={() =>
-                      user?._id !== userId && startConversation([user?._id!])
-                    }
-                    className="cursor-pointer"
+                    name={getUserName(user)}
+                    isInMeet={status[user._id]?.isInMeet}
+                    meetIcon={faWifi}
+                    meetIconColor="var(--color-accepted)"
+                    onClick={() => handleContactClick(user)}
                   />
+                </TippyTooltip>
+              </li>
+            ))
+          )}
+        </NavigationList>
+      </NavigationSection>
 
-                  <span> {getUserName(user)}</span>
-                  {status[user._id]?.isInMeet && (
-                    <Icon
-                      icon={faWifi}
-                      size={16}
-                      color="var(--color-accepted)"
-                      style={{ transform: "rotate(45deg)" }}
-                      className="mr-1"
-                    />
-                  )}
-                </li>
-              </TippyTooltip>
-            );
-          })
-        )}
-      </ul>
-      <h3 className={styles.drawer__title}>
-        Favorite <Icon icon={faStar} />
-      </h3>
-      <ul className={styles.drawer__menu}>
-        {loading ? (
-          <Skeletons />
-        ) : (
-          recentAndFavoriteUserList?.favoriteUsers.map((user) => {
-            return (
-              <TippyTooltip
-                key={user?._id}
-                content={
-                  user?._id === userId ? null : (
-                    <UserPopupMenu userInfo={user} />
-                  )
-                }
-                interactive={true}
-              >
-                <li>
-                  <Avatar
-                    // statusPosition="top-right"
+      {/* Favorite Contacts Section */}
+      <NavigationSection title="Favorite" icon={faStar}>
+        <NavigationList>
+          {loading ? (
+            <Skeletons />
+          ) : (
+            recentAndFavoriteUserList?.favoriteUsers.map((user) => (
+              <li key={user?._id}>
+                <TippyTooltip
+                  content={
+                    user?._id === userId ? null : (
+                      <UserPopupMenu userInfo={user} />
+                    )
+                  }
+                  interactive={true}
+                >
+                  <ContactNavigationItem
+                    avatarSrc={user?.image || ""}
                     status={status[user._id] ? "online" : "offline"}
-                    src={user?.image}
-                  />{" "}
-                  <span> {getUserName(user)}</span>
-                  {status[user?._id]?.isInMeet && (
-                    <Icon
-                      icon={faWifi}
-                      size={16}
-                      color="var(--color-accepted)"
-                      style={{ transform: "rotate(45deg)" }}
-                      className="mr-1"
-                    />
-                  )}
-                </li>
-              </TippyTooltip>
-            );
-          })
-        )}
-      </ul>
-    </section>
+                    name={getUserName(user)}
+                    isInMeet={status[user?._id]?.isInMeet}
+                    meetIcon={faWifi}
+                    meetIconColor="var(--color-accepted)"
+                    onClick={() => handleContactClick(user)}
+                  />
+                </TippyTooltip>
+              </li>
+            ))
+          )}
+        </NavigationList>
+      </NavigationSection>
+    </NavigationContainer>
   );
 };
 
+// Skeleton Components
 const Skeletons = () => {
   return [1, 2, 3, 4].map((num) => (
     <div key={num} className={styles.linkSkeleton}>
