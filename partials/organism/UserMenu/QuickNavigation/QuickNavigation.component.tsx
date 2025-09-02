@@ -16,7 +16,6 @@ import { GET_ALL_RECENT_SPACES } from "@graphql/space.graphql";
 import { SPACE_ICON } from "data/spaces";
 import { EntityEnum } from "../../../../types/server/graphql";
 import { faDoorOpen, faTimes } from "@fortawesome/pro-light-svg-icons";
-import Link from "next/link";
 import { useTenant } from "context/Tenant.context";
 import routes from "routes";
 import { GET_ALL_FAVOURITES } from "@graphql/component/Favourite.graphql";
@@ -28,16 +27,19 @@ import { useParams, useRouter } from "next/navigation";
 import { MyActiveMeetupResponse } from "@av-meetup-core/types";
 import { AVMeetupType } from "@av-meetup-core/enums/meetup-type";
 import { meetIcon } from "utils/meetup/meetupFilter";
-import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 import useJoinMeetup from "app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 import notification from "library/notification";
-import useNavigation from "hooks/useNavigation";
 import { useMeetupContext } from "context/Meetup.context";
-import { faRecordVinyl, faXmark } from "@fortawesome/pro-regular-svg-icons";
-import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { useSecureNavigation } from "hooks/interface/useSecureNavigation";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { slugToTitle } from "utils/string/slugToTitle";
+
+// Import reusable navigation components
+import {
+  NavigationContainer,
+  NavigationHeader,
+  NavigationSection,
+  NavigationItem,
+  NavigationList,
+  MeetupNavigationItem,
+} from "./components";
 
 const QuickNavigation = ({
   iconButtonProps,
@@ -57,8 +59,7 @@ const QuickNavigation = ({
           show={showNavigation}
           hideModal={() => setShowNavigation(false)}
         >
-          <Drawer
-            containerStyle={{ boxShadow: "none" }}
+          <QuickNavigationContent
             isMobileView={true}
             hideModal={() => setShowNavigation(false)}
           />
@@ -76,12 +77,12 @@ const QuickNavigation = ({
       </>
     );
   }
+
   return (
     <Tippy
-      content={opened ? <Drawer /> : <></>}
+      content={opened ? <QuickNavigationContent /> : <></>}
       trigger="click"
       interactive
-      // onShown={() => setOpened(true)}
       onHide={() => setOpened(false)}
     >
       <IconButton
@@ -98,12 +99,11 @@ const QuickNavigation = ({
 
 export default QuickNavigation;
 
-const Drawer = ({
-  containerStyle = {},
+// Main Navigation Content Component
+const QuickNavigationContent = ({
   isMobileView = false,
   hideModal = () => {},
 }: {
-  containerStyle?: React.CSSProperties;
   isMobileView?: boolean;
   hideModal?: () => void;
 }) => {
@@ -111,13 +111,10 @@ const Drawer = ({
   const { space, room, meetup } = useParams();
   const spaceId = (space as string) || "";
   const roomId = (room as string) !== "room" ? (room as string) : "";
-  const meetupId = (meetup as string) !== "meetup" ? (meetup as string) : "";
-
   const { service, actions, state } = useMeetup();
-  const navigate = useNavigation();
   const router = useRouter();
-  const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
-  const { updateUserMeetupStatus, switchingMeetup } = useMeetupContext();
+
+  const { switchingMeetup } = useMeetupContext();
   const [currentJoinMeetup, setCurrentJoinMeetup] = useState<string>("");
   const [getMyActiveMeetupsLoading, setGetMyActiveMeetupsLoading] =
     useState(false);
@@ -126,7 +123,23 @@ const Drawer = ({
     loading: meetupJoinLoading,
     handleRedirect,
   } = useJoinMeetup();
-  const { navigateWithAccessCheck, isNavigating } = useSecureNavigation();
+
+  const changePermalinkTitle = useCallback(
+    (
+      meetupTitle: string,
+      spaceUnderMeetup?: string,
+      roomUnderMeetup?: string,
+    ) => {
+      let title = meetupTitle?.split("-")[0] || "Instant Meeting";
+      if (roomUnderMeetup) {
+        title = `${roomUnderMeetup} - ${title}`;
+      } else {
+        title = `${spaceUnderMeetup} - ${title}`;
+      }
+      return title;
+    },
+    [],
+  );
 
   const handleKickTheMeetupParticipant = useCallback(
     async (meetupId: string) => {
@@ -138,7 +151,7 @@ const Drawer = ({
         console.log({ response });
         setCurrentJoinMeetup("");
         notification("success", "Left the meetup successfully !!!");
-        if (meetup === meetupId) {
+        if (state.meetupId === meetupId) {
           handleRedirect();
         }
       } catch (error) {
@@ -173,7 +186,7 @@ const Drawer = ({
     const isActiveMeetup = joinMeetupId === state.meetupId;
 
     if (!joinMeetupId) return notification("error", "No meetup found !!!");
-    // Construct the target route
+
     let streamRoute = "";
     streamRoute = `/${tenant}/${meetupSpaceId}/${routes.library.meetups}/${joinMeetupId}/${routes.library.stream}`;
     if (meetupRoomId) {
@@ -190,7 +203,6 @@ const Drawer = ({
       await handleJoinMeetup(joinMeetupId);
       console.log("Called after join meetup");
 
-      // updateUserMeetupStatus({ isPreviewed: true, isJoined: true });
       setCurrentJoinMeetup("");
       router.push(streamRoute);
     } catch (error) {
@@ -205,6 +217,7 @@ const Drawer = ({
   useEffect(() => {
     handleGetMyActiveMeetups();
   }, []);
+
   const { data: recent, loading: recentsLoading } = useQuery(
     GET_ALL_RECENT_SPACES,
     {
@@ -217,6 +230,7 @@ const Drawer = ({
       fetchPolicy: "cache-and-network",
     },
   );
+
   const { data: favourites, loading: favouritesLoading } = useQuery(
     GET_ALL_FAVOURITES,
     {
@@ -231,159 +245,119 @@ const Drawer = ({
   );
 
   const loading = recentsLoading || favouritesLoading;
+
   return (
-    <section className={styles.drawer} style={containerStyle}>
-      <header className={styles.drawer__header}>
-        <div className="flex items-center">
-          <Icon icon={faLocationDot} size={21} />
-          <h2>Quick Nav</h2>
-        </div>
-        {isMobileView && (
-          <IconButton
-            size={24}
-            iconSize={16}
-            variant="gray"
-            iconColor="gray"
-            icon={faTimes}
-            onClick={hideModal}
-          />
-        )}
-      </header>
+    <NavigationContainer>
+      <NavigationHeader
+        title="Quick Nav"
+        icon={faLocationDot}
+        showCloseButton={isMobileView}
+        onClose={hideModal}
+      />
+
+      {/* Active Meetups Section */}
       {switchingMeetup.myActiveMeetups.length > 0 && (
-        <h3 className={styles.drawer__title}>
-          Active Meetups <Icon icon={faWebcam} />
-        </h3>
-      )}
-      <ul className={["mt-2", styles.drawer__menu].join(" ")}>
-        {getMyActiveMeetupsLoading ? (
-          <SkeletonsMyActiveMeetups />
-        ) : (
-          switchingMeetup.myActiveMeetups.map((meetup) => (
-            <li key={meetup.id}>
-              <div
-                className={`flex items-center gap-2 justify-between  ${
-                  currentJoinMeetup === meetup.id
-                    ? "cursor-not-allowed opacity-50"
-                    : ""
-                }`}
-                //href={`/${tenant}/${meetup.spaceId}/${routes.library.meetups}/${meetup.id}/${routes.library.stream}`}
-                //onClick={() => handleJoinMeet(meetup)}
-              >
-                <div
-                  className="flex items-center gap-2 cursor-pointer"
-                  onClick={() => handleJoinMeet(meetup)}
-                >
-                  <Icon
-                    size={16}
+        <NavigationSection title="Active Meetups" icon={faWebcam}>
+          <NavigationList spacing="tight">
+            {getMyActiveMeetupsLoading ? (
+              <SkeletonsMyActiveMeetups />
+            ) : (
+              switchingMeetup.myActiveMeetups.map((meetup) => (
+                <li key={meetup.id}>
+                  <MeetupNavigationItem
                     icon={meetIcon(meetup.type as AVMeetupType)}
-                    color="primary"
-                  />{" "}
-                  <span className="w-[150px] truncate">
-                    {meetup?.type === AVMeetupType.Permalink
-                      ? changeMeetupPermalinkTitle(
-                          meetup?.title,
-                          slugToTitle(meetup.spaceId as string),
-                          slugToTitle(meetup.roomId as string),
-                        )
-                      : meetup?.title}
-                  </span>
-                </div>
-                <div className="flex items-center justify-center gap-2">
-                  {currentJoinMeetup === meetup.id ? (
-                    <Spinner size={16} variant="primary" />
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <FontAwesomeIcon
-                        icon={faRecordVinyl}
-                        style={{
-                          color: meetup?.isPaused
-                            ? "var(--color-pending)"
-                            : "var(--color-accepted)",
-                        }}
-
-                        // size={16}
-                      />
-                      <FontAwesomeIcon
-                        icon={faXmark}
-                        style={{ color: "var(--color-default)" }}
-                        // size={16}
-                        className="cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleKickTheMeetupParticipant(meetup.id || "");
-                        }}
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-            </li>
-          ))
-        )}
-      </ul>
-
-      <ul className={["mt-2", styles.drawer__menu].join(" ")}>
-        <li style={{ fontWeight: 500 }}>
-          <Link href={`/${tenant}/map`}>
-            <Icon icon={faDoorOpen} size={20} />
-            Spaces Map
-          </Link>
-        </li>
-      </ul>
-      <h3 className={styles.drawer__title}>
-        Recent <Icon icon={faClock} />
-      </h3>
-      <ul className={styles.drawer__menu}>
-        {loading ? (
-          <Skeletons />
-        ) : (
-          recent?.getAllRecentEntities.spaces.map((space) => {
-            const isRoom = space.entityType === EntityEnum.Room;
-            const url = isRoom
-              ? `/${tenant}/${space.space?.slug}/${routes.library.rooms}/${space.slug}/${routes.library.participants}`
-              : `/${tenant}/${space.slug}/${routes.library.participants}`;
-            return (
-              <li key={space._id}>
-                <Link href={url}>
-                  <Icon
-                    className={styles.link__icon}
-                    icon={isRoom ? faDoorOpen : SPACE_ICON[space.spaceType!]}
-                    size={20}
+                    title={
+                      meetup?.type === AVMeetupType.Permalink
+                        ? changePermalinkTitle(
+                            meetup?.title,
+                            meetup.spaceName,
+                            meetup.roomName,
+                          )
+                        : meetup?.title
+                    }
+                    isPaused={meetup?.isPaused || false}
+                    isActive={meetup.id === state.meetupId}
+                    loading={currentJoinMeetup === meetup.id}
+                    onJoin={() => handleJoinMeet(meetup)}
+                    onLeave={() =>
+                      handleKickTheMeetupParticipant(meetup.id || "")
+                    }
                   />
+                </li>
+              ))
+            )}
+          </NavigationList>
+        </NavigationSection>
+      )}
+
+      {/* Spaces Map Section */}
+      <NavigationSection
+        title="Quick Access"
+        icon={faDoorOpen}
+        showTitle={false}
+      >
+        <NavigationList spacing="tight">
+          <li>
+            <NavigationItem icon={faDoorOpen} href={`/${tenant}/map`}>
+              Spaces Map
+            </NavigationItem>
+          </li>
+        </NavigationList>
+      </NavigationSection>
+
+      {/* Recent Spaces Section */}
+      <NavigationSection title="Recent" icon={faClock}>
+        <NavigationList>
+          {loading ? (
+            <Skeletons />
+          ) : (
+            recent?.getAllRecentEntities.spaces.map((space) => {
+              const isRoom = space.entityType === EntityEnum.Room;
+              const url = isRoom
+                ? `/${tenant}/${space.space?.slug}/${routes.library.rooms}/${space.slug}/${routes.library.participants}`
+                : `/${tenant}/${space.slug}/${routes.library.participants}`;
+              return (
+                <li key={space._id}>
+                  <NavigationItem
+                    icon={isRoom ? faDoorOpen : SPACE_ICON[space.spaceType!]}
+                    href={url}
+                  >
+                    {space.name}
+                  </NavigationItem>
+                </li>
+              );
+            })
+          )}
+        </NavigationList>
+      </NavigationSection>
+
+      {/* Favorites Section */}
+      <NavigationSection title="Favorite" icon={faStar}>
+        <NavigationList>
+          {loading ? (
+            <Skeletons />
+          ) : (
+            favourites?.getAllFavoriteEntities.entities.map((space) => (
+              <li key={space._id}>
+                <NavigationItem
+                  icon={
+                    space.entityType === EntityEnum.Room
+                      ? faDoorOpen
+                      : SPACE_ICON[space.spaceType!]
+                  }
+                >
                   {space.name}
-                </Link>
+                </NavigationItem>
               </li>
-            );
-          })
-        )}
-      </ul>
-      <h3 className={styles.drawer__title}>
-        Favorite <Icon icon={faStar} />
-      </h3>
-      <ul className={styles.drawer__menu}>
-        {loading ? (
-          <Skeletons />
-        ) : (
-          favourites?.getAllFavoriteEntities.entities.map((space) => (
-            <li key={space._id}>
-              <Icon
-                className={styles.link__icon}
-                icon={
-                  space.entityType === EntityEnum.Room
-                    ? faDoorOpen
-                    : SPACE_ICON[space.spaceType!]
-                }
-                size={20}
-              />
-              {space.name}
-            </li>
-          ))
-        )}
-      </ul>
-    </section>
+            ))
+          )}
+        </NavigationList>
+      </NavigationSection>
+    </NavigationContainer>
   );
 };
 
+// Skeleton Components
 const Skeletons = () => {
   return [1, 2, 3, 4].map((num) => (
     <div key={num} className={styles.linkSkeleton}>
@@ -394,6 +368,7 @@ const Skeletons = () => {
     </div>
   ));
 };
+
 const SkeletonsMyActiveMeetups = () => {
   return [1, 2].map((num) => (
     <div key={num} className={styles.linkSkeleton}>
