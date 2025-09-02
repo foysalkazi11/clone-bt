@@ -285,10 +285,10 @@ const Layout = () => {
       </div>
     );
   }
-  console.log({
-    localParticipantMeetup: state.localParticipant,
-    remoteParticipantMeetup: state.remoteParticipant,
-  });
+  // console.log({
+  //   localParticipantMeetup: state.localParticipant,
+  //   remoteParticipantMeetup: state.remoteParticipant,
+  // });
 
   return (
     <div
