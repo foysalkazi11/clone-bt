@@ -2,20 +2,28 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton, {
   IconButtonProps,
 } from "@atomic/ui/button/icon/IconButton.component";
-import { faBell } from "@fortawesome/pro-solid-svg-icons";
+import { faBell, faPlayCircle } from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
 import React, { useState } from "react";
 import styles from "./NotificationMenu.module.scss";
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
-import { faEllipsisV, faPlayCircle } from "@fortawesome/pro-regular-svg-icons";
+import { faEllipsisV } from "@fortawesome/pro-regular-svg-icons";
 import Notification from "./partials/Meetup";
 import { INotification, useNotifications } from "context/Notifications.Context";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Modal from "@atomic/molecules/Modal/Modal.component";
-import { faTimes } from "@fortawesome/pro-light-svg-icons";
+
+// Import reusable navigation components
+import {
+  NavigationContainer,
+  NavigationHeader,
+  NavigationSection,
+  NavigationList,
+  NotificationNavigationItem,
+} from "../UserMenu/QuickNavigation/components";
 
 const NotificationMenu = ({
   iconButtonProps,
@@ -27,6 +35,7 @@ const NotificationMenu = ({
   const [opened, setOpened] = useState(false);
   const isMd = useMediaQuery("md");
   const [showNotifications, setShowNotifications] = useState(false);
+
   if (isMd) {
     return (
       <>
@@ -36,10 +45,9 @@ const NotificationMenu = ({
           show={showNotifications}
           hideModal={() => setShowNotifications(false)}
         >
-          <Drawer
+          <NotificationContent
             notifications={notifications}
             newCount={newCount}
-            containerStyle={{ boxShadow: "none" }}
             isMobileView={true}
             hideModal={() => setShowNotifications(false)}
           />
@@ -58,9 +66,15 @@ const NotificationMenu = ({
       </>
     );
   }
+
   return (
     <Tippy
-      content={<Drawer notifications={notifications} newCount={newCount} />}
+      content={
+        <NotificationContent
+          notifications={notifications}
+          newCount={newCount}
+        />
+      }
       trigger="click"
       inlinePositioning
       maxWidth={450}
@@ -84,91 +98,101 @@ const NotificationMenu = ({
 
 export default NotificationMenu;
 
-const Drawer = ({
+// Main Notification Content Component
+const NotificationContent = ({
   notifications,
   newCount,
-  containerStyle = {},
   isMobileView = false,
   hideModal = () => {},
 }: {
   notifications: INotification[];
   newCount: number;
-  containerStyle?: React.CSSProperties;
   isMobileView?: boolean;
   hideModal?: () => void;
 }) => {
   const [filter, setFilter] = React.useState("all");
 
+  const filteredNotifications = React.useMemo(() => {
+    switch (filter) {
+      case "important":
+        return notifications.filter((n) => n.priority === "high");
+      case "unread":
+        return notifications.filter((n) => !n.read_status);
+      case "read":
+        return notifications.filter((n) => n.read_status);
+      default:
+        return notifications;
+    }
+  }, [notifications, filter]);
+
   return (
-    <section className={styles.drawer} style={containerStyle}>
-      {isMobileView ? (
-        <div className={`${styles.drawer__headerMobile} flex flex-col `}>
-          <div className="flex items-center justify-between py-4">
-            <h2>
-              <Icon icon={faBell} size={21} className="mr-2" />
-              Notifications
-              <span>{newCount} New</span>
-            </h2>
-            <IconButton
-              size={24}
-              iconSize={16}
-              variant="gray"
-              iconColor="gray"
-              icon={faTimes}
-              onClick={hideModal}
-            />
-          </div>
-          <div className={styles.drawer__actionMobile}>
-            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              <option value="all">All</option>
-              <option value="important">Important</option>
-              <option value="unread">Unread</option>
-              <option value="read">Read</option>
-            </select>
-            <Menu
-              items={[
-                { title: "Clear All" },
-                { title: "Mark All Read" },
-                { title: "Settings" },
-              ]}
-            >
-              <IconButton icon={faEllipsisV} />
-            </Menu>
-          </div>
+    <NavigationContainer minWidth="20rem" maxHeight="70vh">
+      <NavigationHeader
+        title={`Notifications ${newCount > 0 ? `(${newCount} New)` : ""}`}
+        icon={faBell}
+        showCloseButton={isMobileView}
+        onClose={hideModal}
+      />
+
+      {/* Filter Controls for Mobile */}
+      {isMobileView && (
+        <div className={styles.mobileFilters}>
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className={styles.filterSelect}
+          >
+            <option value="all">All</option>
+            <option value="important">Important</option>
+            <option value="unread">Unread</option>
+            <option value="read">Read</option>
+          </select>
+          <Menu
+            items={[
+              { title: "Clear All" },
+              { title: "Mark All Read" },
+              { title: "Settings" },
+            ]}
+          >
+            <IconButton icon={faEllipsisV} />
+          </Menu>
         </div>
-      ) : (
-        <header className={styles.drawer__header}>
-          <h2>
-            <Icon icon={faBell} size={21} className="mr-2" />
-            Notifications
-            <span>{newCount} New</span>
-          </h2>
-        </header>
       )}
 
-      <h3 className={styles.notifications__title}>Today</h3>
-      <ul className={styles.notifications__list}>
-        {notifications.map((notification) => (
-          <Notification
-            key={notification?._id || Math.random()}
-            icon={faPlayCircle}
-            title={
-              notification?.title ? notification.title : "New Notification"
-            }
-            message={
-              notification?.message
-                ? notification.message
-                : "Please Check Bigtopa for more details"
-            }
-            time={parseISO(notification.timestamp)}
-            // action={notification.action}
-          />
-        ))}
-      </ul>
-    </section>
+      {/* Notifications Section */}
+      <NavigationSection title="Today" icon={faBell}>
+        <NavigationList>
+          {filteredNotifications.length > 0 ? (
+            filteredNotifications.map((notification) => (
+              <li key={notification?._id || Math.random()}>
+                <NotificationNavigationItem
+                  icon={faPlayCircle}
+                  title={notification?.title || "New Notification"}
+                  message={
+                    notification?.message ||
+                    "Please Check Bigtopa for more details"
+                  }
+                  time={parseISO(notification.timestamp)}
+                  isUnread={!notification.read_status}
+                  onClick={() => {
+                    // Handle notification click
+                    console.log("Notification clicked:", notification);
+                  }}
+                />
+              </li>
+            ))
+          ) : (
+            <li className={styles.emptyState}>
+              <p>No notifications to display</p>
+            </li>
+          )}
+        </NavigationList>
+      </NavigationSection>
+    </NavigationContainer>
   );
 };
 
+// Skeleton Components
 const Skeletons = () => {
   return [1, 2, 3, 4].map((num) => (
     <div key={num} className={styles.skeleton}>

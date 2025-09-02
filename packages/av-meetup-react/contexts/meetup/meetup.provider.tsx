@@ -2231,6 +2231,9 @@ export class MeetupProvider extends Component<
   private resetMeetupState() {
     console.log("🔄 Resetting meetup state for new session...");
 
+    // Clean up active media and connections before resetting state
+    this.cleanupActiveResources();
+
     // Reset all meetup-related state
     this.setState((prevState) => ({
       externalState: {
@@ -2264,12 +2267,64 @@ export class MeetupProvider extends Component<
     this.subjects.roomDisconnect.next("reset");
     this.dataChannel.reset();
 
-    // Close whisper room if exists
-    if (this.state.externalState.whisperRoom) {
-      this.state.externalState.whisperRoom.close();
+    console.log("✅ Meetup state reset complete");
+  }
+
+  private cleanupActiveResources() {
+    console.log("🧹 Cleaning up active resources...");
+
+    const { room, localTracks, isScreenShared, whisperRoom } =
+      this.state.externalState;
+
+    // Stop screen share if active
+    if (isScreenShared && room) {
+      console.log("🖥️ Stopping active screen share...");
+      try {
+        room.localParticipant.setScreenShareEnabled(false);
+      } catch (error) {
+        console.warn("Failed to stop screen share:", error);
+      }
     }
 
-    console.log("✅ Meetup state reset complete");
+    // Stop all local tracks properly
+    // if (localTracks.length > 0) {
+    //   console.log("🎬 Stopping local tracks...");
+    //   localTracks.forEach((track) => {
+    //     try {
+    //       if (track.mediaStreamTrack) {
+    //         track.mediaStreamTrack.stop();
+    //       }
+    //       track.stop();
+    //     } catch (error) {
+    //       console.warn("Error stopping track:", error);
+    //     }
+    //   });
+    // }
+
+    // Close whisper room if exists
+    // if (whisperRoom) {
+    //   console.log("🔇 Closing whisper room...");
+    //   try {
+    //     whisperRoom.close();
+    //   } catch (error) {
+    //     console.warn("Error closing whisper room:", error);
+    //   }
+    // }
+
+    // Disconnect from room if connected
+    if (room && room.state !== "disconnected") {
+      console.log("🚪 Disconnecting from room...");
+      try {
+        // Detach listeners first to prevent memory leaks
+        this.detachRoomListeners(room);
+        // Disconnect the room
+        room.disconnect(true);
+      } catch (error) {
+        console.warn("Error disconnecting room:", error);
+      }
+    }
+
+    console.log("✅ Resource cleanup complete");
   }
 
   private readonly actions: MeetupActions;

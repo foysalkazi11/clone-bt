@@ -148,6 +148,8 @@ export const GET_MY_ACTIVE_MEETUPS_GQL_SCHEMA = `
   recurring
   userId
   email
+  spaceName
+  roomName
 `.trim();
 
 export const PAST_MEETUP_GQL_SCHEMA = `
