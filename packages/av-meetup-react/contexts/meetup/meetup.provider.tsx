@@ -2312,17 +2312,17 @@ export class MeetupProvider extends Component<
     // }
 
     // Disconnect from room if connected
-    if (room && room.state !== "disconnected") {
-      console.log("🚪 Disconnecting from room...");
-      try {
-        // Detach listeners first to prevent memory leaks
-        this.detachRoomListeners(room);
-        // Disconnect the room
-        room.disconnect(true);
-      } catch (error) {
-        console.warn("Error disconnecting room:", error);
-      }
-    }
+    // if (room && room.state !== "disconnected") {
+    //   console.log("🚪 Disconnecting from room...");
+    //   try {
+    //     // Detach listeners first to prevent memory leaks
+    //     this.detachRoomListeners(room);
+    //     // Disconnect the room
+    //     room.disconnect(true);
+    //   } catch (error) {
+    //     console.warn("Error disconnecting room:", error);
+    //   }
+    // }
 
     console.log("✅ Resource cleanup complete");
   }
