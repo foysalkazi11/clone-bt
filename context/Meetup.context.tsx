@@ -637,58 +637,33 @@ const MeetupContextProvider: React.FC<{
     console.log({ removeMeetup: meetup });
   }, []);
 
-  const updateMeetup = React.useCallback(
-    (meetup: AVMeetup) => {
-      if (!meetup) return;
-      if (!meetup.id) return;
-      if (meetup.status === AVMeetupModeStatus.Closed) {
-        // Update pastMeetups
-        const isPastMeetupExist = pastMeetups.meetups.find(
-          (m) => m.id === meetup.id,
-        );
-        if (isPastMeetupExist) {
-          setPastMeetups((prev) => ({
-            ...prev,
-            meetups: prev.meetups.map((m) =>
+  const updateMeetup = React.useCallback((meetup: AVMeetup) => {
+    if (!meetup) return;
+    if (!meetup.id) return;
+    if (meetup.status === AVMeetupModeStatus.Closed) {
+      // Update pastMeetups
+
+      setPastMeetups((prev) => ({
+        ...prev,
+        meetups: prev.meetups.some((m) => m.id === meetup.id)
+          ? prev.meetups.map((m) =>
               m.id === meetup.id ? { ...m, ...meetup } : m,
-            ),
-          }));
-        } else {
-          setPastMeetups((prev) => ({
-            ...prev,
-            meetups: [meetup, ...prev.meetups],
-          }));
-        }
-      } else {
-        // Update currentMeetups
-        const isCurrentMeetupExist = currentMeetups.meetups.find(
-          (m) => m.id === meetup.id,
-        );
+            ) // already exists → no change
+          : [...prev.meetups, meetup], // append new meetup
+      }));
+    } else {
+      setCurrentMeetups((prev) => ({
+        ...prev, // keep loading & total unchanged
+        meetups: prev.meetups.some((m) => m.id === meetup.id)
+          ? prev.meetups.map((m) =>
+              m.id === meetup.id ? { ...m, ...meetup } : m,
+            ) // already exists → no change
+          : [...prev.meetups, meetup], // append new meetup
+      }));
+    }
 
-        setCurrentMeetups((prev) => {
-          const isCurrentMeetupExist = prev.meetups.find(
-            (m) => m.id === meetup.id,
-          );
-          if (isCurrentMeetupExist) {
-            return {
-              ...prev,
-              meetups: prev.meetups.map((meet) =>
-                meet?.id === meetup?.id ? { ...meet, ...meetup } : meet,
-              ),
-            };
-          } else {
-            return {
-              ...prev,
-              meetups: [meetup, ...prev.meetups],
-            };
-          }
-        });
-      }
-
-      console.log({ updateMeetup: meetup });
-    },
-    [currentMeetups.meetups, pastMeetups.meetups],
-  );
+    console.log({ updateMeetup: meetup });
+  }, []);
 
   const reminderMeetup = useCallback(
     (meetup: AVMeetup) => {
