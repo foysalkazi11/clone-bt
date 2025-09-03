@@ -128,6 +128,8 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           try {
             // Upload file
             const data = await uploadFile({ file });
+            console.log({ onContentsUpload: data });
+
             return {
               success: true,
               tempId,
@@ -344,10 +346,16 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
       const adminMessage =
         messageAsAdmin ||
         currentLibraryAccess?.isDirectAdmin !== RoleAccessEnum.Na;
+      const filteredContents = contents?.filter(
+        (content) => content?.url !== "",
+      );
+      if (!filteredContents?.length && !plainContent) {
+        return;
+      }
       onClick(
         {
           content: JSON.stringify(content),
-          files: contents,
+          files: filteredContents,
           linkUrls: parseLink(editor),
           mentions: parseMentions(content),
           isPrivate: privateMentions.length > 0,

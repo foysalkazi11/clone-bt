@@ -20,7 +20,7 @@ export async function uploadFile(args: UploadOptions) {
   });
   return {
     url: response.data.filePath || "",
-    thumbnail: response.data.thumbnail || "",
+    thumbnail: response.data.thumbnail || response.data.image || "",
     downloadPath: response.data.downloadPath || "",
     fileId: response.data.file_id || "",
   };
