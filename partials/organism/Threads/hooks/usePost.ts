@@ -78,6 +78,7 @@ const usePostMessage = (
     update(cache, { data }) {
       if (!data || !data?.createMessage) return;
       //addMessageToThread(cache, data?.createMessage);
+      console.log({ usePost: data?.createMessage });
       handleToUpdateCacheMessage(cache, data?.createMessage, variables);
     },
   });
