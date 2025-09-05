@@ -24,7 +24,7 @@ const removeTypenameAndId = (obj: any): any => {
     for (const key in obj) {
       if (
         key !== "__typename" &&
-        key !== "_id" &&
+        // key !== "_id" &&
         key !== "senderInfo" &&
         key !== "location" &&
         key !== "averageRatings" &&
@@ -42,6 +42,16 @@ const removeTypenameAndId = (obj: any): any => {
     return newObj;
   }
   return obj;
+};
+
+const processFilesForMutation = (files: any[]): any[] => {
+  if (!files || !Array.isArray(files)) return [];
+  return files.map((file) => {
+    const processedFile = removeTypenameAndId(file);
+    // Remove thumbnail field from files for mutation input
+    const { thumbnail, ...fileWithoutThumbnail } = processedFile;
+    return fileWithoutThumbnail;
+  });
 };
 
 interface IUsePost {
@@ -157,7 +167,7 @@ const usePostMessage = (
             input: {
               _id: editId,
               ...content,
-              files: removeTypenameAndId(content?.files),
+              files: processFilesForMutation(content?.files),
             },
           },
           // optimisticResponse: {
@@ -178,7 +188,7 @@ const usePostMessage = (
               meetId: meetId || "",
               personalMessageId: chat ? id : "",
               ...content,
-              files: content?.files,
+              files: processFilesForMutation(content?.files),
               messageAsAdmin: messageAsAdmin ?? false,
             },
           },

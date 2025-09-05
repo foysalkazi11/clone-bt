@@ -338,10 +338,21 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const onSubmit = async () => {
       if (!editor) return;
-      localStorage.removeItem("tiptap:" + draftKeys?.join(":"));
-
+      
       const content = editor.getJSON();
       const plainContent = editor.getText().trim();
+      
+      // Check if plainContent is empty and all files have empty URLs
+      const hasEmptyFiles = contents.every(file => !file.url);
+      const hasEmptyContent = !plainContent || plainContent.trim() === '';
+      
+      if (hasEmptyContent && hasEmptyFiles) {
+        console.log("Cannot send message: no content and no valid files");
+        return; // Don't send message if no content and no valid files
+      }
+      
+      localStorage.removeItem("tiptap:" + draftKeys?.join(":"));
+
       const privateMentions = parsePrivateMessages(content);
       const adminMessage =
         messageAsAdmin ||
