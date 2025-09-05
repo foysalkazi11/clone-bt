@@ -49,9 +49,7 @@ const processFilesForMutation = (files: any[]): any[] => {
   if (!files || !Array.isArray(files)) return [];
   return files.map((file) => {
     const processedFile = removeTypenameAndId(file);
-    // Remove thumbnail field from files for mutation input
-    const { thumbnail, ...fileWithoutThumbnail } = processedFile;
-    return fileWithoutThumbnail;
+    return processedFile;
   });
 };
 
