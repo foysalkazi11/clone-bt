@@ -343,7 +343,11 @@ const RoomAccordion = (space: MySpace) => {
                 SpaceAccessEnum.Private,
               title: room.name,
               icon: faDoorOpen,
-              link: `/rooms/${room.slug}/stream`,
+              link: navigate.toSpace({
+                space: space.slug,
+                page: routes.library.rooms,
+                extension: [room.slug, routes.library.stream],
+              }),
             }))
           : []
       }

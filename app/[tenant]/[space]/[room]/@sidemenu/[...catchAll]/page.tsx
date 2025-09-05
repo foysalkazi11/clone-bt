@@ -106,7 +106,7 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
       icon: faCircleUser,
       iconSolid: faCircleUserSolid,
     },
-    ...(isRoom
+    ...(isRoom || isHome
       ? []
       : [
           {
