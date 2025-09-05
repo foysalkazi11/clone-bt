@@ -35,7 +35,9 @@ const ContentPreview = (props: ContentPreviewProps) => {
     skip: !content._id,
 
     async onData({ data, client }) {
+      console.log({ useSubscription: data });
       const updatedContent = data.data?.onThumbnailUploadConfirmed;
+
       if (!updatedContent) return;
 
       const fileId = updatedContent?._id;

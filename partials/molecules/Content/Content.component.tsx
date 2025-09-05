@@ -15,9 +15,9 @@ const Content = (props: ContentProps) => {
   const { content, onViewContent } = props;
   const { _id, name, thumbnail, type, mediaType, url } = content;
   const { icon } = getImage(content);
-  const imageUrl = thumbnail || (type?.startsWith('image/') ? url : null);
+  const imageUrl = thumbnail || mediaType === MediaTypeEnum.Image ? url : null;
   const isLink = mediaType === MediaTypeEnum.Link;
-  
+
   // Hide content if there's no meaningful content to display
   if (!url) {
     return null;
