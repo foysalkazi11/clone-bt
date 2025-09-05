@@ -8084,6 +8084,7 @@ export type OnThumbnailUploadConfirmedSubscription = {
     name?: string | null;
     url?: string | null;
     image?: string | null;
+    thumbnail?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -27104,6 +27105,7 @@ export const OnThumbnailUploadConfirmedDocument = {
                 { kind: "Field", name: { kind: "Name", value: "name" } },
                 { kind: "Field", name: { kind: "Name", value: "url" } },
                 { kind: "Field", name: { kind: "Name", value: "image" } },
+                { kind: "Field", name: { kind: "Name", value: "thumbnail" } },
                 { kind: "Field", name: { kind: "Name", value: "downloadUrl" } },
                 { kind: "Field", name: { kind: "Name", value: "loading" } },
                 { kind: "Field", name: { kind: "Name", value: "type" } },
