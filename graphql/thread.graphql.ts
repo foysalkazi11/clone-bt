@@ -252,6 +252,7 @@ gql(`
     _id
     space
     content
+    plainContent
     createdAt
     mediaId
     blogId
