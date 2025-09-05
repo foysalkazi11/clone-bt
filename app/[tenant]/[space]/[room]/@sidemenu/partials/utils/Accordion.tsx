@@ -143,14 +143,7 @@ const Accordion = (props: AccordionProps) => {
                     {...menu}
                     isSubmenu
                     isPrivate={menu?.isPrivate}
-                    link={
-                      menu.link
-                        ? navigate.toSpace({
-                            keepContext: true,
-                            page: menu.link,
-                          })
-                        : ""
-                    }
+                    link={menu.link ? menu.link : ""}
                   />
                 </li>
               ))}

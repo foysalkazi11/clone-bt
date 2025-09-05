@@ -92,6 +92,7 @@ const RoomAccordion = ({ menu }: { menu: MenuItem }) => {
         spaceId: space.slug,
       },
     },
+    skip: space.slug === "home",
   });
 
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
