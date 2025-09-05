@@ -75,6 +75,7 @@ const RoomList = ({ showForm }: RoomListProps) => {
       input: { spaceId, filter: { searchTerm: query }, sortBy },
     },
     fetchPolicy: "cache-and-network",
+    // skip: spaceId === "home",
   });
   const [onRequestPrivate] = useMutation(SEND_JOIN_REQUEST);
   const [onCancelRequest] = useMutation(CANCEL_JOIN_REQUEST);
