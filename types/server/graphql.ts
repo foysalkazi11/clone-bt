@@ -2507,7 +2507,7 @@ export type MediaDataType = {
   groupIds?: Maybe<Array<BasicGroup>>;
   hasAccess?: Maybe<Scalars["Boolean"]["output"]>;
   hash?: Maybe<Scalars["String"]["output"]>;
-  image: Scalars["String"]["output"];
+  image?: Maybe<Scalars["String"]["output"]>;
   imageHash?: Maybe<Scalars["String"]["output"]>;
   imageMetaData?: Maybe<ImageMetaData>;
   linkMetaData?: Maybe<LinkMetaData>;
@@ -2557,7 +2557,7 @@ export type MediaFileInput = {
   fromMessage?: InputMaybe<Scalars["Boolean"]["input"]>;
   groupIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   hash?: InputMaybe<Scalars["String"]["input"]>;
-  image: Scalars["String"]["input"];
+  image?: InputMaybe<Scalars["String"]["input"]>;
   imageHash?: InputMaybe<Scalars["String"]["input"]>;
   imageMetaData?: InputMaybe<ImageMetaDataInput>;
   isAdminMessage?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -4483,7 +4483,9 @@ export type Query = {
   getApplicationBySlugForAdmin: Application;
   getApplicationSettingId: Scalars["String"]["output"];
   getBasicSpaceInfoById: BasicSpace;
+  getBasicSpaceInfoBySlug: BasicSpace;
   getBasicSpaceRoomById: SpaceRoom;
+  getBasicSpaceRoomBySlug: SpaceRoom;
   getBlogMuteStatus: Scalars["Boolean"]["output"];
   getBlogStatusInfo: BlogStatus;
   getBreadCrumb: BreadCrumb;
@@ -4498,6 +4500,7 @@ export type Query = {
   getMediaMuteStatus: Scalars["Boolean"]["output"];
   getMeetAccessStatus: SpaceCurrentStatus;
   getMeetUpList: Array<BasicMeetup>;
+  getMessageIdFromMediaId?: Maybe<Scalars["String"]["output"]>;
   getMuteStatus: MuteStatus;
   getMyAccessInfoGlobal: AccessControlType;
   getMySpaceEvents: Array<SimpleSpaceEvent>;
@@ -4933,8 +4936,16 @@ export type QueryGetBasicSpaceInfoByIdArgs = {
   spaceId: Scalars["ID"]["input"];
 };
 
+export type QueryGetBasicSpaceInfoBySlugArgs = {
+  spaceId: Scalars["String"]["input"];
+};
+
 export type QueryGetBasicSpaceRoomByIdArgs = {
   spaceRoomId: Scalars["ID"]["input"];
+};
+
+export type QueryGetBasicSpaceRoomBySlugArgs = {
+  input: SpaceRoomInput;
 };
 
 export type QueryGetBlogMuteStatusArgs = {
@@ -4979,6 +4990,10 @@ export type QueryGetMeetAccessStatusArgs = {
 
 export type QueryGetMeetUpListArgs = {
   input: GetMeetUpsInput;
+};
+
+export type QueryGetMessageIdFromMediaIdArgs = {
+  mediaId: Scalars["String"]["input"];
 };
 
 export type QueryGetMyAccessInfoGlobalArgs = {
@@ -5898,6 +5913,11 @@ export type SpaceRoom = {
   updatedAt: Scalars["AWSDateTime"]["output"];
 };
 
+export type SpaceRoomInput = {
+  spaceId: Scalars["String"]["input"];
+  spaceRoomId: Scalars["String"]["input"];
+};
+
 export type SpaceRoomPopulated = {
   __typename?: "SpaceRoomPopulated";
   _id: Scalars["ID"]["output"];
@@ -6510,12 +6530,13 @@ export type UpdateAnApplicationSettingForAdminInput = {
 export type UpdateFileInfoInput = {
   audioMetaData?: InputMaybe<AudioMetaDataInput>;
   fileMetaData?: InputMaybe<FileMetaDataInput>;
-  image: Scalars["String"]["input"];
+  image?: InputMaybe<Scalars["String"]["input"]>;
   imageMetaData?: InputMaybe<ImageMetaDataInput>;
   loading: Scalars["Boolean"]["input"];
   mediaId: Scalars["String"]["input"];
   mediaType: MediaTypeEnum;
   name: Scalars["String"]["input"];
+  thumbnail?: InputMaybe<Scalars["String"]["input"]>;
   type?: InputMaybe<Scalars["String"]["input"]>;
   /**  1 */
   url: Scalars["String"]["input"];
@@ -6544,6 +6565,7 @@ export type UpdatedMediaDataType = {
   createdAt?: Maybe<Scalars["String"]["output"]>;
   customThumbnail?: Maybe<Scalars["String"]["output"]>;
   description?: Maybe<Scalars["String"]["output"]>;
+  /**   author: Member */
   downloadUrl?: Maybe<Scalars["String"]["output"]>;
   fileMetaData?: Maybe<FileMetaData>;
   groupIds?: Maybe<Array<Group>>;
@@ -6572,7 +6594,6 @@ export type UpdatedMediaDataType = {
   spaceInfo?: Maybe<BasicSpace>;
   success?: Maybe<Scalars["Boolean"]["output"]>;
   tags?: Maybe<Array<Scalars["String"]["output"]>>;
-  /**   author: Member */
   thumbnail?: Maybe<Scalars["String"]["output"]>;
   title?: Maybe<Scalars["String"]["output"]>;
   totalRatings?: Maybe<Scalars["Float"]["output"]>;
@@ -7960,7 +7981,7 @@ export type ContentFragment = {
   _id: string;
   name: string;
   url: string;
-  image: string;
+  image?: string | null;
   downloadUrl?: string | null;
   loading?: boolean | null;
   type?: string | null;
@@ -8011,7 +8032,7 @@ export type ContentsQuery = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       mediaType: MediaTypeEnum;
@@ -8079,7 +8100,7 @@ export type GetContentQuery = {
     _id: string;
     name: string;
     url: string;
-    image: string;
+    image?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -8146,7 +8167,7 @@ export type DirectMessageFragmentFragment = {
     _id: string;
     name: string;
     url: string;
-    image: string;
+    image?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -8168,7 +8189,7 @@ export type DirectMessageFragmentFragment = {
     _id: string;
     name: string;
     url: string;
-    image: string;
+    image?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -8311,7 +8332,7 @@ export type DirectMessageFragment = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -8333,7 +8354,7 @@ export type DirectMessageFragment = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -8453,7 +8474,7 @@ export type DirectMessageFragment = {
     _id: string;
     name: string;
     url: string;
-    image: string;
+    image?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -8475,7 +8496,7 @@ export type DirectMessageFragment = {
     _id: string;
     name: string;
     url: string;
-    image: string;
+    image?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -8696,7 +8717,7 @@ export type AdminMessageQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -8718,7 +8739,7 @@ export type AdminMessageQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -8838,7 +8859,7 @@ export type AdminMessageQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -8860,7 +8881,7 @@ export type AdminMessageQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -9027,7 +9048,7 @@ export type DirectMessageQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -9049,7 +9070,7 @@ export type DirectMessageQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -9169,7 +9190,7 @@ export type DirectMessageQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -9191,7 +9212,7 @@ export type DirectMessageQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -9342,7 +9363,7 @@ export type PostDirectMessageMutation = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -9364,7 +9385,7 @@ export type PostDirectMessageMutation = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -9484,7 +9505,7 @@ export type PostDirectMessageMutation = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -9506,7 +9527,7 @@ export type PostDirectMessageMutation = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -9657,7 +9678,7 @@ export type OnDirectMessageSubscription = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -9679,7 +9700,7 @@ export type OnDirectMessageSubscription = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -9799,7 +9820,7 @@ export type OnDirectMessageSubscription = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -9821,7 +9842,7 @@ export type OnDirectMessageSubscription = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -11506,7 +11527,7 @@ export type UserMessagesQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -11528,7 +11549,7 @@ export type UserMessagesQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -11668,7 +11689,7 @@ export type UserMessagesQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -11690,7 +11711,7 @@ export type UserMessagesQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -12150,7 +12171,7 @@ export type MediaContentFragment = {
   description?: string | null;
   url: string;
   type?: string | null;
-  image: string;
+  image?: string | null;
   mediaType: MediaTypeEnum;
   hash?: string | null;
   thumbnail?: string | null;
@@ -12238,7 +12259,7 @@ export type MediaWithVersionFragment = {
     description?: string | null;
     url: string;
     type?: string | null;
-    image: string;
+    image?: string | null;
     mediaType: MediaTypeEnum;
     hash?: string | null;
     thumbnail?: string | null;
@@ -12560,7 +12581,7 @@ export type HubShelfContentQuery = {
         description?: string | null;
         url: string;
         type?: string | null;
-        image: string;
+        image?: string | null;
         mediaType: MediaTypeEnum;
         hash?: string | null;
         thumbnail?: string | null;
@@ -12676,7 +12697,7 @@ export type HubShelfContentGlobalQuery = {
         description?: string | null;
         url: string;
         type?: string | null;
-        image: string;
+        image?: string | null;
         mediaType: MediaTypeEnum;
         hash?: string | null;
         thumbnail?: string | null;
@@ -12787,7 +12808,7 @@ export type ShelfContentQuery = {
         description?: string | null;
         url: string;
         type?: string | null;
-        image: string;
+        image?: string | null;
         mediaType: MediaTypeEnum;
         hash?: string | null;
         thumbnail?: string | null;
@@ -12895,7 +12916,7 @@ export type CreateNewMediaDataMutation = {
         description?: string | null;
         url: string;
         type?: string | null;
-        image: string;
+        image?: string | null;
         mediaType: MediaTypeEnum;
         hash?: string | null;
         thumbnail?: string | null;
@@ -12992,7 +13013,7 @@ export type EditAMediaDataMutation = {
       description?: string | null;
       url: string;
       type?: string | null;
-      image: string;
+      image?: string | null;
       mediaType: MediaTypeEnum;
       hash?: string | null;
       thumbnail?: string | null;
@@ -13088,7 +13109,7 @@ export type EditMultipleMediaDataMutation = {
       description?: string | null;
       url: string;
       type?: string | null;
-      image: string;
+      image?: string | null;
       mediaType: MediaTypeEnum;
       hash?: string | null;
       thumbnail?: string | null;
@@ -13226,7 +13247,7 @@ export type MediaVersionQuery = {
       description?: string | null;
       url: string;
       type?: string | null;
-      image: string;
+      image?: string | null;
       mediaType: MediaTypeEnum;
       hash?: string | null;
       thumbnail?: string | null;
@@ -13322,7 +13343,7 @@ export type MediaVersionGlobalQuery = {
       description?: string | null;
       url: string;
       type?: string | null;
-      image: string;
+      image?: string | null;
       mediaType: MediaTypeEnum;
       hash?: string | null;
       thumbnail?: string | null;
@@ -13413,7 +13434,7 @@ export type GetAMediaDataQuery = {
     name: string;
     url: string;
     type?: string | null;
-    image: string;
+    image?: string | null;
     mediaType: MediaTypeEnum;
     linkType?: LinkTypeEnum | null;
     blogId?: string | null;
@@ -13632,7 +13653,7 @@ export type ShelfThumbnailsQuery = {
       mediaInfo?: {
         __typename?: "MediaDataType";
         name: string;
-        image: string;
+        image?: string | null;
         customThumbnail?: string | null;
         thumbnail?: string | null;
         _id: string;
@@ -15507,7 +15528,7 @@ export type SpaceMessageQuery = {
       mediaType: MediaTypeEnum;
       name: string;
       description?: string | null;
-      image: string;
+      image?: string | null;
       thumbnail?: string | null;
       customThumbnail?: string | null;
       linkType?: LinkTypeEnum | null;
@@ -15572,7 +15593,7 @@ export type SpaceMessageQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -15594,7 +15615,7 @@ export type SpaceMessageQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -15734,7 +15755,7 @@ export type SpaceMessageQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -15756,7 +15777,7 @@ export type SpaceMessageQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -15922,7 +15943,7 @@ export type SpaceMessageGlobalQuery = {
       mediaType: MediaTypeEnum;
       name: string;
       description?: string | null;
-      image: string;
+      image?: string | null;
       thumbnail?: string | null;
       customThumbnail?: string | null;
       linkType?: LinkTypeEnum | null;
@@ -15987,7 +16008,7 @@ export type SpaceMessageGlobalQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -16009,7 +16030,7 @@ export type SpaceMessageGlobalQuery = {
           _id: string;
           name: string;
           url: string;
-          image: string;
+          image?: string | null;
           downloadUrl?: string | null;
           loading?: boolean | null;
           type?: string | null;
@@ -16149,7 +16170,7 @@ export type SpaceMessageGlobalQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -16171,7 +16192,7 @@ export type SpaceMessageGlobalQuery = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -16355,7 +16376,7 @@ export type OnSpaceMessageSubscription = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -16377,7 +16398,7 @@ export type OnSpaceMessageSubscription = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -16517,7 +16538,7 @@ export type OnSpaceMessageSubscription = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -16539,7 +16560,7 @@ export type OnSpaceMessageSubscription = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -16718,7 +16739,7 @@ export type OnHubMessageSubscription = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -16740,7 +16761,7 @@ export type OnHubMessageSubscription = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -16880,7 +16901,7 @@ export type OnHubMessageSubscription = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -16902,7 +16923,7 @@ export type OnHubMessageSubscription = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -17015,6 +17036,15 @@ export type OnHubMessageSubscription = {
   } | null;
 };
 
+export type GetMessageIdFromMediaIdQueryVariables = Exact<{
+  mediaId: Scalars["String"]["input"];
+}>;
+
+export type GetMessageIdFromMediaIdQuery = {
+  __typename?: "Query";
+  getMessageIdFromMediaId?: string | null;
+};
+
 export type CreatePostMutationVariables = Exact<{
   input?: InputMaybe<MessageInput>;
 }>;
@@ -17080,7 +17110,7 @@ export type CreatePostMutation = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -17102,7 +17132,7 @@ export type CreatePostMutation = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -17242,7 +17272,7 @@ export type CreatePostMutation = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -17264,7 +17294,7 @@ export type CreatePostMutation = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -17442,7 +17472,7 @@ export type EditPostMutation = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -17464,7 +17494,7 @@ export type EditPostMutation = {
         _id: string;
         name: string;
         url: string;
-        image: string;
+        image?: string | null;
         downloadUrl?: string | null;
         loading?: boolean | null;
         type?: string | null;
@@ -17604,7 +17634,7 @@ export type EditPostMutation = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -17626,7 +17656,7 @@ export type EditPostMutation = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -17835,7 +17865,7 @@ export type MessageFragmentFragment = {
     _id: string;
     name: string;
     url: string;
-    image: string;
+    image?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -17857,7 +17887,7 @@ export type MessageFragmentFragment = {
     _id: string;
     name: string;
     url: string;
-    image: string;
+    image?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -18028,7 +18058,7 @@ export type MessageFragment = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -18050,7 +18080,7 @@ export type MessageFragment = {
       _id: string;
       name: string;
       url: string;
-      image: string;
+      image?: string | null;
       downloadUrl?: string | null;
       loading?: boolean | null;
       type?: string | null;
@@ -18186,7 +18216,7 @@ export type MessageFragment = {
     _id: string;
     name: string;
     url: string;
-    image: string;
+    image?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -18208,7 +18238,7 @@ export type MessageFragment = {
     _id: string;
     name: string;
     url: string;
-    image: string;
+    image?: string | null;
     downloadUrl?: string | null;
     loading?: boolean | null;
     type?: string | null;
@@ -48534,6 +48564,54 @@ export const OnHubMessageDocument = {
 } as unknown as DocumentNode<
   OnHubMessageSubscription,
   OnHubMessageSubscriptionVariables
+>;
+export const GetMessageIdFromMediaIdDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetMessageIdFromMediaId" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "mediaId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getMessageIdFromMediaId" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "mediaId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "mediaId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetMessageIdFromMediaIdQuery,
+  GetMessageIdFromMediaIdQueryVariables
 >;
 export const CreatePostDocument = {
   kind: "Document",

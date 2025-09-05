@@ -178,7 +178,7 @@ const usePostMessage = (
               meetId: meetId || "",
               personalMessageId: chat ? id : "",
               ...content,
-              files: removeTypenameAndId(content?.files),
+              files: content?.files,
               messageAsAdmin: messageAsAdmin ?? false,
             },
           },

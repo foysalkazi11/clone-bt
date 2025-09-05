@@ -240,6 +240,7 @@ type Documents = {
   "\n  query SpaceMessageGlobal(\n    $tenantId: String!\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n  ) {\n    listMessagesForSpaceGlobal(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        tenantId: $tenantId\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n": typeof types.SpaceMessageGlobalDocument;
   "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n": typeof types.OnSpaceMessageDocument;
   "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n": typeof types.OnHubMessageDocument;
+  "\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n": typeof types.GetMessageIdFromMediaIdDocument;
   "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n": typeof types.CreatePostDocument;
   "\n  mutation EditPost($input: EditMessageInput!) {\n    editAMessage(input: $input) {\n      ...Message\n    }\n  }\n": typeof types.EditPostDocument;
   "\n  mutation DeleteAMessage($messageId: String!) {\n    deleteAMessage(messageId: $messageId)\n  }\n": typeof types.DeleteAMessageDocument;
@@ -727,6 +728,8 @@ const documents: Documents = {
     types.OnSpaceMessageDocument,
   "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n":
     types.OnHubMessageDocument,
+  "\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n":
+    types.GetMessageIdFromMediaIdDocument,
   "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n":
     types.CreatePostDocument,
   "\n  mutation EditPost($input: EditMessageInput!) {\n    editAMessage(input: $input) {\n      ...Message\n    }\n  }\n":
@@ -2165,6 +2168,12 @@ export function gql(
 export function gql(
   source: "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n",
 ): (typeof documents)["\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n",
+): (typeof documents)["\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

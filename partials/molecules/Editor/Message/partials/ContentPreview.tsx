@@ -5,7 +5,7 @@ import styles from "../Message.module.scss";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { FILE_TYPE_ICONS } from "data/icons";
 import React from "react";
-import { useSubscription } from "@apollo/client";
+import { useLazyQuery, useQuery, useSubscription } from "@apollo/client";
 import { SUBSCRIBE_CONTENT_UPLOAD } from "@graphql/contents.graphql";
 import {
   ContentFragment,
@@ -14,6 +14,8 @@ import {
 } from "@type/graphql";
 import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
+import { removeImage } from "utils/image/removeImage";
+import { GET_MESSAGE_ID_BY_MEDIA_ID } from "@graphql/thread.graphql";
 
 interface ContentPreviewProps {
   content: ContentFragment;
@@ -23,30 +25,37 @@ interface ContentPreviewProps {
 }
 const ContentPreview = (props: ContentPreviewProps) => {
   const { content, setContents, onModal, onRemoveFile } = props;
-  //@ts-ignore
+  console.log({ content });
+  const [getMessageIdFromMediaId, { data: messageIdData }] = useLazyQuery(
+    GET_MESSAGE_ID_BY_MEDIA_ID,
+  );
+
   useSubscription(SUBSCRIBE_CONTENT_UPLOAD, {
     variables: { id: content._id },
     skip: !content._id,
 
-    onData({ data, client }) {
+    async onData({ data, client }) {
+      const updatedContent = data.data?.onThumbnailUploadConfirmed;
+      if (!updatedContent) return;
+
+      const fileId = updatedContent?._id;
       console.log({
-        onThumbnailUploadConfirmed: data.data?.onThumbnailUploadConfirmed,
+        fileId,
       });
+      if (!fileId) return;
 
-      // Get cache from client
-      const cache = client.cache;
+      try {
+        const getMessageIdFromMediaIdResponse = await getMessageIdFromMediaId({
+          variables: { mediaId: fileId },
+        });
+        const messageId =
+          getMessageIdFromMediaIdResponse?.data?.getMessageIdFromMediaId;
+        if (!messageId) return;
+        console.log({ messageId });
+        const cache = client.cache;
+        if (!cache) return;
 
-      // Update local state
-      setContents &&
-        setContents((prevContents) =>
-          prevContents.map((c) =>
-            c._id === content._id ? { ...c, loading: false } : c,
-          ),
-        );
-
-      //Update Apollo cache with the new thumbnail data
-      if (data.data?.onThumbnailUploadConfirmed) {
-        const thumbnailUrl = data.data.onThumbnailUploadConfirmed;
+        const thumbnailUrl = updatedContent.image;
         cache.modify({
           fields: {
             listMessagesForSpace: (
@@ -75,7 +84,21 @@ const ContentPreview = (props: ContentPreviewProps) => {
             },
           },
         });
+      } catch (error) {
+        console.log({ error });
       }
+
+      // Get cache from client
+
+      // Update local state
+      // setContents &&
+      //   setContents((prevContents) =>
+      //     prevContents.map((c) =>
+      //       c._id === content._id ? { ...c, loading: false } : c,
+      //     ),
+      //   );
+
+      //Update Apollo cache with the new thumbnail data
     },
 
     // onData({ data }) {
@@ -92,6 +115,18 @@ const ContentPreview = (props: ContentPreviewProps) => {
   });
   if (!content._id) return null;
   const { icon } = getImage(content);
+  const handleRemoveFile = async () => {
+    onRemoveFile && onRemoveFile(content);
+    try {
+      const response = await removeImage({
+        file_id: content._id,
+        file_path: content.url,
+      });
+      console.log({ file_removed_response: response });
+    } catch (error) {
+      console.log(error);
+    }
+  };
   return (
     <figure
       className={styles.files}
@@ -109,7 +144,7 @@ const ContentPreview = (props: ContentPreviewProps) => {
         <button
           title="Remove"
           className={styles.closebutton}
-          onClick={() => onRemoveFile(content)}
+          onClick={handleRemoveFile}
         >
           <Icon icon={faTimes} size={12} />
         </button>
