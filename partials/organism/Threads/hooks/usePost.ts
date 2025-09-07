@@ -24,7 +24,8 @@ const removeTypenameAndId = (obj: any): any => {
     for (const key in obj) {
       if (
         key !== "__typename" &&
-        key !== "_id" &&
+        key !== "image" &&
+        key !== "thumbnail" &&
         key !== "senderInfo" &&
         key !== "location" &&
         key !== "averageRatings" &&
@@ -46,11 +47,9 @@ const removeTypenameAndId = (obj: any): any => {
 
 const processFilesForMutation = (files: any[]): any[] => {
   if (!files || !Array.isArray(files)) return [];
-  return files.map(file => {
+  return files.map((file) => {
     const processedFile = removeTypenameAndId(file);
-    // Remove thumbnail field from files for mutation input
-    const { thumbnail, ...fileWithoutThumbnail } = processedFile;
-    return fileWithoutThumbnail;
+    return processedFile;
   });
 };
 

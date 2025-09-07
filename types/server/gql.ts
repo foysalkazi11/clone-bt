@@ -57,7 +57,7 @@ type Documents = {
   "\n  query GetUserAndGroupData($input: MentionListFilter!) {\n    getUserAndGroupData(input: $input) {\n      _id\n      isGroup\n      name\n      firstName\n      lastName\n    }\n  }\n": typeof types.GetUserAndGroupDataDocument;
   "\n  fragment Content on MediaDataType {\n    _id\n    name\n    url\n    image\n    downloadUrl\n    loading\n    type\n    mediaType\n    previewUrl\n    size\n    thumbnail\n    linkMetaData {\n      canEmbed\n      platform {\n        name\n        favicon\n      }\n    }\n  }\n": typeof types.ContentFragmentDoc;
   "\n  query Contents(\n    $limit: Int!\n    $space: String!\n    $room: String\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $chatId: String\n    $meetId: String\n  ) {\n    listUserFileBundle(\n      input: {\n        limit: $limit\n        space: $space\n        room: $room\n        chatId: $chatId\n        meetId: $meetId\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...Content\n        type\n        location\n        size\n        customThumbnail\n        linkType\n          blogId\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          name\n          slug\n          _id\n        }\n        senderInfo {\n          image\n          displayName\n          firstName\n          lastName\n          _id\n        }\n        previewUrl\n        createdAt\n        modifiedAt\n      }\n      nextToken\n    }\n  }\n": typeof types.ContentsDocument;
-  "\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n": typeof types.OnThumbnailUploadConfirmedDocument;
+  "\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      thumbnail\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n": typeof types.OnThumbnailUploadConfirmedDocument;
   "\n  query GetContent($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...Content\n    }\n  }\n": typeof types.GetContentDocument;
   "\n  fragment Chat on ChatInfo {\n    chatUserName\n    chatLogo\n    userList {\n      _id\n      displayName\n      email\n    }\n  }\n  fragment Conversation on ChatData {\n    _id\n    chatId\n    senderId\n    chatInfo {\n      ...Chat\n    }\n    plainContent\n    createdAt\n  }\n": typeof types.ChatFragmentDoc;
   "\n  fragment DirectMessageFragment on Message {\n    _id\n    content\n    createdAt\n    plainContent\n    files {\n      ...Content\n    }\n    links {\n      ...Content\n    }\n    meetInfo {\n      ...MeetupFragment\n    }\n    replySiblingParentId {\n      senderInfo {\n        displayName\n        lastName\n        firstName\n      }\n    }\n    emojis {\n      ...EmojiFragment\n    }\n    senderId\n    senderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inviteInfo {\n      status\n      inviteType\n    }\n    tenantId\n    parentId\n    totalReplies\n    chatId\n    chatInfo {\n      ...Chat\n    }\n    adminSenderInfo {\n      _id\n      displayName\n      lastName\n      firstName\n      image\n    }\n    inheritance @client {\n      source\n      link\n      breadcrumb\n    }\n  }\n  fragment DirectMessage on Message {\n    ...DirectMessageFragment\n    replies {\n      ...DirectMessageFragment\n    }\n  }\n": typeof types.DirectMessageFragmentFragmentDoc;
@@ -240,6 +240,7 @@ type Documents = {
   "\n  query SpaceMessageGlobal(\n    $tenantId: String!\n    $space: String!\n    $user: String\n    $nextToken: String\n    $prevToken: String\n    $order: MessageOrderType\n    $messageId: String\n    $room: String\n    $receiver: String\n    $mediaId: String\n    $parentId: String\n    $blogId: String\n    $meetId: String\n    $getPastMeetUp: Boolean\n    $meetFilter: MeetFilterInput\n    $hubMessageFilterType: HubMessageFilterTypeEnum\n  ) {\n    listMessagesForSpaceGlobal(\n      input: {\n        limit: 20\n        order: $order\n        space: $space\n        tenantId: $tenantId\n        userId: $user\n        nextToken: $nextToken\n        prevToken: $prevToken\n        messageId: $messageId\n        room: $room\n        receiverId: $receiver\n        mediaId: $mediaId\n        parentId: $parentId\n        blogId: $blogId\n        meetId: $meetId\n        getPastMeetUp: $getPastMeetUp\n        meetFilter: $meetFilter\n        hubMessageFilterType: $hubMessageFilterType\n      }\n    ) {\n      nextToken\n      prevToken\n      isFirstPage\n      blogInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        title\n        description\n      }\n      mediaInfo {\n        _id\n        averageRatings\n        myRating\n        ratingsCount\n        totalRatings\n        type\n        mediaType\n        name\n        \n        description\n        image\n        thumbnail\n        customThumbnail\n        linkType\n        previewUrl\n      }\n\n      items {\n        ...Message\n      }\n    }\n  }\n": typeof types.SpaceMessageGlobalDocument;
   "\n  subscription OnSpaceMessage($space: String, $tenantId: String!) {\n    onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n": typeof types.OnSpaceMessageDocument;
   "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n": typeof types.OnHubMessageDocument;
+  "\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n": typeof types.GetMessageIdFromMediaIdDocument;
   "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n": typeof types.CreatePostDocument;
   "\n  mutation EditPost($input: EditMessageInput!) {\n    editAMessage(input: $input) {\n      ...Message\n    }\n  }\n": typeof types.EditPostDocument;
   "\n  mutation DeleteAMessage($messageId: String!) {\n    deleteAMessage(messageId: $messageId)\n  }\n": typeof types.DeleteAMessageDocument;
@@ -361,7 +362,7 @@ const documents: Documents = {
     types.ContentFragmentDoc,
   "\n  query Contents(\n    $limit: Int!\n    $space: String!\n    $room: String\n    $nextToken: String\n    $sortBy: FileBundleSortEnum\n    $mediaType: MediaTypeEnum\n    $searchTerm: String\n    $fileType: String\n    $userId: String\n    $chatId: String\n    $meetId: String\n  ) {\n    listUserFileBundle(\n      input: {\n        limit: $limit\n        space: $space\n        room: $room\n        chatId: $chatId\n        meetId: $meetId\n        filter: {\n          mediaType: $mediaType\n          searchTerm: $searchTerm\n          fileType: $fileType\n          userId: $userId\n        }\n        sortBy: $sortBy\n        nextToken: $nextToken\n      }\n    ) {\n      mediaData {\n        ...Content\n        type\n        location\n        size\n        customThumbnail\n        linkType\n          blogId\n        spaceInfo {\n          name\n          slug\n          spaceType\n          _id\n        }\n        roomInfo {\n          name\n          slug\n          _id\n        }\n        senderInfo {\n          image\n          displayName\n          firstName\n          lastName\n          _id\n        }\n        previewUrl\n        createdAt\n        modifiedAt\n      }\n      nextToken\n    }\n  }\n":
     types.ContentsDocument,
-  "\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n":
+  "\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      thumbnail\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n":
     types.OnThumbnailUploadConfirmedDocument,
   "\n  query GetContent($mediaId: String!) {\n    getAMediaData(mediaId: $mediaId) {\n      ...Content\n    }\n  }\n":
     types.GetContentDocument,
@@ -727,6 +728,8 @@ const documents: Documents = {
     types.OnSpaceMessageDocument,
   "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n":
     types.OnHubMessageDocument,
+  "\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n":
+    types.GetMessageIdFromMediaIdDocument,
   "\n  mutation CreatePost($input: MessageInput) {\n    createMessage(input: $input) {\n      ...Message\n    }\n  }\n":
     types.CreatePostDocument,
   "\n  mutation EditPost($input: EditMessageInput!) {\n    editAMessage(input: $input) {\n      ...Message\n    }\n  }\n":
@@ -1071,8 +1074,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n",
-): (typeof documents)["\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n"];
+  source: "\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      thumbnail\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n",
+): (typeof documents)["\n  subscription OnThumbnailUploadConfirmed($id: ID!) {\n    onThumbnailUploadConfirmed(_id: $id) {\n      _id\n      name\n      url\n      image\n      thumbnail\n      downloadUrl\n      loading\n      type\n      mediaType\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -2165,6 +2168,12 @@ export function gql(
 export function gql(
   source: "\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n",
 ): (typeof documents)["\n  subscription OnHubMessage($chatId: String!, $tenantId: String!) {\n    onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {\n      ...Message\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n",
+): (typeof documents)["\n query GetMessageIdFromMediaId($mediaId: String!) {\n  getMessageIdFromMediaId(mediaId: $mediaId)\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
