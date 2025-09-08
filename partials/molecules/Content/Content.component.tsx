@@ -13,9 +13,14 @@ interface ContentProps {
 }
 const Content = (props: ContentProps) => {
   const { content, onViewContent } = props;
-  const { _id, name, thumbnail, type, mediaType, url } = content;
+  const { _id, name, thumbnail, type, mediaType, url, loading, image } =
+    content;
+  // console.log({ content });
+
   const { icon } = getImage(content);
-  const imageUrl = thumbnail ?? (mediaType.toUpperCase() === MediaTypeEnum.Image ? url : null); 
+  const imageUrl =
+    thumbnail ?? (mediaType.toUpperCase() === MediaTypeEnum.Image ? url : null);
+
   const isLink = mediaType === MediaTypeEnum.Link;
 
   // Hide content if there's no meaningful content to display
@@ -69,7 +74,14 @@ const Content = (props: ContentProps) => {
         )}
       </p>
       <figure key={_id} onClick={() => onViewContent(content)}>
-        {imageUrl && <img src={imageUrl} alt={name} />}
+        {imageUrl ? (
+          <img src={imageUrl} alt={name} />
+        ) : (
+          <img
+            src={"/assets/images/placeholder/view.png"}
+            alt={"placeholder image"}
+          />
+        )}
         <figcaption>
           <h6 className="line-clamp-2">{name}</h6>
         </figcaption>
