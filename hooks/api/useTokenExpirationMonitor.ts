@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
-import { validateToken, isTokenExpiringSoon } from "utils/auth/tokenValidation";
 import { attemptTokenRefresh } from "utils/auth/tokenRefresh";
-import { fetchAuthSession } from "aws-amplify/auth";
+// fetchAuthSession is now dynamically imported where needed
 
 interface UseTokenExpirationMonitorProps {
   onTokenExpired?: () => void;
@@ -11,6 +10,7 @@ interface UseTokenExpirationMonitorProps {
   checkInterval?: number; // in milliseconds - fallback if dynamic calculation fails
   enableAutoRefresh?: boolean; // whether to attempt token refresh before logout
   enableDynamicTiming?: boolean; // whether to use dynamic timing based on token expiry
+  enabled?: boolean; // whether to enable token monitoring at all (default: true)
 }
 
 export const useTokenExpirationMonitor = ({
@@ -19,6 +19,7 @@ export const useTokenExpirationMonitor = ({
   checkInterval = 30000, // 30 seconds default - fallback
   enableAutoRefresh = true, // enable auto refresh by default
   enableDynamicTiming = true, // enable dynamic timing by default
+  enabled = true, // enable monitoring by default
 }: UseTokenExpirationMonitorProps = {}) => {
   const router = useRouter();
   const { tenant } = useParams<{ tenant: string }>();
@@ -29,72 +30,23 @@ export const useTokenExpirationMonitor = ({
 
   /**
    * Calculate optimal check interval based on token expiration time
+   * Pure 20% of remaining token lifetime - no artificial boundaries
    */
   const calculateOptimalCheckInterval = useCallback((tokenExp: number): number => {
     const currentTime = Math.floor(Date.now() / 1000);
     const timeUntilExpiry = tokenExp - currentTime;
     
-    console.log(`🕐 Token expires in ${Math.floor(timeUntilExpiry / 60)} minutes (${timeUntilExpiry} seconds)`);
-    
-    // Return appropriate interval based on remaining time
-    if (timeUntilExpiry > 3600) {        // > 1 hour
-      console.log("⏰ Setting check interval to 5 minutes (token fresh)");
-      return 300000;                     // 5 minutes
-    } else if (timeUntilExpiry > 1800) { // > 30 minutes
-      console.log("⏰ Setting check interval to 2 minutes (token good)");
-      return 120000;                     // 2 minutes
-    } else if (timeUntilExpiry > 600) {  // > 10 minutes
-      console.log("⏰ Setting check interval to 1 minute (token aging)");
-      return 60000;                      // 1 minute
-    } else if (timeUntilExpiry > 300) {  // > 5 minutes
-      console.log("⏰ Setting check interval to 30 seconds (token expiring soon)");
-      return 30000;                      // 30 seconds
-    } else {                             // < 5 minutes
-      console.log("⏰ Setting check interval to 15 seconds (token critical)");
-      return 15000;                      // 15 seconds
+    if (timeUntilExpiry <= 0) {
+      return 1000; // 1 second
     }
+    
+    // Pure 20% of remaining time
+    const optimalInterval = Math.floor(timeUntilExpiry * 0.2 * 1000); // Convert to milliseconds
+    
+    return optimalInterval;
   }, []);
 
-  /**
-   * Get current token expiration time
-   */
-  const getTokenExpiration = useCallback(async (): Promise<number | null> => {
-    try {
-      const session = await fetchAuthSession();
-      const tokenExp = session?.tokens?.idToken?.payload?.exp as number;
-      
-      if (tokenExp) {
-        const expiryDate = new Date(tokenExp * 1000);
-        console.log(`🕐 Token expires at: ${expiryDate.toLocaleString()}`);
-        return tokenExp;
-      }
-      return null;
-    } catch (error) {
-      console.error("Error getting token expiration:", error);
-      return null;
-    }
-  }, []);
-
-  /**
-   * Update the check interval dynamically
-   */
-  const updateCheckInterval = useCallback(async () => {
-    if (!enableDynamicTiming) return;
-    
-    const tokenExp = await getTokenExpiration();
-    if (tokenExp) {
-      const newInterval = calculateOptimalCheckInterval(tokenExp);
-      
-      // Clear existing interval
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-      
-      // Set new interval
-      intervalRef.current = setInterval(checkTokenValidity, newInterval);
-      console.log(`🔄 Updated check interval to ${newInterval / 1000} seconds`);
-    }
-  }, [enableDynamicTiming, getTokenExpiration, calculateOptimalCheckInterval]);
+  // Removed getTokenExpiration function - now using TokenCacheManager.getTokenInfo()
 
   const checkTokenValidity = useCallback(async () => {
     if (isCheckingRef.current) return;
@@ -103,89 +55,122 @@ export const useTokenExpirationMonitor = ({
     const now = Date.now();
     const timeSinceLastCheck = now - lastCheckTimeRef.current;
     if (timeSinceLastCheck < 5000) {
-      console.log("🔄 Token check debounced (too soon since last check)");
       return;
     }
     
-    try {
-      isCheckingRef.current = true;
-      lastCheckTimeRef.current = now;
-      
-      // Use the utility function to validate the token
-      const tokenValidation = await validateToken();
-      
-      if (!tokenValidation.isValid || tokenValidation.isExpired) {
-        console.log("🔒 Token expired or invalid");
+    // Run token checks in background without blocking UI
+    Promise.resolve().then(async () => {
+      try {
+        isCheckingRef.current = true;
+        lastCheckTimeRef.current = now;
         
-        // Try to refresh token if auto refresh is enabled
-        if (enableAutoRefresh) {
-          console.log("🔄 Attempting token refresh before logout...");
-          const refreshSuccess = await attemptTokenRefresh(
-            (newTokens) => {
-              console.log("✅ Token refreshed successfully");
-              onTokenRefreshed?.(newTokens);
-              // Update check interval with new token expiration
-              updateCheckInterval();
-            },
-            () => {
-              console.log("❌ Token refresh failed, triggering logout");
-              onTokenExpired?.();
-            }
-          );
-          
-          if (refreshSuccess) {
-            return true; // Token was refreshed successfully
-          }
-        } else {
-          onTokenExpired?.();
-        }
-        return false;
-      }
-
-      // Check if token is expiring soon (within 5 minutes)
-      const isExpiringSoon = await isTokenExpiringSoon(300);
-      if (isExpiringSoon) {
-        console.log("🔒 Token expires soon");
+        // Use TokenCacheManager for smarter token checking
+        const { TokenCacheManager } = await import("utils/auth/tokenCacheManager");
+        const { fetchAuthSession } = await import("aws-amplify/auth");
         
-        // Try to refresh token if auto refresh is enabled
-        if (enableAutoRefresh) {
-          console.log("🔄 Attempting token refresh before expiry...");
-          const refreshSuccess = await attemptTokenRefresh(
-            (newTokens) => {
-              console.log("✅ Token refreshed successfully before expiry");
-              onTokenRefreshed?.(newTokens);
-              // Update check interval with new token expiration
-              updateCheckInterval();
-            },
-            () => {
-              console.log("❌ Token refresh failed, triggering logout");
+        // Get current session to initialize cache manager
+        const session = await fetchAuthSession();
+        const currentToken = session?.tokens?.idToken?.toString() || '';
+        const tokenCache = new TokenCacheManager(currentToken);
+        const tokenInfo = tokenCache.getTokenInfo();
+        
+        if (tokenInfo.isExpired) {
+          // Try to refresh token if auto refresh is enabled
+          if (enableAutoRefresh) {
+            // Run refresh in background without blocking
+            attemptTokenRefresh(
+              (newTokens) => {
+                onTokenRefreshed?.(newTokens);
+                // Update check interval with new token expiration
+                updateCheckInterval();
+              },
+              () => {
+                onTokenExpired?.();
+              }
+            ).catch((error) => {
               onTokenExpired?.();
-            }
-          );
-          
-          if (refreshSuccess) {
-            return true; // Token was refreshed successfully
+            });
+          } else {
+            onTokenExpired?.();
           }
-        } else {
-          onTokenExpired?.();
+          return false;
         }
-        return false;
-      }
 
-      return true;
-    } catch (error) {
-      console.error("Error checking token validity:", error);
-      // If we can't check the token, assume it's invalid
-      onTokenExpired?.();
-      return false;
-    } finally {
-      isCheckingRef.current = false;
-    }
+        // Check if token is expiring soon (within 5 minutes)
+        if (tokenInfo.isExpiringSoon) {
+          // Try to refresh token if auto refresh is enabled
+          if (enableAutoRefresh) {
+            // Run refresh in background without blocking
+            attemptTokenRefresh(
+              (newTokens) => {
+                onTokenRefreshed?.(newTokens);
+                // Update check interval with new token expiration
+                updateCheckInterval();
+              },
+              () => {
+                // Don't immediately logout for proactive refresh failures
+              }
+            ).catch((error) => {
+              // Silent error for proactive refresh
+            });
+          }
+          return false;
+        }
+
+        return true;
+      } catch (error) {
+        // If we can't check the token, assume it's invalid
+        onTokenExpired?.();
+        return false;
+      } finally {
+        isCheckingRef.current = false;
+      }
+    });
   }, [onTokenExpired]);
 
-  const handleWindowFocus = useCallback(() => {
-    console.log("🔄 Window focused, scheduling token check");
+  /**
+   * Update the check interval dynamically
+   */
+  const updateCheckInterval = useCallback(async () => {
+    if (!enableDynamicTiming) return;
     
+    try {
+      // Use TokenCacheManager for consistent token handling
+      const { TokenCacheManager } = await import("utils/auth/tokenCacheManager");
+      const { fetchAuthSession } = await import("aws-amplify/auth");
+      
+      // Get current session to initialize cache manager
+      const session = await fetchAuthSession();
+      const currentToken = session?.tokens?.idToken?.toString() || '';
+      
+      if (!currentToken) {
+        return;
+      }
+      
+      const tokenCache = new TokenCacheManager(currentToken);
+      const tokenInfo = tokenCache.getTokenInfo();
+      
+      if (tokenInfo.expiresAt) {
+        const newInterval = calculateOptimalCheckInterval(tokenInfo.expiresAt);
+        
+        // Clear existing interval
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+        
+        // Set new interval
+        intervalRef.current = setInterval(checkTokenValidity, newInterval);
+      }
+    } catch (error) {
+      // Fallback to default interval
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+      intervalRef.current = setInterval(checkTokenValidity, checkInterval);
+    }
+  }, [enableDynamicTiming, calculateOptimalCheckInterval, checkInterval, checkTokenValidity]);
+
+  const handleWindowFocus = useCallback(() => {
     // Clear any existing timeout
     if (debounceTimeoutRef.current) {
       clearTimeout(debounceTimeoutRef.current);
@@ -199,8 +184,6 @@ export const useTokenExpirationMonitor = ({
 
   const handleVisibilityChange = useCallback(() => {
     if (!document.hidden) {
-      console.log("🔄 Tab became visible, scheduling token check");
-      
       // Clear any existing timeout
       if (debounceTimeoutRef.current) {
         clearTimeout(debounceTimeoutRef.current);
@@ -214,6 +197,11 @@ export const useTokenExpirationMonitor = ({
   }, [checkTokenValidity]);
 
   useEffect(() => {
+    // Only initialize monitoring if enabled
+    if (!enabled) {
+      return;
+    }
+
     const initializeTokenMonitoring = async () => {
       // Set up event listeners for window focus and visibility changes
       window.addEventListener("focus", handleWindowFocus);
@@ -228,7 +216,6 @@ export const useTokenExpirationMonitor = ({
       } else {
         // Use fallback interval if dynamic timing is disabled
         intervalRef.current = setInterval(checkTokenValidity, checkInterval);
-        console.log(`🔄 Using fixed check interval: ${checkInterval / 1000} seconds`);
       }
     };
 
@@ -244,7 +231,7 @@ export const useTokenExpirationMonitor = ({
       window.removeEventListener("focus", handleWindowFocus);
       window.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [checkTokenValidity, handleWindowFocus, handleVisibilityChange, checkInterval, enableDynamicTiming, updateCheckInterval]);
+  }, [enabled, checkTokenValidity, handleWindowFocus, handleVisibilityChange, checkInterval, enableDynamicTiming, updateCheckInterval]);
 
   return {
     checkTokenValidity,
