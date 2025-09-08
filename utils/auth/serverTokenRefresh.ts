@@ -20,13 +20,11 @@ export interface ServerTokenRefreshResult {
 export async function refreshTokensServer(): Promise<ServerTokenRefreshResult> {
   // If refresh is already in progress, return the existing promise
   if (serverRefreshInProgress && serverRefreshPromise) {
-    console.log("🔄 Server: Token refresh already in progress, waiting for result...");
     return serverRefreshPromise;
   }
 
   // Start new refresh operation
   serverRefreshInProgress = true;
-  console.log("🔄 Server: Starting token refresh...");
 
   serverRefreshPromise = (async (): Promise<ServerTokenRefreshResult> => {
     try {
@@ -42,13 +40,11 @@ export async function refreshTokensServer(): Promise<ServerTokenRefreshResult> {
         session?.tokens?.accessToken !== undefined;
 
       if (hasValidTokens) {
-        console.log("✅ Server: Tokens refreshed successfully");
         return {
           success: true,
           newTokens: session.tokens,
         };
       } else {
-        console.log("❌ Server: Token refresh failed - no valid tokens returned");
         return {
           success: false,
           error: "No valid tokens returned after refresh",

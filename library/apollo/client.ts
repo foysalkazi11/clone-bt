@@ -26,10 +26,33 @@ const headerLink = setContext((_, { headers }) => {
 });
 
 export function createApolloClient(token: string, tenant: string = "tenant") {
-  const authLink = setContext((_, { headers }) => {
+  // Import the token cache manager
+  const { TokenCacheManager } = require("utils/auth/tokenCacheManager");
+  const tokenCache = new TokenCacheManager(token);
+
+  const authLink = setContext(async (_, { headers }) => {
+    let currentToken = tokenCache.getCachedToken();
+    
+    // Only fetch fresh token if needed and on client-side
+    if (typeof window !== 'undefined' && tokenCache.shouldRefreshToken()) {
+      try {
+        const { fetchAuthSession } = await import("aws-amplify/auth");
+        const session = await fetchAuthSession();
+        
+        if (session?.tokens?.idToken) {
+          const newToken = session.tokens.idToken.toString();
+          tokenCache.updateToken(newToken);
+          currentToken = newToken;
+        }
+      } catch (error) {
+        // Silent fallback to cached token
+      }
+    }
+    
     return {
       headers: {
         ...headers,
+        Authorization: currentToken,
         tenant_id: tenant,
         "x-local-time": format(new Date(), "yyyy-MM-dd"),
       },
@@ -43,30 +66,37 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
         const { message, locations, path, extensions } = error;
         const errorType = extensions?.errorType || extensions?.code;
         
-        console.error(
-          `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}, Type: ${errorType}`
-        );
+        // GraphQL error detected
         
         // Use comprehensive authentication error detection
         if (isAuthenticationError(error as any)) {
           logAuthenticationError(error as any, `GraphQL - ${operation.operationName || 'Unknown Operation'}`);
-          console.log("🔒 GraphQL authentication error detected, attempting token refresh...");
           
           // Attempt to refresh token before triggering logout
           if (typeof window !== 'undefined') {
             attemptTokenRefresh(
               async (newTokens) => {
-                console.log("✅ Token refreshed successfully, retrying operation");
-                // Token was refreshed, retry the operation
+                // Update operation context with new token
+                const newToken = newTokens?.idToken?.toString();
+                if (newToken) {
+                  tokenCache.updateToken(newToken);
+                  
+                  operation.setContext({
+                    headers: {
+                      ...operation.getContext().headers,
+                      Authorization: newToken,
+                    },
+                  });
+                }
+                // Retry the operation with new token
                 try {
-                  return await forward(operation);
+                  const result = await forward(operation);
+                  return result;
                 } catch (retryError) {
-                  console.error("❌ Operation retry failed:", retryError);
                   window.dispatchEvent(new CustomEvent('token-expired'));
                 }
               },
               () => {
-                console.log("❌ Token refresh failed, triggering logout");
                 // Only trigger logout if refresh fails
                 window.dispatchEvent(new CustomEvent('token-expired'));
               }
@@ -77,28 +107,35 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
     }
 
     if (networkError) {
-      console.error(`[Network error]: ${networkError}`);
-      
       // Use comprehensive network authentication error detection
       if (isNetworkAuthenticationError(networkError as any)) {
         logAuthenticationError(networkError as any, `Network - ${operation.operationName || 'Unknown Operation'}`);
-        console.log("🔒 Network authentication error detected, attempting token refresh...");
         
         // Attempt to refresh token before triggering logout
         if (typeof window !== 'undefined') {
           attemptTokenRefresh(
             async (newTokens) => {
-              console.log("✅ Token refreshed successfully, retrying operation");
-              // Token was refreshed, retry the operation
+              // Update operation context with new token
+              const newToken = newTokens?.idToken?.toString();
+              if (newToken) {
+                tokenCache.updateToken(newToken);
+                
+                operation.setContext({
+                  headers: {
+                    ...operation.getContext().headers,
+                    Authorization: newToken,
+                  },
+                });
+              }
+              // Retry the operation with new token
               try {
-                return await forward(operation);
+                const result = await forward(operation);
+                return result;
               } catch (retryError) {
-                console.error("❌ Operation retry failed:", retryError);
                 window.dispatchEvent(new CustomEvent('token-expired'));
               }
             },
             () => {
-              console.log("❌ Token refresh failed, triggering logout");
               // Only trigger logout if refresh fails
               window.dispatchEvent(new CustomEvent('token-expired'));
             }
@@ -114,7 +151,32 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
     auth: {
       type: "AMAZON_COGNITO_USER_POOLS",
       apiKey: "da2-6zuo7fy3arbmvhwidpqywpxbgq",
-      jwtToken: token,
+      jwtToken: async () => {
+        // Use token cache for AppSync subscriptions
+        if (typeof window !== 'undefined') {
+          try {
+            // Check if we should refresh token
+            if (tokenCache.shouldRefreshToken()) {
+              const { fetchAuthSession } = await import("aws-amplify/auth");
+              const session = await fetchAuthSession();
+              
+              if (session?.tokens?.idToken) {
+                const newToken = session.tokens.idToken.toString();
+                tokenCache.updateToken(newToken);
+                console.log("🔄 AppSync Auth: Token refreshed for subscription");
+                return newToken;
+              }
+            }
+            
+            // Use cached token
+            const cachedToken = tokenCache.getCachedToken();
+            return cachedToken || token;
+          } catch (error) {
+            return token;
+          }
+        }
+        return token;
+      },
     },
   };
 

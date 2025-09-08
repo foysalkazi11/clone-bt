@@ -36,7 +36,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     new URL(`/${tenant}`, request.url),
   );
 
-  const session = await getSession();
+  const session = await getSession(); // Use cached tokens first
   let loggedIn =
     session?.tokens?.idToken !== undefined &&
     session?.tokens?.accessToken !== undefined;
@@ -55,9 +55,13 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
         if (refreshResult.success) {
           console.log("✅ Middleware: Token refreshed successfully");
           // Get the updated session with new tokens
-          const newSession = await getSession();
+          const newSession = await getSession(true); // Force refresh to get latest tokens
           if (newSession?.tokens?.idToken && newSession?.tokens?.accessToken && session) {
             // Update the session tokens
+            console.log("🔄 Middleware: Updating session with new tokens");
+            console.log("🟡 Old ID Token (last 20 chars):", session.tokens?.idToken?.toString().slice(-20) || 'none');
+            console.log("🟢 New ID Token (last 20 chars):", newSession.tokens.idToken.toString().slice(-20));
+            
             session.tokens = newSession.tokens;
             loggedIn = true;
           } else {
@@ -85,6 +89,10 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     const email = session?.tokens?.idToken?.payload?.email as string;
 
     const token = session?.tokens?.idToken?.toString() || "global";
+    
+    console.log("🔧 Middleware: Setting token header for server-side requests");
+    console.log("🟢 Token being set (last 20 chars):", token !== "global" ? token.slice(-20) : "global");
+    
     response.headers.set("token", token);
 
     // For non-tenant specific protected pages like tenant dashboard

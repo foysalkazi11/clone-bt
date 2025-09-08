@@ -213,22 +213,40 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   };
 
   // Monitor token expiration and handle automatic logout/refresh
+  // Only run if user is authenticated
+  const isUserAuthenticated = Boolean(profile && profile.id);
+
+  // Enable/disable user activity tracking based on authentication status
+  useEffect(() => {
+    const enableActivityTracking = async () => {
+      const { userActivityTracker } = await import('utils/auth/userActivityTracker');
+      
+      if (isUserAuthenticated) {
+        userActivityTracker.enable();
+      } else {
+        userActivityTracker.disable();
+      }
+    };
+
+    enableActivityTracking();
+  }, [isUserAuthenticated]);
+  
   useTokenExpirationMonitor({
     onTokenExpired: () => {
-      console.log("🔒 Token expired, performing automatic logout");
       handleLogout();
       // Redirect to login page
       const loginUrl = `/${tenant}/login`;
       router.replace(loginUrl);
     },
     onTokenRefreshed: (newTokens) => {
-      console.log("✅ Token refreshed successfully, updating session");
       // Optionally update the user profile or trigger a re-fetch
       // The new tokens are automatically stored by Amplify
     },
     checkInterval: 30000, // Fallback interval if dynamic timing fails
     enableAutoRefresh: true, // Enable automatic token refresh
     enableDynamicTiming: true, // Enable dynamic timing based on token expiry
+    // Only enable monitoring if user is authenticated
+    enabled: isUserAuthenticated,
   });
 
   return (

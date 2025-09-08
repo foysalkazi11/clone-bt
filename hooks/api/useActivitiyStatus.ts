@@ -44,7 +44,7 @@ const useActivityStatus = (
       !document.hidden ||
       Date.now() - lastActivityRef.current < 5 * 30 * 1000; // 5 minutes of recent activity
 
-    console.log("Browser active status:", isActive);
+    // Browser active status determined
 
     isBrowserActiveRef.current = isActive;
     return isActive;
@@ -120,7 +120,6 @@ const useActivityStatus = (
 
     // Connection opened successfully
     ws.onopen = () => {
-      console.log("Activity status WebSocket connected");
       connectingRef.current = false;
       reconnectAttemptsRef.current = 0; // Reset reconnect attempts on success
 
@@ -155,7 +154,6 @@ const useActivityStatus = (
 
     // Handle connection error
     ws.onerror = (error) => {
-      console.error("WebSocket connection error:", error);
       if (ws.readyState !== WebSocket.CLOSED) {
         ws.close();
       }
@@ -163,8 +161,6 @@ const useActivityStatus = (
 
     // Connection closed
     ws.onclose = (event) => {
-      console.log("WebSocket connection closed:", event.code, event.reason);
-
       // Clean up intervals
       if (heartbeatInterval.current) {
         clearInterval(heartbeatInterval.current);
@@ -180,10 +176,6 @@ const useActivityStatus = (
       ) {
         reconnectAttemptsRef.current += 1;
 
-        console.log(
-          `Attempting to reconnect (${reconnectAttemptsRef.current}/${maxReconnectAttempts})...`,
-        );
-
         // Implement exponential backoff for reconnection
         const delay =
           reconnectDelay * Math.pow(2, reconnectAttemptsRef.current - 1);
@@ -194,7 +186,7 @@ const useActivityStatus = (
           }
         }, delay);
       } else if (reconnectAttemptsRef.current >= maxReconnectAttempts) {
-        console.log("Maximum reconnection attempts reached");
+        // Maximum reconnection attempts reached
       }
 
       socketRef.current = null;
@@ -206,10 +198,6 @@ const useActivityStatus = (
   // Handle user activity to reset the inactivity timer and reconnect if needed
   const handleUserActivity = useCallback(() => {
     lastActivityRef.current = Date.now();
-    console.log(
-      `${(Date.now() - lastActivityRef.current) / 1000} seconds ago`,
-      `Current time: ${new Date().toLocaleString()}`,
-    );
     resetInactivityTimer();
 
     // If the socket is closed and we're not already connecting, try reconnecting
@@ -220,7 +208,6 @@ const useActivityStatus = (
       !connectingRef.current &&
       reconnectAttemptsRef.current < maxReconnectAttempts
     ) {
-      console.log("Reconnecting to WebSocket...");
       connectSocket();
     }
   }, [connectSocket, resetInactivityTimer]);
