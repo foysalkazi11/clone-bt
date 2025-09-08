@@ -1,5 +1,6 @@
 import { ApolloLink, HttpLink } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
+import { onError } from "@apollo/client/link/error";
 import {
   NextSSRApolloClient,
   NextSSRInMemoryCache,
@@ -8,6 +9,8 @@ import {
 import cache from "@graphql/cache";
 import { createAuthLink } from "aws-appsync-auth-link";
 import { createSubscriptionHandshakeLink } from "aws-appsync-subscription-link";
+import { isAuthenticationError, isNetworkAuthenticationError, logAuthenticationError } from "utils/auth/errorDetection";
+import { attemptTokenRefresh } from "utils/auth/tokenRefresh";
 
 import { format } from "date-fns";
 
@@ -33,6 +36,78 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
     };
   });
 
+  // Error handling link for token expiration with retry capability
+  const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
+    if (graphQLErrors) {
+      graphQLErrors.forEach((error) => {
+        const { message, locations, path, extensions } = error;
+        const errorType = extensions?.errorType || extensions?.code;
+        
+        console.error(
+          `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}, Type: ${errorType}`
+        );
+        
+        // Use comprehensive authentication error detection
+        if (isAuthenticationError(error as any)) {
+          logAuthenticationError(error as any, `GraphQL - ${operation.operationName || 'Unknown Operation'}`);
+          console.log("🔒 GraphQL authentication error detected, attempting token refresh...");
+          
+          // Attempt to refresh token before triggering logout
+          if (typeof window !== 'undefined') {
+            attemptTokenRefresh(
+              async (newTokens) => {
+                console.log("✅ Token refreshed successfully, retrying operation");
+                // Token was refreshed, retry the operation
+                try {
+                  return await forward(operation);
+                } catch (retryError) {
+                  console.error("❌ Operation retry failed:", retryError);
+                  window.dispatchEvent(new CustomEvent('token-expired'));
+                }
+              },
+              () => {
+                console.log("❌ Token refresh failed, triggering logout");
+                // Only trigger logout if refresh fails
+                window.dispatchEvent(new CustomEvent('token-expired'));
+              }
+            );
+          }
+        }
+      });
+    }
+
+    if (networkError) {
+      console.error(`[Network error]: ${networkError}`);
+      
+      // Use comprehensive network authentication error detection
+      if (isNetworkAuthenticationError(networkError as any)) {
+        logAuthenticationError(networkError as any, `Network - ${operation.operationName || 'Unknown Operation'}`);
+        console.log("🔒 Network authentication error detected, attempting token refresh...");
+        
+        // Attempt to refresh token before triggering logout
+        if (typeof window !== 'undefined') {
+          attemptTokenRefresh(
+            async (newTokens) => {
+              console.log("✅ Token refreshed successfully, retrying operation");
+              // Token was refreshed, retry the operation
+              try {
+                return await forward(operation);
+              } catch (retryError) {
+                console.error("❌ Operation retry failed:", retryError);
+                window.dispatchEvent(new CustomEvent('token-expired'));
+              }
+            },
+            () => {
+              console.log("❌ Token refresh failed, triggering logout");
+              // Only trigger logout if refresh fails
+              window.dispatchEvent(new CustomEvent('token-expired'));
+            }
+          );
+        }
+      }
+    }
+  });
+
   const config: any = {
     url: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT,
     region: "us-east-1",
@@ -53,6 +128,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
             }),
           ]
         : []),
+      errorLink,
       authLink,
       createAuthLink(config),
       createSubscriptionHandshakeLink(

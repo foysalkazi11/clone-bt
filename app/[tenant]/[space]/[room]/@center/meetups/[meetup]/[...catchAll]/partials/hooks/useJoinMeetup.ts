@@ -135,8 +135,13 @@ const useJoinMeetup = (meetId?: string) => {
         if (previewActions) {
           await previewActions.exitPreview();
         }
+        // Only call joinMeetup if we have a valid meetupId
+        if (!finalMeetupId) {
+          throw new Error("Meetup ID is required to join meetup");
+        }
+
         const response = await actions.joinMeetup(
-          (finalMeetupId as string) || "",
+          finalMeetupId as string,
           (space as string) || "",
         );
 

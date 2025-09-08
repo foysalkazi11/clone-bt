@@ -9,6 +9,7 @@ import {
   defaultMenuItems,
 } from "utils/access/publicPath";
 import { checkUserAccess } from "utils/access/accessCheck";
+import { refreshTokensServer, validateTokenServer } from "utils/auth/serverTokenRefresh";
 
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const response = NextResponse.next();
@@ -36,9 +37,45 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   );
 
   const session = await getSession();
-  const loggedIn =
+  let loggedIn =
     session?.tokens?.idToken !== undefined &&
     session?.tokens?.accessToken !== undefined;
+
+  // If we have tokens, check if they're valid and attempt refresh if needed
+  if (loggedIn) {
+    try {
+      // Use server-side token validation
+      const isTokenValid = await validateTokenServer();
+      
+      if (!isTokenValid) {
+        console.log("🔄 Middleware: Token invalid or expired, attempting refresh...");
+        
+        const refreshResult = await refreshTokensServer();
+        
+        if (refreshResult.success) {
+          console.log("✅ Middleware: Token refreshed successfully");
+          // Get the updated session with new tokens
+          const newSession = await getSession();
+          if (newSession?.tokens?.idToken && newSession?.tokens?.accessToken && session) {
+            // Update the session tokens
+            session.tokens = newSession.tokens;
+            loggedIn = true;
+          } else {
+            console.log("❌ Middleware: Token refresh succeeded but no new tokens found");
+            loggedIn = false;
+          }
+        } else {
+          console.log("❌ Middleware: Token refresh failed:", refreshResult.error);
+          loggedIn = false;
+        }
+      } else {
+        console.log("✅ Middleware: Token is valid");
+      }
+    } catch (error) {
+      console.error("❌ Middleware: Error during token validation/refresh:", error);
+      loggedIn = false;
+    }
+  }
 
   if (loggedIn) {
     // Redirecting to tenant dashboard if the user tries to visit non-tenant specific auth pages
