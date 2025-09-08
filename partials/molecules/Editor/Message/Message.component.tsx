@@ -48,6 +48,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { GET_CONTENT_BY_ID } from "@graphql/contents.graphql";
 import useMessageDraft from "./hooks/useMessageDraft";
 import parsePrivateMessages from "./utils/parsePrivateMessages";
+import { useContentUploadSubscription } from "./hooks/useContentUploadSubscription";
+import ContentSubscription from "./partials/ContentSubscription";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { uploadFile } from "utils/image/uploadFile";
 import Toolbar from "./partials/Toolbar";
@@ -99,63 +101,85 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     // const { contents, setContents, onContentsUpload } = useContents(id);
     const [contents, setContents] = useState<ContentFragment[]>([]);
+    const [contentsWithSubscriptions, setContentsWithSubscriptions] = useState<
+      ContentFragment[]
+    >([]);
+
+    // Handle content upload subscriptions
+    const { handleThumbnailUpdate } = useContentUploadSubscription({
+      contents: contentsWithSubscriptions,
+      setContents,
+      setContentsWithSubscriptions,
+    });
     const onContentsUpload = async (files: FileList | null) => {
       if (!files) return;
 
       try {
-        // Create array of upload promises to handle concurrent uploads
-        const uploadPromises = Array.from(files).map(async (file) => {
+        // Create loading content items for all files first
+        const loadingContents = Array.from(files).map((file) => {
           const fileNameParts = file.name.split(".");
           const extension = fileNameParts.pop() || "";
           const name = fileNameParts.join(".");
           const tempId = crypto.randomUUID();
 
-          // Add loading state
-          setContents((prev) => [
-            ...prev,
-            {
-              _id: tempId,
-              name,
-              loading: true,
-              type: extension,
-              mediaType: getMediaType(file.type),
-              size: file.size.toString() || "",
-              image: "",
-              url: "",
-            },
-          ]);
+          return {
+            _id: tempId,
+            name,
+            loading: true,
+            type: extension,
+            mediaType: getMediaType(file.type),
+            size: file.size.toString() || "",
+            image: "",
+            url: "",
+          };
+        });
+
+        // Add all loading states at once
+        setContents((prev) => [...prev, ...loadingContents]);
+        setContentsWithSubscriptions((prev) => [...prev, ...loadingContents]);
+
+        // Create upload promises with file metadata
+        const uploadPromises = Array.from(files).map(async (file, index) => {
+          const loadingContent = loadingContents[index];
 
           try {
-            // Upload file
             const data = await uploadFile({ file });
             console.log({ onContentsUpload: data });
 
             return {
               success: true,
-              tempId,
+              tempId: loadingContent._id,
               finalContent: {
                 _id: data.fileId,
-                name,
-                type: extension,
-                mediaType: getMediaType(file.type),
-                size: file.size.toString() || "",
+                name: loadingContent.name,
+                type: loadingContent.type,
+                mediaType: loadingContent.mediaType,
+                size: loadingContent.size,
                 image: data.thumbnail,
                 url: data.url,
                 loading: false,
               },
             };
           } catch (error) {
-            console.error(`Failed to upload file ${name}:`, error);
-            return { success: false, tempId };
+            console.error(
+              `Failed to upload file ${loadingContent.name}:`,
+              error,
+            );
+            return { success: false, tempId: loadingContent._id };
           }
         });
 
         // Wait for all uploads to complete
         const results = await Promise.all(uploadPromises);
 
-        // Update state, keeping only successful uploads
-        setContents((prev) => {
-          const successfulUploads = results.filter((r) => r.success);
+        // Separate successful and failed uploads
+        const successfulUploads = results.filter((r) => r.success);
+        const failedTempIds = results
+          .filter((r) => !r.success)
+          .map((r) => r.tempId);
+
+        // Helper function to update state
+        const updateState = (prev: ContentFragment[]) => {
           return prev
             .map((content) => {
               const result = successfulUploads.find(
@@ -165,12 +189,17 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
             })
             .filter((content): content is ContentFragment => {
               // Remove failed uploads and loading items
-              const isFailedUpload = results
-                .filter((r) => !r.success)
-                .some((r) => r.tempId === content?._id);
-              return !isFailedUpload && !content?.loading;
+              return Boolean(
+                content &&
+                  !failedTempIds.includes(content._id) &&
+                  !content.loading,
+              );
             });
-        });
+        };
+
+        // Update both states with the same logic
+        setContents(updateState);
+        setContentsWithSubscriptions(updateState);
       } catch (error) {
         console.error("Error in upload process:", error);
       }
@@ -338,35 +367,35 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const onSubmit = async () => {
       if (!editor) return;
-      
+
       const content = editor.getJSON();
       const plainContent = editor.getText().trim();
-      
+
       // Check if plainContent is empty and all files have empty URLs
-      const hasEmptyFiles = contents.every(file => !file.url);
-      const hasEmptyContent = !plainContent || plainContent.trim() === '';
-      
+      const hasEmptyFiles = contents.every((file) => !file.url);
+      const hasEmptyContent = !plainContent || plainContent.trim() === "";
+
       if (hasEmptyContent && hasEmptyFiles) {
         console.log("Cannot send message: no content and no valid files");
         return; // Don't send message if no content and no valid files
       }
-      
+
       localStorage.removeItem("tiptap:" + draftKeys?.join(":"));
 
       const privateMentions = parsePrivateMessages(content);
       const adminMessage =
         messageAsAdmin ||
         currentLibraryAccess?.isDirectAdmin !== RoleAccessEnum.Na;
-      const filteredContents = contents?.filter(
-        (content) => content?.url !== "",
-      );
-      if (!filteredContents?.length && !plainContent) {
-        return;
-      }
+      // const filteredContents = contents?.filter(
+      //   (content) => content?.url !== "",
+      // );
+      // if (!filteredContents?.length && !plainContent) {
+      //   return;
+      // }
       onClick(
         {
           content: JSON.stringify(content),
-          files: filteredContents,
+          files: contents,
           linkUrls: parseLink(editor),
           mentions: parseMentions(content),
           isPrivate: privateMentions.length > 0,
@@ -384,6 +413,11 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const onRemoveFile = (content: ContentFragment) => {
       const newContents = contents.filter((media) => media._id !== content._id);
       setContents(newContents);
+
+      // Also remove from subscription state
+      setContentsWithSubscriptions((prev) =>
+        prev.filter((media) => media._id !== content._id),
+      );
     };
     const isMd = useMediaQuery("md");
 
@@ -440,8 +474,17 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                   setMessageAsAdmin={setMessageAsAdmin}
                 />
               )}
-            {contents?.length ? (
+            {
               <section className={styles.images}>
+                {/* Render subscription components for each content item */}
+                {contentsWithSubscriptions.map((content, idx) => (
+                  <ContentSubscription
+                    key={`subscription-${content._id || idx}`}
+                    content={content}
+                    onThumbnailUpdate={handleThumbnailUpdate}
+                  />
+                ))}
+                {/* Render content preview components */}
                 {contents.map((content, idx) => (
                   <ContentPreview
                     key={idx}
@@ -451,7 +494,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
                   />
                 ))}
               </section>
-            ) : null}
+            }
             <Toolbar
               id={id}
               loading={loading}

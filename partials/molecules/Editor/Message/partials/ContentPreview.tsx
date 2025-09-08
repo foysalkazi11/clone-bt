@@ -4,18 +4,11 @@ import styles from "../Message.module.scss";
 
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { FILE_TYPE_ICONS } from "data/icons";
-import React from "react";
-import { useLazyQuery, useQuery, useSubscription } from "@apollo/client";
-import { SUBSCRIBE_CONTENT_UPLOAD } from "@graphql/contents.graphql";
-import {
-  ContentFragment,
-  MediaTypeEnum,
-  MessageConnection,
-} from "@type/graphql";
+import React, { useMemo, Dispatch } from "react";
+import { ContentFragment, MediaTypeEnum } from "@type/graphql";
 import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { removeImage } from "utils/image/removeImage";
-import { GET_MESSAGE_ID_BY_MEDIA_ID } from "@graphql/thread.graphql";
 
 interface ContentPreviewProps {
   content: ContentFragment;
@@ -26,103 +19,30 @@ interface ContentPreviewProps {
 const ContentPreview = (props: ContentPreviewProps) => {
   const { content, setContents, onModal, onRemoveFile } = props;
   console.log({ content });
-  const [getMessageIdFromMediaId, { data: messageIdData }] = useLazyQuery(
-    GET_MESSAGE_ID_BY_MEDIA_ID,
+
+  // Create a stable copy of content properties for subscription
+  const stableContent = useMemo(
+    () => ({
+      id: content._id,
+      url: content.url,
+      name: content.name,
+    }),
+    [content._id, content.url, content.name],
   );
 
-  useSubscription(SUBSCRIBE_CONTENT_UPLOAD, {
-    variables: { id: content._id },
-    skip: !content._id,
+  const contentId = stableContent.id;
+  const contentUrl = stableContent.url;
+  const contentName = stableContent.name;
 
-    async onData({ data, client }) {
-      console.log({ useSubscription: data });
-      const updatedContent = data.data?.onThumbnailUploadConfirmed;
-
-      if (!updatedContent) return;
-
-      const fileId = updatedContent?._id;
-      console.log({
-        fileId,
-      });
-      if (!fileId) return;
-
-      try {
-        const getMessageIdFromMediaIdResponse = await getMessageIdFromMediaId({
-          variables: { mediaId: fileId },
-        });
-        const messageId =
-          getMessageIdFromMediaIdResponse?.data?.getMessageIdFromMediaId;
-        if (!messageId) return;
-        console.log({ messageId });
-        const cache = client.cache;
-        if (!cache) return;
-
-        const thumbnailUrl = updatedContent.image;
-        cache.modify({
-          fields: {
-            listMessagesForSpace: (
-              existingData: MessageConnection,
-              { readField },
-            ) => {
-              if (!existingData) return existingData;
-              console.log({ existingData });
-
-              // return existingData.items.map((message: Message) => {
-              //   const messageId = readField("_id", message);
-              //   if (messageId === content._id) {
-              //     return {
-              //       ...message,
-              //       loading: false,
-
-              //       thumbnailUrl:
-              //         data.data.onThumbnailUploadConfirmed.thumbnailUrl,
-              //       updatedAt: new Date().toISOString(),
-              //       // Add any other fields from the subscription data
-              //       ...data.data.onThumbnailUploadConfirmed,
-              //     };
-              //   }
-              //   return message;
-              // });
-            },
-          },
-        });
-      } catch (error) {
-        console.log({ error });
-      }
-
-      // Get cache from client
-
-      // Update local state
-      // setContents &&
-      //   setContents((prevContents) =>
-      //     prevContents.map((c) =>
-      //       c._id === content._id ? { ...c, loading: false } : c,
-      //     ),
-      //   );
-
-      //Update Apollo cache with the new thumbnail data
-    },
-
-    // onData({ data }) {
-    //   console.log({
-    //     onThumbnailUploadConfirmed: data.data?.onThumbnailUploadConfirmed,
-    //   });
-    //   setContents &&
-    //     setContents((prevContents) =>
-    //       prevContents.map((c) =>
-    //         c._id === content._id ? { ...c, loading: false } : c,
-    //       ),
-    //     );
-    // },
-  });
-  if (!content._id) return null;
+  // Subscription is now handled in the parent Message component
+  if (!contentId) return null;
   const { icon } = getImage(content);
   const handleRemoveFile = async () => {
     onRemoveFile && onRemoveFile(content);
     try {
       const response = await removeImage({
-        file_id: content._id,
-        file_path: content.url,
+        file_id: contentId,
+        file_path: contentUrl,
       });
       console.log({ file_removed_response: response });
     } catch (error) {
@@ -136,7 +56,7 @@ const ContentPreview = (props: ContentPreviewProps) => {
     >
       <Icon url={icon} />
       <div>
-        <h4>{content.name} </h4>
+        <h4>{contentName} </h4>
         <p>{content.type?.toUpperCase()}</p>
       </div>
       {content.loading ? (

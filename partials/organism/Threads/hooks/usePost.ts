@@ -24,8 +24,8 @@ const removeTypenameAndId = (obj: any): any => {
     for (const key in obj) {
       if (
         key !== "__typename" &&
-        key !== "image" &&
-        key !== "thumbnail" &&
+        // key !== "image" &&
+        // key !== "thumbnail" &&
         key !== "senderInfo" &&
         key !== "location" &&
         key !== "averageRatings" &&
