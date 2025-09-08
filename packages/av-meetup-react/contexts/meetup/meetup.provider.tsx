@@ -292,9 +292,19 @@ export class MeetupProvider extends Component<
     try {
       console.log("🔄 Fetching WebRTC token...");
 
+      // Get meetupId and spaceId from state
+      const { meetupId, spaceId } = this.state.externalState;
+      
+      // Validate that we have valid IDs
+      if (!meetupId || !spaceId) {
+        throw new Error("Missing meetupId or spaceId for joinMeetup");
+      }
+
+      console.log(`🔄 Joining meetup: ${meetupId} in space: ${spaceId}`);
+
       const response = await this.meetupService.joinMeetup(
-        "meetupId",
-        "spaceId",
+        meetupId,
+        spaceId,
       );
 
       if (response) {
@@ -314,9 +324,41 @@ export class MeetupProvider extends Component<
 
   async componentDidMount() {
     console.log("🔹 componentDidMount running...");
+    // Don't automatically initialize room on mount
+    // Room will be initialized when user joins a meetup
+  }
 
-    if (!this.state.externalState.room) {
-      console.log("⚠ Room is not initialized, attempting to connect...");
+  /**
+   * Initialize room connection when user has valid meetup context
+   * Supports both authenticated users and guest users
+   */
+  private async initializeRoomConnection() {
+    console.log("🔄 Initializing room connection...");
+
+    // Check if we have valid meetupId and spaceId
+    const { meetupId, spaceId } = this.state.externalState;
+    if (!meetupId || !spaceId) {
+      console.log("⚠ No meetupId or spaceId available, skipping room initialization");
+      return false;
+    }
+
+    // Check if room is already initialized
+    if (this.state.externalState.room) {
+      console.log("✅ Room already initialized");
+      return true;
+    }
+
+    // Check if user is authenticated
+    const isAuthenticated = this.state.externalState.isAuthenticated;
+    
+    if (!isAuthenticated) {
+      console.log("⚠ User not authenticated, skipping room initialization");
+      console.log("💡 Note: Guest users should use joinMeetupAsGuest method instead");
+      return false;
+    }
+
+    try {
+      console.log(`⚠ Room is not initialized, attempting to connect... (authenticated user)`);
       const { token, serverUri } = await this.getTokenForMeetup();
       console.log(
         "Trying to connect room with token: ",
@@ -327,7 +369,11 @@ export class MeetupProvider extends Component<
       await this.connectRoom(serverUri, token);
       console.log("Room connected");
       await this.initializeRoom();
-      console.log("Room  initialized", this.room);
+      console.log("Room initialized", this.room);
+      return true;
+    } catch (error) {
+      console.error("❌ Failed to initialize room:", error);
+      return false;
     }
   }
   async initializeRoom() {

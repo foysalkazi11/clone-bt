@@ -299,14 +299,18 @@ export class MeetupService {
 
   private readonly httpLink = createHttpLink({ uri: serviceURL.href });
   private readonly authLink = setContext(async (_, con) => {
-    if (!this.token) {
+    // Always fetch fresh token to ensure we have the latest one
+    // This prevents using stale tokens after refresh
+    try {
       const authSession = await fetchAuthSession();
-      if (authSession.tokens) {
-        if (authSession.tokens.idToken) {
-          this.token = authSession.tokens.idToken.toString();
-        }
+      if (authSession.tokens?.idToken) {
+        this.token = authSession.tokens.idToken.toString();
       }
+    } catch (error) {
+      console.warn("⚠️ Failed to fetch fresh token:", error);
+      // Fall back to cached token if available
     }
+    
     return {
       headers: {
         ...con.headers,
@@ -321,13 +325,14 @@ export class MeetupService {
     options: {
       reconnect: true,
       connectionParams: async () => {
-        if (!this.token) {
+        // Always fetch fresh token for WebSocket connections
+        try {
           const authSession = await fetchAuthSession();
-          if (authSession.tokens) {
-            if (authSession.tokens.idToken) {
-              this.token = authSession.tokens.idToken.toString();
-            }
+          if (authSession.tokens?.idToken) {
+            this.token = authSession.tokens.idToken.toString();
           }
+        } catch (error) {
+          console.warn("⚠️ Failed to fetch fresh token for WebSocket:", error);
         }
         return {
           cognito: this.token,
@@ -374,6 +379,16 @@ export class MeetupService {
     spaceId: string,
   ): Promise<JoinMeetupResponse["joinMeetup"]> {
     try {
+      // Validate input parameters
+      if (!id || id.trim() === "") {
+        throw new Error("Meetup ID is required and cannot be empty");
+      }
+      if (!spaceId || spaceId.trim() === "") {
+        throw new Error("Space ID is required and cannot be empty");
+      }
+
+      console.log(`🔄 Joining meetup: ${id} in space: ${spaceId}`);
+
       const response = await this.client.mutate<
         JoinMeetupResponse,
         JoinMeetupVariables

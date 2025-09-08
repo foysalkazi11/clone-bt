@@ -16,6 +16,7 @@ import { ITenantUser } from "utils/server/getUser";
 import { DEFAULT_USER } from "data/users";
 import { useParams, useRouter } from "next/navigation";
 import useActivitiyStatus from "hooks/api/useActivitiyStatus";
+import { useTokenExpirationMonitor } from "hooks/api/useTokenExpirationMonitor";
 import { v4 as uuidv4 } from "uuid";
 import { useQuery } from "@apollo/client";
 import { GET_SOUND_SETTINGS } from "@graphql/user.graphql";
@@ -133,11 +134,22 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       }
     };
 
+    // Listen for token expiration events from Apollo client
+    const handleTokenExpired = () => {
+      console.log("🔒 Token expired event received, performing automatic logout");
+      handleLogout();
+      const loginUrl = `/${tenant}/login`;
+      router.replace(loginUrl);
+    };
+
+    window.addEventListener('token-expired', handleTokenExpired);
+
     return () => {
       // Clean up the BroadcastChannel on component unmount
       broadcastChannel.current?.close();
+      window.removeEventListener('token-expired', handleTokenExpired);
     };
-  }, []);
+  }, [tenant, router]);
 
   const socket = useActivitiyStatus(tenant, deviceId, profile);
 
@@ -199,6 +211,25 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
       console.error("Error during sign out:", error);
     }
   };
+
+  // Monitor token expiration and handle automatic logout/refresh
+  useTokenExpirationMonitor({
+    onTokenExpired: () => {
+      console.log("🔒 Token expired, performing automatic logout");
+      handleLogout();
+      // Redirect to login page
+      const loginUrl = `/${tenant}/login`;
+      router.replace(loginUrl);
+    },
+    onTokenRefreshed: (newTokens) => {
+      console.log("✅ Token refreshed successfully, updating session");
+      // Optionally update the user profile or trigger a re-fetch
+      // The new tokens are automatically stored by Amplify
+    },
+    checkInterval: 30000, // Fallback interval if dynamic timing fails
+    enableAutoRefresh: true, // Enable automatic token refresh
+    enableDynamicTiming: true, // Enable dynamic timing based on token expiry
+  });
 
   return (
     <AuthContext.Provider
