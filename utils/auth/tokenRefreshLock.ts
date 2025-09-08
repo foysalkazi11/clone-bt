@@ -24,7 +24,6 @@ class TokenRefreshLock {
   ): Promise<boolean> {
     // If already refreshing, queue the callback
     if (this.isRefreshing && this.refreshPromise) {
-      console.log("🔄 Token refresh already in progress, queuing callback");
       this.refreshCallbacks.push({ onSuccess, onFailure });
       
       try {
@@ -46,11 +45,8 @@ class TokenRefreshLock {
     this.isRefreshing = true;
     this.refreshCallbacks = [{ onSuccess, onFailure }];
 
-    console.log("🔄 Starting token refresh with lock protection");
-
     this.refreshPromise = refreshFn()
       .then((result) => {
-        console.log("✅ Token refresh completed, notifying all callbacks");
         
         // Notify all queued callbacks
         this.refreshCallbacks.forEach(callback => {
@@ -64,7 +60,6 @@ class TokenRefreshLock {
         return result;
       })
       .catch((error) => {
-        console.error("❌ Token refresh failed, notifying all callbacks");
         
         // Notify all queued callbacks of failure
         this.refreshCallbacks.forEach(callback => {

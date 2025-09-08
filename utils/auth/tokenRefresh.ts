@@ -103,6 +103,15 @@ export async function attemptTokenRefresh(
   onRefreshFailure?: () => void
 ): Promise<boolean> {
   try {
+    // First check if user is authenticated at all
+    const { fetchAuthSession } = await import("aws-amplify/auth");
+    const session = await fetchAuthSession();
+    
+    // If no valid session, don't attempt refresh (anonymous user)
+    if (!session?.tokens?.idToken || !session?.tokens?.accessToken) {
+      return false; // Not authenticated, no point in refreshing
+    }
+
     // Check user activity before attempting refresh
     const { userActivityTracker } = await import('./userActivityTracker');
     if (!userActivityTracker.shouldRefreshToken()) {

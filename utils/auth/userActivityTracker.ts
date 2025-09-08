@@ -9,32 +9,80 @@ class UserActivityTracker {
   private lastActivity = Date.now();
   private readonly INACTIVITY_THRESHOLD = 15 * 60 * 1000; // 15 minutes
   private activityListeners: (() => void)[] = [];
+  private isInitialized = false;
+  private isEnabled = false;
 
   constructor() {
-    if (typeof window !== 'undefined') {
+    // Don't auto-initialize - wait for explicit enablement
+  }
+
+  /**
+   * Enable activity tracking (call when user logs in)
+   */
+  enable() {
+    if (!this.isEnabled && typeof window !== 'undefined') {
+      this.isEnabled = true;
+      this.lastActivity = Date.now();
       this.initializeActivityListeners();
     }
   }
 
+  /**
+   * Disable activity tracking (call when user logs out)
+   */
+  disable() {
+    if (this.isEnabled && typeof window !== 'undefined') {
+      this.isEnabled = false;
+      this.cleanup();
+    }
+  }
+
   private initializeActivityListeners() {
+    if (this.isInitialized) return;
+    
     const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
     
-    const updateActivity = () => {
+    this.updateActivity = () => {
+      if (!this.isEnabled) return;
       this.lastActivity = Date.now();
       this.notifyActivityListeners();
     };
 
     events.forEach(event => {
-      document.addEventListener(event, updateActivity, { passive: true });
+      document.addEventListener(event, this.updateActivity!, { passive: true });
     });
 
     // Also listen for visibility changes
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        this.lastActivity = Date.now();
-        this.notifyActivityListeners();
-      }
-    });
+    this.handleVisibilityChange = () => {
+      if (!this.isEnabled || document.hidden) return;
+      this.lastActivity = Date.now();
+      this.notifyActivityListeners();
+    };
+    
+    document.addEventListener('visibilitychange', this.handleVisibilityChange!);
+    this.isInitialized = true;
+  }
+
+  private updateActivity: (() => void) | null = null;
+  private handleVisibilityChange: (() => void) | null = null;
+
+  private cleanup() {
+    if (!this.isInitialized) return;
+    
+    const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+    
+    if (this.updateActivity) {
+      events.forEach(event => {
+        document.removeEventListener(event, this.updateActivity!);
+      });
+    }
+
+    if (this.handleVisibilityChange) {
+      document.removeEventListener('visibilitychange', this.handleVisibilityChange!);
+    }
+
+    this.activityListeners = [];
+    this.isInitialized = false;
   }
 
   private notifyActivityListeners() {
@@ -51,6 +99,7 @@ class UserActivityTracker {
    * Check if user is currently active
    */
   isUserActive(): boolean {
+    if (!this.isEnabled) return false;
     const timeSinceActivity = Date.now() - this.lastActivity;
     return timeSinceActivity < this.INACTIVITY_THRESHOLD;
   }
@@ -59,6 +108,7 @@ class UserActivityTracker {
    * Get time since last activity in milliseconds
    */
   getTimeSinceLastActivity(): number {
+    if (!this.isEnabled) return Infinity;
     return Date.now() - this.lastActivity;
   }
 
@@ -66,6 +116,8 @@ class UserActivityTracker {
    * Add listener for activity events
    */
   onActivity(callback: () => void): () => void {
+    if (!this.isEnabled) return () => {}; // Return no-op unsubscriber
+    
     this.activityListeners.push(callback);
     
     // Return unsubscribe function
@@ -81,7 +133,7 @@ class UserActivityTracker {
    * Check if token refresh should be performed based on user activity
    */
   shouldRefreshToken(): boolean {
-    if (!this.isUserActive()) {
+    if (!this.isEnabled || !this.isUserActive()) {
       return false;
     }
     return true;
@@ -91,6 +143,7 @@ class UserActivityTracker {
    * Force update activity timestamp (useful for programmatic activity)
    */
   markActive() {
+    if (!this.isEnabled) return;
     this.lastActivity = Date.now();
     this.notifyActivityListeners();
   }

@@ -215,6 +215,21 @@ const AuthProvider: React.FC<AuthProviderProps> = (props) => {
   // Monitor token expiration and handle automatic logout/refresh
   // Only run if user is authenticated
   const isUserAuthenticated = Boolean(profile && profile.id);
+
+  // Enable/disable user activity tracking based on authentication status
+  useEffect(() => {
+    const enableActivityTracking = async () => {
+      const { userActivityTracker } = await import('utils/auth/userActivityTracker');
+      
+      if (isUserAuthenticated) {
+        userActivityTracker.enable();
+      } else {
+        userActivityTracker.disable();
+      }
+    };
+
+    enableActivityTracking();
+  }, [isUserAuthenticated]);
   
   useTokenExpirationMonitor({
     onTokenExpired: () => {
