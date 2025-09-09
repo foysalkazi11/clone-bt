@@ -44,6 +44,8 @@ const AddParticipant = () => {
           spaceId: space as string,
           tenantId: tenant as string,
           roomId,
+          firstName: user?.firstName || "",
+          lastName: user?.lastName || "",
         };
 
         input.push(arrangedUsers);

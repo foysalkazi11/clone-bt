@@ -26,6 +26,7 @@ import { capitalizeFirstLetter } from "utils/string/capitalizeFirstLetter";
 import notification from "library/notification";
 import getUserName from "utils/string/userName";
 import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
+import { extractContactInfo } from "utils/string/extractContactInfo";
 
 const inviteSchema = z.object({
   email: z.string().email(),
@@ -44,6 +45,8 @@ export type UseData = {
   role: string;
   image: string;
   name: string;
+  firstName?: string;
+  lastName?: string;
   _id: string | null;
 };
 export type TInviteLabel = "tenant" | "space" | "room";
@@ -73,6 +76,7 @@ const InviteUser = ({
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   const debounceValue = useDebounce(inputValue, 300);
   // const { data } = useToGetMentionList(debounceValue, true);
+
   const params = useParams();
   const { slug: roomId = "", isRoom } = useRoom();
   const meetupId = "";
@@ -84,6 +88,7 @@ const InviteUser = ({
 
   // get user list pai call
   React.useEffect(() => {
+    const { firstName, lastName, email } = extractContactInfo(debounceValue);
     if (space && inviteLabel !== "tenant") {
       getUsersList({
         variables: {
@@ -92,6 +97,9 @@ const InviteUser = ({
             searchTerm: debounceValue,
             roomId,
             meetupId,
+            firstName,
+            lastName,
+            email,
           },
         },
       });
@@ -225,6 +233,8 @@ export const InviteForm = ({
       name: "",
       image: "",
       _id: null,
+      // firstName: data?.firstName || "",
+      // lastName: data?.lastName || "",
     };
 
     if (role.length) {

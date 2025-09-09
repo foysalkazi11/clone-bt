@@ -1,5 +1,6 @@
 "use client";
 import { TippyPopover } from "library/tippy";
+import TippyTooltip from "library/tippy";
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./SearchParticipantWithCheckbox.module.scss";
 
@@ -17,6 +18,7 @@ import { faCircleCheck, faPaperPlane } from "@fortawesome/pro-light-svg-icons";
 import Status from "@atomic/atoms/Status/Status.component";
 import useGetUserOnlineStatue from "hooks/api/user/useGetUserOnlineStatus";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import { extractContactInfo } from "utils/string/extractContactInfo";
 
 type TUser = {
   _id: string;
@@ -120,22 +122,23 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
     if (e.key === "Enter") {
       e.preventDefault();
       if (!canEnterUserWithoutLists) return;
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(inputValue))
-        return notification("error", "Not valid email address");
-      const isEmailExist = selectedUsers.find(
-        (user) => user.email === inputValue,
-      );
+      const { firstName, lastName, email } = extractContactInfo(inputValue);
+      console.log({ firstName, lastName, email });
+      // const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email) return notification("error", "Enter valid email");
+      const isEmailExist = selectedUsers.find((user) => user.email === email);
       if (isEmailExist) return notification("error", "Email already exists");
 
       setSelectedUsers([
         ...selectedUsers,
         {
           _id: "",
-          displayName: inputValue,
-          firstName: "",
-          lastName: "",
-          email: inputValue,
+          displayName: `${firstName} ${lastName}`.trim()
+            ? `${firstName} ${lastName}`
+            : email,
+          firstName: firstName,
+          lastName: lastName,
+          email: email,
           image: "",
         },
       ]);
@@ -218,36 +221,63 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
             <legend>Add participants</legend>
             <div className={styles["tagsAndInputContainer__selected-users"]}>
               {selectedUsers.map((user, index) => (
-                <Tag
+                <TippyTooltip
                   key={user?._id || user?.displayName || user?.email}
-                  style={{ padding: "1.0000rem .3.7500rem" }}
-                  tagName={
-                    <div className="flex items-center gap-1">
-                      {user?.image ? (
-                        <Avatar
-                          size="1.5625rem"
-                          src={imagePaths.profile(
-                            tenant as string,
-                            user?._id,
-                            "avatar",
-                            true,
-                          )}
-                        />
-                      ) : (
-                        <IconButton
-                          size={25}
-                          iconSize={14}
-                          icon={faPaperPlane}
-                          variant="secondaryLight"
-                        />
+                  content={
+                    <div className="p-2">
+                      <div className="font-semibold text-sm text-gray-900">
+                        {user?.displayName ||
+                          user?.firstName ||
+                          user?.lastName ||
+                          "Unknown User"}
+                      </div>
+                      {user?.email && (
+                        <div className="text-xs text-gray-600 mt-1">
+                          {user.email}
+                        </div>
                       )}
-
-                      <span>{user?.displayName || user?.email}</span>
+                      {user?.role && (
+                        <div className="text-xs text-gray-500 mt-1">
+                          Role: {user.role}
+                        </div>
+                      )}
                     </div>
                   }
-                  item={user}
-                  onDelete={handleRemoveSelectedUsers}
-                />
+                  placement="top"
+                  delay={300}
+                >
+                  <div>
+                    <Tag
+                      // style={{ padding: "1.0000rem .3.7500rem" }}
+                      tagName={
+                        <div className="flex items-center gap-1">
+                          {user?.image ? (
+                            <Avatar
+                              size="1.5625rem"
+                              src={imagePaths.profile(
+                                tenant as string,
+                                user?._id,
+                                "avatar",
+                                true,
+                              )}
+                            />
+                          ) : (
+                            <IconButton
+                              size={25}
+                              iconSize={14}
+                              icon={faPaperPlane}
+                              variant="secondaryLight"
+                            />
+                          )}
+
+                          <span>{user?.displayName || user?.email}</span>
+                        </div>
+                      }
+                      item={user}
+                      onDelete={handleRemoveSelectedUsers}
+                    />
+                  </div>
+                </TippyTooltip>
               ))}
               <Textfield
                 type="text"
@@ -259,7 +289,9 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                 placeholder="Enter name and email"
                 className={styles["tagsAndInputContainer__inputField"]}
                 style={{
-                  width: "12.5000rem",
+                  width: "100%",
+                  flexGrow: 1,
+                  minWidth: "12rem",
                   border: "none",
                   padding: 0,
                   background: "transparent",

@@ -168,7 +168,7 @@ const ArchiveUpload = ({ params: { archiveId }, searchParams }: PageProps) => {
               }
               size={20}
             />
-            <h4 className="grow text-nowrap">
+            <h4 className="grow truncate">
               {shelfdata?.getASpaceArchiveById.archiveInfo.archiveName}
             </h4>
           </div>
