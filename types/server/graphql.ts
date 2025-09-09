@@ -2958,7 +2958,10 @@ export type MemberInputSubscription = {
 };
 
 export type MentionListFilter = {
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  firstName?: InputMaybe<Scalars["String"]["input"]>;
   includeMe?: InputMaybe<Scalars["Boolean"]["input"]>;
+  lastName?: InputMaybe<Scalars["String"]["input"]>;
   limit?: InputMaybe<Scalars["Float"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
@@ -4020,7 +4023,9 @@ export type NewGroupItemsCount = {
 export type NewInviteInput = {
   createdBy?: InputMaybe<Scalars["String"]["input"]>;
   email?: InputMaybe<Scalars["String"]["input"]>;
+  firstName?: InputMaybe<Scalars["String"]["input"]>;
   inviteType: InviteType;
+  lastName?: InputMaybe<Scalars["String"]["input"]>;
   mediaVersionId?: InputMaybe<Scalars["String"]["input"]>;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
@@ -6866,6 +6871,9 @@ export type UsersActiveStatus = {
 };
 
 export type UsersForSpaceInviteListInput = {
+  email?: InputMaybe<Scalars["String"]["input"]>;
+  firstName?: InputMaybe<Scalars["String"]["input"]>;
+  lastName?: InputMaybe<Scalars["String"]["input"]>;
   meetupId?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["String"]["input"]>;
   searchTerm?: InputMaybe<Scalars["String"]["input"]>;

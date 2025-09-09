@@ -1,0 +1,135 @@
+/* Professional Tippy Tooltip and Popover Styles */
+
+/* Tooltip Styles */
+.tippy-box[data-theme~="professional"] {
+  background-color: var(--background-light);
+  color: var(--foreground-dark);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  backdrop-filter: blur(8px);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 12px;
+  max-width: 300px;
+  word-wrap: break-word;
+  line-height: 1.4;
+}
+
+.tippy-box[data-theme~="professional"] .tippy-arrow {
+  color: var(--background-light);
+  width: 8px;
+  height: 8px;
+}
+
+.tippy-box[data-theme~="professional"] .tippy-arrow::before {
+  border: 1px solid var(--border);
+}
+
+/* Popover Styles */
+.tippy-box[data-theme~="professional-popover"] {
+  background-color: var(--background-light);
+  color: var(--foreground-dark);
+  // border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  backdrop-filter: blur(12px);
+  font-size: 14px;
+  font-weight: 400;
+  // padding: 16px;
+  max-width: 400px;
+  word-wrap: break-word;
+  line-height: 1.5;
+}
+
+.tippy-box[data-theme~="professional-popover"] .tippy-arrow {
+  color: var(--background-light);
+  width: 8px;
+  height: 8px;
+}
+
+.tippy-box[data-theme~="professional-popover"] .tippy-arrow::before {
+  border: 1px solid var(--border);
+}
+
+/* Animation Enhancements */
+.tippy-box[data-animation="fade"][data-state="hidden"] {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.tippy-box[data-animation="fade"][data-state="visible"] {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+}
+
+/* Dark mode support */
+[data-theme="dark"] {
+  .tippy-box[data-theme~="professional"] {
+    background-color: var(--background-light);
+    color: var(--foreground-light);
+    border: 1px solid var(--border);
+  }
+
+  .tippy-box[data-theme~="professional"] .tippy-arrow {
+    color: var(--background-light);
+  }
+
+  .tippy-box[data-theme~="professional"] .tippy-arrow::before {
+    border: 1px solid var(--border);
+  }
+
+  .tippy-box[data-theme~="professional-popover"] {
+    background-color: var(--background-light);
+    color: var(--foreground-light);
+    border: 1px solid var(--border);
+  }
+
+  .tippy-box[data-theme~="professional-popover"] .tippy-arrow {
+    color: var(--background-light);
+  }
+
+  .tippy-box[data-theme~="professional-popover"] .tippy-arrow::before {
+    border: 1px solid var(--border);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .tippy-box[data-theme~="professional"] {
+    max-width: 280px;
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+
+  .tippy-box[data-theme~="professional-popover"] {
+    max-width: 320px;
+    font-size: 13px;
+    padding: 12px;
+  }
+}
+
+/* Focus and accessibility improvements */
+.tippy-box[data-theme~="professional"]:focus,
+.tippy-box[data-theme~="professional-popover"]:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .tippy-box[data-theme~="professional"] {
+    border: 2px solid #ffffff;
+  }
+
+  .tippy-box[data-theme~="professional-popover"] {
+    border: 2px solid #000000;
+  }
+}
