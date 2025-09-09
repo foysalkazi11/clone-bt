@@ -12,6 +12,7 @@ gql(`
     mediaType
     previewUrl
     size
+    thumbnail
     linkMetaData {
       canEmbed
       platform {
@@ -95,6 +96,7 @@ export const SUBSCRIBE_CONTENT_UPLOAD = gql(`
       name
       url
       image
+      thumbnail
       downloadUrl
       loading
       type

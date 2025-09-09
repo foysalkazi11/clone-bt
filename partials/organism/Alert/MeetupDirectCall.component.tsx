@@ -157,8 +157,13 @@ const MeetupDirectCall = () => {
             : data,
         }));
         try {
+          // Only call joinMeetup if we have a valid callId
+          if (!data?.callId) {
+            throw new Error("Call ID is required to join meetup");
+          }
+
           const joinmeetup = await actions.joinMeetup(
-            data?.callId || "",
+            data.callId,
             (space as string) || "",
             { audio: true },
           );

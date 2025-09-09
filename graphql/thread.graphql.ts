@@ -169,6 +169,12 @@ export const SUBSCRIBE_HUB_MESSAGE = gql(`
   }
 `);
 
+export const GET_MESSAGE_ID_BY_MEDIA_ID = gql(`
+ query GetMessageIdFromMediaId($mediaId: String!) {
+  getMessageIdFromMediaId(mediaId: $mediaId)
+}
+`);
+
 export const CREATE_POST = gql(`
   mutation CreatePost($input: MessageInput) {
     createMessage(input: $input) {
@@ -252,6 +258,7 @@ gql(`
     _id
     space
     content
+    plainContent
     createdAt
     mediaId
     blogId

@@ -173,7 +173,7 @@ export const Streams = (props: StreamsProps) => {
 export const NotShowMessage = ({ message }: { message?: string }) => {
   return (
     <div className="text-center text-sm text-gray-500 h-dvh flex items-center justify-center">
-      {message || "You are not authorized to view this message"}
+      {message || "loading..."}
     </div>
   );
 };

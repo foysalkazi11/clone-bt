@@ -7,11 +7,11 @@ export const { runWithAmplifyServerContext } = createServerRunner({
   config: amplifyConfig,
 });
 
-export async function getSession() {
+export async function getSession(forceRefresh: boolean = false) {
   try {
     const currentUser = await runWithAmplifyServerContext({
       nextServerContext: { cookies },
-      operation: (contextSpec) => fetchAuthSession(contextSpec),
+      operation: (contextSpec) => fetchAuthSession(contextSpec, { forceRefresh }),
     });
     return currentUser;
   } catch (error) {

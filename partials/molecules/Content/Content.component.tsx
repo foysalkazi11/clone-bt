@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "./Content.module.scss";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { formatFileSize } from "utils/string/convertFileData";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 interface ContentProps {
   content: ContentFragment;
@@ -13,10 +14,21 @@ interface ContentProps {
 }
 const Content = (props: ContentProps) => {
   const { content, onViewContent } = props;
-  const { _id, name, image, type, mediaType, url } = content;
+  const { _id, name, thumbnail, type, mediaType, url, loading, image } =
+    content;
+  // console.log({ content });
+
   const { icon } = getImage(content);
-  const imageUrl = image || url;
+  // const imageUrl =
+  //   thumbnail ?? (mediaType.toUpperCase() === MediaTypeEnum.Image ? url : null);
+  const imageUrl = thumbnail;
+
   const isLink = mediaType === MediaTypeEnum.Link;
+
+  // Hide content if there's no meaningful content to display
+  if (!url) {
+    return null;
+  }
 
   const isEmoji = (str: string) => {
     const urlRegex = /^(https?:\/\/|www\.)[^\s]+$/;
@@ -64,7 +76,21 @@ const Content = (props: ContentProps) => {
         )}
       </p>
       <figure key={_id} onClick={() => onViewContent(content)}>
-        {imageUrl && <img src={imageUrl} alt={name} />}
+        <div className={styles.imageContainer}>
+          {imageUrl ? (
+            <img src={imageUrl} alt={name} />
+          ) : (
+            <>
+              <img
+                src={"/assets/images/placeholder/view.png"}
+                alt={"placeholder image"}
+              />
+              <div className={styles.spinnerOverlay}>
+                <Spinner size={24} variant="primary" />
+              </div>{" "}
+            </>
+          )}
+        </div>
         <figcaption>
           <h6 className="line-clamp-2">{name}</h6>
         </figcaption>

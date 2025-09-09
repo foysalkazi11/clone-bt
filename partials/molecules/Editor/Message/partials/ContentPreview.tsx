@@ -4,16 +4,11 @@ import styles from "../Message.module.scss";
 
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import { FILE_TYPE_ICONS } from "data/icons";
-import React from "react";
-import { useSubscription } from "@apollo/client";
-import { SUBSCRIBE_CONTENT_UPLOAD } from "@graphql/contents.graphql";
-import {
-  ContentFragment,
-  MediaTypeEnum,
-  MessageConnection,
-} from "@type/graphql";
+import React, { useMemo, Dispatch } from "react";
+import { ContentFragment, MediaTypeEnum } from "@type/graphql";
 import { EModal } from "@atomic/organism/Threads/Space/SpaceThread.types";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
+import { removeImage } from "utils/image/removeImage";
 
 interface ContentPreviewProps {
   content: ContentFragment;
@@ -23,75 +18,37 @@ interface ContentPreviewProps {
 }
 const ContentPreview = (props: ContentPreviewProps) => {
   const { content, setContents, onModal, onRemoveFile } = props;
-  //@ts-ignore
-  useSubscription(SUBSCRIBE_CONTENT_UPLOAD, {
-    variables: { id: content._id },
-    skip: !content._id,
+  console.log({ content });
 
-    onData({ data, client }) {
-      console.log({
-        onThumbnailUploadConfirmed: data.data?.onThumbnailUploadConfirmed,
-      });
+  // Create a stable copy of content properties for subscription
+  const stableContent = useMemo(
+    () => ({
+      id: content._id,
+      url: content.url,
+      name: content.name,
+    }),
+    [content._id, content.url, content.name],
+  );
 
-      // Get cache from client
-      const cache = client.cache;
+  const contentId = stableContent.id;
+  const contentUrl = stableContent.url;
+  const contentName = stableContent.name;
 
-      // Update local state
-      setContents &&
-        setContents((prevContents) =>
-          prevContents.map((c) =>
-            c._id === content._id ? { ...c, loading: false } : c,
-          ),
-        );
-
-      //Update Apollo cache with the new thumbnail data
-      if (data.data?.onThumbnailUploadConfirmed) {
-        const thumbnailUrl = data.data.onThumbnailUploadConfirmed;
-        cache.modify({
-          fields: {
-            listMessagesForSpace: (
-              existingData: MessageConnection,
-              { readField },
-            ) => {
-              if (!existingData) return existingData;
-              console.log({ existingData });
-
-              // return existingData.items.map((message: Message) => {
-              //   const messageId = readField("_id", message);
-              //   if (messageId === content._id) {
-              //     return {
-              //       ...message,
-              //       loading: false,
-
-              //       thumbnailUrl:
-              //         data.data.onThumbnailUploadConfirmed.thumbnailUrl,
-              //       updatedAt: new Date().toISOString(),
-              //       // Add any other fields from the subscription data
-              //       ...data.data.onThumbnailUploadConfirmed,
-              //     };
-              //   }
-              //   return message;
-              // });
-            },
-          },
-        });
-      }
-    },
-
-    // onData({ data }) {
-    //   console.log({
-    //     onThumbnailUploadConfirmed: data.data?.onThumbnailUploadConfirmed,
-    //   });
-    //   setContents &&
-    //     setContents((prevContents) =>
-    //       prevContents.map((c) =>
-    //         c._id === content._id ? { ...c, loading: false } : c,
-    //       ),
-    //     );
-    // },
-  });
-  if (!content._id) return null;
+  // Subscription is now handled in the parent Message component
+  if (!contentId) return null;
   const { icon } = getImage(content);
+  const handleRemoveFile = async () => {
+    onRemoveFile && onRemoveFile(content);
+    try {
+      const response = await removeImage({
+        file_id: contentId,
+        file_path: contentUrl,
+      });
+      console.log({ file_removed_response: response });
+    } catch (error) {
+      console.log(error);
+    }
+  };
   return (
     <figure
       className={styles.files}
@@ -99,7 +56,7 @@ const ContentPreview = (props: ContentPreviewProps) => {
     >
       <Icon url={icon} />
       <div>
-        <h4>{content.name} </h4>
+        <h4>{contentName} </h4>
         <p>{content.type?.toUpperCase()}</p>
       </div>
       {content.loading ? (
@@ -109,7 +66,7 @@ const ContentPreview = (props: ContentPreviewProps) => {
         <button
           title="Remove"
           className={styles.closebutton}
-          onClick={() => onRemoveFile(content)}
+          onClick={handleRemoveFile}
         >
           <Icon icon={faTimes} size={12} />
         </button>
