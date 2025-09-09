@@ -460,10 +460,11 @@ export const FileSummery = (props: FileSummeryProps) => {
       <div className="flex items-center gap-4">
         {showMediaUpdateActionBtns && (
           <CheckboxTwo
-            onChange={(value) => {
+            onChange={(e) => {
+              const checked = e.target.checked;
               setSelectedFile((pre) => {
                 console.log("Current selected files:", pre);
-                if (value) {
+                if (checked) {
                   const updatedFiles = [...(pre || []), singleFile];
                   console.log("updatedFiles:", updatedFiles);
                   return updatedFiles;
