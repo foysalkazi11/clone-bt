@@ -196,7 +196,7 @@ const MediaUpload = (props: MediaUploadProps) => {
             }}
           /> */}
         </div>
-        <div className="py-8 px-6 flex flex-col gap-8">
+        <div className="py-8 px-6 flex flex-col gap-8 w-full h-[calc(100vh-var(--header)*2)] overflow-auto scrollbar scrollbar-1">
           <LinkUpload
             linkInfo={linkInfo}
             setLinkInfo={setLinkInfo}
