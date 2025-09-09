@@ -51,7 +51,7 @@ import parsePrivateMessages from "./utils/parsePrivateMessages";
 import { useContentUploadSubscription } from "./hooks/useContentUploadSubscription";
 import ContentSubscription from "./partials/ContentSubscription";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import { uploadFile } from "utils/image/uploadFile";
+import { uploadFile, getUploadUrl, uploadToUrl } from "utils/image/uploadFile";
 import Toolbar from "./partials/Toolbar";
 import { getMediaType } from "./partials/Toolbar/_File";
 import { useUser } from "context/Auth.context";
@@ -104,6 +104,9 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const [contentsWithSubscriptions, setContentsWithSubscriptions] = useState<
       ContentFragment[]
     >([]);
+    const [pendingUploads, setPendingUploads] = useState<
+      Map<string, { file: File; uploadUrl: string }>
+    >(new Map());
 
     // Handle content upload subscriptions
     const { handleThumbnailUpdate } = useContentUploadSubscription({
@@ -138,68 +141,101 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         setContents((prev) => [...prev, ...loadingContents]);
         setContentsWithSubscriptions((prev) => [...prev, ...loadingContents]);
 
-        // Create upload promises with file metadata
-        const uploadPromises = Array.from(files).map(async (file, index) => {
-          const loadingContent = loadingContents[index];
+        // Get upload URLs for all files and collect upload data
+        const uploadDataList: Array<{
+          file: File;
+          uploadUrl: string;
+          fileData: any;
+          loadingContent: any;
+        }> = [];
 
+        const uploadUrlPromises = Array.from(files).map(async (file, index) => {
+          const loadingContent = loadingContents[index];
           try {
-            const data = await uploadFile({ file });
-            console.log({ onContentsUpload: data });
+            const { uploadUrl, fileData } = await getUploadUrl(file);
+
+            // Update state with file data but keep loading=true
+            const updatedContent = {
+              _id: fileData.fileId,
+              name: loadingContent.name,
+              type: loadingContent.type,
+              mediaType: loadingContent.mediaType,
+              size: loadingContent.size,
+              image: fileData.thumbnail,
+              url: fileData.url,
+              loading: true, // Keep loading until upload completes
+            };
+
+            // Update both states
+            setContents((prev) =>
+              prev.map((content) =>
+                content._id === loadingContent._id ? updatedContent : content,
+              ),
+            );
+            setContentsWithSubscriptions((prev) =>
+              prev.map((content) =>
+                content._id === loadingContent._id ? updatedContent : content,
+              ),
+            );
+
+            // Store upload data for later use
+            uploadDataList.push({ file, uploadUrl, fileData, loadingContent });
 
             return {
               success: true,
               tempId: loadingContent._id,
-              finalContent: {
-                _id: data.fileId,
-                name: loadingContent.name,
-                type: loadingContent.type,
-                mediaType: loadingContent.mediaType,
-                size: loadingContent.size,
-                image: data.thumbnail,
-                url: data.url,
-                loading: false,
-              },
+              fileId: fileData.fileId,
             };
           } catch (error) {
             console.error(
-              `Failed to upload file ${loadingContent.name}:`,
+              `Failed to get upload URL for ${loadingContent.name}:`,
               error,
             );
             return { success: false, tempId: loadingContent._id };
           }
         });
 
-        // Wait for all uploads to complete
-        const results = await Promise.all(uploadPromises);
+        // Wait for all upload URLs to be obtained
+        await Promise.all(uploadUrlPromises);
 
-        // Separate successful and failed uploads
-        const successfulUploads = results.filter((r) => r.success);
-        const failedTempIds = results
-          .filter((r) => !r.success)
-          .map((r) => r.tempId);
+        // Start background uploads using the collected upload data
+        for (const {
+          file,
+          uploadUrl,
+          fileData,
+          loadingContent,
+        } of uploadDataList) {
+          console.log({ file, uploadUrl, fileData, loadingContent });
 
-        // Helper function to update state
-        const updateState = (prev: ContentFragment[]) => {
-          return prev
-            .map((content) => {
-              const result = successfulUploads.find(
-                (r) => r.tempId === content._id,
-              );
-              return result ? result.finalContent : content;
-            })
-            .filter((content): content is ContentFragment => {
-              // Remove failed uploads and loading items
-              return Boolean(
-                content &&
-                  !failedTempIds.includes(content._id) &&
-                  !content.loading,
-              );
-            });
-        };
+          try {
+            await uploadToUrl(uploadUrl, file);
 
-        // Update both states with the same logic
-        setContents(updateState);
-        setContentsWithSubscriptions(updateState);
+            // Update state to mark upload as complete
+            setContents((prev) =>
+              prev.map((content) =>
+                content._id === fileData.fileId
+                  ? { ...content, loading: false }
+                  : content,
+              ),
+            );
+            setContentsWithSubscriptions((prev) =>
+              prev.map((content) =>
+                content._id === fileData.fileId
+                  ? { ...content, loading: false }
+                  : content,
+              ),
+            );
+          } catch (error) {
+            console.error(`Failed to upload file:`, error);
+            // Remove failed upload from state
+            setContents((prev) =>
+              prev.filter((content) => content._id !== fileData.fileId),
+            );
+            setContentsWithSubscriptions((prev) =>
+              prev.filter((content) => content._id !== fileData.fileId),
+            );
+          }
+        }
       } catch (error) {
         console.error("Error in upload process:", error);
       }

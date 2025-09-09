@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "./Content.module.scss";
 import { getImage } from "@atomic/templates/contents/ContentList.component";
 import { formatFileSize } from "utils/string/convertFileData";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
 interface ContentProps {
   content: ContentFragment;
@@ -18,8 +19,9 @@ const Content = (props: ContentProps) => {
   // console.log({ content });
 
   const { icon } = getImage(content);
-  const imageUrl =
-    thumbnail ?? (mediaType.toUpperCase() === MediaTypeEnum.Image ? url : null);
+  // const imageUrl =
+  //   thumbnail ?? (mediaType.toUpperCase() === MediaTypeEnum.Image ? url : null);
+  const imageUrl = thumbnail;
 
   const isLink = mediaType === MediaTypeEnum.Link;
 
@@ -74,14 +76,21 @@ const Content = (props: ContentProps) => {
         )}
       </p>
       <figure key={_id} onClick={() => onViewContent(content)}>
-        {imageUrl ? (
-          <img src={imageUrl} alt={name} />
-        ) : (
-          <img
-            src={"/assets/images/placeholder/view.png"}
-            alt={"placeholder image"}
-          />
-        )}
+        <div className={styles.imageContainer}>
+          {imageUrl ? (
+            <img src={imageUrl} alt={name} />
+          ) : (
+            <>
+              <img
+                src={"/assets/images/placeholder/view.png"}
+                alt={"placeholder image"}
+              />
+              <div className={styles.spinnerOverlay}>
+                <Spinner size={24} variant="primary" />
+              </div>{" "}
+            </>
+          )}
+        </div>
         <figcaption>
           <h6 className="line-clamp-2">{name}</h6>
         </figcaption>
