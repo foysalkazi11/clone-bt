@@ -4,7 +4,6 @@ import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import useDebounce from "hooks/useDebounce";
 import { useParams } from "next/navigation";
-import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
 import { useLazyQuery } from "@apollo/client";
 import Suggestion from "../../Suggestion/Suggestion.component";
 import { RoleType } from "@type/graphql";
@@ -27,6 +26,7 @@ import notification from "library/notification";
 import getUserName from "utils/string/userName";
 import SearchParticipantWithCheckbox from "@atomic/organism/Mention/SearchParticipantWithCheckbox.component";
 import { extractContactInfo } from "utils/string/extractContactInfo";
+import useInviteList from "hooks/interface/useInviteList";
 
 const inviteSchema = z.object({
   email: z.string().email(),
@@ -81,30 +81,16 @@ const InviteUser = ({
   const { slug: roomId = "", isRoom } = useRoom();
   const meetupId = "";
   let space = spaceId || params?.space;
-  const [getUsersList, { data, loading }] = useLazyQuery(
-    GET_USERS_FOR_SPACE_INVITE_LIST,
-  );
   const [message, setMessage] = useState("");
 
   // get user list pai call
-  React.useEffect(() => {
-    const { firstName, lastName, email } = extractContactInfo(debounceValue);
-    if (space && inviteLabel !== "tenant") {
-      getUsersList({
-        variables: {
-          input: {
-            spaceId: space as string,
-            searchTerm: debounceValue,
-            roomId,
-            meetupId,
-            firstName,
-            lastName,
-            email,
-          },
-        },
-      });
-    }
-  }, [debounceValue, getUsersList, inviteLabel, meetupId, roomId, space]);
+  const {
+    users: userlist,
+    loading: userlistLoading,
+    error,
+    searchUsers,
+    clearResults,
+  } = useInviteList(debounceValue);
 
   // handle invite
   const handleInvite = () => {
@@ -143,7 +129,7 @@ const InviteUser = ({
             selectedUsers={selectedUser}
             setSelectedUsers={setSelectedUser}
             tagAndInputInSameRow
-            users={data?.getUsersForSpaceInviteList}
+            users={userlist}
             inputValue={inputValue}
             setInputValue={setInputValue}
             canEnterUserWithoutLists
@@ -199,15 +185,16 @@ export const InviteForm = ({
   const searchTerm = methods.watch("email");
 
   const debounceValue = useDebounce(searchTerm, 300);
-  const [getUsersList, { data, loading }] = useLazyQuery(
-    GET_USERS_FOR_SPACE_INVITE_LIST,
-  );
+  const {
+    users: userlist,
+    loading: userlistLoading,
+    error,
+    searchUsers,
+    clearResults,
+  } = useInviteList(debounceValue);
 
   // use list suggestion
-  const suggestions = React.useMemo(
-    () => data?.getUsersForSpaceInviteList || [],
-    [data?.getUsersForSpaceInviteList],
-  );
+  const suggestions = React.useMemo(() => userlist || [], [userlist]);
 
   const isUserExistWithinSuggestions = (email: string) => {
     return suggestions.find((item) => item?.email === email);
@@ -302,22 +289,6 @@ export const InviteForm = ({
     );
   }, []);
 
-  // get user list pai call
-  React.useEffect(() => {
-    if (space && inviteLabel !== "tenant") {
-      getUsersList({
-        variables: {
-          input: {
-            spaceId: space as string,
-            searchTerm: debounceValue,
-            roomId,
-            meetupId,
-          },
-        },
-      });
-    }
-  }, [debounceValue, getUsersList, inviteLabel, meetupId, roomId, space]);
-
   return (
     <FormProvider {...methods}>
       <div
@@ -350,7 +321,7 @@ export const InviteForm = ({
               <Suggestion
                 suggestions={suggestions}
                 onSuggestionClick={handleSuggestionClick}
-                loading={loading}
+                loading={userlistLoading}
                 isShowSuggestions={
                   showSuggestionBox && inviteLabel !== "tenant"
                 }
