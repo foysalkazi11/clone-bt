@@ -32,6 +32,7 @@ import notification from "library/notification";
 import Button from "@atomic/ui/button/default/Button.component";
 import useInviteList from "hooks/interface/useInviteList";
 import useDebounce from "hooks/useDebounce";
+import { extractContactInfo } from "utils/string/extractContactInfo";
 
 interface InvitePanelProps {
   // Default panel open
@@ -96,30 +97,24 @@ const InvitePanel = (props: InvitePanelProps) => {
 
   const onSelectUser = (e: any) => {
     e.preventDefault();
-
+    console.log({ onSelectUser: userForm });
     // If user name is empty
     if (userForm.query === "") return;
-
-    // If user input contains non-email string
-    if (
-      !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(userForm.query)
-    )
-      return;
-
-    //Checking existing selected
-    const isUserExist = selectedUsers.find(
-      (user) => user.email === userForm.query,
-    );
-    if (isUserExist) return;
+    const { firstName, lastName, email } = extractContactInfo(userForm.query);
+    if (!email) return notification("error", "Enter valid email");
+    const isUserExist = selectedUsers.find((user) => user.email === email);
+    if (isUserExist) return notification("error", "Email already exists");
 
     let user: User;
     if (userForm.data === null) {
       user = {
         _id: "",
-        displayName: userForm.query,
-        email: userForm.query,
-        firstName: "",
-        lastName: "",
+        displayName: `${firstName} ${lastName}`.trim()
+          ? `${firstName} ${lastName}`
+          : email,
+        email: email,
+        firstName: firstName,
+        lastName: lastName,
         image: "",
         role: userForm.role,
       };
@@ -312,12 +307,11 @@ const InvitePanel = (props: InvitePanelProps) => {
                     onChange={(e) => {
                       const query = e.target.value;
                       setUserForm({ ...userForm, query });
-                      // if (query === "" || emailOnly) return;
-                      // searchUsers({
-                      //   spaceId: space,
-                      //   searchTerm: query,
-                      //   roomId: room === "room" ? "" : room,
-                      // });
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        onSelectUser(e);
+                      }
                     }}
                     onFocus={() => setShowSuggestion(true)}
                     onBlur={() => setShowSuggestion(false)}

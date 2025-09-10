@@ -105,30 +105,25 @@ const InvitePanel = (props: InvitePanelProps) => {
 
   const onSelectUser = (e: any) => {
     e.preventDefault();
+    console.log({ onSelectUser: userForm });
 
     // If user name is empty
     if (userForm.query === "") return;
-
-    // If user input contains non-email string
-    if (
-      !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(userForm.query)
-    )
-      return;
-
-    //Checking existing selected
-    const isUserExist = selectedUsers.find(
-      (user) => user.email === userForm.query,
-    );
-    if (isUserExist) return;
+    const { firstName, lastName, email } = extractContactInfo(userForm.query);
+    if (!email) return notification("error", "Enter valid email");
+    const isUserExist = selectedUsers.find((user) => user.email === email);
+    if (isUserExist) return notification("error", "Email already exists");
 
     let user: User;
     if (userForm.data === null) {
       user = {
         _id: "",
-        displayName: userForm.query,
-        email: userForm.query,
-        firstName: "",
-        lastName: "",
+        displayName: `${firstName} ${lastName}`.trim()
+          ? `${firstName} ${lastName}`
+          : email,
+        email: email,
+        firstName: firstName,
+        lastName: lastName,
         image: "",
         role: userForm.role,
       };
@@ -139,7 +134,7 @@ const InvitePanel = (props: InvitePanelProps) => {
     setUserForm({
       query: "",
       data: null,
-      role: roles[0]?.value as RoleType,
+      role: roles[0].value as RoleType,
     });
   };
 
@@ -331,7 +326,11 @@ const InvitePanel = (props: InvitePanelProps) => {
                     onChange={(e) => {
                       const query = e.target.value;
                       setUserForm({ ...userForm, query });
-                      if (query === "" || emailOnly) return;
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        onSelectUser(e);
+                      }
                     }}
                     onFocus={() => setShowSuggestion(true)}
                     onBlur={() => setShowSuggestion(false)}
