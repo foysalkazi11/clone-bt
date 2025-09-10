@@ -225,19 +225,19 @@ const SearchParticipantWithCheckbox: React.FC<MentionInputProps> = ({
                   key={user?._id || user?.displayName || user?.email}
                   content={
                     <div className="p-2">
-                      <div className="font-semibold text-sm text-gray-900">
+                      <div className="font-semibold text-sm text-[var(--foreground-dark)]">
                         {user?.displayName ||
                           user?.firstName ||
                           user?.lastName ||
                           "Unknown User"}
                       </div>
                       {user?.email && (
-                        <div className="text-xs text-gray-600 mt-1">
+                        <div className="text-xs mt-1 text-[var(--foreground)]">
                           {user.email}
                         </div>
                       )}
                       {user?.role && (
-                        <div className="text-xs text-gray-500 mt-1">
+                        <div className="text-xs mt-1 text-[var(--foreground-light)]">
                           Role: {user.role}
                         </div>
                       )}
