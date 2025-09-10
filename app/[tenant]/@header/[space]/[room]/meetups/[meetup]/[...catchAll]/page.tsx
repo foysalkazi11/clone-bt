@@ -108,9 +108,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
                     : "100%",
                 }}
               >
-                {currentMeetup?.type === AVMeetupType?.Permalink
-                  ? changeMeetupPermalinkTitle(currentMeetup?.title)
-                  : currentMeetup?.title}
+                {currentMeetup?.title || ""}
               </h2>
             </div>
             <MeetupTimerDuration

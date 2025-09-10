@@ -162,11 +162,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
   return (
     <div className={styles.meetup}>
       <div className="flex items-center justify-between">
-        <h3 className={`${styles.meetup__title} `}>
-          {meetup?.type === AVMeetupType.Permalink
-            ? changePermalinkMeetName(meetup?.title || "")
-            : meetup?.title}
-        </h3>
+        <h3 className={`${styles.meetup__title} `}>{meetup?.title || ""}</h3>
       </div>
 
       <p>{meetup?.description || ""}</p>
