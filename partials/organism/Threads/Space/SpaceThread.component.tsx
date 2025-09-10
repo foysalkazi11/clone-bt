@@ -48,11 +48,13 @@ import { useUser } from "context/Auth.context";
 type TSpaceThread = {
   showThreadHeader?: boolean;
   showBanner?: boolean;
+  setShowBanner?: (showBanner: boolean) => void;
 };
 
 const SpaceThread = ({
   showThreadHeader = true,
   showBanner = true,
+  setShowBanner,
 }: TSpaceThread) => {
   const { profile = "", tenant } = useParams<MessageParams>();
 
@@ -228,6 +230,9 @@ const SpaceThread = ({
 
   const onFeedScroll = () => {
     setHero(false);
+    if (setShowBanner) {
+      setShowBanner(false);
+    }
   };
 
   if (isNotShowUserMessage) {

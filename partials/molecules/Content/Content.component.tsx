@@ -19,9 +19,9 @@ const Content = (props: ContentProps) => {
   // console.log({ content });
 
   const { icon } = getImage(content);
-  // const imageUrl =
-  //   thumbnail ?? (mediaType.toUpperCase() === MediaTypeEnum.Image ? url : null);
-  const imageUrl = thumbnail;
+  const imageUrl =
+    thumbnail ?? (mediaType.toUpperCase() === MediaTypeEnum.Image ? url : null);
+  // const imageUrl = thumbnail;
 
   const isLink = mediaType === MediaTypeEnum.Link;
 
