@@ -24,7 +24,6 @@ import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useUser } from "context/Auth.context";
 import useDebounce from "hooks/useDebounce";
 import { useEffect, useMemo, useState } from "react";
-import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
 import useHideOnClickOutside from "hooks/interface/useHideOnClickOutside";
 import useInviteUser from "hooks/api/useInviteUser";
 import InviteUser, {
@@ -33,6 +32,7 @@ import InviteUser, {
 import { useParams } from "next/navigation";
 import { useSpace } from "context/Space.context";
 import { useRoom } from "context/Room.context";
+import useInviteList from "hooks/interface/useInviteList";
 
 const inviteSchema = z.object({
   // firstName: z.string(),
@@ -74,15 +74,20 @@ const InviteModal = ({
   });
   const userRole = methods.watch("role");
   const { handleInviteUser, loading } = useInviteUser();
-  const [getUsersForSpaceInviteList, { data }] = useLazyQuery(
-    GET_USERS_FOR_SPACE_INVITE_LIST,
-  );
   const user = useUser();
   const emailWatch = methods.watch("email");
   const emailDebounceValue = useDebounce(emailWatch, 300);
   const hideOnClickOutsideRef = useHideOnClickOutside(() =>
     setShowSuggestionBox(false),
   );
+  // Use the hook with default options
+  const {
+    users: userlist,
+    loading: userlistLoading,
+    error,
+    searchUsers,
+    clearResults,
+  } = useInviteList(emailDebounceValue);
 
   // const onSubmit: SubmitHandler<TInvite> = async (data) => {
   const onSubmit = async ({ users }: { users: UseData[] }) => {
@@ -136,11 +141,7 @@ const InviteModal = ({
     }
   };
 
-  const suggestions =
-    useMemo(
-      () => data?.getUsersForSpaceInviteList,
-      [data?.getUsersForSpaceInviteList],
-    ) || [];
+  const suggestions = useMemo(() => userlist, [userlist]) || [];
 
   const handleSuggestionClick = (item: TItem) => {
     methods.setValue("email", item.email);
@@ -156,15 +157,15 @@ const InviteModal = ({
     setShowSuggestionBox(false); // Set isInputFocused to false when input loses focus
   };
 
-  useEffect(() => {
-    if (spaceSlug) {
-      getUsersForSpaceInviteList({
-        variables: {
-          input: { spaceId: spaceSlug, searchTerm: emailDebounceValue },
-        },
-      });
-    }
-  }, [emailDebounceValue, getUsersForSpaceInviteList, spaceSlug]);
+  // useEffect(() => {
+  //   if (spaceSlug) {
+  //     getUsersForSpaceInviteList({
+  //       variables: {
+  //         input: { spaceId: spaceSlug, searchTerm: emailDebounceValue },
+  //       },
+  //     });
+  //   }
+  // }, [emailDebounceValue, getUsersForSpaceInviteList, spaceSlug]);
   return (
     <Modal show={show} hideModal={onHide}>
       <div className={styles.modal}>

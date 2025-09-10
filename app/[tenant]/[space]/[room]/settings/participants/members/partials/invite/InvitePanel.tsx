@@ -1,6 +1,6 @@
 "use client";
 import { faPaperPlane, faPlus } from "@fortawesome/pro-regular-svg-icons";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import styles from "./InvitePanel.module.scss";
 import Panel from "@atomic/molecules/Panel/Panel.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -13,7 +13,7 @@ import getUserName from "utils/string/userName";
 import imagePaths from "configs/images";
 import { useParams } from "next/navigation";
 import { useLazyQuery, useMutation } from "@apollo/client";
-import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
+
 import { INVITE_USER } from "@graphql/user.graphql";
 import {
   GetAllGroupsForASpaceQuery,
@@ -32,6 +32,9 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
 import notification from "library/notification";
 import Button from "@atomic/ui/button/default/Button.component";
+import useDebounce from "hooks/useDebounce";
+import { extractContactInfo } from "utils/string/extractContactInfo";
+import useInviteList from "hooks/interface/useInviteList";
 
 interface InvitePanelProps {
   // Default panel open
@@ -83,15 +86,22 @@ const InvitePanel = (props: InvitePanelProps) => {
     data: null,
     role: roles[0]?.value as RoleType,
   });
+  const debouncedQuery = useDebounce(userForm.query, 300);
 
-  const [getUsers, { data: userlist }] = useLazyQuery(
-    GET_USERS_FOR_SPACE_INVITE_LIST,
-  );
   const [getGroups, { data: groupList }] = useLazyQuery(
     GET_ALL_GROUPS_FOR_A_SPACE,
   );
   const [viewGroupMembers] = useLazyQuery(VIEW_ITEMS_IN_A_USER_GROUP);
   const [inviteUsers, { loading: inviteLoading }] = useMutation(INVITE_USER);
+
+  // Use the hook with default options
+  const {
+    users: userlist,
+    loading: userlistLoading,
+    error,
+    searchUsers,
+    clearResults,
+  } = useInviteList(debouncedQuery);
 
   const onSelectUser = (e: any) => {
     e.preventDefault();
@@ -260,7 +270,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                   !emailOnly &&
                   showSuggestion &&
                   userlist &&
-                  userlist?.getUsersForSpaceInviteList.length > 0
+                  userlist?.length > 0
                 }
                 interactive
                 placement="bottom-start"
@@ -268,8 +278,8 @@ const InvitePanel = (props: InvitePanelProps) => {
                   <fieldset className={styles["user-list"]}>
                     {userForm.query !== "" &&
                     userlist &&
-                    userlist?.getUsersForSpaceInviteList.length > 0 ? (
-                      userlist.getUsersForSpaceInviteList.map((user, index) => (
+                    userlist?.length > 0 ? (
+                      userlist.map((user, index) => (
                         <label
                           key={index}
                           htmlFor={user._id}
@@ -322,15 +332,6 @@ const InvitePanel = (props: InvitePanelProps) => {
                       const query = e.target.value;
                       setUserForm({ ...userForm, query });
                       if (query === "" || emailOnly) return;
-                      getUsers({
-                        variables: {
-                          input: {
-                            searchTerm: query,
-                            spaceId: space,
-                            roomId: room === "room" ? "" : room,
-                          },
-                        },
-                      });
                     }}
                     onFocus={() => setShowSuggestion(true)}
                     onBlur={() => setShowSuggestion(false)}

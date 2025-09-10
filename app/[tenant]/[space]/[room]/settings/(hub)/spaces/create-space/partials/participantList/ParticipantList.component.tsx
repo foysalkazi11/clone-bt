@@ -7,12 +7,12 @@ import {
   UseData,
 } from "@atomic/organism/invite/InviteUser/InviteUser.component";
 import { faUsers } from "@fortawesome/pro-light-svg-icons";
-import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
 import { SPACE_USER_TYPE } from "data/users";
 import React from "react";
 import styles from "./ParticipantList.module.scss";
 import { GetUsersForSpaceInviteListQuery, RoleType } from "@type/graphql";
 import getUserName from "utils/string/userName";
+import useInviteList from "hooks/interface/useInviteList";
 
 type TSingleParticipant =
   GetUsersForSpaceInviteListQuery["getUsersForSpaceInviteList"][number];
@@ -32,16 +32,14 @@ const ParticipantList = ({
   isOpenParticipantListPanel = false,
   toggleParticipantListPanel = () => {},
 }: ParticipantListProps) => {
-  const { data, loading } = useQuery(GET_USERS_FOR_SPACE_INVITE_LIST, {
-    variables: {
-      input: {
-        spaceId: "home",
-        meetupId: "",
-        roomId: "",
-        searchTerm: "",
-      },
-    },
-  });
+  // Use the hook with default options
+  const {
+    users: userlist,
+    loading: userlistLoading,
+    error,
+    searchUsers,
+    clearResults,
+  } = useInviteList("");
 
   // console.log(selectedUser);
   const isUserExistWithinSelected = (email: string) => {
@@ -97,7 +95,7 @@ const ParticipantList = ({
           icon={faUsers}
         />
 
-        {data?.getUsersForSpaceInviteList?.map((participant) => {
+        {userlist?.map((participant) => {
           const isSelected = isUserExistWithinSelected(participant.email);
           const participantName = getUserName(participant);
           return (

@@ -13,7 +13,6 @@ import getUserName from "utils/string/userName";
 import imagePaths from "configs/images";
 import { useParams } from "next/navigation";
 import { useLazyQuery, useMutation } from "@apollo/client";
-import { GET_USERS_FOR_SPACE_INVITE_LIST } from "@graphql/tenant.graphql";
 import { INVITE_USER } from "@graphql/user.graphql";
 import {
   GetAllGroupsForASpaceQuery,
@@ -31,6 +30,8 @@ import {
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import notification from "library/notification";
 import Button from "@atomic/ui/button/default/Button.component";
+import useInviteList from "hooks/interface/useInviteList";
+import useDebounce from "hooks/useDebounce";
 
 interface InvitePanelProps {
   // Default panel open
@@ -77,10 +78,15 @@ const InvitePanel = (props: InvitePanelProps) => {
     data: null,
     role: roles[0].value as RoleType,
   });
+  const debouncedQuery = useDebounce(userForm.query, 300);
 
-  const [getUsers, { data: userlist }] = useLazyQuery(
-    GET_USERS_FOR_SPACE_INVITE_LIST,
-  );
+  const {
+    users: userlist,
+    loading: userlistLoading,
+    error,
+    searchUsers,
+    clearResults,
+  } = useInviteList(debouncedQuery);
   const [getGroups, { data: groupList }] = useLazyQuery(
     GET_ALL_GROUPS_FOR_A_SPACE,
   );
@@ -245,7 +251,7 @@ const InvitePanel = (props: InvitePanelProps) => {
                   !emailOnly &&
                   showSuggestion &&
                   userlist &&
-                  userlist?.getUsersForSpaceInviteList.length > 0
+                  userlist?.length > 0
                 }
                 interactive
                 placement="bottom-start"
@@ -253,8 +259,8 @@ const InvitePanel = (props: InvitePanelProps) => {
                   <fieldset className={styles["user-list"]}>
                     {userForm.query !== "" &&
                     userlist &&
-                    userlist?.getUsersForSpaceInviteList.length > 0 ? (
-                      userlist.getUsersForSpaceInviteList.map((user, index) => (
+                    userlist?.length > 0 ? (
+                      userlist.map((user, index) => (
                         <label
                           key={index}
                           htmlFor={user._id}
@@ -306,16 +312,12 @@ const InvitePanel = (props: InvitePanelProps) => {
                     onChange={(e) => {
                       const query = e.target.value;
                       setUserForm({ ...userForm, query });
-                      if (query === "" || emailOnly) return;
-                      getUsers({
-                        variables: {
-                          input: {
-                            searchTerm: query,
-                            spaceId: space,
-                            roomId: room === "room" ? "" : room,
-                          },
-                        },
-                      });
+                      // if (query === "" || emailOnly) return;
+                      // searchUsers({
+                      //   spaceId: space,
+                      //   searchTerm: query,
+                      //   roomId: room === "room" ? "" : room,
+                      // });
                     }}
                     onFocus={() => setShowSuggestion(true)}
                     onBlur={() => setShowSuggestion(false)}
