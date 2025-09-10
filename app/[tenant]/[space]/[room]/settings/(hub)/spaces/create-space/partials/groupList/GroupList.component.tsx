@@ -44,10 +44,6 @@ const CollectionList = ({
     loading: allCollectionsForTenantLoading,
   } = useQuery(GET_ALL_GROUPS_FOR_A_TENANT);
 
-  // const [getUsersList, { data, loading }] = useLazyQuery(
-  //   GET_USERS_FOR_SPACE_INVITE_LIST,
-  // );
-
   // // use list suggestion
   // const suggestions = React.useMemo(
   //   () => data?.getUsersForSpaceInviteList || [],
