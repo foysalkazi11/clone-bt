@@ -22,30 +22,33 @@ import { useMeetup } from "@av-meetup-react/contexts";
 import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 
 const MeetupsToday = () => {
-  // const { currentMeetups } = useMeetupContext();
+  const { currentMeetups } = useMeetupContext();
   const { space } = useParams();
   const { service } = useMeetup();
+  const todayMeetups = currentMeetups.meetups;
+
+  const todayMeetupsLoading = currentMeetups.loading;
   // const todayMeetups = service?.getTodayMeetups()
-  const [todayMeetupsLoading, setTodayMeetupsLoading] = useState(false);
-  const [todayMeetups, setTodayMeetups] = useState<AVMeetup[]>([]);
+  // const [todayMeetupsLoading, setTodayMeetupsLoading] = useState(false);
+  // const [todayMeetups, setTodayMeetups] = useState<AVMeetup[]>([]);
 
-  const handleGetTodayMeetupsMeetups = React.useCallback(async () => {
-    if (service) {
-      try {
-        setTodayMeetupsLoading(true);
-        const response = await service.getTodayMeetups();
-        setTodayMeetups(response);
-        setTodayMeetupsLoading(false);
-      } catch (error: any) {
-        console.log(error);
-        setTodayMeetupsLoading(false);
-      }
-    }
-  }, [service]);
+  // const handleGetTodayMeetupsMeetups = React.useCallback(async () => {
+  //   if (service) {
+  //     try {
+  //       setTodayMeetupsLoading(true);
+  //       const response = await service.getTodayMeetups();
+  //       setTodayMeetups(response);
+  //       setTodayMeetupsLoading(false);
+  //     } catch (error: any) {
+  //       console.log(error);
+  //       setTodayMeetupsLoading(false);
+  //     }
+  //   }
+  // }, [service]);
 
-  React.useEffect(() => {
-    handleGetTodayMeetupsMeetups();
-  }, [handleGetTodayMeetupsMeetups]);
+  // React.useEffect(() => {
+  //   handleGetTodayMeetupsMeetups();
+  // }, [handleGetTodayMeetupsMeetups]);
 
   return (
     <AccordionGeneral

@@ -119,17 +119,17 @@
 /* Focus and accessibility improvements */
 .tippy-box[data-theme~="professional"]:focus,
 .tippy-box[data-theme~="professional-popover"]:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
 /* High contrast mode support */
 @media (prefers-contrast: high) {
   .tippy-box[data-theme~="professional"] {
-    border: 2px solid #ffffff;
+    border: 2px solid var(--foreground-light);
   }
 
   .tippy-box[data-theme~="professional-popover"] {
-    border: 2px solid #000000;
+    border: 2px solid var(--foreground-dark);
   }
 }

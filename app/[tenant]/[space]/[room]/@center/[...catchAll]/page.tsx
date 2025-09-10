@@ -3,7 +3,7 @@
 import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import React, { Fragment, useEffect } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
 
 import styles from "./page.module.scss";
@@ -26,15 +26,7 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
   const { isRoom, discoveryImage } = useRoom();
   const type = searchParams[SearchParams.MESSAGE_TYPE];
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
-
-  useEffect(() => {
-    if (mediaId) {
-      closePanel("left");
-      return () => {
-        openPanel("left");
-      };
-    }
-  }, [closePanel, mediaId, openPanel]);
+  const [showBanner, setShowBanner] = useState(true);
 
   const banner = React.useMemo(() => {
     let url = "";
@@ -56,7 +48,7 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
             <Contents />
           ) : (
             <Fragment>
-              {banner && (
+              {banner && showBanner && (
                 <div
                   className="relative h-[300px] bg-cover bg-center transition-all duration-1000 flex-shrink-0"
                   style={{
@@ -87,7 +79,7 @@ const ThreadView = ({ params, searchParams }: PageProps) => {
                   }}
                 /> */}
 
-              <SpaceThread key="Thread" />
+              <SpaceThread key="Thread" setShowBanner={setShowBanner} />
             </Fragment>
           )}
         </div>
