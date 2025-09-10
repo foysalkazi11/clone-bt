@@ -249,11 +249,7 @@ const PostForMeet = (props: PostProps) => {
           )}
           <header className={styles.post__header}>
             <div className={styles.post__info}>
-              <h4>
-                {meetInfo?.meetupType === MeetupTypeEnum.Permalink
-                  ? changePermalinkMeetName(meetInfo?.name || "")
-                  : meetInfo?.name}
-              </h4>
+              <h4>{meetInfo?.name || ""}</h4>
               <a></a>
               {createdAt ? (
                 <TippyTooltip content={getDateAgo(date)}>

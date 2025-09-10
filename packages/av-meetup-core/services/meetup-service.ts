@@ -310,7 +310,7 @@ export class MeetupService {
       console.warn("⚠️ Failed to fetch fresh token:", error);
       // Fall back to cached token if available
     }
-    
+
     return {
       headers: {
         ...con.headers,
@@ -1185,11 +1185,12 @@ export class MeetupService {
   async getActiveMeetups(
     spaceId?: string,
     roomId?: string,
+    getTodaysMeetup?: boolean,
   ): Promise<AVMeetup[]> {
     try {
       const response = await this.client.query<GetActiveMeetupsResponse>({
         query: GET_ACTIVE_MEETUPS,
-        variables: { spaceId, roomId },
+        variables: { spaceId, roomId, getTodaysMeetup },
       });
 
       return response.data.getActiveMeetups;

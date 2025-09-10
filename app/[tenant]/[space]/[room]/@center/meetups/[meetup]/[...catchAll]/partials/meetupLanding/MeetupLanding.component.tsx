@@ -159,9 +159,7 @@ const MeetupLanding = () => {
       </span>
 
       <h1 className={styles.meetupLandingContainer__title}>
-        {meetup?.type === AVMeetupType.Permalink
-          ? changeMeetupPermalinkTitle(meetup?.title)
-          : meetup?.title || ""}
+        {meetup?.title || ""}
       </h1>
 
       {meetup?.description && (
