@@ -472,7 +472,10 @@ const MeetupContextProvider: React.FC<{
       setPastLoadingMore(false);
     }
   }, [isRoom, pastPage, pastMeetupSearchDebounce, room, service, space]);
-
+  const isDashboardPage = useMemo(
+    () => pathName.includes("/stream"),
+    [pathName],
+  );
   const handleGetCurrentMeetups = React.useCallback(async () => {
     if (!service) return;
 
@@ -485,6 +488,7 @@ const MeetupContextProvider: React.FC<{
           ? service.getActiveMeetups(
               space as string,
               isRoom ? (room as string) : "",
+              isDashboardPage,
             )
           : Promise.resolve([]);
 
@@ -545,7 +549,7 @@ const MeetupContextProvider: React.FC<{
       console.log(error);
       setCurrentMeetupsLoading(false);
     }
-  }, [service, space, isRoom, room, page]);
+  }, [service, page, space, isDashboardPage, isRoom, room]);
 
   const handleGetMeetups = React.useCallback(async () => {
     try {

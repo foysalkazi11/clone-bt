@@ -488,9 +488,7 @@ const SingleMeetup = ({
             showMeetingDetailsViewPanel(meetup?.type, meetup?.id || "")
           }
         >
-          {meetup?.type === AVMeetupType.Permalink
-            ? changeMeetupPermalinkTitle(meetup?.title)
-            : meetup?.title}
+          {meetup?.title || ""}
         </h3>
         <div className="flex items-center gap-2">
           {meetup.type === AVMeetupType.ScheduledMeeting && (
