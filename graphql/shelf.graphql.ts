@@ -181,6 +181,8 @@ export const GET_SHELF_HUB_CONTENT = gql(`
     $userId: String
     $tags: [String!]
     $archiveIds: [String!]
+    $roomSlug: String
+    $spaceId: String
   ) {
     getAllMediaDataByArchiveIdsForHub(
       input: {
@@ -196,6 +198,8 @@ export const GET_SHELF_HUB_CONTENT = gql(`
         archiveIds: $archiveIds
         sortBy: $sortBy
         nextToken: $nextToken
+        roomSlug: $roomSlug
+        spaceId: $spaceId
       }
     ) {
       mediaData {
@@ -222,6 +226,8 @@ export const GET_SHELF_HUB_CONTENT_GLOBAL = gql(`
     $tags: [String!]
     $archiveIds: [String!]
     $tenantId:String
+    $roomSlug: String
+    $spaceId: String
   ) {
     getAllMediaDataByArchiveIdsForHubGlobal(
       input: {
@@ -238,6 +244,8 @@ export const GET_SHELF_HUB_CONTENT_GLOBAL = gql(`
         sortBy: $sortBy
         nextToken: $nextToken
         tenantId:  $tenantId
+        roomSlug: $roomSlug
+        spaceId: $spaceId
       }
     ) {
       mediaData {
