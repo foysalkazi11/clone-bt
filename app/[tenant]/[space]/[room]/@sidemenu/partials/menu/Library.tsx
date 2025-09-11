@@ -181,7 +181,13 @@ const RoomAccordion = ({ menu }: { menu: MenuItem }) => {
                   accessStatus: accessStatus,
                   title: room.name,
                   icon: faDoorOpen,
-                  link: hasAccess ? `/rooms/${room.slug}/stream` : "",
+                  link: hasAccess
+                    ? navigate.toSpace({
+                        space: space.slug,
+                        page: routes.library.rooms,
+                        extension: [room.slug, routes.library.stream],
+                      })
+                    : "",
                   isSubmenu: true,
                   ...(hasAccess
                     ? {}
