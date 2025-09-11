@@ -492,32 +492,34 @@ const MeetupContextProvider: React.FC<{
             )
           : Promise.resolve([]);
 
-      const upcomingMeetupsPromise = service.getUpcomingMeetups(
-        page + 1,
-        10,
-        space as string,
-      );
+      // const upcomingMeetupsPromise = service.getUpcomingMeetups(
+      //   page + 1,
+      //   10,
+      //   space as string,
+      // );
 
-      const [activeMeetups, upcomingMeetups] = await Promise.all([
-        activeMeetupsPromise,
-        upcomingMeetupsPromise,
-      ]);
+      // const [activeMeetups, upcomingMeetups] = await Promise.all([
+      //   activeMeetupsPromise,
+      //   upcomingMeetupsPromise,
+      // ]);
+      const [activeMeetups] = await Promise.all([activeMeetupsPromise]);
 
-      const normalizedUpcoming = upcomingMeetups.data.map((item: any) => ({
-        ...item,
-        id: item._id,
-      }));
+      // const normalizedUpcoming = upcomingMeetups.data.map((item: any) => ({
+      //   ...item,
+      //   id: item._id,
+      // }));
 
       setCurrentMeetups((prev) => ({
         ...prev,
         meetups: [
           ...(page === 0 ? [] : prev.meetups),
           ...activeMeetups,
-          ...normalizedUpcoming,
+          // ...normalizedUpcoming,
         ],
         loading: false,
-        total:
-          (page === 0 ? activeMeetups.length : 0) + upcomingMeetups.meta.total,
+        total: activeMeetups.length,
+        // total:
+        //   (page === 0 ? activeMeetups.length : 0) + upcomingMeetups.meta.total,
       }));
 
       setCurrentMeetupsLoading(false);
@@ -649,20 +651,16 @@ const MeetupContextProvider: React.FC<{
 
       setPastMeetups((prev) => ({
         ...prev,
-        meetups: prev.meetups.some((m) => m.id === meetup.id)
-          ? prev.meetups.map((m) =>
-              m.id === meetup.id ? { ...m, ...meetup } : m,
-            ) // already exists → no change
-          : [...prev.meetups, meetup], // append new meetup
+        meetups: prev.meetups.map((m) =>
+          m.id === meetup.id ? { ...m, ...meetup } : m,
+        ), // already exists → no change
       }));
     } else {
       setCurrentMeetups((prev) => ({
         ...prev, // keep loading & total unchanged
-        meetups: prev.meetups.some((m) => m.id === meetup.id)
-          ? prev.meetups.map((m) =>
-              m.id === meetup.id ? { ...m, ...meetup } : m,
-            ) // already exists → no change
-          : [...prev.meetups, meetup], // append new meetup
+        meetups: prev.meetups.map((m) =>
+          m.id === meetup.id ? { ...m, ...meetup } : m,
+        ), // already exists → no change
       }));
     }
 

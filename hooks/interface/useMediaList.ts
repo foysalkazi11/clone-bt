@@ -12,6 +12,7 @@ import {
   HubShelfContentGlobalQuery,
 } from "@type/graphql";
 import { useState } from "react";
+import { useParams } from "next/navigation";
 
 interface MediaListFilters {
   type?: MediaTypeEnum;
@@ -47,6 +48,8 @@ export const useMediaList = ({
   const { filters } = useShelfFilters();
   const { slug: tenantId } = useTenant();
   const { id } = useUser();
+  const { space, room } = useParams();
+  const roomSlug = room !== "room" ? room : "";
 
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -62,6 +65,8 @@ export const useMediaList = ({
     tags: filters.tags,
     archiveIds: filters.shelves ? [filters.shelves] : [],
     ...(id ? {} : { tenantId }),
+    roomSlug,
+    spaceId: space,
   };
 
   const {

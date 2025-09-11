@@ -21,7 +21,9 @@ export const isMeetupToday = (meetup: AVMeetup): boolean => {
 export const meetsDisplayCriteria = (
   meetup: AVMeetup,
   space: string | string[],
+  roomId?: string,
 ): boolean => {
+  if (roomId && meetup.roomId !== roomId) return false;
   return (
     (meetup?.status !== AVMeetupModeStatus.Closed ||
       meetup.type !== AVMeetupType.DMMeet) &&

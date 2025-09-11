@@ -75,6 +75,7 @@ const Meetups = ({
   const [toggler, setToggler] = useState(true);
   const { currentMeetups, lastMeetupRef, pastMeetups } = useMeetupContext();
   const { room, meetup, space } = useParams();
+  const roomId = room !== "room" ? (room as string) : "";
   const [permalink, setPermalink] = useState<AVMeetup | undefined>();
   // const [selectedUsers, setSelectedUsers] = React.useState<UserProfile[]>([]);
   const meetupService = useMeetupService();
@@ -240,7 +241,7 @@ const Meetups = ({
                       // const isLast = index === 0;
                       // if (isLast)
                       return (
-                        meetsDisplayCriteria(meetup, space) && (
+                        meetsDisplayCriteria(meetup, space, roomId) && (
                           <div
                             key={meetup.id}
                             ref={
