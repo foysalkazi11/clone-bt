@@ -37,7 +37,7 @@ export type TFileInfo = {
   downloadPath: string;
   hash: string;
   file: File;
-  isUpdatedBacked: boolean;
+  isUpdatedBackend: boolean;
   size?: number;
   duration?: number;
   name?: string;
@@ -84,7 +84,7 @@ const FileUpload = ({
       description?: string;
       tags?: string[];
       _id?: string;
-      isUpdatedBacked?: true;
+      isUpdatedBackend?: true;
     },
   ) => {
     setUploadedFiles((prev) =>
@@ -131,16 +131,16 @@ const FileUpload = ({
         _id: mediaVersion._id,
         name: mediaVersion?.mediaInfo?.name,
         description: mediaVersion?.mediaInfo?.description || "",
-        isUpdatedBacked: true,
+        isUpdatedBackend: true,
       });
     };
 
     try {
       for (let file of files) {
         const { id, file: fileObj, url } = file;
-        const { type } = fileObj;
 
-        if (!url) {
+        if (!url && fileObj instanceof File) {
+          const { type } = fileObj;
           if (type.includes("image")) {
             const response = await uploadImage({
               file: fileObj,
@@ -170,7 +170,7 @@ const FileUpload = ({
             if (responseBackend && responseBackend.length > 0) {
               updateMediaAfterBackendUpdate(responseBackend?.[0], id);
             }
-          } else {
+          } else if (fileObj instanceof File) {
             const response = await uploadFile({
               file: fileObj,
               onUploadProgress: (arg) => onUploadProgress(arg, id),
@@ -254,7 +254,7 @@ const FileUpload = ({
           downloadPath: "",
           id: `${Date.now()}-${i}-${file.name}`,
           file,
-          isUpdatedBacked: false,
+          isUpdatedBackend: false,
           size: file.size, //`File size bytes`
           duration: 0, // in seconds
         };
@@ -470,7 +470,9 @@ export const FileSummery = (props: FileSummeryProps) => {
                   return updatedFiles;
                 } else {
                   const updatedFiles = pre?.filter(
-                    (file) => file?.id !== singleFile?.id,
+                    (file) =>
+                      (file?._id || file?.id) !==
+                      (singleFile?._id || singleFile?.id),
                   );
                   console.log("updatedFiles:", updatedFiles);
                   return updatedFiles;

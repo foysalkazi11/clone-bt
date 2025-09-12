@@ -23,6 +23,7 @@ import {
   GetAScheduleMeetupInviteListQuery,
 } from "@type/graphql";
 import useCreateNewMeetingInvite from "hooks/api/meetup/useCreateNewMeetingInvite";
+import useInviteList from "hooks/interface/useInviteList";
 
 type InviteProps = {
   handleInviteSubmit: (value: any) => void;
@@ -51,12 +52,20 @@ const Invite = ({
   const [resendMessageLoading, setResendMessageLoading] = React.useState(false);
   const [inputValue, setInputValue] = useState<string>(""); // Input value
   const debounceValue = useDebounce(inputValue, 300);
-  const { data } = useToGetMentionList(
-    debounceValue,
-    true,
-    "home",
-    editMeetupId || "",
-  );
+  // const { data } = useToGetMentionList(
+  //   debounceValue,
+  //   true,
+  //   "home",
+  //   editMeetupId || "",
+  // );
+  // Use the hook with default options
+  const {
+    users: userlist,
+    loading: userlistLoading,
+    error,
+    searchUsers,
+    clearResults,
+  } = useInviteList(debounceValue);
   const [handleResendMessageToMeetupInvite] = useMutation(
     SEND_MESSAGES_TO_MEET_PARTICIPANTS,
   );
@@ -231,7 +240,7 @@ const Invite = ({
               // showIncludeMe
               // spaceId="home"
               tagAndInputInSameRow
-              users={data?.getUserMentionList}
+              users={userlist}
               inputValue={inputValue}
               setInputValue={setInputValue}
               canEnterUserWithoutLists
