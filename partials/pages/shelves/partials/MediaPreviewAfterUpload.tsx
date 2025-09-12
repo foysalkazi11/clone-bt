@@ -46,6 +46,7 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
     linkInfo,
     setLinkInfo,
   } = linksProps;
+  console.log({ linkInfo, uploadedFiles });
   const { onMediaUpdate, loading } = useToUpdateMediaData();
   const [selectedFile, setSelectedFile] = useState<TFileInfo[]>([]);
   const [selectedLinks, setSelectedLinks] = useState<TLinkInfo[]>([]);
@@ -70,7 +71,7 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
       description?: string;
       tags?: string[];
       _id?: string;
-      isUpdatedBacked?: true;
+      isUpdatedBackend?: true;
     },
   ) => {
     setUploadedFiles((prev) =>
@@ -108,10 +109,16 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
               }
               setSelectedFile([]);
             } else if (selectedType === "link" && selectedLinks.length > 0) {
-              const selectedLinkId = selectedLinks.map((file) => file?._id);
-              setLinkInfo((pre) =>
-                pre?.filter((file) => !selectedLinkId.includes(file?._id)),
+              const selectedLinkId = selectedLinks.map(
+                (file) => file?.mediaInfo?._id,
               );
+              console.log({ selectedLinkId });
+              setLinkInfo((pre) => {
+                console.log({ pre });
+                return pre?.filter(
+                  (file) => !selectedLinkId.includes(file?.mediaInfo?._id),
+                );
+              });
               try {
                 await onMultipleMediaRemove({
                   mediaVersionIds: selectedLinks.map(
@@ -155,10 +162,12 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
                 console.log(error);
               }
             } else if (selectedType === "link" && selectedLinks.length > 0) {
-              const selectedLinkId = selectedLinks.map((file) => file?._id);
+              const selectedLinkId = selectedLinks.map(
+                (file) => file?.mediaInfo?._id,
+              );
               setLinkInfo((pre) =>
                 pre?.map((file) =>
-                  selectedLinkId.includes(file?._id)
+                  selectedLinkId.includes(file?.mediaInfo?._id)
                     ? { ...file, tags: [...(file?.tags || []), ...tags] }
                     : file,
                 ),
@@ -182,20 +191,22 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
       {/* Link Previews */}
       {linkInfo?.map((link) => (
         <LinkPreview
-          key={link?._id}
+          key={link?.mediaInfo?._id || link?._id || Math.random()}
           linkInfo={link}
           showMediaUpdateActionBtns={true}
           onMediaUpdate={onMediaUpdate}
           setLinkInfo={setLinkInfo}
           showTagsOnly={
             addTagsToSelected
-              ? selectedLinks?.map((files) => files?._id).includes(link?._id)
+              ? selectedLinks
+                  ?.map((files) => files?.mediaInfo?._id)
+                  .includes(link?.mediaInfo?._id)
               : false
           }
           setSelectedFile={(links) => {
-            setSelectedLinks(links);
-            setSelectedFile([]);
-            setSelectedType(links.length > 0 ? "link" : null);
+            // setSelectedLinks(links);
+            // setSelectedFile([]);
+            // setSelectedType(links.length > 0 ? "link" : null);
           }}
           removeLink={async (mediaVersionId) => {
             try {
@@ -204,9 +215,12 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
                 shelfVersionId:
                   shelvesId || (params?.archiveId as string) || "",
               });
-              setLinkInfo((pre) =>
-                pre?.filter((file) => file?._id !== mediaVersionId),
-              );
+              setLinkInfo((pre) => {
+                console.log({ pre, mediaVersionId });
+                return pre?.filter(
+                  (file) => file?.mediaInfo?._id !== mediaVersionId,
+                );
+              });
             } catch (error) {}
           }}
         />
@@ -219,7 +233,7 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
         >
           {uploadedFiles?.map((file) => (
             <FileSummery
-              key={file.id}
+              key={file._id || file.id}
               singleFile={file}
               updateUploadedFiles={updateUploadedFiles}
               showMediaUpdateActionBtns={true}

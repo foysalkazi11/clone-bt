@@ -19,7 +19,6 @@ import {
   NewMediaDataInput,
 } from "@type/graphql";
 import LinkUpload, {
-  LinkPreview,
   TLinkInfo,
 } from "@atomic/organism/Upload/LinkUpload/LinkUpload.component";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
@@ -117,7 +116,7 @@ const MediaUpload = (props: MediaUploadProps) => {
       let item: MediaFileInput = {
         imageHash: hash,
         url,
-        name: file.name,
+        name: file?.name,
         mediaType: MediaTypeEnum.Image, // for start with default
         image: thumbnail || url,
         downloadUrl,

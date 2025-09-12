@@ -92,7 +92,7 @@ const LinkUpload = ({
         ...response,
         isUpdatedBackend: false,
         link: response?.link || "",
-        image: response?.image || "",
+        image: response?.image || response?.platform?.favicon || "",
         title: response?.title || "",
         url: response?.url || "",
       };
@@ -105,7 +105,7 @@ const LinkUpload = ({
         const mediaInfo = responseBackend?.[0];
         setLinkInfo((pre) =>
           pre.map((info) =>
-            info._id === response?._id
+            info._id === response?._id || info?.mediaInfo?._id === response?._id
               ? { ...info, isUpdatedBackend: true, mediaInfo }
               : info,
           ),
@@ -162,9 +162,13 @@ const LinkUpload = ({
             setAddTagsToSelected((pre) => !pre);
           }}
           onDelete={async () => {
-            const selectedFileId = selectedFile?.map((file) => file?._id);
+            const selectedFileId = selectedFile?.map(
+              (file) => file?.mediaInfo?._id,
+            );
             setLinkInfo((pre) =>
-              pre?.filter((file) => !selectedFileId.includes(file?._id)),
+              pre?.filter(
+                (file) => !selectedFileId.includes(file?.mediaInfo?._id),
+              ),
             );
             try {
               await onMultipleMediaRemove({
@@ -185,11 +189,13 @@ const LinkUpload = ({
       {addTagsToSelected && (
         <AddTags
           onTagsChange={async (tags) => {
-            const selectedFileId = selectedFile?.map((file) => file?._id);
+            const selectedFileId = selectedFile?.map(
+              (file) => file?.mediaInfo?._id,
+            );
 
             setLinkInfo((pre) =>
               pre?.map((file) =>
-                selectedFileId.includes(file?._id)
+                selectedFileId.includes(file?.mediaInfo?._id)
                   ? { ...file, tags: [...(file?.tags || []), ...tags] }
                   : file,
               ),
@@ -259,7 +265,9 @@ export const LinkPreview = ({
   const onTagsChange = (newTags: string[]) => {
     setLinkInfo((pre) =>
       pre?.map((link) =>
-        link?._id === linkInfo?._id ? { ...link, tags: newTags } : link,
+        link?.mediaInfo?._id === linkInfo?.mediaInfo?._id
+          ? { ...link, tags: newTags }
+          : link,
       ),
     );
     try {
@@ -281,13 +289,24 @@ export const LinkPreview = ({
       <div className="flex items-center gap-4">
         {showMediaUpdateActionBtns && (
           <CheckboxTwo
-            onChange={(value) =>
-              value
-                ? setSelectedFile((pre) => [...(pre || []), linkInfo])
-                : setSelectedFile((pre) =>
-                    pre?.filter((file) => file?._id !== linkInfo?._id),
-                  )
-            }
+            onChange={(value) => {
+              const checked = value.target.checked;
+
+              setSelectedFile((pre) => {
+                console.log("Current selected files:", pre);
+                if (checked) {
+                  const updatedFiles = [...(pre || []), linkInfo];
+                  console.log("updatedFiles:", updatedFiles);
+                  return updatedFiles;
+                } else {
+                  const updatedFiles = pre?.filter(
+                    (file) => file?.mediaInfo?._id !== linkInfo?.mediaInfo?._id,
+                  );
+                  console.log("updatedFiles:", updatedFiles);
+                  return updatedFiles;
+                }
+              });
+            }}
           />
         )}
         {image && (
@@ -397,7 +416,7 @@ export const LinkPreview = ({
               });
               setLinkInfo((pre) =>
                 pre?.map((link) =>
-                  link?._id === linkInfo?._id
+                  link?.mediaInfo?._id === linkInfo?.mediaInfo?._id
                     ? {
                         ...link,
                         title: info?.name || linkInfo?.title,
