@@ -18,7 +18,6 @@ import {
   faHeadphones,
 } from "@fortawesome/pro-solid-svg-icons";
 import useEditorContent from "hooks/utils/useEditorContent";
-import LinkPreview from "./partials/Link";
 import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";

@@ -353,6 +353,8 @@ export class PreviewManager {
         const newTracks =
           await this.room.localParticipant.createTracks(options);
         tracks = [...tracks, ...newTracks];
+        // Reapply existing filters when camera is re-enabled
+        await this.applyProcessor();
       } else {
         // Find and stop all video tracks to release the device
         tracks.forEach((track) => {
