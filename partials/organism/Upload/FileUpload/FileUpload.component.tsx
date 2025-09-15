@@ -176,7 +176,7 @@ const FileUpload = ({
               file: fileObj,
               onUploadProgress: (arg) => onUploadProgress(arg, id),
             });
-
+            console.log({ response });
             const { url, thumbnail, downloadPath } = response;
             updateUploadedFiles(id, { url, thumbnail, downloadPath });
             updateLocalFiles(id, {
@@ -485,7 +485,8 @@ export const FileSummery = (props: FileSummeryProps) => {
           />
         )}
 
-        {singleFile?.thumbnail || singleFile?.url ? (
+        {file.type.startsWith("image") &&
+        (singleFile?.thumbnail || singleFile?.url) ? (
           <img
             src={singleFile?.thumbnail || singleFile?.url}
             alt="thumbnail"

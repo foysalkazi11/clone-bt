@@ -77,7 +77,7 @@ const Content = (props: ContentProps) => {
       </p>
       <figure key={_id} onClick={() => onViewContent(content)}>
         <div className={styles.imageContainer}>
-          {imageUrl ? (
+          {!loading && imageUrl ? (
             <img src={imageUrl} alt={name} />
           ) : (
             <>
