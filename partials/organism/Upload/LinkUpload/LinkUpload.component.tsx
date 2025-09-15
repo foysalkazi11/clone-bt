@@ -18,6 +18,7 @@ import { LINK_PREVIEW } from "@graphql/shelf.graphql";
 import {
   EditMediaFileInput,
   LinkPreviewQuery,
+  MediaTypeEnum,
   MediaVersion,
   RemoveMultipleVersionsFromShelfInput,
 } from "@type/graphql";
@@ -31,6 +32,7 @@ import CheckboxTwo from "@atomic/atoms/Forms/checkbox/CheckBoxTwo.component";
 import { useToRemoveMultipleMediaData } from "../partials/useToUpdateMediaData";
 import { useParams } from "next/navigation";
 import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
+import { TFileInfo } from "../FileUpload/FileUpload.component";
 
 const urlRegex =
   /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/[\w\-._~:/?#[\]@!$&'()*+,;=]*)?$/i;
@@ -51,6 +53,7 @@ export type TLinkInfo = LinkPreviewQuery["linkPreview"] & {
   isUpdatedBackend: boolean;
   tags?: string[];
   mediaInfo?: MediaVersion;
+  mediaType?: MediaTypeEnum;
 };
 export type LinkUploadProps = {
   onLinkUploadToBacked?: (file: TLinkInfo[]) => Promise<any>;
@@ -96,20 +99,18 @@ const LinkUpload = ({
         title: response?.title || "",
         url: response?.url || "",
       };
-      setLinkInfo((pre) => [newLink, ...(pre || [])]);
+
       methods.reset();
       const responseBackend: Array<MediaVersion> = await onLinkUploadToBacked([
         newLink,
       ]);
       if (responseBackend && responseBackend.length > 0) {
         const mediaInfo = responseBackend?.[0];
-        setLinkInfo((pre) =>
-          pre.map((info) =>
-            info._id === response?._id || info?.mediaInfo?._id === response?._id
-              ? { ...info, isUpdatedBackend: true, mediaInfo }
-              : info,
-          ),
-        );
+        newLink.mediaInfo = mediaInfo;
+        newLink.isUpdatedBackend = true;
+        newLink._id = mediaInfo?._id;
+        newLink.mediaType = MediaTypeEnum.Link;
+        setLinkInfo((pre) => [newLink, ...(pre || [])]);
       }
     } catch (error) {
       notification("error", "Error Processing Link Preview");
@@ -247,6 +248,9 @@ export type LinkPreviewProps = {
   showTagsOnly?: boolean;
   setSelectedFile?: React.Dispatch<React.SetStateAction<TLinkInfo[]>>;
   removeLink?: (mediaVersionId: string) => void;
+  setSelectedItems: React.Dispatch<
+    React.SetStateAction<TLinkInfo[] | TFileInfo[]>
+  >;
 };
 
 export const LinkPreview = ({
@@ -257,6 +261,7 @@ export const LinkPreview = ({
   showTagsOnly = false,
   setSelectedFile = () => {},
   removeLink = () => {},
+  setSelectedItems = () => {},
 }: LinkPreviewProps) => {
   const { title, description, isUpdatedBackend, image } = linkInfo;
   const [isEdit, setIsEdit] = useState(false);
@@ -292,17 +297,17 @@ export const LinkPreview = ({
             onChange={(value) => {
               const checked = value.target.checked;
 
-              setSelectedFile((pre) => {
-                console.log("Current selected files:", pre);
+              setSelectedItems((pre) => {
                 if (checked) {
-                  const updatedFiles = [...(pre || []), linkInfo];
-                  console.log("updatedFiles:", updatedFiles);
+                  const updatedFiles = [
+                    ...(pre || []),
+                    linkInfo,
+                  ] as TLinkInfo[];
                   return updatedFiles;
                 } else {
                   const updatedFiles = pre?.filter(
-                    (file) => file?.mediaInfo?._id !== linkInfo?.mediaInfo?._id,
-                  );
-                  console.log("updatedFiles:", updatedFiles);
+                    (file) => file?._id !== linkInfo?._id,
+                  ) as TLinkInfo[];
                   return updatedFiles;
                 }
               });
