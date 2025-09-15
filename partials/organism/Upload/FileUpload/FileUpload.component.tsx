@@ -28,6 +28,7 @@ import SelectedActionsBar from "../partials/SelectedActionsBar.component";
 import Tag from "@atomic/atoms/Tag/Tag.component";
 import { useParams } from "next/navigation";
 import useToUpdateMediaData from "hooks/api/useToUpdateMediaData";
+import { TLinkInfo } from "../LinkUpload/LinkUpload.component";
 
 export type TFileInfo = {
   uploadProgress: number;
@@ -418,6 +419,9 @@ export type FileSummeryProps = {
   setSelectedFile?: React.Dispatch<React.SetStateAction<TFileInfo[]>>;
   showTagsOnly?: boolean;
   removeFile?: (mediaVersionId: string) => void;
+  setSelectedItems: React.Dispatch<
+    React.SetStateAction<TFileInfo[] | TLinkInfo[]>
+  >;
 };
 //editAMediaData;
 export const FileSummery = (props: FileSummeryProps) => {
@@ -429,6 +433,7 @@ export const FileSummery = (props: FileSummeryProps) => {
     updateUploadedFiles = () => {},
     showTagsOnly = false,
     removeFile = () => {},
+    setSelectedItems = () => {},
   } = props;
   const { uploadProgress, file } = singleFile;
   const fileType = file.name.split(".").pop() ?? "";
@@ -462,19 +467,17 @@ export const FileSummery = (props: FileSummeryProps) => {
           <CheckboxTwo
             onChange={(e) => {
               const checked = e.target.checked;
-              setSelectedFile((pre) => {
-                console.log("Current selected files:", pre);
+              setSelectedItems((pre) => {
                 if (checked) {
-                  const updatedFiles = [...(pre || []), singleFile];
-                  console.log("updatedFiles:", updatedFiles);
+                  const updatedFiles = [
+                    ...(pre || []),
+                    singleFile,
+                  ] as TFileInfo[];
                   return updatedFiles;
                 } else {
                   const updatedFiles = pre?.filter(
-                    (file) =>
-                      (file?._id || file?.id) !==
-                      (singleFile?._id || singleFile?.id),
-                  );
-                  console.log("updatedFiles:", updatedFiles);
+                    (file) => file?._id !== singleFile?._id,
+                  ) as TFileInfo[];
                   return updatedFiles;
                 }
               });
