@@ -48,8 +48,9 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
   } = linksProps;
   console.log({ linkInfo, uploadedFiles });
   const { onMediaUpdate, loading } = useToUpdateMediaData();
-  const [selectedFile, setSelectedFile] = useState<TFileInfo[]>([]);
-  const [selectedLinks, setSelectedLinks] = useState<TLinkInfo[]>([]);
+  const [selectedItems, setSelectedItems] = useState<TFileInfo[] | TLinkInfo[]>(
+    [],
+  );
   const [addTagsToSelected, setAddTagsToSelected] = useState(false);
   const { onMultipleMediaUpdate } = useToUpdateMultipleMediaData();
   const { onMultipleMediaRemove } = useToRemoveMultipleMediaData();
@@ -84,53 +85,35 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
       className={className}
       style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
     >
-      {(selectedFile.length > 0 || selectedLinks.length > 0) && (
+      {selectedItems.length > 0 && (
         <SelectedActionsBar
-          selectedCount={
-            selectedType === "file" ? selectedFile.length : selectedLinks.length
-          }
+          selectedCount={selectedItems.length}
           onAddTag={() => {
             setAddTagsToSelected((pre) => !pre);
           }}
           onDelete={async () => {
-            if (selectedType === "file" && selectedFile.length > 0) {
-              const selectedFileId = selectedFile.map((file) => file?._id);
+            if (selectedItems.length > 0) {
+              const selectedFileId = selectedItems.map((file) => file?._id);
               setUploadedFiles((pre) =>
                 pre?.filter((file) => !selectedFileId.includes(file?._id)),
               );
               try {
                 await onMultipleMediaRemove({
-                  mediaVersionIds: selectedFile.map((file) => file._id || ""),
+                  mediaVersionIds: selectedItems.map((file) => file._id || ""),
                   shelfVersionId:
                     shelvesId || (params?.archiveId as string) || "",
                 });
-              } catch (error) {
-                console.log(error);
-              }
-              setSelectedFile([]);
-            } else if (selectedType === "link" && selectedLinks.length > 0) {
-              const selectedLinkId = selectedLinks.map(
-                (file) => file?.mediaInfo?._id,
-              );
-              console.log({ selectedLinkId });
-              setLinkInfo((pre) => {
-                console.log({ pre });
-                return pre?.filter(
-                  (file) => !selectedLinkId.includes(file?.mediaInfo?._id),
+                const selectedItemsIds = selectedItems.map((file) => file?._id);
+                setLinkInfo((pre) =>
+                  pre?.filter((file) => !selectedItemsIds.includes(file?._id)),
                 );
-              });
-              try {
-                await onMultipleMediaRemove({
-                  mediaVersionIds: selectedLinks.map(
-                    (file) => file?.mediaInfo?._id || "",
-                  ),
-                  shelfVersionId:
-                    shelvesId || (params?.archiveId as string) || "",
-                });
+                setUploadedFiles((pre) =>
+                  pre?.filter((file) => !selectedItemsIds.includes(file?._id)),
+                );
+                setSelectedItems([]);
               } catch (error) {
                 console.log(error);
               }
-              setSelectedLinks([]);
             }
             setSelectedType(null);
           }}
@@ -140,8 +123,8 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
       {addTagsToSelected && (
         <AddTags
           onTagsChange={async (tags) => {
-            if (selectedType === "file" && selectedFile.length > 0) {
-              const selectedFileId = selectedFile.map((file) => file?._id);
+            if (selectedItems.length > 0) {
+              const selectedFileId = selectedItems.map((file) => file?._id);
               setUploadedFiles((pre) =>
                 pre?.map((file) =>
                   selectedFileId.includes(file?._id)
@@ -153,29 +136,6 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
                 await onMultipleMediaUpdate(
                   uploadedFiles?.map((file) => ({
                     editId: file?._id || "",
-                    editableObject: {
-                      tags: [...(file?.tags || []), ...tags],
-                    },
-                  })),
-                );
-              } catch (error) {
-                console.log(error);
-              }
-            } else if (selectedType === "link" && selectedLinks.length > 0) {
-              const selectedLinkId = selectedLinks.map(
-                (file) => file?.mediaInfo?._id,
-              );
-              setLinkInfo((pre) =>
-                pre?.map((file) =>
-                  selectedLinkId.includes(file?.mediaInfo?._id)
-                    ? { ...file, tags: [...(file?.tags || []), ...tags] }
-                    : file,
-                ),
-              );
-              try {
-                await onMultipleMediaUpdate(
-                  linkInfo?.map((file) => ({
-                    editId: file?.mediaInfo?._id || "",
                     editableObject: {
                       tags: [...(file?.tags || []), ...tags],
                     },
@@ -196,14 +156,15 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
           showMediaUpdateActionBtns={true}
           onMediaUpdate={onMediaUpdate}
           setLinkInfo={setLinkInfo}
+          setSelectedItems={setSelectedItems}
           showTagsOnly={
             addTagsToSelected
-              ? selectedLinks
-                  ?.map((files) => files?.mediaInfo?._id)
-                  .includes(link?.mediaInfo?._id)
+              ? selectedItems?.map((files) => files?._id).includes(link?._id)
               : false
           }
           setSelectedFile={(links) => {
+            // if (!links.length) return;
+            // setSelectedItems(links as TLinkInfo[]);
             // setSelectedLinks(links);
             // setSelectedFile([]);
             // setSelectedType(links.length > 0 ? "link" : null);
@@ -216,7 +177,6 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
                   shelvesId || (params?.archiveId as string) || "",
               });
               setLinkInfo((pre) => {
-                console.log({ pre, mediaVersionId });
                 return pre?.filter(
                   (file) => file?.mediaInfo?._id !== mediaVersionId,
                 );
@@ -238,14 +198,17 @@ const MediaPreviewAfterUpload: React.FC<MediaPreviewAfterUploadProps> = ({
               updateUploadedFiles={updateUploadedFiles}
               showMediaUpdateActionBtns={true}
               onMediaUpdate={onMediaUpdate}
+              setSelectedItems={setSelectedItems}
               setSelectedFile={(files) => {
-                setSelectedFile(files);
-                setSelectedLinks([]);
-                setSelectedType(files.length > 0 ? "file" : null);
+                // setSelectedFile(files);
+                // setSelectedLinks([]);
+                // setSelectedType(files.length > 0 ? "file" : null);
               }}
               showTagsOnly={
                 addTagsToSelected
-                  ? selectedFile?.map((files) => files?._id).includes(file?._id)
+                  ? selectedItems
+                      ?.map((files) => files?._id)
+                      .includes(file?._id)
                   : false
               }
               removeFile={async (mediaVersionId) => {
