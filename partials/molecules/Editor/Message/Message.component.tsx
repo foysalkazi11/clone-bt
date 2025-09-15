@@ -153,7 +153,18 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
           const loadingContent = loadingContents[index];
           try {
             const { uploadUrl, fileData } = await getUploadUrl(file);
-
+            //const isImage = file.type.startsWith("image");
+            // make a function that convert image to base64 and return the base64 string , so it can be use withing img tag
+            // let base64: string | ArrayBuffer | null = null;
+            // if (isImage) {
+            // const convertImageToBase64 = async (file: File) => {
+            //   const reader = new FileReader();
+            //   reader.readAsDataURL(file);
+            //   return reader.result as string;
+            // };
+            // base64 = await convertImageToBase64(file);
+            // console.log({ base64 });
+            // }
             // Update state with file data but keep loading=true
             const updatedContent = {
               _id: fileData.fileId,
