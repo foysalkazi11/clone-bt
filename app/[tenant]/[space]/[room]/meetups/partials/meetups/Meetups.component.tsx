@@ -30,7 +30,11 @@ import {
 import useNavigation from "hooks/useNavigation";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import PastMeetups from "./partials/past/PastMeetups.component";
-import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
+import {
+  AVMeetupModeStatus,
+  AVMeetupType,
+  MeetupSessionStateEnum,
+} from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
 import {
   useToCreateNewMeetupForStream,
@@ -307,7 +311,6 @@ const SingleMeetup = ({
   const { updateUserMeetupStatus } = useMeetupContext();
   const user = useUser();
   const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
-
   // const duration = "";
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(
@@ -518,7 +521,8 @@ const SingleMeetup = ({
       </span>
 
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
-        meetup?.session ? (
+        meetup?.session &&
+        meetup?.session?.state !== MeetupSessionStateEnum.Closed ? (
           <MeetupButton
             className="mt-2"
             onClick={() =>
