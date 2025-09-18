@@ -521,8 +521,7 @@ const SingleMeetup = ({
       </span>
 
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
-        meetup?.session &&
-        meetup?.session?.state !== MeetupSessionStateEnum.Closed ? (
+        meetup?.session && meetup?.session?.state !== "Closed" ? (
           <MeetupButton
             className="mt-2"
             onClick={() =>
