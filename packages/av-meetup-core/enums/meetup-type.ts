@@ -29,9 +29,9 @@ export enum AVMeetupIntervalEnum {
 }
 
 export enum MeetupSessionStateEnum {
-  Created = "CREATED",
-  Active = "ACTIVE",
-  Closed = "CLOSED",
+  Created = "Created",
+  Active = "Active",
+  Closed = "Closed",
 }
 
 export enum AVMeetupDaysEnum {
