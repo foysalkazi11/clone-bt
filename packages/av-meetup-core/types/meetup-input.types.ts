@@ -72,6 +72,7 @@ export interface WaitingRoomDto {
 
 export interface MeetingAccessDto {
   level: MeetingAccessLevel;
+  passcode?: string;
 }
 
 export interface CreatePermaLinkDto {

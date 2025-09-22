@@ -119,6 +119,7 @@ export const AV_MEETUP_GQL_SCHEMA = `
   }
   meetingAccess {
     level
+    passcode
   }
   shortId
   waitingRoom {

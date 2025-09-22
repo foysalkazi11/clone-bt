@@ -2744,10 +2744,12 @@ export type MeetForStreamInput = {
   meetUsersType: MeetUsersTypeEnum;
   meetupType: MeetupTypeEnum;
   name: Scalars["String"]["input"];
+  passcode?: InputMaybe<Scalars["String"]["input"]>;
   receiverId?: InputMaybe<Scalars["String"]["input"]>;
   room?: InputMaybe<Scalars["String"]["input"]>;
   roomId?: InputMaybe<Scalars["ID"]["input"]>;
   scheduleMessageSetting?: InputMaybe<ScheduleMessageSettingInput>;
+  shortId?: InputMaybe<Scalars["String"]["input"]>;
   space: Scalars["String"]["input"];
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
   tenant?: InputMaybe<Scalars["String"]["input"]>;
@@ -2761,6 +2763,13 @@ export type MeetInfoGlobalInput = {
   meetId: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type MeetLinkInfo = {
+  __typename?: "MeetLinkInfo";
+  meetId: Scalars["String"]["output"];
+  roomId?: Maybe<Scalars["String"]["output"]>;
+  spaceId?: Maybe<Scalars["String"]["output"]>;
 };
 
 export type MeetRemoveScheduleMember = {
@@ -4377,6 +4386,7 @@ export type Query = {
   /**   Meet Stream */
   getAMeetInfo: BasicMeetup;
   getAMeetInfoByCode: BasicMeetup;
+  getAMeetInfoByShortIdGlobal: MeetLinkInfo;
   getAMeetInfoGlobal: BasicMeetup;
   getAMeetup: Meetup;
   /**   Project */
@@ -4635,6 +4645,10 @@ export type QueryGetAMeetInfoArgs = {
 
 export type QueryGetAMeetInfoByCodeArgs = {
   code: Scalars["String"]["input"];
+};
+
+export type QueryGetAMeetInfoByShortIdGlobalArgs = {
+  shortId: Scalars["String"]["input"];
 };
 
 export type QueryGetAMeetInfoGlobalArgs = {
@@ -11116,6 +11130,20 @@ export type GetMeetAccessStatusQueryVariables = Exact<{
 export type GetMeetAccessStatusQuery = {
   __typename?: "Query";
   getMeetAccessStatus: SpaceCurrentStatus;
+};
+
+export type GetAMeetInfoByShortIdGlobalQueryVariables = Exact<{
+  shortId: Scalars["String"]["input"];
+}>;
+
+export type GetAMeetInfoByShortIdGlobalQuery = {
+  __typename?: "Query";
+  getAMeetInfoByShortIdGlobal: {
+    __typename?: "MeetLinkInfo";
+    meetId: string;
+    roomId?: string | null;
+    spaceId?: string | null;
+  };
 };
 
 export type MentionFragment = {
@@ -32366,6 +32394,62 @@ export const GetMeetAccessStatusDocument = {
 } as unknown as DocumentNode<
   GetMeetAccessStatusQuery,
   GetMeetAccessStatusQueryVariables
+>;
+export const GetAMeetInfoByShortIdGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetAMeetInfoByShortIdGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "shortId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getAMeetInfoByShortIdGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "shortId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "shortId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+                { kind: "Field", name: { kind: "Name", value: "roomId" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetAMeetInfoByShortIdGlobalQuery,
+  GetAMeetInfoByShortIdGlobalQueryVariables
 >;
 export const MentionsDocument = {
   kind: "Document",
