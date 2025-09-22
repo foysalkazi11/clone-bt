@@ -9,7 +9,11 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
-import { CreateMeetupInput, MeetupUpdateInput } from "@av-meetup-core/types";
+import {
+  AVMeetup,
+  CreateMeetupInput,
+  MeetupUpdateInput,
+} from "@av-meetup-core/types";
 import notification from "library/notification";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import RadioButton from "@atomic/atoms/Forms/radiobutton/RadioButton.component";
@@ -144,7 +148,7 @@ const CreateMeetupNow = ({
 
     try {
       setCreateMeetupLoading(true);
-      const response = editMeetupId
+      const response: AVMeetup = editMeetupId
         ? await handleUpdateMeetup(dataToSendForEdit)
         : await handleCreateNewMeetup(dataToSend);
       const input: MeetForStreamInput = {
@@ -161,6 +165,8 @@ const CreateMeetupNow = ({
         meetupType: MeetupTypeEnum.MeetNow,
         users: selectedUsers?.map((user) => user?._id),
         meetStatus: MeetStatusEnum.Created,
+        passcode: response.meetingAccess?.passcode || "",
+        shortId: response.shortId || "",
         // shelfIds: [],
       };
       const inputEditStream: CreateEditMeetStreamInput = {
