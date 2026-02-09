@@ -16,6 +16,7 @@ import Hero from "@atomic/organism/Hero/Hero.component";
 import { useRouter } from "next/navigation";
 import { faUserGear } from "@fortawesome/pro-light-svg-icons";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
+import "intl-tel-input/styles";
 import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
 import notification from "library/notification";
 import NotificationTab from "./partials/Notification";

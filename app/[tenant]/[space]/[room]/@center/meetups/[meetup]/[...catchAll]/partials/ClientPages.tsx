@@ -1,17 +1,51 @@
 "use client";
+
 import React from "react";
+import dynamic from "next/dynamic";
 import { useMeetupLayout } from "../layout";
-import MediaList from "@atomic/pages/shelves/partials/MediaList";
-import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
-import GoogleDrive from "@atomic/templates/googleDriveCenter/page";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { usePathname, useRouter } from "next/navigation";
-import NotionEmbedClient from "@atomic/templates/notionCenter/NotionEmbedClient";
-import BlogHub from "../../../../toolbox/posts/page";
-import BlogDetailsPage from "../../../../(library)/blogs/[blogId]/page";
-import BlogCenterForm from "@atomic/pages/blog/form/page";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
+import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+
+const MediaList = dynamic(
+  () => import("@atomic/pages/shelves/partials/MediaList"),
+  { ssr: false, loading: () => <Spinner /> }
+);
+
+const EmbedViewer = dynamic(
+  () =>
+    import("@atomic/molecules/Docviewer/Viewer.component").then((m) => ({
+      default: m.EmbedViewer,
+    })),
+  { ssr: false, loading: () => <Spinner /> }
+);
+
+const GoogleDrive = dynamic(
+  () => import("@atomic/templates/googleDriveCenter/page"),
+  { ssr: false, loading: () => <Spinner /> }
+);
+
+const NotionEmbedClient = dynamic(
+  () => import("@atomic/templates/notionCenter/NotionEmbedClient"),
+  { ssr: false, loading: () => <Spinner /> }
+);
+
+const BlogHub = dynamic(() => import("../../../../toolbox/posts/page"), {
+  ssr: false,
+  loading: () => <Spinner />,
+});
+
+const BlogDetailsPage = dynamic(
+  () => import("../../../../(library)/blogs/[blogId]/page"),
+  { ssr: false, loading: () => <Spinner /> }
+);
+
+const BlogCenterForm = dynamic(
+  () => import("@atomic/pages/blog/form/page"),
+  { ssr: false, loading: () => <Spinner /> }
+);
 
 const ClientPages = ({ pageProps }: { pageProps: PageProps }) => {
   const {
@@ -65,7 +99,6 @@ const ClientPages = ({ pageProps }: { pageProps: PageProps }) => {
 
 const ShelfDetailsContent = () => {
   const pathName = usePathname();
-  const shelvesId = pathName.match(/\/shelves\/([^/]+)/)?.[1];
   const mediaId = pathName.match(/\/media\/([^/]+)/)?.[1];
 
   const { data } = useGetAMediaData(mediaId || "");

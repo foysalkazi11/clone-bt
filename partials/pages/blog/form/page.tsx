@@ -41,7 +41,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { formatISO, parseISO } from "date-fns";
 
 import styles from "./page.module.scss";
-import { functions } from "lodash";
 import { parseImageFromJson } from "@atomic/molecules/Editor/utils/parseImage";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import BlogDetails from "@atomic/pages/blog/details/page";
