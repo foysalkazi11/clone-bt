@@ -33,6 +33,26 @@ const nextConfig = {
               chunks: "all",
               enforce: true,
             },
+            vendorLivekit: {
+              name: "vendor-livekit",
+              test: /[\\/]node_modules[\\/](livekit-client|@livekit[\\/])/,
+              chunks: "all",
+            },
+            vendorTiptap: {
+              name: "vendor-tiptap",
+              test: /[\\/]node_modules[\\/]@tiptap[\\/]/,
+              chunks: "all",
+            },
+            vendorNotion: {
+              name: "vendor-notion",
+              test: /[\\/]node_modules[\\/](react-notion-x|notion-client|notion-compat)/,
+              chunks: "all",
+            },
+            vendorXyflow: {
+              name: "vendor-xyflow",
+              test: /[\\/]node_modules[\\/]@xyflow[\\/]/,
+              chunks: "all",
+            },
           },
         },
       };

@@ -3,6 +3,7 @@
 //   intlTelInput,
 // } from "intl-tel-input/react";
 import IntlTelInput from "intl-tel-input/reactWithUtils";
+import "intl-tel-input/styles";
 
 import styles from "./IntlTelInputField.module.scss";
 import React from "react";
