@@ -62,6 +62,8 @@ const TenantLayout = async ({
     return <div>Error: Tenant data not found</div>;
   }
 
+  console.log("result", result); // re-deploy test
+
   return (
     <Fragment>
       <TenantProvider slug={tenant} tenant={result}>
