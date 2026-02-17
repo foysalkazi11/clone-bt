@@ -167,6 +167,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
       isHome,
     ],
   );
+  console.log({ currentLibraryAccess, currentUserAccess, isHome });
 
   const currentSettingAccess = React.useMemo(
     () =>
