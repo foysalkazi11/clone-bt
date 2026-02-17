@@ -30,6 +30,7 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { parseMeetupStartTime } from "utils/date/parseMeetupStartTime";
 import styles from "./MeetupDirectCall.module.scss";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
@@ -1229,9 +1230,7 @@ const MeetupDurationWithMenu = ({
   endCall = () => {},
   endCallForAll = () => {},
 }: MeetupDurationWithMenuProps) => {
-  const stableStartTime = React.useRef(
-    new Date(Number(startTime) || Date.now()),
-  );
+  const stableStartTime = React.useRef(parseMeetupStartTime(startTime));
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(stableStartTime.current);
 

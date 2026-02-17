@@ -19,6 +19,10 @@ const nextConfig = {
   },
   // added for rerender prevent after css change
   webpack: (config, { dev, isServer }) => {
+    // Disable filesystem cache in dev to avoid ENOSPC when disk is full
+    if (dev) {
+      config.cache = { type: "memory" };
+    }
     // Optimize CSS handling
     if (!isServer) {
       config.optimization = {

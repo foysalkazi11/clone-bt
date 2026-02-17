@@ -36,6 +36,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
   const { meetupId, currentMeetups, userMeetupStatus, isMeetup } =
     useMeetupContext();
   const { currentMeetup } = currentMeetups;
+
   const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
 
   const timeStamp = React.useMemo(() => {
