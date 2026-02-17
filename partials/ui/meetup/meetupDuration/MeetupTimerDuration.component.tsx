@@ -16,6 +16,7 @@ import {
   faCirclePlay,
 } from "@fortawesome/pro-solid-svg-icons";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { parseMeetupStartTime } from "utils/date/parseMeetupStartTime";
 import React from "react";
 import IconButton from "../../button/icon/IconButton.component";
 import Menu, { TMenu } from "../../button/menu/Menu.component";
@@ -23,7 +24,7 @@ import styles from "./MeetupDuration.module.scss";
 
 export type TMeetupTimer = "TIMER" | "CLOCK" | "DURATION" | "NONE";
 type TimerDurationProps = {
-  timeStamp: Date | undefined;
+  timeStamp: string | Date | undefined;
   meetupTimer: TMeetupTimer;
   setMeetupTimer: (
     value: TMeetupTimer | ((val: TMeetupTimer) => TMeetupTimer),
@@ -35,7 +36,7 @@ const MeetupTimerDuration = ({
   setMeetupTimer,
 }: TimerDurationProps) => {
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
-    useTimeTracker(new Date(Number(timeStamp) || Date.now()));
+    useTimeTracker(parseMeetupStartTime(timeStamp));
 
   const timerMenu: TMenu[] = React.useMemo(() => {
     const menu = [

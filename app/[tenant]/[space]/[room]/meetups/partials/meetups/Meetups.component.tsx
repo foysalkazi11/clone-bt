@@ -43,6 +43,7 @@ import {
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { parseMeetupStartTime } from "utils/date/parseMeetupStartTime";
 import {
   MeetupJoinStatusComponent,
   RecurringMeetupDate,
@@ -314,7 +315,7 @@ const SingleMeetup = ({
   // const duration = "";
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(
-      new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
+      parseMeetupStartTime(meetup?.session?.startedAt ?? meetup?.startTime),
     );
 
   const handleScheduleMeetingSetup = React.useCallback(() => {
