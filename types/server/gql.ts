@@ -95,6 +95,7 @@ type Documents = {
   "\nmutation SendMeetAdminMessage($input: SendAdminMessageInput!) {\n  sendMeetAdminMessage(input: $input)\n}\n": typeof types.SendMeetAdminMessageDocument;
   "\nmutation RemoveMembersFromScheduleMeetup($input: MeetRemoveScheduleMember!) {\n  removeMembersFromScheduleMeetup(input: $input) {\n    _id\n\t\tslug\n\t\tmeetId\n\t\tscheduleMeetMembers {\n\t\t\tuserId{\n\t\t\t\t_id\n\t\t\t\temail\n\t\t\t\tdescription\n\t\t\t\tfirstName\n\t\t\t\tlastName\n\t\t\t\timage\n\t\t\t\tdisplayName\n\t\t\t\trole\n\t\t\t}\n\t\t\temail\n\t\t\tmeetingJoinStatus\n\t\t\tmessageSeen\n\t\t\tcreatedAt\n  }\n\t\tscheduleMemberAcceptanceChart {\n\t\t\tinvited\n\t\t\tYES\n\t\t\tNO\n\t\t\tMAYBE\n\t\t}\n  }\n}\n": typeof types.RemoveMembersFromScheduleMeetupDocument;
   "\nquery GetMeetAccessStatus($meetId: String) {\n  getMeetAccessStatus(meetId: $meetId)\n}\n": typeof types.GetMeetAccessStatusDocument;
+  "\nquery GetAMeetInfoByShortIdGlobal($shortId: String!) {\n  getAMeetInfoByShortIdGlobal(shortId: $shortId) {\n    meetId\n    roomId\n    spaceId\n  }\n}\n": typeof types.GetAMeetInfoByShortIdGlobalDocument;
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n": typeof types.MentionFragmentDoc;
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n": typeof types.MentionsDocument;
   "\n  query GetUserMentionList($input: MentionListFilter!) {\n    getUserMentionList(input: $input) {\n      _id\n      displayName\n      firstName\n      lastName\n      email\n      image\n      isInMeet\n      disabled\n    }\n  }\n": typeof types.GetUserMentionListDocument;
@@ -438,6 +439,8 @@ const documents: Documents = {
     types.RemoveMembersFromScheduleMeetupDocument,
   "\nquery GetMeetAccessStatus($meetId: String) {\n  getMeetAccessStatus(meetId: $meetId)\n}\n":
     types.GetMeetAccessStatusDocument,
+  "\nquery GetAMeetInfoByShortIdGlobal($shortId: String!) {\n  getAMeetInfoByShortIdGlobal(shortId: $shortId) {\n    meetId\n    roomId\n    spaceId\n  }\n}\n":
+    types.GetAMeetInfoByShortIdGlobalDocument,
   "\n  fragment Mention on MentionedMessages {\n    _id\n    content\n    senderInfo {\n      _id\n      displayName\n      image\n    }\n    space\n    spaceInfo {\n      name\n    }\n    targetUserId\n    createdAt\n  }\n":
     types.MentionFragmentDoc,
   "\n  query Mentions($input: MentionsQueryInput!) {\n    listMentions(input: $input) {\n      items {\n        ...Mention\n      }\n    }\n  }\n":
@@ -1298,6 +1301,12 @@ export function gql(
 export function gql(
   source: "\nquery GetMeetAccessStatus($meetId: String) {\n  getMeetAccessStatus(meetId: $meetId)\n}\n",
 ): (typeof documents)["\nquery GetMeetAccessStatus($meetId: String) {\n  getMeetAccessStatus(meetId: $meetId)\n}\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\nquery GetAMeetInfoByShortIdGlobal($shortId: String!) {\n  getAMeetInfoByShortIdGlobal(shortId: $shortId) {\n    meetId\n    roomId\n    spaceId\n  }\n}\n",
+): (typeof documents)["\nquery GetAMeetInfoByShortIdGlobal($shortId: String!) {\n  getAMeetInfoByShortIdGlobal(shortId: $shortId) {\n    meetId\n    roomId\n    spaceId\n  }\n}\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

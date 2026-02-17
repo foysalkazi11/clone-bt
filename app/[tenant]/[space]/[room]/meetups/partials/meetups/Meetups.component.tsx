@@ -30,7 +30,11 @@ import {
 import useNavigation from "hooks/useNavigation";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import PastMeetups from "./partials/past/PastMeetups.component";
-import { AVMeetupModeStatus, AVMeetupType } from "@av-meetup-core/enums";
+import {
+  AVMeetupModeStatus,
+  AVMeetupType,
+  MeetupSessionStateEnum,
+} from "@av-meetup-core/enums";
 import { useMeetupContext } from "context/Meetup.context";
 import {
   useToCreateNewMeetupForStream,
@@ -39,6 +43,7 @@ import {
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { parseMeetupStartTime } from "utils/date/parseMeetupStartTime";
 import {
   MeetupJoinStatusComponent,
   RecurringMeetupDate,
@@ -307,11 +312,10 @@ const SingleMeetup = ({
   const { updateUserMeetupStatus } = useMeetupContext();
   const user = useUser();
   const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
-
   // const duration = "";
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(
-      new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
+      parseMeetupStartTime(meetup?.session?.startedAt ?? meetup?.startTime),
     );
 
   const handleScheduleMeetingSetup = React.useCallback(() => {
@@ -518,7 +522,7 @@ const SingleMeetup = ({
       </span>
 
       {meetup?.type === AVMeetupType.ScheduledMeeting ? (
-        meetup?.session ? (
+        meetup?.session && meetup?.session?.state !== "Closed" ? (
           <MeetupButton
             className="mt-2"
             onClick={() =>

@@ -370,3 +370,12 @@ query GetMeetAccessStatus($meetId: String) {
   getMeetAccessStatus(meetId: $meetId)
 }
 `);
+export const GET_MEETUP_INFO_BY_SHORT_ID_GLOBAL = gql(`
+query GetAMeetInfoByShortIdGlobal($shortId: String!) {
+  getAMeetInfoByShortIdGlobal(shortId: $shortId) {
+    meetId
+    roomId
+    spaceId
+  }
+}
+`);

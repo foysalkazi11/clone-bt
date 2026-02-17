@@ -5,7 +5,6 @@ import ApolloProvider from "context/Apollo.context";
 import { Inter, Roboto } from "next/font/google";
 
 import "react-toastify/dist/ReactToastify.css";
-import "intl-tel-input/styles";
 
 import "styles/main.scss";
 import "./global.css";

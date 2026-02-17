@@ -19,6 +19,10 @@ const nextConfig = {
   },
   // added for rerender prevent after css change
   webpack: (config, { dev, isServer }) => {
+    // Disable filesystem cache in dev to avoid ENOSPC when disk is full
+    if (dev) {
+      config.cache = { type: "memory" };
+    }
     // Optimize CSS handling
     if (!isServer) {
       config.optimization = {
@@ -32,6 +36,26 @@ const nextConfig = {
               test: /\.(css|scss)$/,
               chunks: "all",
               enforce: true,
+            },
+            vendorLivekit: {
+              name: "vendor-livekit",
+              test: /[\\/]node_modules[\\/](livekit-client|@livekit[\\/])/,
+              chunks: "all",
+            },
+            vendorTiptap: {
+              name: "vendor-tiptap",
+              test: /[\\/]node_modules[\\/]@tiptap[\\/]/,
+              chunks: "all",
+            },
+            vendorNotion: {
+              name: "vendor-notion",
+              test: /[\\/]node_modules[\\/](react-notion-x|notion-client|notion-compat)/,
+              chunks: "all",
+            },
+            vendorXyflow: {
+              name: "vendor-xyflow",
+              test: /[\\/]node_modules[\\/]@xyflow[\\/]/,
+              chunks: "all",
             },
           },
         },
