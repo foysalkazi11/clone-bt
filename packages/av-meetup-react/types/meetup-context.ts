@@ -86,6 +86,15 @@ export interface MeetupState {
   spaceId?: string;
 }
 
+/** Overrides for applyPreviewChanges; when provided, used instead of reading session storage. */
+export interface ApplyPreviewChangesOverrides {
+  defaultCamera?: string;
+  defaultMicrophone?: string;
+  defaultSpeaker?: string;
+  isCameraEnabled?: boolean;
+  isMicrophoneEnabled?: boolean;
+}
+
 export interface CreateTokenResponse {
   token: string;
   serverUri: string;
@@ -141,7 +150,8 @@ export interface MeetupActions {
 
   resume(): void;
 
-  applyPreviewChanges(): void;
+  /** Optional overrides (e.g. from preview state) take precedence over session storage when applying. */
+  applyPreviewChanges(overrides?: ApplyPreviewChangesOverrides): void;
   increaseVolume(): void;
   decreaseVolume(): void;
   getIsMicrophoneEnabled(): boolean;

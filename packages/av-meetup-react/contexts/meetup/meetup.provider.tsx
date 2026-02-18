@@ -28,6 +28,7 @@ import {
   timer,
 } from "rxjs";
 import {
+  ApplyPreviewChangesOverrides,
   MeetupDataStreamEventsTopics,
   AVSessionUpdateState,
   AVStorageMap,
@@ -457,12 +458,29 @@ export class MeetupProvider extends Component<
     }
   };
 
-  applyPreviewChanges = async () => {
+  applyPreviewChanges = async (overrides?: ApplyPreviewChangesOverrides) => {
     const participantSession = this.storage?.getItem("session-state");
-    const isVideoEnabled = participantSession?.isCameraEnabled;
-    const isAudioEnabled = participantSession?.isMicrophoneEnabled;
-    const newCameraDevice = participantSession?.defaultCamera;
-    const newMicrophoneDevice = participantSession?.defaultMicrophone;
+    const effectiveSession = overrides
+      ? {
+          isCameraEnabled:
+            overrides.isCameraEnabled ?? participantSession?.isCameraEnabled,
+          isMicrophoneEnabled:
+            overrides.isMicrophoneEnabled ??
+            participantSession?.isMicrophoneEnabled,
+          defaultCamera:
+            overrides.defaultCamera ?? participantSession?.defaultCamera,
+          defaultMicrophone:
+            overrides.defaultMicrophone ??
+            participantSession?.defaultMicrophone,
+          defaultSpeaker:
+            overrides.defaultSpeaker ?? participantSession?.defaultSpeaker,
+        }
+      : participantSession;
+
+    const isVideoEnabled = effectiveSession?.isCameraEnabled;
+    const isAudioEnabled = effectiveSession?.isMicrophoneEnabled;
+    const newCameraDevice = effectiveSession?.defaultCamera;
+    const newMicrophoneDevice = effectiveSession?.defaultMicrophone;
     const {
       room,
       localTracks: prevTracks,
@@ -510,21 +528,30 @@ export class MeetupProvider extends Component<
     this.setState((prevState) => ({
       externalState: {
         ...prevState.externalState,
-        isCameraEnabled: participantSession?.isCameraEnabled ?? false,
-        isMicrophoneEnabled: participantSession?.isMicrophoneEnabled ?? false,
+        isCameraEnabled: effectiveSession?.isCameraEnabled ?? false,
+        isMicrophoneEnabled: effectiveSession?.isMicrophoneEnabled ?? false,
         activeDeviceMap: {
           ...prevState.externalState.activeDeviceMap,
-          camera: participantSession?.defaultCamera,
-          microphone: participantSession?.defaultMicrophone,
-          speaker: participantSession?.defaultSpeaker,
+          camera: effectiveSession?.defaultCamera,
+          microphone: effectiveSession?.defaultMicrophone,
+          speaker: effectiveSession?.defaultSpeaker,
         },
       },
     }));
+
+    const sessionOverride = overrides
+      ? {
+          defaultCamera: effectiveSession?.defaultCamera,
+          defaultMicrophone: effectiveSession?.defaultMicrophone,
+          defaultSpeaker: effectiveSession?.defaultSpeaker,
+        }
+      : undefined;
 
     // creating new tracks
     const { localTracks } = await this.setupRoomAndTracks(
       isAudioEnabled,
       isVideoEnabled,
+      sessionOverride,
     );
 
     if (room) {
@@ -768,6 +795,11 @@ export class MeetupProvider extends Component<
   async setupRoomAndTracks(
     isAudioEnabled?: boolean,
     isVideoEnabled?: boolean,
+    sessionOverride?: {
+      defaultCamera?: string;
+      defaultMicrophone?: string;
+      defaultSpeaker?: string;
+    },
   ): Promise<{
     room: Room;
     localTracks: LocalTrack[];
@@ -786,6 +818,9 @@ export class MeetupProvider extends Component<
       }
 
       const participantSession = this.storage?.getItem("session-state");
+      const effectiveSession = sessionOverride
+        ? { ...participantSession, ...sessionOverride }
+        : participantSession;
       console.log(
         "🗂️ Retrieved session-state from storage:",
         participantSession,
@@ -841,7 +876,7 @@ export class MeetupProvider extends Component<
             ? {
                 deviceId: {
                   exact:
-                    participantSession?.defaultMicrophone ??
+                    effectiveSession?.defaultMicrophone ??
                     audioDevice?.deviceId,
                 },
                 noiseSuppression: true,
@@ -856,7 +891,7 @@ export class MeetupProvider extends Component<
             ? {
                 deviceId: {
                   exact:
-                    participantSession?.defaultCamera ?? videoDevice?.deviceId,
+                    effectiveSession?.defaultCamera ?? videoDevice?.deviceId,
                 },
               }
             : false,
