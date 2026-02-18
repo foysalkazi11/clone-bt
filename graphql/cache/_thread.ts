@@ -308,7 +308,7 @@ export const addCommentToMedia = (
         return {
           listMessagesForSpace: {
             ...data?.listMessagesForSpace,
-            items: [message],
+            items: [message, ...(data?.listMessagesForSpace?.items ?? [])],
           },
         };
       },
@@ -346,7 +346,7 @@ export const addCommentToMeetStream = (
     return {
       listMessagesForSpace: {
         ...data?.listMessagesForSpace,
-        items: [message],
+        items: [message, ...(data?.listMessagesForSpace?.items ?? [])],
       },
     };
   });

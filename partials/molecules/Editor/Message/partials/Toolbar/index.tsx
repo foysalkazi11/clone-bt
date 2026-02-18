@@ -121,6 +121,8 @@ const Toolbar = (props: ToolbarProps) => {
         ref={null}
         loading={loading}
         disabled={disabled}
+        title={disabled ? "Cannot send messages" : undefined}
+        aria-label={disabled ? "Cannot send messages" : "Submit"}
       />
     </div>
   );
