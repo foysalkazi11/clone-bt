@@ -41,6 +41,7 @@ interface UserRoleContextType {
   currentSpaceAccess: SpacesAccessControlType;
   accessibleMenu: (menuItems: MenuItem[], menuType?: MenuType) => MenuItem[];
   isNotShowUserMessage: boolean;
+  hasAccessData: boolean;
   // defaultRoleAccess: {
   //   userDefaultRoleAccess: AccessControlType;
   //   defaultLibraryAccess: LibraryAccessControlType;
@@ -156,18 +157,21 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
     [data?.getMyAccessInfoGlobal],
   );
 
+  const hasAccessData = !!data?.getMyAccessInfoGlobal;
+
+  const useEntityLibrary = !isHome || isMeetup || isRoom;
+
   const currentLibraryAccess = React.useMemo(
     () =>
-      !isHome
+      useEntityLibrary
         ? currentUserAccess?.entityAccess?.library
         : currentUserAccess?.tenantAccess?.hubAccess?.library,
     [
       currentUserAccess?.entityAccess?.library,
       currentUserAccess?.tenantAccess?.hubAccess?.library,
-      isHome,
+      useEntityLibrary,
     ],
   );
-  console.log({ currentLibraryAccess, currentUserAccess, isHome });
 
   const currentSettingAccess = React.useMemo(
     () =>
@@ -266,6 +270,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
         currentLibraryAccess,
         accessibleMenu,
         isNotShowUserMessage,
+        hasAccessData,
         // defaultRoleAccess: {
         //   userDefaultRoleAccess,
         //   defaultLibraryAccess,

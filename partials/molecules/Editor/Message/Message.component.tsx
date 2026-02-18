@@ -91,12 +91,13 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const shareId = searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
     const user = useUser();
     const { id: space } = useSpace();
-    const { currentLibraryAccess } = useUserRoleAccess();
+    const { currentLibraryAccess, hasAccessData } = useUserRoleAccess();
     const disableMessageFrom =
       user?.id === "" ||
-      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na ||
-      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Read ||
-      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Edit;
+      (hasAccessData &&
+        (currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na ||
+          currentLibraryAccess?.stream?.messages === RoleAccessEnum.Read ||
+          currentLibraryAccess?.stream?.messages === RoleAccessEnum.Edit));
     const [messageAsAdmin, setMessageAsAdmin] = useState(false);
 
     // const { contents, setContents, onContentsUpload } = useContents(id);
