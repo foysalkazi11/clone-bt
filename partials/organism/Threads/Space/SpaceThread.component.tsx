@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Drawer } from "vaul";
 import ThreadHeader from "../partials/Header.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
@@ -150,7 +150,16 @@ const SpaceThread = ({
     prevPosition,
   );
 
-  const posts = data?.items || [];
+  const posts = useMemo(() => {
+    const items = data?.items || [];
+    const seen = new Set<string>();
+    return items.filter((item) => {
+      const id = item?._id ?? item?.__ref?.split?.(":")?.[1];
+      if (!id || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+  }, [data?.items]);
 
   const onReply = (post: TSelectedMessage, type?: "STATUS" | "MEET") => {
     if (isHome) {
