@@ -23,7 +23,7 @@ const useUpdateMediaRating = () => {
 
           if (updateRatingFrom === "shelf") {
             // Update the local cache with the new rating data
-            // new to update listMessagesForSpace mediaInfo for mediaId , blogInfo for blogId
+            // new to update  mediaInfo for mediaId , blogInfo for blogId
             cache.updateQuery(
               {
                 query: GET_A_MEDIA_DATA,
