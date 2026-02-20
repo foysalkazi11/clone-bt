@@ -5,6 +5,28 @@ import { ApolloCache, FieldFunctionOptions, Reference } from "@apollo/client";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import routes from "routes";
 
+/** Get a stable id for deduping: Apollo ref (e.g. "Message:id") or _id. */
+function getItemId(item: any): string | null {
+  if (!item) return null;
+  const ref = item?.__ref;
+  if (typeof ref === "string") {
+    const parts = ref.split(":");
+    return parts.length > 1 ? parts[1] : ref;
+  }
+  return item._id ?? null;
+}
+
+/** Merge two item arrays and keep first occurrence per id (no duplicate keys). */
+function dedupeItemsById(items: any[]): any[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const id = getItemId(item);
+    if (!id || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
 export const QUERY_POLICIES = {
   listMessagesForSpace: {
     keyArgs: [
@@ -45,9 +67,11 @@ export const QUERY_POLICIES = {
               prevToken: existing.prevToken,
             }
           : {}),
-        items: args?.input?.nextToken
-          ? [...items, ...incoming.items]
-          : [...incoming.items, ...items],
+        items: dedupeItemsById(
+          args?.input?.nextToken
+            ? [...items, ...(incoming.items || [])]
+            : [...(incoming.items || []), ...items],
+        ),
       };
       return newItems;
     },
@@ -91,9 +115,11 @@ export const QUERY_POLICIES = {
               prevToken: existing.prevToken,
             }
           : {}),
-        items: args?.input?.nextToken
-          ? [...items, ...incoming.items]
-          : [...incoming.items, ...items],
+        items: dedupeItemsById(
+          args?.input?.nextToken
+            ? [...items, ...(incoming.items || [])]
+            : [...(incoming.items || []), ...items],
+        ),
       };
       return newItems;
     },
@@ -300,8 +326,9 @@ export const addCommentToMedia = (
       { query: GET_SPACE_MESSAGES, variables: input },
       (data) => {
         if (!data?.listMessagesForSpace) return;
-        const isExisting = data?.listMessagesForSpace.items.some(
-          (item) => item._id === message._id,
+        const messageId = message._id;
+        const isExisting = (data?.listMessagesForSpace.items ?? []).some(
+          (item) => getItemId(item) === messageId,
         );
 
         if (isExisting) return;
@@ -338,8 +365,9 @@ export const addCommentToMeetStream = (
 ) => {
   cache.updateQuery({ query: GET_SPACE_MESSAGES, variables: input }, (data) => {
     if (!data?.listMessagesForSpace) return;
-    const isExisting = data?.listMessagesForSpace.items.some(
-      (item) => item._id === message._id,
+    const messageId = message._id;
+    const isExisting = (data?.listMessagesForSpace.items ?? []).some(
+      (item) => getItemId(item) === messageId,
     );
 
     if (isExisting) return;
