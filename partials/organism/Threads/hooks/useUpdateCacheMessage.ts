@@ -143,23 +143,7 @@ const useUpdateCacheMessage = () => {
       };
       addCommentToMeetStream(cache, message, variables);
     }
-    // Add comment to meet stream if meetup type is not meet and parent id is not present
-    if (
-      (!senderId || !isExist("muteUserList", senderId as string)) &&
-      meetInfo?.meetId &&
-      meetInfo.meetupType !== MeetupTypeEnum.Meet &&
-      !parentId
-    ) {
-      const variables: TSpaceMessageQuery = queryVariables || {
-        order: MessageOrderType.Ascending,
-        nextToken: "",
-        prevToken: "",
-        space: spaceInfo?.slug || "",
-        meetId: meetInfo?.meetId || "",
-        room: roomInfo?.slug || "",
-      };
-      addCommentToMeetStream(cache, message, variables);
-    }
+
     if (
       (!senderId || !isExist("muteUserList", senderId as string)) &&
       meetInfo?.meetId &&
