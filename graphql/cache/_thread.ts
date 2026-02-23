@@ -49,29 +49,33 @@ export const QUERY_POLICIES = {
       "$hubMessageFilterType",
     ],
     merge(existing: any, incoming: any, { args }: any) {
-      if (args.input.parentId) {
+      if (args?.input?.parentId) {
         return [];
       }
-      const items = existing?.items || [];
+      const existingItems = existing?.items || [];
+      const incomingItems = incoming?.items || [];
+      const hasNext = !!args?.input?.nextToken;
+      const hasPrev = !!args?.input?.prevToken;
+      const mergedItems = hasNext
+        ? dedupeItemsById([...existingItems, ...incomingItems])
+        : hasPrev
+          ? dedupeItemsById([...incomingItems, ...existingItems])
+          : dedupeItemsById(incomingItems);
       const newItems = {
         ...incoming,
-        ...(args?.input?.prevToken
+        ...(hasPrev
           ? {
               prevToken: incoming.prevToken,
-              nextToken: existing.nextToken,
+              nextToken: existing?.nextToken,
             }
           : {}),
-        ...(args?.input?.nextToken
+        ...(hasNext
           ? {
               nextToken: incoming.nextToken,
-              prevToken: existing.prevToken,
+              prevToken: existing?.prevToken,
             }
           : {}),
-        items: dedupeItemsById(
-          args?.input?.nextToken
-            ? [...items, ...(incoming.items || [])]
-            : [...(incoming.items || []), ...items],
-        ),
+        items: mergedItems,
       };
       return newItems;
     },
@@ -97,29 +101,33 @@ export const QUERY_POLICIES = {
       "$hubMessageFilterType",
     ],
     merge(existing: any, incoming: any, { args }: any) {
-      if (args.input.parentId) {
+      if (args?.input?.parentId) {
         return [];
       }
-      const items = existing?.items || [];
+      const existingItems = existing?.items || [];
+      const incomingItems = incoming?.items || [];
+      const hasNext = !!args?.input?.nextToken;
+      const hasPrev = !!args?.input?.prevToken;
+      const mergedItems = hasNext
+        ? dedupeItemsById([...existingItems, ...incomingItems])
+        : hasPrev
+          ? dedupeItemsById([...incomingItems, ...existingItems])
+          : dedupeItemsById(incomingItems);
       const newItems = {
         ...incoming,
-        ...(args?.input?.prevToken
+        ...(hasPrev
           ? {
               prevToken: incoming.prevToken,
-              nextToken: existing.nextToken,
+              nextToken: existing?.nextToken,
             }
           : {}),
-        ...(args?.input?.nextToken
+        ...(hasNext
           ? {
               nextToken: incoming.nextToken,
-              prevToken: existing.prevToken,
+              prevToken: existing?.prevToken,
             }
           : {}),
-        items: dedupeItemsById(
-          args?.input?.nextToken
-            ? [...items, ...(incoming.items || [])]
-            : [...(incoming.items || []), ...items],
-        ),
+        items: mergedItems,
       };
       return newItems;
     },
