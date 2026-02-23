@@ -384,6 +384,7 @@ export type BasicMeetup = {
   messageId?: Maybe<Scalars["ID"]["output"]>;
   name?: Maybe<Scalars["String"]["output"]>;
   participants?: Maybe<Array<Member>>;
+  passcode?: Maybe<Scalars["String"]["output"]>;
   password?: Maybe<Scalars["String"]["output"]>;
   roomId?: Maybe<Scalars["ID"]["output"]>;
   scheduleMeetMembers?: Maybe<Array<ScheduleMessageMemberType>>;

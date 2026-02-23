@@ -738,6 +738,10 @@ export class MeetupService {
     userId,
     otherUserId,
   }: HoldDirectCallArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(callId, userId, otherUserId)) {
+      console.warn("onMeetOnHold: missing or invalid callId/userId/otherUserId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate({
         mutation: HOLD_DIRECT_CALL,
@@ -756,6 +760,10 @@ export class MeetupService {
     userId,
     otherUserId,
   }: NavigateToVideoDirectCallVariables): Promise<boolean> {
+    if (!this.validateRequiredIds(callId, userId, otherUserId)) {
+      console.warn("navigateToVideoDirectCall: missing or invalid callId/userId/otherUserId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate<
         NavigateToVideoDirectCallResponse,
@@ -781,6 +789,10 @@ export class MeetupService {
     receiverId,
     callerId,
   }: AcceptDirectCallArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(callId, callerId, receiverId)) {
+      console.warn("acceptDirectCall: missing or invalid callId/callerId/receiverId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate({
         mutation: ACCEPT_DIRECT_CALL,
@@ -803,6 +815,10 @@ export class MeetupService {
     receiverId,
     callerId,
   }: RejectDirectCallArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(callId, callerId, receiverId)) {
+      console.warn("rejectDirectCall: missing or invalid callId/callerId/receiverId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate({
         mutation: REJECT_DIRECT_CALL,
@@ -1010,11 +1026,23 @@ export class MeetupService {
     }
   }
 
+  private validateRequiredIds(
+    ...ids: (string | null | undefined)[]
+  ): boolean {
+    return ids.every(
+      (id) => typeof id === "string" && id.trim().length > 0,
+    );
+  }
+
   async endDirectCall({
     callId,
     callerId,
     receiverId,
   }: EndDirectCallArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(callId, callerId, receiverId)) {
+      console.warn("endDirectCall: missing or invalid callId/callerId/receiverId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate({
         mutation: END_DIRECT_CALL,
@@ -1033,6 +1061,10 @@ export class MeetupService {
     callerId,
     receiverId,
   }: EndDirectCallArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(callId, callerId, receiverId)) {
+      console.warn("hangupDirectCall: missing or invalid callId/callerId/receiverId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate({
         mutation: HANGUP_DIRECT_CALL,
@@ -1041,7 +1073,7 @@ export class MeetupService {
 
       return data?.hangup ?? false;
     } catch (error) {
-      console.error("❌ Error calling endDirectCall:", error);
+      console.error("❌ Error calling hangupDirectCall:", error);
       return false;
     }
   }

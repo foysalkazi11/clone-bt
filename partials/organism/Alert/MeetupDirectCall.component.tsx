@@ -543,12 +543,14 @@ const MeetupDirectCall = () => {
       onHangup: async () => {
         endRingtone();
         try {
-          await hangup({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          if (currentFeedbackData?.callId) {
+            await hangup({
+              callId: currentFeedbackData.callId,
+              callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+              receiverId:
+                receiverData?.userId || currentFeedbackData?.receiver?.userId,
+            });
+          }
           setDirectCallState((pre) => ({
             ...pre,
             ...directCallDefaultData,
@@ -580,19 +582,15 @@ const MeetupDirectCall = () => {
       onLeaveMeetingForAll: async () => {
         endRingtone();
         try {
-          await end({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          if (currentFeedbackData?.callId) {
+            await end({
+              callId: currentFeedbackData.callId,
+              callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+              receiverId:
+                receiverData?.userId || currentFeedbackData?.receiver?.userId,
+            });
+          }
           await handleEndMeetupForAll();
-
-          // handleUpdateMeetStatus({
-          //   createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
-          //   editId: (currentFeedbackData?.callId as string) || "",
-          // });
-
           setDirectCallState((pre) => ({
             ...pre,
             ...directCallDefaultData,
