@@ -402,13 +402,14 @@ const MeetupDirectMeet = () => {
       onHangup: async () => {
         endRingtone();
         try {
-          await hang({
-            meetupId: currentFeedbackData?.meetupId,
-            initiatorId:
-              callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          const meetupId = currentFeedbackData?.meetupId;
+          const initiatorId =
+            callerData?.userId || currentFeedbackData?.caller?.userId;
+          const receiverId =
+            receiverData?.userId || currentFeedbackData?.receiver?.userId;
+          if (meetupId && initiatorId && receiverId) {
+            await hang({ meetupId, initiatorId, receiverId });
+          }
           setDirectMeetState((pre) => ({
             ...pre,
             ...directMeetDefaultData,
@@ -420,16 +421,15 @@ const MeetupDirectMeet = () => {
       onLeaveMeeting: async () => {
         endRingtone();
         try {
-          await end({
-            meetupId: currentFeedbackData?.meetupId,
-            initiatorId:
-              callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
-
+          const meetupId = currentFeedbackData?.meetupId;
+          const initiatorId =
+            callerData?.userId || currentFeedbackData?.caller?.userId;
+          const receiverId =
+            receiverData?.userId || currentFeedbackData?.receiver?.userId;
+          if (meetupId && initiatorId && receiverId) {
+            await end({ meetupId, initiatorId, receiverId });
+          }
           await handleLeaveMeetup();
-
           setDirectMeetState((pre) => ({
             ...pre,
             ...directMeetDefaultData,
@@ -441,19 +441,15 @@ const MeetupDirectMeet = () => {
       onLeaveMeetingForAll: async () => {
         endRingtone();
         try {
-          await end({
-            meetupId: currentFeedbackData?.meetupId,
-            initiatorId:
-              callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          const meetupId = currentFeedbackData?.meetupId;
+          const initiatorId =
+            callerData?.userId || currentFeedbackData?.caller?.userId;
+          const receiverId =
+            receiverData?.userId || currentFeedbackData?.receiver?.userId;
+          if (meetupId && initiatorId && receiverId) {
+            await end({ meetupId, initiatorId, receiverId });
+          }
           await handleEndMeetupForAll();
-          // handleUpdateMeetStatus({
-          //   createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
-          //   editId: (currentFeedbackData?.callId as string) || "",
-          // });
-
           setDirectMeetState((pre) => ({
             ...pre,
             ...directMeetDefaultData,

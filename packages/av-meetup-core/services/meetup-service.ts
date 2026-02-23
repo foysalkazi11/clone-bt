@@ -869,6 +869,10 @@ export class MeetupService {
     initiatorId,
     receiverId,
   }: HoldDMMeetArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(meetupId, initiatorId, receiverId)) {
+      console.warn("holdDMMeet: missing or invalid meetupId/initiatorId/receiverId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate({
         mutation: HOLD_DM_MEET,
@@ -913,6 +917,10 @@ export class MeetupService {
     receiverId,
     initiatorId,
   }: RejectDMMeetArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(meetupId, initiatorId, receiverId)) {
+      console.warn("rejectDMMeet: missing or invalid meetupId/initiatorId/receiverId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate({
         mutation: REJECT_DM_MEET,
@@ -949,13 +957,11 @@ export class MeetupService {
     receiverId,
     initiatorId,
   }: AcceptDMMeetArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(meetupId, initiatorId, receiverId)) {
+      console.warn("acceptDmMeet: missing or invalid meetupId/initiatorId/receiverId");
+      return false;
+    }
     try {
-      console.log("Calling acceptDmMeet with:", {
-        meetupId,
-        initiatorId,
-        receiverId,
-      });
-
       const { data } = await this.client.mutate({
         mutation: ACCEPT_DM_MEET,
         variables: {
@@ -977,6 +983,10 @@ export class MeetupService {
     initiatorId,
     receiverId,
   }: EndDMMeetArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(meetupId, initiatorId, receiverId)) {
+      console.warn("endDMMeet: missing or invalid meetupId/initiatorId/receiverId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate({
         mutation: END_DM_MEET,
@@ -995,6 +1005,10 @@ export class MeetupService {
     initiatorId,
     receiverId,
   }: HangupDMMeetArgs): Promise<boolean> {
+    if (!this.validateRequiredIds(meetupId, initiatorId, receiverId)) {
+      console.warn("hangUpDMMeet: missing or invalid meetupId/initiatorId/receiverId");
+      return false;
+    }
     try {
       const { data } = await this.client.mutate({
         mutation: HANGUP_DM_MEET,
