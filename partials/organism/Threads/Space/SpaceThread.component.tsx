@@ -31,6 +31,7 @@ import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
+import { dedupeItemsById } from "@graphql/cache/_thread";
 import {
   GET_SPACE_MESSAGES,
   SUBSCRIBE_HUB_MESSAGE,
@@ -152,13 +153,7 @@ const SpaceThread = ({
 
   const posts = useMemo(() => {
     const items = data?.items || [];
-    const seen = new Set<string>();
-    return items.filter((item) => {
-      const id = item?._id ?? item?.__ref?.split?.(":")?.[1];
-      if (!id || seen.has(id)) return false;
-      seen.add(id);
-      return true;
-    });
+    return dedupeItemsById(items);
   }, [data?.items]);
 
   const onReply = (post: TSelectedMessage, type?: "STATUS" | "MEET") => {
