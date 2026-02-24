@@ -17,7 +17,7 @@ function getItemId(item: any): string | null {
 }
 
 /** Merge two item arrays and keep first occurrence per id (no duplicate keys). */
-function dedupeItemsById(items: any[]): any[] {
+export function dedupeItemsById(items: any[]): any[] {
   const seen = new Set<string>();
   return items.filter((item) => {
     const id = getItemId(item);
