@@ -6527,6 +6527,8 @@ export type ToolBoxAccessControlType = {
 };
 
 export type TurnOnMeetActiveStatusInput = {
+  cognitoSub?: InputMaybe<Scalars["String"]["input"]>;
+  email?: InputMaybe<Scalars["String"]["input"]>;
   meetId: Scalars["String"]["input"];
   status: MeetActiveStatus;
   userId?: InputMaybe<Scalars["String"]["input"]>;
@@ -12625,6 +12627,7 @@ export type HubShelfContentQueryVariables = Exact<{
   >;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  date?: InputMaybe<DateFilterObject>;
 }>;
 
 export type HubShelfContentQuery = {
@@ -12743,6 +12746,7 @@ export type HubShelfContentGlobalQueryVariables = Exact<{
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   roomSlug?: InputMaybe<Scalars["String"]["input"]>;
   spaceId?: InputMaybe<Scalars["String"]["input"]>;
+  date?: InputMaybe<DateFilterObject>;
 }>;
 
 export type HubShelfContentGlobalQuery = {
@@ -36607,6 +36611,14 @@ export const HubShelfContentDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "date" } },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "DateFilterObject" },
+          },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -36681,6 +36693,14 @@ export const HubShelfContentDocument = {
                             value: {
                               kind: "Variable",
                               name: { kind: "Name", value: "tags" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "date" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "date" },
                             },
                           },
                         ],
@@ -37089,6 +37109,14 @@ export const HubShelfContentGlobalDocument = {
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
         },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "date" } },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "DateFilterObject" },
+          },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -37166,6 +37194,14 @@ export const HubShelfContentGlobalDocument = {
                             value: {
                               kind: "Variable",
                               name: { kind: "Name", value: "tags" },
+                            },
+                          },
+                          {
+                            kind: "ObjectField",
+                            name: { kind: "Name", value: "date" },
+                            value: {
+                              kind: "Variable",
+                              name: { kind: "Name", value: "date" },
                             },
                           },
                         ],

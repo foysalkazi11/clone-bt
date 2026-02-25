@@ -59,6 +59,7 @@ const cache: InMemoryCacheConfig = {
             "$archiveIds",
             "$roomSlug",
             "$spaceId",
+            "$date",
           ],
           merge(existing: HubShelfContent, incoming: HubShelfContent) {
             return {
