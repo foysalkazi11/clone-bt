@@ -183,6 +183,7 @@ export const GET_SHELF_HUB_CONTENT = gql(`
     $archiveIds: [String!]
     $roomSlug: String
     $spaceId: String
+    $date: DateFilterObject
   ) {
     getAllMediaDataByArchiveIdsForHub(
       input: {
@@ -194,6 +195,7 @@ export const GET_SHELF_HUB_CONTENT = gql(`
           fileType: $fileType
           userId: $userId
           tags: $tags
+          date: $date
         }
         archiveIds: $archiveIds
         sortBy: $sortBy
@@ -228,6 +230,7 @@ export const GET_SHELF_HUB_CONTENT_GLOBAL = gql(`
     $tenantId:String
     $roomSlug: String
     $spaceId: String
+    $date: DateFilterObject
   ) {
     getAllMediaDataByArchiveIdsForHubGlobal(
       input: {
@@ -239,6 +242,7 @@ export const GET_SHELF_HUB_CONTENT_GLOBAL = gql(`
           fileType: $fileType
           userId: $userId
           tags: $tags
+          date: $date
         }
         archiveIds: $archiveIds
         sortBy: $sortBy

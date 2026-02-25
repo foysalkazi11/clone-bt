@@ -67,6 +67,15 @@ export const useMediaList = ({
     ...(id ? {} : { tenantId }),
     roomSlug,
     spaceId: space,
+    date:
+      filters.date?.startDate && filters.date?.endDate
+        ? {
+            between: {
+              from: filters.date.startDate.toISOString(),
+              to: filters.date.endDate.toISOString(),
+            },
+          }
+        : null,
   };
 
   const {
