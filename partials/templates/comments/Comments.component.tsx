@@ -44,7 +44,7 @@ export type CommentsProps = {
     backString?: string;
   };
   editorProps: {
-    editorRef: React.RefObject<EditorRef>;
+    editorRef: React.RefObject<EditorRef | null>;
     // onClick: (content: MessageContent, editId: string) => void;
   };
   muteProps: {

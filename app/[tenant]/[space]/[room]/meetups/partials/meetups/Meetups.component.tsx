@@ -246,7 +246,7 @@ const Meetups = ({
                       // const isLast = index === 0;
                       // if (isLast)
                       return (
-                        meetsDisplayCriteria(meetup, space, roomId) && (
+                        meetsDisplayCriteria(meetup, space ?? "", roomId) && (
                           <div
                             key={meetup.id}
                             ref={
@@ -454,7 +454,7 @@ const SingleMeetup = ({
 
   const meetupStatus = React.useCallback(
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
-      let sessionStatus: string | JSX.Element = "";
+      let sessionStatus: string | React.JSX.Element = "";
 
       if (meetingType === AVMeetupType.ScheduledMeeting) {
         if (session && session?.startedAt) {

@@ -6,12 +6,14 @@ import {
 import Header from "@atomic/organism/Header/Header.component";
 import Link from "next/link";
 import React, {
+  use,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "../../page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useUser } from "context/Auth.context";
@@ -41,7 +43,9 @@ import { useRouter } from "next/navigation";
 
 const limit = 12;
 
-const ViewAll = ({ params, searchParams }: PageProps) => {
+const ViewAll = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const spaceId = params?.spaceId;
   const [page, setPage] = useState(1);
   const navigation = useNavigation();

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import routes from "routes";
 
-const ParticipantsHub = (props: PageProps) => {
+const ParticipantsHub = (props: AppPageProps) => {
   const router = useRouter();
   const navigate = useNavigation();
   return (

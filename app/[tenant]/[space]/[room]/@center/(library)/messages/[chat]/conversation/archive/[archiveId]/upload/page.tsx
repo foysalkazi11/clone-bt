@@ -1,7 +1,7 @@
 "use client";
 import ArchiveUpload from "@atomic/pages/archive/upload/page";
 
-const ArchiveUploadPage = (props: PageProps) => {
+const ArchiveUploadPage = (props: AppPageProps) => {
   return <ArchiveUpload {...props} />;
 };
 

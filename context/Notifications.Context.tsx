@@ -41,8 +41,19 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
           },
         });
         setNotifications(res.data.data.notifications);
-      } catch (error) {
-        console.error("Error fetching notifications:", error);
+      } catch (error: unknown) {
+        const isNetworkError =
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          (error as { code?: string }).code === "ERR_NETWORK";
+        if (isNetworkError) {
+          console.warn(
+            "Notifications fetch failed (network). Check NEXT_PUBLIC_NOTIFICATION_ENDPOINT and CORS.",
+          );
+        } else {
+          console.error("Error fetching notifications:", error);
+        }
       }
     };
 

@@ -8,14 +8,15 @@ import { faFolders as faFoldersSolid } from "@fortawesome/pro-regular-svg-icons"
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import useSwipe from "library/swipeable";
-import { Fragment } from "react";
+import React, { Fragment, use } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
 import { useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 
-const MediaPage = (props: PageProps) => {
+const MediaPage = (props: AppPageProps) => {
   const router = useRouter();
+  const params = props.params != null ? use(props.params) : ({} as Params);
 
   const { right, left, toggle } = usePanel();
   const isMd = useMediaQuery("md");
@@ -29,7 +30,7 @@ const MediaPage = (props: PageProps) => {
   });
   const navigate = useNavigation();
 
-  const { data } = useGetAMediaData(props.params.mediaId);
+  const { data } = useGetAMediaData(params.mediaId);
   return (
     <Fragment>
       <main
@@ -71,7 +72,7 @@ const MediaPage = (props: PageProps) => {
           className="h-full w-full overflow-auto scrollbar scrollbar-1"
           {...rightPanel}
         >
-          <MediaDetails {...props} />
+          <MediaDetails params={props.params} searchParams={props.searchParams} />
         </div>
       </Panel>
     </Fragment>

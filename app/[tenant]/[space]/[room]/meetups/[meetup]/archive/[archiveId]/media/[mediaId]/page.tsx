@@ -2,7 +2,7 @@
 
 import ContentDetails from "@atomic/pages/archive/details/page";
 
-const ContentDetailsPage = (props: PageProps) => {
+const ContentDetailsPage = (props: AppPageProps) => {
   return <ContentDetails {...props} />;
 };
 

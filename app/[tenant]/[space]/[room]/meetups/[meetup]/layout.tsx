@@ -18,17 +18,17 @@ const MeetupLayout = ({ children }: { children: React.ReactNode }) => {
 export default MeetupLayout;
 
 type MetadataProps = {
-  params: {
+  params: Promise<{
     tenant: string;
     space: string;
     room: string;
     meetup: string;
-  };
+  }>;
 };
 
 export async function generateMetadata(
   { params }: MetadataProps,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  return await createDynamicMetadata({ params, searchParams: {} }, parent);
+  return await createDynamicMetadata({ params: params as Promise<Params>, searchParams: undefined }, parent);
 }

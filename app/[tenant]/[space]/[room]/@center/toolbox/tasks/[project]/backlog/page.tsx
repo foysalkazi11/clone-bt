@@ -1,6 +1,6 @@
 "use client";
-
-import React, { act, Fragment, useMemo, useState } from "react";
+import React, { act, Fragment, use, useMemo, useState } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import Sprint from "./partials/sprints/Sprint";
 import { useQuery } from "@apollo/client";
 import { GET_ALL_SPRINTS } from "@graphql/tasks.graphql";
@@ -28,7 +28,8 @@ import {
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 
-const BacklogPanel = ({ params }: { params: Params & { project: string } }) => {
+const BacklogPanel = (props: { params: Promise<Params & { project: string }> }) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const [open, setOpen] = useState(false);
   const { data } = useQuery(GET_ALL_SPRINTS, {
     variables: {

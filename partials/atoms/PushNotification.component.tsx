@@ -78,8 +78,19 @@ const PushNotification = () => {
             "x-service-device-id": deviceId,
           },
         });
-      } catch (error) {
-        console.error("Push subscription failed:", error);
+      } catch (error: unknown) {
+        const isNetworkError =
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          (error as { code?: string }).code === "ERR_NETWORK";
+        if (isNetworkError) {
+          console.warn(
+            "Push subscription failed (network). Check NEXT_PUBLIC_NOTIFICATION_ENDPOINT and NEXT_PUBLIC_VAPID_KEY.",
+          );
+        } else {
+          console.error("Push subscription failed:", error);
+        }
       }
     };
 

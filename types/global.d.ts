@@ -43,10 +43,9 @@ declare global {
     value: string | JoinDateFilterObject;
   };
 
-  interface PageProps {
-    searchParams?: any;
-    params?: any;
-    // children?: React.ReactNode; // build error day -> Property 'children' is incompatible with index signature.
+  interface AppPageProps {
+    searchParams?: Promise<any>;
+    params?: Promise<any>;
   }
 
   type InputValidationObjType = {

@@ -62,11 +62,13 @@ export const createMetadata = (config?: MetadataConfig): Metadata => {
 };
 
 export const createDynamicMetadata = async (
-  { params, searchParams }: PageProps,
+  { params, searchParams }: AppPageProps,
   parent: ResolvingMetadata,
 ): Promise<Metadata> => {
-  // read route params
-  const { tenant, space, room, meetup } = params;
+  const resolvedParams = params != null ? await params : ({} as Params);
+  const resolvedSearchParams =
+    searchParams != null ? await searchParams : {};
+  const { tenant, space, room, meetup } = resolvedParams;
   const isRoom = room ? room !== "room" : false;
   const isMeetup = meetup ? meetup !== "meetup" : false;
   // console.log("params", {
@@ -80,8 +82,7 @@ export const createDynamicMetadata = async (
   // });
   if (!tenant) return {};
 
-  // fetch data
-  const client = getClient();
+  const client = await getClient();
 
   let metaData:
     | GetEntitiesMetaInfoGlobalQuery["getEntitiesMetaInfoGlobal"]

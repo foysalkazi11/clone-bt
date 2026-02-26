@@ -47,7 +47,7 @@ export class AVWhisper {
     readonly identity: string,
     private readonly token: string,
     private readonly server: string,
-    private readonly container: RefObject<HTMLDivElement>,
+    private readonly container: RefObject<HTMLDivElement | null>,
   ) {
     this.room = new Room({
       stopLocalTrackOnUnpublish: true,
