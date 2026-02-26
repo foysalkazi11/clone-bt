@@ -4,22 +4,23 @@ import { getClient } from "library/apollo/server";
 import React from "react";
 
 interface BlogProps {
-  searchParams: { id: string; tenant: string };
+  searchParams: Promise<{ id: string; tenant: string }>;
 }
 const Blog = async ({ searchParams }: BlogProps) => {
-  const client = getClient();
+  const resolved = await searchParams;
+  const client = await getClient();
   const { data } = await client.query({
     query: GET_BLOG,
     variables: {
       input: {
         spaceId: "home",
         spaceBlogId: "",
-        spaceBlogObjectId: searchParams.id,
+        spaceBlogObjectId: resolved.id,
       },
     },
     context: {
       headers: {
-        tenant_id: searchParams.tenant,
+        tenant_id: resolved.tenant,
       },
     },
   });

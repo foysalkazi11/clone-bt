@@ -84,7 +84,7 @@ export class AVWhisperRoom {
 
   constructor(
     private readonly room: Room,
-    private readonly container: RefObject<HTMLDivElement>,
+    private readonly container: RefObject<HTMLDivElement | null>,
     private readonly options: AVWhisperRoomOptions,
     private isMicrophoneEnabledCallback: (isMicrophoneEnabled: boolean) => void,
   ) {

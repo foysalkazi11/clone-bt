@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { use } from "react";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import {
   faCameraWeb,
@@ -38,9 +38,10 @@ import Sidemenu from "../../../../partials/Sidemenu";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
 interface SpaceSidemenuProps {
-  params: Params & { chat: string };
+  params: Promise<Params & { chat: string }>;
 }
-const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
+const SpaceSidemenu = (props: SpaceSidemenuProps) => {
+  const params = use(props.params);
   const { chat } = params;
   const { accessibleMenu } = useUserRoleAccess();
   const librariesMenu = accessibleMenu([

@@ -9,7 +9,7 @@ type MenuItemsProps = {
 };
 const MenuItems = ({ items, depthLevel }: MenuItemsProps) => {
   const [dropdown, setDropdown] = useState(false);
-  const ref = useRef<any>();
+  const ref = useRef<any>(undefined);
 
   useEffect(() => {
     const handler = (event: MouseEvent | TouchEvent) => {

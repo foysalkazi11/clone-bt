@@ -45,7 +45,7 @@ export interface IconProps
   onClick?: (e: React.MouseEvent) => void;
 }
 
-function Icon(props: IconProps): JSX.Element {
+function Icon(props: IconProps): React.JSX.Element {
   const {
     title,
     size,

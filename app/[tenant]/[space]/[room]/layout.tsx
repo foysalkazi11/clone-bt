@@ -18,12 +18,9 @@ import { Metadata, ResolvingMetadata } from "next";
 // import { useUser } from "context/Auth.context";
 
 interface SpaceLayoutProps {
-  params: Params;
-  // Left Panel
+  params: Promise<{ tenant: string; space: string; room: string }>;
   sidemenu: React.ReactNode;
-  // Center Panel
   center: React.ReactNode;
-  // Right Panel
   children: React.ReactNode;
 }
 const regex = /rooms\/([^\/]+)/;
@@ -31,11 +28,12 @@ type TSpaceData = SpaceQuery["getSpaceById"];
 
 async function SpaceLayout(props: SpaceLayoutProps) {
   const { children, params, center, sidemenu } = props;
-  const { space, tenant } = params;
-  const user = getUser();
+  const resolvedParams = await params;
+  const { space, tenant } = resolvedParams;
+  const user = await getUser();
 
   const isHome = space === "home";
-  const client = getClient();
+  const client = await getClient();
 
   let data: TSpaceData;
 
@@ -69,7 +67,7 @@ async function SpaceLayout(props: SpaceLayoutProps) {
     data = spaceData?.data?.getSpaceById;
   }
   return (
-    <SpaceProvider params={params} data={data}>
+    <SpaceProvider params={resolvedParams as Params} data={data}>
       <RoomProvider space={space}>
         <PanelProvider>
           {/* <MeetupContextProvider> */}
@@ -86,10 +84,10 @@ async function SpaceLayout(props: SpaceLayoutProps) {
 
 export default SpaceLayout;
 export async function generateMetadata(
-  { params, searchParams }: PageProps,
+  props: SpaceLayoutProps,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  return await createDynamicMetadata({ params, searchParams }, parent);
+  return await createDynamicMetadata({ params: props.params, searchParams: undefined }, parent);
 }
 
 const DEFAULT_SPACE: Partial<ApolloQueryResult<SpaceQuery>> = {

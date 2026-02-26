@@ -20,11 +20,13 @@ import { MessageOrderType } from "@type/graphql";
 import { useMuteStatus } from "context/Mute.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import useNavigation from "hooks/useNavigation";
-import React, { Fragment } from "react";
+import React, { Fragment, use } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import routes from "routes";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 
-const BlogComments = ({ params }: PageProps) => {
+const BlogComments = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const { space, blogId } = params;
   const editorRef = React.useRef<EditorRef>(null);
   const { toSpace } = useNavigation();

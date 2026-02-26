@@ -8,8 +8,8 @@ import cache from "@graphql/cache";
 import { format } from "date-fns";
 import getUser from "utils/server/getUser";
 
-export const { getClient } = registerApolloClient(() => {
-  const { token, tenant } = getUser();
+export const { getClient } = registerApolloClient(async () => {
+  const { token, tenant } = await getUser();
 
   return new ApolloClient({
     cache: new InMemoryCache(cache),

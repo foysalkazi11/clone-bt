@@ -1,7 +1,7 @@
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import getColor from "utils/colors/getColor";
-import React, { CSSProperties, InputHTMLAttributes, forwardRef } from "react";
+import React, { CSSProperties, forwardRef } from "react";
 
 import styles from "./IconButton.module.scss";
 
@@ -48,22 +48,22 @@ export interface IconButtonProps {
 
 const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
   (props, ref) => {
-    let {
-      variant = "fade",
-      title,
-      size,
-      style,
-      color,
-      icon,
-      iconSize,
-      iconColor,
-      className,
-      onClick,
-      active,
-      disabled,
-      children,
-      type,
-    } = props;
+  const {
+    variant = "fade",
+    title,
+    size,
+    style,
+    color,
+    icon,
+    iconSize,
+    iconColor,
+    className,
+    onClick,
+    active,
+    disabled,
+    children,
+    type,
+  } = props;
 
     let variantClass: string = "";
     switch (variant) {

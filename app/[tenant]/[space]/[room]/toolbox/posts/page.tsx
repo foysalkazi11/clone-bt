@@ -1,6 +1,7 @@
 "use client";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import React, { Fragment } from "react";
+import React, { Fragment, use } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faGear, faSearch } from "@fortawesome/pro-regular-svg-icons";
 import Checkbox from "@atomic/atoms/Forms/checkbox/Checkbox.component";
@@ -18,7 +19,8 @@ import { useBlogFilters } from "@atomic/pages/toolbox/posts/hooks/useBlogFilter"
 import { BlogTypeEnum } from "@type/graphql";
 import UserSelect from "@atomic/ui/users/Select";
 
-const BlogHubRight = ({ params }: { params: Params }) => {
+const BlogHubRight = (props: { params: Promise<Params> }) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const { filters, dispatch } = useBlogFilters();
 
   const { data: blogStatus } = useQuery(BLOG_STATUS, {

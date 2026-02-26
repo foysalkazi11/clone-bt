@@ -2,7 +2,6 @@ import React from "react";
 import styles from "./Avatar.module.scss";
 import { useUser } from "context/Auth.context";
 import TippyTooltip from "library/tippy";
-import { useTenant } from "context/Tenant.context";
 import { useParams } from "next/navigation";
 import { getAvatarPath } from "configs/images";
 
@@ -35,16 +34,13 @@ const Avatar = (props: AvatarProps) => {
   } = props;
   const { tenant } = useParams<Params>();
   const user = useUser();
-  const userImg = userId
-    ? getAvatarPath(tenant, userId, {
-        domain: true,
-        version: true,
-      })
-    : user?.id
-      ? src
-        ? src
-        : "/assets/images/placeholder/default-user.jpg"
-      : "/assets/images/placeholder/default-user.jpg";
+  const placeholder = "/assets/images/placeholder/default-user.jpg";
+  const userImg =
+    userId && tenant
+      ? getAvatarPath(tenant, userId, { domain: true, version: true })
+      : user?.id
+        ? src || placeholder
+        : placeholder;
 
   return (
     <AvatarUnderToolTip userName={userName}>
@@ -56,7 +52,12 @@ const Avatar = (props: AvatarProps) => {
         style={{ height: size, width: size, minWidth: size }}
         onClick={avatarClick}
       >
-        <img className={styles.avatar__img} src={userImg} alt="Logo" />
+        <img
+          className={styles.avatar__img}
+          src={userImg}
+          alt="Logo"
+          suppressHydrationWarning
+        />
         {(status === "online" || status === "offline") && (
           <div
             className={`${styles[`indicator--${indicatorSize}`]} ${styles.indicator} ${styles[`indicator--${status}`]}`}

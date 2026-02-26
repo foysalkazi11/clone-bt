@@ -3,7 +3,7 @@ import { MeetingJoinStatusEnum } from "@av-meetup-core/enums";
 import { AVParticipant } from "@av-meetup-core/types";
 
 interface Props extends Omit<HTMLProps<HTMLSpanElement>, "children"> {
-  children: (state: MeetingJoinStatusEnum) => JSX.Element;
+  children: (state: MeetingJoinStatusEnum) => React.JSX.Element;
   participants: AVParticipant[];
   userId?: string;
   email?: string;

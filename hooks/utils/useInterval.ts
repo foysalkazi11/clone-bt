@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 
 function useInterval(callback: any, delay: number) {
-  const savedCallback = useRef<any>();
+  const savedCallback = useRef<any>(undefined);
 
   // Remember the latest callback.
   useEffect(() => {

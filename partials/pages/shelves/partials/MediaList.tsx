@@ -10,7 +10,7 @@ import {
   faGrid2,
   faPlus,
 } from "@fortawesome/pro-regular-svg-icons";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, use, useState } from "react";
 import { useQuery } from "@apollo/client";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import useShelf from "@atomic/pages/archive/hooks/useShelf";
@@ -51,11 +51,12 @@ const MediaUpload = dynamic(
   },
 );
 
-interface MediaListProps extends PageProps {
+interface MediaListProps extends AppPageProps {
   onShowComments?: (shelfId: string, mediaId: string) => void;
 }
 const MediaList = (props: MediaListProps) => {
-  const { searchParams, onShowComments } = props;
+  const { onShowComments } = props;
+  const searchParams = props.searchParams != null ? use(props.searchParams) : {};
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
   const archiveId = searchParams["shelves"] || "";
   const navigation = useNavigation();

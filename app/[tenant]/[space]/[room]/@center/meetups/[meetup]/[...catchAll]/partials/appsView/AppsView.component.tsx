@@ -7,7 +7,7 @@ import styles from "./AppsView.module.scss";
 import NotionEmbed from "@atomic/templates/notionCenter/page";
 
 type AppsViewProps = {
-  pageProps: PageProps;
+  pageProps: AppPageProps;
   pathName: string;
 };
 const AppsView = ({ pageProps, pathName }: AppsViewProps) => {

@@ -75,7 +75,7 @@ const MeetupsToday = () => {
                   //.filter(isMeetupToday)
                   .map((meetup) => {
                     return (
-                      meetsDisplayCriteria(meetup, space) && (
+                      meetsDisplayCriteria(meetup, space ?? "") && (
                         <SingleMeetup
                           key={meetup.id}
                           meetup={meetup}

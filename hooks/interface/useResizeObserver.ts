@@ -17,7 +17,7 @@ const useLatest = <T>(current: T) => {
  * @internal
  */
 export function useResizeObserver<T extends HTMLElement>(
-  target: React.RefObject<T>,
+  target: React.RefObject<T | null>,
   callback: UseResizeObserverCallback,
 ) {
   const resizeObserver = getResizeObserver();
@@ -110,7 +110,7 @@ export type UseResizeObserverCallback = (
   observer: ResizeObserver,
 ) => unknown;
 
-export const useSize = (target: React.RefObject<HTMLDivElement>) => {
+export const useSize = (target: React.RefObject<HTMLDivElement | null>) => {
   const [size, setSize] = React.useState({ width: 0, height: 0 });
   React.useLayoutEffect(() => {
     if (target.current) {

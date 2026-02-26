@@ -14,6 +14,7 @@ import {
 import { EDIT_TODO, GET_TODO } from "@graphql/tasks.graphql";
 import { StoryTypeEnum, SpaceAccessEnum } from "@type/graphql";
 import React, {
+  use,
   useCallback,
   useEffect,
   useMemo,
@@ -32,13 +33,11 @@ import routes from "routes";
 
 const todoMeta = STORY_TYPE[StoryTypeEnum.Todo];
 interface TodoDetailsProps {
-  params: Params;
-  searchParams: {
-    storyId: string;
-    type: string;
-  };
+  params: Promise<Params>;
+  searchParams: Promise<{ storyId: string; type: string }>;
 }
-const TodoDetails = ({ searchParams }: TodoDetailsProps) => {
+const TodoDetails = (props: TodoDetailsProps) => {
+  const searchParams = use(props.searchParams);
   const methods = useForm({
     resolver: zodResolver(todoSchema),
     defaultValues: defaultTodo,

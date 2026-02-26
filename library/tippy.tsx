@@ -1,6 +1,20 @@
-import React, { JSXElementConstructor, ReactElement } from "react";
+import React, {
+  forwardRef,
+  JSXElementConstructor,
+  ReactElement,
+  ReactNode,
+} from "react";
 import TippyComponent, { TippyProps } from "@tippyjs/react/headless";
 import Tippy from "@tippyjs/react";
+
+const TippyPopoverChild = forwardRef<HTMLDivElement, { children?: ReactNode; "aria-expanded"?: boolean }>(
+  ({ children, "aria-expanded": ariaExpanded }, ref) => (
+    <div ref={ref} aria-haspopup aria-expanded={ariaExpanded}>
+      {children}
+    </div>
+  ),
+);
+TippyPopoverChild.displayName = "TippyPopoverChild";
 
 const TippyTooltip = (props: TippyProps) => {
   const { content, placement = "top", arrow = true, ...rest } = props;
@@ -69,8 +83,6 @@ export const TippyPopover = ({
       placement={placement}
       animation="fade"
       arrow={true}
-      //theme="light-border"
-      // Need to ensure it can be tabbed to directly after with no clipping issues
       appendTo="parent"
       onMount={() => setAriaExpanded(true)}
       onHide={() => setAriaExpanded(false)}
@@ -78,10 +90,7 @@ export const TippyPopover = ({
       disabled={!content}
       {...props}
     >
-      {/* Do not remove div , then children doesn't show as popover, many place's implemented for that */}
-      <div aria-haspopup={true} aria-expanded={ariaExpanded}>
-        {children}
-      </div>
+      <TippyPopoverChild aria-expanded={ariaExpanded}>{children}</TippyPopoverChild>
     </Tippy>
   );
 };

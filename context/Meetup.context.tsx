@@ -148,8 +148,8 @@ interface IMeetupContext {
     getMeetupById: (id: string) => void;
     currentMeetup: AVMeetup | undefined;
   };
-  lastMeetupRef: React.RefObject<HTMLDivElement> | null;
-  scrollAreaRef: React.RefObject<HTMLDivElement> | null;
+  lastMeetupRef: React.RefObject<HTMLDivElement | null> | null;
+  scrollAreaRef: React.RefObject<HTMLDivElement | null> | null;
   pastMeetups: {
     meetups: AVMeetup[];
     setMeetups: React.Dispatch<

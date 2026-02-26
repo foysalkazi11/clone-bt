@@ -33,10 +33,10 @@ const roboto = Roboto({
 });
 
 export async function generateMetadata(
-  { params, searchParams }: PageProps,
+  props: { children: React.ReactNode },
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  return await createDynamicMetadata({ params, searchParams }, parent);
+  return await createDynamicMetadata({ params: undefined, searchParams: undefined }, parent);
 }
 export const viewport: Viewport = {
   themeColor: "#fe5d1f",
@@ -57,7 +57,7 @@ async function RootLayout({ children }: { children: React.ReactNode }) {
           content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
         ></meta>
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <div id="modal-portal" />
         <div id="banner-portal" />
         <div id="tooltip-portal" />
