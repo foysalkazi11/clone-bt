@@ -1,6 +1,10 @@
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import Pusher, { Channel } from "pusher-js";
 import { PusherContext } from "./pusher-context";
+Pusher.logToConsole = true;
+// if (typeof process !== "undefined" && process.env.NODE_ENV === "development") {
+//   Pusher.logToConsole = true;
+// }
 
 const pusherAuthenticationURL = new URL(
   "/pusher/authentication",
