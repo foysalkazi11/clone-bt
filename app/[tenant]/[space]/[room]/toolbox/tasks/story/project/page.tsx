@@ -22,6 +22,7 @@ import {
   ProjectTypeEnum,
 } from "@type/graphql";
 import React, {
+  use,
   useCallback,
   useEffect,
   useMemo,
@@ -41,13 +42,11 @@ import routes from "routes";
 
 const projectMeta = STORY_TYPE[StoryTypeEnum.Project];
 interface ThemeDetailProps {
-  params: Params;
-  searchParams: {
-    storyId: string;
-    type: string;
-  };
+  params: Promise<Params>;
+  searchParams: Promise<{ storyId: string; type: string }>;
 }
-const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
+const ThemeDetail = (props: ThemeDetailProps) => {
+  const searchParams = use(props.searchParams);
   const methods = useForm({
     resolver: zodResolver(projectSchema),
     defaultValues: defaultProject,

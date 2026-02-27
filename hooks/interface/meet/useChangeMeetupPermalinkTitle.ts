@@ -28,7 +28,7 @@ export const useChangeMeetupPermalinkTitle = () => {
         title =
           spaceUnderMeetup || spaceSlug === space
             ? `${spaceName} - ${title}`
-            : slugToTitle(Array.isArray(space) ? space[0] : space) +
+            : slugToTitle(Array.isArray(space) ? space[0] : (space ?? "")) +
               " - " +
               title;
       }

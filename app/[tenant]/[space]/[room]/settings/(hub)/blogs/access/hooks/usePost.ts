@@ -3,6 +3,7 @@ import { MessageContent } from "@atomic/molecules/Editor/Message/Message.compone
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
 import { addCommentToMedia, addMessageToThread } from "@graphql/cache/_thread";
 import { EDIT_POST } from "@graphql/thread.graphql";
+import { buildEditMessageInput } from "@atomic/organism/Threads/utils/buildEditMessageInput";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { cache, useCallback } from "react";
@@ -99,11 +100,8 @@ const usePostMessage = (onReset: () => void, data: IUsePost) => {
       if (editId !== "") {
         editMessage({
           variables: {
-            input: { ...content, _id: editId },
+            input: buildEditMessageInput(editId, content, content?.files ?? []),
           },
-          // optimisticResponse: {
-          //   editAMessage: optimisticPost,
-          // },
         });
       } else {
         postMessage({

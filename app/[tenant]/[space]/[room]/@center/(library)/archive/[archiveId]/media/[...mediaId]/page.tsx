@@ -3,14 +3,14 @@ import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import useNavigation from "hooks/useNavigation";
 import { usePathname, useRouter } from "next/navigation";
-import React from "react";
+import React, { use } from "react";
 import routes from "routes";
 
 interface MediaPreviewProps {
-  params: Params & { mediaId: string; archiveId: string };
+  params: Promise<Params & { mediaId: string; archiveId: string }>;
 }
 const MediaPreview = (props: MediaPreviewProps) => {
-  const { params } = props;
+  const params = use(props.params);
   const navigate = useNavigation();
   const { data } = useGetAMediaData(params.mediaId);
 

@@ -1,6 +1,6 @@
 "use client";
 import { format } from "date-fns";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { use, useEffect, useMemo, useState } from "react";
 import styles from "../partials/page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faCalendarDays, faPlus } from "@fortawesome/pro-regular-svg-icons";
@@ -23,13 +23,12 @@ import notification from "library/notification";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faMinus } from "@fortawesome/pro-light-svg-icons";
 
-type MeetupConfirmationProps = PageProps & {
+type MeetupConfirmationProps = AppPageProps & {
   redirectLink?: string;
 };
-const MeetupConfirmation = ({
-  searchParams,
-  params,
-}: MeetupConfirmationProps) => {
+const MeetupConfirmation = (props: MeetupConfirmationProps) => {
+  const searchParams = props.searchParams != null ? use(props.searchParams) : ({} as Record<string, string>);
+  const params = props.params != null ? use(props.params) : ({} as Params);
   const [isMeetupJoinStatusUpdated, setIsMeetupStatusUpdated] = useState(false);
   const [meetupJoinStatus, setMeetupJoinStatus] =
     useState<MeetingJoinStatusEnum>(MeetingJoinStatusEnum.Waiting);
@@ -61,7 +60,7 @@ const MeetupConfirmation = ({
     useMutation(UPDATE_USER_MEETING_JOIN_STATUS);
 
   const getFullPath = () => {
-    const searchString = new URLSearchParams(searchParams).toString();
+    const searchString = new URLSearchParams(searchParams as Record<string, string>).toString();
     return `${pathname}${searchString ? `?${searchString}` : ""}`;
   };
 

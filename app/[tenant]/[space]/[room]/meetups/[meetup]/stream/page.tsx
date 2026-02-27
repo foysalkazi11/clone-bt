@@ -1,6 +1,7 @@
 "use client";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import React from "react";
+import React, { use } from "react";
+import { EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "./page.module.scss";
 
 import GroupStream from "./partials/groupStrem/GroupStream.component";
@@ -11,9 +12,9 @@ import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { useMeetupContext } from "context/Meetup.context";
 import { AVMeetupType } from "@av-meetup-core/enums";
 
-const Stream = (props: PageProps) => {
-  // console.log({ params, searchParams });
-  const chatId = props?.searchParams["chatId"];
+const Stream = (props: AppPageProps) => {
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) as Record<string, string | string[] | undefined>;
+  const chatId = searchParams["chatId"];
   //console.log({ profile });
   const [showStream, setShowStream] = React.useState(false);
   //<MessageThread />

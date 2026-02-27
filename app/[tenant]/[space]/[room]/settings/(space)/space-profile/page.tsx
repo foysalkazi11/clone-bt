@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { use, useState } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import { useSpace } from "context/Space.context";
 import { useMutation } from "@apollo/client";
 import { DELETE_SPACE, EDIT_SPACE } from "@graphql/space.graphql";
@@ -16,7 +17,8 @@ import RoleAccessSettings from "../../(hub)/tenant/partials/integrations/RoleAcc
 
 const Menu = ["Profile", "Roles"] as const;
 
-const SpaceProfile = ({ params }: PageProps) => {
+const SpaceProfile = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const { space } = useSpace();
   // const [show, setShow] = React.useState(false);
   const router = useRouter();

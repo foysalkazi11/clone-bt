@@ -48,10 +48,11 @@ const ModalBody: React.FC<ModalProps> = (props) => {
     hideModal,
     height,
     width,
-    overlay,
+    overlay = true,
     overlayClass,
     className,
     style,
+    close = true,
   } = props;
   return (
     <Fragment>
@@ -73,10 +74,6 @@ const ModalBody: React.FC<ModalProps> = (props) => {
       </div>
     </Fragment>
   );
-};
-ModalBody.defaultProps = {
-  overlay: true,
-  close: true,
 };
 
 export default Modal;

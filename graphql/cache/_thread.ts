@@ -5,6 +5,28 @@ import { ApolloCache, FieldFunctionOptions, Reference } from "@apollo/client";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import routes from "routes";
 
+/** Get a stable id for deduping: Apollo ref (e.g. "Message:id") or _id. */
+function getItemId(item: any): string | null {
+  if (!item) return null;
+  const ref = item?.__ref;
+  if (typeof ref === "string") {
+    const parts = ref.split(":");
+    return parts.length > 1 ? parts[1] : ref;
+  }
+  return item._id ?? null;
+}
+
+/** Merge two item arrays and keep first occurrence per id (no duplicate keys). */
+export function dedupeItemsById(items: any[]): any[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const id = getItemId(item);
+    if (!id || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
 export const QUERY_POLICIES = {
   listMessagesForSpace: {
     keyArgs: [
@@ -27,27 +49,33 @@ export const QUERY_POLICIES = {
       "$hubMessageFilterType",
     ],
     merge(existing: any, incoming: any, { args }: any) {
-      if (args.input.parentId) {
+      if (args?.input?.parentId) {
         return [];
       }
-      const items = existing?.items || [];
+      const existingItems = existing?.items || [];
+      const incomingItems = incoming?.items || [];
+      const hasNext = !!args?.input?.nextToken;
+      const hasPrev = !!args?.input?.prevToken;
+      const mergedItems = hasNext
+        ? dedupeItemsById([...existingItems, ...incomingItems])
+        : hasPrev
+          ? dedupeItemsById([...incomingItems, ...existingItems])
+          : dedupeItemsById(incomingItems);
       const newItems = {
         ...incoming,
-        ...(args?.input?.prevToken
+        ...(hasPrev
           ? {
               prevToken: incoming.prevToken,
-              nextToken: existing.nextToken,
+              nextToken: existing?.nextToken,
             }
           : {}),
-        ...(args?.input?.nextToken
+        ...(hasNext
           ? {
               nextToken: incoming.nextToken,
-              prevToken: existing.prevToken,
+              prevToken: existing?.prevToken,
             }
           : {}),
-        items: args?.input?.nextToken
-          ? [...items, ...incoming.items]
-          : [...incoming.items, ...items],
+        items: mergedItems,
       };
       return newItems;
     },
@@ -73,27 +101,33 @@ export const QUERY_POLICIES = {
       "$hubMessageFilterType",
     ],
     merge(existing: any, incoming: any, { args }: any) {
-      if (args.input.parentId) {
+      if (args?.input?.parentId) {
         return [];
       }
-      const items = existing?.items || [];
+      const existingItems = existing?.items || [];
+      const incomingItems = incoming?.items || [];
+      const hasNext = !!args?.input?.nextToken;
+      const hasPrev = !!args?.input?.prevToken;
+      const mergedItems = hasNext
+        ? dedupeItemsById([...existingItems, ...incomingItems])
+        : hasPrev
+          ? dedupeItemsById([...incomingItems, ...existingItems])
+          : dedupeItemsById(incomingItems);
       const newItems = {
         ...incoming,
-        ...(args?.input?.prevToken
+        ...(hasPrev
           ? {
               prevToken: incoming.prevToken,
-              nextToken: existing.nextToken,
+              nextToken: existing?.nextToken,
             }
           : {}),
-        ...(args?.input?.nextToken
+        ...(hasNext
           ? {
               nextToken: incoming.nextToken,
-              prevToken: existing.prevToken,
+              prevToken: existing?.prevToken,
             }
           : {}),
-        items: args?.input?.nextToken
-          ? [...items, ...incoming.items]
-          : [...incoming.items, ...items],
+        items: mergedItems,
       };
       return newItems;
     },
@@ -300,15 +334,16 @@ export const addCommentToMedia = (
       { query: GET_SPACE_MESSAGES, variables: input },
       (data) => {
         if (!data?.listMessagesForSpace) return;
-        const isExisting = data?.listMessagesForSpace.items.some(
-          (item) => item._id === message._id,
+        const messageId = message._id;
+        const isExisting = (data?.listMessagesForSpace.items ?? []).some(
+          (item) => getItemId(item) === messageId,
         );
 
         if (isExisting) return;
         return {
           listMessagesForSpace: {
             ...data?.listMessagesForSpace,
-            items: [message],
+            items: [message, ...(data?.listMessagesForSpace?.items ?? [])],
           },
         };
       },
@@ -338,15 +373,16 @@ export const addCommentToMeetStream = (
 ) => {
   cache.updateQuery({ query: GET_SPACE_MESSAGES, variables: input }, (data) => {
     if (!data?.listMessagesForSpace) return;
-    const isExisting = data?.listMessagesForSpace.items.some(
-      (item) => item._id === message._id,
+    const messageId = message._id;
+    const isExisting = (data?.listMessagesForSpace.items ?? []).some(
+      (item) => getItemId(item) === messageId,
     );
 
     if (isExisting) return;
     return {
       listMessagesForSpace: {
         ...data?.listMessagesForSpace,
-        items: [message],
+        items: [message, ...(data?.listMessagesForSpace?.items ?? [])],
       },
     };
   });

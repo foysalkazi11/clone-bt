@@ -28,12 +28,12 @@ interface PanelProps {
 const AbsolutePanelPanel: React.FC<PanelProps> = (props) => {
   const {
     children,
-    open,
+    open = false,
     onOpen,
     onToggle,
-    always,
-    direction,
-    icon,
+    always = true,
+    direction = "left",
+    icon = faGrid2,
     iconSolid,
     width,
   } = props;
@@ -64,13 +64,6 @@ const AbsolutePanelPanel: React.FC<PanelProps> = (props) => {
       <div className={styles.overlay}>{children}</div>
     </div>
   );
-};
-
-AbsolutePanelPanel.defaultProps = {
-  open: false,
-  direction: "left",
-  always: true,
-  icon: faGrid2,
 };
 
 type HeaderProps = {

@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { use } from "react";
 import {
   faCameraWeb,
   faCircleUser,
@@ -39,10 +39,11 @@ import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU } from "data/menu";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 interface SpaceSidemenuProps {
-  params: Params;
+  params: Promise<Params>;
 }
 const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
-  const { space, room } = params;
+  const resolvedParams = use(params);
+  const { space, room } = resolvedParams;
   const isHome = space === "home";
   const isRoom = room !== "room";
   const { accessibleMenu } = useUserRoleAccess();
@@ -169,7 +170,7 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
   return (
     <Sidemenu
       isHome={isHome}
-      params={params}
+      params={resolvedParams}
       libraries={libraryMenus}
       settings={settingMenus}
     />

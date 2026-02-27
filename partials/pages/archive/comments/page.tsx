@@ -1,7 +1,7 @@
 "use client";
 import { MessageOrderType } from "@type/graphql";
 import useNavigation from "hooks/useNavigation";
-import React, { useCallback, useRef } from "react";
+import React, { use, useCallback, useRef } from "react";
 import { EditorRef } from "@atomic/molecules/Editor/Message/hooks/useEditor";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import Comments, {
@@ -22,9 +22,11 @@ import {
 } from "@graphql/mute.graphql";
 import { useMuteStatus } from "context/Mute.context";
 
-const MediaComments = ({ params, searchParams }: PageProps) => {
+const MediaComments = (props: AppPageProps) => {
+  const params = props.params != null ? use(props.params) : ({} as Params);
+  const searchParams = props.searchParams != null ? use(props.searchParams) : {};
   const { tenant, space, archiveId } = params;
-  const [prefix, id] = params.mediaId.split("_");
+  const [prefix, id] = (params.mediaId ?? "").split("_");
   const mediaId = prefix === "mediaId" ? id : "";
   const blogId = prefix === "blogId" ? id : "";
   const { toSpace } = useNavigation();

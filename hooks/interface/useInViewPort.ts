@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
 function useInViewPort<T extends HTMLElement>(
-  ref: React.RefObject<T>,
+  ref: React.RefObject<T | null>,
   options: IntersectionObserverInit = { threshold: 0, root: null, rootMargin: "0%" },
 ) {
   const [inViewport, setInViewport] = useState(false);

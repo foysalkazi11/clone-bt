@@ -96,7 +96,7 @@ const MeetupLanding = () => {
 
   const meetupStatus = React.useCallback(
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
-      let sessionStatus: string | JSX.Element = formattedDate;
+      let sessionStatus: string | React.JSX.Element = formattedDate;
       if (meetingType === AVMeetupType.ScheduledMeeting) {
         sessionStatus = `${formattedDate} , ${meetEvent?.duration}`;
       } else {

@@ -31,7 +31,7 @@ export interface SessionInfo {
 export async function getServerSession(): Promise<SessionInfo> {
   try {
     const session = await getSession();
-    const user = getUser();
+    const user = await getUser();
     
     const isAuthenticated = !!(
       session?.tokens?.idToken && 

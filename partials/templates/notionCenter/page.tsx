@@ -30,10 +30,11 @@ export interface NotionEmbedProps {
 // Initialize cache with a 5-minute TTL (time-to-live)
 // const cache = new NodeCache({ stdTTL: 300 });
 
-const NotionEmbed = async ({ searchParams }: PageProps) => {
-  console.log(searchParams);
-  const { workspace, page } = searchParams;
-  const { tenant, token } = getUser();
+const NotionEmbed = async ({ searchParams }: AppPageProps) => {
+  const resolvedSearchParams = searchParams != null ? await searchParams : {};
+  console.log(resolvedSearchParams);
+  const { workspace, page } = resolvedSearchParams;
+  const { tenant, token } = await getUser();
 
   let recordMap = null;
   let error: string | null = null;

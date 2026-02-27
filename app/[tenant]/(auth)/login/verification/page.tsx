@@ -1,7 +1,7 @@
 "use client";
 import { confirmUserAttribute, fetchAuthSession } from "aws-amplify/auth";
 
-import React, { useState } from "react";
+import React, { use, useState } from "react";
 import styles from "../../layout.module.scss";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -23,11 +23,8 @@ const tokenDefault: TToken = {
   token: "",
 };
 
-const VerificationPage = ({
-  params: { tenant },
-}: {
-  params: { tenant: string };
-}) => {
+const VerificationPage = (props: { params: Promise<{ tenant: string }> }) => {
+  const { tenant } = use(props.params);
   const { slug, description } = useTenant();
   const { register, handleSubmit } = useForm<TToken>({
     resolver: zodResolver(tokenSchema),

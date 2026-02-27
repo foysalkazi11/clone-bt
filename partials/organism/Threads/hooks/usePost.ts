@@ -1,15 +1,14 @@
 import { useMutation } from "@apollo/client";
 import { MessageContent } from "@atomic/molecules/Editor/Message/Message.component";
 import { TSelectedMessage } from "@atomic/molecules/Post/Post.component";
-//import { handleToUpdateCacheMessage } from "@graphql/cache/_thread";
 import { CREATE_POST, EDIT_POST } from "@graphql/thread.graphql";
 import { useUser } from "context/Auth.context";
 import { useSpace } from "context/Space.context";
 import { useCallback } from "react";
-import getTimestamp from "utils/date/getTimestamp";
 import { useRoom } from "context/Room.context";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import useUpdateCacheMessage from "./useUpdateCacheMessage";
+import { buildEditMessageInput } from "../utils/buildEditMessageInput";
 import { uniqueId } from "lodash";
 import isEmpty from "@atomic/templates/messages/thread/utils/isEmpty";
 import { useParams } from "next/navigation";
@@ -164,15 +163,12 @@ const usePostMessage = (
       if (editId !== "") {
         editMessage({
           variables: {
-            input: {
-              _id: editId,
-              ...content,
-              files: processFilesForMutation(content?.files),
-            },
+            input: buildEditMessageInput(
+              editId,
+              content,
+              processFilesForMutation(content?.files),
+            ),
           },
-          // optimisticResponse: {
-          //   editAMessage: optimisticPost,
-          // },
         });
       } else {
         postMessage({

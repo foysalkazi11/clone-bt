@@ -4,7 +4,8 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import SortBy from "@atomic/molecules/SortBy/SortBy.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faEllipsisV, faFolders } from "@fortawesome/pro-light-svg-icons";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, use, useState } from "react";
+import { EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import { useQuery } from "@apollo/client";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import useShelf from "@atomic/pages/archive/hooks/useShelf";
@@ -39,11 +40,11 @@ import { useShelves } from "hooks/api/useShelf";
 import { useMediaList } from "hooks/interface/useMediaList";
 import { useMediaTags } from "hooks/interface/useMediaTags";
 
-const ArchiveHub = (props: PageProps) => {
-  const { searchParams } = props;
+const ArchiveHub = (props: AppPageProps) => {
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) as Record<string, string | string[] | undefined>;
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
-  const archiveId = searchParams["shelves"] || "";
-  const chatId = searchParams["chatId"] || "";
+  const archiveId = (searchParams["shelves"] ?? "") as string;
+  const chatId = (searchParams["chatId"] ?? "") as string;
 
   const navigation = useNavigation();
   const router = useRouter();

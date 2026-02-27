@@ -25,9 +25,9 @@ export const TabMenu: React.FC<TabmenuProps> = (props) => {
     children,
     menus,
     value,
-    variant,
+    variant = "contained",
     setTabValue,
-    size,
+    size = "normal",
     rounded,
     className,
     endAdornment,
@@ -93,10 +93,6 @@ export const TabMenu: React.FC<TabmenuProps> = (props) => {
     </div>
   );
 };
-TabMenu.defaultProps = {
-  variant: "contained",
-  size: "normal",
-};
 
 interface TabProps {
   tabId?: string;
@@ -128,7 +124,7 @@ interface TabContentProps {
   children: React.ReactNode;
 }
 export const TabContent: React.FC<TabContentProps> = (props) => {
-  const { id, tabId, value, className, children } = props;
+  const { id, tabId = "", value, className, children } = props;
   return (
     <div
       id={id}
@@ -138,8 +134,4 @@ export const TabContent: React.FC<TabContentProps> = (props) => {
       {children}
     </div>
   );
-};
-
-TabContent.defaultProps = {
-  tabId: "",
 };

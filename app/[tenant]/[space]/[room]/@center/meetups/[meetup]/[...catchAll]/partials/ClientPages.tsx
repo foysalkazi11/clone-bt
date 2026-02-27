@@ -1,6 +1,6 @@
 "use client";
-
-import React from "react";
+import React, { use } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import dynamic from "next/dynamic";
 import { useMeetupLayout } from "../layout";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
@@ -47,7 +47,8 @@ const BlogCenterForm = dynamic(
   { ssr: false, loading: () => <Spinner /> }
 );
 
-const ClientPages = ({ pageProps }: { pageProps: PageProps }) => {
+const ClientPages = ({ pageProps }: { pageProps: AppPageProps }) => {
+  const params = use(pageProps?.params ?? EMPTY_PARAMS_PROMISE) as Params & { catchAll?: string[] };
   const {
     isArchivePage,
     isGoogleDrivePage,
@@ -66,30 +67,21 @@ const ClientPages = ({ pageProps }: { pageProps: PageProps }) => {
       {isShelfDetailsPage && <ShelfDetailsContent />}
       {isGoogleDrivePage && <GoogleDrive {...pageProps} />}
       {isNotionPage && <NotionEmbedClient />}
-      {isPostListPage && <BlogHub params={pageProps?.params} />}
+      {isPostListPage && <BlogHub params={Promise.resolve(params)} />}
       {isPostDetailsPage && (
         <BlogDetailsPage
           params={{
-            ...pageProps?.params,
-            blogId:
-              pageProps?.params?.catchAll?.[
-                pageProps?.params?.catchAll?.length - 1
-              ] || "",
+            ...params,
+            blogId: params?.catchAll?.[params?.catchAll?.length - 1] || "",
           }}
         />
       )}
       {isPostEditPage && (
         <BlogCenterForm
           params={{
-            ...pageProps?.params,
-            blogId:
-              pageProps?.params?.catchAll?.[
-                pageProps?.params?.catchAll?.length - 2
-              ] || "",
-            actionType:
-              pageProps?.params?.catchAll?.[
-                pageProps?.params?.catchAll?.length - 1
-              ] || "",
+            ...params,
+            blogId: params?.catchAll?.[params?.catchAll?.length - 2] || "",
+            actionType: (params?.catchAll?.[params?.catchAll?.length - 1] || "") as "edit" | "create",
           }}
         />
       )}

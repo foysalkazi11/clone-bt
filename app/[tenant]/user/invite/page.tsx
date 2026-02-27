@@ -1,5 +1,6 @@
 "use client";
-import React, { useMemo } from "react";
+import React, { use, useMemo } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
 import {
@@ -18,12 +19,14 @@ import InviteContainer, {
 import notification from "library/notification";
 import { InviteType } from "@type/graphql";
 
-interface PageProps {
-  params?: any;
-  searchParams?: any;
+interface TenantInvitePageProps extends AppPageProps {
+  params?: Promise<any>;
+  searchParams?: Promise<any>;
 }
 
-const TenantInvite = ({ searchParams, params }: PageProps) => {
+const TenantInvite = (props: TenantInvitePageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const [acceptTenantInvite, { loading: loadingTenantInvite }] =
     useMutation(ACCEPT_TENANT_INVITE);
   const [acceptSpaceInvite, { loading: loadingSpaceInvite }] =

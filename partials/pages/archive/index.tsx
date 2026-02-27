@@ -17,7 +17,7 @@ import {
 } from "@graphql/shelf.graphql";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import { useRouter } from "next/navigation";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, use, useState } from "react";
 import useNavigation from "hooks/useNavigation";
 import ShelfForm from "./partials/editForm/ShelfForm";
 import routes from "routes";
@@ -45,7 +45,7 @@ import TippyTooltip from "library/tippy";
 import getEntitySource from "utils/server/getSource";
 
 const ArchiveList = (
-  props: PageProps & {
+  props: AppPageProps & {
     contentFrom?: "archive" | "pageContent";
     backIconProps?: IconButtonProps;
     contentListContainerClassName?: string;
@@ -55,7 +55,8 @@ const ArchiveList = (
     contentFrom,
     contentListContainerClassName = "grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3",
   } = props;
-  const { archiveId, space } = props.params;
+  const params = props.params != null ? use(props.params) : ({} as Params);
+  const { archiveId, space } = params;
   const router = useRouter();
   const { toSpace } = useNavigation();
 

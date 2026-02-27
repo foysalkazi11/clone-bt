@@ -1,18 +1,16 @@
 "use client";
-import React from "react";
+import React, { use } from "react";
 import { useRouter } from "next/navigation";
 // import BlogEditor from "@atomic/pages/blog/edit/page";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 
 interface BlogDetailsProps {
-  params: {
-    blogId: string;
-    actionType: "edit" | "create";
-  } & Params;
+  params: Promise<{ blogId: string; actionType: "edit" | "create" } & Params>;
 }
 
 const BlogEditorPage = (props: BlogDetailsProps) => {
   const router = useRouter();
+  use(props.params);
 
   return (
     <>

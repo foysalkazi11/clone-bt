@@ -1,5 +1,5 @@
 "use client";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, use, useState } from "react";
 import styles from "./index.module.scss";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar, {
@@ -24,16 +24,14 @@ import { RoleAccessEnum } from "@type/graphql";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
-const ParticipantsPage = ({
-  params,
-  searchParams,
-  icon,
-  actionBarProps = {},
-}: PageProps & {
+const ParticipantsPage = (props: AppPageProps & {
   children?: React.ReactNode;
   actionBarProps?: ActionbarProps;
   icon?: TFontawesomeIcon;
 }) => {
+  const params = props.params != null ? use(props.params) : ({} as Params);
+  const searchParams = props.searchParams != null ? use(props.searchParams) : {};
+  const { icon, actionBarProps = {} } = props;
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddParticipant, setShowAddParticipant] = useState(false);
