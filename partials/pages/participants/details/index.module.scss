@@ -8,8 +8,10 @@
     @include flex(between);
     width: 100%;
     margin: 1.25rem;
-    //padding: 0.9375rem 5rem;
     padding: 0.9375rem 1.875rem;
+    gap: 0.625rem;
+    background-color: var(--background);
+    flex-wrap: wrap;
     @include respond(xl) {
       padding: 0.9375rem 0.9375rem;
     }
@@ -19,9 +21,6 @@
     @include respond(sm) {
       padding: 0.9375rem 0.9375rem;
     }
-    gap: 0.625rem;
-    background-color: var(--background);
-    flex-wrap: wrap;
     > h3 {
       @include flex(center);
     }
@@ -34,6 +33,9 @@
   &__details {
     width: 100%;
     padding: 0.9375rem 1.875rem;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+    @include flex(between);
     @include respond(xl) {
       padding: 0.9375rem 0.9375rem;
     }
@@ -43,10 +45,6 @@
     @include respond(sm) {
       padding: 0.9375rem 0.9375rem;
     }
-    // margin-top: 0.625rem;
-    @include flex(between);
-    gap: 0.625rem;
-    flex-wrap: wrap;
     &__text {
       font-size: 0.875rem;
       color: var(--foreground-light);

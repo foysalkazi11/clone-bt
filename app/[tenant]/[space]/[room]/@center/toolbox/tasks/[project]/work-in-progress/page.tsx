@@ -41,7 +41,6 @@ import useTicketDetail from "@atomic/pages/toolbox/tasks/hooks/useTicketDetail";
 import { TProjectStatus, TTicket } from "./types";
 import { createPortal } from "react-dom";
 import Ticket from "./partials/Ticket";
-import { Toast } from "node_modules/react-toastify/dist/components";
 import { toastError } from "library/toast";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
