@@ -1,3 +1,4 @@
+@use "sass:color";
 @import "mixins";
 
 $primaryColor: var(--primary);
@@ -45,7 +46,7 @@ $primaryColor: var(--primary);
   cursor: pointer;
   &:hover {
     color: white;
-    // background-color: lighten($color: #fe5d1f, $amount: 0.5);
+    // background-color: color.adjust(#fe5d1f, $lightness: 0.5%);
     background-color: var(--background);
     &__remove {
       opacity: 1;
@@ -62,7 +63,7 @@ $primaryColor: var(--primary);
   }
 
   &__remove {
-    background-color: lighten($color: #fe5d1f, $amount: 0.5);
+    background-color: color.adjust(#fe5d1f, $lightness: 0.5%);
     width: 1rem;
     height: 1rem;
     font-size: 0.625rem;

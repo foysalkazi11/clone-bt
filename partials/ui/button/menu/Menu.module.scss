@@ -59,15 +59,15 @@
 
 .drawer {
   display: none;
-  @include respond(md) {
-    display: block;
-  }
   position: fixed;
   z-index: 10000;
   right: 0px;
   left: 0px;
   bottom: 0px;
   background-color: var(--background);
+  @include respond(md) {
+    display: block;
+  }
   border-radius: 40px 40px 0px 0px;
   font-size: 16px;
   font-weight: 300;
