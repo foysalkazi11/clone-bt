@@ -16,6 +16,7 @@ const nextConfig = {
   reactStrictMode: false,
   sassOptions: {
     includePaths: [path.join(__dirname, "styles")],
+    silenceDeprecations: ["import", "mixed-decls", "global-builtin", "legacy-js-api"],
   },
   // added for rerender prevent after css change
   webpack: (config, { dev, isServer }) => {

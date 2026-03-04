@@ -1,4 +1,3 @@
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { MeetupTypeEnum } from "@type/graphql";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { ApolloCache, FieldFunctionOptions, Reference } from "@apollo/client";
@@ -327,31 +326,30 @@ export function editMessageToThread(
 export const addCommentToMedia = (
   cache: ApolloCache<object>,
   message: Message,
-  input?: TSpaceMessageQuery,
+  _input?: TSpaceMessageQuery,
 ) => {
+  const cacheId = cache.identify(message);
+  if (!cacheId) return;
+
   if (message.parentId === "") {
-    cache.updateQuery(
-      { query: GET_SPACE_MESSAGES, variables: input },
-      (data) => {
-        if (!data?.listMessagesForSpace) return;
-        const messageId = message._id;
-        const isExisting = (data?.listMessagesForSpace.items ?? []).some(
-          (item) => getItemId(item) === messageId,
-        );
-
-        if (isExisting) return;
-        return {
-          listMessagesForSpace: {
-            ...data?.listMessagesForSpace,
-            items: [message, ...(data?.listMessagesForSpace?.items ?? [])],
-          },
-        };
+    cache.modify({
+      fields: {
+        listMessagesForSpace: (prevMessages, { readField, toReference }) => {
+          const prev = prevMessages as { items?: unknown[] } | undefined;
+          const items = prev?.items ?? [];
+          const isExisting = items.some(
+            (ref) =>
+              readField("_id", ref as Reference) === message._id,
+          );
+          if (isExisting) return prevMessages;
+          return {
+            ...prev,
+            items: [toReference(cacheId), ...items],
+          };
+        },
       },
-    );
+    });
   } else {
-    const cacheId = cache.identify(message);
-    if (!cacheId) return;
-
     cache.modify({
       id: `${message?.__typename}:${message?.parentId}`,
       fields: {
@@ -366,25 +364,30 @@ export const addCommentToMedia = (
     });
   }
 };
+
 export const addCommentToMeetStream = (
   cache: ApolloCache<object>,
   message: Message,
-  input?: TSpaceMessageQuery,
+  _input?: TSpaceMessageQuery,
 ) => {
-  cache.updateQuery({ query: GET_SPACE_MESSAGES, variables: input }, (data) => {
-    if (!data?.listMessagesForSpace) return;
-    const messageId = message._id;
-    const isExisting = (data?.listMessagesForSpace.items ?? []).some(
-      (item) => getItemId(item) === messageId,
-    );
-
-    if (isExisting) return;
-    return {
-      listMessagesForSpace: {
-        ...data?.listMessagesForSpace,
-        items: [message, ...(data?.listMessagesForSpace?.items ?? [])],
+  const cacheId = cache.identify(message);
+  if (!cacheId) return;
+  cache.modify({
+    fields: {
+      listMessagesForSpace: (prevMessages, { readField, toReference }) => {
+        const prev = prevMessages as { items?: unknown[] } | undefined;
+        const items = prev?.items ?? [];
+        const isExisting = items.some(
+          (ref) =>
+            readField("_id", ref as Reference) === message._id,
+        );
+        if (isExisting) return prevMessages;
+        return {
+          ...prev,
+          items: [toReference(cacheId), ...items],
+        };
       },
-    };
+    },
   });
 };
 
