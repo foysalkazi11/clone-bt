@@ -115,7 +115,7 @@ const NotificationContent = ({
   const filteredNotifications = React.useMemo(() => {
     switch (filter) {
       case "important":
-        return notifications.filter((n) => n.priority === "high");
+        return notifications.filter((n) => n.priority?.toLowerCase() === "high");
       case "unread":
         return notifications.filter((n) => !n.read_status);
       case "read":
