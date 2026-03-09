@@ -123,6 +123,8 @@ const Meetups = ({
           meetupType: MeetupTypeEnum.Permalink,
           // users: [],
           meetStatus: MeetStatusEnum.Created,
+          shortId: result?.shortId || "",
+          passcode: result?.meetingAccess?.passcode || "",
         };
         await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
       } catch (error) {

@@ -52,17 +52,24 @@ const NotificationMenu = ({
             hideModal={() => setShowNotifications(false)}
           />
         </Modal>
-        <IconButton
-          icon={faBell}
-          variant="outline"
-          className="mr-4"
-          active={opened}
-          onClick={() => {
-            newCountReset();
-            setShowNotifications(true);
-          }}
-          {...iconButtonProps}
-        />
+        <span className={styles.bellWrapper}>
+          <IconButton
+            icon={faBell}
+            variant="outline"
+            className="mr-4"
+            active={opened}
+            onClick={() => {
+              newCountReset();
+              setShowNotifications(true);
+            }}
+            {...iconButtonProps}
+          />
+          {newCount > 0 && (
+            <span className={styles.bellBadge} aria-label={`${newCount} new notifications`}>
+              {newCount > 99 ? "99+" : newCount}
+            </span>
+          )}
+        </span>
       </>
     );
   }
@@ -81,17 +88,24 @@ const NotificationMenu = ({
       interactive
       onHide={() => setOpened(false)}
     >
-      <IconButton
-        icon={faBell}
-        variant="outline"
-        className="mr-4"
-        active={opened}
-        onClick={() => {
-          newCountReset();
-          setOpened((prev) => !prev);
-        }}
-        {...iconButtonProps}
-      />
+      <span className={styles.bellWrapper}>
+        <IconButton
+          icon={faBell}
+          variant="outline"
+          className="mr-4"
+          active={opened}
+          onClick={() => {
+            newCountReset();
+            setOpened((prev) => !prev);
+          }}
+          {...iconButtonProps}
+        />
+        {newCount > 0 && (
+          <span className={styles.bellBadge} aria-label={`${newCount} new notifications`}>
+            {newCount > 99 ? "99+" : newCount}
+          </span>
+        )}
+      </span>
     </Tippy>
   );
 };
@@ -115,7 +129,7 @@ const NotificationContent = ({
   const filteredNotifications = React.useMemo(() => {
     switch (filter) {
       case "important":
-        return notifications.filter((n) => n.priority === "high");
+        return notifications.filter((n) => n.priority?.toLowerCase() === "high");
       case "unread":
         return notifications.filter((n) => !n.read_status);
       case "read":
@@ -163,24 +177,36 @@ const NotificationContent = ({
       <NavigationSection title="Today" icon={faBell}>
         <NavigationList>
           {filteredNotifications.length > 0 ? (
-            filteredNotifications.map((notification) => (
-              <li key={notification?._id || Math.random()}>
-                <NotificationNavigationItem
-                  icon={faPlayCircle}
-                  title={notification?.title || "New Notification"}
-                  message={
-                    notification?.message ||
-                    "Please Check Bigtopa for more details"
-                  }
-                  time={parseISO(notification.timestamp)}
-                  isUnread={!notification.read_status}
-                  onClick={() => {
-                    // Handle notification click
-                    console.log("Notification clicked:", notification);
-                  }}
-                />
-              </li>
-            ))
+            filteredNotifications.map((notification, index) => {
+              let time: Date;
+              try {
+                time = notification?.timestamp
+                  ? parseISO(notification.timestamp)
+                  : new Date();
+              } catch {
+                time = new Date();
+              }
+              const key =
+                notification?._id ??
+                `notif-${notification?.timestamp ?? ""}-${index}`;
+              return (
+                <li key={key}>
+                  <NotificationNavigationItem
+                    icon={faPlayCircle}
+                    title={notification?.title || "New Notification"}
+                    message={
+                      notification?.message ||
+                      "Please Check Bigtopa for more details"
+                    }
+                    time={time}
+                    isUnread={notification?.read_status !== true}
+                    onClick={() => {
+                      console.log("Notification clicked:", notification);
+                    }}
+                  />
+                </li>
+              );
+            })
           ) : (
             <li className={styles.emptyState}>
               <p>No notifications to display</p>
