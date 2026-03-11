@@ -2,7 +2,11 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton, {
   IconButtonProps,
 } from "@atomic/ui/button/icon/IconButton.component";
-import { faBell, faPlayCircle } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faBell,
+  faPlayCircle,
+  faVideo,
+} from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
 import React, { useState } from "react";
 import styles from "./NotificationMenu.module.scss";
@@ -10,11 +14,14 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
 import { faEllipsisV } from "@fortawesome/pro-regular-svg-icons";
 import Notification from "./partials/Meetup";
+import { getNotificationActionUrl } from "context/Notification";
 import { INotification, useNotifications } from "context/Notifications.Context";
+import { useTenant } from "context/Tenant.context";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Modal from "@atomic/molecules/Modal/Modal.component";
+import { useParams, useRouter } from "next/navigation";
 
 // Import reusable navigation components
 import {
@@ -112,7 +119,16 @@ const NotificationMenu = ({
 
 export default NotificationMenu;
 
-// Main Notification Content Component
+function getNotificationIcon(notification: INotification) {
+  if (
+    notification.type === "Meeting" &&
+    notification.subtype === "Reminder"
+  ) {
+    return faVideo;
+  }
+  return faPlayCircle;
+}
+
 const NotificationContent = ({
   notifications,
   newCount,
@@ -125,6 +141,9 @@ const NotificationContent = ({
   hideModal?: () => void;
 }) => {
   const [filter, setFilter] = React.useState("all");
+  const params = useParams();
+  const router = useRouter();
+  const tenantId = useTenant()?.id ?? "";
 
   const filteredNotifications = React.useMemo(() => {
     switch (filter) {
@@ -189,10 +208,19 @@ const NotificationContent = ({
               const key =
                 notification?._id ??
                 `notif-${notification?.timestamp ?? ""}-${index}`;
+              const actionUrl = getNotificationActionUrl(
+                notification,
+                {
+                  tenant: params?.tenant as string | undefined,
+                  space: params?.space as string | undefined,
+                  room: params?.room as string | undefined,
+                },
+                tenantId
+              );
               return (
                 <li key={key}>
                   <NotificationNavigationItem
-                    icon={faPlayCircle}
+                    icon={getNotificationIcon(notification)}
                     title={notification?.title || "New Notification"}
                     message={
                       notification?.message ||
@@ -201,7 +229,10 @@ const NotificationContent = ({
                     time={time}
                     isUnread={notification?.read_status !== true}
                     onClick={() => {
-                      console.log("Notification clicked:", notification);
+                      if (actionUrl) {
+                        router.push(actionUrl);
+                        hideModal();
+                      }
                     }}
                   />
                 </li>
