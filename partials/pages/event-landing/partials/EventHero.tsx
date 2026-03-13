@@ -7,10 +7,9 @@ import styles from "./EventHero.module.scss";
 interface EventHeroProps {
   event: EventData;
   onRegisterClick: () => void;
-  onEnterEvent?: () => void;
 }
 
-const EventHero = ({ event, onRegisterClick, onEnterEvent }: EventHeroProps): React.ReactElement => {
+const EventHero = ({ event, onRegisterClick }: EventHeroProps): React.ReactElement => {
   return (
     <>
       {/* Hero Banner */}
@@ -24,6 +23,22 @@ const EventHero = ({ event, onRegisterClick, onEnterEvent }: EventHeroProps): Re
       >
         <div className={styles.hero__pattern} />
         <div className={styles.hero__content}>
+          {/* Event Icon */}
+          <div className={styles.hero__icon}>
+            <svg
+              className="w-10 h-10 text-yellow-300"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+            </svg>
+          </div>
+
+          {/* Badge */}
+          {event.badge && (
+            <span className={styles.hero__badge}>{event.badge}</span>
+          )}
+
           {/* Title & Tagline */}
           <h1 className={styles.hero__title}>{event.name}</h1>
           <p className={styles.hero__tagline}>{event.tagline}</p>
@@ -72,7 +87,7 @@ const EventHero = ({ event, onRegisterClick, onEnterEvent }: EventHeroProps): Re
                 />
               </svg>
               <span>
-                {event.shortLocation || event.locations[0]?.name}
+                {event.locations.map((l) => l.name.split(",")[0]).join(" & ")}
               </span>
             </div>
           </div>
@@ -81,7 +96,7 @@ const EventHero = ({ event, onRegisterClick, onEnterEvent }: EventHeroProps): Re
           <CountdownTimer targetDate={event.dates.start} />
 
           {/* CTA */}
-          <div className={styles.hero__ctaGroup}>
+          <div>
             <button
               className={styles.hero__cta}
               onClick={onRegisterClick}
@@ -89,18 +104,6 @@ const EventHero = ({ event, onRegisterClick, onEnterEvent }: EventHeroProps): Re
             >
               Register Now
             </button>
-            {onEnterEvent && (
-              <button
-                className={styles.hero__ctaSecondary}
-                onClick={onEnterEvent}
-                type="button"
-              >
-                Enter Event
-                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </button>
-            )}
           </div>
         </div>
       </div>

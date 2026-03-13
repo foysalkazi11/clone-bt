@@ -77,12 +77,6 @@
     transition: opacity 0.2s;
     white-space: nowrap;
 
-    @include respond(sm) {
-      white-space: normal;
-      width: 100%;
-      text-align: center;
-    }
-
     &:hover {
       opacity: 0.9;
     }

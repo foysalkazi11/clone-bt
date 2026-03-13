@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
 import type { EventData, TabId } from "data/events/types";
-import { useEventConfig } from "hooks/utils/useEventConfig";
 import EventHero from "./partials/EventHero";
 import EventOverview from "./partials/EventOverview";
 import EventSchedule from "./partials/EventSchedule";
@@ -78,22 +76,13 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: Event
   },
 ];
 
-const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.ReactElement => {
-  const event = useEventConfig(baseEvent);
+const EventLandingPage = ({ event }: EventLandingPageProps): React.ReactElement => {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const { hasAccess, verifyCode } = useEventAccess(event.id, event.accessCode);
-  const router = useRouter();
-  const params = useParams<{ tenant: string }>();
 
   const handleRegisterClick = (): void => {
     setActiveTab("tickets");
   };
-
-  const handleEnterEvent = event.spaceSlug
-    ? (): void => {
-        router.push(`/${params.tenant}/${event.spaceSlug}/stream`);
-      }
-    : undefined;
 
   const renderTabContent = (): React.ReactElement => {
     switch (activeTab) {
@@ -137,7 +126,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
         "--event-accent": event.theme.accent,
       } as React.CSSProperties}
     >
-      <EventHero event={event} onRegisterClick={handleRegisterClick} onEnterEvent={handleEnterEvent} />
+      <EventHero event={event} onRegisterClick={handleRegisterClick} />
 
       {/* Tab Navigation */}
       <nav className={styles.tabNav}>

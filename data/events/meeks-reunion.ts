@@ -2,10 +2,9 @@ import type { EventData } from "./types";
 
 export const MEEKS_REUNION: EventData = {
   id: "meeks-reunion-2026",
-  spaceSlug: "meeks-reunion",
   name: "Meeks Family Reunion 2026",
   tagline: '"Together Again, Stronger Than Ever"',
-  badge: "Annual Family Celebration",
+  badge: "50th Anniversary Celebration",
   dates: {
     start: "2026-07-17T16:30:00",
     end: "2026-07-19T18:00:00",
@@ -24,7 +23,6 @@ export const MEEKS_REUNION: EventData = {
       address: "Address provided to registered attendees",
     },
   ],
-  shortLocation: "Jacksonville & Starke, FL",
   theme: {
     primary: "#8B4513",
     secondary: "#D2691E",
@@ -61,7 +59,7 @@ export const MEEKS_REUNION: EventData = {
       features: [
         "All 3 days of activities",
         "All meals included",
-        "Reunion t-shirt",
+        "50th Anniversary t-shirt",
         "Family photo book",
         "Access to all activities",
       ],
@@ -76,7 +74,7 @@ export const MEEKS_REUNION: EventData = {
       features: [
         "All 3 days of activities",
         "All meals included",
-        "Reunion t-shirt",
+        "50th Anniversary t-shirt",
         "Youth activities & games",
         "Swimming & sports",
       ],
@@ -91,7 +89,7 @@ export const MEEKS_REUNION: EventData = {
       features: [
         "All 3 days of activities",
         "All meals included",
-        "Reunion t-shirt",
+        "50th Anniversary t-shirt",
         "Supervised kids activities",
         "Swimming (with guardian)",
       ],
@@ -202,7 +200,7 @@ export const MEEKS_REUNION: EventData = {
             { time: "3:00 PM", title: "Slideshow of reunion memories" },
             {
               time: "4:00 PM",
-              title: "Family cake cutting ceremony",
+              title: "50th Anniversary cake cutting ceremony",
             },
             {
               time: "5:00 PM",
@@ -415,7 +413,7 @@ export const MEEKS_REUNION: EventData = {
       id: "d7",
       name: "Angela Robinson",
       amount: 100,
-      message: "Happy Reunion!",
+      message: "Happy 50th Anniversary!",
       date: "Feb 10, 2026",
     },
     {
@@ -456,7 +454,7 @@ export const MEEKS_REUNION: EventData = {
   shopItems: [
     {
       id: "s1",
-      name: "Reunion T-Shirt (Extra)",
+      name: "50th Anniversary T-Shirt (Extra)",
       price: 25,
       description: "Additional t-shirts beyond what's included with registration",
       sizes: ["YS", "YM", "YL", "S", "M", "L", "XL", "2XL", "3XL"],

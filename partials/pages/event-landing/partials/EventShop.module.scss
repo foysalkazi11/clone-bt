@@ -33,10 +33,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-
-    @include respond(sm) {
-      height: 120px;
-    }
   }
 
   &__imageIcon {

@@ -1,40 +1,10 @@
 @import "mixins";
 
 .donors {
-  // Header with Total Raised card
-  &__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    margin-bottom: 20px;
-
-    @include respond(sm) {
-      flex-direction: column;
-      gap: 12px;
-    }
-  }
-
-  &__totalCard {
-    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
-    border: 2px solid #bbf7d0;
-    border-radius: 12px;
-    padding: 12px 24px;
-    text-align: right;
-    flex-shrink: 0;
-  }
-
-  &__totalLabel {
-    font-size: 0.75rem;
-    font-weight: 600;
+  // Total raised inline text
+  &__totalInline {
     color: #16a34a;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  &__totalValue {
-    font-size: 1.75rem;
-    font-weight: 800;
-    color: #15803d;
+    font-weight: 600;
   }
 
   // Green Banner
@@ -47,28 +17,6 @@
     padding: 20px 24px;
     border-radius: 12px;
     margin-bottom: 24px;
-  }
-
-  &__bannerContent {
-    flex: 1;
-  }
-
-  &__bannerBtn {
-    background: white;
-    color: #15803d;
-    border: none;
-    padding: 10px 28px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: all 0.2s;
-
-    &:hover {
-      background: #f0fdf4;
-      transform: translateY(-1px);
-    }
   }
 
   &__bannerIcon {
