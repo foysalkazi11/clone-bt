@@ -1,4 +1,3 @@
-import { useMutation } from "@apollo/client";
 import React, { useState } from "react";
 
 import { TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
@@ -12,30 +11,41 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Tickets from "./tickets/Ticket.component";
 import { TEvent, eventSchema, eventDefault } from "./Form.schema";
 import FormBuilder from "./formbuilder/FormBuilder.component";
+import { useEditSpaceEvent } from "hooks/api/useEvent";
+import { useSpace } from "context/Space.context";
 
 interface EventFormProps {
   hideForm: () => void;
 }
 
 const EventForm = ({ hideForm }: EventFormProps) => {
-  //THIS TABMENU WILL HAVE PROBLEM BECAUSE OF VALUE CAPITALIZATION
   const [tabValue, setTabValue] = useState("about");
+  const { space } = useSpace();
+  const { handleCreateEvent, loading } = useEditSpaceEvent();
 
   const methods = useForm<TEvent>({
     resolver: zodResolver(eventSchema),
     defaultValues: eventDefault,
   });
 
-  const onCreateEvent: SubmitHandler<TEvent> = (data) => {
-    console.log(data);
-    // createEvent({
-    //   variables: {
-    //     data: data,
-    //   },
-    //   onCompleted() {
-    //     hideForm();
-    //   },
-    // });
+  const onCreateEvent: SubmitHandler<TEvent> = async (data) => {
+    try {
+      await handleCreateEvent(space._id, {
+        name: data.name,
+        description: data.description,
+        duration: data.duration,
+        createdAtStringType: data.createdAtStringType.toISOString(),
+        tickets: data.tickets.map((t) => ({
+          name: t.name,
+          price: t.price,
+          quantity: t.quantity,
+          rooms: t.rooms,
+        })),
+      });
+      hideForm();
+    } catch (err) {
+      console.error("Failed to create event:", err);
+    }
   };
 
   return (
@@ -46,6 +56,7 @@ const EventForm = ({ hideForm }: EventFormProps) => {
           icon={faSave}
           className="mr-2"
           onClick={methods.handleSubmit(onCreateEvent)}
+          disabled={loading}
         />
         <IconButton variant="outline" icon={faTimes} onClick={hideForm} />
       </Actionbar>

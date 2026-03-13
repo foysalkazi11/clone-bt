@@ -105,6 +105,7 @@ export interface TabAccessConfig {
 
 export interface EventData {
   id: string;
+  spaceSlug?: string; // Links to the interior space route (e.g. "meeks-reunion")
   name: string;
   tagline: string;
   badge?: string; // e.g. "50th Anniversary Celebration"
@@ -113,6 +114,7 @@ export interface EventData {
     end: string;
   };
   locations: EventLocation[];
+  shortLocation?: string;
   heroImage?: string;
   theme: EventTheme;
   stats: EventStats[];

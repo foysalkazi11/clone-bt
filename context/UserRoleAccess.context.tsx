@@ -69,7 +69,6 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const isHome = space ? space === "home" : true;
-  const isEventRoute = !!eventId || pathname?.includes("/event/");
   const user = useUser();
 
   // const entityRoleSelect = React.useMemo(() => {

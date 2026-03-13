@@ -35,18 +35,21 @@ import {
 import routes from "routes";
 import { SpaceType } from "@type/graphql";
 import Sidemenu from "../partials/Sidemenu";
-import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU } from "data/menu";
+import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU, EVENT_LIBRARY_MENU } from "data/menu";
+import { useSpace } from "context/Space.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 interface SpaceSidemenuProps {
   params: Promise<Params>;
 }
 const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
-  const resolvedParams = use(params);
+  const resolvedParams = params instanceof Promise ? use(params) : (params as unknown as Params);
   const { space, room } = resolvedParams;
   const isHome = space === "home";
   const isRoom = room !== "room";
   const { accessibleMenu } = useUserRoleAccess();
+  const spaceData = useSpace()?.space;
+  const isEventSpace = spaceData?.spaceType === SpaceType.Event;
 
   const libraryMenus = accessibleMenu([
     {
@@ -158,12 +161,16 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
     },
   ]);
 
+  const spaceTypeForSettings = space === "home"
+    ? SpaceType.All
+    : isEventSpace
+      ? SpaceType.Event
+      : SpaceType.Community;
+
   const settingMenus = accessibleMenu(
     isRoom
       ? ROOM_SETTINGS_MENU
-      : SPACE_SETTINGS_MENU[
-          space === "home" ? SpaceType.All : SpaceType.Community
-        ],
+      : SPACE_SETTINGS_MENU[spaceTypeForSettings],
     "settings",
   );
 
@@ -171,7 +178,8 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
     <Sidemenu
       isHome={isHome}
       params={resolvedParams}
-      libraries={libraryMenus}
+      libraries={isEventSpace ? [] : libraryMenus}
+      librarySections={isEventSpace ? EVENT_LIBRARY_MENU : undefined}
       settings={settingMenus}
     />
   );

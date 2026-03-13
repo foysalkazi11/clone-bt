@@ -13,6 +13,10 @@
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     max-width: 440px;
     width: 100%;
+
+    @include respond(sm) {
+      padding: 24px 16px;
+    }
   }
 
   &__icon {
@@ -40,6 +44,10 @@
     display: flex;
     gap: 8px;
     margin-bottom: 12px;
+
+    @include respond(sm) {
+      flex-direction: column;
+    }
   }
 
   &__input {
