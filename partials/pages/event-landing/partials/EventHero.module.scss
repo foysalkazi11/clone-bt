@@ -1,0 +1,162 @@
+@import "mixins";
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+
+  &__pattern {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(255, 255, 255, 0.05) 10px,
+      rgba(255, 255, 255, 0.05) 20px
+    );
+    z-index: 1;
+  }
+
+  &__content {
+    position: relative;
+    z-index: 10;
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 64px 24px;
+    text-align: center;
+    color: white;
+
+    @include respond(md) {
+      padding: 48px 16px;
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(4px);
+    border-radius: 50%;
+    margin-bottom: 16px;
+    border: 4px solid rgba(255, 255, 255, 0.4);
+
+    svg {
+      width: 40px;
+      height: 40px;
+      color: #fde047;
+    }
+  }
+
+  &__badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(4px);
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  &__title {
+    font-size: 3.75rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: white !important;
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+
+    @include respond(md) {
+      font-size: 2.5rem;
+    }
+
+    @include respond(sm) {
+      font-size: 2rem;
+    }
+  }
+
+  &__tagline {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #fef08a;
+    margin-bottom: 24px;
+
+    @include respond(md) {
+      font-size: 1.125rem;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    font-size: 0.875rem;
+  }
+
+  &__metaItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+  }
+
+  &__cta {
+    display: inline-block;
+    margin-top: 8px;
+    background: #facc15;
+    color: #111827;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1.125rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: background 0.2s;
+
+    &:hover {
+      background: #fde047;
+    }
+  }
+}
+
+// Stats Bar
+.statsBar {
+  background: linear-gradient(to right, #16a34a, #15803d);
+  color: white;
+  padding: 12px 0;
+
+  &__inner {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    text-align: center;
+    font-size: 0.875rem;
+  }
+
+  &__value {
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+
+  &__label {
+    opacity: 0.9;
+    font-size: 0.75rem;
+  }
+}
