@@ -32,6 +32,7 @@ type TSpaceData = SpaceQuery["getSpaceById"];
 async function SpaceLayout(props: SpaceLayoutProps) {
   const { children, params, center, sidemenu } = props;
   const { space, tenant } = params;
+
   const user = getUser();
 
   const isHome = space === "home";

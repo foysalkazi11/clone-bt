@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -E \"\\\\.tsx$\")",
+      "Bash(find /c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/[room]/settings/\\\\\\(space\\\\\\)/events -type f -name *.tsx -o -name *.ts)",
+      "Bash(ls -la /c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/)",
+      "Bash(grep -r zodResolver /c/Users/gsbra/Documents/Apps/blending-space --include=*.tsx --include=*.ts)",
+      "Bash(ls -la /c/Users/gsbra/Documents/Apps/blending-space/app/account/\\\\\\(auth\\\\\\)/)",
+      "Bash(cat /c/Users/gsbra/Documents/Apps/blending-space/app/account/\\\\\\(auth\\\\\\)/join/page.tsx)",
+      "Bash(cat /c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/layout.tsx)",
+      "Bash(grep -r useForm /c/Users/gsbra/Documents/Apps/blending-space/app --include=*.tsx)",
+      "Bash(cat /c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/page.tsx)",
+      "Bash(ls c:/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/)",
+      "Bash(yarn typescript:*)",
+      "Bash(yarn lint:*)",
+      "Bash(npx tsc:*)",
+      "Bash(yarn dev:*)",
+      "Bash(curl -s -L -w \"\\\\n\\\\nHTTP_CODE: %{http_code}\\\\nREDIRECT_URL: %{redirect_url}\" http://localhost:3000/blending101/event/meeks-reunion-2026)"
+    ]
+  }
+}

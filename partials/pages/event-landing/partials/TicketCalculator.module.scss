@@ -1,0 +1,189 @@
+@import "mixins";
+
+.calculator {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+
+  &__header {
+    padding: 24px 24px 0;
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 8px;
+  }
+
+  &__prices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  &__priceTag {
+    font-size: 0.875rem;
+    color: var(--event-secondary, #d2691e);
+    font-weight: 600;
+  }
+
+  &__divider {
+    margin: 16px 24px;
+    border: none;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  // Tier rows
+  &__tiers {
+    padding: 0 24px;
+  }
+
+  &__tierRow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #f3f4f6;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    @include respond(sm) {
+      flex-wrap: wrap;
+    }
+  }
+
+  &__tierInfo {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__tierName {
+    font-weight: 600;
+    color: #111827;
+  }
+
+  &__tierDesc {
+    font-size: 0.75rem;
+    color: #6b7280;
+  }
+
+  &__tierPrice {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    min-width: 64px;
+    text-align: right;
+  }
+
+  // Quantity controls
+  &__quantity {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  &__qtyBtn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f9fafb;
+    border: none;
+    cursor: pointer;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #374151;
+    transition: background 0.15s;
+
+    &:hover:not(:disabled) {
+      background: #e5e7eb;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  &__qtyValue {
+    width: 40px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: #111827;
+  }
+
+  // Summary bar
+  &__summary {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 24px;
+    margin-top: 8px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    margin: 16px 24px 24px;
+    background: #fafafa;
+
+    @include respond(sm) {
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+  }
+
+  &__summaryItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 80px;
+  }
+
+  &__summaryLabel {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__summaryValue {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  &__continueBtn {
+    margin-left: auto;
+    padding: 12px 32px;
+    background: var(--event-secondary, #d2691e);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @include respond(sm) {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
+}

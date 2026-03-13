@@ -12,9 +12,18 @@ import { checkUserAccess } from "utils/access/accessCheck";
 import { refreshTokensServer, validateTokenServer } from "utils/auth/serverTokenRefresh";
 
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
+  const { pathname } = request.nextUrl;
+
+  // Event landing pages — skip middleware entirely, let filesystem route handle it
+  const eventRouteMatch = pathname.match(/^\/([^/]+)\/event\/([^/]+)$/);
+  if (eventRouteMatch) {
+    console.log("🎪 Event route detected, passing through:", pathname);
+    return NextResponse.next();
+  }
+
   const response = NextResponse.next();
 
-  const { pathname, searchParams } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
   response.headers.set("Pathname", pathname);
 
   // Filtering only document type network request

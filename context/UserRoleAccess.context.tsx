@@ -16,7 +16,7 @@ import React, {
   useEffect,
 } from "react";
 import { RoleAccessEnum } from "@type/graphql";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import {
   GET_MY_ACCESS_INFO_GLOBAL,
@@ -62,10 +62,12 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
 }) => {
   // const [currentUserAccess, setCurrentUserAccess] =
   //   useState<AccessControlType>(defaultUserAccess);
-  const { tenant, space, room, meetup } = useParams();
+  const { tenant, space, room, meetup, eventId } = useParams();
+  const pathname = usePathname();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const isHome = space ? space === "home" : true;
+  const isEventRoute = !!eventId || pathname?.includes("/event/");
   const user = useUser();
 
   // const entityRoleSelect = React.useMemo(() => {
@@ -92,11 +94,15 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
         userId: user?.id || "",
       },
     },
+    skip: isEventRoute,
+    errorPolicy: "ignore",
   });
 
   useEffect(() => {
-    refetch();
-  }, [tenant, space, room, meetup, refetch]);
+    if (!isEventRoute) {
+      refetch();
+    }
+  }, [tenant, space, room, meetup, refetch, isEventRoute]);
 
   // const { data: roleAccessInfoGlobal, refetch: roleAccessInfoGlobalRefetch } =
   //   useQuery(GET_ROLE_ACCESS_INFO_GLOBAL, {

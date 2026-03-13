@@ -1,0 +1,181 @@
+@import "mixins";
+
+.form {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 24px;
+
+  &__backBtn {
+    background: none;
+    border: none;
+    color: var(--event-secondary, #d2691e);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 24px;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__section {
+    margin-bottom: 32px;
+  }
+
+  &__sectionTitle {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 16px;
+  }
+
+  // Payer grid
+  &__payerGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+
+    @include respond(md) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Attendee rows
+  &__attendeeRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px 0;
+    border-bottom: 1px solid #f3f4f6;
+
+    &:last-of-type {
+      border-bottom: none;
+    }
+  }
+
+  &__attendeeGrid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 110px 1fr 1fr 1fr 130px 110px;
+    gap: 12px;
+
+    @include respond(md) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include respond(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Fields
+  &__field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__input,
+  &__select {
+    padding: 10px 12px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: #111827;
+    background: white;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+
+    &::placeholder {
+      color: #9ca3af;
+    }
+
+    &:focus {
+      border-color: var(--event-secondary, #d2691e);
+    }
+  }
+
+  &__select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 20px;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+
+  &__error {
+    font-size: 0.7rem;
+    color: #ef4444;
+    margin-top: 4px;
+  }
+
+  // Buttons
+  &__removeBtn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    margin-top: 10px;
+    transition: background 0.15s;
+
+    &:hover {
+      background: #fee2e2;
+    }
+  }
+
+  &__addBtn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 2px dashed #d1d5db;
+    border-radius: 8px;
+    background: none;
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.15s;
+
+    &:hover {
+      border-color: var(--event-secondary, #d2691e);
+      color: var(--event-secondary, #d2691e);
+      background: #fef7f0;
+    }
+  }
+
+  &__submitBtn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: var(--event-secondary, #d2691e);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+}

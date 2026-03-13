@@ -123,9 +123,13 @@ export const isPublicPath = (
     `/${tenant}/${space}/meetups/${meetupId}/archive`,
     `/${tenant}/${space}/meetups/${meetupId}/shelves/${shelfId}/media/${mediaId}`,
   ];
+  // Event landing pages are public
+  const isEventPath = path.startsWith(`/${tenant}/event/`);
+
   return (
     GLOBAL_AUTH_PAGES.includes(path) ||
     isAuthPath(path, tenant) ||
-    publicPaths.includes(path)
+    publicPaths.includes(path) ||
+    isEventPath
   );
 };
