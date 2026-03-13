@@ -113,6 +113,7 @@ export interface EventData {
     end: string;
   };
   locations: EventLocation[];
+  shortLocation?: string;
   heroImage?: string;
   theme: EventTheme;
   stats: EventStats[];
