@@ -108,7 +108,7 @@ const nextConfig = {
 
 // We have to manually map even though the source and destination is same because these pages gets considered as dynamic space slug
 function rewriteTenantPages() {
-  const pages = ["login", "signup", "user", "map", "viewall"];
+  const pages = ["login", "signup", "user", "map", "viewall", "event"];
   return pages.map((page) => ({
     source: `/:tenant/${page}/:path*`,
     destination: `/:tenant/${page}/:path*`,

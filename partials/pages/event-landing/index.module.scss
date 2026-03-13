@@ -1,0 +1,99 @@
+@import "mixins";
+
+.eventPage {
+  background: #f9fafb;
+  min-height: 100vh;
+}
+
+// Tab Navigation
+.tabNav {
+  border-bottom: 2px solid #e5e7eb;
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 40;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+
+  &__inner {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  &__scroll {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 24px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: #6b7280;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      color: var(--event-secondary, #d2691e);
+      background: #fef3e7;
+    }
+
+    &--active {
+      color: var(--event-primary, #8b4513);
+      border-bottom-color: var(--event-accent, #ffd700);
+      background: #fff8e7;
+    }
+
+    @include respond(sm) {
+      padding: 12px 16px;
+      font-size: 0.8rem;
+    }
+  }
+
+  &__count {
+    font-weight: 400;
+    font-size: 0.8rem;
+  }
+}
+
+// Tab Content
+.tabContent {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 32px 24px;
+  animation: fadeIn 0.3s ease-out;
+
+  @include respond(md) {
+    padding: 24px 16px;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

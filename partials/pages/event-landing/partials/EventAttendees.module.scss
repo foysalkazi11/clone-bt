@@ -1,0 +1,183 @@
+@import "mixins";
+
+.attendees {
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  &__controls {
+    flex-shrink: 0;
+  }
+
+  &__modeLabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: #374151;
+    font-weight: 500;
+  }
+
+  &__modeSelect {
+    padding: 8px 32px 8px 12px;
+    border: 2px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1f2937;
+    background: white;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 20px;
+
+    &:focus {
+      border-color: var(--event-secondary, #d2691e);
+      outline: none;
+    }
+  }
+
+  // Search
+  &__search {
+    margin-bottom: 16px;
+  }
+
+  &__searchInput {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.15s;
+
+    &::placeholder {
+      color: #9ca3af;
+    }
+
+    &:focus {
+      border-color: var(--event-secondary, #d2691e);
+    }
+  }
+
+  // Public View
+  &__publicMsg {
+    text-align: center;
+    padding: 64px 24px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  &__registerBtn {
+    padding: 12px 32px;
+    background: var(--event-secondary, #d2691e);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+
+  // Facilitator Table
+  &__table {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  &__tableHeader {
+    display: grid;
+    grid-template-columns: 3fr 2fr 2fr 2fr 2fr 1fr;
+    gap: 16px;
+    padding: 12px 24px;
+    background: #f3f4f6;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: #6b7280;
+
+    @include respond(sm) {
+      display: none;
+    }
+  }
+
+  &__tableRow {
+    display: grid;
+    grid-template-columns: 3fr 2fr 2fr 2fr 2fr 1fr;
+    gap: 16px;
+    padding: 12px 24px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.875rem;
+    transition: background 0.15s;
+
+    &:hover {
+      background: #fef7f0;
+    }
+
+    @include respond(sm) {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 16px;
+    }
+  }
+
+  &__col1 { min-width: 0; }
+  &__col2 { min-width: 0; }
+  &__col3 { min-width: 0; }
+
+  // Attendee Card Grid
+  &__cardGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+
+    @include respond(md) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s;
+
+    &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+  }
+
+  &__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--event-secondary, #d2691e), var(--event-accent, #ffd700));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin: 0 auto 12px;
+  }
+}
