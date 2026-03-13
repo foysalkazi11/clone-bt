@@ -8,10 +8,11 @@ import Breadcrumb from "@atomic/molecules/Breadcrumb/Breadcrumb.component";
 import TenantName from "app/[tenant]/@header/partials/TenantName";
 
 interface HeaderProps {
-  params: Params;
+  params: Promise<Params>;
 }
 const SpaceHeader = async ({ params }: HeaderProps) => {
-  const { tenant } = params;
+  const resolvedParams = await params;
+  const { tenant } = resolvedParams;
   return (
     <header className={`${styles.header} ${styles["header--space"]}`}>
       <div className={styles.header__wrapper}>
@@ -24,7 +25,7 @@ const SpaceHeader = async ({ params }: HeaderProps) => {
           />
           <TenantName />
         </Link>
-        <Breadcrumb {...params} />
+        <Breadcrumb {...resolvedParams} />
       </div>
       <UserMenu />
     </header>

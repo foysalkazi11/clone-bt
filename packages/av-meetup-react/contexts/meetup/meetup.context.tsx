@@ -3,6 +3,7 @@
 import { createContext } from "react";
 import { Observable, Subject } from "rxjs";
 import {
+  ApplyPreviewChangesOverrides,
   MeetupActions,
   MeetupDataStreamRoomEvents,
   MeetupDataStreamEventsRoomMessage,
@@ -109,7 +110,8 @@ const defaultActions: MeetupActions = {
   pause: (disableSpeaker: boolean) =>
     console.log("media stream paused", disableSpeaker),
   resume: () => console.log("media stream resumed"),
-  applyPreviewChanges: () => console.log("preview changes applied"),
+  applyPreviewChanges: (_overrides?: ApplyPreviewChangesOverrides) =>
+    console.log("preview changes applied"),
   emitDataMessage: async <EventType extends keyof MeetupDataStreamRoomEvents>(
     event: EventType,
     data: MeetupDataStreamRoomEvents[EventType],

@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { use, useState } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import BlogDetails from "@atomic/pages/blog/details/page";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import routes from "routes";
@@ -24,11 +25,16 @@ import {
 } from "@graphql/blog.graphql";
 import { toastSuccess } from "library/toast";
 
-const BlogDetailsPage = (props: PageProps) => {
+const BlogDetailsPage = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE) as Params & { blogId?: string; actionType?: string };
   const [searchTerm, setSearchTerm] = useState("");
   const router = useRouter();
   const { toSpace } = useNavigation();
-  const { space, blogId, actionType, room, meetup } = props.params;
+  const space = params.space ?? "";
+  const blogId = params.blogId ?? "";
+  const actionType = params.actionType ?? "create";
+  const room = params.room ?? "";
+  const meetup = params.meetup ?? "";
   const isEdit = actionType === "edit";
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -136,7 +142,7 @@ const BlogDetailsPage = (props: PageProps) => {
           onReset={() => setSearchTerm("")}
         /> */}
       </Actionbar>
-      <BlogDetails params={props.params} />
+      <BlogDetails params={{ ...params, blogId, space }} />
     </>
   );
 };

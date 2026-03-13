@@ -6,7 +6,7 @@ import { faFolders as faFoldersSolid } from "@fortawesome/pro-regular-svg-icons"
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
 
-const MediaPage = (props: PageProps) => {
+const MediaPage = (props: AppPageProps) => {
   const { right, left, toggle } = usePanel();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),

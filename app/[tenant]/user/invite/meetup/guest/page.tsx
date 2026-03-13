@@ -1,6 +1,7 @@
 "use client";
 import { format } from "date-fns";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, use, useMemo, useState } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
@@ -58,7 +59,9 @@ const defaultMeetupEmailAccessData: TMeetupEmailAccess = {
   // timeZone: "",
 };
 
-const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
+const MeetupEmailAccessLanding = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
 
@@ -69,7 +72,6 @@ const MeetupEmailAccessLanding = ({ searchParams, params }: PageProps) => {
     space = "",
     roomId = "",
     passcode = "",
-    // verification,
   } = searchParams;
   const tenant = params?.tenant;
   const user = useUser();

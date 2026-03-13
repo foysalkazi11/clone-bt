@@ -1,5 +1,6 @@
 "use client";
-import React from "react";
+import React, { use } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 
 import styles from "./page.module.scss";
 import imagePaths from "configs/images";
@@ -21,11 +22,13 @@ import { AVMeetupType } from "@av-meetup-core/enums";
 import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 
 interface HeaderProps {
-  params: Params;
+  params: Promise<Params>;
 }
 
 type TMeetupTimer = "TIMER" | "CLOCK" | "DURATION" | "NONE";
-const MeetupHeader = ({ params, searchParams }: PageProps) => {
+const MeetupHeader = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const viewStatus = searchParams?.viewStatus || "";
   const { tenant, space, room } = params;
   const { id: userId } = useUser();
@@ -36,6 +39,7 @@ const MeetupHeader = ({ params, searchParams }: PageProps) => {
   const { meetupId, currentMeetups, userMeetupStatus, isMeetup } =
     useMeetupContext();
   const { currentMeetup } = currentMeetups;
+
   const changeMeetupPermalinkTitle = useChangeMeetupPermalinkTitle();
 
   const timeStamp = React.useMemo(() => {

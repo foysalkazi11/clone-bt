@@ -19,7 +19,7 @@ const Searchbox = (props: SearchboxProps) => {
     ...rest
   } = props;
   const [show, setShow] = useState(false);
-  const inputRef: RefObject<HTMLInputElement> = React.useRef(null);
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
 
   const handleToggleInput = () => {
     if (!show) {

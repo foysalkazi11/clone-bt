@@ -1,6 +1,7 @@
 "use client";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React from "react";
+import React, { use } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "./page.module.scss";
 import {
   EDIT_SPACE,
@@ -77,7 +78,8 @@ let accessDefault: TAccess = {
 interface SpaceAccessProps {
   params: Params;
 }
-const SpaceAccess = ({ params }: PageProps) => {
+const SpaceAccess = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const { space, room, meetup } = params;
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;

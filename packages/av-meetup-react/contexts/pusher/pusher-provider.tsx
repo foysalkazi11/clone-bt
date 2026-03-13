@@ -1,6 +1,10 @@
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import Pusher, { Channel } from "pusher-js";
 import { PusherContext } from "./pusher-context";
+Pusher.logToConsole = true;
+// if (typeof process !== "undefined" && process.env.NODE_ENV === "development") {
+//   Pusher.logToConsole = true;
+// }
 
 const pusherAuthenticationURL = new URL(
   "/pusher/authentication",
@@ -26,11 +30,17 @@ const PusherProvider = (props: PropsWithChildren<Props>) => {
       if (channel) {
         channel.disconnect();
       }
+      console.log("PUSHER_INIT: about to create Pusher", {
+        key: process.env.NEXT_PUBLIC_PUSHER_KEY,
+        // host: process.env.NEXT_PUBLIC_PUSHER_HOST,
+        cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER,
+        tenant,
+        token,
+        identity,
+      });
       const pusherInstance = new Pusher(process.env.NEXT_PUBLIC_PUSHER_KEY!, {
         cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
-        wsHost: process.env.NEXT_PUBLIC_PUSHER_HOST!,
-        forceTLS: true,
-        enabledTransports: ["ws", "wss"],
+        // Cloud Pusher হলে wsHost / ports / forceTLS ম্যানুয়ালি সেট করার দরকার নেই
         userAuthentication:
           tenant && token
             ? {
@@ -54,6 +64,7 @@ const PusherProvider = (props: PropsWithChildren<Props>) => {
               }
             : undefined,
       });
+      console.log("PUSHER_INIT: instance created", pusherInstance);
       pusherInstance.signin();
       const currentChannel = pusherInstance.subscribe(`user-${identity}`);
       setPusher(pusherInstance);

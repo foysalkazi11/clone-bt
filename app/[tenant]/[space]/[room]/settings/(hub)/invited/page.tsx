@@ -4,7 +4,8 @@ import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Table from "@atomic/molecules/Table/Table.component";
 import { faArrowLeftLong, faFilter } from "@fortawesome/pro-light-svg-icons";
-import React, { useEffect } from "react";
+import React, { useEffect, use } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 
 import styles from "./page.module.scss";
 import {
@@ -39,7 +40,9 @@ import { TInviteUser } from "@atomic/organism/invite/sentInvite/SentInvite.compo
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import useGetUserRole from "hooks/api/user/useGetUserRole";
 
-const InvitedList = ({ params, searchParams }: PageProps) => {
+const InvitedList = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const [searchInput, setSearchInput] = React.useState<string>("");
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [rowSelection, setRowSelection] = React.useState({});

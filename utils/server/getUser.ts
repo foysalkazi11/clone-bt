@@ -15,8 +15,8 @@ export interface ITenantUser {
   tenant: string;
 }
 
-function getUser(): ITenantUser {
-  const headersList = headers();
+async function getUser(): Promise<ITenantUser> {
+  const headersList = await headers();
   const id = headersList.get("id");
   const tenant = headersList.get("Tenant");
   const userAccess = headersList.get("userAccess");
@@ -35,8 +35,8 @@ function getUser(): ITenantUser {
   };
 }
 
-export const getUserAccess = (): AccessControlType => {
-  const headersList = headers();
+export const getUserAccess = async (): Promise<AccessControlType> => {
+  const headersList = await headers();
   const userAccess = headersList.get("userAccess");
   try {
     if (!userAccess) return defaultUserAccess;

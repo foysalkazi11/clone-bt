@@ -1,4 +1,5 @@
 "use client";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import {
@@ -10,7 +11,7 @@ import {
   faSliders,
   faTasks,
 } from "@fortawesome/pro-regular-svg-icons";
-import React, { Fragment, useMemo, useState } from "react";
+import React, { Fragment, use, useMemo, useState } from "react";
 import {
   DndContext,
   DragEndEvent,
@@ -40,12 +41,12 @@ import useTicketDetail from "@atomic/pages/toolbox/tasks/hooks/useTicketDetail";
 import { TProjectStatus, TTicket } from "./types";
 import { createPortal } from "react-dom";
 import Ticket from "./partials/Ticket";
-import { Toast } from "node_modules/react-toastify/dist/components";
 import { toastError } from "library/toast";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
 
-const TasksCenter = ({ params }: { params: Params & { project: string } }) => {
+const TasksCenter = (props: { params: Promise<Params & { project: string }> }) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const [columns, setColumns] = useState<TProjectStatus[]>([]);
   const [tickets, setTickets] = useState<TTicket[]>([]);
   const [draggingColumn, setDraggingColumn] = useState<TProjectStatus | null>(

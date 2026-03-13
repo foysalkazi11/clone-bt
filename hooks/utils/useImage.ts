@@ -13,7 +13,7 @@ const useImage = (initState: any[] = []) => {
       folderName: string = "first_folder",
     ): Promise<Image[]> => {
       const loading = toast.loading("Uploading Image", {
-        position: toast.POSITION.TOP_RIGHT,
+        position: "top-right",
       });
 
       if (!newImages.length) {

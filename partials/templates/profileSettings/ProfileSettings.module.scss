@@ -99,6 +99,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto;
+  gap: 1.25rem;
   @include respond(xxl) {
     grid-template-columns: 1fr;
   }
@@ -108,7 +109,6 @@
   @include respond(sm) {
     grid-template-columns: 1fr;
   }
-  gap: 1.25rem;
 }
 
 .submitBtn {

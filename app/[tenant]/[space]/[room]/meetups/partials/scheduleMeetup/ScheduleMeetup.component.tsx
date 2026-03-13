@@ -573,6 +573,8 @@ const ScheduleMeetup = ({
         space: space as string,
         room: isRoom ? (room as string) : null,
         meetId: response.id || "",
+        shortId: response.shortId || "",
+        passcode: response.meetingAccess?.passcode || "",
         // shelfIds: [],
       };
       const inputEditStream: CreateEditMeetStreamInput = {

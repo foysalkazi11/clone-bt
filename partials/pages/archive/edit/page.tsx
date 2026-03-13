@@ -2,7 +2,7 @@
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import useNavigation from "hooks/useNavigation";
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import styles from "./page.module.scss";
 import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import Button from "@atomic/ui/button/default/Button.component";
@@ -51,7 +51,8 @@ const mediaEditDefault: TMediaEdit = {
   },
 };
 
-const ContentEdit = ({ params }: PageProps) => {
+const ContentEdit = (props: AppPageProps) => {
+  const params = props.params != null ? use(props.params) : ({} as Params);
   const { archiveId, mediaId } = params;
   const navigate = useNavigation();
   const isRoom = params?.room !== "room";

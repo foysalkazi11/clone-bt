@@ -30,6 +30,7 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { parseMeetupStartTime } from "utils/date/parseMeetupStartTime";
 import styles from "./MeetupDirectCall.module.scss";
 import Menu, { TMenu } from "@atomic/ui/button/menu/Menu.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
@@ -542,12 +543,14 @@ const MeetupDirectCall = () => {
       onHangup: async () => {
         endRingtone();
         try {
-          await hangup({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          if (currentFeedbackData?.callId) {
+            await hangup({
+              callId: currentFeedbackData.callId,
+              callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+              receiverId:
+                receiverData?.userId || currentFeedbackData?.receiver?.userId,
+            });
+          }
           setDirectCallState((pre) => ({
             ...pre,
             ...directCallDefaultData,
@@ -579,19 +582,15 @@ const MeetupDirectCall = () => {
       onLeaveMeetingForAll: async () => {
         endRingtone();
         try {
-          await end({
-            callId: currentFeedbackData?.callId,
-            callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
-            receiverId:
-              receiverData?.userId || currentFeedbackData?.receiver?.userId,
-          });
+          if (currentFeedbackData?.callId) {
+            await end({
+              callId: currentFeedbackData.callId,
+              callerId: callerData?.userId || currentFeedbackData?.caller?.userId,
+              receiverId:
+                receiverData?.userId || currentFeedbackData?.receiver?.userId,
+            });
+          }
           await handleEndMeetupForAll();
-
-          // handleUpdateMeetStatus({
-          //   createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
-          //   editId: (currentFeedbackData?.callId as string) || "",
-          // });
-
           setDirectCallState((pre) => ({
             ...pre,
             ...directCallDefaultData,
@@ -1229,9 +1228,7 @@ const MeetupDurationWithMenu = ({
   endCall = () => {},
   endCallForAll = () => {},
 }: MeetupDurationWithMenuProps) => {
-  const stableStartTime = React.useRef(
-    new Date(Number(startTime) || Date.now()),
-  );
+  const stableStartTime = React.useRef(parseMeetupStartTime(startTime));
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(stableStartTime.current);
 

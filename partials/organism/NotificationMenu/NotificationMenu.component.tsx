@@ -2,7 +2,11 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton, {
   IconButtonProps,
 } from "@atomic/ui/button/icon/IconButton.component";
-import { faBell, faPlayCircle } from "@fortawesome/pro-solid-svg-icons";
+import {
+  faBell,
+  faPlayCircle,
+  faVideo,
+} from "@fortawesome/pro-solid-svg-icons";
 import Tippy from "@tippyjs/react";
 import React, { useState } from "react";
 import styles from "./NotificationMenu.module.scss";
@@ -10,11 +14,14 @@ import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
 import { faEllipsisV } from "@fortawesome/pro-regular-svg-icons";
 import Notification from "./partials/Meetup";
+import { getNotificationActionUrl } from "context/Notification";
 import { INotification, useNotifications } from "context/Notifications.Context";
+import { useTenant } from "context/Tenant.context";
 import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Modal from "@atomic/molecules/Modal/Modal.component";
+import { useParams, useRouter } from "next/navigation";
 
 // Import reusable navigation components
 import {
@@ -52,17 +59,24 @@ const NotificationMenu = ({
             hideModal={() => setShowNotifications(false)}
           />
         </Modal>
-        <IconButton
-          icon={faBell}
-          variant="outline"
-          className="mr-4"
-          active={opened}
-          onClick={() => {
-            newCountReset();
-            setShowNotifications(true);
-          }}
-          {...iconButtonProps}
-        />
+        <span className={styles.bellWrapper}>
+          <IconButton
+            icon={faBell}
+            variant="outline"
+            className="mr-4"
+            active={opened}
+            onClick={() => {
+              newCountReset();
+              setShowNotifications(true);
+            }}
+            {...iconButtonProps}
+          />
+          {newCount > 0 && (
+            <span className={styles.bellBadge} aria-label={`${newCount} new notifications`}>
+              {newCount > 99 ? "99+" : newCount}
+            </span>
+          )}
+        </span>
       </>
     );
   }
@@ -81,24 +95,40 @@ const NotificationMenu = ({
       interactive
       onHide={() => setOpened(false)}
     >
-      <IconButton
-        icon={faBell}
-        variant="outline"
-        className="mr-4"
-        active={opened}
-        onClick={() => {
-          newCountReset();
-          setOpened((prev) => !prev);
-        }}
-        {...iconButtonProps}
-      />
+      <span className={styles.bellWrapper}>
+        <IconButton
+          icon={faBell}
+          variant="outline"
+          className="mr-4"
+          active={opened}
+          onClick={() => {
+            newCountReset();
+            setOpened((prev) => !prev);
+          }}
+          {...iconButtonProps}
+        />
+        {newCount > 0 && (
+          <span className={styles.bellBadge} aria-label={`${newCount} new notifications`}>
+            {newCount > 99 ? "99+" : newCount}
+          </span>
+        )}
+      </span>
     </Tippy>
   );
 };
 
 export default NotificationMenu;
 
-// Main Notification Content Component
+function getNotificationIcon(notification: INotification) {
+  if (
+    notification.type === "Meeting" &&
+    notification.subtype === "Reminder"
+  ) {
+    return faVideo;
+  }
+  return faPlayCircle;
+}
+
 const NotificationContent = ({
   notifications,
   newCount,
@@ -111,11 +141,14 @@ const NotificationContent = ({
   hideModal?: () => void;
 }) => {
   const [filter, setFilter] = React.useState("all");
+  const params = useParams();
+  const router = useRouter();
+  const tenantId = useTenant()?.id ?? "";
 
   const filteredNotifications = React.useMemo(() => {
     switch (filter) {
       case "important":
-        return notifications.filter((n) => n.priority === "high");
+        return notifications.filter((n) => n.priority?.toLowerCase() === "high");
       case "unread":
         return notifications.filter((n) => !n.read_status);
       case "read":
@@ -163,24 +196,48 @@ const NotificationContent = ({
       <NavigationSection title="Today" icon={faBell}>
         <NavigationList>
           {filteredNotifications.length > 0 ? (
-            filteredNotifications.map((notification) => (
-              <li key={notification?._id || Math.random()}>
-                <NotificationNavigationItem
-                  icon={faPlayCircle}
-                  title={notification?.title || "New Notification"}
-                  message={
-                    notification?.message ||
-                    "Please Check Bigtopa for more details"
-                  }
-                  time={parseISO(notification.timestamp)}
-                  isUnread={!notification.read_status}
-                  onClick={() => {
-                    // Handle notification click
-                    console.log("Notification clicked:", notification);
-                  }}
-                />
-              </li>
-            ))
+            filteredNotifications.map((notification, index) => {
+              let time: Date;
+              try {
+                time = notification?.timestamp
+                  ? parseISO(notification.timestamp)
+                  : new Date();
+              } catch {
+                time = new Date();
+              }
+              const key =
+                notification?._id ??
+                `notif-${notification?.timestamp ?? ""}-${index}`;
+              const actionUrl = getNotificationActionUrl(
+                notification,
+                {
+                  tenant: params?.tenant as string | undefined,
+                  space: params?.space as string | undefined,
+                  room: params?.room as string | undefined,
+                },
+                tenantId
+              );
+              return (
+                <li key={key}>
+                  <NotificationNavigationItem
+                    icon={getNotificationIcon(notification)}
+                    title={notification?.title || "New Notification"}
+                    message={
+                      notification?.message ||
+                      "Please Check Bigtopa for more details"
+                    }
+                    time={time}
+                    isUnread={notification?.read_status !== true}
+                    onClick={() => {
+                      if (actionUrl) {
+                        router.push(actionUrl);
+                        hideModal();
+                      }
+                    }}
+                  />
+                </li>
+              );
+            })
           ) : (
             <li className={styles.emptyState}>
               <p>No notifications to display</p>

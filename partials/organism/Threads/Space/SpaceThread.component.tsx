@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Drawer } from "vaul";
 import ThreadHeader from "../partials/Header.component";
 import MessageForm from "@atomic/molecules/Editor/Message/Message.component";
@@ -31,6 +31,7 @@ import Viewer from "@atomic/molecules/Docviewer/Viewer.component";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
 import { useRoom } from "context/Room.context";
 import { useQuery } from "@apollo/client";
+import { dedupeItemsById } from "@graphql/cache/_thread";
 import {
   GET_SPACE_MESSAGES,
   SUBSCRIBE_HUB_MESSAGE,
@@ -150,7 +151,10 @@ const SpaceThread = ({
     prevPosition,
   );
 
-  const posts = data?.items || [];
+  const posts = useMemo(() => {
+    const items = data?.items || [];
+    return dedupeItemsById(items);
+  }, [data?.items]);
 
   const onReply = (post: TSelectedMessage, type?: "STATUS" | "MEET") => {
     if (isHome) {

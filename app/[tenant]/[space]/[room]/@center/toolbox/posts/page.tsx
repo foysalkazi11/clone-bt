@@ -1,5 +1,6 @@
 "use client";
-import React, { Fragment, useMemo, useState } from "react";
+import React, { Fragment, use, useMemo, useState } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faMessageEdit } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
@@ -35,7 +36,8 @@ import UserSelect from "@atomic/ui/users/Select";
 import Unselect from "@atomic/ui/forms/select/Unselect";
 
 type BlogFragment = GetAllFeaturedBlogsQuery["getAllFeaturedBlogs"]["blogs"][0];
-const BlogHub = ({ params }: { params: Params }) => {
+const BlogHub = (props: { params: Promise<Params> }) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const router = useRouter();
   const navigate = useNavigation();
   const { filters, dispatch } = useBlogFilters();

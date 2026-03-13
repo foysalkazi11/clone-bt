@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, use } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -35,11 +36,10 @@ const defaultMeetupDetails: TMeetupDetails = {
   duration: 0,
 };
 
-const MeetupMirror = ({ params, searchParams }: PageProps) => {
-  // console.log({ params, searchParams });
-
+const MeetupMirror = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const { chat } = params;
-  // const chatId = searchParams["chatId"];
   const meetup = searchParams["meetup"];
 
   const { room, space } = useParams();

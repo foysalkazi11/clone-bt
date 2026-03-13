@@ -6,7 +6,7 @@ export enum TenantImageType {
   HubCover = "hub-cover",
 }
 
-const version = typeof window !== "undefined" ? Date.now() : 0;
+const version = "";
 
 export function getTenantImage(
   type: "logo" | "banner" | "hub",

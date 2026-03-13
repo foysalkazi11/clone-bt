@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, use, useState } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "../layout.module.scss";
 import Link from "next/link";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
@@ -33,12 +34,14 @@ const signUpDefault: TSignup = {
   password: "",
 };
 
-interface PageProps {
-  params?: any;
-  searchParams?: any;
+interface SignupPageProps extends AppPageProps {
+  params?: Promise<any>;
+  searchParams?: Promise<any>;
 }
 
-const SignupPage = ({ params, searchParams }: PageProps) => {
+const SignupPage = (props: SignupPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE) as Params;
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) as Record<string, string | string[] | undefined>;
   const tenant = params.tenant;
   const { slug, description } = useTenant();
 

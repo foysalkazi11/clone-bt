@@ -1,7 +1,7 @@
 import React from "react";
 
 function useAutosave(callback: any, delay = 1000, deps: any[] = []) {
-  const savedCallback = React.useRef<any>(); // to save the current "fresh" callback
+  const savedCallback = React.useRef<any>(undefined); // to save the current "fresh" callback
 
   // keep callback ref up to date
   React.useEffect(() => {

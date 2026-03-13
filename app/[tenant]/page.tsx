@@ -19,7 +19,7 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, useEffect, use, useState } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { RoleAccessEnum, SpaceFragment } from "@type/graphql";
@@ -49,6 +49,7 @@ import { useMeetupService } from "@av-meetup-react/contexts";
 import { GET_LATEST_BLOG, GET_POPULAR_BLOGS } from "@graphql/blog.graphql";
 import RecentPost from "@atomic/organism/Cards/recentPost/RecentPost.component";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 
 const menu = [
   { menu: "Recent Spaces", disable: false },
@@ -63,7 +64,8 @@ const menuFeatured = [
 // Add type for menu tabs
 type FeaturedTab = "Recent Post" | "Popular Post";
 
-const Space = ({ params }: PageProps) => {
+const Space = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const { id: user, existInTenant } = useUser();
   const { theme, toggleTheme } = useTheme();
   const [tabValue, setTabValue] = useState<RecentTab>("Recent Spaces");

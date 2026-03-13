@@ -1,5 +1,6 @@
 "use client";
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment, use, useRef, useState } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -65,7 +66,8 @@ const userDefault: TUser = {
   title: "",
 };
 
-const UserProfile = ({ params }: { params: { tenant: string } }) => {
+const UserProfile = (props: { params: Promise<{ tenant: string }> }) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const phoneNumberRef = useRef<IntlTelInputRef>(null);
   const [loading, setLoading] = React.useState(false);
   const methods = useForm({

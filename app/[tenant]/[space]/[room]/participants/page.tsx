@@ -1,7 +1,7 @@
 import ParticipantsPage from "@atomic/pages/participants";
 import React from "react";
 
-const Participants = (props: PageProps) => {
+const Participants = (props: AppPageProps) => {
   return <ParticipantsPage {...props} />;
 };
 

@@ -4,14 +4,12 @@ import ApolloProvider from "context/Apollo.context";
 
 import { Inter, Roboto } from "next/font/google";
 
-import "react-toastify/dist/ReactToastify.css";
-
 import "styles/main.scss";
 import "./global.css";
 
 import type { Metadata, ResolvingMetadata, Viewport } from "next";
-import { ToastContainer } from "react-toastify";
 import getUser from "utils/server/getUser";
+import Toaster from "partials/Toaster";
 import BannerProvider from "context/Banner.context";
 import { createDynamicMetadata } from "utils/createMetadata";
 
@@ -33,10 +31,13 @@ const roboto = Roboto({
 });
 
 export async function generateMetadata(
-  { params, searchParams }: PageProps,
+  props: { children: React.ReactNode },
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  return await createDynamicMetadata({ params, searchParams }, parent);
+  return await createDynamicMetadata(
+    { params: undefined, searchParams: undefined },
+    parent,
+  );
 }
 export const viewport: Viewport = {
   themeColor: "#fe5d1f",
@@ -57,7 +58,7 @@ async function RootLayout({ children }: { children: React.ReactNode }) {
           content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
         ></meta>
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <div id="modal-portal" />
         <div id="banner-portal" />
         <div id="tooltip-portal" />
@@ -68,7 +69,7 @@ async function RootLayout({ children }: { children: React.ReactNode }) {
             <BannerProvider>{children}</BannerProvider>
           </AuthProvider>
         </ApolloProvider>
-        <ToastContainer />
+        <Toaster />
       </body>
     </html>
   );

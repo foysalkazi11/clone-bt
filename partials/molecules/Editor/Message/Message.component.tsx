@@ -91,12 +91,13 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
     const shareId = searchParams.get(SearchParams.MESSAGE_SHARE_POINTER) ?? "";
     const user = useUser();
     const { id: space } = useSpace();
-    const { currentLibraryAccess } = useUserRoleAccess();
+    const { currentLibraryAccess, hasAccessData } = useUserRoleAccess();
     const disableMessageFrom =
       user?.id === "" ||
-      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na ||
-      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Read ||
-      currentLibraryAccess?.stream?.messages === RoleAccessEnum.Edit;
+      (hasAccessData &&
+        (currentLibraryAccess?.stream?.messages === RoleAccessEnum.Na ||
+          currentLibraryAccess?.stream?.messages === RoleAccessEnum.Read ||
+          currentLibraryAccess?.stream?.messages === RoleAccessEnum.Edit));
     const [messageAsAdmin, setMessageAsAdmin] = useState(false);
 
     // const { contents, setContents, onContentsUpload } = useContents(id);
@@ -414,13 +415,17 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
     const onSubmit = async () => {
       if (!editor) return;
+      if (disableMessageFrom) return;
 
       const content = editor.getJSON();
       const plainContent = editor.getText().trim();
 
       // Check if plainContent is empty and all files have empty URLs
       const hasEmptyFiles = contents.every((file) => !file.url);
-      const hasEmptyContent = !plainContent || plainContent.trim() === "";
+      const hasEmptyContent =
+        (typeof editor.isEmpty === "boolean" && editor.isEmpty) ||
+        !plainContent ||
+        plainContent.trim() === "";
 
       if (hasEmptyContent && hasEmptyFiles) {
         console.log("Cannot send message: no content and no valid files");

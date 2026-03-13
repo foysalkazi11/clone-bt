@@ -1,5 +1,6 @@
 "use client";
-import React, { useMemo } from "react";
+import React, { use, useMemo } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
 import notification from "library/notification";
@@ -11,12 +12,14 @@ import Loader from "@atomic/atoms/Loader/Loader.component";
 import { ACCEPT_ROOM_INVITE } from "@graphql/invited.graphql";
 import { useInviteUserUtilityFunction } from "../../partials/InviteContainer.component";
 
-interface PageProps {
-  params?: any;
-  searchParams?: any;
+interface RoomInvitePageProps extends AppPageProps {
+  params?: Promise<any>;
+  searchParams?: Promise<any>;
 }
 
-const RoomInvite = ({ searchParams, params }: PageProps) => {
+const RoomInvite = (props: RoomInvitePageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const [acceptRoomInvite, { loading: loadingRoomInvite }] =
     useMutation(ACCEPT_ROOM_INVITE);
 

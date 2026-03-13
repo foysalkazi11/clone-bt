@@ -31,7 +31,7 @@ const Publish = async (properties: IProperties) => {
   const loading =
     properties.message ||
     toast.loading(load || "Loading !", {
-      position: toast.POSITION.TOP_RIGHT,
+      position: "top-right",
     });
 
   try {
@@ -96,7 +96,7 @@ const Publish = async (properties: IProperties) => {
         });
       } else {
         toast.error(msg, {
-          position: toast.POSITION.TOP_RIGHT,
+          position: "top-right",
           autoClose: 3000 + idx * 3000,
         });
       }

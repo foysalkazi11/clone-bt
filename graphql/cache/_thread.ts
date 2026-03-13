@@ -1,9 +1,30 @@
-import { GET_SPACE_MESSAGES } from "@graphql/thread.graphql";
 import { MeetupTypeEnum } from "@type/graphql";
 import { TSpaceMessageQuery } from "hooks/api/useSpaceMessage";
 import { ApolloCache, FieldFunctionOptions, Reference } from "@apollo/client";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import routes from "routes";
+
+/** Get a stable id for deduping: Apollo ref (e.g. "Message:id") or _id. */
+function getItemId(item: any): string | null {
+  if (!item) return null;
+  const ref = item?.__ref;
+  if (typeof ref === "string") {
+    const parts = ref.split(":");
+    return parts.length > 1 ? parts[1] : ref;
+  }
+  return item._id ?? null;
+}
+
+/** Merge two item arrays and keep first occurrence per id (no duplicate keys). */
+export function dedupeItemsById(items: any[]): any[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const id = getItemId(item);
+    if (!id || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
 
 export const QUERY_POLICIES = {
   listMessagesForSpace: {
@@ -27,27 +48,33 @@ export const QUERY_POLICIES = {
       "$hubMessageFilterType",
     ],
     merge(existing: any, incoming: any, { args }: any) {
-      if (args.input.parentId) {
+      if (args?.input?.parentId) {
         return [];
       }
-      const items = existing?.items || [];
+      const existingItems = existing?.items || [];
+      const incomingItems = incoming?.items || [];
+      const hasNext = !!args?.input?.nextToken;
+      const hasPrev = !!args?.input?.prevToken;
+      const mergedItems = hasNext
+        ? dedupeItemsById([...existingItems, ...incomingItems])
+        : hasPrev
+          ? dedupeItemsById([...incomingItems, ...existingItems])
+          : dedupeItemsById(incomingItems);
       const newItems = {
         ...incoming,
-        ...(args?.input?.prevToken
+        ...(hasPrev
           ? {
               prevToken: incoming.prevToken,
-              nextToken: existing.nextToken,
+              nextToken: existing?.nextToken,
             }
           : {}),
-        ...(args?.input?.nextToken
+        ...(hasNext
           ? {
               nextToken: incoming.nextToken,
-              prevToken: existing.prevToken,
+              prevToken: existing?.prevToken,
             }
           : {}),
-        items: args?.input?.nextToken
-          ? [...items, ...incoming.items]
-          : [...incoming.items, ...items],
+        items: mergedItems,
       };
       return newItems;
     },
@@ -73,27 +100,33 @@ export const QUERY_POLICIES = {
       "$hubMessageFilterType",
     ],
     merge(existing: any, incoming: any, { args }: any) {
-      if (args.input.parentId) {
+      if (args?.input?.parentId) {
         return [];
       }
-      const items = existing?.items || [];
+      const existingItems = existing?.items || [];
+      const incomingItems = incoming?.items || [];
+      const hasNext = !!args?.input?.nextToken;
+      const hasPrev = !!args?.input?.prevToken;
+      const mergedItems = hasNext
+        ? dedupeItemsById([...existingItems, ...incomingItems])
+        : hasPrev
+          ? dedupeItemsById([...incomingItems, ...existingItems])
+          : dedupeItemsById(incomingItems);
       const newItems = {
         ...incoming,
-        ...(args?.input?.prevToken
+        ...(hasPrev
           ? {
               prevToken: incoming.prevToken,
-              nextToken: existing.nextToken,
+              nextToken: existing?.nextToken,
             }
           : {}),
-        ...(args?.input?.nextToken
+        ...(hasNext
           ? {
               nextToken: incoming.nextToken,
-              prevToken: existing.prevToken,
+              prevToken: existing?.prevToken,
             }
           : {}),
-        items: args?.input?.nextToken
-          ? [...items, ...incoming.items]
-          : [...incoming.items, ...items],
+        items: mergedItems,
       };
       return newItems;
     },
@@ -293,30 +326,30 @@ export function editMessageToThread(
 export const addCommentToMedia = (
   cache: ApolloCache<object>,
   message: Message,
-  input?: TSpaceMessageQuery,
+  _input?: TSpaceMessageQuery,
 ) => {
+  const cacheId = cache.identify(message);
+  if (!cacheId) return;
+
   if (message.parentId === "") {
-    cache.updateQuery(
-      { query: GET_SPACE_MESSAGES, variables: input },
-      (data) => {
-        if (!data?.listMessagesForSpace) return;
-        const isExisting = data?.listMessagesForSpace.items.some(
-          (item) => item._id === message._id,
-        );
-
-        if (isExisting) return;
-        return {
-          listMessagesForSpace: {
-            ...data?.listMessagesForSpace,
-            items: [message],
-          },
-        };
+    cache.modify({
+      fields: {
+        listMessagesForSpace: (prevMessages, { readField, toReference }) => {
+          const prev = prevMessages as { items?: unknown[] } | undefined;
+          const items = prev?.items ?? [];
+          const isExisting = items.some(
+            (ref) =>
+              readField("_id", ref as Reference) === message._id,
+          );
+          if (isExisting) return prevMessages;
+          return {
+            ...prev,
+            items: [toReference(cacheId), ...items],
+          };
+        },
       },
-    );
+    });
   } else {
-    const cacheId = cache.identify(message);
-    if (!cacheId) return;
-
     cache.modify({
       id: `${message?.__typename}:${message?.parentId}`,
       fields: {
@@ -331,24 +364,30 @@ export const addCommentToMedia = (
     });
   }
 };
+
 export const addCommentToMeetStream = (
   cache: ApolloCache<object>,
   message: Message,
-  input?: TSpaceMessageQuery,
+  _input?: TSpaceMessageQuery,
 ) => {
-  cache.updateQuery({ query: GET_SPACE_MESSAGES, variables: input }, (data) => {
-    if (!data?.listMessagesForSpace) return;
-    const isExisting = data?.listMessagesForSpace.items.some(
-      (item) => item._id === message._id,
-    );
-
-    if (isExisting) return;
-    return {
-      listMessagesForSpace: {
-        ...data?.listMessagesForSpace,
-        items: [message],
+  const cacheId = cache.identify(message);
+  if (!cacheId) return;
+  cache.modify({
+    fields: {
+      listMessagesForSpace: (prevMessages, { readField, toReference }) => {
+        const prev = prevMessages as { items?: unknown[] } | undefined;
+        const items = prev?.items ?? [];
+        const isExisting = items.some(
+          (ref) =>
+            readField("_id", ref as Reference) === message._id,
+        );
+        if (isExisting) return prevMessages;
+        return {
+          ...prev,
+          items: [toReference(cacheId), ...items],
+        };
       },
-    };
+    },
   });
 };
 
