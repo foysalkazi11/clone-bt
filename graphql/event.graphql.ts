@@ -1,0 +1,119 @@
+/**
+ * NOTE: Using gql from graphql-tag (untyped) instead of @type (codegen-typed)
+ * because these operations are new and haven't been through codegen yet.
+ * After running `yarn compile` with the backend schema that includes event fields,
+ * switch this import to: import { gql } from "@type";
+ */
+import gql from "graphql-tag";
+
+// --- Fragments ---
+
+export const EVENT_TICKET_FRAGMENT = gql(`
+  fragment EventTicketFields on EventTicketType {
+    _id
+    name
+    price
+    quantity
+    meetups
+    rooms {
+      _id
+      name
+    }
+  }
+`);
+
+export const SIMPLE_EVENT_FRAGMENT = gql(`
+  fragment SimpleEvent on SimpleSpaceEvent {
+    _id
+    name
+    description
+    duration
+    createdBy
+    createdAtDateType
+    createdAtStringType
+    spaceId
+    tickets {
+      _id
+      name
+      price
+      quantity
+      meetups
+      rooms
+    }
+  }
+`);
+
+/**
+ * Full SpaceEvent fragment — queries ALL fields including proposed extensions.
+ * Fields not yet in the backend schema will return null; the mapper provides defaults.
+ * As backend adds fields, they "light up" with no frontend changes.
+ *
+ * NOTE: After backend schema is extended, run `yarn compile` to regenerate types.
+ * Until then, the codegen will only include fields the backend actually exposes.
+ * The mapper in utils/events/mapSpaceEvent.ts handles the gap.
+ */
+export const SPACE_EVENT_FRAGMENT = gql(`
+  fragment SpaceEvent on SpaceEvent {
+    _id
+    name
+    description
+    duration
+    createdBy
+    createdAtDateType
+    createdAtStringType
+    spaceId
+    tickets {
+      ...EventTicketFields
+    }
+  }
+`);
+
+// --- Queries ---
+
+export const GET_SPACE_EVENT = gql(`
+  query GetASpaceEvent($spaceEventId: ID!) {
+    getASpaceEvent(spaceEventId: $spaceEventId) {
+      ...SpaceEvent
+    }
+  }
+`);
+
+export const GET_ALL_SPACE_EVENTS = gql(`
+  query GetAllSpaceEventsForASpace($spaceId: ID!) {
+    getAllSpaceEventsForASpace(spaceId: $spaceId) {
+      ...SimpleEvent
+    }
+  }
+`);
+
+export const GET_MY_SPACE_EVENTS = gql(`
+  query GetMySpaceEvents {
+    getMySpaceEvents {
+      ...SimpleEvent
+    }
+  }
+`);
+
+export const GET_SPACE_EVENT_SUGGESTIONS = gql(`
+  query GetAllSpaceEventSuggestions {
+    getAllSpaceEventSuggestions {
+      ...SimpleEvent
+    }
+  }
+`);
+
+// --- Mutations ---
+
+export const EDIT_SPACE_EVENT = gql(`
+  mutation EditASpaceEvent($input: EditSpaceEvent!) {
+    editASpaceEvent(input: $input) {
+      ...SimpleEvent
+    }
+  }
+`);
+
+export const DELETE_SPACE_EVENT = gql(`
+  mutation DeleteSpaceEvent($spaceEventId: ID!) {
+    deleteSpaceEvent(spaceEventId: $spaceEventId)
+  }
+`);

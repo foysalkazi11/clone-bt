@@ -28,7 +28,8 @@ import useSwipe from "library/swipeable";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { TLink } from "data/menu";
-import LibraryMenu from "./menu/Library";
+import LibraryMenu, { SectionedLibraryMenu } from "./menu/Library";
+import { TLibrarySection } from "data/menu";
 import SpaceMenu from "./menu/Space";
 import SettingsMenu from "./menu/Settings";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
@@ -55,6 +56,7 @@ interface SidemenuProps {
   basePath?: string;
   params: Params;
   libraries: TLink[];
+  librarySections?: TLibrarySection[];
   settings: TLink[];
 }
 
@@ -64,6 +66,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
     float = false,
     params,
     libraries,
+    librarySections,
     settings,
     ...linkProps
   } = props;
@@ -165,7 +168,12 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
         </header>
         <nav className={styles.menu__list}>
           {active === "Spaces" ? <SpaceMenu /> : null}
-          {active === "Library" && libraries.length ? (
+          {active === "Library" && librarySections?.length ? (
+            <SectionedLibraryMenu
+              sections={librarySections}
+              activeMenu={activeMenu}
+            />
+          ) : active === "Library" && libraries.length ? (
             <LibraryMenu
               libraries={libraries}
               activeMenu={activeMenu}

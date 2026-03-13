@@ -7,7 +7,7 @@ import {
   AccessStatus,
 } from "@type/graphql";
 import { useNotification } from "context/Notification.context";
-import { TLink } from "data/menu";
+import { TLink, TLibrarySection } from "data/menu";
 import useNavigation from "hooks/useNavigation";
 import { useSearchParams, useParams } from "next/navigation";
 import { useState, Fragment, useMemo } from "react";
@@ -24,6 +24,7 @@ import { MenuItem } from "utils/ui/accessibleMenu";
 import router from "next/router";
 import RequestAccess from "@atomic/organism/Alert/RequestAccess.component";
 import { SEND_JOIN_REQUEST } from "@graphql/component/Authorization.graphql";
+import styles from "../Sidemenu.module.scss";
 
 type TMenuKey = keyof NotificationsQuery["listNotification"];
 
@@ -75,6 +76,61 @@ const LibraryMenu = (props: LibraryMenuProps) => {
           />
         ),
       )}
+    </Fragment>
+  );
+};
+
+interface SectionedLibraryMenuProps {
+  sections: TLibrarySection[];
+  activeMenu: string;
+}
+
+const SectionedLibraryMenu = ({ sections, activeMenu }: SectionedLibraryMenuProps) => {
+  const { openPanel } = usePanel();
+  const navigate = useNavigation();
+  const { notification, onResetNotification } = useNotification();
+
+  return (
+    <Fragment>
+      {sections.map((section) => (
+        <Fragment key={section.section}>
+          <div className={styles.sectionHeader}>{section.section}</div>
+          {section.items.map((menu) =>
+            menu.submenu && menu.submenu.length > 0 ? (
+              <Accordion
+                {...menu}
+                key={menu.link}
+                link={navigate.toSpace({
+                  keepContext: true,
+                  page: menu.link,
+                  keepExistingSearchParams: true,
+                })}
+                active={activeMenu.includes(menu.link)}
+              />
+            ) : menu.link === routes.library.rooms ? (
+              <RoomAccordion key={menu.link} menu={menu} />
+            ) : (
+              <Link
+                key={menu.link || menu.title}
+                title={menu.title}
+                link={navigate.toSpace({
+                  page: menu.link,
+                  keepContext: true,
+                  keepExistingSearchParams: true,
+                })}
+                icon={menu.icon}
+                rightPanel
+                active={activeMenu.includes(menu.link)}
+                notification={notification[menu.link as TMenuKey]!}
+                onClick={() => {
+                  onResetNotification(menu.link as TMenuKey);
+                  openPanel("right");
+                }}
+              />
+            ),
+          )}
+        </Fragment>
+      ))}
     </Fragment>
   );
 };
@@ -209,3 +265,4 @@ const RoomAccordion = ({ menu }: { menu: MenuItem }) => {
 };
 
 export default LibraryMenu;
+export { SectionedLibraryMenu };

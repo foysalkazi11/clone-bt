@@ -113,9 +113,20 @@
     }
   }
 
+  &__ctaGroup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+
+    @include respond(sm) {
+      flex-direction: column;
+    }
+  }
+
   &__cta {
     display: inline-block;
-    margin-top: 8px;
     background: #facc15;
     color: #111827;
     padding: 14px 32px;
@@ -129,6 +140,31 @@
 
     &:hover {
       background: #fde047;
+    }
+  }
+
+  &__ctaSecondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(4px);
+    color: white;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1.125rem;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: all 0.2s;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.6);
     }
   }
 }
@@ -148,15 +184,40 @@
     gap: 16px;
     text-align: center;
     font-size: 0.875rem;
+
+    @include respond(sm) {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 0 12px;
+    }
   }
 
   &__value {
     font-weight: 700;
     font-size: 1.25rem;
+
+    @include respond(sm) {
+      font-size: 1rem;
+      display: inline;
+      margin-right: 4px;
+    }
   }
 
   &__label {
     opacity: 0.9;
     font-size: 0.75rem;
+
+    @include respond(sm) {
+      display: inline;
+    }
+  }
+
+  &__stat {
+    @include respond(sm) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
   }
 }

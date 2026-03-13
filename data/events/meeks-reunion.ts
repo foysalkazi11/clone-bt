@@ -2,6 +2,7 @@ import type { EventData } from "./types";
 
 export const MEEKS_REUNION: EventData = {
   id: "meeks-reunion-2026",
+  spaceSlug: "meeks-reunion",
   name: "Meeks Family Reunion 2026",
   tagline: '"Together Again, Stronger Than Ever"',
   badge: "Annual Family Celebration",

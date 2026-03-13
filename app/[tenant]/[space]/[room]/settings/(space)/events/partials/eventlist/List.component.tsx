@@ -1,4 +1,3 @@
-import { useQuery } from "@apollo/client";
 import { formatDistance } from "date-fns";
 import Link from "next/link";
 import React, { Fragment, useMemo, useState } from "react";
@@ -10,6 +9,8 @@ import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faPlus } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import { useSpaceEvents } from "hooks/api/useEvent";
+import type { SimpleSpaceEvent } from "@type/graphql";
 
 interface EventListProps {
   showForm: () => void;
@@ -17,12 +18,7 @@ interface EventListProps {
 
 const EventList = ({ showForm }: EventListProps) => {
   const { id } = useSpace();
-  // const { data } = useQuery(GET_SPACE_EVENTS, {
-  //   variables: {
-  //     spaceId: id,
-  //   },
-  // });
-  const data: any = {};
+  const { events, loading } = useSpaceEvents(id);
 
   const [toggler, setToggler] = useState(true);
 
@@ -42,7 +38,8 @@ const EventList = ({ showForm }: EventListProps) => {
         }}
       />
       <section className={styles.events}>
-        {data?.getAllSpaceEventsForASpace.map((event: any) => (
+        {loading && <p style={{ padding: "16px", color: "var(--text-secondary)" }}>Loading events...</p>}
+        {events.map((event) => (
           <Event key={event._id} {...event} />
         ))}
       </section>
@@ -50,8 +47,7 @@ const EventList = ({ showForm }: EventListProps) => {
   );
 };
 
-type TEvent = any;
-const Event = (props: TEvent) => {
+const Event = (props: SimpleSpaceEvent) => {
   const {
     _id,
     name,

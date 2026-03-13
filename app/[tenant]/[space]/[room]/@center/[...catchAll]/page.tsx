@@ -18,10 +18,12 @@ import { useRoom } from "context/Room.context";
 import Categories from "@atomic/organism/Threads/partials/Categories.component";
 import Contents from "@atomic/organism/Threads/partials/Contents.component";
 import { useCalculateCenterPanelWidth } from "hooks/interface/useCalculateCenterPanelWidth";
+import { SpaceType } from "@type/graphql";
+import EventCenterPanel from "partials/pages/event-interior/EventCenterPanel";
 
 const ThreadView = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
+  const params = props.params instanceof Promise ? use(props.params ?? EMPTY_PARAMS_PROMISE) : ((props.params ?? {}) as unknown as Params);
+  const searchParams = props.searchParams instanceof Promise ? use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) : ((props.searchParams ?? {}) as unknown as Record<string, string>);
   const { closePanel, openPanel } = usePanel();
   const { centerPanelSwipe, centerPanelWidth } = useCalculateCenterPanelWidth();
   const { space } = useSpace();
@@ -29,6 +31,7 @@ const ThreadView = (props: AppPageProps) => {
   const type = searchParams[SearchParams.MESSAGE_TYPE];
   const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
   const [showBanner, setShowBanner] = useState(true);
+  const isEventSpace = space.spaceType === SpaceType.Event;
 
   const banner = React.useMemo(() => {
     let url = "";
@@ -39,6 +42,14 @@ const ThreadView = (props: AppPageProps) => {
     }
     return url;
   }, [discoveryImage, isRoom, space.banner]);
+
+  if (isEventSpace) {
+    return (
+      <div style={centerPanelWidth} {...centerPanelSwipe}>
+        <EventCenterPanel />
+      </div>
+    );
+  }
 
   return (
     <div style={centerPanelWidth} {...centerPanelSwipe}>
