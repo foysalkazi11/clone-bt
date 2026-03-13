@@ -7,9 +7,10 @@ import styles from "./EventHero.module.scss";
 interface EventHeroProps {
   event: EventData;
   onRegisterClick: () => void;
+  onEnterEvent?: () => void;
 }
 
-const EventHero = ({ event, onRegisterClick }: EventHeroProps): React.ReactElement => {
+const EventHero = ({ event, onRegisterClick, onEnterEvent }: EventHeroProps): React.ReactElement => {
   return (
     <>
       {/* Hero Banner */}
@@ -80,7 +81,7 @@ const EventHero = ({ event, onRegisterClick }: EventHeroProps): React.ReactEleme
           <CountdownTimer targetDate={event.dates.start} />
 
           {/* CTA */}
-          <div>
+          <div className={styles.hero__ctaGroup}>
             <button
               className={styles.hero__cta}
               onClick={onRegisterClick}
@@ -88,6 +89,18 @@ const EventHero = ({ event, onRegisterClick }: EventHeroProps): React.ReactEleme
             >
               Register Now
             </button>
+            {onEnterEvent && (
+              <button
+                className={styles.hero__ctaSecondary}
+                onClick={onEnterEvent}
+                type="button"
+              >
+                Enter Event
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
       </div>

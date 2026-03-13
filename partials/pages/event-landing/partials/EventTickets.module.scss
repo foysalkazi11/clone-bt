@@ -20,6 +20,10 @@
     border-radius: 16px;
     padding: 24px;
     text-align: center;
+
+    @include respond(sm) {
+      padding: 16px;
+    }
     transition: all 0.3s;
     position: relative;
 
@@ -56,6 +60,10 @@
     -webkit-text-fill-color: transparent;
     background-clip: text;
     line-height: 1;
+
+    @include respond(sm) {
+      font-size: 2rem;
+    }
   }
 
   // Family Package
