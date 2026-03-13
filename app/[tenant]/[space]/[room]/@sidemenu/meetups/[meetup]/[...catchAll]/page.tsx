@@ -1,5 +1,6 @@
 "use client";
-import React from "react";
+import React, { use } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import Sidemenu from "../../../partials/Sidemenu";
 import {
   LIBRARY_MENU_FOR_MEET,
@@ -14,7 +15,9 @@ import { AVMeetupType } from "@av-meetup-core/enums";
 import { useUser } from "context/Auth.context";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 
-const SpaceSidemenu = ({ params, searchParams }: PageProps) => {
+const SpaceSidemenu = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const chatId = searchParams["chatId"];
 
   const { userMeetupStatus, meetupId, currentMeetups } = useMeetupContext();

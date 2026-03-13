@@ -14,7 +14,6 @@ import { addConversation } from "@graphql/cache/_message";
 import routes from "routes";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { getTenantImage } from "configs/images";
-import { io, Socket } from "socket.io-client";
 import playNotification from "utils/ui/playNotification";
 
 type Notification = Partial<NotificationsQuery["listNotification"]>;

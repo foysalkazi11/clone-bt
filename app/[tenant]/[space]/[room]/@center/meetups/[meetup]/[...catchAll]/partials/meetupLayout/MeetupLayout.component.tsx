@@ -1,5 +1,6 @@
 "use client";
-import React, { ComponentType, useEffect } from "react";
+import React, { ComponentType, useEffect, use } from "react";
+import { EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "./page.module.scss";
 import Toolbar from "../Toolbar.component";
 import MeetHome from "../meetHome/MeetHome.component";
@@ -21,7 +22,7 @@ import AppsView from "../appsView/AppsView.component";
 import { useMeetupLayout } from "../../layout";
 
 type MeetupLayoutProps = {
-  pageProps: PageProps;
+  pageProps: AppPageProps;
   //   NotionEmbed: ComponentType<any>;
   GoogleDrive: ComponentType<any>;
 };
@@ -39,12 +40,12 @@ function ServerComponentWrapper({
 
 const MeetupLayout = ({
   pageProps,
-  //   NotionEmbed,
   GoogleDrive,
 }: MeetupLayoutProps) => {
   const { userMeetupStatus } = useMeetupContext();
   const { toolbarPosition } = useMeetupLayout();
-  const viewStatus = pageProps?.searchParams["viewStatus"];
+  const searchParams = use(pageProps?.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) as Record<string, string | string[] | undefined>;
+  const viewStatus = searchParams["viewStatus"];
   const isMd = useMediaQuery("md");
   const isLg = useMediaQuery("lg");
   const { left, right, toggle, closePanel, openPanel } = usePanel();

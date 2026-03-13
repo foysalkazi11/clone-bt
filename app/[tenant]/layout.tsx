@@ -21,9 +21,7 @@ import {
 import { createDynamicMetadata } from "utils/createMetadata";
 
 interface TenantLayoutProps {
-  params: {
-    tenant: string;
-  };
+  params: Promise<{ tenant: string }>;
   children: React.ReactNode;
   header: React.ReactNode;
 }
@@ -33,10 +31,10 @@ const TenantLayout = async ({
   header,
   params,
 }: TenantLayoutProps) => {
-  const { tenant } = params;
+  const { tenant } = await params;
   if (!tenant) return <></>;
 
-  const client = getClient();
+  const client = await getClient();
   const Meetup = process.env.NEXT_PUBLIC_MEETUP_BUGS_FIX
     ? Fragment
     : MeetupContextProvider;
@@ -61,6 +59,8 @@ const TenantLayout = async ({
   if (!result) {
     return <div>Error: Tenant data not found</div>;
   }
+
+  console.log("result", result); // re-deploy test
 
   return (
     <Fragment>
@@ -88,8 +88,8 @@ const TenantLayout = async ({
 export default TenantLayout;
 
 export async function generateMetadata(
-  { params, searchParams }: PageProps,
+  props: TenantLayoutProps,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
-  return await createDynamicMetadata({ params, searchParams }, parent);
+  return await createDynamicMetadata({ params: props.params, searchParams: undefined }, parent);
 }

@@ -1,12 +1,8 @@
-import NotionEmbed, {
-  NotionEmbedProps,
-} from "@atomic/templates/notionCenter/page";
+import NotionEmbed from "@atomic/templates/notionCenter/page";
 import React from "react";
 
-const NotionEmbedCenter = (props: NotionEmbedProps) => {
-  const { searchParams } = props;
-  if (!searchParams) return null;
-
+const NotionEmbedCenter = (props: AppPageProps) => {
+  if (!props.searchParams) return null;
   return <NotionEmbed {...props} />;
 };
 

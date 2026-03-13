@@ -1,3 +1,4 @@
+@use "sass:color";
 @import "mixins";
 
 %btn {
@@ -111,7 +112,7 @@
   color: var(--primary, #fe5d1f);
   border: 1px solid transparent;
   &:hover {
-    background-color: darken($color: white, $amount: 5);
+    background-color: color.adjust(white, $lightness: -5%);
   }
 }
 

@@ -16,9 +16,14 @@ const nextConfig = {
   reactStrictMode: false,
   sassOptions: {
     includePaths: [path.join(__dirname, "styles")],
+    silenceDeprecations: ["import", "mixed-decls", "global-builtin", "legacy-js-api"],
   },
   // added for rerender prevent after css change
   webpack: (config, { dev, isServer }) => {
+    // Disable filesystem cache in dev to avoid ENOSPC when disk is full
+    if (dev) {
+      config.cache = { type: "memory" };
+    }
     // Optimize CSS handling
     if (!isServer) {
       config.optimization = {
@@ -94,15 +99,17 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    return [
-      {
-        source: "/",
-        destination: "/account/dashboard",
-      },
-      ...rewriteTenantPages(),
-      ...rewriteHubPages(),
-      ...mapSpaceAndRoomToSameRoute(),
-    ];
+    return {
+      afterFiles: [
+        {
+          source: "/",
+          destination: "/account/dashboard",
+        },
+        ...rewriteTenantPages(),
+        ...rewriteHubPages(),
+        ...mapSpaceAndRoomToSameRoute(),
+      ],
+    };
   },
 };
 

@@ -143,6 +143,7 @@ const useUpdateCacheMessage = () => {
       };
       addCommentToMeetStream(cache, message, variables);
     }
+
     if (
       (!senderId || !isExist("muteUserList", senderId as string)) &&
       meetInfo?.meetId &&

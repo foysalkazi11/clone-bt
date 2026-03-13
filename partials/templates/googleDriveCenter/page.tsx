@@ -3,7 +3,7 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
 import { GOOGLE_DRIVE } from "data/apps";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, use, useEffect, useState } from "react";
 
 import styles from "./page.module.scss";
 import DataTable from "./partials/DataTable.component";
@@ -21,7 +21,9 @@ interface GoogleDriveProps {
     email: string;
   };
 }
-const GoogleDrive = ({ searchParams, params }: PageProps) => {
+const GoogleDrive = (props: AppPageProps) => {
+  const searchParams = props.searchParams != null ? use(props.searchParams) : ({} as { folder?: string; email?: string });
+  const params = props.params != null ? use(props.params) : ({} as Params);
   const { folder = "home", email } = searchParams;
   const { token } = useUser();
   const { slug: tenant } = useTenant();

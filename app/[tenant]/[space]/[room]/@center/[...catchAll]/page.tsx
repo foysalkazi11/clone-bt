@@ -1,9 +1,9 @@
 "use client";
-
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import React, { Fragment, useEffect, useState } from "react";
+import React, { Fragment, useEffect, use, useState } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
 
 import styles from "./page.module.scss";
@@ -19,7 +19,9 @@ import Categories from "@atomic/organism/Threads/partials/Categories.component";
 import Contents from "@atomic/organism/Threads/partials/Contents.component";
 import { useCalculateCenterPanelWidth } from "hooks/interface/useCalculateCenterPanelWidth";
 
-const ThreadView = ({ params, searchParams }: PageProps) => {
+const ThreadView = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const { closePanel, openPanel } = usePanel();
   const { centerPanelSwipe, centerPanelWidth } = useCalculateCenterPanelWidth();
   const { space } = useSpace();

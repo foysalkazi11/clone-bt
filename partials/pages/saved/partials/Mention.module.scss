@@ -3,8 +3,8 @@
 .mention {
   display: flex;
   align-items: center;
-  @include sidePanelPaddingWrapper;
   cursor: pointer;
+  @include sidePanelPaddingWrapper;
   &:hover {
     background: #eee;
     transition: all 0.3s ease-in-out;

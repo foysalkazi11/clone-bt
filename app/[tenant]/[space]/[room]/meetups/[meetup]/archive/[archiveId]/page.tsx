@@ -1,7 +1,7 @@
 "use client";
 import ArchiveList from "@atomic/pages/archive";
 
-const ArchiveListPage = (props: PageProps) => {
+const ArchiveListPage = (props: AppPageProps) => {
   return (
     <ArchiveList
       {...props}

@@ -16,6 +16,7 @@ import Post from "@atomic/molecules/Post/Post.component";
 import { GET_ROOM } from "@graphql/room.graphql";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { GET_SPACE_BY_ID } from "@graphql/space.graphql";
+import { useParams } from "next/navigation";
 export type InfoPanelContext = {
   space: string;
   room: string;
@@ -27,7 +28,8 @@ interface InfoPanelProps {
   onClose: () => void;
 }
 const InfoPanel = (props: InfoPanelProps) => {
-  const { show, params, onShow, onClose } = props;
+  const params = useParams<Params>();
+  const { show, onShow, onClose } = props;
   const isSpace = params && params?.space !== "" && params?.room === "";
   const isRoom = params && params?.room !== "";
   const navigation = useNavigation();

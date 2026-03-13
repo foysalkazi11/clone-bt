@@ -8,6 +8,7 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { MeetupButton } from "@atomic/organism/mirror/MirrorSettings.component";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { parseMeetupStartTime } from "utils/date/parseMeetupStartTime";
 import useNavigation from "hooks/useNavigation";
 import React, { useState } from "react";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
@@ -74,7 +75,7 @@ const MeetupsToday = () => {
                   //.filter(isMeetupToday)
                   .map((meetup) => {
                     return (
-                      meetsDisplayCriteria(meetup, space) && (
+                      meetsDisplayCriteria(meetup, space ?? "") && (
                         <SingleMeetup
                           key={meetup.id}
                           meetup={meetup}
@@ -107,7 +108,7 @@ const SingleMeetup = ({ meetup }: SingleMeetupProps) => {
   const router = useRouter();
   const isRoom = room !== "room";
   const { duration } = useTimeTracker(
-    new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
+    parseMeetupStartTime(meetup?.session?.startedAt ?? meetup?.startTime),
   );
   const changePermalinkMeetName = useChangeMeetupPermalinkTitle();
 

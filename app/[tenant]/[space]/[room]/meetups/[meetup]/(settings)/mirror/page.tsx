@@ -36,7 +36,7 @@ const MeetupMirrorPage = () => {
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const router = useRouter();
-  const { actions } = usePreview();
+  const { state: previewState } = usePreview();
   const meetupActions = useMeetupActions();
   const { toggle, openPanel } = usePanel();
   const { checkAndRequestPermissions } = useMediaPermissionBanner();
@@ -68,7 +68,13 @@ const MeetupMirrorPage = () => {
 
   const handleApplyPreviewChange = () => {
     try {
-      meetupActions.applyPreviewChanges();
+      meetupActions.applyPreviewChanges({
+        defaultCamera: previewState.activeDeviceMap.camera,
+        defaultMicrophone: previewState.activeDeviceMap.microphone,
+        defaultSpeaker: previewState.activeDeviceMap.speaker,
+        isCameraEnabled: previewState.isCameraEnabled,
+        isMicrophoneEnabled: previewState.isMicrophoneEnabled,
+      });
       toggle("right");
       handleJoinMeet();
     } catch (error) {

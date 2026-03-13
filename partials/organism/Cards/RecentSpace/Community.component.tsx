@@ -59,20 +59,24 @@ const CommunityCard = (props: CommunityProps) => {
         <Tippy
           content={`${name} (${capitalizeFirstLetter(entityType?.toLowerCase() || "")})`}
         >
-          <img
-            src={image?.url || getSpaceImage(SpaceType.Community)}
-            alt="Card"
-          />
+          <span style={{ display: "inline-block" }}>
+            <img
+              src={image?.url || getSpaceImage(SpaceType.Community)}
+              alt="Card"
+            />
+          </span>
         </Tippy>
         {hover && (
           <Tippy content={space?.description}>
-            <IconButton
+            <span style={{ display: "inline-block" }}>
+              <IconButton
               variant="white"
               icon={faInfo}
               className={"absolute top-2 right-2"}
               size={20}
               iconSize={14}
             />
+            </span>
           </Tippy>
         )}
       </article>
@@ -155,20 +159,24 @@ export const SpaceCardSmall = (props: SpaceCardSmallProps) => {
     <Link href={cardRoute} className={styles.community} ref={ref}>
       <article className={styles.community__heroSmallCard}>
         <Tippy content={`${name} `}>
-          <img
-            src={spaceImage?.url || getSpaceImage(SpaceType.Community)}
-            alt="Card"
-          />
+          <span style={{ display: "inline-block" }}>
+            <img
+              src={spaceImage?.url || getSpaceImage(SpaceType.Community)}
+              alt="Card"
+            />
+          </span>
         </Tippy>
         {hover && (
           <Tippy content={description}>
-            <IconButton
-              variant="white"
-              icon={faInfo}
-              className={"absolute top-2 right-2"}
-              size={20}
-              iconSize={14}
-            />
+            <span style={{ display: "inline-block" }}>
+              <IconButton
+                variant="white"
+                icon={faInfo}
+                className={"absolute top-2 right-2"}
+                size={20}
+                iconSize={14}
+              />
+            </span>
           </Tippy>
         )}
       </article>

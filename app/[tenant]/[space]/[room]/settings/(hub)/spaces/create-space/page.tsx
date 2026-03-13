@@ -1,5 +1,6 @@
 "use client";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, use, useState } from "react";
+import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "./page.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -78,7 +79,9 @@ const defaultSolutions = {
 export type TSelectedCollection =
   GetAllGroupsForATenantQuery["getAllGroupsForATenant"][number];
 
-const CreateSpace = ({ searchParams, params }: PageProps) => {
+const CreateSpace = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
   const router = useRouter();
   const methods = useForm<TSpace>({
     resolver: zodResolver(spaceSchema),

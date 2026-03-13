@@ -25,6 +25,7 @@ import { AVMeetupType, DurationUnit } from "@av-meetup-core/enums";
 import { AVMeetupSession } from "@av-meetup-core/types";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { parseMeetupStartTime } from "utils/date/parseMeetupStartTime";
 import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
 import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
@@ -74,7 +75,7 @@ const MeetupLanding = () => {
 
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(
-      new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
+      parseMeetupStartTime(meetup?.session?.startedAt ?? meetup?.startTime),
     );
 
   const meetEvent = React.useMemo(
@@ -95,7 +96,7 @@ const MeetupLanding = () => {
 
   const meetupStatus = React.useCallback(
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
-      let sessionStatus: string | JSX.Element = formattedDate;
+      let sessionStatus: string | React.JSX.Element = formattedDate;
       if (meetingType === AVMeetupType.ScheduledMeeting) {
         sessionStatus = `${formattedDate} , ${meetEvent?.duration}`;
       } else {

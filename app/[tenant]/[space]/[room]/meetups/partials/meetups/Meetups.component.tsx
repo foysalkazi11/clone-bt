@@ -43,6 +43,7 @@ import {
 import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import { formatEventTime } from "utils/date/calculateTimeDuration";
 import useTimeTracker from "hooks/interface/meet/useTimeTracker";
+import { parseMeetupStartTime } from "utils/date/parseMeetupStartTime";
 import {
   MeetupJoinStatusComponent,
   RecurringMeetupDate,
@@ -122,6 +123,8 @@ const Meetups = ({
           meetupType: MeetupTypeEnum.Permalink,
           // users: [],
           meetStatus: MeetStatusEnum.Created,
+          shortId: result?.shortId || "",
+          passcode: result?.meetingAccess?.passcode || "",
         };
         await handleCreateMeetupForStream(input, handleToUpdateCacheMessage);
       } catch (error) {
@@ -245,7 +248,7 @@ const Meetups = ({
                       // const isLast = index === 0;
                       // if (isLast)
                       return (
-                        meetsDisplayCriteria(meetup, space, roomId) && (
+                        meetsDisplayCriteria(meetup, space ?? "", roomId) && (
                           <div
                             key={meetup.id}
                             ref={
@@ -314,7 +317,7 @@ const SingleMeetup = ({
   // const duration = "";
   const { clock, timer, duration, resetTimer, timerRunning, toggleTimer } =
     useTimeTracker(
-      new Date(Number(meetup?.session?.startedAt) || Number(meetup?.startTime)),
+      parseMeetupStartTime(meetup?.session?.startedAt ?? meetup?.startTime),
     );
 
   const handleScheduleMeetingSetup = React.useCallback(() => {
@@ -453,7 +456,7 @@ const SingleMeetup = ({
 
   const meetupStatus = React.useCallback(
     (meetingType: AVMeetupType, session: AVMeetupSession) => {
-      let sessionStatus: string | JSX.Element = "";
+      let sessionStatus: string | React.JSX.Element = "";
 
       if (meetingType === AVMeetupType.ScheduledMeeting) {
         if (session && session?.startedAt) {

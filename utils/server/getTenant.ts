@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 
-function getTenant() {
-  const headersList = headers();
+async function getTenant() {
+  const headersList = await headers();
   const host = headersList.get("host");
   const link = headersList.get("referer");
 

@@ -1,7 +1,7 @@
 "use client";
 import { autoSignIn, confirmSignUp } from "aws-amplify/auth";
-
-import React, { useState } from "react";
+import React, { use, useState } from "react";
+import { EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -27,11 +27,11 @@ const tokenDefault: TToken = {
   token: "",
 };
 //redirectUrl
-const VerificationPage = ({ params, searchParams }: PageProps) => {
+const VerificationPage = (props: AppPageProps) => {
+  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) as Record<string, string | string[] | undefined>;
   const { slug, description } = useTenant();
-  // const searchParams = useSearchParams();
   const { redirectUrl = "" } = searchParams;
-  const email = searchParams?.email || searchParams?.verifyEmail;
+  const email = (searchParams?.email ?? searchParams?.verifyEmail) as string | undefined;
 
   const onSuccess = async () => {
     try {

@@ -184,7 +184,7 @@ export const VirtualizedList = ({
       {({ index, style }) => (
         <Row
           index={index}
-          style={style}
+          style={style as React.CSSProperties}
           optionsList={optionsList}
           handleClickList={handleClickList}
         />

@@ -2,11 +2,12 @@
 import ProfileFeed from "@atomic/pages/participants/details";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter } from "next/navigation";
-import React from "react";
+import React, { use } from "react";
 import routes from "routes";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 
-const ParticipantDetails = (props: PageProps) => {
-  const params = useParams();
+const ParticipantDetails = (props: AppPageProps) => {
+  const params = use(props?.params ?? EMPTY_PARAMS_PROMISE) as { profile: string; space: string; room: string };
   const router = useRouter();
   const navigation = useNavigation();
   const onCustomBack = () => {
@@ -17,7 +18,7 @@ const ParticipantDetails = (props: PageProps) => {
     router.push(route);
   };
   return (
-    <ProfileFeed params={props?.params} actionBarProps={{ onCustomBack }} />
+    <ProfileFeed params={params} actionBarProps={{ onCustomBack }} />
   );
 };
 

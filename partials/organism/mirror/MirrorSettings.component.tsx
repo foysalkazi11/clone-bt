@@ -75,33 +75,33 @@ const MirrorSettings = ({ joinNow = () => {} }: MirrorSettingsProps) => {
 
   useEffect(() => {
     const storedState = getValue("session-state");
-    if (storedState) {
-      setSessionState(storedState);
-    }
-  }, [getValue]);
+    if (!storedState) return;
 
-  useEffect(() => {
-    const storedState = getValue("session-state");
-    if (storedState) {
-      setSessionState(storedState);
+    setSessionState(storedState);
 
-      // Apply saved devices immediately
-      if (storedState.defaultCamera) {
-        setSelectedVideoDevice(storedState.defaultCamera);
+    if (storedState.defaultCamera) {
+      setSelectedVideoDevice(storedState.defaultCamera);
+      if (state.activeDeviceMap.camera !== storedState.defaultCamera) {
         actions.switchCameraDevice(storedState.defaultCamera);
       }
+    }
 
-      if (storedState.defaultMicrophone) {
-        setSelectedAudioDevice(storedState.defaultMicrophone);
+    if (storedState.defaultMicrophone) {
+      setSelectedAudioDevice(storedState.defaultMicrophone);
+      if (state.activeDeviceMap.microphone !== storedState.defaultMicrophone) {
         actions.switchMicrophoneDevice(storedState.defaultMicrophone);
       }
+    }
 
-      if (storedState.defaultSpeaker) {
-        setSelectedSpeakerDevice(storedState.defaultSpeaker);
+    if (storedState.defaultSpeaker) {
+      setSelectedSpeakerDevice(storedState.defaultSpeaker);
+      if (state.activeDeviceMap.speaker !== storedState.defaultSpeaker) {
         actions.switchSpeakerDevice(storedState.defaultSpeaker);
       }
     }
-  }, [getValue]);
+    // Intentionally omit state.activeDeviceMap.*: run only on mount/getValue/actions change so we don't re-apply storage when user changes device (would overwrite selection).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [getValue, actions]);
 
   useEffect(() => {
     if (audioRef.current) {

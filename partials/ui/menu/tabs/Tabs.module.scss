@@ -1,12 +1,10 @@
 @import "mixins";
 .tabs {
+  display: flex;
+  border-bottom: 1px solid #e0e0e0;
   &__container {
     width: 100%;
   }
-
-  display: flex;
-  border-bottom: 1px solid #e0e0e0;
-
   &--centered {
     justify-content: center;
   }

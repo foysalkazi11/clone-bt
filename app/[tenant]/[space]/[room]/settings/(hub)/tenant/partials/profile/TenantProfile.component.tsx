@@ -1,5 +1,6 @@
 "use client";
-import React, { Fragment, useState } from "react";
+import React, { Fragment, use, useState } from "react";
+import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "./page.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -42,7 +43,8 @@ const tenantDefault: TTenant = {
   secondaryColor: "",
 };
 
-const TenantProfile = ({ params }: PageProps) => {
+const TenantProfile = (props: AppPageProps) => {
+  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
   const { tenant } = params;
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),
@@ -50,7 +52,7 @@ const TenantProfile = ({ params }: PageProps) => {
   });
 
   useQuery(GET_TENANT, {
-    variables: { tenantId: params.tenant },
+    variables: { tenantId: tenant },
     fetchPolicy: "network-only",
     onCompleted: (data) => {
       const tenant = data.getATenantByTenantId;

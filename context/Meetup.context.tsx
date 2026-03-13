@@ -148,8 +148,8 @@ interface IMeetupContext {
     getMeetupById: (id: string) => void;
     currentMeetup: AVMeetup | undefined;
   };
-  lastMeetupRef: React.RefObject<HTMLDivElement> | null;
-  scrollAreaRef: React.RefObject<HTMLDivElement> | null;
+  lastMeetupRef: React.RefObject<HTMLDivElement | null> | null;
+  scrollAreaRef: React.RefObject<HTMLDivElement | null> | null;
   pastMeetups: {
     meetups: AVMeetup[];
     setMeetups: React.Dispatch<
@@ -623,7 +623,7 @@ const MeetupContextProvider: React.FC<{
           : [...prev.meetups, meetup], // append new meetup
       }));
     }
-    console.log({ createMeetup: meetup });
+    console.log({ "subscribed createMeetup": meetup });
   };
 
   const removeMeetup = React.useCallback((meetup: AVMeetup) => {
@@ -640,7 +640,7 @@ const MeetupContextProvider: React.FC<{
         meetups: prev.meetups.filter((m) => m.id !== meetup.id),
       }));
     }
-    console.log({ removeMeetup: meetup });
+    console.log({ "subscribed removeMeetup": meetup });
   }, []);
 
   const updateMeetup = React.useCallback((meetup: AVMeetup) => {
@@ -664,7 +664,7 @@ const MeetupContextProvider: React.FC<{
       }));
     }
 
-    console.log({ updateMeetup: meetup });
+    console.log({ "subscribed updateMeetup": meetup });
   }, []);
 
   const reminderMeetup = useCallback(
@@ -686,7 +686,7 @@ const MeetupContextProvider: React.FC<{
             ),
           }));
         }
-        console.log({ reminderMeetup: meetup });
+        console.log({ "subscribed reminderMeetup": meetup });
       } else {
         createMeetup(meetup);
       }

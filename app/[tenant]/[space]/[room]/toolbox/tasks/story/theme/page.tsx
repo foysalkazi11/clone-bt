@@ -18,6 +18,7 @@ import { faInfoCircle } from "@fortawesome/pro-solid-svg-icons";
 import { EDIT_THEME, GET_THEME } from "@graphql/tasks.graphql";
 import { IssueEnum, StoryTypeEnum, SpaceAccessEnum } from "@type/graphql";
 import React, {
+  use,
   useCallback,
   useEffect,
   useMemo,
@@ -37,13 +38,11 @@ import routes from "routes";
 
 const themeMeta = STORY_TYPE[StoryTypeEnum.Theme];
 interface ThemeDetailProps {
-  params: Params;
-  searchParams: {
-    storyId: string;
-    type: string;
-  };
+  params: Promise<Params>;
+  searchParams: Promise<{ storyId: string; type: string }>;
 }
-const ThemeDetail = ({ searchParams }: ThemeDetailProps) => {
+const ThemeDetail = (props: ThemeDetailProps) => {
+  const searchParams = use(props.searchParams);
   const methods = useForm({
     resolver: zodResolver(themeSchema),
     defaultValues: defaultTheme,

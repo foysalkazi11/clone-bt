@@ -193,7 +193,7 @@ export function expandAndSortLayoutDefinitions(
  */
 export function useGridLayout(
   /** HTML element that contains the grid. */
-  gridElement: React.RefObject<HTMLDivElement>,
+  gridElement: React.RefObject<HTMLDivElement | null>,
   /** Count of tracks that should get layed out */
   trackCount: number,
   options: {
