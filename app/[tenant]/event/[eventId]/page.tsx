@@ -12,11 +12,9 @@ interface EventPageProps {
 
 const EventPage = ({ params }: EventPageProps): React.ReactElement => {
   const event = getEventData(params.eventId);
-
   if (!event) {
     notFound();
   }
-
   return <EventLandingPage event={event} />;
 };
 

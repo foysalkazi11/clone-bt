@@ -63,7 +63,7 @@
   &__attendeeGrid {
     flex: 1;
     display: grid;
-    grid-template-columns: 110px 1fr 1fr 1fr 130px 110px;
+    grid-template-columns: 110px 0.85fr 0.85fr 1fr 130px 140px;
     gap: 12px;
 
     @include respond(md) {

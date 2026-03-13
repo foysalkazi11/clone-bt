@@ -1,7 +1,7 @@
-import React from "react";
+import React, { ReactNode } from "react";
 
 interface EventLayoutProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 const EventLayout = ({ children }: EventLayoutProps): React.ReactElement => {

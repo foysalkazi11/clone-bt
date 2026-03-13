@@ -523,21 +523,8 @@ export const MEEKS_REUNION: EventData = {
 
   // ── Form Options ──────────────────────────────────────────────
   relationshipOptions: [
-    "Spouse",
-    "Son",
-    "Daughter",
-    "Brother",
-    "Sister",
-    "Cousin",
-    "Uncle",
-    "Aunt",
-    "Nephew",
-    "Niece",
-    "Grandparent",
-    "Grandchild",
-    "In-law",
-    "Friend of Family",
-    "Other",
+    "Member",
+    "Guest",
   ],
   tshirtSizes: ["YS", "YM", "YL", "S", "M", "L", "XL", "2XL", "3XL"],
 

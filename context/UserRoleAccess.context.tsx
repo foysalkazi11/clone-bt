@@ -65,6 +65,7 @@ const UserRoleAccessProvider: React.FC<UserRoleProviderProps> = ({
   //   useState<AccessControlType>(defaultUserAccess);
   const { tenant, space, room, meetup, eventId } = useParams();
   const pathname = usePathname();
+  const isEventRoute = !!eventId || pathname?.includes("/event/");
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
   const isHome = space ? space === "home" : true;
