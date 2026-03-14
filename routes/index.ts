@@ -53,6 +53,7 @@ const routes = Object.freeze({
       participants: "settings/participants",
       monetize: "settings/monetize",
       market: "settings/market",
+      events: "settings/events",
       users: "settings/users",
       invited: "settings/invited",
       blogs: "settings/blogs",

@@ -141,6 +141,29 @@ const SpaceMarket = () => {
     );
   }
 
+  // Event spaces: redirect to consolidated Events settings
+  return (
+    <SettingPageWrapper
+      headerProps={{
+        middleIcon: faMegaphone,
+        middleText: "Market",
+      }}
+    >
+      <div className={styles.market}>
+        <div className={styles.section}>
+          <h3 className={styles.section__title}>Landing Page Settings</h3>
+          <p className={styles.section__description}>
+            Event landing page configuration has been consolidated into{" "}
+            <strong>Events</strong> settings. Navigate to the Events page in the
+            settings menu to configure your landing page, theme, hero image,
+            stats bar, SEO, and sharing options.
+          </p>
+        </div>
+      </div>
+    </SettingPageWrapper>
+  );
+
+  // Original Market UI preserved below for reference during transition
   return (
     <SettingPageWrapper
       headerProps={{

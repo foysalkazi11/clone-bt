@@ -1,5 +1,5 @@
 "use client";
-import React, { Fragment } from "react";
+import React from "react";
 
 import { faFolders } from "@fortawesome/pro-light-svg-icons";
 import {
@@ -51,7 +51,7 @@ const StreamLayout = ({ children }: any) => {
   const isRoom = params?.room !== "room";
   const router = useRouter();
   const pathname = usePathname();
-  const Wrapper = pathname.includes("/settings") ? Fragment : Panel;
+  const isSettings = pathname.includes("/settings");
   const meetupActions = useMeetupActions();
   const isTablet = useMediaQuery("lg");
   const isMobile = useMediaQuery("md");
@@ -82,8 +82,18 @@ const StreamLayout = ({ children }: any) => {
 
   const iconResult = getIcon(pathname, params, spaceType);
 
+  const content = (
+    <div className={styles.rightPanel} {...rightPanel}>
+      {children}
+    </div>
+  );
+
+  if (isSettings) {
+    return content;
+  }
+
   return (
-    <Wrapper
+    <Panel
       width={right ? "33%" : "0%"}
       icon={iconResult?.icon}
       iconSolid={iconResult?.iconSolid}
@@ -92,10 +102,8 @@ const StreamLayout = ({ children }: any) => {
       open={right}
       onToggle={togglePanel}
     >
-      <div className={styles.rightPanel} {...rightPanel}>
-        {children}
-      </div>
-    </Wrapper>
+      {content}
+    </Panel>
   );
 };
 
