@@ -281,7 +281,15 @@ export const SPACE_SETTINGS_MENU = {
     },
   ],
   [SpaceType.Community]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-  [SpaceType.Event]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
+  [SpaceType.Event]: [
+    ...COMMON_SPACE_DETAILS_SETTINGS_MENU,
+    {
+      link: routes.settings.space.events,
+      title: "Events",
+      icon: faClipboardCheckLight,
+      iconSolid: faClipboardCheck,
+    },
+  ],
   [SpaceType.Provider]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
   [SpaceType.Work]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
 };

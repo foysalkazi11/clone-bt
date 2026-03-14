@@ -1,6 +1,5 @@
 "use client";
-import React, { Fragment, use, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -43,8 +42,7 @@ const tenantDefault: TTenant = {
   secondaryColor: "",
 };
 
-const TenantProfile = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const TenantProfile = ({ params }: { params: Params }) => {
   const { tenant } = params;
   const methods = useForm<TTenant>({
     resolver: zodResolver(tenantSchema),

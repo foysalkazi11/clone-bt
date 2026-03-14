@@ -39,10 +39,38 @@ export interface MonetizeConfig {
   donorMessages?: boolean;
 }
 
+// --- Details Config (from consolidated event form) ---
+export interface DetailsConfig {
+  eventType?: "in-person" | "virtual" | "hybrid";
+  locations?: { name: string; address: string; directionsUrl?: string }[];
+  accommodation?: { name: string; rate: string; code?: string; contact?: string };
+  schedule?: {
+    day: number;
+    date: string;
+    title: string;
+    emoji?: string;
+    color: string;
+    activities: {
+      timeRange: string;
+      durationLabel?: string;
+      title: string;
+      description?: string;
+      locationName?: string;
+      features?: string[];
+      whatToBring?: string[];
+    }[];
+  }[];
+  importantInfo?: { title: string; content: string; type: "info" | "success" | "warning" }[];
+  registrationDeadlines?: { earlyBird?: string; final?: string };
+  accessCode?: string;
+  formFields?: { type: string; label: string; required: boolean; options: { option: string }[] }[];
+}
+
 // --- Combined Config ---
 export interface EventLandingConfig {
   market?: MarketConfig;
   monetize?: MonetizeConfig;
+  details?: DetailsConfig;
   updatedAt?: string;
 }
 
@@ -112,6 +140,7 @@ export function saveEventConfig(
     ...config,
     market: { ...existing?.market, ...config.market },
     monetize: { ...existing?.monetize, ...config.monetize },
+    details: { ...existing?.details, ...config.details },
     updatedAt: new Date().toISOString(),
   };
 
@@ -183,6 +212,32 @@ export function applyConfigToEvent(
     if (mon.showDonorAmounts !== undefined) {
       merged.showDonorAmounts = mon.showDonorAmounts;
     }
+  }
+
+  // Details overrides (from consolidated event form)
+  if (config.details) {
+    const d = config.details;
+    if (d.locations && d.locations.length > 0) merged.locations = d.locations;
+    if (d.accommodation) merged.accommodation = d.accommodation;
+    if (d.schedule && d.schedule.length > 0) {
+      merged.schedule = d.schedule.map((day) => ({
+        ...day,
+        emoji: day.emoji || "",
+        activities: day.activities.map((a) => ({
+          ...a,
+          durationLabel: a.durationLabel || "",
+          description: a.description || "",
+          features: a.features || [],
+          whatToBring: a.whatToBring || [],
+        })),
+      }));
+    }
+    if (d.importantInfo && d.importantInfo.length > 0) merged.importantInfo = d.importantInfo;
+    if (d.registrationDeadlines) merged.registrationDeadlines = {
+      earlyBird: d.registrationDeadlines.earlyBird || undefined,
+      final: d.registrationDeadlines.final || "",
+    };
+    if (d.accessCode !== undefined) merged.accessCode = d.accessCode;
   }
 
   return merged;
