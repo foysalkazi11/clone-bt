@@ -27,6 +27,9 @@ import {
   faNotes,
   faPenToSquare,
   faToolbox,
+  faImages as faImagesLight,
+  faGift as faGiftLight,
+  faClipboardCheck as faClipboardCheckLight,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCameraWeb,
@@ -51,6 +54,10 @@ import {
   faMessages,
   faLockKeyhole,
   faFolder,
+  faImages,
+  faGift,
+  faClipboardCheck,
+  faDoorOpen,
 } from "@fortawesome/pro-solid-svg-icons";
 import { SpaceType } from "@type/graphql";
 import routes from "routes";
@@ -69,6 +76,11 @@ export type TLink = {
   size?: number;
   isPrivate?: boolean;
   submenu?: TLink[];
+};
+
+export type TLibrarySection = {
+  section: string;
+  items: TLink[];
 };
 
 const streamMenu = {
@@ -269,7 +281,15 @@ export const SPACE_SETTINGS_MENU = {
     },
   ],
   [SpaceType.Community]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
-  [SpaceType.Event]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
+  [SpaceType.Event]: [
+    ...COMMON_SPACE_DETAILS_SETTINGS_MENU,
+    {
+      link: routes.settings.space.events,
+      title: "Events",
+      icon: faClipboardCheckLight,
+      iconSolid: faClipboardCheck,
+    },
+  ],
   [SpaceType.Provider]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
   [SpaceType.Work]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
 };
@@ -430,5 +450,98 @@ export const LIBRARY_MENU_FOR_MEETING_FOR_GUEST: TLink[] = [
     title: "Shelves",
     icon: faFoldersLight,
     iconSolid: faFolder,
+  },
+];
+
+// Event Space Library Menu (sectioned)
+export const EVENT_LIBRARY_MENU: TLibrarySection[] = [
+  {
+    section: "Core",
+    items: [
+      {
+        link: routes.library.stream,
+        title: "Stream",
+        icon: faMessagesLight,
+        iconSolid: faMessages,
+      },
+      {
+        link: routes.library.messages,
+        title: "Direct Messages",
+        icon: faMessageDotsLight,
+        iconSolid: faMessageDots,
+      },
+      {
+        link: routes.library.meetups,
+        title: "Meetups",
+        icon: faCameraWebLight,
+        iconSolid: faCameraWeb,
+      },
+      {
+        link: routes.library.participants,
+        title: "Participants",
+        icon: faCircleUserLight,
+        iconSolid: faCircleUser,
+      },
+      {
+        link: routes.library.shelves,
+        title: "Shelves",
+        icon: faFoldersLight,
+        iconSolid: faFolder,
+      },
+    ],
+  },
+  {
+    section: "Productivity",
+    items: [
+      {
+        link: routes.library.blogs,
+        title: "Posts",
+        icon: faPenToSquare,
+      },
+      {
+        link: "",
+        title: "Notes",
+        icon: faNotes,
+      },
+      {
+        link: routes.library.canvas,
+        title: "Canvas",
+        icon: faChalkboard,
+      },
+    ],
+  },
+  {
+    section: "Family Hub",
+    items: [
+      {
+        link: "photos",
+        title: "Photo Gallery",
+        icon: faImagesLight,
+        iconSolid: faImages,
+      },
+      {
+        link: "gift-registry",
+        title: "Gift Registry",
+        icon: faGiftLight,
+        iconSolid: faGift,
+      },
+      {
+        link: "rsvp",
+        title: "RSVP Tracker",
+        icon: faClipboardCheckLight,
+        iconSolid: faClipboardCheck,
+      },
+    ],
+  },
+  {
+    section: "Event Rooms",
+    items: [
+      {
+        link: routes.library.rooms,
+        title: "Rooms",
+        icon: faDoorClosedLight,
+        iconSolid: faDoorOpen,
+      },
+    ],
   },
 ];

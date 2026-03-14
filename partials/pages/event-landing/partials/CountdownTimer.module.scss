@@ -1,0 +1,49 @@
+@import "mixins";
+
+.countdown {
+  display: inline-flex;
+  gap: 12px;
+  margin-bottom: 24px;
+
+  @include respond(sm) {
+    gap: 8px;
+  }
+
+  &__box {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 8px 16px;
+    text-align: center;
+    min-width: 72px;
+
+    @include respond(sm) {
+      min-width: 56px;
+      padding: 6px 10px;
+    }
+  }
+
+  &__value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: white;
+    line-height: 1.2;
+
+    @include respond(sm) {
+      font-size: 1.25rem;
+    }
+  }
+
+  &__label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    opacity: 0.9;
+    color: white;
+    letter-spacing: 0.05em;
+
+    @include respond(sm) {
+      font-size: 0.6rem;
+    }
+  }
+}

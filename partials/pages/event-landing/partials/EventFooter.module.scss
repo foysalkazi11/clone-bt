@@ -1,0 +1,168 @@
+@import "mixins";
+
+.footer {
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  color: #d1d5db;
+  margin-top: 48px;
+
+  &__inner {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 48px 24px 24px;
+
+    @include respond(md) {
+      padding: 32px 16px 16px;
+    }
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 32px;
+    border-bottom: 1px solid #374151;
+    margin-bottom: 32px;
+
+    @include respond(sm) {
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--event-secondary, #d2691e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    svg {
+      width: 24px;
+      height: 24px;
+      color: white;
+    }
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  &__tagline {
+    font-size: 0.875rem;
+    color: var(--event-accent, #ffd700);
+    font-style: italic;
+  }
+
+  &__cta {
+    padding: 10px 24px;
+    background: var(--event-accent, #ffd700);
+    color: #111827;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+
+    @include respond(sm) {
+      white-space: normal;
+      width: 100%;
+      text-align: center;
+    }
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid #374151;
+
+    @include respond(md) {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  &__heading {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+
+  &__detail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  &__detailIcon {
+    flex-shrink: 0;
+
+    svg {
+      width: 16px;
+      height: 16px;
+      color: var(--event-accent, #ffd700);
+    }
+  }
+
+  &__powered {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 8px;
+  }
+
+  &__poweredLogo {
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #ff6b35, #ff8c42);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: white;
+  }
+
+  &__bottom {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 16px;
+    font-size: 0.75rem;
+    color: #6b7280;
+
+    @include respond(sm) {
+      flex-direction: column;
+      text-align: center;
+      gap: 4px;
+    }
+  }
+}

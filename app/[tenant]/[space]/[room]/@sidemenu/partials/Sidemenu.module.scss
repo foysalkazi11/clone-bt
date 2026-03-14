@@ -196,6 +196,20 @@ $footerMenuHeight: 3.125rem;
   margin: 0.625rem auto 1.25rem;
 }
 
+.sectionHeader {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--foreground-light, #9ca3af);
+  padding: 0.75rem var(--padding-left) 0.25rem;
+  margin-top: 0.25rem;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
 .countdown {
   background-color: var(--primary);
   color: #fff;
