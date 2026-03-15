@@ -1,0 +1,94 @@
+import { NextResponse } from "next/server";
+import Stripe from "stripe";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+
+interface AttendeeDetail {
+  firstName: string;
+  lastName: string;
+  type: string;
+  city?: string;
+  relationship?: string;
+}
+
+interface CreatePaymentIntentBody {
+  spaceEventId: string;
+  type: "ticket" | "donation";
+  amount: number; // dollars — converted to cents here
+  currency?: string;
+  attendeeName: string;
+  attendeeEmail: string;
+  ticketTierId?: string;
+  donorMessage?: string;
+  selections?: Array<{
+    tierId: string;
+    tierName: string;
+    quantity: number;
+    price: number;
+  }>;
+  attendees?: AttendeeDetail[];
+}
+
+export async function POST(req: Request): Promise<NextResponse> {
+  try {
+    const body: CreatePaymentIntentBody = await req.json();
+    const {
+      spaceEventId,
+      type,
+      amount,
+      currency = "usd",
+      attendeeName,
+      attendeeEmail,
+      ticketTierId,
+      donorMessage,
+      selections,
+      attendees,
+    } = body;
+
+    if (!spaceEventId || !amount || amount <= 0) {
+      return NextResponse.json(
+        { error: "Missing required fields" },
+        { status: 400 },
+      );
+    }
+
+    const amountInCents = Math.round(amount * 100);
+
+    // Build metadata for webhook handler
+    const metadata: Record<string, string> = {
+      spaceEventId,
+      type,
+      attendeeName,
+      attendeeEmail,
+    };
+
+    if (ticketTierId) metadata.ticketTierId = ticketTierId;
+    if (donorMessage) metadata.donorMessage = donorMessage;
+    if (selections) metadata.selections = JSON.stringify(selections);
+    if (attendees) metadata.attendees = JSON.stringify(attendees);
+
+    // Create PaymentIntent — direct mode for now.
+    // When Stripe Connect is wired, add:
+    //   transfer_data: { destination: tenantStripeAccountId },
+    //   application_fee_amount: Math.round(amountInCents * 0.03),
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: amountInCents,
+      currency,
+      metadata,
+      receipt_email: attendeeEmail,
+      automatic_payment_methods: { enabled: true },
+    });
+
+    return NextResponse.json({
+      clientSecret: paymentIntent.client_secret,
+      paymentIntentId: paymentIntent.id,
+    });
+  } catch (err) {
+    console.error("Stripe create-payment-intent error:", err);
+    const message =
+      err instanceof Stripe.errors.StripeError
+        ? err.message
+        : "Payment initialization failed";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

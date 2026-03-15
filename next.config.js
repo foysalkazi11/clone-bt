@@ -100,6 +100,15 @@ const nextConfig = {
   },
   async rewrites() {
     return {
+      // beforeFiles runs before filesystem lookup — ensures event routes
+      // resolve to app/[tenant]/event/[eventId] and are NOT caught by
+      // the afterFiles catch-all that maps /:tenant/:space/:path → room layout
+      beforeFiles: [
+        {
+          source: "/:tenant/event/:path*",
+          destination: "/:tenant/event/:path*",
+        },
+      ],
       afterFiles: [
         {
           source: "/",

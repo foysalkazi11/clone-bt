@@ -417,6 +417,8 @@
     background: var(--primary);
     color: white;
     border-radius: 9999px;
+    user-select: none;
+    touch-action: manipulation;
 
     button {
       background: none;
@@ -427,6 +429,43 @@
       font-size: 0.875rem;
       line-height: 1;
     }
+  }
+
+  &__featureDrag {
+    cursor: grab;
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__featureLabel {
+    cursor: text;
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-style: dotted;
+    }
+  }
+
+  &__featureEditInput {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+    color: white;
+    font-size: 0.75rem;
+    padding: 0;
+    outline: none;
+    width: auto;
+    min-width: 40px;
+    max-width: 160px;
   }
 
   &__actions {

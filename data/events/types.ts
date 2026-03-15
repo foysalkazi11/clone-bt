@@ -129,9 +129,7 @@ export interface EventData {
     final: string;
   };
   accommodation?: {
-    name: string;
-    rate: string;
-    code?: string;
+    description?: string;
     contact?: string;
   };
   relationshipOptions: string[];

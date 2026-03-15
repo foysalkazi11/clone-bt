@@ -12,6 +12,7 @@ import React, { Fragment } from "react";
 import MeetupContextProvider from "context/Meetup.context";
 import PushNotification from "@atomic/atoms/PushNotification.component";
 import NotificationsProvider from "context/Notifications.Context";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import UserRoleAccessProvider from "context/UserRoleAccess.context";
 import {
@@ -34,6 +35,11 @@ const TenantLayout = async ({
   const { tenant } = await params;
   if (!tenant) return <></>;
 
+  // Event landing pages are public — render without tenant providers if needed
+  const headersList = await headers();
+  const pathname = headersList.get("Pathname") || "";
+  const isEventRoute = /^\/[^/]+\/event\//.test(pathname);
+
   const client = await getClient();
   const Meetup = process.env.NEXT_PUBLIC_MEETUP_BUGS_FIX
     ? Fragment
@@ -51,12 +57,19 @@ const TenantLayout = async ({
       result = data.getATenantByTenantIdGlobal;
     } catch (error) {
       console.error("Error fetching tenant data:");
+      // Event routes can render without tenant data (public pages)
+      if (isEventRoute) {
+        return <main>{children}</main>;
+      }
       redirect("/"); // Redirect to an error page
       // return;
     }
   }
 
   if (!result) {
+    if (isEventRoute) {
+      return <main>{children}</main>;
+    }
     return <div>Error: Tenant data not found</div>;
   }
 

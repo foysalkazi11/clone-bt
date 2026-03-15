@@ -1,5 +1,4 @@
 import { formatDistance } from "date-fns";
-import Link from "next/link";
 import React, { Fragment, useMemo, useState } from "react";
 
 import styles from "./List.module.scss";
@@ -14,9 +13,10 @@ import type { SimpleSpaceEvent } from "@type/graphql";
 
 interface EventListProps {
   showForm: () => void;
+  onEditEvent: (event: SimpleSpaceEvent) => void;
 }
 
-const EventList = ({ showForm }: EventListProps) => {
+const EventList = ({ showForm, onEditEvent }: EventListProps) => {
   const { id } = useSpace();
   const { events, loading } = useSpaceEvents(id);
 
@@ -40,24 +40,27 @@ const EventList = ({ showForm }: EventListProps) => {
       <section className={styles.events}>
         {loading && <p style={{ padding: "16px", color: "var(--text-secondary)" }}>Loading events...</p>}
         {events.map((event) => (
-          <Event key={event._id} {...event} />
+          <Event key={event._id} event={event} onEdit={onEditEvent} />
         ))}
       </section>
     </Fragment>
   );
 };
 
-const Event = (props: SimpleSpaceEvent) => {
+interface EventCardProps {
+  event: SimpleSpaceEvent;
+  onEdit: (event: SimpleSpaceEvent) => void;
+}
+
+const Event = ({ event, onEdit }: EventCardProps) => {
   const {
-    _id,
     name,
     description,
     tickets = [],
     createdAtStringType,
     duration,
-  } = props;
+  } = event;
 
-  const { id } = useSpace();
   const ticketRange = useMemo(() => {
     let lowest = Number.MAX_VALUE,
       highest = 0;
@@ -81,9 +84,9 @@ const Event = (props: SimpleSpaceEvent) => {
   }, [createdAtStringType]);
 
   return (
-    <div className={styles.event}>
+    <div className={styles.event} onClick={() => onEdit(event)} style={{ cursor: "pointer" }}>
       <h3>
-        <Link href={`/spaces/${id}/settings/events/?id=${_id}`}>{name}</Link>
+        {name}
         <Options />
       </h3>
       <p>{description}</p>

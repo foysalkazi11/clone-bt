@@ -14,11 +14,14 @@ import { refreshTokensServer, validateTokenServer } from "utils/auth/serverToken
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
-  // Event landing pages — skip middleware entirely, let filesystem route handle it
+  // Event landing pages — skip auth, pass through with required headers
   const eventRouteMatch = pathname.match(/^\/([^/]+)\/event\/([^/]+)$/);
   if (eventRouteMatch) {
     console.log("🎪 Event route detected, passing through:", pathname);
-    return NextResponse.next();
+    const eventResponse = NextResponse.next();
+    eventResponse.headers.set("Pathname", pathname);
+    eventResponse.headers.set("Tenant", eventRouteMatch[1]);
+    return eventResponse;
   }
 
   const response = NextResponse.next();

@@ -46,27 +46,45 @@ const Registration = ({ active }: RegistrationProps) => {
   return (
     <TabContent id="registration" value={active}>
       <div className={styles.form}>
-        {/* Registration Deadlines */}
-        <div className={styles.section}>
-          <h3 className={styles.section__title}>Registration Deadlines</h3>
-          <p className={styles.section__description}>
-            Optionally set deadlines for early bird and final registration.
-          </p>
-          <div className="row">
-            <div className="col-6">
+        {/* Registration Deadlines + Accommodation side by side */}
+        <div className="row">
+          <div className="col-6">
+            <div className={styles.section}>
+              <h3 className={styles.section__title}>Registration Deadlines</h3>
+              <p className={styles.section__description}>
+                Optionally set deadlines for early bird and final registration.
+              </p>
               <Textfield
                 label="Early Bird Deadline"
                 name="registrationDeadlineEarlyBird"
                 type="date"
-                className="mb-4"
+                className="mb-3"
               />
-            </div>
-            <div className="col-6">
               <Textfield
                 label="Final Deadline"
                 name="registrationDeadlineFinal"
                 type="date"
-                className="mb-4"
+                className="mb-3"
+              />
+            </div>
+          </div>
+          <div className="col-6">
+            <div className={styles.section}>
+              <h3 className={styles.section__title}>Accommodation</h3>
+              <p className={styles.section__description}>
+                Optional accommodation info shown on the landing page.
+              </p>
+              <Textarea
+                label="Description"
+                name="accommodation.description"
+                placeholder={"e.g., Fairfield Inn & Suites\n$109/night with code MEEKS2026"}
+                className="mb-3"
+              />
+              <Textfield
+                label="Contact"
+                name="accommodation.contact"
+                placeholder="e.g., Aunt Margaret (555-1234)"
+                className="mb-3"
               />
             </div>
           </div>

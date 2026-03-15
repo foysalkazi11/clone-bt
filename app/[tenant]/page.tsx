@@ -65,7 +65,8 @@ const menuFeatured = [
 type FeaturedTab = "Recent Post" | "Popular Post";
 
 const Space = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const rawParams = props.params ?? {};
+  const params = rawParams instanceof Promise ? use(rawParams) : rawParams;
   const { id: user, existInTenant } = useUser();
   const { theme, toggleTheme } = useTheme();
   const [tabValue, setTabValue] = useState<RecentTab>("Recent Spaces");

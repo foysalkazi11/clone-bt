@@ -8,7 +8,7 @@ import gql from "graphql-tag";
 
 // --- Fragments ---
 
-export const EVENT_TICKET_FRAGMENT = gql(`
+export const EVENT_TICKET_FRAGMENT = gql`
   fragment EventTicketFields on EventTicketType {
     _id
     name
@@ -20,9 +20,9 @@ export const EVENT_TICKET_FRAGMENT = gql(`
       name
     }
   }
-`);
+`;
 
-export const SIMPLE_EVENT_FRAGMENT = gql(`
+export const SIMPLE_EVENT_FRAGMENT = gql`
   fragment SimpleEvent on SimpleSpaceEvent {
     _id
     name
@@ -41,7 +41,7 @@ export const SIMPLE_EVENT_FRAGMENT = gql(`
       rooms
     }
   }
-`);
+`;
 
 /**
  * Full SpaceEvent fragment — queries ALL fields including proposed extensions.
@@ -52,7 +52,7 @@ export const SIMPLE_EVENT_FRAGMENT = gql(`
  * Until then, the codegen will only include fields the backend actually exposes.
  * The mapper in utils/events/mapSpaceEvent.ts handles the gap.
  */
-export const SPACE_EVENT_FRAGMENT = gql(`
+export const SPACE_EVENT_FRAGMENT = gql`
   fragment SpaceEvent on SpaceEvent {
     _id
     name
@@ -66,54 +66,60 @@ export const SPACE_EVENT_FRAGMENT = gql(`
       ...EventTicketFields
     }
   }
-`);
+  ${EVENT_TICKET_FRAGMENT}
+`;
 
 // --- Queries ---
 
-export const GET_SPACE_EVENT = gql(`
+export const GET_SPACE_EVENT = gql`
   query GetASpaceEvent($spaceEventId: ID!) {
     getASpaceEvent(spaceEventId: $spaceEventId) {
       ...SpaceEvent
     }
   }
-`);
+  ${SPACE_EVENT_FRAGMENT}
+`;
 
-export const GET_ALL_SPACE_EVENTS = gql(`
+export const GET_ALL_SPACE_EVENTS = gql`
   query GetAllSpaceEventsForASpace($spaceId: ID!) {
     getAllSpaceEventsForASpace(spaceId: $spaceId) {
       ...SimpleEvent
     }
   }
-`);
+  ${SIMPLE_EVENT_FRAGMENT}
+`;
 
-export const GET_MY_SPACE_EVENTS = gql(`
+export const GET_MY_SPACE_EVENTS = gql`
   query GetMySpaceEvents {
     getMySpaceEvents {
       ...SimpleEvent
     }
   }
-`);
+  ${SIMPLE_EVENT_FRAGMENT}
+`;
 
-export const GET_SPACE_EVENT_SUGGESTIONS = gql(`
+export const GET_SPACE_EVENT_SUGGESTIONS = gql`
   query GetAllSpaceEventSuggestions {
     getAllSpaceEventSuggestions {
       ...SimpleEvent
     }
   }
-`);
+  ${SIMPLE_EVENT_FRAGMENT}
+`;
 
 // --- Mutations ---
 
-export const EDIT_SPACE_EVENT = gql(`
+export const EDIT_SPACE_EVENT = gql`
   mutation EditASpaceEvent($input: EditSpaceEvent!) {
     editASpaceEvent(input: $input) {
       ...SimpleEvent
     }
   }
-`);
+  ${SIMPLE_EVENT_FRAGMENT}
+`;
 
-export const DELETE_SPACE_EVENT = gql(`
+export const DELETE_SPACE_EVENT = gql`
   mutation DeleteSpaceEvent($spaceEventId: ID!) {
     deleteSpaceEvent(spaceEventId: $spaceEventId)
   }
-`);
+`;

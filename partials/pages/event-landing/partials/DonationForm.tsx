@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import EventCheckout from "@atomic/organism/EventCheckout/EventCheckout.component";
 import styles from "./DonationForm.module.scss";
 
 interface DonationFormProps {
+  eventId: string;
   eventName: string;
   onBack: () => void;
+  onPaymentSuccess?: () => void;
 }
 
 const PRESET_AMOUNTS = [25, 50, 100, 250, 500];
 
-const DonationForm = ({ eventName, onBack }: DonationFormProps): React.ReactElement => {
+const DonationForm = ({ eventId, eventName, onBack, onPaymentSuccess }: DonationFormProps): React.ReactElement => {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(100);
   const [customAmount, setCustomAmount] = useState("");
   const [isCustom, setIsCustom] = useState(false);
@@ -20,6 +23,7 @@ const DonationForm = ({ eventName, onBack }: DonationFormProps): React.ReactElem
   const [message, setMessage] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(false);
 
   const activeAmount = isCustom ? Number(customAmount) || 0 : selectedAmount || 0;
 
@@ -37,7 +41,7 @@ const DonationForm = ({ eventName, onBack }: DonationFormProps): React.ReactElem
   const handleSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
     if (activeAmount <= 0) return;
-    setSubmitted(true);
+    setShowCheckout(true);
   };
 
   if (submitted) {
@@ -185,6 +189,22 @@ const DonationForm = ({ eventName, onBack }: DonationFormProps): React.ReactElem
           Donate ${activeAmount > 0 ? activeAmount.toLocaleString() : "0"}
         </button>
       </form>
+
+      <EventCheckout
+        isOpen={showCheckout}
+        spaceEventId={eventId}
+        type="donation"
+        donationAmount={activeAmount}
+        donorName={isAnonymous ? "Anonymous" : `${firstName} ${lastName}`}
+        donorEmail={email}
+        donorMessage={message || undefined}
+        onClose={() => setShowCheckout(false)}
+        onSuccess={() => {
+          setShowCheckout(false);
+          setSubmitted(true);
+          onPaymentSuccess?.();
+        }}
+      />
     </div>
   );
 };
