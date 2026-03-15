@@ -101,6 +101,8 @@ export type AccessLevel = "public" | "code" | "registered";
 export interface TabAccessConfig {
   attendees: AccessLevel;
   donors: AccessLevel;
+  schedule?: AccessLevel;
+  shop?: AccessLevel;
 }
 
 export interface EventData {

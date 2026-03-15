@@ -62,7 +62,11 @@
       "Bash(git checkout:*)",
       "Bash(git pull:*)",
       "Bash(git stash:*)",
-      "Bash(yarn add:*)"
+      "Bash(yarn add:*)",
+      "Bash(git fetch:*)",
+      "Bash(yarn build:*)",
+      "Bash(xargs grep:*)",
+      "Bash(find /c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/[room]/settings/\\\\\\(space\\\\\\)/events/partials/form -name \"*.component.tsx\")"
     ]
   }
 }

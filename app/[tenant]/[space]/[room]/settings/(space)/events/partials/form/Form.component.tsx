@@ -10,8 +10,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { TEvent, eventSchema, eventDefault } from "./Form.schema";
 import { useEditSpaceEvent } from "hooks/api/useEvent";
 import { useSpace } from "context/Space.context";
-import { saveEventConfig, loadEventConfig } from "utils/eventConfig";
+import { saveEventConfig, loadEventConfig, eventDataToConfig } from "utils/eventConfig";
 import type { EventLandingConfig } from "utils/eventConfig";
+import { getEventData } from "data/events/meeks-reunion";
 import type { SimpleSpaceEvent } from "@type/graphql";
 
 import Details from "./details/Details.component";
@@ -53,6 +54,8 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     if (m.tabAccess) {
       if (m.tabAccess.attendees) values.tabAccessAttendees = m.tabAccess.attendees as TEvent["tabAccessAttendees"];
       if (m.tabAccess.donors) values.tabAccessDonors = m.tabAccess.donors as TEvent["tabAccessDonors"];
+      if (m.tabAccess.schedule) values.tabAccessSchedule = m.tabAccess.schedule as TEvent["tabAccessSchedule"];
+      if (m.tabAccess.shop) values.tabAccessShop = m.tabAccess.shop as TEvent["tabAccessShop"];
     }
   }
   const mon = config.monetize;
@@ -141,10 +144,23 @@ const EventForm = ({ hideForm, event }: EventFormProps) => {
   const { handleCreateEvent, handleEditEvent, loading } = useEditSpaceEvent();
   const isEditing = !!event;
 
-  // Build initial values: GraphQL event data → localStorage overrides → defaults
-  const savedConfig = typeof window !== "undefined"
-    ? loadEventConfig(space.slug || space._id)
-    : null;
+  // Build initial values: localStorage → seed from mock → defaults
+  let savedConfig: EventLandingConfig | null = null;
+  if (typeof window !== "undefined") {
+    const eventId = space.slug || space._id;
+    savedConfig = loadEventConfig(eventId);
+
+    // Seed-on-first-load: if no localStorage config and no GraphQL event,
+    // populate from mock/template data so form is never empty
+    if (!savedConfig && !event) {
+      const seedData = getEventData(eventId) || getEventData("meeks-reunion-2026");
+      if (seedData) {
+        const seedConfig = eventDataToConfig(seedData);
+        saveEventConfig(eventId, seedConfig);
+        savedConfig = seedConfig;
+      }
+    }
+  }
 
   const eventToFormValues = (ev: SimpleSpaceEvent): Partial<TEvent> => ({
     name: ev.name || "",
@@ -219,6 +235,8 @@ const EventForm = ({ hideForm, event }: EventFormProps) => {
           tabAccess: {
             attendees: watchedValues.tabAccessAttendees,
             donors: watchedValues.tabAccessDonors,
+            schedule: watchedValues.tabAccessSchedule,
+            shop: watchedValues.tabAccessShop,
           },
         },
         monetize: {

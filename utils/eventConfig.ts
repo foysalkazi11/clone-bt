@@ -121,6 +121,59 @@ export function resolveStatToken(
   }
 }
 
+/**
+ * Convert EventData → EventLandingConfig.
+ * Used to seed localStorage from mock/template data on first form load.
+ */
+export function eventDataToConfig(data: EventData): EventLandingConfig {
+  return {
+    market: {
+      eventName: data.name,
+      tagline: data.tagline,
+      badge: data.badge,
+      shortLocation: data.shortLocation,
+      heroImage: data.heroImage,
+      theme: data.theme,
+      stats: data.stats.map((s) => ({
+        label: String(s.label),
+        value: String(s.value),
+      })),
+      tabAccess: data.tabAccess,
+    },
+    monetize: {
+      ticketTiers: data.ticketTiers,
+      donationsEnabled: true,
+      showDonorAmounts: data.showDonorAmounts,
+    },
+    details: {
+      startDate: data.dates.start,
+      endDate: data.dates.end,
+      locations: data.locations,
+      accommodation: data.accommodation,
+      schedule: data.schedule.map((day) => ({
+        day: day.day,
+        date: day.date,
+        title: day.title,
+        emoji: day.emoji || "",
+        color: day.color,
+        activities: day.activities.map((a) => ({
+          timeRange: a.timeRange,
+          durationLabel: a.durationLabel,
+          title: a.title,
+          description: a.description,
+          locationName: a.location?.name || "",
+          features: a.features || [],
+          whatToBring: a.whatToBring || [],
+        })),
+      })),
+      importantInfo: data.importantInfo,
+      registrationDeadlines: data.registrationDeadlines,
+      accessCode: data.accessCode,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 const STORAGE_KEY_PREFIX = "bigtopa_event_config_";
 
 function getStorageKey(eventId: string): string {
