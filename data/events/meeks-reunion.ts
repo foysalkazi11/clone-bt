@@ -1,4 +1,5 @@
 import type { EventData } from "./types";
+import { DEFAULT_FORM_FIELDS } from "./types";
 
 export const MEEKS_REUNION: EventData = {
   id: "meeks-reunion-2026",
@@ -367,6 +368,14 @@ export const MEEKS_REUNION: EventData = {
     },
   ],
 
+  // ── Donation Tiers ──────────────────────────────────────────────
+  donationTiers: [
+    { id: "dt1", name: "Legacy Donors", emoji: "🏆", minAmount: 250, description: "Cornerstone supporters of our family legacy", color: "#fef9c3" },
+    { id: "dt2", name: "Champions", emoji: "⭐", minAmount: 100, description: "Champions of our family reunion", color: "#f3e8ff" },
+    { id: "dt3", name: "Friends", emoji: "💙", minAmount: 50, description: "", color: "#eff6ff" },
+    { id: "dt4", name: "Supporters", emoji: "🤝", minAmount: 25, description: "", color: "#fef3c7" },
+  ],
+
   // ── Donors ────────────────────────────────────────────────────
   donors: [
     {
@@ -520,12 +529,18 @@ export const MEEKS_REUNION: EventData = {
     },
   ],
 
-  // ── Form Options ──────────────────────────────────────────────
+  // ── Form Fields (drives dynamic registration form) ────────────
+  formFields: DEFAULT_FORM_FIELDS,
+
+  // ── Legacy Form Options (kept for backward compat) ──────────
   relationshipOptions: [
     "Member",
     "Guest",
   ],
   tshirtSizes: ["YS", "YM", "YL", "S", "M", "L", "XL", "2XL", "3XL"],
+  whatsIncluded: ["All meals", "T-shirt & photo book", "All activities"],
+  contactEmail: "events@meeksfamily.com",
+  contactPhone: "1 (888) 555-1234",
 
   // ── Access Control ────────────────────────────────────────────
   accessCode: "MFR2026",

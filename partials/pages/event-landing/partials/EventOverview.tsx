@@ -52,14 +52,16 @@ const EventOverview = ({ event, onViewTickets }: EventOverviewProps): React.Reac
               <div className={styles.overview__label}>Total Registered</div>
               <div className="text-lg font-bold text-green-600">{totalRegistered} Attendees</div>
             </div>
-            <div>
-              <div className={styles.overview__label}>What&apos;s Included</div>
-              <div className="text-sm text-gray-700 space-y-1">
-                <div>✓ All meals</div>
-                <div>✓ T-shirt &amp; photo book</div>
-                <div>✓ All activities</div>
+            {event.whatsIncluded && event.whatsIncluded.length > 0 && (
+              <div>
+                <div className={styles.overview__label}>What&apos;s Included</div>
+                <div className="text-sm text-gray-700 space-y-1">
+                  {event.whatsIncluded.map((item, i) => (
+                    <div key={i}>✓ {item}</div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -108,8 +110,16 @@ const EventOverview = ({ event, onViewTickets }: EventOverviewProps): React.Reac
                 <div className="text-sm text-gray-700 mb-3">
                   {day.activities[0]?.timeRange}
                 </div>
-                <div className="text-sm text-gray-600 mb-3">
-                  {day.activities[0]?.description.slice(0, 100)}...
+                <div
+                  className="text-sm text-gray-600 mb-3"
+                  style={{
+                    display: "-webkit-box",
+                    WebkitLineClamp: 3,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}
+                >
+                  {day.activities[0]?.description}
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {day.activities[0]?.features?.slice(0, 3).map((f) => (

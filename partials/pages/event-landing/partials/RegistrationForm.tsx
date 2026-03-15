@@ -1,66 +1,100 @@
 "use client";
 
+import { useMemo } from "react";
 import { useForm, useFieldArray, FormProvider, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import type { TicketSelection } from "data/events/types";
+import type { TicketSelection, FormField } from "data/events/types";
 import styles from "./RegistrationForm.module.scss";
 
-// ── Schema ──────────────────────────────────────────────────────
+// ── Key mapping ────────────────────────────────────────────────
+// Converts field labels to stable camelCase keys.
+// Known labels map to legacy keys for EventCheckout backward compatibility.
 
-const attendeeSchema = z.object({
-  type: z.string().min(1, "Ticket type is required"),
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
-  city: z.string().min(1, "City is required"),
-  relationship: z.string().min(1, "Relationship is required"),
-  tshirtSize: z.string().min(1, "T-shirt size is required"),
-});
+const KNOWN_KEYS: Record<string, string> = {
+  "First Name": "firstName",
+  "Last Name": "lastName",
+  "City, State": "city",
+  "Relationship": "relationship",
+  "T-shirt Size": "tshirtSize",
+};
 
-const registrationSchema = z.object({
-  payer: z.object({
-    firstName: z.string().min(1, "First name is required"),
-    lastName: z.string().min(1, "Last name is required"),
-    email: z.string().email("Valid email is required"),
-    phone: z.string().min(10, "Valid phone number is required"),
-  }),
-  attendees: z.array(attendeeSchema).min(1, "At least one attendee is required"),
-});
+function fieldToKey(label: string): string {
+  if (KNOWN_KEYS[label]) return KNOWN_KEYS[label];
+  return label
+    .replace(/[^a-zA-Z0-9\s]/g, "")
+    .split(/\s+/)
+    .map((w, i) =>
+      i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(),
+    )
+    .join("");
+}
 
-type RegistrationFormData = z.infer<typeof registrationSchema>;
+// ── Dynamic schema builder ─────────────────────────────────────
+
+function buildSchema(fields: FormField[]): z.ZodObject<Record<string, z.ZodTypeAny>> {
+  const shape: Record<string, z.ZodTypeAny> = {
+    type: z.string().min(1, "Ticket type is required"),
+  };
+  for (const field of fields) {
+    const key = fieldToKey(field.label);
+    shape[key] = field.required
+      ? z.string().min(1, `${field.label} is required`)
+      : z.string();
+  }
+  return z.object(shape);
+}
 
 // ── Props ───────────────────────────────────────────────────────
 
 interface RegistrationFormProps {
   selections: TicketSelection[];
-  relationshipOptions: string[];
-  tshirtSizes: string[];
+  formFields: FormField[];
   onBack: () => void;
   onSubmit: (data: RegistrationFormData) => void;
+}
+
+interface RegistrationFormData {
+  payer: { firstName: string; lastName: string; email: string; phone: string };
+  attendees: Record<string, string>[];
 }
 
 // ── Component ───────────────────────────────────────────────────
 
 const RegistrationForm = ({
   selections,
-  relationshipOptions,
-  tshirtSizes,
+  formFields,
   onBack,
   onSubmit,
 }: RegistrationFormProps): React.ReactElement => {
-  // Build default attendee rows from ticket selections
-  const defaultAttendees = selections.flatMap((sel) =>
-    Array.from({ length: sel.quantity }, () => ({
-      type: sel.tierName,
-      firstName: "",
-      lastName: "",
-      city: "",
-      relationship: "",
-      tshirtSize: "",
-    }))
-  );
+  // Build zod schema from formFields
+  const registrationSchema = useMemo(() => {
+    const attendeeSchema = buildSchema(formFields);
+    return z.object({
+      payer: z.object({
+        firstName: z.string().min(1, "First name is required"),
+        lastName: z.string().min(1, "Last name is required"),
+        email: z.string().email("Valid email is required"),
+        phone: z.string().min(10, "Valid phone number is required"),
+      }),
+      attendees: z.array(attendeeSchema).min(1, "At least one attendee is required"),
+    });
+  }, [formFields]);
 
-  const methods = useForm<RegistrationFormData>({
+  // Build default attendee rows from ticket selections
+  const defaultAttendees = useMemo(() => {
+    return selections.flatMap((sel) =>
+      Array.from({ length: sel.quantity }, () => {
+        const row: Record<string, string> = { type: sel.tierName };
+        for (const field of formFields) {
+          row[fieldToKey(field.label)] = "";
+        }
+        return row;
+      }),
+    );
+  }, [selections, formFields]);
+
+  const methods = useForm({
     resolver: zodResolver(registrationSchema),
     defaultValues: {
       payer: { firstName: "", lastName: "", email: "", phone: "" },
@@ -82,6 +116,9 @@ const RegistrationForm = ({
 
   const typeOptions = selections.map((s) => s.tierName);
 
+  // Dynamic grid columns: ticket type (110px) + one column per form field
+  const gridColumns = `110px ${formFields.map(() => "1fr").join(" ")}`;
+
   return (
     <FormProvider {...methods}>
       <form
@@ -95,7 +132,7 @@ const RegistrationForm = ({
           className={styles.form__backBtn}
           onClick={onBack}
         >
-          ← Back to Calculator
+          &larr; Back to Calculator
         </button>
 
         {/* Payer Details */}
@@ -157,7 +194,11 @@ const RegistrationForm = ({
 
           {fields.map((field, index) => (
             <div key={field.id} className={styles.form__attendeeRow}>
-              <div className={styles.form__attendeeGrid}>
+              <div
+                className={styles.form__attendeeGrid}
+                style={{ gridTemplateColumns: gridColumns }}
+              >
+                {/* Ticket type — always first */}
                 <div className={styles.form__field}>
                   <select
                     {...register(`attendees.${index}.type` as const)}
@@ -169,73 +210,70 @@ const RegistrationForm = ({
                       <option key={t} value={t}>{t}</option>
                     ))}
                   </select>
-                  {errors.attendees?.[index]?.type && (
-                    <span className={styles.form__error}>{(errors.attendees?.[index]?.type as FieldError)?.message}</span>
+                  {(errors.attendees?.[index] as Record<string, FieldError> | undefined)?.type && (
+                    <span className={styles.form__error}>
+                      {(errors.attendees?.[index] as Record<string, FieldError>).type.message}
+                    </span>
                   )}
                 </div>
-                <div className={styles.form__field}>
-                  <input
-                    {...register(`attendees.${index}.firstName` as const)}
-                    placeholder="First Name"
-                    className={styles.form__input}
-                    aria-label="Attendee First Name"
-                  />
-                  {errors.attendees?.[index]?.firstName && (
-                    <span className={styles.form__error}>{(errors.attendees?.[index]?.firstName as FieldError)?.message}</span>
-                  )}
-                </div>
-                <div className={styles.form__field}>
-                  <input
-                    {...register(`attendees.${index}.lastName` as const)}
-                    placeholder="Last Name"
-                    className={styles.form__input}
-                    aria-label="Attendee Last Name"
-                  />
-                  {errors.attendees?.[index]?.lastName && (
-                    <span className={styles.form__error}>{(errors.attendees?.[index]?.lastName as FieldError)?.message}</span>
-                  )}
-                </div>
-                <div className={styles.form__field}>
-                  <input
-                    {...register(`attendees.${index}.city` as const)}
-                    placeholder="City, State"
-                    className={styles.form__input}
-                    aria-label="City"
-                  />
-                  {errors.attendees?.[index]?.city && (
-                    <span className={styles.form__error}>{(errors.attendees?.[index]?.city as FieldError)?.message}</span>
-                  )}
-                </div>
-                <div className={styles.form__field}>
-                  <select
-                    {...register(`attendees.${index}.relationship` as const)}
-                    className={styles.form__select}
-                    aria-label="Relationship"
-                  >
-                    <option value="">Relationship</option>
-                    {relationshipOptions.map((r) => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
-                  {errors.attendees?.[index]?.relationship && (
-                    <span className={styles.form__error}>{(errors.attendees?.[index]?.relationship as FieldError)?.message}</span>
-                  )}
-                </div>
-                <div className={styles.form__field}>
-                  <select
-                    {...register(`attendees.${index}.tshirtSize` as const)}
-                    className={styles.form__select}
-                    aria-label="T-shirt Size"
-                  >
-                    <option value="">T-shirt sizes</option>
-                    {tshirtSizes.map((s) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                  {errors.attendees?.[index]?.tshirtSize && (
-                    <span className={styles.form__error}>{(errors.attendees?.[index]?.tshirtSize as FieldError)?.message}</span>
-                  )}
-                </div>
+
+                {/* Dynamic fields from formFields config */}
+                {formFields.map((ff) => {
+                  const key = fieldToKey(ff.label);
+                  const fieldError = (errors.attendees?.[index] as Record<string, FieldError> | undefined)?.[key];
+
+                  if (ff.type === "Dropdown") {
+                    return (
+                      <div key={key} className={styles.form__field}>
+                        <select
+                          {...register(`attendees.${index}.${key}` as const)}
+                          className={styles.form__select}
+                          aria-label={ff.label}
+                        >
+                          <option value="">{ff.label}</option>
+                          {ff.options.map((opt) => (
+                            <option key={opt.option} value={opt.option}>{opt.option}</option>
+                          ))}
+                        </select>
+                        {fieldError && (
+                          <span className={styles.form__error}>{fieldError.message}</span>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  if (ff.type === "Long Textfield") {
+                    return (
+                      <div key={key} className={styles.form__field}>
+                        <textarea
+                          {...register(`attendees.${index}.${key}` as const)}
+                          placeholder={ff.label}
+                          className={styles.form__input}
+                          aria-label={ff.label}
+                          rows={2}
+                        />
+                        {fieldError && (
+                          <span className={styles.form__error}>{fieldError.message}</span>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  // Short Textfield (default)
+                  return (
+                    <div key={key} className={styles.form__field}>
+                      <input
+                        {...register(`attendees.${index}.${key}` as const)}
+                        placeholder={ff.label}
+                        className={styles.form__input}
+                        aria-label={ff.label}
+                      />
+                      {fieldError && (
+                        <span className={styles.form__error}>{fieldError.message}</span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
               {fields.length > 1 && (
                 <button
@@ -254,16 +292,13 @@ const RegistrationForm = ({
           <button
             type="button"
             className={styles.form__addBtn}
-            onClick={() =>
-              append({
-                type: typeOptions[0] || "",
-                firstName: "",
-                lastName: "",
-                city: "",
-                relationship: "",
-                tshirtSize: "",
-              })
-            }
+            onClick={() => {
+              const row: Record<string, string> = { type: typeOptions[0] || "" };
+              for (const ff of formFields) {
+                row[fieldToKey(ff.label)] = "";
+              }
+              append(row);
+            }}
           >
             + ADD
           </button>

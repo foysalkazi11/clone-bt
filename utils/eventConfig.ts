@@ -11,6 +11,8 @@ import type {
   EventTheme,
   EventStats,
   TicketTier,
+  DonationTier,
+  ShopItem,
   TabAccessConfig,
 } from "data/events/types";
 
@@ -29,11 +31,15 @@ export interface MarketConfig {
     ogImage?: string;
   };
   tabAccess?: Partial<TabAccessConfig>;
+  whatsIncluded?: string[];
+  contactEmail?: string;
+  contactPhone?: string;
 }
 
 // --- Monetize Settings Config ---
 export interface MonetizeConfig {
   ticketTiers?: TicketTier[];
+  donationTiers?: DonationTier[];
   donationsEnabled?: boolean;
   showDonorAmounts?: boolean;
   donorMessages?: boolean;
@@ -45,6 +51,7 @@ export interface DetailsConfig {
   description?: string;
   startDate?: string; // ISO date string
   endDate?: string;   // ISO date string
+  enterEventDate?: string; // ISO date string — when virtual/hybrid attendees can enter
   locations?: { name: string; address: string; directionsUrl?: string }[];
   accommodation?: { description?: string; contact?: string };
   schedule?: {
@@ -61,12 +68,16 @@ export interface DetailsConfig {
       locationName?: string;
       features?: string[];
       whatToBring?: string[];
+      subSchedule?: { time: string; title: string }[];
     }[];
   }[];
   importantInfo?: { title: string; content: string; type: "info" | "success" | "warning" }[];
   registrationDeadlines?: { earlyBird?: string; final?: string };
   accessCode?: string;
-  formFields?: { type: string; label: string; required: boolean; options: { option: string }[] }[];
+  formFields?: { type: "Short Textfield" | "Long Textfield" | "Dropdown"; label: string; required: boolean; options: { option: string }[] }[];
+  shopItems?: ShopItem[];
+  relationshipOptions?: string[];
+  tshirtSizes?: string[];
 }
 
 // --- Combined Config ---
@@ -139,9 +150,13 @@ export function eventDataToConfig(data: EventData): EventLandingConfig {
         value: String(s.value),
       })),
       tabAccess: data.tabAccess,
+      whatsIncluded: data.whatsIncluded,
+      contactEmail: data.contactEmail,
+      contactPhone: data.contactPhone,
     },
     monetize: {
       ticketTiers: data.ticketTiers,
+      donationTiers: data.donationTiers || [],
       donationsEnabled: true,
       showDonorAmounts: data.showDonorAmounts,
     },
@@ -164,11 +179,16 @@ export function eventDataToConfig(data: EventData): EventLandingConfig {
           locationName: a.location?.name || "",
           features: a.features || [],
           whatToBring: a.whatToBring || [],
+          subSchedule: a.subSchedule?.map((s) => ({ time: s.time, title: s.title })) || [],
         })),
       })),
       importantInfo: data.importantInfo,
       registrationDeadlines: data.registrationDeadlines,
       accessCode: data.accessCode,
+      formFields: data.formFields,
+      shopItems: data.shopItems,
+      relationshipOptions: data.relationshipOptions,
+      tshirtSizes: data.tshirtSizes,
     },
     updatedAt: new Date().toISOString(),
   };
@@ -291,6 +311,9 @@ export function applyConfigToEvent(
     if (m.tabAccess) {
       merged.tabAccess = { ...merged.tabAccess, ...m.tabAccess };
     }
+    if (m.whatsIncluded && m.whatsIncluded.length > 0) merged.whatsIncluded = m.whatsIncluded;
+    if (m.contactEmail) merged.contactEmail = m.contactEmail;
+    if (m.contactPhone) merged.contactPhone = m.contactPhone;
   }
 
   // Monetize overrides
@@ -298,6 +321,9 @@ export function applyConfigToEvent(
     const mon = config.monetize;
     if (mon.ticketTiers && mon.ticketTiers.length > 0) {
       merged.ticketTiers = mon.ticketTiers;
+    }
+    if (mon.donationTiers && mon.donationTiers.length > 0) {
+      merged.donationTiers = mon.donationTiers;
     }
     if (mon.showDonorAmounts !== undefined) {
       merged.showDonorAmounts = mon.showDonorAmounts;
@@ -307,6 +333,8 @@ export function applyConfigToEvent(
   // Details overrides (from consolidated event form)
   if (config.details) {
     const d = config.details;
+    if (d.eventType) merged.eventType = d.eventType;
+    if (d.enterEventDate) merged.enterEventDate = d.enterEventDate;
     if (d.description) merged.tagline = merged.tagline; // description used elsewhere
     if (d.startDate || d.endDate) {
       merged.dates = {
@@ -336,13 +364,22 @@ export function applyConfigToEvent(
       merged.schedule = d.schedule.map((day) => ({
         ...day,
         emoji: day.emoji || "",
-        activities: day.activities.map((a) => ({
-          ...a,
-          durationLabel: a.durationLabel || "",
-          description: a.description || "",
-          features: a.features || [],
-          whatToBring: a.whatToBring || [],
-        })),
+        activities: day.activities.map((a) => {
+          // Resolve locationName → full location object from event locations
+          const resolvedLocation = a.locationName
+            ? merged.locations.find((l) => l.name === a.locationName) || undefined
+            : undefined;
+
+          return {
+            ...a,
+            durationLabel: a.durationLabel || "",
+            description: a.description || "",
+            location: resolvedLocation,
+            features: a.features || [],
+            whatToBring: a.whatToBring || [],
+            subSchedule: a.subSchedule || [],
+          };
+        }),
       }));
     }
     if (d.importantInfo && d.importantInfo.length > 0) merged.importantInfo = d.importantInfo;
@@ -372,6 +409,10 @@ export function applyConfigToEvent(
       }
     }
     if (d.accessCode !== undefined) merged.accessCode = d.accessCode;
+    if (d.formFields && d.formFields.length > 0) merged.formFields = d.formFields;
+    if (d.shopItems && d.shopItems.length > 0) merged.shopItems = d.shopItems;
+    if (d.relationshipOptions && d.relationshipOptions.length > 0) merged.relationshipOptions = d.relationshipOptions;
+    if (d.tshirtSizes && d.tshirtSizes.length > 0) merged.tshirtSizes = d.tshirtSizes;
   }
 
   return merged;

@@ -23,7 +23,7 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { type TEvent, type TTicketTier, ticketTierDefault } from "../Form.schema";
+import { type TEvent, type TTicketTier, ticketTierDefault, type TDonationTier, donationTierDefault } from "../Form.schema";
 import styles from "../EventForm.module.scss";
 
 // --- Sortable Feature Chip ---
@@ -117,6 +117,14 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
   const { fields, append, remove, update } = useFieldArray<TEvent, "ticketTiers">({
     name: "ticketTiers",
   });
+  const {
+    fields: donationFields,
+    append: appendDonation,
+    remove: removeDonation,
+    update: updateDonation,
+  } = useFieldArray<TEvent, "donationTiers">({
+    name: "donationTiers",
+  });
   const eventType = watch("eventType");
   const donationsEnabled = watch("donationsEnabled");
   const showDonorAmounts = watch("showDonorAmounts");
@@ -124,6 +132,11 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
 
   const [showTierForm, setShowTierForm] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+
+  // Donation tier form state
+  const [showDonationTierForm, setShowDonationTierForm] = useState(false);
+  const [editingDonationIndex, setEditingDonationIndex] = useState<number | null>(null);
+  const [donationDraft, setDonationDraft] = useState<TDonationTier>({ ...donationTierDefault });
 
   // Local tier form state
   const [tierDraft, setTierDraft] = useState<TTicketTier>({ ...ticketTierDefault });
@@ -537,6 +550,171 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
               />
             </div>
           </div>
+        </div>
+
+        {/* Donation Tiers */}
+        <div className={styles.section}>
+          <h3 className={styles.section__title}>Donation Tiers</h3>
+          <p className={styles.section__description}>
+            Group donors into tiers based on donation amount. Donors are displayed under the highest tier they qualify for.
+          </p>
+
+          {donationFields.length > 0 && (
+            <div className={styles.tierList}>
+              {donationFields.map((tier, index) => (
+                <div key={tier.id} className={styles.tierCard}>
+                  <div
+                    className={styles.tierCard__accent}
+                    style={{ backgroundColor: tier.color }}
+                  />
+                  <div className={styles.tierCard__body}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ fontSize: "1.25rem" }}>{tier.emoji}</span>
+                      <span className={styles.tierCard__name}>{tier.name}</span>
+                      <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+                        (${tier.minAmount}+)
+                      </span>
+                    </div>
+                    {tier.description && (
+                      <div className={styles.tierCard__meta}>
+                        <span>{tier.description}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className={styles.tierCard__actions}>
+                    <IconButton
+                      icon={faPen}
+                      size={28}
+                      iconSize={14}
+                      onClick={() => {
+                        setDonationDraft({ ...tier });
+                        setEditingDonationIndex(index);
+                        setShowDonationTierForm(true);
+                      }}
+                    />
+                    <IconButton
+                      icon={faTrash}
+                      size={28}
+                      iconSize={14}
+                      onClick={() => removeDonation(index)}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {showDonationTierForm ? (
+            <div className={styles.tierForm}>
+              <div className={styles.tierForm__header}>
+                <h4>{editingDonationIndex !== null ? "Edit Donation Tier" : "New Donation Tier"}</h4>
+              </div>
+              <div className={styles.tierForm__row}>
+                <div style={{ flex: 1 }}>
+                  <label className={styles.section__label}>Tier Name</label>
+                  <input
+                    type="text"
+                    value={donationDraft.name}
+                    onChange={(e) => setDonationDraft((p) => ({ ...p, name: e.target.value }))}
+                    placeholder="e.g., Legacy Donors"
+                    className={styles.featureInput__field}
+                    style={{ width: "100%", padding: "10px 12px" }}
+                  />
+                </div>
+                <div style={{ width: "80px" }}>
+                  <label className={styles.section__label}>Emoji</label>
+                  <input
+                    type="text"
+                    value={donationDraft.emoji}
+                    onChange={(e) => setDonationDraft((p) => ({ ...p, emoji: e.target.value }))}
+                    className={styles.featureInput__field}
+                    style={{ width: "100%", padding: "10px 12px", textAlign: "center" }}
+                  />
+                </div>
+              </div>
+              <div className={styles.tierForm__row} style={{ marginTop: "12px" }}>
+                <div style={{ flex: 1 }}>
+                  <label className={styles.section__label}>Minimum Amount ($)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={donationDraft.minAmount}
+                    onChange={(e) =>
+                      setDonationDraft((p) => ({ ...p, minAmount: Number(e.target.value) || 0 }))
+                    }
+                    className={styles.featureInput__field}
+                    style={{ width: "100%", padding: "10px 12px" }}
+                  />
+                </div>
+                <div style={{ display: "flex", alignItems: "flex-end", gap: "8px", paddingBottom: "4px" }}>
+                  <input
+                    type="color"
+                    value={donationDraft.color}
+                    onChange={(e) =>
+                      setDonationDraft((p) => ({ ...p, color: e.target.value }))
+                    }
+                    style={{ width: "36px", height: "36px", border: "none", cursor: "pointer" }}
+                  />
+                  <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+                    Tier Color
+                  </span>
+                </div>
+              </div>
+              <div className="mb-3" style={{ marginTop: "12px" }}>
+                <label className={styles.section__label}>Description (optional)</label>
+                <input
+                  type="text"
+                  value={donationDraft.description}
+                  onChange={(e) =>
+                    setDonationDraft((p) => ({ ...p, description: e.target.value }))
+                  }
+                  placeholder="e.g., Cornerstone supporters of our family legacy"
+                  className={styles.featureInput__field}
+                  style={{ width: "100%", padding: "10px 12px" }}
+                />
+              </div>
+              <div className={styles.tierForm__actions}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!donationDraft.name) return;
+                    if (editingDonationIndex !== null) {
+                      updateDonation(editingDonationIndex, donationDraft);
+                    } else {
+                      appendDonation({ ...donationDraft, id: `dt-${Date.now()}` });
+                    }
+                    setShowDonationTierForm(false);
+                    setEditingDonationIndex(null);
+                  }}
+                  className={styles.btnPrimary}
+                >
+                  {editingDonationIndex !== null ? "Update Tier" : "Save Tier"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDonationTierForm(false);
+                    setEditingDonationIndex(null);
+                  }}
+                  className={styles.btnOutline}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className={styles.addButton}
+              onClick={() => {
+                setDonationDraft({ ...donationTierDefault, id: `dt-${Date.now()}` });
+                setEditingDonationIndex(null);
+                setShowDonationTierForm(true);
+              }}
+            >
+              <Icon icon={faPlus} size={14} /> Add Donation Tier
+            </button>
+          )}
         </div>
       </div>
     </TabContent>

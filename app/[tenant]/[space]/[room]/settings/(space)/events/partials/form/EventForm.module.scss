@@ -732,6 +732,81 @@
 }
 
 // --- Inline Feature Input ---
+.featureTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  font-size: 0.75rem;
+  color: #15803d;
+
+  &__drag {
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    color: #9ca3af;
+    touch-action: none;
+
+    &:hover {
+      color: #6b7280;
+    }
+  }
+
+  &__label {
+    cursor: text;
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-style: dashed;
+    }
+  }
+
+  &__editInput {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 0.75rem;
+    color: #15803d;
+    width: 80px;
+    padding: 0;
+  }
+
+  &__remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: #9ca3af;
+    padding: 0;
+    line-height: 1;
+
+    &:hover {
+      color: #ef4444;
+    }
+  }
+}
+
+.leftBorder {
+  &__blue {
+    border-left: 4px solid #60a5fa;
+    background: #eff6ff;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 8px;
+  }
+
+  &__yellow {
+    border-left: 4px solid #facc15;
+    background: #fefce8;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 8px;
+  }
+}
+
 .featureInput {
   display: flex;
   gap: 8px;

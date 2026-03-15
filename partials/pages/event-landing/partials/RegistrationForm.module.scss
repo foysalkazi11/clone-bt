@@ -63,15 +63,15 @@
   &__attendeeGrid {
     flex: 1;
     display: grid;
-    grid-template-columns: 110px 0.85fr 0.85fr 1fr 130px 140px;
+    // grid-template-columns set dynamically via inline style based on field count
     gap: 12px;
 
     @include respond(md) {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, 1fr) !important;
     }
 
     @include respond(sm) {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr !important;
     }
   }
 
