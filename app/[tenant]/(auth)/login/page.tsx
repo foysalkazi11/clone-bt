@@ -36,7 +36,6 @@ const loginDefault: TLogin = {
 };
 interface LoginPageProps extends AppPageProps {
   params: Params | Promise<Params>;
-  searchParams?: Record<string, string | string[] | undefined> | Promise<Record<string, string | string[] | undefined>>;
 }
 
 const LoginPage = (props: LoginPageProps) => {
