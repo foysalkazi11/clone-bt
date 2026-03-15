@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+const getStripe = (): Stripe => new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export async function POST(req: Request): Promise<Response> {
   const body = await req.text();
@@ -12,7 +12,7 @@ export async function POST(req: Request): Promise<Response> {
 
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(
+    event = getStripe().webhooks.constructEvent(
       body,
       sig,
       process.env.STRIPE_WEBHOOK_SECRET!,

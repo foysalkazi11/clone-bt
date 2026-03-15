@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+const getStripe = (): Stripe => new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 interface AttendeeDetail {
   firstName: string;
@@ -71,7 +71,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     // When Stripe Connect is wired, add:
     //   transfer_data: { destination: tenantStripeAccountId },
     //   application_fee_amount: Math.round(amountInCents * 0.03),
-    const paymentIntent = await stripe.paymentIntents.create({
+    const paymentIntent = await getStripe().paymentIntents.create({
       amount: amountInCents,
       currency,
       metadata,

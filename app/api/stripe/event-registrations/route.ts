@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+const getStripe = (): Stripe => new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 /**
  * GET /api/stripe/event-registrations?eventId=xxx
@@ -22,7 +22,7 @@ export async function GET(req: Request): Promise<NextResponse> {
     }
 
     // Search for succeeded PaymentIntents for this event
-    const paymentIntents = await stripe.paymentIntents.search({
+    const paymentIntents = await getStripe().paymentIntents.search({
       query: `metadata["spaceEventId"]:"${eventId}" AND status:"succeeded"`,
       limit: 100,
     });
