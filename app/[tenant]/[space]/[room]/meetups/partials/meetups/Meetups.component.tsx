@@ -253,7 +253,7 @@ const Meetups = ({
                             key={meetup.id}
                             ref={
                               index === currentMeetups.meetups.length - 1
-                                ? lastMeetupRef
+                                ? (lastMeetupRef as React.RefObject<HTMLDivElement>)
                                 : null
                             }
                           >
