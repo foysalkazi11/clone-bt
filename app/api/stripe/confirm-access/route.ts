@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+const getStripe = (): Stripe => new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
@@ -14,7 +14,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    const pi = await stripe.paymentIntents.retrieve(paymentIntentId);
+    const pi = await getStripe().paymentIntents.retrieve(paymentIntentId);
 
     if (pi.status === "succeeded") {
       // Generate a simple ticket code
