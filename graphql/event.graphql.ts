@@ -32,6 +32,7 @@ export const SIMPLE_EVENT_FRAGMENT = gql`
     createdAtDateType
     createdAtStringType
     spaceId
+    configJson
     tickets {
       _id
       name
@@ -62,6 +63,7 @@ export const SPACE_EVENT_FRAGMENT = gql`
     createdAtDateType
     createdAtStringType
     spaceId
+    configJson
     tickets {
       ...EventTicketFields
     }

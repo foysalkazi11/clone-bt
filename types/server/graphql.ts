@@ -869,6 +869,7 @@ export type CreateEditSpaceBlog = {
 };
 
 export type CreateEditSpaceEvent = {
+  configJson?: InputMaybe<Scalars["String"]["input"]>;
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
@@ -5626,6 +5627,7 @@ export type SimpleSpaceArchive = {
 export type SimpleSpaceEvent = {
   __typename?: "SimpleSpaceEvent";
   _id: Scalars["ID"]["output"];
+  configJson?: Maybe<Scalars["String"]["output"]>;
   createdAtDateType?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdAtStringType?: Maybe<Scalars["String"]["output"]>;
   createdBy?: Maybe<Scalars["ID"]["output"]>;
@@ -5824,6 +5826,7 @@ export enum SpaceCurrentStatus {
 export type SpaceEvent = {
   __typename?: "SpaceEvent";
   _id: Scalars["ID"]["output"];
+  configJson?: Maybe<Scalars["String"]["output"]>;
   createdAtDateType?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdAtStringType?: Maybe<Scalars["String"]["output"]>;
   createdBy?: Maybe<Scalars["ID"]["output"]>;

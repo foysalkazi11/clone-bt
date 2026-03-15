@@ -398,8 +398,9 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
     exportEventConfig(config);
   }, [watchedValues]);
 
-  // GraphQL save for backend-supported fields
+  // GraphQL save for backend-supported fields + full config as configJson
   const onSaveEvent: SubmitHandler<TEvent> = async (data) => {
+    const config = formValuesToConfig(data);
     const eventPayload = {
       name: data.name,
       description: data.description,
@@ -417,6 +418,9 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
         quantity: 0,
         rooms: t.rooms,
       })),
+      // Full event config — single JSON field carries everything the backend
+      // doesn't have individual fields for (theme, schedule, locations, etc.)
+      configJson: JSON.stringify(config),
     };
 
     try {
