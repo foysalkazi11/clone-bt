@@ -269,6 +269,29 @@ const SpaceMonetize = () => {
     );
   }
 
+  // Event spaces: redirect to consolidated Events settings
+  return (
+    <SettingPageWrapper
+      headerProps={{
+        middleIcon: faSackDollar,
+        middleText: "Monetize",
+      }}
+    >
+      <div className={styles.monetize}>
+        <div className={styles.section}>
+          <h3 className={styles.section__title}>Ticket &amp; Donation Settings</h3>
+          <p className={styles.section__description}>
+            Ticket tiers and donation configuration have been consolidated into{" "}
+            <strong>Events</strong> settings. Navigate to the Events page in the
+            settings menu to manage your ticket tiers, pricing, features, and
+            donation options.
+          </p>
+        </div>
+      </div>
+    </SettingPageWrapper>
+  );
+
+  // Original Monetize UI preserved below for reference during transition
   return (
     <SettingPageWrapper
       headerProps={{

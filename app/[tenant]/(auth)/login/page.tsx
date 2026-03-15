@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, use, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
@@ -36,12 +35,12 @@ const loginDefault: TLogin = {
   password: "",
 };
 interface LoginPageProps extends AppPageProps {
-  params: Promise<Params>;
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  params: Params | Promise<Params>;
+  searchParams?: Record<string, string | string[] | undefined> | Promise<Record<string, string | string[] | undefined>>;
 }
 
 const LoginPage = (props: LoginPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+  const params = props.params as Params;
   const { slug, description } = useTenant();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();

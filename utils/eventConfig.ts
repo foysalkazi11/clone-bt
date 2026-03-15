@@ -39,10 +39,41 @@ export interface MonetizeConfig {
   donorMessages?: boolean;
 }
 
+// --- Details Config (from consolidated event form) ---
+export interface DetailsConfig {
+  eventType?: "in-person" | "virtual" | "hybrid";
+  description?: string;
+  startDate?: string; // ISO date string
+  endDate?: string;   // ISO date string
+  locations?: { name: string; address: string; directionsUrl?: string }[];
+  accommodation?: { description?: string; contact?: string };
+  schedule?: {
+    day: number;
+    date: string;
+    title: string;
+    emoji?: string;
+    color: string;
+    activities: {
+      timeRange: string;
+      durationLabel?: string;
+      title: string;
+      description?: string;
+      locationName?: string;
+      features?: string[];
+      whatToBring?: string[];
+    }[];
+  }[];
+  importantInfo?: { title: string; content: string; type: "info" | "success" | "warning" }[];
+  registrationDeadlines?: { earlyBird?: string; final?: string };
+  accessCode?: string;
+  formFields?: { type: string; label: string; required: boolean; options: { option: string }[] }[];
+}
+
 // --- Combined Config ---
 export interface EventLandingConfig {
   market?: MarketConfig;
   monetize?: MonetizeConfig;
+  details?: DetailsConfig;
   updatedAt?: string;
 }
 
@@ -112,13 +143,14 @@ export function saveEventConfig(
     ...config,
     market: { ...existing?.market, ...config.market },
     monetize: { ...existing?.monetize, ...config.monetize },
+    details: { ...existing?.details, ...config.details },
     updatedAt: new Date().toISOString(),
   };
 
   try {
     localStorage.setItem(getStorageKey(eventId), JSON.stringify(merged));
-  } catch {
-    // localStorage full or unavailable — silently fail
+  } catch (e) {
+    console.warn("Failed to save event config to localStorage:", e);
   }
 }
 
@@ -134,6 +166,40 @@ export function loadEventConfig(
     const raw = localStorage.getItem(getStorageKey(eventId));
     if (!raw) return null;
     return JSON.parse(raw) as EventLandingConfig;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Scan all localStorage keys for event config.
+ * Fallback when the landing page doesn't know the exact key
+ * that settings pages saved under (e.g. space.slug vs event.id).
+ * Returns the most recently updated config, or null.
+ */
+export function findEventConfig(): EventLandingConfig | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    let best: EventLandingConfig | null = null;
+    let bestTime = 0;
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(STORAGE_KEY_PREFIX)) continue;
+
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+
+      const config = JSON.parse(raw) as EventLandingConfig;
+      const time = config.updatedAt ? new Date(config.updatedAt).getTime() : 0;
+      if (time > bestTime) {
+        best = config;
+        bestTime = time;
+      }
+    }
+
+    return best;
   } catch {
     return null;
   }
@@ -183,6 +249,76 @@ export function applyConfigToEvent(
     if (mon.showDonorAmounts !== undefined) {
       merged.showDonorAmounts = mon.showDonorAmounts;
     }
+  }
+
+  // Details overrides (from consolidated event form)
+  if (config.details) {
+    const d = config.details;
+    if (d.description) merged.tagline = merged.tagline; // description used elsewhere
+    if (d.startDate || d.endDate) {
+      merged.dates = {
+        start: d.startDate || merged.dates.start,
+        end: d.endDate || merged.dates.end,
+      };
+    }
+    if (d.locations && d.locations.length > 0) merged.locations = d.locations;
+    if (d.accommodation) {
+      merged.accommodation = d.accommodation;
+      // Update the importantInfo "Hotel Accommodations" entry
+      const desc = d.accommodation.description;
+      const contact = d.accommodation.contact;
+      if (desc || contact) {
+        const idx = merged.importantInfo.findIndex((i) => i.title === "Hotel Accommodations");
+        if (idx >= 0) {
+          merged.importantInfo = [...merged.importantInfo];
+          merged.importantInfo[idx] = {
+            ...merged.importantInfo[idx],
+            content: desc || merged.importantInfo[idx].content,
+            details: contact ? `Contact ${contact}` : merged.importantInfo[idx].details,
+          };
+        }
+      }
+    }
+    if (d.schedule && d.schedule.length > 0) {
+      merged.schedule = d.schedule.map((day) => ({
+        ...day,
+        emoji: day.emoji || "",
+        activities: day.activities.map((a) => ({
+          ...a,
+          durationLabel: a.durationLabel || "",
+          description: a.description || "",
+          features: a.features || [],
+          whatToBring: a.whatToBring || [],
+        })),
+      }));
+    }
+    if (d.importantInfo && d.importantInfo.length > 0) merged.importantInfo = d.importantInfo;
+    if (d.registrationDeadlines) {
+      merged.registrationDeadlines = {
+        earlyBird: d.registrationDeadlines.earlyBird || undefined,
+        final: d.registrationDeadlines.final || "",
+      };
+      // Update the importantInfo "Registration Deadline" entry with new dates
+      const earlyBird = d.registrationDeadlines.earlyBird;
+      const final = d.registrationDeadlines.final;
+      if (earlyBird || final) {
+        const fmtDate = (dateStr: string): string => {
+          // Parse YYYY-MM-DD as local time (not UTC) to avoid off-by-one day shift
+          const [y, m, d2] = dateStr.split("-").map(Number);
+          const dt = new Date(y, m - 1, d2);
+          return dt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+        };
+        const lines: string[] = [];
+        if (earlyBird) lines.push(`Early Bird: ${fmtDate(earlyBird)}`);
+        if (final) lines.push(`Final Cutoff: ${fmtDate(final)}`);
+        const idx = merged.importantInfo.findIndex((i) => i.title === "Registration Deadline");
+        if (idx >= 0) {
+          merged.importantInfo = [...merged.importantInfo];
+          merged.importantInfo[idx] = { ...merged.importantInfo[idx], content: lines.join("\n") };
+        }
+      }
+    }
+    if (d.accessCode !== undefined) merged.accessCode = d.accessCode;
   }
 
   return merged;

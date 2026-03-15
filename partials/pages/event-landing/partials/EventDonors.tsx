@@ -12,9 +12,10 @@ interface EventDonorsProps {
   hasCodeAccess: boolean;
   onVerifyCode: (code: string) => boolean;
   showAmounts: boolean;
+  onPaymentSuccess?: () => void;
 }
 
-const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmounts }: EventDonorsProps): React.ReactElement => {
+const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmounts, onPaymentSuccess }: EventDonorsProps): React.ReactElement => {
   const sortedDonors = useMemo(
     () => [...event.donors].sort((a, b) => b.amount - a.amount),
     [event.donors]
@@ -43,8 +44,10 @@ const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmou
   if (showDonateForm) {
     return (
       <DonationForm
+        eventId={event.id}
         eventName={event.name}
         onBack={() => setShowDonateForm(false)}
+        onPaymentSuccess={onPaymentSuccess}
       />
     );
   }

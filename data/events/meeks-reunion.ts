@@ -26,11 +26,11 @@ export const MEEKS_REUNION: EventData = {
   ],
   shortLocation: "Jacksonville & Starke, FL",
   theme: {
-    primary: "#8B4513",
-    secondary: "#D2691E",
-    accent: "#FFD700",
+    primary: "#7c3aed",
+    secondary: "#a855f7",
+    accent: "#fbbf24",
     heroGradient:
-      "linear-gradient(135deg, #92400e, #c2410c, #92400e)",
+      "linear-gradient(135deg, rgba(124,58,237,0.8), rgba(168,85,247,0.6))",
   },
   stats: [
     { label: "Registered", value: 127 },
@@ -42,9 +42,7 @@ export const MEEKS_REUNION: EventData = {
     final: "2026-07-01",
   },
   accommodation: {
-    name: "Fairfield Inn & Suites",
-    rate: "$109/night",
-    code: "MEEKS2026",
+    description: "Fairfield Inn & Suites — $109/night with code MEEKS2026",
     contact: "Aunt Margaret",
   },
 
@@ -511,14 +509,13 @@ export const MEEKS_REUNION: EventData = {
     {
       title: "Registration Deadline",
       content: "Early Bird: June 15, 2026\nFinal Cutoff: July 1, 2026",
-      details: "Register early to guarantee swag sizes and photo book!",
+      details: "Register early to guarantee right t-shirt size!",
       type: "info",
     },
     {
       title: "Hotel Accommodations",
-      content:
-        "Group Rate: Fairfield Inn & Suites\n$109/night with code MEEKS2026",
-      details: "Contact Aunt Margaret for full hotel list",
+      content: "Fairfield Inn & Suites — $109/night with code MEEKS2026",
+      details: "Contact Aunt Margaret",
       type: "success",
     },
   ],
@@ -545,5 +542,6 @@ const EVENTS: Record<string, EventData> = {
 };
 
 export function getEventData(eventId: string): EventData | undefined {
-  return EVENTS[eventId];
+  // Exact match first, then fall back to first available (dev convenience)
+  return EVENTS[eventId] || Object.values(EVENTS)[0];
 }
