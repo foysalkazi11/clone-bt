@@ -37,6 +37,32 @@ const LandingPage = ({ active }: LandingPageProps) => {
     remove: removeInfo,
   } = useFieldArray<TEvent, "importantInfo">({ name: "importantInfo" });
 
+  const compressImage = useCallback(
+    (file: File): void => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const MAX_W = 1280;
+        const MAX_H = 600;
+        let w = img.width;
+        let h = img.height;
+        if (w > MAX_W) { h = Math.round(h * (MAX_W / w)); w = MAX_W; }
+        if (h > MAX_H) { w = Math.round(w * (MAX_H / h)); h = MAX_H; }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.5);
+        setValue("heroImage", dataUrl);
+      };
+      img.src = url;
+    },
+    [setValue],
+  );
+
   const handleHeroImageChange = useCallback(
     (image: File | string | null) => {
       if (!image) {
@@ -47,15 +73,9 @@ const LandingPage = ({ active }: LandingPageProps) => {
         setValue("heroImage", image);
         return;
       }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === "string") {
-          setValue("heroImage", reader.result);
-        }
-      };
-      reader.readAsDataURL(image);
+      compressImage(image);
     },
-    [setValue],
+    [setValue, compressImage],
   );
 
   return (

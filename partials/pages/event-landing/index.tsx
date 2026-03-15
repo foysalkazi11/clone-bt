@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import type { EventData, TabId } from "data/events/types";
 import { useEventConfig } from "hooks/utils/useEventConfig";
+import { useEventRegistrations } from "hooks/api/useEventRegistrations";
 import EventHero from "./partials/EventHero";
 import EventOverview from "./partials/EventOverview";
 import EventSchedule from "./partials/EventSchedule";
@@ -82,11 +83,21 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
   const event = useEventConfig(baseEvent);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const { hasAccess, verifyCode } = useEventAccess(event.id, event.accessCode);
+  const { attendees, donors, refetch: refetchRegistrations } = useEventRegistrations(
+    event.id,
+    event.attendees,
+    event.donors,
+  );
+
+  // Merged event with live registration data from Stripe
+  const liveEvent: EventData = { ...event, attendees, donors };
+
   const router = useRouter();
   const params = useParams<{ tenant: string }>();
 
   const handleRegisterClick = (): void => {
     setActiveTab("tickets");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleEnterEvent = event.spaceSlug
@@ -98,17 +109,17 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
   const renderTabContent = (): React.ReactElement => {
     switch (activeTab) {
       case "overview":
-        return <EventOverview event={event} onViewTickets={() => setActiveTab("tickets")} />;
+        return <EventOverview event={liveEvent} onViewTickets={() => setActiveTab("tickets")} />;
       case "schedule":
-        return <EventSchedule event={event} />;
+        return <EventSchedule event={liveEvent} />;
       case "tickets":
-        return <EventTickets event={event} />;
+        return <EventTickets event={liveEvent} onPaymentSuccess={refetchRegistrations} />;
       case "attendees":
         return (
           <EventAttendees
-            event={event}
+            event={liveEvent}
             onRegisterClick={handleRegisterClick}
-            accessLevel={event.tabAccess.attendees}
+            accessLevel={liveEvent.tabAccess.attendees}
             hasCodeAccess={hasAccess}
             onVerifyCode={verifyCode}
           />
@@ -116,15 +127,16 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
       case "donors":
         return (
           <EventDonors
-            event={event}
-            accessLevel={event.tabAccess.donors}
+            event={liveEvent}
+            accessLevel={liveEvent.tabAccess.donors}
             hasCodeAccess={hasAccess}
             onVerifyCode={verifyCode}
-            showAmounts={event.showDonorAmounts}
+            showAmounts={liveEvent.showDonorAmounts}
+            onPaymentSuccess={refetchRegistrations}
           />
         );
       case "shop":
-        return <EventShop event={event} />;
+        return <EventShop event={liveEvent} />;
     }
   };
 
@@ -137,7 +149,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
         "--event-accent": event.theme.accent,
       } as React.CSSProperties}
     >
-      <EventHero event={event} onRegisterClick={handleRegisterClick} onEnterEvent={handleEnterEvent} />
+      <EventHero event={liveEvent} onRegisterClick={handleRegisterClick} onEnterEvent={handleEnterEvent} />
 
       {/* Tab Navigation */}
       <nav className={styles.tabNav}>
@@ -153,7 +165,9 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
                 {tab.icon}
                 <span>{tab.label}</span>
                 {tab.count && (
-                  <span className={styles.tabNav__count}>({tab.count(event)})</span>
+                  <span className={styles.tabNav__count}>
+                    ({tab.count(liveEvent)})
+                  </span>
                 )}
               </button>
             ))}
@@ -167,7 +181,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
       </div>
 
       {/* Footer */}
-      <EventFooter event={event} onRegisterClick={handleRegisterClick} />
+      <EventFooter event={liveEvent} onRegisterClick={handleRegisterClick} />
     </div>
   );
 };

@@ -1,13 +1,112 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useFormContext, useFieldArray } from "react-hook-form";
 import { TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
-import { faTrash, faPen } from "@fortawesome/pro-solid-svg-icons";
+import { faTrash, faPen, faGripVertical } from "@fortawesome/pro-solid-svg-icons";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  horizontalListSortingStrategy,
+  useSortable,
+  arrayMove,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { type TEvent, type TTicketTier, ticketTierDefault } from "../Form.schema";
 import styles from "../EventForm.module.scss";
+
+// --- Sortable Feature Chip ---
+interface SortableFeatureChipProps {
+  id: number;
+  label: string;
+  isEditing: boolean;
+  editValue: string;
+  editInputRef?: React.RefObject<HTMLInputElement>;
+  onEditChange: (val: string) => void;
+  onEditCommit: () => void;
+  onStartEdit: () => void;
+  onRemove: () => void;
+}
+
+const SortableFeatureChip = ({
+  id,
+  label,
+  isEditing,
+  editValue,
+  editInputRef,
+  onEditChange,
+  onEditCommit,
+  onStartEdit,
+  onRemove,
+}: SortableFeatureChipProps) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <span
+      ref={setNodeRef}
+      style={style}
+      className={styles.tierForm__featureTag}
+    >
+      <span
+        className={styles.tierForm__featureDrag}
+        {...attributes}
+        {...listeners}
+        aria-label="Drag to reorder"
+      >
+        <Icon icon={faGripVertical} size={10} />
+      </span>
+      {isEditing ? (
+        <input
+          ref={editInputRef}
+          type="text"
+          value={editValue}
+          onChange={(e) => onEditChange(e.target.value)}
+          onBlur={onEditCommit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") { e.preventDefault(); onEditCommit(); }
+            if (e.key === "Escape") onEditCommit();
+          }}
+          className={styles.tierForm__featureEditInput}
+        />
+      ) : (
+        <span
+          className={styles.tierForm__featureLabel}
+          onClick={onStartEdit}
+          title="Click to edit"
+        >
+          {label}
+        </span>
+      )}
+      <button type="button" onClick={onRemove}>
+        &times;
+      </button>
+    </span>
+  );
+};
 
 interface TicketsAndDonationsProps {
   active: string;
@@ -73,6 +172,15 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
     cancelForm();
   };
 
+  const [editingFeatureIndex, setEditingFeatureIndex] = useState<number | null>(null);
+  const [editingFeatureValue, setEditingFeatureValue] = useState("");
+  const editInputRef = useRef<HTMLInputElement>(null) as React.RefObject<HTMLInputElement>;
+
+  const featureSensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
   const addFeature = () => {
     if (featureInput.trim()) {
       setTierDraft((prev) => ({
@@ -88,7 +196,43 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
       ...prev,
       features: prev.features.filter((_, idx) => idx !== i),
     }));
+    if (editingFeatureIndex === i) setEditingFeatureIndex(null);
   };
+
+  const startEditFeature = (i: number) => {
+    setEditingFeatureIndex(i);
+    setEditingFeatureValue(tierDraft.features[i]);
+  };
+
+  const commitEditFeature = () => {
+    if (editingFeatureIndex === null) return;
+    const val = editingFeatureValue.trim();
+    if (val) {
+      setTierDraft((prev) => ({
+        ...prev,
+        features: prev.features.map((f, idx) => (idx === editingFeatureIndex ? val : f)),
+      }));
+    }
+    setEditingFeatureIndex(null);
+  };
+
+  const handleFeatureDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = Number(active.id);
+    const newIndex = Number(over.id);
+    setTierDraft((prev) => ({
+      ...prev,
+      features: arrayMove(prev.features, oldIndex, newIndex),
+    }));
+  };
+
+  useEffect(() => {
+    if (editingFeatureIndex !== null && editInputRef.current) {
+      editInputRef.current.focus();
+      editInputRef.current.select();
+    }
+  }, [editingFeatureIndex]);
 
   return (
     <TabContent id="tickets" value={active}>
@@ -260,16 +404,33 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
               <div className={styles.tierForm__features}>
                 <label className={styles.section__label}>Included Features</label>
                 {tierDraft.features.length > 0 && (
-                  <div className={styles.tierForm__featureList}>
-                    {tierDraft.features.map((f, i) => (
-                      <span key={i} className={styles.tierForm__featureTag}>
-                        {f}
-                        <button type="button" onClick={() => removeFeature(i)}>
-                          &times;
-                        </button>
-                      </span>
-                    ))}
-                  </div>
+                  <DndContext
+                    sensors={featureSensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleFeatureDragEnd}
+                  >
+                    <SortableContext
+                      items={tierDraft.features.map((_, i) => i)}
+                      strategy={horizontalListSortingStrategy}
+                    >
+                      <div className={styles.tierForm__featureList}>
+                        {tierDraft.features.map((f, i) => (
+                          <SortableFeatureChip
+                            key={`feature-${i}`}
+                            id={i}
+                            label={f}
+                            isEditing={editingFeatureIndex === i}
+                            editValue={editingFeatureValue}
+                            editInputRef={editingFeatureIndex === i ? editInputRef : undefined}
+                            onEditChange={setEditingFeatureValue}
+                            onEditCommit={commitEditFeature}
+                            onStartEdit={() => startEditFeature(i)}
+                            onRemove={() => removeFeature(i)}
+                          />
+                        ))}
+                      </div>
+                    </SortableContext>
+                  </DndContext>
                 )}
                 <div className={styles.featureInput}>
                   <input

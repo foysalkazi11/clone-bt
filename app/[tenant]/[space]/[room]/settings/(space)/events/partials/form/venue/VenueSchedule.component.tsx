@@ -22,8 +22,6 @@ const VenueSchedule = ({ active }: VenueScheduleProps) => {
   const { watch, setValue, register } = useFormContext<TEvent>();
   const eventType = watch("eventType");
   const showVenue = eventType === "in-person" || eventType === "hybrid";
-  const accommodationEnabled = watch("accommodation.enabled");
-
   const {
     fields: locations,
     append: appendLocation,
@@ -91,56 +89,6 @@ const VenueSchedule = ({ active }: VenueScheduleProps) => {
             >
               <Icon icon={faPlus} size={14} /> Add Location
             </button>
-          </div>
-        )}
-
-        {/* Accommodation (in-person/hybrid, collapsible) */}
-        {showVenue && (
-          <div className={styles.section}>
-            <div className={styles.collapsible}>
-              <button
-                type="button"
-                className={styles.collapsible__trigger}
-                onClick={() => setValue("accommodation.enabled", !accommodationEnabled)}
-              >
-                <span>Accommodation Details</span>
-                <input
-                  type="checkbox"
-                  checked={accommodationEnabled}
-                  readOnly
-                  style={{ width: "18px", height: "18px", cursor: "pointer" }}
-                  aria-label="Enable accommodation details"
-                />
-              </button>
-              {accommodationEnabled && (
-                <div className={styles.collapsible__body}>
-                  <div className={styles.accommodationGrid}>
-                    <Textfield
-                      label="Hotel/Venue Name"
-                      name="accommodation.name"
-                      className="mb-3"
-                    />
-                    <Textfield
-                      label="Nightly Rate"
-                      name="accommodation.rate"
-                      placeholder="e.g., $89/night"
-                      className="mb-3"
-                    />
-                    <Textfield
-                      label="Booking Code"
-                      name="accommodation.code"
-                      placeholder="e.g., MEEKS2026"
-                      className="mb-3"
-                    />
-                    <Textfield
-                      label="Contact Number"
-                      name="accommodation.contact"
-                      className="mb-3"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         )}
 

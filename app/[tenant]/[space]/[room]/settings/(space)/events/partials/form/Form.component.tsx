@@ -10,7 +10,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { TEvent, eventSchema, eventDefault } from "./Form.schema";
 import { useEditSpaceEvent } from "hooks/api/useEvent";
 import { useSpace } from "context/Space.context";
-import { saveEventConfig } from "utils/eventConfig";
+import { saveEventConfig, loadEventConfig } from "utils/eventConfig";
+import type { EventLandingConfig } from "utils/eventConfig";
+import type { SimpleSpaceEvent } from "@type/graphql";
 
 import Details from "./details/Details.component";
 import VenueSchedule from "./venue/VenueSchedule.component";
@@ -21,27 +23,174 @@ import Registration from "./registration/Registration.component";
 const TAB_IDS = ["details", "venue", "tickets", "landing", "registration"] as const;
 const TAB_LABELS = ["Details", "Venue & Schedule", "Tickets", "Landing Page", "Registration"] as const;
 
-interface EventFormProps {
-  hideForm: () => void;
+/**
+ * Convert saved EventLandingConfig back to TEvent form values.
+ * Merges saved values onto eventDefault so any new fields get defaults.
+ */
+function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
+  const values: Partial<TEvent> = {};
+  const m = config.market;
+  if (m) {
+    if (m.eventName) values.name = m.eventName;
+    if (m.tagline) values.tagline = m.tagline;
+    if (m.badge) values.badge = m.badge;
+    if (m.shortLocation) values.shortLocation = m.shortLocation;
+    if (m.heroImage) values.heroImage = m.heroImage;
+    if (m.theme) {
+      if (m.theme.primary) values.primaryColor = m.theme.primary;
+      if (m.theme.secondary) values.secondaryColor = m.theme.secondary;
+      if (m.theme.accent) values.accentColor = m.theme.accent;
+      if (m.theme.heroGradient) values.heroGradient = m.theme.heroGradient;
+    }
+    if (m.stats && m.stats.length > 0) {
+      values.stats = m.stats.map((s) => ({ label: String(s.label), value: String(s.value) }));
+    }
+    if (m.seo) {
+      if (m.seo.title) values.seoTitle = m.seo.title;
+      if (m.seo.description) values.seoDescription = m.seo.description;
+      if (m.seo.ogImage) values.ogImage = m.seo.ogImage;
+    }
+    if (m.tabAccess) {
+      if (m.tabAccess.attendees) values.tabAccessAttendees = m.tabAccess.attendees as TEvent["tabAccessAttendees"];
+      if (m.tabAccess.donors) values.tabAccessDonors = m.tabAccess.donors as TEvent["tabAccessDonors"];
+    }
+  }
+  const mon = config.monetize;
+  if (mon) {
+    if (mon.ticketTiers && mon.ticketTiers.length > 0) {
+      values.ticketTiers = mon.ticketTiers.map((t) => ({
+        id: t.id,
+        name: t.name,
+        description: t.description || "",
+        price: t.price,
+        ageRange: "",
+        color: t.color,
+        features: t.features,
+        popular: t.popular ?? false,
+        rooms: [],
+        meetups: [],
+      }));
+    }
+    if (mon.donationsEnabled !== undefined) values.donationsEnabled = mon.donationsEnabled;
+    if (mon.showDonorAmounts !== undefined) values.showDonorAmounts = mon.showDonorAmounts;
+    if (mon.donorMessages !== undefined) values.donorMessages = mon.donorMessages;
+  }
+  const d = config.details;
+  if (d) {
+    if (d.eventType) values.eventType = d.eventType;
+    if (d.description) values.description = d.description;
+    if (d.startDate) {
+      const [y, m, day] = d.startDate.split("T")[0].split("-").map(Number);
+      values.startDate = new Date(y, m - 1, day);
+    }
+    if (d.endDate) {
+      const [y, m, day] = d.endDate.split("T")[0].split("-").map(Number);
+      values.endDate = new Date(y, m - 1, day);
+    }
+    if (d.locations && d.locations.length > 0) {
+      values.locations = d.locations.map((l) => ({
+        name: l.name,
+        address: l.address,
+        directionsUrl: l.directionsUrl || "",
+      }));
+    }
+    if (d.accommodation) {
+      values.accommodation = {
+        enabled: true,
+        description: d.accommodation.description || "",
+        contact: d.accommodation.contact || "",
+      };
+    }
+    if (d.schedule && d.schedule.length > 0) {
+      values.schedule = d.schedule.map((day) => ({
+        day: day.day,
+        date: day.date,
+        title: day.title,
+        emoji: day.emoji || "",
+        color: day.color,
+        activities: day.activities.map((a) => ({
+          timeRange: a.timeRange,
+          durationLabel: a.durationLabel || "",
+          title: a.title,
+          description: a.description || "",
+          locationName: a.locationName || "",
+          features: a.features || [],
+          whatToBring: a.whatToBring || [],
+        })),
+      }));
+    }
+    if (d.importantInfo && d.importantInfo.length > 0) values.importantInfo = d.importantInfo;
+    if (d.accessCode) values.accessCode = d.accessCode;
+    if (d.registrationDeadlines) {
+      if (d.registrationDeadlines.earlyBird) values.registrationDeadlineEarlyBird = d.registrationDeadlines.earlyBird;
+      if (d.registrationDeadlines.final) values.registrationDeadlineFinal = d.registrationDeadlines.final;
+    }
+    if (d.formFields) values.formFields = d.formFields;
+  }
+  return values;
 }
 
-const EventForm = ({ hideForm }: EventFormProps) => {
+interface EventFormProps {
+  hideForm: () => void;
+  event?: SimpleSpaceEvent | null;
+}
+
+const EventForm = ({ hideForm, event }: EventFormProps) => {
   const [tabValue, setTabValue] = useState<string>("details");
   const { space } = useSpace();
-  const { handleCreateEvent, loading } = useEditSpaceEvent();
+  const { handleCreateEvent, handleEditEvent, loading } = useEditSpaceEvent();
+  const isEditing = !!event;
+
+  // Build initial values: GraphQL event data → localStorage overrides → defaults
+  const savedConfig = typeof window !== "undefined"
+    ? loadEventConfig(space.slug || space._id)
+    : null;
+
+  const eventToFormValues = (ev: SimpleSpaceEvent): Partial<TEvent> => ({
+    name: ev.name || "",
+    description: ev.description || "",
+    ...(ev.duration ? { endDate: new Date(new Date(ev.createdAtStringType || Date.now()).getTime() + ev.duration * 86400000) } : {}),
+    ...(ev.createdAtStringType ? { startDate: new Date(ev.createdAtStringType) } : {}),
+    ticketTiers: ev.tickets?.map((t: any) => ({
+      id: t._id || t.name?.toLowerCase().replace(/\s+/g, "-") || "",
+      name: t.name || "",
+      description: "",
+      price: t.price || 0,
+      ageRange: "",
+      color: "purple",
+      features: [],
+      popular: false,
+      rooms: t.rooms || [],
+      meetups: t.meetups || [],
+    })) || [],
+  });
+
+  const initialValues: TEvent = {
+    ...eventDefault,
+    ...(event ? eventToFormValues(event) : {}),
+    ...(savedConfig ? configToFormValues(savedConfig) : {}),
+  };
 
   const methods = useForm<TEvent>({
     resolver: zodResolver(eventSchema),
-    defaultValues: eventDefault,
+    defaultValues: initialValues,
   });
 
   const watchedValues = methods.watch();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Skip the first save — it fires before user has interacted
+  const initializedRef = useRef(false);
 
   // Auto-save to localStorage (debounced 500ms) for landing page bridge
   useEffect(() => {
     const eventId = space.slug || space._id;
     if (!eventId) return;
+
+    // Skip the initial render — form just loaded saved values, no need to re-save
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      return;
+    }
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -89,12 +238,17 @@ const EventForm = ({ hideForm }: EventFormProps) => {
         },
         details: {
           eventType: watchedValues.eventType,
+          description: watchedValues.description || undefined,
+          startDate: watchedValues.startDate instanceof Date
+            ? watchedValues.startDate.toISOString()
+            : watchedValues.startDate || undefined,
+          endDate: watchedValues.endDate instanceof Date
+            ? watchedValues.endDate.toISOString()
+            : watchedValues.endDate || undefined,
           locations: watchedValues.locations,
-          accommodation: watchedValues.accommodation.enabled
+          accommodation: (watchedValues.accommodation.description || watchedValues.accommodation.contact)
             ? {
-                name: watchedValues.accommodation.name,
-                rate: watchedValues.accommodation.rate,
-                code: watchedValues.accommodation.code || undefined,
+                description: watchedValues.accommodation.description || undefined,
                 contact: watchedValues.accommodation.contact || undefined,
               }
             : undefined,
@@ -132,25 +286,31 @@ const EventForm = ({ hideForm }: EventFormProps) => {
 
   // GraphQL save for backend-supported fields
   const onSaveEvent: SubmitHandler<TEvent> = async (data) => {
-    try {
-      await handleCreateEvent(space._id, {
-        name: data.name,
-        description: data.description,
-        duration: Math.max(
-          1,
-          Math.ceil(
-            (new Date(data.endDate).getTime() - new Date(data.startDate).getTime()) /
-              (1000 * 60 * 60 * 24),
-          ),
+    const eventPayload = {
+      name: data.name,
+      description: data.description,
+      duration: Math.max(
+        1,
+        Math.ceil(
+          (new Date(data.endDate).getTime() - new Date(data.startDate).getTime()) /
+            (1000 * 60 * 60 * 24),
         ),
-        createdAtStringType: data.startDate.toISOString(),
-        tickets: data.ticketTiers.map((t) => ({
-          name: t.name,
-          price: Number(t.price) || 0,
-          quantity: 0,
-          rooms: t.rooms,
-        })),
-      });
+      ),
+      createdAtStringType: data.startDate.toISOString(),
+      tickets: data.ticketTiers.map((t) => ({
+        name: t.name,
+        price: Number(t.price) || 0,
+        quantity: 0,
+        rooms: t.rooms,
+      })),
+    };
+
+    try {
+      if (isEditing && event?._id) {
+        await handleEditEvent(event._id, eventPayload);
+      } else {
+        await handleCreateEvent(space._id, eventPayload);
+      }
       hideForm();
     } catch (err) {
       console.error("Failed to save event:", err);
@@ -168,7 +328,7 @@ const EventForm = ({ hideForm }: EventFormProps) => {
 
   return (
     <FormProvider {...methods}>
-      <Actionbar title="Create Event">
+      <Actionbar title={isEditing ? "Edit Event" : "Create Event"}>
         <IconButton
           variant="outline"
           icon={faSave}

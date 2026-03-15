@@ -131,9 +131,7 @@ export const eventSchema = z.object({
   locations: z.array(locationSchema),
   accommodation: z.object({
     enabled: z.boolean(),
-    name: z.string(),
-    rate: z.string(),
-    code: z.string(),
+    description: z.string(),
     contact: z.string(),
   }),
   schedule: z.array(scheduleDaySchema),
@@ -182,7 +180,7 @@ export const eventDefault: TEvent = {
 
   // Tab 2: Venue & Schedule
   locations: [],
-  accommodation: { enabled: false, name: "", rate: "", code: "", contact: "" },
+  accommodation: { enabled: false, description: "", contact: "" },
   schedule: [],
 
   // Tab 3: Tickets & Donations

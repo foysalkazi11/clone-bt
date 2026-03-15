@@ -1,37 +1,53 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { EventData } from "data/events/types";
-import { loadEventConfig, applyConfigToEvent } from "utils/eventConfig";
+import { loadEventConfig, applyConfigToEvent, findEventConfig } from "utils/eventConfig";
+
+function resolveConfig(baseEvent: EventData) {
+  if (typeof window === "undefined") return null;
+  return (
+    loadEventConfig(baseEvent.id) ||
+    (baseEvent.spaceSlug ? loadEventConfig(baseEvent.spaceSlug) : null) ||
+    findEventConfig()
+  );
+}
 
 /**
  * Hook that merges localStorage config overrides onto base EventData.
- * Returns the merged event on first render (after hydration).
- * Listens for storage events so changes from settings pages
- * are picked up if the landing page is open in another tab.
+ * Applies config immediately on first client render to avoid flash.
+ * Polls every 2s for same-tab changes from settings pages.
  */
 export function useEventConfig(baseEvent: EventData): EventData {
-  const [event, setEvent] = useState<EventData>(baseEvent);
+  // Apply config eagerly on first render (client-side only)
+  const [event, setEvent] = useState<EventData>(() => {
+    const config = resolveConfig(baseEvent);
+    return config ? applyConfigToEvent(baseEvent, config) : baseEvent;
+  });
 
-  useEffect(() => {
-    // Settings save by space.slug, so check both event.id and event.spaceSlug
-    const config =
-      loadEventConfig(baseEvent.id) ||
-      (baseEvent.spaceSlug ? loadEventConfig(baseEvent.spaceSlug) : null);
+  const refresh = useCallback(() => {
+    const config = resolveConfig(baseEvent);
     if (config) {
       setEvent(applyConfigToEvent(baseEvent, config));
     }
-
-    const handleStorage = (e: StorageEvent): void => {
-      if (e.key?.startsWith("bigtopa_event_config_")) {
-        const updated =
-          loadEventConfig(baseEvent.id) ||
-          (baseEvent.spaceSlug ? loadEventConfig(baseEvent.spaceSlug) : null);
-        setEvent(applyConfigToEvent(baseEvent, updated));
-      }
-    };
-
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
   }, [baseEvent]);
+
+  useEffect(() => {
+    // Re-apply after hydration in case SSR didn't have localStorage
+    refresh();
+
+    // Cross-tab storage events
+    const handleStorage = (e: StorageEvent): void => {
+      if (e.key?.startsWith("bigtopa_event_config_")) refresh();
+    };
+    window.addEventListener("storage", handleStorage);
+
+    // Poll for same-tab changes
+    const interval = setInterval(refresh, 2000);
+
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      clearInterval(interval);
+    };
+  }, [refresh]);
 
   return event;
 }

@@ -24,6 +24,11 @@ const EventHero = ({ event, onRegisterClick, onEnterEvent }: EventHeroProps): Re
       >
         <div className={styles.hero__pattern} />
         <div className={styles.hero__content}>
+          {/* Badge */}
+          {event.badge && (
+            <div className={styles.hero__badge}>{event.badge}</div>
+          )}
+
           {/* Title & Tagline */}
           <h1 className={styles.hero__title}>{event.name}</h1>
           <p className={styles.hero__tagline}>{event.tagline}</p>

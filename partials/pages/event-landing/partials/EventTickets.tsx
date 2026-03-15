@@ -4,15 +4,29 @@ import { useState } from "react";
 import type { EventData, TicketSelection } from "data/events/types";
 import TicketCalculator from "./TicketCalculator";
 import RegistrationForm from "./RegistrationForm";
+import EventCheckout from "@atomic/organism/EventCheckout/EventCheckout.component";
 import styles from "./EventTickets.module.scss";
+
+interface RegistrationData {
+  payer: { firstName: string; lastName: string; email: string; phone: string };
+  attendees: Array<Record<string, string>>;
+}
 
 interface EventTicketsProps {
   event: EventData;
+  onPaymentSuccess?: () => void;
 }
 
-const EventTickets = ({ event }: EventTicketsProps): React.ReactElement => {
+const EventTickets = ({ event, onPaymentSuccess }: EventTicketsProps): React.ReactElement => {
   const [step, setStep] = useState<"calculator" | "registration">("calculator");
   const [selections, setSelections] = useState<TicketSelection[]>([]);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [payerData, setPayerData] = useState<RegistrationData | null>(null);
+
+  const totalAmount = selections.reduce(
+    (sum, sel) => sum + sel.quantity * sel.price,
+    0,
+  );
 
   const handleContinue = (sel: TicketSelection[]): void => {
     setSelections(sel);
@@ -24,11 +38,31 @@ const EventTickets = ({ event }: EventTicketsProps): React.ReactElement => {
     setStep("calculator");
   };
 
-  const handleSubmit = (data: unknown): void => {
-    // Mock submission — will connect to backend later
-    console.log("Registration submitted:", data);
-    alert("Registration submitted successfully! (Mock — backend coming soon)");
-    setStep("calculator");
+  const handleSubmit = (data: RegistrationData): void => {
+    setPayerData(data);
+
+    // Rebuild selections from actual attendees (user may have added/removed rows)
+    const tierPriceMap = new Map(
+      event.ticketTiers.map((t) => [t.name, { id: t.id, price: t.price }]),
+    );
+    const counts = new Map<string, number>();
+    for (const att of data.attendees) {
+      counts.set(att.type, (counts.get(att.type) || 0) + 1);
+    }
+    const actualSelections: TicketSelection[] = [];
+    for (const [tierName, quantity] of counts) {
+      const tier = tierPriceMap.get(tierName);
+      if (tier) {
+        actualSelections.push({
+          tierId: tier.id,
+          tierName,
+          quantity,
+          price: tier.price,
+        });
+      }
+    }
+    setSelections(actualSelections);
+    setShowCheckout(true);
   };
 
   return (
@@ -122,6 +156,34 @@ const EventTickets = ({ event }: EventTicketsProps): React.ReactElement => {
           onSubmit={handleSubmit}
         />
       )}
+
+      <EventCheckout
+        isOpen={showCheckout}
+        spaceEventId={event.id}
+        type="ticket"
+        selections={selections}
+        totalAmount={totalAmount}
+        payerName={
+          payerData
+            ? `${payerData.payer.firstName} ${payerData.payer.lastName}`
+            : undefined
+        }
+        payerEmail={payerData?.payer.email}
+        attendees={payerData?.attendees.map((a) => ({
+          firstName: a.firstName,
+          lastName: a.lastName,
+          type: a.type,
+          city: a.city,
+          relationship: a.relationship,
+        }))}
+        onClose={() => setShowCheckout(false)}
+        onSuccess={() => {
+          setShowCheckout(false);
+          setStep("calculator");
+          setSelections([]);
+          onPaymentSuccess?.();
+        }}
+      />
     </div>
   );
 };
