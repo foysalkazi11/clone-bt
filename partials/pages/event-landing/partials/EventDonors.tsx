@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { EventData, AccessLevel } from "data/events/types";
+import type { EventData, AccessLevel, Donor, DonationTier } from "data/events/types";
 import AccessCodeGate from "./AccessCodeGate";
 import DonationForm from "./DonationForm";
 import styles from "./EventDonors.module.scss";
@@ -15,6 +15,11 @@ interface EventDonorsProps {
   onPaymentSuccess?: () => void;
 }
 
+interface TieredGroup {
+  tier: DonationTier;
+  donors: Donor[];
+}
+
 const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmounts, onPaymentSuccess }: EventDonorsProps): React.ReactElement => {
   const sortedDonors = useMemo(
     () => [...event.donors].sort((a, b) => b.amount - a.amount),
@@ -25,6 +30,40 @@ const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmou
     () => sortedDonors.reduce((sum, d) => sum + d.amount, 0),
     [sortedDonors]
   );
+
+  // Group donors into tiers (sorted by minAmount descending)
+  const tieredGroups = useMemo((): TieredGroup[] => {
+    const tiers = event.donationTiers;
+    if (!tiers || tiers.length === 0) return [];
+
+    const sorted = [...tiers].sort((a, b) => b.minAmount - a.minAmount);
+    const groups: TieredGroup[] = sorted.map((tier) => ({ tier, donors: [] }));
+    const ungrouped: Donor[] = [];
+
+    for (const donor of sortedDonors) {
+      let placed = false;
+      for (const group of groups) {
+        if (donor.amount >= group.tier.minAmount) {
+          group.donors.push(donor);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) ungrouped.push(donor);
+    }
+
+    // If there are donors below all tiers, add them as "Other Supporters"
+    if (ungrouped.length > 0) {
+      groups.push({
+        tier: { id: "other", name: "Other Supporters", emoji: "🙏", minAmount: 0, color: "#f9fafb", description: "" },
+        donors: ungrouped,
+      });
+    }
+
+    return groups.filter((g) => g.donors.length > 0);
+  }, [sortedDonors, event.donationTiers]);
+
+  const hasTiers = tieredGroups.length > 0;
 
   const [showDonateForm, setShowDonateForm] = useState(false);
 
@@ -84,36 +123,121 @@ const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmou
         <button type="button" className={styles.donors__bannerBtn} onClick={() => setShowDonateForm(true)}>Donate</button>
       </div>
 
-      {/* Donor Cards Grid */}
-      <div className={styles.donors__grid}>
-        {sortedDonors.map((donor, i) => (
-          <div key={donor.id} className={styles.donors__card}>
-            <div className={styles.donors__cardTop}>
-              <div className={styles.donors__cardAvatar}>
-                {i < 3 ? (
-                  <span className={styles.donors__cardMedal}>
-                    {["🥇", "🥈", "🥉"][i]}
-                  </span>
+      {/* Tiered Donor Display */}
+      {hasTiers ? (
+        <div className={styles.donors__tiered}>
+          {tieredGroups.map((group) => {
+            const isTopTier = group.tier.minAmount >= 250;
+            return (
+              <div key={group.tier.id} className={styles.donors__tierSection}>
+                <div className={styles.donors__tierHeader}>
+                  <span className={styles.donors__tierEmoji}>{group.tier.emoji}</span>
+                  <span className={styles.donors__tierName}>{group.tier.name}</span>
+                  {group.tier.minAmount > 0 && (
+                    <span className={styles.donors__tierMin}>(${group.tier.minAmount}+)</span>
+                  )}
+                </div>
+                {group.tier.description && (
+                  <p className={styles.donors__tierDesc}>{group.tier.description}</p>
+                )}
+
+                {isTopTier ? (
+                  /* Featured cards for top tier */
+                  <div className={styles.donors__grid}>
+                    {group.donors.map((donor) => (
+                      <div
+                        key={donor.id}
+                        className={styles.donors__card}
+                        style={{ borderColor: group.tier.color, backgroundColor: group.tier.color }}
+                      >
+                        <div className={styles.donors__cardTop}>
+                          <div className={styles.donors__cardInfo}>
+                            <div className={styles.donors__cardName}>{donor.name}</div>
+                            {donor.date && <div className={styles.donors__cardDate}>{donor.date}</div>}
+                          </div>
+                          {showAmounts && (
+                            <div className={styles.donors__cardAmount}>${donor.amount.toLocaleString()}</div>
+                          )}
+                        </div>
+                        {donor.message && (
+                          <div className={styles.donors__cardMessage}>
+                            &ldquo;{donor.message}&rdquo;
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : group.tier.minAmount >= 100 ? (
+                  /* Medium cards for mid tiers */
+                  <div className={styles.donors__gridCompact}>
+                    {group.donors.map((donor) => (
+                      <div
+                        key={donor.id}
+                        className={styles.donors__cardCompact}
+                        style={{ backgroundColor: group.tier.color }}
+                      >
+                        <div className={styles.donors__cardName}>{donor.name}</div>
+                        {showAmounts && (
+                          <div className={styles.donors__cardAmountSmall}>
+                            ${donor.amount.toLocaleString()}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 ) : (
-                  <span className={styles.donors__cardInitial}>
-                    {donor.name.charAt(0)}
-                  </span>
+                  /* Simple list for lower tiers */
+                  <div className={styles.donors__listSimple}>
+                    {group.donors.map((donor) => (
+                      <div key={donor.id} className={styles.donors__listItem}>
+                        <span className={styles.donors__listName}>{donor.name}</span>
+                        {showAmounts && (
+                          <span className={styles.donors__listAmount}>
+                            ${donor.amount.toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
-              <div className={styles.donors__cardInfo}>
-                <div className={styles.donors__cardName}>{donor.name}</div>
-                <div className={styles.donors__cardDate}>{donor.date}</div>
+            );
+          })}
+        </div>
+      ) : (
+        /* Flat grid fallback when no tiers configured */
+        <div className={styles.donors__grid}>
+          {sortedDonors.map((donor, i) => (
+            <div key={donor.id} className={styles.donors__card}>
+              <div className={styles.donors__cardTop}>
+                <div className={styles.donors__cardAvatar}>
+                  {i < 3 ? (
+                    <span className={styles.donors__cardMedal}>
+                      {["🥇", "🥈", "🥉"][i]}
+                    </span>
+                  ) : (
+                    <span className={styles.donors__cardInitial}>
+                      {donor.name.charAt(0)}
+                    </span>
+                  )}
+                </div>
+                <div className={styles.donors__cardInfo}>
+                  <div className={styles.donors__cardName}>{donor.name}</div>
+                  <div className={styles.donors__cardDate}>{donor.date}</div>
+                </div>
+                {showAmounts && (
+                  <div className={styles.donors__cardAmount}>${donor.amount.toLocaleString()}</div>
+                )}
               </div>
-              <div className={styles.donors__cardAmount}>${donor.amount.toLocaleString()}</div>
+              {donor.message && (
+                <div className={styles.donors__cardMessage}>
+                  &ldquo;{donor.message}&rdquo;
+                </div>
+              )}
             </div>
-            {donor.message && (
-              <div className={styles.donors__cardMessage}>
-                &ldquo;{donor.message}&rdquo;
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Green CTA Footer */}
       <div className={styles.donors__cta}>

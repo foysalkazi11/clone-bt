@@ -27,6 +27,7 @@ import type {
   TabAccessConfig,
 } from "data/events/types";
 import type { SpaceEvent as GqlSpaceEvent } from "@type/graphql";
+import { applyConfigToEvent, type EventLandingConfig } from "utils/eventConfig";
 
 // Default theme when backend hasn't provided one
 const DEFAULT_THEME: EventTheme = {
@@ -83,7 +84,8 @@ function mapTickets(event: GqlSpaceEvent): TicketTier[] {
 export function mapSpaceEventToEventData(event: GqlSpaceEvent): EventData {
   const now = new Date().toISOString();
 
-  return {
+  // Base event from GraphQL scalar fields + defaults
+  const base: EventData = {
     // --- Core identity ---
     id: event._id,
     spaceSlug: getExtendedField<string>(event, "spaceSlug"),
@@ -133,6 +135,20 @@ export function mapSpaceEventToEventData(event: GqlSpaceEvent): EventData {
     relationshipOptions: getExtendedField<string[]>(event, "relationshipOptions") ?? [],
     tshirtSizes: getExtendedField<string[]>(event, "tshirtSizes") ?? ["S", "M", "L", "XL", "2XL"],
   };
+
+  // Apply configJson if the backend has it — this carries the full event config
+  // (theme, schedule, locations, stats, hero, formFields, etc.) in a single field.
+  const configJsonStr = getExtendedField<string>(event, "configJson");
+  if (configJsonStr) {
+    try {
+      const config = JSON.parse(configJsonStr) as EventLandingConfig;
+      return applyConfigToEvent(base, config);
+    } catch {
+      // Invalid JSON — fall through to base
+    }
+  }
+
+  return base;
 }
 
 /**

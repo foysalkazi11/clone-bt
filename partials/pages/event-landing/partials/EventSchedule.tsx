@@ -42,7 +42,7 @@ function ActivityBlock({ activity, color }: { activity: ScheduleActivity; color:
                 <div className="font-semibold text-gray-900">{activity.location.name}</div>
                 <div className="text-gray-600 text-sm">{activity.location.address}</div>
                 {activity.location.directionsUrl && (
-                  <a href={activity.location.directionsUrl} className={`text-sm hover:underline`} style={{ color: "var(--event-secondary)" }}>
+                  <a href={activity.location.directionsUrl} target="_blank" rel="noopener noreferrer" className={`text-sm hover:underline`} style={{ color: "var(--event-secondary)" }}>
                     Get Directions →
                   </a>
                 )}
@@ -53,7 +53,9 @@ function ActivityBlock({ activity, color }: { activity: ScheduleActivity; color:
 
         {/* Sub-Schedule */}
         {activity.subSchedule && activity.subSchedule.length > 0 && (
-          <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded mb-4">
+          <div
+            style={{ borderLeft: "4px solid #60a5fa", background: "#eff6ff", padding: "16px", borderRadius: "0 8px 8px 0", marginBottom: "16px" }}
+          >
             <h5 className="font-bold text-blue-900 mb-2">📋 Activities Schedule:</h5>
             <div className="space-y-1 text-sm text-blue-800">
               {activity.subSchedule.map((slot, i) => (
@@ -67,7 +69,9 @@ function ActivityBlock({ activity, color }: { activity: ScheduleActivity; color:
 
         {/* What to Bring */}
         {activity.whatToBring && activity.whatToBring.length > 0 && (
-          <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded mb-4">
+          <div
+            style={{ borderLeft: "4px solid #facc15", background: "#fefce8", padding: "16px", borderRadius: "0 8px 8px 0", marginBottom: "16px" }}
+          >
             <h5 className="font-bold text-yellow-900 mb-2">🎒 What to Bring:</h5>
             <div className="grid grid-cols-2 gap-2 text-sm text-yellow-800">
               {activity.whatToBring.map((item, i) => (

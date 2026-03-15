@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { EventData, TicketSelection } from "data/events/types";
+import type { EventData, TicketSelection, FormField } from "data/events/types";
+import { DEFAULT_FORM_FIELDS } from "data/events/types";
 import TicketCalculator from "./TicketCalculator";
 import RegistrationForm from "./RegistrationForm";
 import EventCheckout from "@atomic/organism/EventCheckout/EventCheckout.component";
@@ -150,8 +151,7 @@ const EventTickets = ({ event, onPaymentSuccess }: EventTicketsProps): React.Rea
       ) : (
         <RegistrationForm
           selections={selections}
-          relationshipOptions={event.relationshipOptions}
-          tshirtSizes={event.tshirtSizes}
+          formFields={event.formFields ?? DEFAULT_FORM_FIELDS}
           onBack={handleBack}
           onSubmit={handleSubmit}
         />

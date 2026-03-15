@@ -100,7 +100,8 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleEnterEvent = event.spaceSlug
+  const isVirtualOrHybrid = event.eventType === "virtual" || event.eventType === "hybrid";
+  const handleEnterEvent = event.spaceSlug && isVirtualOrHybrid
     ? (): void => {
         router.push(`/${params.tenant}/${event.spaceSlug}/stream`);
       }

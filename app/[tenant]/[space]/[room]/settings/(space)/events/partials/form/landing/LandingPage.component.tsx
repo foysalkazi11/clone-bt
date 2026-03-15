@@ -6,7 +6,7 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import ImageUpload from "@atomic/organism/Upload/ImageUpload/ImageUpload.component";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
-import { faTrash } from "@fortawesome/pro-solid-svg-icons";
+import { faTrash, faTimes } from "@fortawesome/pro-solid-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { STAT_TOKENS } from "utils/eventConfig";
 import { type TEvent, importantInfoDefault } from "../Form.schema";
@@ -36,6 +36,12 @@ const LandingPage = ({ active }: LandingPageProps) => {
     append: appendInfo,
     remove: removeInfo,
   } = useFieldArray<TEvent, "importantInfo">({ name: "importantInfo" });
+
+  const {
+    fields: includedItems,
+    append: appendIncluded,
+    remove: removeIncluded,
+  } = useFieldArray<TEvent>({ name: "whatsIncluded" as never });
 
   const compressImage = useCallback(
     (file: File): void => {
@@ -264,6 +270,48 @@ const LandingPage = ({ active }: LandingPageProps) => {
           >
             <Icon icon={faPlus} size={14} /> Add Info Block
           </button>
+        </div>
+
+        {/* Misc */}
+        <div className={styles.section}>
+          <h3 className={styles.section__title}>Misc</h3>
+          <p className={styles.section__description}>
+            Contact details for the footer and items included with registration.
+          </p>
+
+          <div className={styles.activityRow__grid}>
+            <Textfield label="Contact Email" name="contactEmail" className="mb-2" />
+            <Textfield label="Contact Phone" name="contactPhone" className="mb-2" />
+          </div>
+
+          <div className="mt-4">
+            <label className={styles.section__label}>What&apos;s Included</label>
+            <p className={styles.section__description}>
+              Items shown on the Overview tab (e.g., meals, swag, activities).
+            </p>
+            {includedItems.map((field, index) => (
+              <div key={field.id} className="flex items-center gap-2 mb-2">
+                <Textfield
+                  label={`Item ${index + 1}`}
+                  name={`whatsIncluded.${index}`}
+                  className="flex-1"
+                />
+                <IconButton
+                  icon={faTimes}
+                  size={24}
+                  iconSize={12}
+                  onClick={() => removeIncluded(index)}
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              className={styles.addButton}
+              onClick={() => appendIncluded("" as never)}
+            >
+              <Icon icon={faPlus} size={14} /> Add Item
+            </button>
+          </div>
         </div>
       </div>
     </TabContent>
