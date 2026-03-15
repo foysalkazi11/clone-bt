@@ -34,12 +34,8 @@ const loginDefault: TLogin = {
   email: "",
   password: "",
 };
-interface LoginPageProps extends AppPageProps {
-  params: Params | Promise<Params>;
-}
-
-const LoginPage = (props: LoginPageProps) => {
-  const params = props.params as Params;
+const LoginPage = (props: AppPageProps) => {
+  const params = props.params as unknown as Params;
   const { slug, description } = useTenant();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();
