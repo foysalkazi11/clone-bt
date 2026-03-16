@@ -20,7 +20,10 @@ type InputComponentProps = React.ComponentPropsWithRef<"input"> & {
 };
 
 function GeneralTextField(
-  {
+  props: InputComponentProps,
+  ref: ForwardedRef<HTMLInputElement>,
+) {
+  const {
     type = "text",
     placeholder = "Add your text here",
     name = "",
@@ -30,9 +33,7 @@ function GeneralTextField(
     validationObj = {},
     border = "borderSecondary",
     ...InputProps
-  }: InputComponentProps,
-  ref = null as ForwardedRef<HTMLInputElement>,
-) {
+  } = props;
   const formContext = useFormContext();
   let register: any = () => {};
   if (formContext && name) {
