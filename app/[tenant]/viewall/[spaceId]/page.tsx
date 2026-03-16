@@ -6,14 +6,12 @@ import {
 import Header from "@atomic/organism/Header/Header.component";
 import Link from "next/link";
 import React, {
-  use,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import styles from "../../page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import { useUser } from "context/Auth.context";
@@ -39,14 +37,12 @@ import useInViewPort from "hooks/interface/useInViewPort";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 const limit = 12;
 
-const ViewAll = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
-  const spaceId = params?.spaceId;
+const ViewAll = () => {
+  const { tenant, spaceId } = useParams() as { tenant: string; spaceId: string };
   const [page, setPage] = useState(1);
   const navigation = useNavigation();
   const router = useRouter();
@@ -147,7 +143,7 @@ const ViewAll = (props: AppPageProps) => {
 
   return (
     <div>
-      <Header tenant={params.tenant} />
+      <Header tenant={tenant} />
       <HideOnDesktop style={{ padding: "2.1875rem 1.2500rem" }}>
         <LinkButtons />
       </HideOnDesktop>
