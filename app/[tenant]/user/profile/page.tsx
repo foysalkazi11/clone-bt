@@ -1,6 +1,5 @@
 "use client";
-import React, { Fragment, use, useRef, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { Fragment, useRef, useState } from "react";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,7 +17,7 @@ import { useRouter } from "next/navigation";
 import { faUserGear } from "@fortawesome/pro-light-svg-icons";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import "intl-tel-input/styles";
-import { IntlTelInputRef, intlTelInput } from "intl-tel-input/react";
+import { IntlTelInputRef } from "intl-tel-input/react";
 import notification from "library/notification";
 import NotificationTab from "./partials/Notification";
 import useUpdateUserProfile from "hooks/api/useUpdateUserProfile";
@@ -66,8 +65,9 @@ const userDefault: TUser = {
   title: "",
 };
 
-const UserProfile = (props: { params: Promise<{ tenant: string }> }) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const UserProfile = (props: { params: { tenant: string } }) => {
+  const  params  = props?.params || {};
+ 
   const phoneNumberRef = useRef<IntlTelInputRef>(null);
   const [loading, setLoading] = React.useState(false);
   const methods = useForm({
