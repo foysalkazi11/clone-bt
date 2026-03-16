@@ -29,8 +29,12 @@ const ParticipantsPage = (props: AppPageProps & {
   actionBarProps?: ActionbarProps;
   icon?: TFontawesomeIcon;
 }) => {
-  const params = props.params != null ? use(props.params) : ({} as Params);
-  const searchParams = props.searchParams != null ? use(props.searchParams) : {};
+  const params = props.params != null
+    ? (props.params instanceof Promise ? use(props.params) : props.params as Params)
+    : ({} as Params);
+  const searchParams = props.searchParams != null
+    ? (props.searchParams instanceof Promise ? use(props.searchParams) : props.searchParams as Record<string, string>)
+    : {};
   const { icon, actionBarProps = {} } = props;
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
