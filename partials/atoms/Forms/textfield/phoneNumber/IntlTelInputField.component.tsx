@@ -16,15 +16,16 @@ type IntlTelInputFieldProps = typeof IntlTelInput.propTypes & {
 };
 
 const IntlTelInputField = (
-  {
+  props: IntlTelInputFieldProps,
+  ref: React.ForwardedRef<any>,
+) => {
+  const {
     setIsValid = (isValid: boolean) => {},
     setNumber = (number: string) => {},
     label = "Phone Number",
     htmlForLabel = "phoneNumber",
     ...rest
-  }: IntlTelInputFieldProps,
-  ref: any = null,
-) => {
+  } = props;
   // const ref = React.useRef<IntlTelInputRef>(null);
   return (
     <div id={htmlForLabel} className={styles.labelContainer}>
