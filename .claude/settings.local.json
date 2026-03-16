@@ -81,7 +81,8 @@
       "mcp__notion__API-post-search",
       "Bash(grep -E \"\\\\.\\(ts|tsx\\)$\")",
       "mcp__notion__API-get-block-children",
-      "mcp__notion__API-patch-block-children"
+      "mcp__notion__API-patch-block-children",
+      "Bash(git status:*)"
     ]
   }
 }
