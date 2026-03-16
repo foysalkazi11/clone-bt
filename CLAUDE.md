@@ -4,7 +4,6 @@
 BigTopa is a Unified Engagement Platform (multitenant SaaS) for virtual collaboration and engagement. This repo contains the full-stack frontend application. Tenants create adaptive virtual spaces (Work, Community, Provider, Event) with integrated communication, content, and monetization tools.
 
 **Codebase audit:** `docs/Plans/Codebase_Audit_Feb2026.md`
-**Development plan:** `docs/Plans/ClaudeCode_Plan.md`
 
 ## Tech Stack
 - **Framework:** Next.js 14 (App Router) with parallel routes for three-panel layout
@@ -141,7 +140,7 @@ blending-space/
 ├── styles/                           # Global styles
 ├── public/                           # Static assets
 ├── .storybook/                       # Storybook config
-├── docs/Plans/                       # Development plans + audit
+├── docs/Plans/                       # Working implementation docs (local only)
 ├── codegen.ts                        # GraphQL codegen config
 ├── CLAUDE.md                         # ← YOU ARE HERE
 └── package.json
@@ -336,5 +335,29 @@ extend type Message {
 ## External References
 - **Notion workspace:** https://www.notion.so/poily/BigTopa-a2be4263b42b4fa9a2ec138a1ef27577
 - **Codebase audit:** `docs/Plans/Codebase_Audit_Feb2026.md`
-- **Development plan:** `docs/Plans/ClaudeCode_Plan.md`
 - **Competitive analysis, brand story, patents** — see Notion workspace
+
+## Agent Coordination
+
+**Start every session by opening the Agent Hub:**
+https://www.notion.so/3254da91025e8120ae16c6d113393a91
+
+**Your role as frontend agent:**
+1. Read **Status Dashboard** in `Event_Backend_Handoff` — check for ✅ Done rows
+2. Read **Ready for Frontend** — these are completed backend tasks waiting for you to wire up. Each entry tells you exactly which file and how many lines.
+3. If blocked or need backend input, write to **Questions & Blockers** in the relevant handoff
+
+**Do not** edit Architecture docs or Roadmaps — those are architect-owned.
+
+**Notion MCP config** (`.mcp.json` at repo root):
+```json
+{
+  "mcpServers": {
+    "notion": {
+      "command": "npx",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": { "NOTION_TOKEN": "<your-integration-token>" }
+    }
+  }
+}
+```

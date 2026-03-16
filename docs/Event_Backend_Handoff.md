@@ -9,7 +9,11 @@
 
 ## Executive Summary
 
-The Event Space frontend is **fully built** — landing page, settings admin, checkout flow, registration forms, Stripe integration. However, the backend has almost no event mutation support. Query resolvers exist (reads work), but **mutation resolvers were never attached** in AppSync. All event data currently runs on mock data + localStorage.
+**Context:** BigTopa has 4 space types — Work, Community, Provider, and **Event**. An Event Space is a regular Space with `spaceType: "event"`. Space CRUD already works. What's new is the **event-specific features** built on top: landing page, ticketing, registration, schedule, donations, and event configuration.
+
+The Event Space frontend is **fully built** — landing page, settings admin, checkout flow, registration forms, Stripe integration. However, the backend has almost no event mutation support. Query resolvers exist (reads work), but **mutation resolvers were never attached** in AppSync. All event configuration data currently runs on mock data + localStorage.
+
+`SpaceEvent` is an event record **within** an Event Space (e.g., "Meeks Family Reunion 2026" is a SpaceEvent inside the "meeks-reunion" Event Space). It is NOT the space itself.
 
 This document tells the backend team exactly what needs to be wired.
 
@@ -378,6 +382,60 @@ input EditSpaceEvent {
   configJson: String      # ← added (the wrapper input)
 }
 ```
+
+---
+
+## Critical: CDK Schema Sync
+
+The AppSync schema is deployed via **AWS CDK** (`CdkChatAppStack` in `lib/appsync_api_construct.ts`). The `configJson: String` field was added manually in the AppSync console on 2026-03-16, but **this will be overwritten on the next CDK deploy** unless the CDK schema definition is also updated.
+
+**Action required:** Add `configJson: String` to the CDK-managed schema file for `SpaceEvent`, `SimpleSpaceEvent`, `CreateEditSpaceEvent`, and `EditSpaceEvent` before deploying.
+
+---
+
+## Event Notifications via EventBridge
+
+The existing notification pipeline (EventBridge → NotificationEventProcessor → Pusher + web-push) should be reused for event notifications.
+
+### Registration Notification
+When a user registers for an event, fire a notification to the event creator:
+```json
+{
+  "Source": "notification.service",
+  "DetailType": "sendNotification",
+  "Detail": {
+    "tenant": "tenant-id",
+    "requestUserId": "registrant-user-id",
+    "members": ["event-creator-user-id"],
+    "notificationType": "Event",
+    "subtype": "Registration",
+    "title": "New Registration",
+    "message": "John Doe registered for Meeks Family Reunion (Adult ticket)",
+    "platforms": ["in-app", "web-push"],
+    "tag": "event-registration-{eventId}-{attendeeId}",
+    "metadata": {
+      "eventId": "event-id",
+      "attendeeName": "John Doe",
+      "ticketType": "Adult"
+    }
+  }
+}
+```
+
+### Donation Notification
+Same pattern with `subtype: "Donation"`, `tag: "event-donation-{eventId}-{donorId}"`.
+
+This follows the exact same contract as the existing meeting reminder notifications — the `NotificationEventProcessor` already handles generic notification fan-out.
+
+---
+
+## Data Store: DynamoDB (Not MongoDB)
+
+Events are **children of Spaces** (`spaceId` field, queried via `getAllSpaceEventsForASpace(spaceId)`). Spaces, rooms, and messages live in the **DynamoDB table** (`{env}_bigtopa_messaging_app`). Events are stored as items in this same table with their own sort key pattern.
+
+**MongoDB Atlas** is used by the **AVBackendMicroservice** (NestJS) for AV meetups, sessions, and participants — a separate service from the core AppSync Lambdas.
+
+The AppSync Lambda resolvers (`AppsyncStreamServiceLambdas`) handle event queries via DynamoDB. Event mutation resolvers should use the **same DynamoDB table and Lambda**.
 
 ---
 

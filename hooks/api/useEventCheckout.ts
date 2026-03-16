@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useMutation } from "@apollo/client";
+import { REGISTER_FOR_EVENT, DONATE_TO_EVENT } from "@graphql/event.graphql";
 import type { TicketSelection } from "data/events/types";
 
 interface AttendeeDetail {
@@ -18,9 +20,11 @@ interface CheckoutInput {
   attendeeName: string;
   attendeeEmail: string;
   ticketTierId?: string;
+  ticketTierName?: string;
   donorMessage?: string;
   selections?: TicketSelection[];
   attendees?: AttendeeDetail[];
+  formData?: string;
 }
 
 interface CheckoutResult {
@@ -37,7 +41,7 @@ interface AccessResult {
 
 interface UseEventCheckoutReturn {
   initiateCheckout: (input: CheckoutInput) => Promise<CheckoutResult>;
-  confirmAccess: (paymentIntentId: string) => Promise<AccessResult>;
+  confirmAccess: (paymentIntentId: string, checkoutInput: CheckoutInput) => Promise<AccessResult>;
   loading: boolean;
   error: string | null;
   clearError: () => void;
@@ -46,6 +50,8 @@ interface UseEventCheckoutReturn {
 export const useEventCheckout = (): UseEventCheckoutReturn => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [registerForEvent] = useMutation(REGISTER_FOR_EVENT);
+  const [donateToEvent] = useMutation(DONATE_TO_EVENT);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -81,7 +87,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
   );
 
   const confirmAccess = useCallback(
-    async (paymentIntentId: string): Promise<AccessResult> => {
+    async (paymentIntentId: string, checkoutInput: CheckoutInput): Promise<AccessResult> => {
       setLoading(true);
       setError(null);
 
@@ -98,7 +104,46 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
           throw new Error(data.error || "Access verification failed");
         }
 
-        return data as AccessResult;
+        const result = data as AccessResult;
+
+        // Persist registration/donation to backend via GraphQL
+        if (result.granted) {
+          try {
+            if (checkoutInput.type === "ticket") {
+              await registerForEvent({
+                variables: {
+                  input: {
+                    eventId: checkoutInput.spaceEventId,
+                    name: checkoutInput.attendeeName,
+                    email: checkoutInput.attendeeEmail,
+                    ticketTierId: checkoutInput.ticketTierId || "",
+                    ticketTierName: checkoutInput.ticketTierName || "",
+                    paymentIntentId,
+                    formData: checkoutInput.formData || null,
+                  },
+                },
+              });
+            } else if (checkoutInput.type === "donation") {
+              await donateToEvent({
+                variables: {
+                  input: {
+                    eventId: checkoutInput.spaceEventId,
+                    name: checkoutInput.attendeeName,
+                    email: checkoutInput.attendeeEmail,
+                    amount: checkoutInput.amount,
+                    message: checkoutInput.donorMessage || null,
+                    paymentIntentId,
+                  },
+                },
+              });
+            }
+          } catch (persistErr) {
+            // Payment succeeded but DB persistence failed — log but don't block user
+            console.error("Failed to persist registration to backend:", persistErr);
+          }
+        }
+
+        return result;
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Access verification failed";
@@ -108,7 +153,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
         setLoading(false);
       }
     },
-    [],
+    [registerForEvent, donateToEvent],
   );
 
   return { initiateCheckout, confirmAccess, loading, error, clearError };

@@ -125,3 +125,67 @@ export const DELETE_SPACE_EVENT = gql`
     deleteSpaceEvent(spaceEventId: $spaceEventId)
   }
 `;
+
+// --- Registration & Donation Mutations ---
+
+export const REGISTER_FOR_EVENT = gql`
+  mutation RegisterForEvent($input: EventRegistrationInput!) {
+    registerForEvent(input: $input) {
+      _id
+      eventId
+      name
+      email
+      ticketType
+      paymentIntentId
+      formData
+      status
+      registeredDate
+    }
+  }
+`;
+
+export const DONATE_TO_EVENT = gql`
+  mutation DonateToEvent($input: EventDonationInput!) {
+    donateToEvent(input: $input) {
+      _id
+      eventId
+      name
+      amount
+      message
+      paymentIntentId
+      date
+    }
+  }
+`;
+
+// --- Registration & Donation Queries ---
+
+export const GET_EVENT_REGISTRATIONS = gql`
+  query GetEventRegistrations($eventId: ID!) {
+    getEventRegistrations(eventId: $eventId) {
+      _id
+      eventId
+      name
+      email
+      ticketType
+      paymentIntentId
+      formData
+      status
+      registeredDate
+    }
+  }
+`;
+
+export const GET_EVENT_DONATIONS = gql`
+  query GetEventDonations($eventId: ID!) {
+    getEventDonations(eventId: $eventId) {
+      _id
+      eventId
+      name
+      amount
+      message
+      paymentIntentId
+      date
+    }
+  }
+`;
