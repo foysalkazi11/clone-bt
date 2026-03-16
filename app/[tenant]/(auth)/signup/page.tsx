@@ -1,13 +1,12 @@
 "use client";
-import React, { useEffect, use, useState } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useEffect, useState } from "react";
 import styles from "../layout.module.scss";
 import Link from "next/link";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useLazyQuery, useMutation } from "@apollo/client";
 import { CHECK_USER_EXISTENCE, CREATE_USER } from "@graphql/user.graphql";
 import { StatusType } from "@type/graphql";
@@ -34,18 +33,13 @@ const signUpDefault: TSignup = {
   password: "",
 };
 
-interface SignupPageProps extends AppPageProps {
-  params?: Promise<any>;
-  searchParams?: Promise<any>;
-}
-
-const SignupPage = (props: SignupPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE) as Params;
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) as Record<string, string | string[] | undefined>;
-  const tenant = params.tenant;
+const SignupPage = () => {
+  const { tenant } = useParams() as { tenant: string };
+  const searchParams = useSearchParams();
   const { slug, description } = useTenant();
 
-  const { redirectUrl = "", signupEmail = "" } = searchParams;
+  const redirectUrl = searchParams.get("redirectUrl") ?? "";
+  const signupEmail = searchParams.get("signupEmail") ?? "";
   const router = useRouter();
 
   // redirect verification page
@@ -59,7 +53,7 @@ const SignupPage = (props: SignupPageProps) => {
   const { handleSignup, loading } = useSignup({ redirectVerification });
 
   const oAuthLogin = (provider: SignInWithRedirectInput["provider"]) => {
-    sessionStorage.setItem("oauth_tenant", params.tenant);
+    sessionStorage.setItem("oauth_tenant", tenant);
     signInWithRedirect({
       provider,
     });

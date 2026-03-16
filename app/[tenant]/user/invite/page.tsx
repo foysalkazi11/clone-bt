@@ -1,13 +1,12 @@
 "use client";
-import React, { use, useMemo } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useMemo } from "react";
 import styles from "./page.module.scss";
 import { useApolloClient, useMutation } from "@apollo/client";
 import {
   ACCEPT_SPACE_INVITE,
   ACCEPT_TENANT_INVITE,
 } from "@graphql/tenant.graphql";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import { useAuthMethod, useUser } from "context/Auth.context";
@@ -19,26 +18,26 @@ import InviteContainer, {
 import notification from "library/notification";
 import { InviteType } from "@type/graphql";
 
-interface TenantInvitePageProps extends AppPageProps {
-  params?: Promise<any>;
-  searchParams?: Promise<any>;
-}
-
-const TenantInvite = (props: TenantInvitePageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
+const TenantInvite = () => {
+  const { tenant } = useParams() as { tenant: string };
+  const searchParams = useSearchParams();
   const [acceptTenantInvite, { loading: loadingTenantInvite }] =
     useMutation(ACCEPT_TENANT_INVITE);
   const [acceptSpaceInvite, { loading: loadingSpaceInvite }] =
     useMutation(ACCEPT_SPACE_INVITE);
   const {
-    itk: token,
+    itk: token = "",
     email = "",
     space = "",
     type: inviteType = "",
     roomId = "",
-  } = searchParams;
-  const tenant = params?.tenant;
+  } = Object.fromEntries(searchParams.entries()) as {
+    itk?: string;
+    email?: string;
+    space?: string;
+    type?: string;
+    roomId?: string;
+  };
   const user = useUser();
 
   const authMethods = useAuthMethod();
