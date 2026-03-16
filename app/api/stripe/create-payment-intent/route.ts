@@ -88,7 +88,9 @@ export async function POST(req: Request): Promise<NextResponse> {
     const message =
       err instanceof Stripe.errors.StripeError
         ? err.message
-        : "Payment initialization failed";
+        : err instanceof Error
+          ? err.message
+          : "Payment initialization failed";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
