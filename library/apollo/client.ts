@@ -180,8 +180,14 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
     },
   };
 
-  // Public mutations (unauthenticated) use API_KEY auth, bypassing Cognito
-  const PUBLIC_OPERATIONS = ["CreatePaymentIntent", "ConfirmEventAccess"];
+  // Public operations (unauthenticated) use API_KEY auth, bypassing Cognito
+  const PUBLIC_OPERATIONS = [
+    "CreatePaymentIntent",
+    "ConfirmEventAccess",
+    "GetASpaceEvent",
+    "GetEventRegistrations",
+    "GetEventDonations",
+  ];
   const isPublicOperation = (operation: { operationName: string }): boolean =>
     PUBLIC_OPERATIONS.includes(operation.operationName);
 
