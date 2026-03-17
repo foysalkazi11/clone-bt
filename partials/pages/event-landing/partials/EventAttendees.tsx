@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import type { EventData, AttendeeViewMode, AccessLevel } from "data/events/types";
+import { useQuery } from "@apollo/client";
+import { GET_EVENT_REGISTRATIONS } from "@graphql/event.graphql";
+import type { EventData, Attendee, AttendeeViewMode, AccessLevel } from "data/events/types";
 import AccessCodeGate from "./AccessCodeGate";
 import styles from "./EventAttendees.module.scss";
 
@@ -23,16 +25,41 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
   const [viewMode, setViewMode] = useState<AttendeeViewMode>("attendee");
   const [search, setSearch] = useState("");
 
+  // Fetch live attendee data from backend
+  const { data: liveData } = useQuery(GET_EVENT_REGISTRATIONS, {
+    variables: { eventId: event.id },
+    fetchPolicy: "cache-and-network",
+  });
+
+  // Merge: live backend data takes priority, fall back to seed data
+  const attendees = useMemo((): Attendee[] => {
+    const registrations = liveData?.getEventRegistrations;
+    if (registrations && registrations.length > 0) {
+      return registrations.map((r: Record<string, string>) => ({
+        id: r._id,
+        name: r.name,
+        email: r.email,
+        ticketType: r.ticketType || "General",
+        city: "",
+        branch: "",
+        relationship: "",
+        registeredDate: r.registeredDate || "",
+        status: (r.status as "paid" | "pending" | "cancelled") || "paid",
+      }));
+    }
+    return event.attendees;
+  }, [liveData, event.attendees]);
+
   const filteredAttendees = useMemo(() => {
-    if (!search.trim()) return event.attendees;
+    if (!search.trim()) return attendees;
     const q = search.toLowerCase();
-    return event.attendees.filter(
+    return attendees.filter(
       (a) =>
         a.name.toLowerCase().includes(q) ||
         a.city.toLowerCase().includes(q) ||
         a.branch.toLowerCase().includes(q)
     );
-  }, [event.attendees, search]);
+  }, [attendees, search]);
 
   // Gate: if access requires a code and user hasn't entered it, show the gate
   const isGated = accessLevel === "code" && !hasCodeAccess;
@@ -53,7 +80,7 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
       <div className={styles.attendees__header}>
         <div>
           <h2 className="text-3xl font-bold text-gray-900">Registered Attendees</h2>
-          <p className="text-gray-600">{event.attendees.length} family members are coming!</p>
+          <p className="text-gray-600">{attendees.length} family members are coming!</p>
         </div>
         <div className={styles.attendees__controls}>
           <label className={styles.attendees__modeLabel}>
