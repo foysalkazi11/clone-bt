@@ -1,8 +1,7 @@
 "use client";
 
 import Table from "@atomic/molecules/Table/Table.component";
-import React, { Fragment, use, useCallback, useEffect, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { Fragment, useCallback, useEffect, useState } from "react";
 import { useLazyQuery, useQuery } from "@apollo/client";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
@@ -17,7 +16,7 @@ import {
 import Link from "next/link";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import { GET_ALL_SPACES_FOR_ADMIN } from "@graphql/space.graphql";
 import { columns } from "./partials/table/Space.table";
@@ -33,8 +32,8 @@ import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePa
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import useFilter from "./partials/useFilter";
 
-const AdminParticipant = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const AdminParticipant = () => {
+  const params = useParams() as Params;
   const router = useRouter();
   const [filterInput, setFilterInput] = useState("");
   const [sorting, setSorting] = React.useState<SortingState>([]);

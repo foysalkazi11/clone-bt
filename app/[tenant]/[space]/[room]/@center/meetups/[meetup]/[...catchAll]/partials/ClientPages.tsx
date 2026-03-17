@@ -1,10 +1,9 @@
 "use client";
-import React, { use } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React from "react";
 import dynamic from "next/dynamic";
 import { useMeetupLayout } from "../layout";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
-import { usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -47,8 +46,8 @@ const BlogCenterForm = dynamic(
   { ssr: false, loading: () => <Spinner /> }
 );
 
-const ClientPages = ({ pageProps }: { pageProps: AppPageProps }) => {
-  const params = use(pageProps?.params ?? EMPTY_PARAMS_PROMISE) as Params & { catchAll?: string[] };
+const ClientPages = () => {
+  const params = useParams() as Params & { catchAll?: string[] };
   const {
     isArchivePage,
     isGoogleDrivePage,
@@ -63,28 +62,13 @@ const ClientPages = ({ pageProps }: { pageProps: AppPageProps }) => {
     <section
       className={`bg-[var(--background-light)] border border-bor-regular border-t-0 h-full max-h-[calc(100vh-var(--header))] relative overflow-hidden`}
     >
-      {isArchivePage && <MediaList {...pageProps} />}
+      {isArchivePage && <MediaList />}
       {isShelfDetailsPage && <ShelfDetailsContent />}
-      {isGoogleDrivePage && <GoogleDrive {...pageProps} />}
+      {isGoogleDrivePage && <GoogleDrive />}
       {isNotionPage && <NotionEmbedClient />}
-      {isPostListPage && <BlogHub params={Promise.resolve(params)} />}
-      {isPostDetailsPage && (
-        <BlogDetailsPage
-          params={{
-            ...params,
-            blogId: params?.catchAll?.[params?.catchAll?.length - 1] || "",
-          }}
-        />
-      )}
-      {isPostEditPage && (
-        <BlogCenterForm
-          params={{
-            ...params,
-            blogId: params?.catchAll?.[params?.catchAll?.length - 2] || "",
-            actionType: (params?.catchAll?.[params?.catchAll?.length - 1] || "") as "edit" | "create",
-          }}
-        />
-      )}
+      {isPostListPage && <BlogHub />}
+      {isPostDetailsPage && <BlogDetailsPage />}
+      {isPostEditPage && <BlogCenterForm />}
     </section>
   );
 };

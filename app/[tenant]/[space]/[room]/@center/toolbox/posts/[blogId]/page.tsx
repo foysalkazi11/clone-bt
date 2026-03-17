@@ -22,16 +22,12 @@ import { useRoom } from "context/Room.context";
 import useNavigation from "hooks/useNavigation";
 import notification from "library/notification";
 import { toastSuccess } from "library/toast";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Fragment } from "react";
 import routes from "routes";
-interface BlogDetailsProps {
-  params: Params & {
-    blogId: string;
-  };
-}
-const BlogDetailsPage = (props: BlogDetailsProps) => {
-  const { tenant, space, blogId } = props.params;
+
+const BlogDetailsPage = () => {
+  const { tenant, space, blogId } = useParams() as Params & { blogId: string };
 
   const navigate = useNavigation();
   const router = useRouter();
@@ -165,7 +161,7 @@ const BlogDetailsPage = (props: BlogDetailsProps) => {
           )
         }
       />
-      <BlogDetails params={props.params} />
+      <BlogDetails />
     </Fragment>
   );
 };

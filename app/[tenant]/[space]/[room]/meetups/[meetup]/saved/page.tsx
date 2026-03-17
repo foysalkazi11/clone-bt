@@ -1,9 +1,10 @@
+"use client";
 import SavedPage from "@atomic/pages/saved/page";
-import React, { use } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React from "react";
+import { useParams } from "next/navigation";
 
-const Saved = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const Saved = () => {
+  const params = useParams() as Params;
   return <SavedPage {...params} />;
 };
 

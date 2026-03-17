@@ -1,19 +1,18 @@
 "use client";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import participants from "@atomic/pages/participants";
 import { TabMenu, TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter } from "next/navigation";
-import React, { use, useState } from "react";
+import React, { useState } from "react";
 import routes from "routes";
 import TenantProfile from "./partials/profile/TenantProfile.component";
 import Subscription from "./partials/subscription/Subscription.compoent";
 import RoleAccessSettings from "./partials/integrations/RoleAccessSettings.component";
 const Menu = ["Profile", "Subscription", "Roles"] as const;
 
-const TenantPage = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const TenantPage = () => {
+  const params = useParams() as Params;
   const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("Profile");
   const router = useRouter();
   const { toSpace } = useNavigation();

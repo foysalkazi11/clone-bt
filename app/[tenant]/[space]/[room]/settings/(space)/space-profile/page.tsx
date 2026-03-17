@@ -1,6 +1,5 @@
 "use client";
-import React, { use, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useState } from "react";
 import { useSpace } from "context/Space.context";
 import { useMutation } from "@apollo/client";
 import { DELETE_SPACE, EDIT_SPACE } from "@graphql/space.graphql";
@@ -9,7 +8,7 @@ import ProfileSettings, {
 } from "@atomic/templates/profileSettings/ProfileSettings.component";
 import { faCircleUser } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
 import routes from "routes";
 import { TabContent, TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
@@ -17,8 +16,8 @@ import RoleAccessSettings from "../../(hub)/tenant/partials/integrations/RoleAcc
 
 const Menu = ["Profile", "Roles"] as const;
 
-const SpaceProfile = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
+const SpaceProfile = () => {
+  const { space: spaceSlug } = useParams() as { space: string };
   const { space } = useSpace();
   // const [show, setShow] = React.useState(false);
   const router = useRouter();
@@ -53,7 +52,7 @@ const SpaceProfile = (props: AppPageProps) => {
         await changeSettings({
           variables: {
             data: {
-              editId: params.space,
+              editId: spaceSlug,
               editableObject: {
                 name: value.name,
                 description: value.description,
