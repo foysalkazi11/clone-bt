@@ -126,6 +126,29 @@ export const DELETE_SPACE_EVENT = gql`
   }
 `;
 
+// --- Payment & Access Mutations (backend Lambda + Stripe) ---
+
+export const CREATE_PAYMENT_INTENT = gql`
+  mutation CreatePaymentIntent($input: CreatePaymentIntentInput!) {
+    createPaymentIntent(input: $input) {
+      clientSecret
+      paymentIntentId
+    }
+  }
+`;
+
+export const CONFIRM_EVENT_ACCESS = gql`
+  mutation ConfirmEventAccess($input: ConfirmEventAccessInput!) {
+    confirmEventAccess(input: $input) {
+      granted
+      ticketCode
+      eventId
+      type
+      status
+    }
+  }
+`;
+
 // --- Registration & Donation Mutations ---
 
 export const REGISTER_FOR_EVENT = gql`
