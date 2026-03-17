@@ -5,8 +5,6 @@ import { useMutation } from "@apollo/client";
 import {
   CREATE_PAYMENT_INTENT,
   CONFIRM_EVENT_ACCESS,
-  REGISTER_FOR_EVENT,
-  DONATE_TO_EVENT,
 } from "@graphql/event.graphql";
 import type { TicketSelection } from "data/events/types";
 
@@ -58,8 +56,6 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
   const [error, setError] = useState<string | null>(null);
   const [createPaymentIntent] = useMutation(CREATE_PAYMENT_INTENT);
   const [confirmEventAccess] = useMutation(CONFIRM_EVENT_ACCESS);
-  const [registerForEvent] = useMutation(REGISTER_FOR_EVENT);
-  const [donateToEvent] = useMutation(DONATE_TO_EVENT);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -115,11 +111,12 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
   );
 
   const confirmAccess = useCallback(
-    async (paymentIntentId: string, checkoutInput: CheckoutInput): Promise<AccessResult> => {
+    async (paymentIntentId: string, _checkoutInput: CheckoutInput): Promise<AccessResult> => {
       setLoading(true);
       setError(null);
 
       try {
+        // Backend handles registration/donation persistence inside confirmEventAccess
         const { data } = await confirmEventAccess({
           variables: {
             input: { paymentIntentId },
@@ -130,46 +127,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
           throw new Error("Access verification failed");
         }
 
-        const result = data.confirmEventAccess as AccessResult;
-
-        // Persist registration/donation to backend via GraphQL
-        if (result.granted) {
-          try {
-            if (checkoutInput.type === "ticket") {
-              await registerForEvent({
-                variables: {
-                  input: {
-                    eventId: checkoutInput.spaceEventId,
-                    name: checkoutInput.attendeeName,
-                    email: checkoutInput.attendeeEmail,
-                    ticketTierId: checkoutInput.ticketTierId || "",
-                    ticketTierName: checkoutInput.ticketTierName || "",
-                    paymentIntentId,
-                    formData: checkoutInput.formData || null,
-                  },
-                },
-              });
-            } else if (checkoutInput.type === "donation") {
-              await donateToEvent({
-                variables: {
-                  input: {
-                    eventId: checkoutInput.spaceEventId,
-                    name: checkoutInput.attendeeName,
-                    email: checkoutInput.attendeeEmail,
-                    amount: checkoutInput.amount,
-                    message: checkoutInput.donorMessage || null,
-                    paymentIntentId,
-                  },
-                },
-              });
-            }
-          } catch (persistErr) {
-            // Payment succeeded but DB persistence failed — log but don't block user
-            console.error("Failed to persist registration to backend:", persistErr);
-          }
-        }
-
-        return result;
+        return data.confirmEventAccess as AccessResult;
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Access verification failed";
@@ -179,7 +137,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
         setLoading(false);
       }
     },
-    [confirmEventAccess, registerForEvent, donateToEvent],
+    [confirmEventAccess],
   );
 
   return { initiateCheckout, confirmAccess, loading, error, clearError };
