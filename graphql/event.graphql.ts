@@ -32,6 +32,7 @@ export const SIMPLE_EVENT_FRAGMENT = gql`
     createdAtDateType
     createdAtStringType
     spaceId
+    configJson
     tickets {
       _id
       name
@@ -62,6 +63,7 @@ export const SPACE_EVENT_FRAGMENT = gql`
     createdAtDateType
     createdAtStringType
     spaceId
+    configJson
     tickets {
       ...EventTicketFields
     }
@@ -121,5 +123,92 @@ export const EDIT_SPACE_EVENT = gql`
 export const DELETE_SPACE_EVENT = gql`
   mutation DeleteSpaceEvent($spaceEventId: ID!) {
     deleteSpaceEvent(spaceEventId: $spaceEventId)
+  }
+`;
+
+// --- Payment & Access Mutations (backend Lambda + Stripe) ---
+
+export const CREATE_PAYMENT_INTENT = gql`
+  mutation CreatePaymentIntent($input: CreatePaymentIntentInput!) {
+    createPaymentIntent(input: $input) {
+      clientSecret
+      paymentIntentId
+    }
+  }
+`;
+
+export const CONFIRM_EVENT_ACCESS = gql`
+  mutation ConfirmEventAccess($input: ConfirmEventAccessInput!) {
+    confirmEventAccess(input: $input) {
+      granted
+      ticketCode
+      eventId
+      type
+      status
+    }
+  }
+`;
+
+// --- Registration & Donation Mutations ---
+
+export const REGISTER_FOR_EVENT = gql`
+  mutation RegisterForEvent($input: EventRegistrationInput!) {
+    registerForEvent(input: $input) {
+      _id
+      eventId
+      name
+      email
+      ticketType
+      paymentIntentId
+      formData
+      status
+      registeredDate
+    }
+  }
+`;
+
+export const DONATE_TO_EVENT = gql`
+  mutation DonateToEvent($input: EventDonationInput!) {
+    donateToEvent(input: $input) {
+      _id
+      eventId
+      name
+      amount
+      message
+      paymentIntentId
+      date
+    }
+  }
+`;
+
+// --- Registration & Donation Queries ---
+
+export const GET_EVENT_REGISTRATIONS = gql`
+  query GetEventRegistrations($eventId: ID!) {
+    getEventRegistrations(eventId: $eventId) {
+      _id
+      eventId
+      name
+      email
+      ticketType
+      paymentIntentId
+      formData
+      status
+      registeredDate
+    }
+  }
+`;
+
+export const GET_EVENT_DONATIONS = gql`
+  query GetEventDonations($eventId: ID!) {
+    getEventDonations(eventId: $eventId) {
+      _id
+      eventId
+      name
+      amount
+      message
+      paymentIntentId
+      date
+    }
   }
 `;

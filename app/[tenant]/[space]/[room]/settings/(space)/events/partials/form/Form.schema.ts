@@ -13,6 +13,14 @@ export const locationSchema = z.object({
 export type TLocation = z.infer<typeof locationSchema>;
 export const locationDefault: TLocation = { name: "", address: "", directionsUrl: "" };
 
+// --- Sub-Schedule Time Slot ---
+export const timeSlotSchema = z.object({
+  time: z.string().min(1, "Time is required"),
+  title: z.string().min(1, "Title is required"),
+});
+export type TTimeSlot = z.infer<typeof timeSlotSchema>;
+export const timeSlotDefault: TTimeSlot = { time: "", title: "" };
+
 // --- Schedule Activity ---
 export const activitySchema = z.object({
   timeRange: z.string().min(1, "Time range is required"),
@@ -22,6 +30,7 @@ export const activitySchema = z.object({
   locationName: z.string().optional(),
   features: z.array(z.string()),
   whatToBring: z.array(z.string()),
+  subSchedule: z.array(timeSlotSchema),
 });
 export type TActivity = z.infer<typeof activitySchema>;
 export const activityDefault: TActivity = {
@@ -32,6 +41,7 @@ export const activityDefault: TActivity = {
   locationName: "",
   features: [],
   whatToBring: [],
+  subSchedule: [],
 };
 
 // --- Schedule Day ---
@@ -80,6 +90,25 @@ export const ticketTierDefault: TTicketTier = {
   meetups: [],
 };
 
+// --- Donation Tier ---
+export const donationTierSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1, "Tier name is required"),
+  emoji: z.string(),
+  minAmount: z.coerce.number().min(0),
+  description: z.string(),
+  color: z.string(),
+});
+export type TDonationTier = z.infer<typeof donationTierSchema>;
+export const donationTierDefault: TDonationTier = {
+  id: "",
+  name: "",
+  emoji: "⭐",
+  minAmount: 0,
+  description: "",
+  color: "#f3e8ff",
+};
+
 // --- Important Info ---
 export const importantInfoSchema = z.object({
   title: z.string().min(1),
@@ -94,15 +123,17 @@ export const importantInfoDefault: TImportantInfo = {
 };
 
 // --- Custom Registration Form Field ---
+export const formFieldTypeOptions = ["Short Textfield", "Long Textfield", "Dropdown"] as const;
+
 export const formFieldSchema = z.object({
-  type: z.string(),
+  type: z.enum(formFieldTypeOptions),
   label: z.string(),
   required: z.boolean(),
   options: z.array(z.object({ option: z.string() })),
 });
 export type TFormField = z.infer<typeof formFieldSchema>;
 export const formFieldDefault: TFormField = {
-  type: "",
+  type: "Short Textfield",
   label: "",
   required: false,
   options: [],
@@ -126,6 +157,7 @@ export const eventSchema = z.object({
   eventType: z.enum(eventTypeOptions),
   startDate: z.date(),
   endDate: z.date(),
+  enterEventDate: z.date().optional(),
 
   // Tab 2: Venue & Schedule
   locations: z.array(locationSchema),
@@ -138,6 +170,7 @@ export const eventSchema = z.object({
 
   // Tab 3: Tickets & Donations
   ticketTiers: z.array(ticketTierSchema),
+  donationTiers: z.array(donationTierSchema),
   donationsEnabled: z.boolean(),
   showDonorAmounts: z.boolean(),
   donorMessages: z.boolean(),
@@ -150,6 +183,9 @@ export const eventSchema = z.object({
   heroGradient: z.string(),
   stats: z.array(statSchema),
   importantInfo: z.array(importantInfoSchema),
+  whatsIncluded: z.array(z.string()),
+  contactEmail: z.string(),
+  contactPhone: z.string(),
 
   // Tab 5: Registration & Access
   registrationDeadlineEarlyBird: z.string(),
@@ -177,6 +213,7 @@ export const eventDefault: TEvent = {
   eventType: "in-person",
   startDate: new Date(),
   endDate: new Date(),
+  enterEventDate: undefined,
 
   // Tab 2: Venue & Schedule
   locations: [],
@@ -185,6 +222,7 @@ export const eventDefault: TEvent = {
 
   // Tab 3: Tickets & Donations
   ticketTiers: [],
+  donationTiers: [],
   donationsEnabled: true,
   showDonorAmounts: true,
   donorMessages: true,
@@ -201,11 +239,24 @@ export const eventDefault: TEvent = {
     { label: "Activities", value: "#Activities" },
   ],
   importantInfo: [],
+  whatsIncluded: [],
+  contactEmail: "",
+  contactPhone: "",
 
   // Tab 5: Registration & Access
   registrationDeadlineEarlyBird: "",
   registrationDeadlineFinal: "",
-  formFields: [],
+  formFields: [
+    { type: "Short Textfield", label: "First Name", required: true, options: [] },
+    { type: "Short Textfield", label: "Last Name", required: true, options: [] },
+    { type: "Short Textfield", label: "City, State", required: false, options: [] },
+    { type: "Dropdown", label: "Relationship", required: false, options: [{ option: "Member" }, { option: "Guest" }] },
+    { type: "Dropdown", label: "T-shirt Size", required: true, options: [
+      { option: "YS" }, { option: "YM" }, { option: "YL" },
+      { option: "S" }, { option: "M" }, { option: "L" },
+      { option: "XL" }, { option: "2XL" }, { option: "3XL" },
+    ]},
+  ],
   accessCode: "",
   tabAccessAttendees: "public",
   tabAccessDonors: "public",

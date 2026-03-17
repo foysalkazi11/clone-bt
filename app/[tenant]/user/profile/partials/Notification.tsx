@@ -91,10 +91,12 @@ const NotificationTab = (props: NotificationProps) => {
         </h3>
         <table className={styles.notification}>
           <thead>
-            <th>Spaces</th>
-            <th>Feed Flow</th>
-            <th>Push</th>
-            <th>Email</th>
+            <tr>
+              <th>Spaces</th>
+              <th>Feed Flow</th>
+              <th>Push</th>
+              <th>Email</th>
+            </tr>
           </thead>
           <tbody>
             <PostSetting

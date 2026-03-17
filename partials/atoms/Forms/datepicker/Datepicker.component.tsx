@@ -19,7 +19,7 @@ const DateControl = (props: DateControlProps) => {
   const { active, value, onClick } = props;
   const label = useMemo(() => {
     const date = typeof value === "string" ? getIntDate(value, "/") : value;
-    if (!date) return "";
+    if (!date || (date instanceof Date && isNaN(date.getTime()))) return "";
     if (isToday(date)) return "Today";
     else if (isYesterday(date)) return "Yesterday";
     else if (isTomorrow(date)) return "Tomorrow";

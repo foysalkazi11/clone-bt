@@ -1,4 +1,4 @@
-import { formatDistance } from "date-fns";
+import { formatDistance, format } from "date-fns";
 import React, { Fragment, useMemo, useState } from "react";
 
 import styles from "./List.module.scss";
@@ -6,25 +6,161 @@ import { useSpace } from "context/Space.context";
 import Options from "@atomic/molecules/options/Options.component";
 import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faPlus } from "@fortawesome/pro-regular-svg-icons";
+import { faPlus, faClone, faDownload, faUpload } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
-import { useSpaceEvents } from "hooks/api/useEvent";
+import { useSpaceEvents, useDeleteSpaceEvent } from "hooks/api/useEvent";
+import { loadEventConfig, eventDataToConfig } from "utils/eventConfig";
+import { getEventData } from "data/events/meeks-reunion";
+import { exportEventConfig, readEventImportFile } from "utils/eventExport";
 import type { SimpleSpaceEvent } from "@type/graphql";
+import type { EventLandingConfig } from "utils/eventConfig";
+
+/** Lightweight shape for local-only events (not yet in backend) */
+interface LocalEvent {
+  _id: string;
+  name: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  ticketCount: number;
+  isLocal: true;
+}
 
 interface EventListProps {
   showForm: () => void;
   onEditEvent: (event: SimpleSpaceEvent) => void;
+  onEditLocalEvent: () => void;
+  onDuplicateEvent: (event: SimpleSpaceEvent) => void;
+  onDuplicateLocalEvent: () => void;
+  onImportEvent: (config: EventLandingConfig) => void;
 }
 
-const EventList = ({ showForm, onEditEvent }: EventListProps) => {
-  const { id } = useSpace();
+const EventList = ({
+  showForm,
+  onEditEvent,
+  onEditLocalEvent,
+  onDuplicateEvent,
+  onDuplicateLocalEvent,
+  onImportEvent,
+}: EventListProps) => {
+  const { id, space } = useSpace();
   const { events, loading } = useSpaceEvents(id);
+  const { handleDeleteEvent } = useDeleteSpaceEvent();
 
   const [toggler, setToggler] = useState(true);
 
+  // Build a local event card from localStorage/mock data when no backend events exist
+  const localEvent = useMemo((): LocalEvent | null => {
+    if (typeof window === "undefined") return null;
+    // If backend already has events, don't show the local placeholder
+    if (events.length > 0) return null;
+
+    const eventId = space.slug || space._id;
+    const config = loadEventConfig(eventId);
+
+    if (config) {
+      return configToLocalEvent(eventId, config);
+    }
+
+    // Fall back to mock data
+    const mockData = getEventData(eventId) || getEventData("meeks-reunion-2026");
+    if (mockData) {
+      return {
+        _id: eventId,
+        name: mockData.name,
+        description: mockData.tagline,
+        startDate: mockData.dates.start,
+        endDate: mockData.dates.end,
+        ticketCount: mockData.ticketTiers.length,
+        isLocal: true,
+      };
+    }
+
+    return null;
+  }, [events.length, space.slug, space._id]);
+
+  const handleDelete = async (eventId: string): Promise<void> => {
+    try {
+      await handleDeleteEvent(eventId);
+    } catch (err) {
+      console.error("Failed to delete event:", err);
+    }
+  };
+
+  // Export local event config as .bigtopa.json
+  const handleExportLocal = (): void => {
+    const eventId = space.slug || space._id;
+    const config = loadEventConfig(eventId);
+    if (config) {
+      exportEventConfig(config);
+    } else {
+      const seedData = getEventData(eventId) || getEventData("meeks-reunion-2026");
+      if (seedData) {
+        exportEventConfig(eventDataToConfig(seedData));
+      }
+    }
+  };
+
+  // Export backend event as .bigtopa.json
+  const handleExportBackend = (event: SimpleSpaceEvent): void => {
+    // Try localStorage first (has richer config), fall back to basic GraphQL data
+    const config = loadEventConfig(event._id);
+    if (config) {
+      exportEventConfig(config);
+      return;
+    }
+    // Build minimal config from GraphQL fields
+    const minimalConfig: EventLandingConfig = {
+      market: { eventName: event.name || undefined },
+      monetize: {
+        ticketTiers: event.tickets?.map((t) => ({
+          id: t._id || t.name?.toLowerCase().replace(/\s+/g, "-") || "",
+          name: t.name || "",
+          description: "",
+          price: t.price ?? 0,
+          color: "purple",
+          features: [],
+        })) || [],
+      },
+      details: {
+        description: event.description || undefined,
+      },
+    };
+    exportEventConfig(minimalConfig);
+  };
+
+  // Hidden file input ref for import
+  const importInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleImportClick = (): void => {
+    importInputRef.current?.click();
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const envelope = await readEventImportFile(file);
+      onImportEvent(envelope.config);
+    } catch (err) {
+      console.error("Import failed:", err);
+      alert(err instanceof Error ? err.message : "Failed to import event file");
+    }
+    // Reset so same file can be re-imported
+    e.target.value = "";
+  };
+
   return (
     <Fragment>
+      <input
+        ref={importInputRef}
+        type="file"
+        accept=".json,.bigtopa.json"
+        style={{ display: "none" }}
+        onChange={handleImportFile}
+      />
       <Actionbar title="Events" onSearch={() => {}}>
+        <IconButton variant="outline" icon={faUpload} onClick={handleImportClick} title="Import event" />
         <IconButton variant="outline" icon={faPlus} onClick={showForm} />
       </Actionbar>
       <ToggleCard
@@ -39,20 +175,50 @@ const EventList = ({ showForm, onEditEvent }: EventListProps) => {
       />
       <section className={styles.events}>
         {loading && <p style={{ padding: "16px", color: "var(--text-secondary)" }}>Loading events...</p>}
+
+        {/* Local event (from localStorage/mock) when backend has none */}
+        {localEvent && (
+          <LocalEventCard
+            event={localEvent}
+            onEdit={onEditLocalEvent}
+            onDuplicate={onDuplicateLocalEvent}
+            onExport={handleExportLocal}
+          />
+        )}
+
+        {/* Backend events */}
         {events.map((event) => (
-          <Event key={event._id} event={event} onEdit={onEditEvent} />
+          <EventCard
+            key={event._id}
+            event={event}
+            onEdit={onEditEvent}
+            onDelete={handleDelete}
+            onDuplicate={onDuplicateEvent}
+            onExport={handleExportBackend}
+          />
         ))}
+
+        {!loading && events.length === 0 && !localEvent && (
+          <p style={{ padding: "16px", color: "var(--text-secondary)" }}>
+            No events yet. Click + to create one.
+          </p>
+        )}
       </section>
     </Fragment>
   );
 };
 
+// --- Backend Event Card ---
+
 interface EventCardProps {
   event: SimpleSpaceEvent;
   onEdit: (event: SimpleSpaceEvent) => void;
+  onDelete: (eventId: string) => Promise<void>;
+  onDuplicate: (event: SimpleSpaceEvent) => void;
+  onExport: (event: SimpleSpaceEvent) => void;
 }
 
-const Event = ({ event, onEdit }: EventCardProps) => {
+const EventCard = ({ event, onEdit, onDelete, onDuplicate, onExport }: EventCardProps): React.ReactElement => {
   const {
     name,
     description,
@@ -87,7 +253,14 @@ const Event = ({ event, onEdit }: EventCardProps) => {
     <div className={styles.event} onClick={() => onEdit(event)} style={{ cursor: "pointer" }}>
       <h3>
         {name}
-        <Options />
+        <Options
+          onEdit={() => onEdit(event)}
+          onDelete={() => onDelete(event._id)}
+          moreMenu={[
+            { title: "Duplicate", icon: faClone, handler: () => onDuplicate(event) },
+            { title: "Export", icon: faDownload, handler: () => onExport(event) },
+          ]}
+        />
       </h3>
       <p>{description}</p>
       <time>{date}</time>
@@ -104,5 +277,77 @@ const Event = ({ event, onEdit }: EventCardProps) => {
     </div>
   );
 };
+
+// --- Local Event Card (localStorage/mock data, not yet in backend) ---
+
+interface LocalEventCardProps {
+  event: LocalEvent;
+  onEdit: () => void;
+  onDuplicate: () => void;
+  onExport: () => void;
+}
+
+const LocalEventCard = ({ event, onEdit, onDuplicate, onExport }: LocalEventCardProps): React.ReactElement => {
+  const dateLabel = useMemo(() => {
+    if (!event.startDate) return "";
+    try {
+      const [y, m, d] = event.startDate.split("T")[0].split("-").map(Number);
+      const start = new Date(y, m - 1, d);
+      return format(start, "MMMM do, yyyy");
+    } catch {
+      return event.startDate;
+    }
+  }, [event.startDate]);
+
+  const durationDays = useMemo(() => {
+    if (!event.startDate || !event.endDate) return 0;
+    const start = new Date(event.startDate);
+    const end = new Date(event.endDate);
+    return Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+  }, [event.startDate, event.endDate]);
+
+  return (
+    <div className={styles.event} onClick={onEdit} style={{ cursor: "pointer" }}>
+      <h3>
+        {event.name}
+        <Options
+          onEdit={onEdit}
+          moreMenu={[
+            { title: "Duplicate", icon: faClone, handler: onDuplicate },
+            { title: "Export", icon: faDownload, handler: onExport },
+          ]}
+        />
+      </h3>
+      <p>{event.description}</p>
+      {dateLabel && <time>{dateLabel}</time>}
+      <div className={styles.event__info}>
+        <span>
+          <b>Tickets</b>
+          {event.ticketCount} tiers
+        </span>
+        {durationDays > 0 && (
+          <span>
+            <b>Duration</b>
+            {durationDays} Days
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// --- Helper ---
+
+function configToLocalEvent(eventId: string, config: EventLandingConfig): LocalEvent {
+  return {
+    _id: eventId,
+    name: config.market?.eventName || "Untitled Event",
+    description: config.market?.tagline || "",
+    startDate: config.details?.startDate || "",
+    endDate: config.details?.endDate || "",
+    ticketCount: config.monetize?.ticketTiers?.length || 0,
+    isLocal: true,
+  };
+}
 
 export default EventList;

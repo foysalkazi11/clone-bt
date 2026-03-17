@@ -56,6 +56,15 @@ export interface Attendee {
   tshirtSize?: string;
 }
 
+export interface DonationTier {
+  id: string;
+  name: string;        // e.g. "Legacy Donors"
+  emoji: string;       // e.g. "🏆"
+  minAmount: number;   // e.g. 250
+  description?: string; // e.g. "Cornerstone supporters of our family legacy"
+  color: string;       // background/accent color
+}
+
 export interface Donor {
   id: string;
   name: string;
@@ -101,11 +110,17 @@ export type AccessLevel = "public" | "code" | "registered";
 export interface TabAccessConfig {
   attendees: AccessLevel;
   donors: AccessLevel;
+  schedule?: AccessLevel;
+  shop?: AccessLevel;
 }
+
+export type EventType = "in-person" | "virtual" | "hybrid";
 
 export interface EventData {
   id: string;
   spaceSlug?: string; // Links to the interior space route (e.g. "meeks-reunion")
+  eventType?: EventType;
+  enterEventDate?: string; // ISO date — when virtual/hybrid attendees can enter the space
   name: string;
   tagline: string;
   badge?: string; // e.g. "50th Anniversary Celebration"
@@ -122,6 +137,7 @@ export interface EventData {
   schedule: ScheduleDay[];
   attendees: Attendee[];
   donors: Donor[];
+  donationTiers?: DonationTier[];
   shopItems: ShopItem[];
   importantInfo: ImportantInfo[];
   registrationDeadlines?: {
@@ -132,8 +148,12 @@ export interface EventData {
     description?: string;
     contact?: string;
   };
+  formFields?: FormField[];
   relationshipOptions: string[];
   tshirtSizes: string[];
+  whatsIncluded?: string[];
+  contactEmail?: string;
+  contactPhone?: string;
 
   // Access control
   accessCode?: string; // Optional code for gated views (e.g., "MFR2026")
@@ -150,6 +170,26 @@ export type TabId =
   | "shop";
 
 export type AttendeeViewMode = "facilitator" | "attendee" | "public";
+
+export interface FormField {
+  type: "Short Textfield" | "Long Textfield" | "Dropdown";
+  label: string;
+  required: boolean;
+  options: { option: string }[];
+}
+
+/** Default registration form fields — used as seed for new events */
+export const DEFAULT_FORM_FIELDS: FormField[] = [
+  { type: "Short Textfield", label: "First Name", required: true, options: [] },
+  { type: "Short Textfield", label: "Last Name", required: true, options: [] },
+  { type: "Short Textfield", label: "City, State", required: false, options: [] },
+  { type: "Dropdown", label: "Relationship", required: false, options: [{ option: "Member" }, { option: "Guest" }] },
+  { type: "Dropdown", label: "T-shirt Size", required: true, options: [
+    { option: "YS" }, { option: "YM" }, { option: "YL" },
+    { option: "S" }, { option: "M" }, { option: "L" },
+    { option: "XL" }, { option: "2XL" }, { option: "3XL" },
+  ]},
+];
 
 export interface TicketSelection {
   tierId: string;

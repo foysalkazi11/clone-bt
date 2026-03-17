@@ -1,17 +1,20 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 
 import { TabMenu } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { faSave } from "@fortawesome/pro-light-svg-icons";
-import { faTimes } from "@fortawesome/pro-regular-svg-icons";
+import { faTimes, faDownload, faUpload } from "@fortawesome/pro-regular-svg-icons";
 import { FormProvider, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TEvent, eventSchema, eventDefault } from "./Form.schema";
 import { useEditSpaceEvent } from "hooks/api/useEvent";
 import { useSpace } from "context/Space.context";
-import { saveEventConfig, loadEventConfig } from "utils/eventConfig";
+import { saveEventConfig, loadEventConfig, eventDataToConfig } from "utils/eventConfig";
+import { toastError, toastSuccess } from "library/toast";
 import type { EventLandingConfig } from "utils/eventConfig";
+import { getEventData } from "data/events/meeks-reunion";
+import { exportEventConfig, readEventImportFile } from "utils/eventExport";
 import type { SimpleSpaceEvent } from "@type/graphql";
 
 import Details from "./details/Details.component";
@@ -53,7 +56,12 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     if (m.tabAccess) {
       if (m.tabAccess.attendees) values.tabAccessAttendees = m.tabAccess.attendees as TEvent["tabAccessAttendees"];
       if (m.tabAccess.donors) values.tabAccessDonors = m.tabAccess.donors as TEvent["tabAccessDonors"];
+      if (m.tabAccess.schedule) values.tabAccessSchedule = m.tabAccess.schedule as TEvent["tabAccessSchedule"];
+      if (m.tabAccess.shop) values.tabAccessShop = m.tabAccess.shop as TEvent["tabAccessShop"];
     }
+    if (m.whatsIncluded) values.whatsIncluded = m.whatsIncluded;
+    if (m.contactEmail) values.contactEmail = m.contactEmail;
+    if (m.contactPhone) values.contactPhone = m.contactPhone;
   }
   const mon = config.monetize;
   if (mon) {
@@ -71,6 +79,16 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
         meetups: [],
       }));
     }
+    if (mon.donationTiers && mon.donationTiers.length > 0) {
+      values.donationTiers = mon.donationTiers.map((t) => ({
+        id: t.id,
+        name: t.name,
+        emoji: t.emoji || "⭐",
+        minAmount: t.minAmount,
+        description: t.description || "",
+        color: t.color,
+      }));
+    }
     if (mon.donationsEnabled !== undefined) values.donationsEnabled = mon.donationsEnabled;
     if (mon.showDonorAmounts !== undefined) values.showDonorAmounts = mon.showDonorAmounts;
     if (mon.donorMessages !== undefined) values.donorMessages = mon.donorMessages;
@@ -86,6 +104,10 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     if (d.endDate) {
       const [y, m, day] = d.endDate.split("T")[0].split("-").map(Number);
       values.endDate = new Date(y, m - 1, day);
+    }
+    if (d.enterEventDate) {
+      const [y, m, day] = d.enterEventDate.split("T")[0].split("-").map(Number);
+      values.enterEventDate = new Date(y, m - 1, day);
     }
     if (d.locations && d.locations.length > 0) {
       values.locations = d.locations.map((l) => ({
@@ -116,6 +138,7 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
           locationName: a.locationName || "",
           features: a.features || [],
           whatToBring: a.whatToBring || [],
+          subSchedule: a.subSchedule?.map((s) => ({ time: s.time, title: s.title })) || [],
         })),
       }));
     }
@@ -125,28 +148,120 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
       if (d.registrationDeadlines.earlyBird) values.registrationDeadlineEarlyBird = d.registrationDeadlines.earlyBird;
       if (d.registrationDeadlines.final) values.registrationDeadlineFinal = d.registrationDeadlines.final;
     }
-    if (d.formFields) values.formFields = d.formFields;
+    if (d.formFields && d.formFields.length > 0) values.formFields = d.formFields;
   }
   return values;
 }
 
-interface EventFormProps {
-  hideForm: () => void;
-  event?: SimpleSpaceEvent | null;
+/**
+ * Convert TEvent form values → EventLandingConfig.
+ * Extracted from the auto-save effect so it can also be used for export.
+ */
+export function formValuesToConfig(values: TEvent): EventLandingConfig {
+  return {
+    market: {
+      eventName: values.name || undefined,
+      tagline: values.tagline || undefined,
+      badge: values.badge || undefined,
+      shortLocation: values.shortLocation || undefined,
+      heroImage: values.heroImage || undefined,
+      theme: {
+        primary: values.primaryColor,
+        secondary: values.secondaryColor,
+        accent: values.accentColor,
+        heroGradient: values.heroGradient,
+      },
+      stats: values.stats
+        .map((s) => ({ label: s.label, value: s.value }))
+        .filter((s) => s.label && s.value),
+      seo: {
+        title: values.seoTitle || undefined,
+        description: values.seoDescription || undefined,
+        ogImage: values.ogImage || undefined,
+      },
+      tabAccess: {
+        attendees: values.tabAccessAttendees,
+        donors: values.tabAccessDonors,
+        schedule: values.tabAccessSchedule,
+        shop: values.tabAccessShop,
+      },
+      whatsIncluded: values.whatsIncluded.filter(Boolean),
+      contactEmail: values.contactEmail || undefined,
+      contactPhone: values.contactPhone || undefined,
+    },
+    monetize: {
+      ticketTiers: values.ticketTiers.map((t) => ({
+        id: t.id,
+        name: t.name,
+        description: t.description,
+        price: Number(t.price) || 0,
+        ageRange: t.ageRange || undefined,
+        color: t.color,
+        features: t.features,
+        popular: t.popular,
+      })),
+      donationTiers: values.donationTiers.map((t) => ({
+        id: t.id,
+        name: t.name,
+        emoji: t.emoji,
+        minAmount: Number(t.minAmount) || 0,
+        description: t.description || "",
+        color: t.color,
+      })),
+      donationsEnabled: values.donationsEnabled,
+      showDonorAmounts: values.showDonorAmounts,
+      donorMessages: values.donorMessages,
+    },
+    details: {
+      eventType: values.eventType,
+      description: values.description || undefined,
+      startDate: values.startDate instanceof Date
+        ? values.startDate.toISOString()
+        : values.startDate || undefined,
+      endDate: values.endDate instanceof Date
+        ? values.endDate.toISOString()
+        : values.endDate || undefined,
+      enterEventDate: values.enterEventDate instanceof Date
+        ? values.enterEventDate.toISOString()
+        : values.enterEventDate || undefined,
+      locations: values.locations,
+      accommodation: (values.accommodation.description || values.accommodation.contact)
+        ? {
+            description: values.accommodation.description || undefined,
+            contact: values.accommodation.contact || undefined,
+          }
+        : undefined,
+      schedule: values.schedule.map((day) => ({
+        day: day.day,
+        date: day.date,
+        title: day.title,
+        emoji: day.emoji || undefined,
+        color: day.color,
+        activities: day.activities.map((a) => ({
+          timeRange: a.timeRange,
+          durationLabel: a.durationLabel || undefined,
+          title: a.title,
+          description: a.description || undefined,
+          locationName: a.locationName || undefined,
+          features: a.features,
+          whatToBring: a.whatToBring,
+          subSchedule: a.subSchedule?.map((s) => ({ time: s.time, title: s.title })),
+        })),
+      })),
+      importantInfo: values.importantInfo,
+      accessCode: values.accessCode || undefined,
+      registrationDeadlines: {
+        earlyBird: values.registrationDeadlineEarlyBird || undefined,
+        final: values.registrationDeadlineFinal || undefined,
+      },
+      formFields: values.formFields,
+    },
+    updatedAt: new Date().toISOString(),
+  };
 }
 
-const EventForm = ({ hideForm, event }: EventFormProps) => {
-  const [tabValue, setTabValue] = useState<string>("details");
-  const { space } = useSpace();
-  const { handleCreateEvent, handleEditEvent, loading } = useEditSpaceEvent();
-  const isEditing = !!event;
-
-  // Build initial values: GraphQL event data → localStorage overrides → defaults
-  const savedConfig = typeof window !== "undefined"
-    ? loadEventConfig(space.slug || space._id)
-    : null;
-
-  const eventToFormValues = (ev: SimpleSpaceEvent): Partial<TEvent> => ({
+function eventToFormValues(ev: SimpleSpaceEvent): Partial<TEvent> {
+  return {
     name: ev.name || "",
     description: ev.description || "",
     ...(ev.duration ? { endDate: new Date(new Date(ev.createdAtStringType || Date.now()).getTime() + ev.duration * 86400000) } : {}),
@@ -163,13 +278,88 @@ const EventForm = ({ hideForm, event }: EventFormProps) => {
       rooms: t.rooms || [],
       meetups: t.meetups || [],
     })) || [],
-  });
-
-  const initialValues: TEvent = {
-    ...eventDefault,
-    ...(event ? eventToFormValues(event) : {}),
-    ...(savedConfig ? configToFormValues(savedConfig) : {}),
   };
+}
+
+interface EventFormProps {
+  hideForm: () => void;
+  event?: SimpleSpaceEvent | null;
+  mode?: "create" | "edit" | "duplicate" | "import";
+  duplicateSource?: SimpleSpaceEvent | null;
+  duplicateFromLocal?: boolean;
+  importConfig?: EventLandingConfig;
+}
+
+const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateFromLocal, importConfig }: EventFormProps) => {
+  const [tabValue, setTabValue] = useState<string>("details");
+  const { space } = useSpace();
+  const { handleCreateEvent, handleEditEvent, loading } = useEditSpaceEvent();
+  const isEditing = mode === "edit" && !!event;
+
+  // Build initial values based on mode
+  const initialValues = useMemo((): TEvent => {
+    if (mode === "create") {
+      // Brand new event — blank defaults only
+      return { ...eventDefault };
+    }
+
+    if (mode === "import" && importConfig) {
+      return { ...eventDefault, ...configToFormValues(importConfig) };
+    }
+
+    // For "edit" (local or backend) and "duplicate" — load seed + localStorage
+    let savedConfig: EventLandingConfig | null = null;
+    let seedConfig: EventLandingConfig | null = null;
+
+    if (typeof window !== "undefined") {
+      const eventId = space.slug || space._id;
+      savedConfig = loadEventConfig(eventId);
+
+      // Load mock data as base layer so empty fields get filled
+      if (!event) {
+        const seedData = getEventData(eventId) || getEventData("meeks-reunion-2026");
+        if (seedData) {
+          seedConfig = eventDataToConfig(seedData);
+          // If no localStorage yet, persist the seed so landing page can find it
+          if (!savedConfig) {
+            saveEventConfig(eventId, seedConfig);
+          }
+        }
+      }
+    }
+
+    const base: TEvent = {
+      ...eventDefault,
+      ...(seedConfig ? configToFormValues(seedConfig) : {}),
+      ...(event ? eventToFormValues(event) : {}),
+      ...(savedConfig ? configToFormValues(savedConfig) : {}),
+    };
+
+    if (mode === "duplicate") {
+      // For duplicate: use the source data but clear identity fields
+      const sourceValues = duplicateSource
+        ? { ...eventDefault, ...eventToFormValues(duplicateSource) }
+        : duplicateFromLocal
+          ? base
+          : { ...eventDefault };
+
+      return {
+        ...sourceValues,
+        name: sourceValues.name ? `${sourceValues.name} (Copy)` : "",
+      };
+    }
+
+    return base;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const title = mode === "create"
+    ? "Create Event"
+    : mode === "duplicate"
+      ? "Duplicate Event"
+      : mode === "import"
+        ? "Import Event"
+        : "Edit Event";
 
   const methods = useForm<TEvent>({
     resolver: zodResolver(eventSchema),
@@ -195,88 +385,7 @@ const EventForm = ({ hideForm, event }: EventFormProps) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     debounceRef.current = setTimeout(() => {
-      saveEventConfig(eventId, {
-        market: {
-          eventName: watchedValues.name || undefined,
-          tagline: watchedValues.tagline || undefined,
-          badge: watchedValues.badge || undefined,
-          shortLocation: watchedValues.shortLocation || undefined,
-          heroImage: watchedValues.heroImage || undefined,
-          theme: {
-            primary: watchedValues.primaryColor,
-            secondary: watchedValues.secondaryColor,
-            accent: watchedValues.accentColor,
-            heroGradient: watchedValues.heroGradient,
-          },
-          stats: watchedValues.stats
-            .map((s) => ({ label: s.label, value: s.value }))
-            .filter((s) => s.label && s.value),
-          seo: {
-            title: watchedValues.seoTitle || undefined,
-            description: watchedValues.seoDescription || undefined,
-            ogImage: watchedValues.ogImage || undefined,
-          },
-          tabAccess: {
-            attendees: watchedValues.tabAccessAttendees,
-            donors: watchedValues.tabAccessDonors,
-          },
-        },
-        monetize: {
-          ticketTiers: watchedValues.ticketTiers.map((t) => ({
-            id: t.id,
-            name: t.name,
-            description: t.description,
-            price: Number(t.price) || 0,
-            ageRange: t.ageRange || undefined,
-            color: t.color,
-            features: t.features,
-            popular: t.popular,
-          })),
-          donationsEnabled: watchedValues.donationsEnabled,
-          showDonorAmounts: watchedValues.showDonorAmounts,
-          donorMessages: watchedValues.donorMessages,
-        },
-        details: {
-          eventType: watchedValues.eventType,
-          description: watchedValues.description || undefined,
-          startDate: watchedValues.startDate instanceof Date
-            ? watchedValues.startDate.toISOString()
-            : watchedValues.startDate || undefined,
-          endDate: watchedValues.endDate instanceof Date
-            ? watchedValues.endDate.toISOString()
-            : watchedValues.endDate || undefined,
-          locations: watchedValues.locations,
-          accommodation: (watchedValues.accommodation.description || watchedValues.accommodation.contact)
-            ? {
-                description: watchedValues.accommodation.description || undefined,
-                contact: watchedValues.accommodation.contact || undefined,
-              }
-            : undefined,
-          schedule: watchedValues.schedule.map((day) => ({
-            day: day.day,
-            date: day.date,
-            title: day.title,
-            emoji: day.emoji || undefined,
-            color: day.color,
-            activities: day.activities.map((a) => ({
-              timeRange: a.timeRange,
-              durationLabel: a.durationLabel || undefined,
-              title: a.title,
-              description: a.description || undefined,
-              locationName: a.locationName || undefined,
-              features: a.features,
-              whatToBring: a.whatToBring,
-            })),
-          })),
-          importantInfo: watchedValues.importantInfo,
-          accessCode: watchedValues.accessCode || undefined,
-          registrationDeadlines: {
-            earlyBird: watchedValues.registrationDeadlineEarlyBird || undefined,
-            final: watchedValues.registrationDeadlineFinal || undefined,
-          },
-          formFields: watchedValues.formFields,
-        },
-      });
+      saveEventConfig(eventId, formValuesToConfig(watchedValues));
     }, 500);
 
     return () => {
@@ -284,8 +393,15 @@ const EventForm = ({ hideForm, event }: EventFormProps) => {
     };
   }, [watchedValues, space.slug, space._id]);
 
-  // GraphQL save for backend-supported fields
+  // Export current form state as .bigtopa.json
+  const handleExport = useCallback(() => {
+    const config = formValuesToConfig(watchedValues);
+    exportEventConfig(config);
+  }, [watchedValues]);
+
+  // GraphQL save for backend-supported fields + full config as configJson
   const onSaveEvent: SubmitHandler<TEvent> = async (data) => {
+    const config = formValuesToConfig(data);
     const eventPayload = {
       name: data.name,
       description: data.description,
@@ -303,6 +419,9 @@ const EventForm = ({ hideForm, event }: EventFormProps) => {
         quantity: 0,
         rooms: t.rooms,
       })),
+      // Full event config — single JSON field carries everything the backend
+      // doesn't have individual fields for (theme, schedule, locations, etc.)
+      configJson: JSON.stringify(config),
     };
 
     try {
@@ -311,9 +430,11 @@ const EventForm = ({ hideForm, event }: EventFormProps) => {
       } else {
         await handleCreateEvent(space._id, eventPayload);
       }
+      toastSuccess("Event saved successfully");
       hideForm();
     } catch (err) {
-      console.error("Failed to save event:", err);
+      const message = err instanceof Error ? err.message : "Failed to save event";
+      toastError(message);
     }
   };
 
@@ -328,7 +449,14 @@ const EventForm = ({ hideForm, event }: EventFormProps) => {
 
   return (
     <FormProvider {...methods}>
-      <Actionbar title={isEditing ? "Edit Event" : "Create Event"}>
+      <Actionbar title={title}>
+        <IconButton
+          variant="outline"
+          icon={faDownload}
+          className="mr-2"
+          onClick={handleExport}
+          title="Export event"
+        />
         <IconButton
           variant="outline"
           icon={faSave}

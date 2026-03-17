@@ -1,4 +1,4 @@
-import { ApolloLink, HttpLink } from "@apollo/client";
+import { ApolloLink, HttpLink, split } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
 import { onError } from "@apollo/client/link/error";
 import {
@@ -150,7 +150,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
     region: "us-east-1",
     auth: {
       type: "AMAZON_COGNITO_USER_POOLS",
-      apiKey: "da2-6zuo7fy3arbmvhwidpqywpxbgq",
+      apiKey: "da2-oopbtrwbp5dqfpvhm7lzdqjfei",
       jwtToken: async () => {
         // Use token cache for AppSync subscriptions
         if (typeof window !== 'undefined') {
@@ -180,6 +180,34 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
     },
   };
 
+  // Public mutations (unauthenticated) use API_KEY auth, bypassing Cognito
+  const PUBLIC_OPERATIONS = ["CreatePaymentIntent", "ConfirmEventAccess"];
+  const isPublicOperation = (operation: { operationName: string }): boolean =>
+    PUBLIC_OPERATIONS.includes(operation.operationName);
+
+  const publicLink = ApolloLink.from([
+    errorLink,
+    new HttpLink({
+      uri: config.url,
+      headers: { "x-api-key": config.auth.apiKey },
+    }),
+  ]);
+
+  // Authenticated link chain (Cognito)
+  const authenticatedLink = ApolloLink.from([
+    errorLink,
+    authLink,
+    createAuthLink(config),
+    createSubscriptionHandshakeLink(
+      config,
+      new HttpLink({ uri: config.url }),
+    ),
+    headerLink,
+  ]);
+
+  // Route public mutations through API_KEY, everything else through Cognito
+  const linkChain = split(isPublicOperation, publicLink, authenticatedLink);
+
   return new NextSSRApolloClient({
     cache: new NextSSRInMemoryCache(cache),
     link: ApolloLink.from([
@@ -190,14 +218,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
             }),
           ]
         : []),
-      errorLink,
-      authLink,
-      createAuthLink(config),
-      createSubscriptionHandshakeLink(
-        config,
-        new HttpLink({ uri: config.url }),
-      ),
-      headerLink,
+      linkChain,
     ]),
   });
 }

@@ -140,6 +140,13 @@ const EventCheckout = ({
               paymentIntentId={paymentIntentId!}
               amount={amount}
               isDonation={isDonation}
+              spaceEventId={spaceEventId}
+              attendeeName={name}
+              attendeeEmail={email}
+              ticketTierId={selections?.[0]?.tierId}
+              ticketTierName={selections?.[0]?.tierName}
+              donorMessage={donorMessage}
+              selections={selections}
               onSuccess={handlePaymentSuccess}
             />
           </Elements>
@@ -260,6 +267,13 @@ interface PaymentStepProps {
   paymentIntentId: string;
   amount: number;
   isDonation: boolean;
+  spaceEventId: string;
+  attendeeName: string;
+  attendeeEmail: string;
+  ticketTierId?: string;
+  ticketTierName?: string;
+  donorMessage?: string;
+  selections?: TicketSelection[];
   onSuccess: (ticketCode?: string) => void;
 }
 
@@ -267,6 +281,13 @@ const PaymentStep = ({
   paymentIntentId,
   amount,
   isDonation,
+  spaceEventId,
+  attendeeName,
+  attendeeEmail,
+  ticketTierId,
+  ticketTierName,
+  donorMessage,
+  selections,
   onSuccess,
 }: PaymentStepProps): React.ReactElement => {
   const stripe = useStripe();
@@ -298,9 +319,19 @@ const PaymentStep = ({
       return;
     }
 
-    // Payment succeeded — confirm access
+    // Payment succeeded — confirm access + persist registration/donation via GraphQL
     try {
-      const grant = await confirmAccess(paymentIntentId);
+      const grant = await confirmAccess(paymentIntentId, {
+        spaceEventId,
+        type: isDonation ? "donation" : "ticket",
+        amount,
+        attendeeName,
+        attendeeEmail,
+        ticketTierId,
+        ticketTierName,
+        donorMessage: isDonation ? donorMessage : undefined,
+        selections: isDonation ? undefined : selections,
+      });
       onSuccess(grant.ticketCode);
     } catch {
       // Payment went through but access confirmation failed — still show success
@@ -377,7 +408,7 @@ const SuccessStep = ({
       <p className={styles.success__text}>
         {isDonation
           ? `Your $${amount.toLocaleString()} donation has been processed successfully.`
-          : "Your tickets have been confirmed. A confirmation email has been sent."}
+          : "Your tickets have been confirmed. You'll receive a confirmation email shortly."}
       </p>
       {ticketCode && (
         <div className={styles.success__code}>

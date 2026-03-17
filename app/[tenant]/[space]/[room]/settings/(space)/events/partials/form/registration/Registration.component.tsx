@@ -10,14 +10,10 @@ import Icon from "@atomic/atoms/Icon/Icon.component";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
 import { faTrash } from "@fortawesome/pro-solid-svg-icons";
 import { useSpace } from "context/Space.context";
-import { type TEvent, formFieldDefault } from "../Form.schema";
+import { type TEvent, formFieldDefault, formFieldTypeOptions } from "../Form.schema";
 import styles from "../EventForm.module.scss";
 
-const FIELD_TYPE_OPTIONS = [
-  { option: "Short Textfield" },
-  { option: "Long Textfield" },
-  { option: "Dropdown" },
-];
+const FIELD_TYPE_OPTIONS = formFieldTypeOptions.map((t) => ({ option: t }));
 
 interface RegistrationProps {
   active: string;
@@ -115,11 +111,11 @@ const Registration = ({ active }: RegistrationProps) => {
                   <label className={styles.section__label}>Field Type</label>
                   <select
                     value={watch(`formFields.${index}.type`)}
-                    onChange={(e) => setValue(`formFields.${index}.type`, e.target.value)}
+                    onChange={(e) => setValue(`formFields.${index}.type`, e.target.value as TEvent["formFields"][number]["type"])}
                     className={styles.accessItem__select}
                     style={{ width: "100%", padding: "10px 12px" }}
                   >
-                    <option value="">Select type...</option>
+                    <option value="Short Textfield">Select type...</option>
                     {FIELD_TYPE_OPTIONS.map((opt) => (
                       <option key={opt.option} value={opt.option}>
                         {opt.option}

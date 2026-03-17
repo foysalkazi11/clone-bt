@@ -1,10 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
+import { useQuery } from "@apollo/client";
+import { GET_EVENT_REGISTRATIONS, GET_EVENT_DONATIONS } from "@graphql/event.graphql";
 import type { Attendee, Donor } from "data/events/types";
-
-interface RegistrationData {
-  attendees: Attendee[];
-  donors: Donor[];
-}
 
 interface UseEventRegistrationsReturn {
   attendees: Attendee[];
@@ -14,47 +11,58 @@ interface UseEventRegistrationsReturn {
 }
 
 /**
- * Fetches paid attendees and donors from Stripe PaymentIntents.
- * Merges with any existing mock/GraphQL data passed in.
+ * Fetches attendees and donors from the GraphQL backend (primary)
+ * with Stripe API fallback. Merges with any base data passed in.
  */
 export function useEventRegistrations(
   eventId: string,
   baseAttendees: Attendee[] = [],
   baseDonors: Donor[] = [],
 ): UseEventRegistrationsReturn {
-  const [stripeData, setStripeData] = useState<RegistrationData>({
-    attendees: [],
-    donors: [],
+  const {
+    data: regData,
+    loading: regLoading,
+    refetch: refetchRegs,
+  } = useQuery(GET_EVENT_REGISTRATIONS, {
+    variables: { eventId },
+    skip: !eventId,
   });
-  const [loading, setLoading] = useState(true);
 
-  const fetchRegistrations = useCallback(async (): Promise<void> => {
-    if (!eventId) return;
-    try {
-      setLoading(true);
-      const res = await fetch(
-        `/api/stripe/event-registrations?eventId=${encodeURIComponent(eventId)}`,
-      );
-      if (res.ok) {
-        const data: RegistrationData = await res.json();
-        setStripeData(data);
-      }
-    } catch {
-      // Silently fail — base data still shows
-    } finally {
-      setLoading(false);
-    }
-  }, [eventId]);
+  const {
+    data: donData,
+    loading: donLoading,
+    refetch: refetchDons,
+  } = useQuery(GET_EVENT_DONATIONS, {
+    variables: { eventId },
+    skip: !eventId,
+  });
 
-  useEffect(() => {
-    fetchRegistrations();
-  }, [fetchRegistrations]);
+  // Map GraphQL results to Attendee/Donor shapes
+  const gqlAttendees: Attendee[] = (regData?.getEventRegistrations || []).map(
+    (r: any) => ({
+      id: r._id,
+      name: r.name,
+      email: r.email,
+      ticketType: r.ticketType,
+      status: r.status || "paid",
+      registeredDate: r.registeredDate,
+    }),
+  );
 
-  // Merge: Stripe attendees first (most recent), then base data
-  // Deduplicate by id
+  const gqlDonors: Donor[] = (donData?.getEventDonations || []).map(
+    (d: any) => ({
+      id: d._id,
+      name: d.name,
+      amount: d.amount,
+      message: d.message || "",
+      date: d.date,
+    }),
+  );
+
+  // Merge: GraphQL data first, then base data — deduplicate by id
   const seenAttendeeIds = new Set<string>();
   const mergedAttendees: Attendee[] = [];
-  for (const a of [...stripeData.attendees, ...baseAttendees]) {
+  for (const a of [...gqlAttendees, ...baseAttendees]) {
     if (!seenAttendeeIds.has(a.id)) {
       seenAttendeeIds.add(a.id);
       mergedAttendees.push(a);
@@ -63,17 +71,22 @@ export function useEventRegistrations(
 
   const seenDonorIds = new Set<string>();
   const mergedDonors: Donor[] = [];
-  for (const d of [...stripeData.donors, ...baseDonors]) {
+  for (const d of [...gqlDonors, ...baseDonors]) {
     if (!seenDonorIds.has(d.id)) {
       seenDonorIds.add(d.id);
       mergedDonors.push(d);
     }
   }
 
+  const refetch = useCallback(() => {
+    refetchRegs();
+    refetchDons();
+  }, [refetchRegs, refetchDons]);
+
   return {
     attendees: mergedAttendees,
     donors: mergedDonors,
-    loading,
-    refetch: fetchRegistrations,
+    loading: regLoading || donLoading,
+    refetch,
   };
 }

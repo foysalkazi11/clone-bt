@@ -1,10 +1,25 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import { getClient } from "library/apollo/server";
+import { HttpLink } from "@apollo/client";
+import { ApolloClient, InMemoryCache } from "@apollo/experimental-nextjs-app-support";
+import cache from "@graphql/cache";
 import { GET_SPACE_EVENT } from "@graphql/event.graphql";
 import { mapSpaceEventToEventData } from "utils/events/mapSpaceEvent";
 import { getEventData } from "data/events/meeks-reunion";
 import EventLandingPage from "@atomic/pages/event-landing";
+
+/** Public Apollo client using API_KEY auth — no login required */
+function getPublicClient(): InstanceType<typeof ApolloClient> {
+  return new ApolloClient({
+    cache: new InMemoryCache(cache),
+    link: new HttpLink({
+      uri: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT,
+      headers: {
+        "x-api-key": "da2-oopbtrwbp5dqfpvhm7lzdqjfei",
+      },
+    }),
+  });
+}
 
 interface EventPageProps {
   params: {
@@ -26,9 +41,9 @@ interface EventPageProps {
 const EventPage = async ({ params }: EventPageProps): Promise<React.ReactElement> => {
   let event = null;
 
-  // Try GraphQL first
+  // Try GraphQL with public API_KEY client (no auth required)
   try {
-    const client = await getClient();
+    const client = getPublicClient();
     const { data } = await client.query({
       query: GET_SPACE_EVENT,
       variables: { spaceEventId: params.eventId },

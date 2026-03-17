@@ -93,7 +93,7 @@ const Details = ({ active }: DetailsProps) => {
           <p className={styles.section__description}>
             This controls which fields are available in other tabs.
           </p>
-          <div className={styles.typeSelector}>
+          <div className={styles.typeSelector} style={{ marginBottom: eventType !== "in-person" ? "1.5rem" : 0 }}>
             {eventTypeOptions.map((type) => {
               const isActive = eventType === type;
               return (
@@ -126,6 +126,18 @@ const Details = ({ active }: DetailsProps) => {
               );
             })}
           </div>
+          {eventType !== "in-person" && (
+            <div className="mt-4">
+              <p className={styles.section__description}>
+                When can attendees enter the virtual event space?
+              </p>
+              <div className="row">
+                <div className="col-6">
+                  <DatePicker name="enterEventDate" fluid active />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </TabContent>
