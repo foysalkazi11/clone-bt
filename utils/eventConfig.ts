@@ -112,11 +112,11 @@ export function resolveStatToken(
 
   switch (value) {
     case "#Attending":
-      return event.attendees.length;
+      return event.attendeeCount ?? event.attendees.length;
     case "#Donors":
       return event.donors.length;
     case "#Donation_dollar": {
-      const total = event.donors.reduce((sum, d) => sum + d.amount, 0);
+      const total = event.totalDonations ?? event.donors.reduce((sum, d) => sum + d.amount, 0);
       return `$${total.toLocaleString()}`;
     }
     case "#Ticket_tiers":

@@ -300,7 +300,7 @@ const PaymentStep = ({
     e: React.FormEvent,
   ): Promise<void> => {
     e.preventDefault();
-    if (!stripe || !elements) return;
+    if (!stripe || !elements || processing) return;
 
     setProcessing(true);
     setPaymentError(null);

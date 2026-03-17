@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import type { EventData, TabId } from "data/events/types";
 import { useEventConfig } from "hooks/utils/useEventConfig";
 import { useEventRegistrations } from "hooks/api/useEventRegistrations";
+import { resolveStatToken } from "utils/eventConfig";
 import EventHero from "./partials/EventHero";
 import EventOverview from "./partials/EventOverview";
 import EventSchedule from "./partials/EventSchedule";
@@ -56,7 +57,7 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: Event
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
       </svg>
     ),
-    count: (e) => e.attendees.length,
+    count: (e) => e.attendeeCount ?? e.attendees.length,
   },
   {
     id: "donors",
@@ -89,8 +90,28 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
     event.donors,
   );
 
-  // Merged event with live registration data from Stripe
-  const liveEvent: EventData = { ...event, attendees, donors };
+  // Compute live counts — prefer backend aggregate, then GQL query count, then seed
+  const liveAttendeeCount = event.attendeeCount ?? attendees.length;
+  const liveTotalDonations = event.totalDonations ?? donors.reduce((sum, d) => sum + d.amount, 0);
+  const liveEvent: EventData = {
+    ...event,
+    attendees,
+    donors,
+    attendeeCount: liveAttendeeCount,
+    totalDonations: liveTotalDonations,
+  };
+  // Re-resolve stat tokens with live data, and override known stat labels
+  liveEvent.stats = event.stats.map((s) => {
+    const resolved = { ...s, value: resolveStatToken(s.value, liveEvent) };
+    // Override stats that match known labels with live backend values
+    const label = s.label.toLowerCase();
+    if (label.includes("attendee") || label.includes("registered")) {
+      resolved.value = liveAttendeeCount;
+    } else if (label.includes("donation")) {
+      resolved.value = `$${liveTotalDonations.toLocaleString()}`;
+    }
+    return resolved;
+  });
 
   const router = useRouter();
   const params = useParams<{ tenant: string }>();

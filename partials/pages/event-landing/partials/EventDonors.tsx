@@ -3,10 +3,25 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_EVENT_DONATIONS } from "@graphql/event.graphql";
+import { format, parseISO } from "date-fns";
 import type { EventData, AccessLevel, Donor, DonationTier } from "data/events/types";
 import AccessCodeGate from "./AccessCodeGate";
 import DonationForm from "./DonationForm";
 import styles from "./EventDonors.module.scss";
+
+/** Format ISO date string to readable format, pass through already-formatted dates */
+function formatDate(dateStr?: string): string | undefined {
+  if (!dateStr) return undefined;
+  try {
+    // If it looks like ISO format, parse and format it
+    if (dateStr.includes("T") || dateStr.match(/^\d{4}-\d{2}-\d{2}/)) {
+      return format(parseISO(dateStr), "MMM d, yyyy");
+    }
+    return dateStr;
+  } catch {
+    return dateStr;
+  }
+}
 
 interface EventDonorsProps {
   event: EventData;
@@ -36,9 +51,9 @@ const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmou
       return donations.map((d: Record<string, string | number>) => ({
         id: String(d._id),
         name: String(d.name),
-        amount: Number(d.amount),
+        amount: Number(d.amount) || 0,
         message: d.message ? String(d.message) : undefined,
-        date: d.date ? String(d.date) : undefined,
+        date: formatDate(d.date ? String(d.date) : undefined),
       }));
     }
     return event.donors;
