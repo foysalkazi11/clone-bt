@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useQuery } from "@apollo/client";
+import { GET_EVENT_DONATIONS } from "@graphql/event.graphql";
 import type { EventData, AccessLevel, Donor, DonationTier } from "data/events/types";
 import AccessCodeGate from "./AccessCodeGate";
 import DonationForm from "./DonationForm";
@@ -21,9 +23,30 @@ interface TieredGroup {
 }
 
 const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmounts, onPaymentSuccess }: EventDonorsProps): React.ReactElement => {
+  // Fetch live donor data from backend
+  const { data: liveData } = useQuery(GET_EVENT_DONATIONS, {
+    variables: { eventId: event.id },
+    fetchPolicy: "cache-and-network",
+  });
+
+  // Merge: live backend data takes priority, fall back to seed data
+  const donors = useMemo((): Donor[] => {
+    const donations = liveData?.getEventDonations;
+    if (donations && donations.length > 0) {
+      return donations.map((d: Record<string, string | number>) => ({
+        id: String(d._id),
+        name: String(d.name),
+        amount: Number(d.amount),
+        message: d.message ? String(d.message) : undefined,
+        date: d.date ? String(d.date) : undefined,
+      }));
+    }
+    return event.donors;
+  }, [liveData, event.donors]);
+
   const sortedDonors = useMemo(
-    () => [...event.donors].sort((a, b) => b.amount - a.amount),
-    [event.donors]
+    () => [...donors].sort((a, b) => b.amount - a.amount),
+    [donors]
   );
 
   const totalDonated = useMemo(
