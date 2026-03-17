@@ -1,6 +1,5 @@
 "use client";
-import React, { use } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React from "react";
 import Sidemenu from "../../../partials/Sidemenu";
 import {
   LIBRARY_MENU_FOR_MEET,
@@ -14,15 +13,16 @@ import { useMeetupContext } from "context/Meetup.context";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useUser } from "context/Auth.context";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { useParams, useSearchParams } from "next/navigation";
 
-const SpaceSidemenu = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
-  const chatId = searchParams["chatId"];
+const SpaceSidemenu = () => {
+  const params = useParams() as Params;
+  const searchParams = useSearchParams();
+  const chatId = searchParams.get("chatId");
 
   const { userMeetupStatus, meetupId, currentMeetups } = useMeetupContext();
   const { currentMeetup } = currentMeetups;
-  const viewStatus = searchParams["viewStatus"];
+  const viewStatus = searchParams.get("viewStatus");
   const { accessibleMenu } = useUserRoleAccess();
 
   const meetUpLibraryMenu = React.useMemo(() => {

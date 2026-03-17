@@ -1,16 +1,15 @@
 "use client";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
 import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { usePanel } from "context/Panel.context";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import React, { Fragment, useEffect, use, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import getCenterWidth from "utils/ui/getCenterWidth";
 
 import styles from "./page.module.scss";
 import useSwipe from "library/swipeable";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
-import { usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import ThreadHeader from "@atomic/organism/Threads/partials/Header.component";
 import { useSpace } from "context/Space.context";
 import Picture from "@atomic/atoms/Picture.component";
@@ -21,15 +20,15 @@ import { useCalculateCenterPanelWidth } from "hooks/interface/useCalculateCenter
 import { SpaceType } from "@type/graphql";
 import EventCenterPanel from "partials/pages/event-interior/EventCenterPanel";
 
-const ThreadView = (props: AppPageProps) => {
-  const params = props.params instanceof Promise ? use(props.params ?? EMPTY_PARAMS_PROMISE) : ((props.params ?? {}) as unknown as Params);
-  const searchParams = props.searchParams instanceof Promise ? use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) : ((props.searchParams ?? {}) as unknown as Record<string, string>);
+const ThreadView = () => {
+  const params = useParams() as Params;
+  const searchParams = useSearchParams();
   const { closePanel, openPanel } = usePanel();
   const { centerPanelSwipe, centerPanelWidth } = useCalculateCenterPanelWidth();
   const { space } = useSpace();
   const { isRoom, discoveryImage } = useRoom();
-  const type = searchParams[SearchParams.MESSAGE_TYPE];
-  const mediaId = searchParams[SearchParams.MEDIA_ID] as string;
+  const type = searchParams.get(SearchParams.MESSAGE_TYPE);
+  const mediaId = searchParams.get(SearchParams.MEDIA_ID) ?? "";
   const [showBanner, setShowBanner] = useState(true);
   const isEventSpace = space.spaceType === SpaceType.Event;
 

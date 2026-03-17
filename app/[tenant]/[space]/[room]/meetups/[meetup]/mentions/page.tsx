@@ -5,34 +5,23 @@ import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import Mentions from "@atomic/pages/mentions/page";
 import { faSearch } from "@fortawesome/pro-light-svg-icons";
 import useNavigation from "hooks/useNavigation";
-import { useRouter } from "next/navigation";
-import { use, useCallback } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useCallback } from "react";
 import routes from "routes";
 import styles from "./page.module.scss";
-const MentionsPage = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
-  const pointer = searchParams["pointer"];
+const MentionsPage = () => {
+  const { meetup } = useParams() as { meetup: string };
+  const searchParams = useSearchParams();
+  const pointer = searchParams.get("pointer");
   const router = useRouter();
   const navigation = useNavigation();
-
-  const queryParamsObject =
-    typeof searchParams === "object" && searchParams !== null
-      ? Object.fromEntries(
-          Object.entries(searchParams).map(([k, v]) => [
-            k,
-            Array.isArray(v) ? v[0] : v,
-          ]),
-        )
-      : {};
 
   const mirrorRoute = useCallback(() => {
     router.push(
       navigation.toSpace(
         {
           page: routes.library.meetups,
-          extension: [params?.meetup as string, "mentions"],
+          extension: [meetup, "mentions"],
           // queryParams: {
           //   ...queryParamsObject,
           // },
@@ -41,7 +30,7 @@ const MentionsPage = (props: AppPageProps) => {
         // isMeetup,
       ),
     );
-  }, [router, navigation, params?.meetup]);
+  }, [router, navigation, meetup]);
 
   return (
     <>

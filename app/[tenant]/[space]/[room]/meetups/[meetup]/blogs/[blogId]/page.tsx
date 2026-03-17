@@ -1,10 +1,9 @@
 "use client";
-import React, { use, useState } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useState } from "react";
 import BlogDetails from "@atomic/pages/blog/details/page";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import routes from "routes";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   faEllipsisV,
   faPen,
@@ -25,17 +24,12 @@ import {
 } from "@graphql/blog.graphql";
 import { toastSuccess } from "library/toast";
 
-const BlogDetailsPage = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE) as Params & { blogId?: string; actionType?: string };
+const BlogDetailsPage = () => {
+  const { space = "", blogId = "", room = "", meetup = "" } = useParams() as Params & { blogId?: string };
   const [searchTerm, setSearchTerm] = useState("");
   const router = useRouter();
   const { toSpace } = useNavigation();
-  const space = params.space ?? "";
-  const blogId = params.blogId ?? "";
-  const actionType = params.actionType ?? "create";
-  const room = params.room ?? "";
-  const meetup = params.meetup ?? "";
-  const isEdit = actionType === "edit";
+  const isEdit = false;
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
 
@@ -142,7 +136,7 @@ const BlogDetailsPage = (props: AppPageProps) => {
           onReset={() => setSearchTerm("")}
         /> */}
       </Actionbar>
-      <BlogDetails params={{ ...params, blogId, space }} />
+      <BlogDetails />
     </>
   );
 };

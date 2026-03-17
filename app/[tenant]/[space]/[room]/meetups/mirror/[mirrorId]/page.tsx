@@ -1,6 +1,5 @@
 "use client";
-import React, { use, useEffect, useCallback } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useEffect, useCallback } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -45,8 +44,8 @@ type MeetupMirrorProps = {
   changePanel?: (panel: MeetupPanel) => void;
 };
 
-const MeetupMirror = (props: AppPageProps) => {
-  const params = useParams()
+const MeetupMirror = () => {
+  const params = useParams() as Params & { mirrorId: string }
   const { mirrorId , tenant: tenantId = "", room = "", meetup = "" } = params;
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Mirror");

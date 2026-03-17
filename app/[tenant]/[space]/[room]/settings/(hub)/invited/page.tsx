@@ -4,8 +4,7 @@ import FilterResultWithMenu from "@atomic/molecules/Filter/FilterResultWithMenu/
 import FilterWithInput from "@atomic/molecules/Filter/FilterWithInput/FilterWithInput.component";
 import Table from "@atomic/molecules/Table/Table.component";
 import { faArrowLeftLong, faFilter } from "@fortawesome/pro-light-svg-icons";
-import React, { useEffect, use } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useEffect } from "react";
 
 import styles from "./page.module.scss";
 import {
@@ -27,7 +26,7 @@ import {
   DateFilterObject,
   RoleType,
 } from "@type/graphql";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import FilteringOptions from "@atomic/molecules/Filter/FilteringOptions/FilteringOptions";
 import AbsolutePanelPanel from "@atomic/molecules/Panel/AbsolutePanel/AbsolutePanel.component";
 import useDebounce from "hooks/useDebounce";
@@ -40,9 +39,9 @@ import { TInviteUser } from "@atomic/organism/invite/sentInvite/SentInvite.compo
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
 import useGetUserRole from "hooks/api/user/useGetUserRole";
 
-const InvitedList = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
+const InvitedList = () => {
+  const { space } = useParams() as { space: string };
+  const searchParams = useSearchParams();
   const [searchInput, setSearchInput] = React.useState<string>("");
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [rowSelection, setRowSelection] = React.useState({});
@@ -52,7 +51,7 @@ const InvitedList = (props: AppPageProps) => {
       pageSize: 8,
     });
 
-  const spaceId = params?.space !== "home" ? params?.space : "";
+  const spaceId = space !== "home" ? space : "";
 
   const [getTenantInviteInfo, { data: tenantInviteInfoData }] = useLazyQuery(
     GET_TENANT_INVITE_INFO,

@@ -1,6 +1,5 @@
 "use client";
-import React, { ComponentType, useEffect, use } from "react";
-import { EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { ComponentType, useEffect } from "react";
 import styles from "./page.module.scss";
 import Toolbar from "../Toolbar.component";
 import MeetHome from "../meetHome/MeetHome.component";
@@ -17,35 +16,23 @@ import getCenterWidth, {
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useModal } from "@atomic/molecules/Docviewer/Viewer.component";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useSearchParams } from "next/navigation";
 import AppsView from "../appsView/AppsView.component";
 import { useMeetupLayout } from "../../layout";
 
 type MeetupLayoutProps = {
-  pageProps: AppPageProps;
   //   NotionEmbed: ComponentType<any>;
   GoogleDrive: ComponentType<any>;
 };
 
-// Add this server component wrapper:
-function ServerComponentWrapper({
-  Component,
-  pageProps,
-}: {
-  Component: React.ComponentType<any>;
-  pageProps: any;
-}) {
-  return <Component {...pageProps} />;
-}
 
 const MeetupLayout = ({
-  pageProps,
   GoogleDrive,
 }: MeetupLayoutProps) => {
   const { userMeetupStatus } = useMeetupContext();
   const { toolbarPosition } = useMeetupLayout();
-  const searchParams = use(pageProps?.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE) as Record<string, string | string[] | undefined>;
-  const viewStatus = searchParams["viewStatus"];
+  const searchParams = useSearchParams();
+  const viewStatus = searchParams.get("viewStatus");
   const isMd = useMediaQuery("md");
   const isLg = useMediaQuery("lg");
   const { left, right, toggle, closePanel, openPanel } = usePanel();
@@ -77,7 +64,6 @@ const MeetupLayout = ({
       <AcceptOrRejectGuestRequestReminder />
 
       <AppsView
-        pageProps={pageProps}
         pathName={pathName}
         // NotionEmbed={(props) => (
         //   <ServerComponentWrapper Component={NotionEmbed} pageProps={props} />

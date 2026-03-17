@@ -1,6 +1,5 @@
 "use client";
-import React, { Fragment, use, useState } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { Fragment, useState } from "react";
 import styles from "./page.module.scss";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
@@ -33,7 +32,7 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import { SPACE_TYPE, SPACE_ACCESS } from "data/spaces";
 import SaveButton from "@atomic/ui/button/default/Save.component";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import notification from "library/notification";
 import AdminHeader from "@atomic/organism/Header/admin/AdminHeader.component";
 import { HideOnMobile } from "@atomic/atoms/Responsive/Responsive.component";
@@ -79,9 +78,9 @@ const defaultSolutions = {
 export type TSelectedCollection =
   GetAllGroupsForATenantQuery["getAllGroupsForATenant"][number];
 
-const CreateSpace = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
+const CreateSpace = () => {
+  const params = useParams() as Params;
+  const searchParams = useSearchParams();
   const router = useRouter();
   const methods = useForm<TSpace>({
     resolver: zodResolver(spaceSchema),
@@ -91,7 +90,7 @@ const CreateSpace = (props: AppPageProps) => {
   const [spaceSlug, setSpaceSlug] = useState("");
   const [selectedUsers, setSelectedUsers] = React.useState<User[]>([]);
   const [solutions, setSolutions] = useState(defaultSolutions);
-  const spaceId = searchParams?.slug;
+  const spaceId = searchParams.get("slug") ?? undefined;
 
   const [updateSpace, { loading: updateSpaceLoading }] = useMutation(
     EDIT_SPACE,
@@ -103,7 +102,7 @@ const CreateSpace = (props: AppPageProps) => {
   );
 
   useQuery(GET_SPACE_BY_ID, {
-    variables: { spaceId },
+    variables: { spaceId: spaceId ?? "" },
     skip: !spaceId,
     onCompleted: ({ getSpaceById }) => {
       const { name, description, spaceType, hubSettingInfo, meetupSolutions } =
