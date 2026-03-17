@@ -10,12 +10,6 @@ import {
 } from "@graphql/event.graphql";
 import type { TicketSelection } from "data/events/types";
 
-// AppSync API key for public (unauthenticated) mutations
-const APPSYNC_API_KEY = "da2-6zuo7fy3arbmvhwidpqywpxbgq";
-const publicContext = {
-  headers: { "x-api-key": APPSYNC_API_KEY },
-};
-
 interface AttendeeDetail {
   firstName: string;
   lastName: string;
@@ -101,7 +95,6 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
               })),
             },
           },
-          context: publicContext,
         });
 
         if (!data?.createPaymentIntent) {
@@ -131,7 +124,6 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
           variables: {
             input: { paymentIntentId },
           },
-          context: publicContext,
         });
 
         if (!data?.confirmEventAccess) {
