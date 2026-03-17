@@ -150,7 +150,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
     region: "us-east-1",
     auth: {
       type: "AMAZON_COGNITO_USER_POOLS",
-      apiKey: "da2-6zuo7fy3arbmvhwidpqywpxbgq",
+      apiKey: "da2-oopbtrwbp5dqfpvhm7lzdqjfei",
       jwtToken: async () => {
         // Use token cache for AppSync subscriptions
         if (typeof window !== 'undefined') {
