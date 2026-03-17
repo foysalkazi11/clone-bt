@@ -51,13 +51,18 @@ const EventPage = async ({ params }: EventPageProps): Promise<React.ReactElement
     if (data?.getASpaceEvent) {
       event = mapSpaceEventToEventData(data.getASpaceEvent);
     }
-  } catch {
+  } catch (err) {
     // GraphQL unavailable or event not found — fall through to mock data
+    console.error("Event page GraphQL error:", err, "eventId:", params.eventId);
   }
 
-  // Fall back to mock data
+  // Fall back to mock data — but preserve the real backend eventId
+  // so client-side queries (registrations, donations) use the correct ID
   if (!event) {
-    event = getEventData(params.eventId);
+    const seedEvent = getEventData(params.eventId);
+    if (seedEvent) {
+      event = { ...seedEvent, id: params.eventId };
+    }
   }
 
   if (!event) {
