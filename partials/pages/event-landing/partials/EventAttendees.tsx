@@ -3,9 +3,22 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_EVENT_REGISTRATIONS } from "@graphql/event.graphql";
+import { format, parseISO } from "date-fns";
 import type { EventData, Attendee, AttendeeViewMode, AccessLevel } from "data/events/types";
 import AccessCodeGate from "./AccessCodeGate";
 import styles from "./EventAttendees.module.scss";
+
+function formatDate(dateStr?: string): string {
+  if (!dateStr) return "";
+  try {
+    if (dateStr.includes("T") || dateStr.match(/^\d{4}-\d{2}-\d{2}/)) {
+      return format(parseISO(dateStr), "MMM d, yyyy");
+    }
+    return dateStr;
+  } catch {
+    return dateStr;
+  }
+}
 
 interface EventAttendeesProps {
   event: EventData;
@@ -43,7 +56,7 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
         city: "",
         branch: "",
         relationship: "",
-        registeredDate: r.registeredDate || "",
+        registeredDate: formatDate(r.registeredDate) || "",
         status: (r.status as "paid" | "pending" | "cancelled") || "paid",
       }));
     }
