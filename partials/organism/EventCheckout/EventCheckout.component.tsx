@@ -408,7 +408,7 @@ const SuccessStep = ({
       <p className={styles.success__text}>
         {isDonation
           ? `Your $${amount.toLocaleString()} donation has been processed successfully.`
-          : "Your tickets have been confirmed. A confirmation email has been sent."}
+          : "Your tickets have been confirmed. You'll receive a confirmation email shortly."}
       </p>
       {ticketCode && (
         <div className={styles.success__code}>
