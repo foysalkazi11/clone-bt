@@ -1,6 +1,5 @@
 "use client";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
-import participants from "@atomic/pages/participants";
 import { TabMenu, TabContent } from "@atomic/ui/menu/toggle/Tabmenu.component";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter } from "next/navigation";
@@ -16,14 +15,13 @@ const TenantPage = () => {
   const [tabValue, setTabValue] = useState<(typeof Menu)[number]>("Profile");
   const router = useRouter();
   const { toSpace } = useNavigation();
-  const participants = toSpace({
-    spaceType: params?.spaceType as string,
+  const participantsRoute = toSpace({
     space: params?.space as string,
     page: routes.library.participants,
   });
   return (
     <SettingPageWrapper
-      headerProps={{ onClose: () => router.push(participants) }}
+      headerProps={{ onClose: () => router.push(participantsRoute) }}
     >
       <TabMenu
         fluid

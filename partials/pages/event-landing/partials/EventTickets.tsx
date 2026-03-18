@@ -175,6 +175,7 @@ const EventTickets = ({ event, onPaymentSuccess }: EventTicketsProps): React.Rea
           type: a.type,
           city: a.city,
           relationship: a.relationship,
+          tshirtSize: a.tshirtSize,
         }))}
         onClose={() => setShowCheckout(false)}
         onSuccess={() => {

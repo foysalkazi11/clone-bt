@@ -36,6 +36,9 @@ export async function GET(req: Request): Promise<NextResponse> {
       registeredDate: string;
       status: "paid";
       relationship?: string;
+      tshirtSize?: string;
+      payer?: string;
+      amount?: number;
     }> = [];
 
     const donors: Array<{
@@ -63,7 +66,11 @@ export async function GET(req: Request): Promise<NextResponse> {
           type: string;
           city?: string;
           relationship?: string;
+          tshirtSize?: string;
         }> = meta.attendees ? JSON.parse(meta.attendees) : [];
+
+        const payerName = meta.attendeeName || "";
+        const amountDollars = pi.amount / 100;
 
         if (attendeeDetails.length > 0) {
           // Use full attendee details from registration form
@@ -78,6 +85,9 @@ export async function GET(req: Request): Promise<NextResponse> {
               registeredDate: dateStr,
               status: "paid",
               relationship: att.relationship || "",
+              tshirtSize: att.tshirtSize || "",
+              payer: payerName,
+              amount: amountDollars,
             });
           }
         } else {

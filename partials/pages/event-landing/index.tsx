@@ -84,15 +84,16 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
   const event = useEventConfig(baseEvent);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const { hasAccess, verifyCode } = useEventAccess(event.id, event.accessCode);
-  const { attendees, donors, refetch: refetchRegistrations } = useEventRegistrations(
+  const { attendees, donors, hasLiveAttendees, hasLiveDonors, refetch: refetchRegistrations } = useEventRegistrations(
     event.id,
     event.attendees,
     event.donors,
   );
 
-  // Compute live counts — prefer backend aggregate, then GQL query count, then seed
-  const liveAttendeeCount = event.attendeeCount ?? attendees.length;
-  const liveTotalDonations = event.totalDonations ?? donors.reduce((sum, d) => sum + d.amount, 0);
+  // Compute live counts — prefer backend aggregate, then GQL query count
+  const hasLiveData = hasLiveAttendees || hasLiveDonors || event.attendeeCount != null || event.totalDonations != null;
+  const liveAttendeeCount = event.attendeeCount ?? (hasLiveAttendees ? attendees.length : 0);
+  const liveTotalDonations = event.totalDonations ?? (hasLiveDonors ? donors.reduce((sum, d) => sum + d.amount, 0) : 0);
   const liveEvent: EventData = {
     ...event,
     attendees,
@@ -100,15 +101,16 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
     attendeeCount: liveAttendeeCount,
     totalDonations: liveTotalDonations,
   };
-  // Re-resolve stat tokens with live data, and override known stat labels
+  // Re-resolve stat tokens with live data; only override labels when live data exists
   liveEvent.stats = event.stats.map((s) => {
     const resolved = { ...s, value: resolveStatToken(s.value, liveEvent) };
-    // Override stats that match known labels with live backend values
-    const label = s.label.toLowerCase();
-    if (label.includes("attendee") || label.includes("registered")) {
-      resolved.value = liveAttendeeCount;
-    } else if (label.includes("donation")) {
-      resolved.value = `$${liveTotalDonations.toLocaleString()}`;
+    if (hasLiveData) {
+      const label = s.label.toLowerCase();
+      if (label.includes("attendee") || label.includes("registered")) {
+        resolved.value = liveAttendeeCount;
+      } else if (label.includes("donation")) {
+        resolved.value = `$${liveTotalDonations.toLocaleString()}`;
+      }
     }
     return resolved;
   });
