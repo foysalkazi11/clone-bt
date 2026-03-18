@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useMutation } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import {
   CREATE_PAYMENT_INTENT,
   CONFIRM_EVENT_ACCESS,
 } from "@graphql/event.graphql";
+import { GET_TENANT } from "@graphql/tenant.graphql";
+import { useTenant } from "context/Tenant.context";
 import type { TicketSelection } from "data/events/types";
 
 interface AttendeeDetail {
@@ -53,23 +55,22 @@ interface UseEventCheckoutReturn {
   clearError: () => void;
 }
 
-/**
- * Reads the tenant's Stripe Connected Account ID from localStorage.
- * This is the pre-GraphQL bridge — once backend adds stripeAccountId
- * to the Tenant type, this can be replaced with a GQL query.
- */
-const getConnectedAccountId = (): string | undefined => {
-  try {
-    const raw = localStorage.getItem("bigtopa_stripe_connect");
-    if (!raw) return undefined;
-    const data = JSON.parse(raw);
-    return data.status === "active" ? data.stripeAccountId : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
 export const useEventCheckout = (): UseEventCheckoutReturn => {
+  const { id: tenantId } = useTenant();
+
+  // Read connected account from tenant record
+  const { data: tenantData } = useQuery(GET_TENANT, {
+    variables: { tenantId },
+    skip: !tenantId,
+  });
+
+  const getConnectedAccountId = useCallback((): string | undefined => {
+    const tenant = tenantData?.getATenantByTenantId;
+    if (tenant?.stripeChargesEnabled && tenant?.stripeAccountId) {
+      return tenant.stripeAccountId;
+    }
+    return undefined;
+  }, [tenantData]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createPaymentIntentGql] = useMutation(CREATE_PAYMENT_INTENT);

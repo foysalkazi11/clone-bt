@@ -14,6 +14,8 @@ import { faTrash, faPen } from "@fortawesome/pro-solid-svg-icons";
 import { saveEventConfig } from "utils/eventConfig";
 import { useTenant } from "context/Tenant.context";
 import { usePathname } from "next/navigation";
+import { useQuery } from "@apollo/client";
+import { GET_TENANT } from "@graphql/tenant.graphql";
 import useStripeConnect from "hooks/api/useStripeConnect";
 import type { ConnectStatus } from "hooks/api/useStripeConnect";
 import styles from "./page.module.scss";
@@ -401,31 +403,30 @@ const RevenueTab = (): React.ReactElement => {
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState<RevenueType | "all">("all");
 
+  // Read stripe account from tenant record via GraphQL
+  const { data: tenantData } = useQuery(GET_TENANT, {
+    variables: { tenantId },
+    skip: !tenantId,
+  });
+
   useEffect(() => {
-    const stored = localStorage.getItem("bigtopa_stripe_connect");
-    if (!stored) {
+    const tenant = tenantData?.getATenantByTenantId;
+    const accountId = tenant?.stripeAccountId;
+
+    if (!tenantData) return; // Still loading tenant query
+    if (!accountId) {
       setLoading(false);
       return;
     }
 
-    try {
-      const parsed = JSON.parse(stored);
-      if (parsed.tenantId !== tenantId || !parsed.stripeAccountId) {
+    fetch(`/api/stripe/revenue?accountId=${accountId}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!json.error) setData(json);
         setLoading(false);
-        return;
-      }
-
-      fetch(`/api/stripe/revenue?accountId=${parsed.stripeAccountId}`)
-        .then((res) => res.json())
-        .then((json) => {
-          if (!json.error) setData(json);
-          setLoading(false);
-        })
-        .catch(() => setLoading(false));
-    } catch {
-      setLoading(false);
-    }
-  }, [tenantId]);
+      })
+      .catch(() => setLoading(false));
+  }, [tenantData]);
 
   if (loading) {
     return (
@@ -704,23 +705,15 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
 };
 
 const ConnectStatusBanner = (): React.ReactElement | null => {
-  const [connected, setConnected] = useState<boolean | null>(null);
+  const { id: tenantId } = useTenant();
+  const { data: tenantData, loading: tenantLoading } = useQuery(GET_TENANT, {
+    variables: { tenantId },
+    skip: !tenantId,
+  });
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("bigtopa_stripe_connect");
-      if (raw) {
-        const data = JSON.parse(raw);
-        setConnected(data.status === "active");
-      } else {
-        setConnected(false);
-      }
-    } catch {
-      setConnected(false);
-    }
-  }, []);
+  if (tenantLoading) return null;
 
-  if (connected === null) return null;
+  const connected = !!tenantData?.getATenantByTenantId?.stripeChargesEnabled;
 
   if (connected) {
     return (
