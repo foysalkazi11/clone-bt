@@ -237,22 +237,26 @@ const LandingPage = ({ active }: LandingPageProps) => {
                   className="mb-2"
                 />
                 <div>
-                  <label className={styles.section__label}>Type</label>
-                  <select
-                    value={watch(`importantInfo.${index}.type`)}
-                    onChange={(e) =>
-                      setValue(
-                        `importantInfo.${index}.type`,
-                        e.target.value as "info" | "success" | "warning",
-                      )
-                    }
-                    className={styles.accessItem__select}
-                    style={{ width: "100%", padding: "10px 12px" }}
-                  >
-                    <option value="info">Info</option>
-                    <option value="success">Success</option>
-                    <option value="warning">Warning</option>
-                  </select>
+                  <label className={styles.section__label}>Background Color</label>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <input
+                      type="color"
+                      value={watch(`importantInfo.${index}.color`) || "#dbeafe"}
+                      onChange={(e) =>
+                        setValue(`importantInfo.${index}.color`, e.target.value)
+                      }
+                      className={styles.colorField__swatch}
+                    />
+                    <input
+                      type="text"
+                      value={watch(`importantInfo.${index}.color`) || "#dbeafe"}
+                      onChange={(e) =>
+                        setValue(`importantInfo.${index}.color`, e.target.value)
+                      }
+                      style={{ padding: "8px 12px", border: "2px solid #d1d5db", borderRadius: "8px", fontSize: "0.875rem", width: "120px" }}
+                      aria-label="Background color hex value"
+                    />
+                  </div>
                 </div>
               </div>
               <Textarea

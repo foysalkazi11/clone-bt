@@ -71,7 +71,7 @@ export interface DetailsConfig {
       subSchedule?: { time: string; title: string }[];
     }[];
   }[];
-  importantInfo?: { title: string; content: string; type: "info" | "success" | "warning" }[];
+  importantInfo?: { title: string; content: string; type?: "info" | "success" | "warning"; color?: string }[];
   registrationDeadlines?: { earlyBird?: string; final?: string };
   accessCode?: string;
   formFields?: { type: "Short Textfield" | "Long Textfield" | "Dropdown"; label: string; required: boolean; options: { option: string }[] }[];

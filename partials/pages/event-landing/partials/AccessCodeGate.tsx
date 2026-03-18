@@ -9,16 +9,33 @@ interface AccessCodeGateProps {
   tabLabel: string; // e.g. "attendees", "donors"
 }
 
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MS = 30_000; // 30 seconds
+
 const AccessCodeGate = ({ onVerify, eventName, tabLabel }: AccessCodeGateProps): React.ReactElement => {
   const [code, setCode] = useState("");
   const [error, setError] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+
+  const isLocked = lockedUntil !== null && Date.now() < lockedUntil;
 
   const handleSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
+    if (isLocked) return;
+
     const isValid = onVerify(code);
     if (!isValid) {
+      const next = attempts + 1;
+      setAttempts(next);
       setError(true);
       setTimeout(() => setError(false), 3000);
+
+      if (next >= MAX_ATTEMPTS) {
+        setLockedUntil(Date.now() + LOCKOUT_MS);
+        setAttempts(0);
+        setTimeout(() => setLockedUntil(null), LOCKOUT_MS);
+      }
     }
   };
 
@@ -60,15 +77,21 @@ const AccessCodeGate = ({ onVerify, eventName, tabLabel }: AccessCodeGateProps):
           <button
             type="submit"
             className={styles.gate__submitBtn}
-            disabled={!code.trim()}
+            disabled={!code.trim() || isLocked}
           >
-            Verify
+            {isLocked ? "Too many attempts" : "Verify"}
           </button>
         </form>
 
-        {error && (
+        {isLocked && (
           <p className={styles.gate__error}>
-            Invalid code. Please check and try again.
+            Too many attempts. Please wait 30 seconds and try again.
+          </p>
+        )}
+        {error && !isLocked && (
+          <p className={styles.gate__error}>
+            Invalid code. Please check and try again.{" "}
+            {attempts > 2 && `(${MAX_ATTEMPTS - attempts} attempts remaining)`}
           </p>
         )}
 

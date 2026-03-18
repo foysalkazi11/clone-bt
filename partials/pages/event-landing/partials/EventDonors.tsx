@@ -39,10 +39,16 @@ interface TieredGroup {
 
 const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmounts, onPaymentSuccess }: EventDonorsProps): React.ReactElement => {
   // Fetch live donor data from backend
-  const { data: liveData } = useQuery(GET_EVENT_DONATIONS, {
+  const { data: liveData, refetch: refetchDonations } = useQuery(GET_EVENT_DONATIONS, {
     variables: { eventId: event.id },
     fetchPolicy: "cache-and-network",
   });
+
+  // Wrap onPaymentSuccess to also refetch the local donation query
+  const handlePaymentSuccess = (): void => {
+    refetchDonations();
+    onPaymentSuccess?.();
+  };
 
   // Merge: live backend data takes priority, fall back to seed data
   const donors = useMemo((): Donor[] => {
@@ -124,7 +130,7 @@ const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmou
         eventId={event.id}
         eventName={event.name}
         onBack={() => setShowDonateForm(false)}
-        onPaymentSuccess={onPaymentSuccess}
+        onPaymentSuccess={handlePaymentSuccess}
       />
     );
   }

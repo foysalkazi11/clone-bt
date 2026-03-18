@@ -113,13 +113,14 @@ export const donationTierDefault: TDonationTier = {
 export const importantInfoSchema = z.object({
   title: z.string().min(1),
   content: z.string().min(1),
-  type: z.enum(["info", "success", "warning"]),
+  type: z.enum(["info", "success", "warning"]).optional(),
+  color: z.string().optional(),
 });
 export type TImportantInfo = z.infer<typeof importantInfoSchema>;
 export const importantInfoDefault: TImportantInfo = {
   title: "",
   content: "",
-  type: "info",
+  color: "#dbeafe",
 };
 
 // --- Custom Registration Form Field ---
