@@ -1,24 +1,34 @@
 import React from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HttpLink } from "@apollo/client";
 import { ApolloClient, InMemoryCache } from "@apollo/experimental-nextjs-app-support";
 import cache from "@graphql/cache";
-import { GET_SPACE_EVENT } from "@graphql/event.graphql";
+import { GET_SPACE_EVENT, GET_SPACE_EVENT_BY_SLUG } from "@graphql/event.graphql";
 import { mapSpaceEventToEventData } from "utils/events/mapSpaceEvent";
-import { getEventData } from "data/events/meeks-reunion";
+import type { EventData } from "data/events/types";
 import EventLandingPage from "@atomic/pages/event-landing";
 
 /** Public Apollo client using API_KEY auth — no login required */
 function getPublicClient(): InstanceType<typeof ApolloClient> {
+  const apiKey = process.env.APPSYNC_API_KEY;
+  if (!apiKey) {
+    throw new Error("APPSYNC_API_KEY env var is required for public event pages");
+  }
   return new ApolloClient({
     cache: new InMemoryCache(cache),
     link: new HttpLink({
       uri: process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT,
       headers: {
-        "x-api-key": "da2-oopbtrwbp5dqfpvhm7lzdqjfei",
+        "x-api-key": apiKey,
       },
     }),
   });
+}
+
+/** Check if the eventId looks like a MongoDB ObjectId (24-char hex) */
+function isObjectId(id: string): boolean {
+  return /^[a-f0-9]{24}$/i.test(id);
 }
 
 interface EventPageProps {
@@ -28,42 +38,69 @@ interface EventPageProps {
   };
 }
 
+/** Fetch event data from GraphQL — shared by page and generateMetadata */
+async function fetchEvent(eventId: string): Promise<EventData | null> {
+  try {
+    const client = getPublicClient();
+
+    if (isObjectId(eventId)) {
+      const { data } = await client.query({
+        query: GET_SPACE_EVENT,
+        variables: { spaceEventId: eventId },
+      });
+      if (data?.getASpaceEvent) {
+        return mapSpaceEventToEventData(data.getASpaceEvent);
+      }
+    } else {
+      const { data } = await client.query({
+        query: GET_SPACE_EVENT_BY_SLUG,
+        variables: { spaceSlug: eventId },
+      });
+      if (data?.getSpaceEventBySlug) {
+        return mapSpaceEventToEventData(data.getSpaceEventBySlug);
+      }
+    }
+  } catch (err) {
+    console.error("Event page GraphQL error:", err, "eventId:", eventId);
+  }
+  return null;
+}
+
+/** SEO metadata for social sharing and search engines */
+export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
+  const event = await fetchEvent(params.eventId);
+  if (!event) return { title: "Event Not Found" };
+
+  const title = `${event.name} | BigTopa`;
+  const description = event.tagline || `Join ${event.name} on BigTopa`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title: event.name,
+      description,
+      type: "website",
+      ...(event.heroImage ? { images: [{ url: event.heroImage }] } : {}),
+    },
+    twitter: {
+      card: event.heroImage ? "summary_large_image" : "summary",
+      title: event.name,
+      description,
+      ...(event.heroImage ? { images: [event.heroImage] } : {}),
+    },
+  };
+}
+
 /**
  * Event Landing Page — Server Component
  *
- * Data source priority:
- *   1. GraphQL (SpaceEvent from backend) → mapped via mapSpaceEventToEventData
- *   2. Mock data fallback (data/events/meeks-reunion.ts) — removed when backend is fully wired
- *
+ * Resolves events by ID (24-char hex) or by slug (human-readable string).
  * Client-side localStorage overrides are applied by the useEventConfig hook
  * inside EventLandingPage (for settings page → landing page bridge).
  */
 const EventPage = async ({ params }: EventPageProps): Promise<React.ReactElement> => {
-  let event = null;
-
-  // Try GraphQL with public API_KEY client (no auth required)
-  try {
-    const client = getPublicClient();
-    const { data } = await client.query({
-      query: GET_SPACE_EVENT,
-      variables: { spaceEventId: params.eventId },
-    });
-    if (data?.getASpaceEvent) {
-      event = mapSpaceEventToEventData(data.getASpaceEvent);
-    }
-  } catch (err) {
-    // GraphQL unavailable or event not found — fall through to mock data
-    console.error("Event page GraphQL error:", err, "eventId:", params.eventId);
-  }
-
-  // Fall back to mock data — but preserve the real backend eventId
-  // so client-side queries (registrations, donations) use the correct ID
-  if (!event) {
-    const seedEvent = getEventData(params.eventId);
-    if (seedEvent) {
-      event = { ...seedEvent, id: params.eventId };
-    }
-  }
+  const event = await fetchEvent(params.eventId);
 
   if (!event) {
     notFound();

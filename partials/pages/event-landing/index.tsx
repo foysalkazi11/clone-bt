@@ -89,6 +89,12 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
     event.attendees,
     event.donors,
   );
+  const [refetchSignal, setRefetchSignal] = useState(0);
+
+  const handlePaymentSuccess = (): void => {
+    refetchRegistrations();
+    setRefetchSignal((s) => s + 1);
+  };
 
   // Compute live counts — prefer backend aggregate, then GQL query count
   const hasLiveData = hasLiveAttendees || hasLiveDonors || event.attendeeCount != null || event.totalDonations != null;
@@ -137,7 +143,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
       case "schedule":
         return <EventSchedule event={liveEvent} />;
       case "tickets":
-        return <EventTickets event={liveEvent} onPaymentSuccess={refetchRegistrations} />;
+        return <EventTickets event={liveEvent} onPaymentSuccess={handlePaymentSuccess} />;
       case "attendees":
         return (
           <EventAttendees
@@ -146,6 +152,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
             accessLevel={liveEvent.tabAccess.attendees}
             hasCodeAccess={hasAccess}
             onVerifyCode={verifyCode}
+            refetchSignal={refetchSignal}
           />
         );
       case "donors":
@@ -156,7 +163,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
             hasCodeAccess={hasAccess}
             onVerifyCode={verifyCode}
             showAmounts={liveEvent.showDonorAmounts}
-            onPaymentSuccess={refetchRegistrations}
+            onPaymentSuccess={handlePaymentSuccess}
           />
         );
       case "shop":

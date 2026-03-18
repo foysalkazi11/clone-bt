@@ -10,6 +10,10 @@ export interface TicketTier {
   color: string;
   features: string[];
   popular?: boolean;
+  /** Max tickets available for this tier. 0 or undefined = unlimited. */
+  capacity?: number;
+  /** Number of tickets already sold for this tier. */
+  sold?: number;
 }
 
 export interface TimeSlot {
