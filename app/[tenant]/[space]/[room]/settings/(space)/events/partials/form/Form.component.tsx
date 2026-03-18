@@ -11,6 +11,7 @@ import { TEvent, eventSchema, eventDefault } from "./Form.schema";
 import { useEditSpaceEvent } from "hooks/api/useEvent";
 import { useSpace } from "context/Space.context";
 import { saveEventConfig, loadEventConfig, eventDataToConfig } from "utils/eventConfig";
+import { toastError, toastSuccess } from "library/toast";
 import type { EventLandingConfig } from "utils/eventConfig";
 import { getEventData } from "data/events/meeks-reunion";
 import { exportEventConfig, readEventImportFile } from "utils/eventExport";
@@ -429,9 +430,11 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
       } else {
         await handleCreateEvent(space._id, eventPayload);
       }
+      toastSuccess("Event saved successfully");
       hideForm();
     } catch (err) {
-      console.error("Failed to save event:", err);
+      const message = err instanceof Error ? err.message : "Failed to save event";
+      toastError(message);
     }
   };
 

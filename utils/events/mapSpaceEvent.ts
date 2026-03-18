@@ -134,6 +134,10 @@ export function mapSpaceEventToEventData(event: GqlSpaceEvent): EventData {
     // --- Form config ---
     relationshipOptions: getExtendedField<string[]>(event, "relationshipOptions") ?? [],
     tshirtSizes: getExtendedField<string[]>(event, "tshirtSizes") ?? ["S", "M", "L", "XL", "2XL"],
+
+    // --- Live stats from backend ---
+    attendeeCount: getExtendedField<number>(event, "attendeeCount") ?? 0,
+    totalDonations: getExtendedField<number>(event, "totalDonations") ?? 0,
   };
 
   // Apply configJson if the backend has it — this carries the full event config

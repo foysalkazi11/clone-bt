@@ -71,7 +71,20 @@
       "Bash(grep -r \"themeeksfamily\\\\|meeks\" /c/Users/gsbra/Documents/Apps/blending-space --include=*.ts --include=*.tsx --include=*.json)",
       "Bash(grep -r bigtopa.com /c/Users/gsbra/Documents/Apps/blending-space --include=*.ts --include=*.tsx --include=*.json)",
       "Bash(find /c/Users/gsbra/Documents/Apps/blending-space -type f \\\\\\(-name *.md -o -name *.pdf \\\\\\) -path */docs/* -path *event*)",
-      "Bash(ls -la /c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/event/)"
+      "Bash(ls -la /c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/event/)",
+      "Bash(grep -r \"EditASpaceEvent\\\\|editASpaceEvent\\\\|EditSpaceEvent\" /c/Users/gsbra/Documents/Apps/blending-space/graphql --include=*.ts)",
+      "Bash(claude mcp:*)",
+      "Bash(ls ~/.claude/*.json)",
+      "Bash(npx -y @notionhq/notion-mcp-server --help)",
+      "Bash(python -m json.tool)",
+      "WebFetch(domain:www.notion.so)",
+      "mcp__notion__API-post-search",
+      "Bash(grep -E \"\\\\.\\(ts|tsx\\)$\")",
+      "mcp__notion__API-get-block-children",
+      "mcp__notion__API-patch-block-children",
+      "Bash(git status:*)",
+      "Bash(gh pr:*)",
+      "Bash(gh auth:*)"
     ]
   }
 }

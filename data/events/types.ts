@@ -54,7 +54,11 @@ export interface Attendee {
   status: "paid" | "pending" | "cancelled";
   relationship?: string;
   tshirtSize?: string;
+  payer?: string; // Name of the person who paid for this attendee
+  amount?: number; // Total payment amount (cents converted to dollars)
 }
+
+export type FacilitatorSubView = "payers" | "individuals";
 
 export interface DonationTier {
   id: string;
@@ -159,6 +163,10 @@ export interface EventData {
   accessCode?: string; // Optional code for gated views (e.g., "MFR2026")
   tabAccess: TabAccessConfig; // Per-tab access level
   showDonorAmounts: boolean; // Whether to display donation amounts publicly
+
+  // Live stats from backend
+  attendeeCount?: number;
+  totalDonations?: number;
 }
 
 export type TabId =

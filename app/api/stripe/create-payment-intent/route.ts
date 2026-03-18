@@ -20,6 +20,7 @@ interface CreatePaymentIntentBody {
   attendeeEmail: string;
   ticketTierId?: string;
   donorMessage?: string;
+  stripeConnectedAccountId?: string; // tenant's Connect account — enables split payments
   selections?: Array<{
     tierId: string;
     tierName: string;
@@ -41,6 +42,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       attendeeEmail,
       ticketTierId,
       donorMessage,
+      stripeConnectedAccountId,
       selections,
       attendees,
     } = body;
@@ -67,17 +69,22 @@ export async function POST(req: Request): Promise<NextResponse> {
     if (selections) metadata.selections = JSON.stringify(selections);
     if (attendees) metadata.attendees = JSON.stringify(attendees);
 
-    // Create PaymentIntent — direct mode for now.
-    // When Stripe Connect is wired, add:
-    //   transfer_data: { destination: tenantStripeAccountId },
-    //   application_fee_amount: Math.round(amountInCents * 0.03),
-    const paymentIntent = await getStripe().paymentIntents.create({
+    // Build PaymentIntent params — Connect mode if tenant has a connected account
+    const params: Stripe.PaymentIntentCreateParams = {
       amount: amountInCents,
       currency,
       metadata,
       receipt_email: attendeeEmail,
       automatic_payment_methods: { enabled: true },
-    });
+    };
+
+    if (stripeConnectedAccountId) {
+      // Stripe Connect: money goes to tenant, BigTopa takes 3% platform fee
+      params.transfer_data = { destination: stripeConnectedAccountId };
+      params.application_fee_amount = Math.round(amountInCents * 0.03);
+    }
+
+    const paymentIntent = await getStripe().paymentIntents.create(params);
 
     return NextResponse.json({
       clientSecret: paymentIntent.client_secret,
@@ -88,7 +95,9 @@ export async function POST(req: Request): Promise<NextResponse> {
     const message =
       err instanceof Stripe.errors.StripeError
         ? err.message
-        : "Payment initialization failed";
+        : err instanceof Error
+          ? err.message
+          : "Payment initialization failed";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
