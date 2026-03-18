@@ -104,15 +104,16 @@ export const useStripeConnect = (
   // Handle return from Stripe onboarding redirect
   useEffect(() => {
     const stripeConnect = searchParams.get("stripe_connect");
+    const accountIdParam = searchParams.get("accountId");
     if (stripeConnect === "return") {
-      // Returned from Stripe — refresh status from backend
-      refreshStatus();
+      // Returned from Stripe — refresh status, use accountId from URL if available
+      refreshStatus(accountIdParam ?? undefined);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   // Refresh status from Stripe via backend
-  const refreshStatus = useCallback(async (): Promise<void> => {
+  const refreshStatus = useCallback(async (overrideAccountId?: string): Promise<void> => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
     try {
@@ -166,7 +167,7 @@ export const useStripeConnect = (
 
     // Fallback: use REST endpoint
     try {
-      const accountId = state.stripeAccountId;
+      const accountId = overrideAccountId || state.stripeAccountId;
       if (!accountId) {
         setState((prev) => ({ ...prev, loading: false }));
         return;
@@ -184,6 +185,22 @@ export const useStripeConnect = (
           ? "pending"
           : "onboarding";
 
+      // Persist to tenant record
+      await editTenant({
+        variables: {
+          input: {
+            editId: tenantId,
+            editableObject: {
+              stripeAccountId: accountId,
+              stripeAccountStatus: status,
+              stripeChargesEnabled: data.chargesEnabled ?? false,
+              stripePayoutsEnabled: data.payoutsEnabled ?? false,
+              stripeDetailsSubmitted: data.detailsSubmitted ?? false,
+            },
+          },
+        },
+      }).catch(() => {});
+
       setState({
         status,
         stripeAccountId: accountId,
@@ -193,12 +210,40 @@ export const useStripeConnect = (
         loading: false,
         error: null,
       });
+
+      refetchTenant();
     } catch (err) {
-      setState((prev) => ({
-        ...prev,
+      // Account is inaccessible (key rotated, account deleted, etc.)
+      // Reset to not_connected so user can create a fresh account
+      console.warn("Stripe account inaccessible, resetting:", err);
+
+      // Clear the stale account from tenant record
+      await editTenant({
+        variables: {
+          input: {
+            editId: tenantId,
+            editableObject: {
+              stripeAccountId: null,
+              stripeAccountStatus: "not_connected",
+              stripeChargesEnabled: false,
+              stripePayoutsEnabled: false,
+              stripeDetailsSubmitted: false,
+            },
+          },
+        },
+      }).catch(() => {});
+
+      setState({
+        status: "not_connected",
+        stripeAccountId: null,
+        chargesEnabled: false,
+        payoutsEnabled: false,
+        detailsSubmitted: false,
         loading: false,
-        error: err instanceof Error ? err.message : "Status check failed",
-      }));
+        error: null,
+      });
+
+      refetchTenant();
     }
   }, [
     getConnectStatus,
@@ -260,13 +305,12 @@ export const useStripeConnect = (
         }
       }
 
-      // Fallback: REST endpoint
+      // Fallback: REST endpoint — always create fresh (don't pass stale account)
       const res = await fetch("/api/stripe/connect-onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tenantId,
-          stripeAccountId: state.stripeAccountId,
           returnPath,
         }),
       });
