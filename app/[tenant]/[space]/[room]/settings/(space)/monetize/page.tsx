@@ -898,7 +898,11 @@ const SpaceMonetize = (): React.ReactElement => {
   }
 
   // Event spaces: revenue dashboard
-  const eventId = space.slug || space._id;
+  // Pass both slug and slug-with-year so the API finds payments regardless
+  // of which ID format was used in Stripe metadata
+  const slug = space.slug || space._id;
+  const year = new Date().getFullYear();
+  const eventIds = `${slug},${slug}-${year}`;
 
   return (
     <SettingPageWrapper
@@ -913,7 +917,7 @@ const SpaceMonetize = (): React.ReactElement => {
           <p className={styles.section__description}>
             Revenue from ticket sales and donations for this event. Manage ticket tiers and donation settings in <strong>Events</strong> settings.
           </p>
-          <EventRevenueDashboard spaceId={eventId} />
+          <EventRevenueDashboard spaceId={eventIds} />
         </div>
       </div>
     </SettingPageWrapper>
