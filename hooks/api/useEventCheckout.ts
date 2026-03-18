@@ -14,6 +14,7 @@ interface AttendeeDetail {
   type: string;
   city?: string;
   relationship?: string;
+  tshirtSize?: string;
 }
 
 interface CheckoutInput {
@@ -25,6 +26,7 @@ interface CheckoutInput {
   ticketTierId?: string;
   ticketTierName?: string;
   donorMessage?: string;
+  stripeConnectedAccountId?: string;
   selections?: TicketSelection[];
   attendees?: AttendeeDetail[];
   formData?: string;
@@ -51,10 +53,26 @@ interface UseEventCheckoutReturn {
   clearError: () => void;
 }
 
+/**
+ * Reads the tenant's Stripe Connected Account ID from localStorage.
+ * This is the pre-GraphQL bridge — once backend adds stripeAccountId
+ * to the Tenant type, this can be replaced with a GQL query.
+ */
+const getConnectedAccountId = (): string | undefined => {
+  try {
+    const raw = localStorage.getItem("bigtopa_stripe_connect");
+    if (!raw) return undefined;
+    const data = JSON.parse(raw);
+    return data.status === "active" ? data.stripeAccountId : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 export const useEventCheckout = (): UseEventCheckoutReturn => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [createPaymentIntent] = useMutation(CREATE_PAYMENT_INTENT);
+  const [createPaymentIntentGql] = useMutation(CREATE_PAYMENT_INTENT);
   const [confirmEventAccess] = useMutation(CONFIRM_EVENT_ACCESS);
 
   const clearError = useCallback(() => setError(null), []);
@@ -65,39 +83,50 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
       setError(null);
 
       try {
-        const { data } = await createPaymentIntent({
-          variables: {
-            input: {
-              spaceEventId: input.spaceEventId,
-              type: input.type,
-              amount: input.amount,
-              currency: "usd",
-              attendeeName: input.attendeeName,
-              attendeeEmail: input.attendeeEmail,
-              ticketTierId: input.ticketTierId,
-              donorMessage: input.donorMessage,
-              selections: input.selections?.map((s) => ({
-                tierId: s.tierId,
-                tierName: s.tierName,
-                quantity: s.quantity,
-                price: s.price,
-              })),
-              attendees: input.attendees?.map((a) => ({
-                firstName: a.firstName,
-                lastName: a.lastName,
-                type: a.type,
-                city: a.city,
-                relationship: a.relationship,
-              })),
-            },
-          },
+        // Resolve connected account — explicit param > localStorage
+        const connectedAccountId =
+          input.stripeConnectedAccountId || getConnectedAccountId();
+
+        // Use REST API directly — it's the path that talks to Stripe.
+        // Connect transfer_data requires the REST route (GraphQL/AppSync
+        // doesn't pass stripeConnectedAccountId through yet).
+        const res = await fetch("/api/stripe/create-payment-intent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            spaceEventId: input.spaceEventId,
+            type: input.type,
+            amount: input.amount,
+            currency: "usd",
+            attendeeName: input.attendeeName,
+            attendeeEmail: input.attendeeEmail,
+            ticketTierId: input.ticketTierId,
+            donorMessage: input.donorMessage,
+            stripeConnectedAccountId: connectedAccountId,
+            selections: input.selections?.map((s) => ({
+              tierId: s.tierId,
+              tierName: s.tierName,
+              quantity: s.quantity,
+              price: s.price,
+            })),
+            attendees: input.attendees?.map((a) => ({
+              firstName: a.firstName,
+              lastName: a.lastName,
+              type: a.type,
+              city: a.city,
+              relationship: a.relationship,
+              tshirtSize: a.tshirtSize,
+            })),
+          }),
         });
 
-        if (!data?.createPaymentIntent) {
-          throw new Error("Failed to create payment intent");
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.error || "Payment initialization failed");
         }
 
-        return data.createPaymentIntent as CheckoutResult;
+        const result: CheckoutResult = await res.json();
+        return result;
       } catch (err) {
         const message =
           err instanceof Error ? err.message : "Payment initialization failed";
@@ -107,7 +136,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
         setLoading(false);
       }
     },
-    [createPaymentIntent],
+    [],
   );
 
   const confirmAccess = useCallback(
@@ -116,7 +145,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
       setError(null);
 
       try {
-        // Backend handles registration/donation persistence inside confirmEventAccess
+        // Try GraphQL first — backend handles registration persistence
         const { data } = await confirmEventAccess({
           variables: {
             input: { paymentIntentId },
@@ -128,11 +157,23 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
         }
 
         return data.confirmEventAccess as AccessResult;
-      } catch (err) {
-        const message =
-          err instanceof Error ? err.message : "Access verification failed";
-        setError(message);
-        throw err;
+      } catch {
+        // Fallback to REST confirm-access if GraphQL not wired
+        try {
+          const res = await fetch("/api/stripe/confirm-access", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ paymentIntentId }),
+          });
+
+          if (!res.ok) throw new Error("Access verification failed");
+          return await res.json();
+        } catch (fallbackErr) {
+          const message =
+            fallbackErr instanceof Error ? fallbackErr.message : "Access verification failed";
+          setError(message);
+          throw fallbackErr;
+        }
       } finally {
         setLoading(false);
       }

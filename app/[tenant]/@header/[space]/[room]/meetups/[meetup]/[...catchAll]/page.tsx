@@ -1,7 +1,5 @@
 "use client";
-import React, { use } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
-
+import React from "react";
 import styles from "./page.module.scss";
 import imagePaths from "configs/images";
 import TenantName from "app/[tenant]/@header/partials/TenantName";
@@ -20,16 +18,13 @@ import useJoinMeetup from "../../../../../../[space]/[room]/@center/meetups/[mee
 import { AVMeetup } from "@av-meetup-core/types";
 import { AVMeetupType } from "@av-meetup-core/enums";
 import { useChangeMeetupPermalinkTitle } from "hooks/interface/meet/useChangeMeetupPermalinkTitle";
-
-interface HeaderProps {
-  params: Promise<Params>;
-}
+import { useParams, useSearchParams } from "next/navigation";
 
 type TMeetupTimer = "TIMER" | "CLOCK" | "DURATION" | "NONE";
-const MeetupHeader = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
-  const viewStatus = searchParams?.viewStatus || "";
+const MeetupHeader = () => {
+  const params = useParams() as { tenant: string; space: string; room: string };
+  const searchParams = useSearchParams();
+  const viewStatus = searchParams.get("viewStatus") || "";
   const { tenant, space, room } = params;
   const { id: userId } = useUser();
   const [meetupTimer, setMeetupTimer] = useLocalStorage<TMeetupTimer>(
@@ -68,7 +63,7 @@ const MeetupHeader = (props: AppPageProps) => {
         <div className={styles.header__wrapper}>
           <Link href={`/${tenant}`} className={styles.header__logo}>
             <img
-              src={imagePaths.tenant.logo(tenant, true)}
+              src={imagePaths.tenant.logo(tenant as string, true)}
               alt={`${tenant}`}
               width={48}
               height={48}
@@ -81,7 +76,7 @@ const MeetupHeader = (props: AppPageProps) => {
         <div className={styles.header__wrapper}>
           <Link href={`/${tenant}`} className={styles.header__logo}>
             <img
-              src={imagePaths.tenant.logo(tenant, true)}
+              src={imagePaths.tenant.logo(tenant as string, true)}
               alt={`${tenant}`}
               width={48}
               height={48}

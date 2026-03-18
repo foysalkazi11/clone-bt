@@ -7,10 +7,9 @@ import styles from "./AppsView.module.scss";
 import NotionEmbed from "@atomic/templates/notionCenter/page";
 
 type AppsViewProps = {
-  pageProps: AppPageProps;
   pathName: string;
 };
-const AppsView = ({ pageProps, pathName }: AppsViewProps) => {
+const AppsView = ({ pathName }: AppsViewProps) => {
   //   const modal = useModal();
 
   const isGoogleDrive = pathName.includes("/apps/google-drive");
@@ -32,8 +31,8 @@ const AppsView = ({ pageProps, pathName }: AppsViewProps) => {
       //   hideModal={modal?.onHide}
       //   overlay={false}
     >
-      {/* {isNotion && <NotionEmbed {...pageProps} />} */}
-      {isGoogleDrive && <GoogleDrive {...pageProps} />}
+      {/* {isNotion && <NotionEmbed />} */}
+      {isGoogleDrive && <GoogleDrive />}
     </div>
   );
 };

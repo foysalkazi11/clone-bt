@@ -1,7 +1,6 @@
 "use client";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import React, { use } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React from "react";
 import styles from "./page.module.scss";
 import {
   EDIT_SPACE,
@@ -16,7 +15,7 @@ import {
   SpaceHubSettingInput,
   TenantRoleType,
 } from "@type/graphql";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { faLockKeyhole } from "@fortawesome/pro-light-svg-icons";
 import Access from "./partials/access/Access.component";
 import Visibility from "./partials/visibility/Visibility.component";
@@ -75,17 +74,13 @@ let accessDefault: TAccess = {
   },
 };
 
-interface SpaceAccessProps {
-  params: Params;
-}
-const SpaceAccess = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const { space, room, meetup } = params;
+const SpaceAccess = () => {
+  const { space, room, meetup } = useParams() as { space: string; room: string; meetup?: string };
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
 
   const dispatch = useSpaceDispatch();
-  const { shareLink, embedLink } = useAccessLink(params);
+  const { shareLink, embedLink } = useAccessLink({ space, room, meetup } as Params);
 
   const spaceSettingsInput = React.useMemo(() => {
     let input: SpaceHubSettingInput = { spaceId: space };
@@ -152,14 +147,14 @@ const SpaceAccess = (props: AppPageProps) => {
     dispatch({
       type: "SET_SPACE",
       payload: {
-        ...params?.space,
+        ...(space as any),
         [key]: e.target.checked,
       },
     });
     await changeSettings({
       variables: {
         data: {
-          editId: params.space,
+          editId: space,
           editableObject: {
             [key]: e.target.checked,
           },

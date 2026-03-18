@@ -1,7 +1,6 @@
 "use client";
 import { format } from "date-fns";
-import React, { useEffect, use, useMemo, useState } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.scss";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import {
@@ -16,7 +15,7 @@ import {
   UPDATE_FIRSTNAME_AND_LASTNAME_OF_MEET_GUEST,
 } from "@graphql/meetup.graphql";
 import { useUser } from "context/Auth.context";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { MeetingJoinStatusEnum } from "@type/graphql";
 import { faBadgeCheck } from "@fortawesome/pro-solid-svg-icons";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
@@ -59,9 +58,12 @@ const defaultMeetupEmailAccessData: TMeetupEmailAccess = {
   // timeZone: "",
 };
 
-const MeetupEmailAccessLanding = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
+const MeetupEmailAccessLanding = () => {
+  const { tenant, space: routeSpace } = useParams() as {
+    tenant: string;
+    space?: string;
+  };
+  const searchParams = useSearchParams();
   const today = new Date();
   const formattedDate = format(today, "MMM d, yyyy");
 
@@ -72,8 +74,14 @@ const MeetupEmailAccessLanding = (props: AppPageProps) => {
     space = "",
     roomId = "",
     passcode = "",
-  } = searchParams;
-  const tenant = params?.tenant;
+  } = Object.fromEntries(searchParams.entries()) as {
+    itk?: string;
+    email?: string;
+    meetupId?: string;
+    space?: string;
+    roomId?: string;
+    passcode?: string;
+  };
   const user = useUser();
   const isUser = useMemo(() => user?.id, [user?.id]);
   const router = useRouter();
@@ -127,7 +135,7 @@ const MeetupEmailAccessLanding = (props: AppPageProps) => {
 
   // for accept space invite first need to login tenant (if not already)
   const signupRedirectLink = () => {
-    const redirectUrl = `/${tenant}/user/invite/meetup/guest?meetupId=${meetupId}&space=${space || params.space}&email=${email}&passcode=${passcode}`;
+    const redirectUrl = `/${tenant}/user/invite/meetup/guest?meetupId=${meetupId}&space=${space || routeSpace}&email=${email}&passcode=${passcode}`;
     const encodedRedirectUrl = encodeURIComponent(redirectUrl); // Encode for safe URL transmission
     router.push(
       `/${tenant}/signup?signupEmail=${email}&redirectUrl=${encodedRedirectUrl}`,

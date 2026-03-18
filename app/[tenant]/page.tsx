@@ -49,8 +49,6 @@ import { useMeetupService } from "@av-meetup-react/contexts";
 import { GET_LATEST_BLOG, GET_POPULAR_BLOGS } from "@graphql/blog.graphql";
 import RecentPost from "@atomic/organism/Cards/recentPost/RecentPost.component";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
-
 const menu = [
   { menu: "Recent Spaces", disable: false },
   { menu: "Favorite Spaces", disable: false },

@@ -1,6 +1,6 @@
 "use client";
-import React, { use, useState } from "react";
-import { EMPTY_PARAMS_PROMISE, EMPTY_SEARCH_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Participants from "./partials/participants/Participants.component";
 import AddParticipant from "./partials/addParticipants/AddParticipant.component";
 import ParticipantList from "@atomic/pages/participants/partials/ParticipantList.component";
@@ -9,11 +9,10 @@ import styles from "./page.module.scss";
 
 export type ParticipantPanel = "participants" | "addParticipants";
 
-const ParticipantsPage = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const searchParams = use(props.searchParams ?? EMPTY_SEARCH_PARAMS_PROMISE);
-  const chatId = searchParams?.["chatId"];
-  const meetupViewStatus = searchParams?.["viewStatus"];
+const ParticipantsPage = () => {
+  const searchParams = useSearchParams();
+  const chatId = searchParams.get("chatId") ?? "";
+  const meetupViewStatus = searchParams.get("viewStatus") ?? undefined;
   const [activeParticipantPanel, setActiveParticipantPanel] =
     React.useState<ParticipantPanel>("participants");
   const [searchTerm, setSearchTerm] = useState("");

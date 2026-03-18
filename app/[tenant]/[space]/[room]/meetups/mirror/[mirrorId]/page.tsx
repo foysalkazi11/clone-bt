@@ -1,6 +1,5 @@
 "use client";
-import React, { use, useEffect, useCallback } from "react";
-import { EMPTY_PARAMS_PROMISE } from "utils/emptyParamsPromise";
+import React, { useEffect, useCallback } from "react";
 import styles from "./page.module.scss";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -45,12 +44,12 @@ type MeetupMirrorProps = {
   changePanel?: (panel: MeetupPanel) => void;
 };
 
-const MeetupMirror = (props: AppPageProps) => {
-  const params = use(props.params ?? EMPTY_PARAMS_PROMISE);
-  const { mirrorId, tenant: tenantId } = params;
+const MeetupMirror = () => {
+  const params = useParams() as Params & { mirrorId: string }
+  const { mirrorId , tenant: tenantId = "", room = "", meetup = "" } = params;
   const [tabValue, setTabValue] =
     React.useState<(typeof menu)[number]>("Mirror");
-  const { room, meetup, space } = useParams();
+  
   const navigate = useNavigation();
   const isRoom = room !== "room";
   const isMeetup = meetup ? meetup !== "meetup" : false;
@@ -70,7 +69,7 @@ const MeetupMirror = (props: AppPageProps) => {
     [currentMeetup?.session?.startedAt],
   );
 
-  const { handleJoinMeet: handleJoinMeetup, loading } = useJoinMeetup(mirrorId);
+  const { handleJoinMeet: handleJoinMeetup, loading } = useJoinMeetup(mirrorId as string);
 
   const handleJoinMeet = async () => {
     if (!mirrorId) return notification("error", "No meetup found !!!");
@@ -79,7 +78,7 @@ const MeetupMirror = (props: AppPageProps) => {
       const streamRoute = navigate.toSpace(
         {
           page: routes.library.meetups,
-          extension: [mirrorId, "stream"],
+          extension: [mirrorId as string, "stream"],
         },
         isRoom,
         isMeetup,
@@ -141,8 +140,8 @@ const MeetupMirror = (props: AppPageProps) => {
 
           <TabContent id="Peek" value={tabValue}>
             {mirrorId ? (
-              <PeekProvider tenantId={tenantId}>
-                <Picked meetupId={mirrorId} timeStamp={timeStamp} />
+              <PeekProvider tenantId={tenantId as string}>
+                <Picked meetupId={mirrorId as string} timeStamp={timeStamp} />
               </PeekProvider>
             ) : null}
           </TabContent>

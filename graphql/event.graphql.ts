@@ -63,7 +63,10 @@ export const SPACE_EVENT_FRAGMENT = gql`
     createdAtDateType
     createdAtStringType
     spaceId
+    slug
     configJson
+    attendeeCount
+    totalDonations
     tickets {
       ...EventTicketFields
     }
