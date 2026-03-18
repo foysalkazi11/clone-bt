@@ -1,56 +1,43 @@
-/**
- * Monetize GraphQL operations — Stripe Connect onboarding & status.
- *
- * NOTE: Using graphql-tag (untyped) because these operations are new
- * and haven't been through codegen yet. After backend adds stripeAccountId
- * + stripeAccountStatus to the Tenant type, run `yarn compile` and switch
- * to: import { gql } from "@type";
- */
-import gql from "graphql-tag";
+import { gql } from "@type/gql";
 
 // --- Mutations ---
 
 /**
  * Creates a Stripe Connect Express account for the tenant.
- * Backend creates the account via Stripe API and stores the ID.
- * Returns the account ID so frontend can generate an onboarding link.
+ * Backend creates the account via Stripe API and stores the ID on the Tenant.
+ * Returns the account ID + hosted onboarding URL.
  */
-export const CREATE_STRIPE_CONNECT_ACCOUNT = gql`
-  mutation CreateStripeConnectAccount($input: CreateStripeConnectAccountInput!) {
-    createStripeConnectAccount(input: $input) {
-      stripeAccountId
-      stripeAccountStatus
+export const CREATE_STRIPE_CONNECT_ACCOUNT = gql(`
+  mutation CreateStripeConnectAccount($refreshUrl: String!, $returnUrl: String!) {
+    createStripeConnectAccount(refreshUrl: $refreshUrl, returnUrl: $returnUrl) {
+      accountId
+      onboardingUrl
     }
   }
-`;
+`);
 
 /**
- * Updates the tenant's Stripe Connect status after webhook events.
- * Called by the webhook handler when account.updated fires.
+ * Gets a fresh Stripe onboarding link for an existing account
+ * that hasn't completed setup yet.
  */
-export const UPDATE_STRIPE_CONNECT_STATUS = gql`
-  mutation UpdateStripeConnectStatus($input: UpdateStripeConnectStatusInput!) {
-    updateStripeConnectStatus(input: $input) {
-      stripeAccountId
-      stripeAccountStatus
-    }
+export const GET_STRIPE_CONNECT_ONBOARDING_LINK = gql(`
+  mutation GetStripeConnectOnboardingLink($refreshUrl: String!, $returnUrl: String!) {
+    getStripeConnectOnboardingLink(refreshUrl: $refreshUrl, returnUrl: $returnUrl)
   }
-`;
-
-// --- Queries ---
+`);
 
 /**
- * Gets the current Stripe Connect status for the tenant.
- * Used by the monetize settings page to show connection state.
+ * Gets the current Stripe Connect status for the authenticated tenant.
+ * Returns account capabilities (charges, payouts, details, onboarding).
  */
-export const GET_STRIPE_CONNECT_STATUS = gql`
-  query GetStripeConnectStatus($tenantId: String!) {
-    getStripeConnectStatus(tenantId: $tenantId) {
-      stripeAccountId
-      stripeAccountStatus
+export const GET_STRIPE_CONNECT_STATUS = gql(`
+  mutation GetStripeConnectStatus {
+    getStripeConnectStatus {
+      accountId
       chargesEnabled
       payoutsEnabled
       detailsSubmitted
+      onboardingComplete
     }
   }
-`;
+`);
