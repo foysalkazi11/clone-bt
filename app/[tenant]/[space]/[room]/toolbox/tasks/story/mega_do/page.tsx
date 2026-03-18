@@ -16,7 +16,6 @@ import {
 import { EDIT_MEGADO, GET_MEGADO } from "@graphql/tasks.graphql";
 import { StoryTypeEnum, SpaceAccessEnum } from "@type/graphql";
 import React, {
-  use,
   useCallback,
   useEffect,
   useMemo,
@@ -31,15 +30,12 @@ import Properties from "./partials/Properties";
 import { format } from "date-fns";
 import { debounce } from "utils/debounce";
 import useNavigation from "hooks/useNavigation";
+import { useSearchParams } from "next/navigation";
 import routes from "routes";
 
 const megaDoMeta = STORY_TYPE[StoryTypeEnum.MegaDo];
-interface ThemeDetailProps {
-  params: Promise<Params>;
-  searchParams: Promise<{ storyId: string; type: string }>;
-}
-const ThemeDetail = (props: ThemeDetailProps) => {
-  const searchParams = use(props.searchParams);
+const ThemeDetail = () => {
+  const searchParamsHook = useSearchParams();
   const methods = useForm({
     resolver: zodResolver(megadoSchema),
     defaultValues: defaultMegado,
@@ -52,7 +48,7 @@ const ThemeDetail = (props: ThemeDetailProps) => {
   } = methods;
 
   const isInitialMount = useRef(true);
-  const storyId = searchParams.storyId;
+  const storyId = searchParamsHook.get("storyId") ?? "";
   const navigate = useNavigation();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -168,7 +164,7 @@ const ThemeDetail = (props: ThemeDetailProps) => {
               navigate.toSpace({
                 page: routes.library.tasks,
                 queryParams: {
-                  type: searchParams.type,
+                  type: searchParamsHook.get("type") ?? "",
                 },
               }),
             )

@@ -2,10 +2,9 @@
 import ArchiveList from "@atomic/pages/archive";
 import { faClose } from "@fortawesome/pro-light-svg-icons";
 
-const ArchiveListPage = (props: AppPageProps) => {
+const ArchiveListPage = () => {
   return (
     <ArchiveList
-      {...props}
       contentFrom="archive"
       backIconProps={{
         icon: faClose,

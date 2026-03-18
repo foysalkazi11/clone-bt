@@ -3,7 +3,7 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { faTimes } from "@fortawesome/pro-light-svg-icons";
-import React, { Fragment, use } from "react";
+import React, { Fragment } from "react";
 import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import { useParams, useRouter } from "next/navigation";
 import useNavigation from "hooks/useNavigation";
@@ -31,10 +31,8 @@ import {
   faSourceShelf,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 
-const ArchiveUpload = (props: AppPageProps) => {
-  const params = props.params != null ? use(props.params) : ({} as Params);
-  const searchParams = props.searchParams != null ? use(props.searchParams) : {};
-  const { archiveId } = params;
+const ArchiveUpload = () => {
+  const { archiveId } = useParams() as Params & { archiveId: string };
   const [toggler, setToggler] = React.useState(true);
   const addToNewMediaData = useCreateNewMediaData();
   const [uploadedFiles, setUploadedFiles] = React.useState<TFileInfo[]>([]);
