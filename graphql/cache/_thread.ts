@@ -373,22 +373,36 @@ export const addCommentToMeetStream = (
   const cacheId = cache.identify(message);
   if (!cacheId) return;
   cache.modify({
+    id: `${message?.__typename}:${message?.parentId}`,
     fields: {
-      listMessagesForSpace: (prevMessages, { readField, toReference }) => {
-        const prev = prevMessages as { items?: unknown[] } | undefined;
-        const items = prev?.items ?? [];
-        const isExisting = items.some(
-          (ref) =>
-            readField("_id", ref as Reference) === message._id,
+      replies(prevReplies = [], { toReference, readField }) {
+        const isExisting = prevReplies?.some(
+          (ref: Reference) => readField("_id", ref) === message._id,
         );
-        if (isExisting) return prevMessages;
-        return {
-          ...prev,
-          items: [toReference(cacheId), ...items],
-        };
+        if (isExisting) return prevReplies;
+        return [...prevReplies, toReference(cacheId)];
       },
     },
   });
+
+  //before way to update the cache
+  // cache.modify({
+  //   fields: {
+  //     listMessagesForSpace: (prevMessages, { readField, toReference }) => {
+  //       const prev = prevMessages as { items?: unknown[] } | undefined;
+  //       const items = prev?.items ?? [];
+  //       const isExisting = items.some(
+  //         (ref) =>
+  //           readField("_id", ref as Reference) === message._id,
+  //       );
+  //       if (isExisting) return prevMessages;
+  //       return {
+  //         ...prev,
+  //         items: [toReference(cacheId), ...items],
+  //       };
+  //     },
+  //   },
+  // });
 };
 
 // export const handleToUpdateCacheMessage = (
