@@ -6,7 +6,7 @@ import { faFolders as faFoldersSolid } from "@fortawesome/pro-regular-svg-icons"
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
 
-const MediaPage = (props: AppPageProps) => {
+const MediaPage = () => {
   const { right, left, toggle } = usePanel();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
@@ -25,7 +25,7 @@ const MediaPage = (props: AppPageProps) => {
         className="h-full w-full overflow-auto scrollbar scrollbar-1"
         {...rightPanel}
       >
-        <MediaDetails {...props} />
+        <MediaDetails />
       </div>
     </Panel>
   );

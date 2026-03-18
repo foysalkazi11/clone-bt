@@ -14,7 +14,6 @@ import {
 import { EDIT_TODO, GET_TODO } from "@graphql/tasks.graphql";
 import { StoryTypeEnum, SpaceAccessEnum } from "@type/graphql";
 import React, {
-  use,
   useCallback,
   useEffect,
   useMemo,
@@ -29,15 +28,12 @@ import { debounce } from "utils/debounce";
 import Properties from "./partials/Properties";
 import { format } from "date-fns";
 import useNavigation from "hooks/useNavigation";
+import { useSearchParams } from "next/navigation";
 import routes from "routes";
 
 const todoMeta = STORY_TYPE[StoryTypeEnum.Todo];
-interface TodoDetailsProps {
-  params: Promise<Params>;
-  searchParams: Promise<{ storyId: string; type: string }>;
-}
-const TodoDetails = (props: TodoDetailsProps) => {
-  const searchParams = use(props.searchParams);
+const TodoDetails = () => {
+  const searchParamsHook = useSearchParams();
   const methods = useForm({
     resolver: zodResolver(todoSchema),
     defaultValues: defaultTodo,
@@ -50,7 +46,7 @@ const TodoDetails = (props: TodoDetailsProps) => {
   } = methods;
 
   const isInitialMount = useRef(true);
-  const storyId = searchParams.storyId;
+  const storyId = searchParamsHook.get("storyId") ?? "";
   const navigate = useNavigation();
 
   const { data } = useQuery(GET_TODO, {
@@ -171,7 +167,7 @@ const TodoDetails = (props: TodoDetailsProps) => {
               navigate.toSpace({
                 page: routes.library.tasks,
                 queryParams: {
-                  type: searchParams.type,
+                  type: searchParamsHook.get("type") ?? "",
                 },
               }),
             )

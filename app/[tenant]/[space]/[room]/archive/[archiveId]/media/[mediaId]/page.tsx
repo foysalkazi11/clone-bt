@@ -1,8 +1,8 @@
 import MediaDetails from "@atomic/pages/archive/details/page";
 import React from "react";
 
-const ShelfMediaDetails = (props: AppPageProps) => {
-  return <MediaDetails {...props} />;
+const ShelfMediaDetails = () => {
+  return <MediaDetails />;
 };
 
 export default ShelfMediaDetails;

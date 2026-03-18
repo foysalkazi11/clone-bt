@@ -1,5 +1,5 @@
 "use client";
-import React, { use } from "react";
+import React from "react";
 import {
   faCameraWeb,
   faCircleUser,
@@ -33,18 +33,16 @@ import {
   faCommentLines as faCommentLinesSolid,
 } from "@fortawesome/pro-solid-svg-icons";
 import routes from "routes";
+import { useParams } from "next/navigation";
 import { SpaceType } from "@type/graphql";
 import Sidemenu from "../partials/Sidemenu";
 import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU, EVENT_LIBRARY_MENU } from "data/menu";
 import { useSpace } from "context/Space.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
-interface SpaceSidemenuProps {
-  params: Promise<Params>;
-}
-const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
-  const resolvedParams = params instanceof Promise ? use(params) : (params as unknown as Params);
-  const { space, room } = resolvedParams;
+const SpaceSidemenu = () => {
+  const params = useParams() as Params;
+  const { space, room } = params;
   const isHome = space === "home";
   const isRoom = room !== "room";
   const { accessibleMenu } = useUserRoleAccess();
@@ -177,7 +175,7 @@ const SpaceSidemenu = ({ params }: SpaceSidemenuProps) => {
   return (
     <Sidemenu
       isHome={isHome}
-      params={resolvedParams}
+      params={params}
       libraries={isEventSpace ? [] : libraryMenus}
       librarySections={isEventSpace ? EVENT_LIBRARY_MENU : undefined}
       settings={settingMenus}
