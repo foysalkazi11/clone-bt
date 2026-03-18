@@ -705,6 +705,101 @@
   }
 }
 
+// --- Transaction Table ---
+
+.txTable {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 2fr 2.5fr 1fr 1fr 1fr;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-primary);
+    font-size: 0.8125rem;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &--header {
+      background: var(--bg-secondary);
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 8px 16px;
+    }
+
+    @include respond(md) {
+      grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
+    }
+
+    @include respond(sm) {
+      grid-template-columns: 1fr 1fr 1fr;
+
+      // Hide email and date on small screens
+      span:nth-child(2),
+      span:nth-child(5) {
+        display: none;
+      }
+    }
+  }
+
+  &__name {
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__email {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__typeBadge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+
+    &--ticket {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    &--donation {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    &--shop {
+      background: #d1fae5;
+      color: #065f46;
+    }
+  }
+
+  &__amount {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  &__date {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+  }
+}
+
 // --- Empty State ---
 
 .emptyState {

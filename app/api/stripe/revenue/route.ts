@@ -66,6 +66,7 @@ export async function GET(req: Request): Promise<NextResponse> {
         created: new Date(pi.created * 1000).toISOString(),
         description: pi.description || piType,
         attendeeName: pi.metadata.attendeeName,
+        attendeeEmail: pi.metadata.attendeeEmail,
         spaceEventId: pi.metadata.spaceEventId,
         type: piType as "ticket" | "donation" | "shop",
       };
