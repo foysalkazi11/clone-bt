@@ -37,11 +37,23 @@ export async function GET(req: Request): Promise<NextResponse> {
       );
     }
 
-    // Search for PaymentIntents with this event ID in metadata
-    const result = await getStripe().paymentIntents.search({
-      query: `metadata["spaceEventId"]:"${spaceEventId}" AND status:"succeeded"`,
-      limit: 100,
-    });
+    // Accept comma-separated IDs to search multiple variants
+    // e.g. "meeks-reunion,meeks-reunion-2026"
+    const ids = spaceEventId.split(",").map((id) => id.trim()).filter(Boolean);
+
+    // Search for each ID and merge results (deduplicate by PI id)
+    const allPayments = new Map<string, Stripe.PaymentIntent>();
+    for (const id of ids) {
+      const result = await getStripe().paymentIntents.search({
+        query: `metadata["spaceEventId"]:"${id}" AND status:"succeeded"`,
+        limit: 100,
+      });
+      for (const pi of result.data) {
+        allPayments.set(pi.id, pi);
+      }
+    }
+
+    const result = { data: Array.from(allPayments.values()) };
 
     let ticketRevenue = 0;
     let donationRevenue = 0;

@@ -389,6 +389,7 @@ interface HubRevenueData {
     created: string;
     description: string;
     attendeeName?: string;
+    attendeeEmail?: string;
     spaceEventId?: string;
     type: RevenueType;
   }>;
@@ -518,25 +519,25 @@ const RevenueTab = (): React.ReactElement => {
           </div>
 
           {filteredTransactions.length > 0 ? (
-            <div className={styles.recentTransactions__list}>
+            <div className={styles.txTable}>
+              <div className={`${styles.txTable__row} ${styles["txTable__row--header"]}`}>
+                <span>Name</span>
+                <span>Email</span>
+                <span>Type</span>
+                <span>Amount</span>
+                <span>Date</span>
+              </div>
               {filteredTransactions.map((tx) => (
-                <div key={tx.id} className={styles.recentTransactions__row}>
-                  <div className={styles.recentTransactions__info}>
-                    <span className={styles.recentTransactions__name}>
-                      {tx.attendeeName || "Anonymous"}
-                    </span>
-                    <span className={`${styles.recentTransactions__type} ${tx.type === "donation" ? styles["recentTransactions__type--donation"] : ""}`}>
+                <div key={tx.id} className={styles.txTable__row}>
+                  <span className={styles.txTable__name}>{tx.attendeeName || "Anonymous"}</span>
+                  <span className={styles.txTable__email}>{tx.attendeeEmail || ""}</span>
+                  <span>
+                    <span className={`${styles.txTable__typeBadge} ${tx.type === "donation" ? styles["txTable__typeBadge--donation"] : styles["txTable__typeBadge--ticket"]}`}>
                       {TYPE_LABELS[tx.type] || tx.type}
                     </span>
-                  </div>
-                  <div className={styles.recentTransactions__meta}>
-                    <span className={styles.recentTransactions__amount}>
-                      ${tx.amount.toFixed(2)}
-                    </span>
-                    <span className={styles.recentTransactions__date}>
-                      {new Date(tx.created).toLocaleDateString()}
-                    </span>
-                  </div>
+                  </span>
+                  <span className={styles.txTable__amount}>${tx.amount.toFixed(2)}</span>
+                  <span className={styles.txTable__date}>{new Date(tx.created).toLocaleDateString()}</span>
                 </div>
               ))}
             </div>
@@ -571,6 +572,7 @@ interface EventRevenueData {
     created: string;
     type: "ticket" | "donation";
     attendeeName: string;
+    attendeeEmail: string;
     ticketTierName?: string;
     donorMessage?: string;
   }>;
@@ -665,25 +667,25 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
         </div>
 
         {filteredTransactions.length > 0 ? (
-          <div className={styles.recentTransactions__list}>
+          <div className={styles.txTable}>
+            <div className={`${styles.txTable__row} ${styles["txTable__row--header"]}`}>
+              <span>Name</span>
+              <span>Email</span>
+              <span>Type</span>
+              <span>Amount</span>
+              <span>Date</span>
+            </div>
             {filteredTransactions.map((tx) => (
-              <div key={tx.id} className={styles.recentTransactions__row}>
-                <div className={styles.recentTransactions__info}>
-                  <span className={styles.recentTransactions__name}>
-                    {tx.attendeeName}
+              <div key={tx.id} className={styles.txTable__row}>
+                <span className={styles.txTable__name}>{tx.attendeeName}</span>
+                <span className={styles.txTable__email}>{tx.attendeeEmail}</span>
+                <span>
+                  <span className={`${styles.txTable__typeBadge} ${tx.type === "donation" ? styles["txTable__typeBadge--donation"] : styles["txTable__typeBadge--ticket"]}`}>
+                    {tx.type === "donation" ? "Donation" : "Ticket"}
                   </span>
-                  <span className={`${styles.recentTransactions__type} ${tx.type === "donation" ? styles["recentTransactions__type--donation"] : ""}`}>
-                    {tx.type === "donation" ? "Donation" : tx.ticketTierName || "Ticket"}
-                  </span>
-                </div>
-                <div className={styles.recentTransactions__meta}>
-                  <span className={styles.recentTransactions__amount}>
-                    ${tx.amount.toFixed(2)}
-                  </span>
-                  <span className={styles.recentTransactions__date}>
-                    {new Date(tx.created).toLocaleDateString()}
-                  </span>
-                </div>
+                </span>
+                <span className={styles.txTable__amount}>${tx.amount.toFixed(2)}</span>
+                <span className={styles.txTable__date}>{new Date(tx.created).toLocaleDateString()}</span>
               </div>
             ))}
           </div>
@@ -898,7 +900,11 @@ const SpaceMonetize = (): React.ReactElement => {
   }
 
   // Event spaces: revenue dashboard
-  const eventId = space.slug || space._id;
+  // Pass both slug and slug-with-year so the API finds payments regardless
+  // of which ID format was used in Stripe metadata
+  const slug = space.slug || space._id;
+  const year = new Date().getFullYear();
+  const eventIds = `${slug},${slug}-${year}`;
 
   return (
     <SettingPageWrapper
@@ -913,7 +919,7 @@ const SpaceMonetize = (): React.ReactElement => {
           <p className={styles.section__description}>
             Revenue from ticket sales and donations for this event. Manage ticket tiers and donation settings in <strong>Events</strong> settings.
           </p>
-          <EventRevenueDashboard spaceId={eventId} />
+          <EventRevenueDashboard spaceId={eventIds} />
         </div>
       </div>
     </SettingPageWrapper>
