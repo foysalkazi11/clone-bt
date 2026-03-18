@@ -44,16 +44,64 @@ export function useEventRegistrations(
   });
 
   // Map GraphQL results to Attendee/Donor shapes
-  const gqlAttendees: Attendee[] = (regData?.getEventRegistrations || []).map(
+  // Each registration may contain formData with individual attendee details
+  const gqlAttendees: Attendee[] = (regData?.getEventRegistrations || []).flatMap(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (r: any) => ({
-      id: r._id,
-      name: r.name,
-      email: r.email,
-      ticketType: r.ticketType,
-      status: r.status || "paid",
-      registeredDate: r.registeredDate,
-    }),
+    (r: any) => {
+      const payerName = r.name;
+      const registeredDate = r.registeredDate;
+      const status = r.status || "paid";
+
+      // Try to parse formData for individual attendees
+      let formAttendees: Array<{
+        firstName?: string;
+        lastName?: string;
+        type?: string;
+        city?: string;
+        relationship?: string;
+        tshirtSize?: string;
+      }> = [];
+
+      if (r.formData) {
+        try {
+          const parsed = typeof r.formData === "string" ? JSON.parse(r.formData) : r.formData;
+          if (parsed.attendees && Array.isArray(parsed.attendees)) {
+            formAttendees = parsed.attendees;
+          }
+        } catch {
+          // formData not parseable — fall back to payer-level record
+        }
+      }
+
+      if (formAttendees.length > 0) {
+        return formAttendees.map((att, i) => ({
+          id: `${r._id}-${i}`,
+          name: [att.firstName, att.lastName].filter(Boolean).join(" ") || payerName,
+          ticketType: att.type || r.ticketType,
+          city: att.city || "",
+          branch: att.relationship || "",
+          registeredDate,
+          status,
+          relationship: att.relationship || "",
+          tshirtSize: att.tshirtSize || "",
+          payer: payerName,
+        }));
+      }
+
+      // Fallback: single payer-level record
+      return [{
+        id: r._id,
+        name: payerName,
+        email: r.email,
+        ticketType: r.ticketType,
+        city: "",
+        branch: "",
+        registeredDate,
+        status,
+        relationship: "",
+        tshirtSize: "",
+      }];
+    },
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

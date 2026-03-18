@@ -54,7 +54,11 @@ export interface Attendee {
   status: "paid" | "pending" | "cancelled";
   relationship?: string;
   tshirtSize?: string;
+  payer?: string; // Name of the person who paid for this attendee
+  amount?: number; // Total payment amount (cents converted to dollars)
 }
+
+export type FacilitatorSubView = "payers" | "individuals";
 
 export interface DonationTier {
   id: string;
