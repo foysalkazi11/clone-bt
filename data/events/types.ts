@@ -91,7 +91,8 @@ export interface ImportantInfo {
   title: string;
   content: string;
   details?: string;
-  type: "info" | "success" | "warning";
+  type?: "info" | "success" | "warning"; // legacy — ignored when color is set
+  color?: string; // hex background color e.g. "#dbeafe"
 }
 
 export interface EventStats {

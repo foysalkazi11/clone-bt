@@ -520,12 +520,14 @@ export const MEEKS_REUNION: EventData = {
       content: "Early Bird: June 15, 2026\nFinal Cutoff: July 1, 2026",
       details: "Register early to guarantee right t-shirt size!",
       type: "info",
+      color: "#dbeafe",
     },
     {
       title: "Hotel Accommodations",
       content: "Fairfield Inn & Suites — $109/night with code MEEKS2026",
       details: "Contact Aunt Margaret",
       type: "success",
+      color: "#dcfce7",
     },
   ],
 
