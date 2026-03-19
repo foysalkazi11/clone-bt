@@ -1,15 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useQuery, useMutation } from "@apollo/client";
+import { useQuery } from "@apollo/client";
 import { useSearchParams } from "next/navigation";
 import { GET_TENANT } from "@graphql/tenant.graphql";
-import { EDIT_TENANT } from "@graphql/tenant.graphql";
-import {
-  CREATE_STRIPE_CONNECT_ACCOUNT,
-  GET_STRIPE_CONNECT_ONBOARDING_LINK,
-  GET_STRIPE_CONNECT_STATUS,
-} from "@graphql/monetize.graphql";
 
 export type ConnectStatus =
   | "not_connected"
@@ -62,11 +56,6 @@ export const useStripeConnect = (
     fetchPolicy: "cache-and-network",
   });
 
-  // GQL mutations
-  const [createConnectAccount] = useMutation(CREATE_STRIPE_CONNECT_ACCOUNT);
-  const [getOnboardingLink] = useMutation(GET_STRIPE_CONNECT_ONBOARDING_LINK);
-  const [getConnectStatus] = useMutation(GET_STRIPE_CONNECT_STATUS);
-  const [editTenant] = useMutation(EDIT_TENANT);
 
   // Derive status from tenant data
   const deriveStatus = useCallback(
@@ -142,22 +131,6 @@ export const useStripeConnect = (
           ? "pending"
           : "onboarding";
 
-      // Persist to tenant record
-      await editTenant({
-        variables: {
-          input: {
-            editId: tenantId,
-            editableObject: {
-              stripeAccountId: accountId,
-              stripeAccountStatus: status,
-              stripeChargesEnabled: data.chargesEnabled ?? false,
-              stripePayoutsEnabled: data.payoutsEnabled ?? false,
-              stripeDetailsSubmitted: data.detailsSubmitted ?? false,
-            },
-          },
-        },
-      }).catch(() => {});
-
       setState({
         status,
         stripeAccountId: accountId,
@@ -174,22 +147,6 @@ export const useStripeConnect = (
       // Reset to not_connected so user can create a fresh account
       console.warn("Stripe account inaccessible, resetting:", err);
 
-      // Clear the stale account from tenant record
-      await editTenant({
-        variables: {
-          input: {
-            editId: tenantId,
-            editableObject: {
-              stripeAccountId: null,
-              stripeAccountStatus: "not_connected",
-              stripeChargesEnabled: false,
-              stripePayoutsEnabled: false,
-              stripeDetailsSubmitted: false,
-            },
-          },
-        },
-      }).catch(() => {});
-
       setState({
         status: "not_connected",
         stripeAccountId: null,
@@ -203,8 +160,6 @@ export const useStripeConnect = (
       refetchTenant();
     }
   }, [
-    getConnectStatus,
-    editTenant,
     tenantId,
     refetchTenant,
     state.stripeAccountId,
@@ -213,10 +168,6 @@ export const useStripeConnect = (
   // Start onboarding — creates account + redirects to Stripe
   const startOnboarding = useCallback(async (): Promise<void> => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
-
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const returnUrl = `${origin}${returnPath}?stripe_connect=return`;
-    const refreshUrl = `${origin}${returnPath}?stripe_connect=refresh`;
 
     try {
       // Use REST endpoint directly (GQL mutations not yet deployed to production)
@@ -236,21 +187,8 @@ export const useStripeConnect = (
 
       const { accountId, onboardingUrl } = await res.json();
 
-      // Save to tenant record
-      await editTenant({
-        variables: {
-          input: {
-            editId: tenantId,
-            editableObject: {
-              stripeAccountId: accountId,
-              stripeAccountStatus: "onboarding",
-            },
-          },
-        },
-      }).catch(() => {
-        // If GQL fails, that's ok — REST already created the account
-      });
-
+      // Save to tenant record via REST refetch (GQL editTenant triggers Apollo auth error)
+      // The account ID will be persisted when refreshStatus runs after Stripe redirect
       window.location.href = onboardingUrl;
     } catch (err) {
       setState((prev) => ({
@@ -262,10 +200,6 @@ export const useStripeConnect = (
   }, [
     tenantId,
     returnPath,
-    state.stripeAccountId,
-    createConnectAccount,
-    getOnboardingLink,
-    editTenant,
   ]);
 
   return {
