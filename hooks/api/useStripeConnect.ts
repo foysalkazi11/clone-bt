@@ -56,7 +56,7 @@ export const useStripeConnect = (
   });
 
   // Query tenant data for stripe fields
-  const { data: tenantData, refetch: refetchTenant } = useQuery(GET_TENANT, {
+  const { data: tenantData, error: tenantError, refetch: refetchTenant } = useQuery(GET_TENANT, {
     variables: { tenantId },
     skip: !tenantId,
     fetchPolicy: "cache-and-network",
@@ -87,7 +87,13 @@ export const useStripeConnect = (
   // Initialize from tenant query
   useEffect(() => {
     const tenant = tenantData?.getATenantByTenantId;
-    if (!tenant) return;
+    if (!tenant && !tenantError) return;
+
+    if (tenantError || !tenant) {
+      // Query failed — stop loading, show not_connected so UI isn't stuck
+      setState((prev) => ({ ...prev, loading: false }));
+      return;
+    }
 
     const status = deriveStatus(tenant);
     setState({
@@ -99,7 +105,7 @@ export const useStripeConnect = (
       loading: false,
       error: null,
     });
-  }, [tenantData, deriveStatus]);
+  }, [tenantData, tenantError, deriveStatus]);
 
   // Handle return from Stripe onboarding redirect
   useEffect(() => {
