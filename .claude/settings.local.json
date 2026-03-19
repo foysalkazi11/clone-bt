@@ -119,7 +119,8 @@
       "Bash(wc -l /c/Users/gsbra/Documents/Apps/blending-space/hooks/api/useStripeConnect.ts /c/Users/gsbra/Documents/Apps/blending-space/hooks/api/useEventCheckout.ts /c/Users/gsbra/Documents/Apps/blending-space/library/stripe.ts /c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/[room]/settings/\\\\\\(space\\\\\\)/monetize/page.tsx)",
       "Bash(echo \"exit: $?\")",
       "Bash(ls -la \"/c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/[room]/settings/\\(space\\)/events/\")",
-      "Bash(find \"/c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/[room]/settings/\\(space\\)/events\" -type f)"
+      "Bash(find \"/c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/[room]/settings/\\(space\\)/events\" -type f)",
+      "Bash(git diff:*)"
     ]
   }
 }
