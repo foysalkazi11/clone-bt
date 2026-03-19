@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useSearchParams } from "next/navigation";
 import { GET_TENANT } from "@graphql/tenant.graphql";
@@ -49,6 +49,9 @@ export const useStripeConnect = (
     error: null,
   });
 
+  // Prevent tenant query from overwriting state set by refreshStatus
+  const refreshedFromStripe = useRef(false);
+
   // Query tenant data for stripe fields
   const { data: tenantData, error: tenantError, refetch: refetchTenant } = useQuery(GET_TENANT, {
     variables: { tenantId },
@@ -73,13 +76,14 @@ export const useStripeConnect = (
     [],
   );
 
-  // Initialize from tenant query
+  // Initialize from tenant query — skip if refreshStatus already set state from Stripe
   useEffect(() => {
+    if (refreshedFromStripe.current) return;
+
     const tenant = tenantData?.getATenantByTenantId;
     if (!tenant && !tenantError) return;
 
     if (tenantError || !tenant) {
-      // Query failed — stop loading, show not_connected so UI isn't stuck
       setState((prev) => ({ ...prev, loading: false }));
       return;
     }
@@ -111,7 +115,6 @@ export const useStripeConnect = (
   const refreshStatus = useCallback(async (overrideAccountId?: string): Promise<void> => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
-    // Use REST endpoint directly (GQL mutations not yet deployed to production)
     try {
       const accountId = overrideAccountId || state.stripeAccountId;
       if (!accountId) {
@@ -131,6 +134,9 @@ export const useStripeConnect = (
           ? "pending"
           : "onboarding";
 
+      // Mark that we got authoritative state from Stripe — don't let tenant query overwrite
+      refreshedFromStripe.current = true;
+
       setState({
         status,
         stripeAccountId: accountId,
@@ -141,10 +147,27 @@ export const useStripeConnect = (
         error: null,
       });
 
-      refetchTenant();
+      // Persist stripe fields to tenant record via REST
+      try {
+        await fetch("/api/stripe/save-connect-status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tenantId,
+            stripeAccountId: accountId,
+            stripeAccountStatus: status,
+            stripeChargesEnabled: data.chargesEnabled ?? false,
+            stripePayoutsEnabled: data.payoutsEnabled ?? false,
+            stripeDetailsSubmitted: data.detailsSubmitted ?? false,
+          }),
+        });
+        // Refetch tenant after persisting so future loads pick up the data
+        refetchTenant();
+      } catch {
+        // Non-critical — local state is correct, tenant will be updated on next webhook
+        console.warn("Could not persist stripe status to tenant record");
+      }
     } catch (err) {
-      // Account is inaccessible (key rotated, account deleted, etc.)
-      // Reset to not_connected so user can create a fresh account
       console.warn("Stripe account inaccessible, resetting:", err);
 
       setState({
@@ -156,8 +179,6 @@ export const useStripeConnect = (
         loading: false,
         error: null,
       });
-
-      refetchTenant();
     }
   }, [
     tenantId,
