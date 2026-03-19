@@ -37,7 +37,13 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    const origin = new URL(req.url).origin;
+    // Amplify SSR Lambdas see internal URLs (localhost:3000) — use forwarded headers for the public origin
+    const headers = new Headers(req.headers);
+    const forwardedHost = headers.get("x-forwarded-host") || headers.get("host") || "";
+    const forwardedProto = headers.get("x-forwarded-proto") || "https";
+    const origin = forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : new URL(req.url).origin;
     let accountId = stripeAccountId;
 
     // Step 1: Create Express account if none exists
