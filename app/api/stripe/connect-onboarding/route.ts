@@ -63,13 +63,17 @@ export async function POST(req: Request): Promise<NextResponse> {
     });
   } catch (err) {
     console.error("Stripe connect-onboarding error:", err);
-    const message =
-      err instanceof Stripe.errors.StripeError
-        ? err.message
-        : err instanceof Error
-          ? err.message
-          : "Connect onboarding failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (err instanceof Stripe.errors.StripeError) {
+      return NextResponse.json({
+        error: err.message,
+        type: err.type,
+        code: err.code,
+        statusCode: err.statusCode,
+      }, { status: err.statusCode || 500 });
+    }
+    return NextResponse.json({
+      error: err instanceof Error ? err.message : "Connect onboarding failed",
+    }, { status: 500 });
   }
 }
 
