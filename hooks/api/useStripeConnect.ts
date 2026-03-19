@@ -122,56 +122,7 @@ export const useStripeConnect = (
   const refreshStatus = useCallback(async (overrideAccountId?: string): Promise<void> => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
-    try {
-      // Try GQL mutation first
-      const { data } = await getConnectStatus();
-      const result = data?.getStripeConnectStatus;
-
-      if (result) {
-        const status: ConnectStatus = result.chargesEnabled
-          ? "active"
-          : result.detailsSubmitted
-            ? "pending"
-            : result.accountId
-              ? "onboarding"
-              : "not_connected";
-
-        // Persist to tenant record
-        await editTenant({
-          variables: {
-            input: {
-              editId: tenantId,
-              editableObject: {
-                stripeAccountId: result.accountId,
-                stripeAccountStatus: status,
-                stripeChargesEnabled: result.chargesEnabled,
-                stripePayoutsEnabled: result.payoutsEnabled,
-                stripeDetailsSubmitted: result.detailsSubmitted,
-                stripeOnboardingComplete: result.onboardingComplete,
-              },
-            },
-          },
-        });
-
-        setState({
-          status,
-          stripeAccountId: result.accountId ?? null,
-          chargesEnabled: result.chargesEnabled,
-          payoutsEnabled: result.payoutsEnabled,
-          detailsSubmitted: result.detailsSubmitted,
-          loading: false,
-          error: null,
-        });
-
-        // Refresh Apollo cache
-        refetchTenant();
-        return;
-      }
-    } catch {
-      // GQL not available — fall back to REST
-    }
-
-    // Fallback: use REST endpoint
+    // Use REST endpoint directly (GQL mutations not yet deployed to production)
     try {
       const accountId = overrideAccountId || state.stripeAccountId;
       if (!accountId) {
@@ -268,50 +219,7 @@ export const useStripeConnect = (
     const refreshUrl = `${origin}${returnPath}?stripe_connect=refresh`;
 
     try {
-      if (state.stripeAccountId) {
-        // Existing account — get a fresh onboarding link
-        try {
-          const { data } = await getOnboardingLink({
-            variables: { refreshUrl, returnUrl },
-          });
-          const url = data?.getStripeConnectOnboardingLink;
-          if (url) {
-            window.location.href = url;
-            return;
-          }
-        } catch {
-          // Fall through to REST
-        }
-      } else {
-        // New account — create via GQL
-        try {
-          const { data } = await createConnectAccount({
-            variables: { refreshUrl, returnUrl },
-          });
-          const result = data?.createStripeConnectAccount;
-          if (result) {
-            // Save to tenant record
-            await editTenant({
-              variables: {
-                input: {
-                  editId: tenantId,
-                  editableObject: {
-                    stripeAccountId: result.accountId,
-                    stripeAccountStatus: "onboarding",
-                  },
-                },
-              },
-            });
-
-            window.location.href = result.onboardingUrl;
-            return;
-          }
-        } catch {
-          // Fall through to REST
-        }
-      }
-
-      // Fallback: REST endpoint — always create fresh (don't pass stale account)
+      // Use REST endpoint directly (GQL mutations not yet deployed to production)
       const res = await fetch("/api/stripe/connect-onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
