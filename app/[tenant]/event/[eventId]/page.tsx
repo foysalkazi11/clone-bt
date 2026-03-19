@@ -6,6 +6,7 @@ import { ApolloClient, InMemoryCache } from "@apollo/experimental-nextjs-app-sup
 import cache from "@graphql/cache";
 import { GET_SPACE_EVENT, GET_SPACE_EVENT_BY_SLUG } from "@graphql/event.graphql";
 import { mapSpaceEventToEventData } from "utils/events/mapSpaceEvent";
+import { getEventData } from "data/events/meeks-reunion";
 import type { EventData } from "data/events/types";
 import EventLandingPage from "@atomic/pages/event-landing";
 
@@ -40,6 +41,7 @@ interface EventPageProps {
 
 /** Fetch event data from GraphQL — shared by page and generateMetadata */
 async function fetchEvent(eventId: string): Promise<EventData | null> {
+  // 1. Try GraphQL with public API_KEY client (no auth required)
   try {
     const client = getPublicClient();
 
@@ -61,9 +63,12 @@ async function fetchEvent(eventId: string): Promise<EventData | null> {
       }
     }
   } catch (err) {
-    console.error("Event page GraphQL error:", err, "eventId:", eventId);
+    // GraphQL unavailable or not authorized — fall through to mock data
+    console.warn("Event GraphQL fetch failed, trying mock data:", (err as Error).message);
   }
-  return null;
+
+  // 2. Fall back to mock data (removed once backend has API_KEY auth)
+  return getEventData(eventId);
 }
 
 /** SEO metadata for social sharing and search engines */
