@@ -68,7 +68,7 @@ async function fetchEvent(eventId: string): Promise<EventData | null> {
   }
 
   // 2. Fall back to mock data (removed once backend has API_KEY auth)
-  return getEventData(eventId);
+  return getEventData(eventId) ?? null;
 }
 
 /** SEO metadata for social sharing and search engines */

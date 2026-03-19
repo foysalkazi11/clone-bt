@@ -19,6 +19,7 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
   horizontalListSortingStrategy,
+  verticalListSortingStrategy,
   useSortable,
   arrayMove,
 } from "@dnd-kit/sortable";
@@ -108,13 +109,45 @@ const SortableFeatureChip = ({
   );
 };
 
+// --- Sortable Tier Card Wrapper ---
+const SortableTierCard = ({ id, children }: { id: string; children: React.ReactNode }) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className={styles.tierCard}>
+      <span
+        className={styles.tierCard__dragHandle}
+        {...attributes}
+        {...listeners}
+        aria-label="Drag to reorder tier"
+      >
+        <Icon icon={faGripVertical} size={12} />
+      </span>
+      {children}
+    </div>
+  );
+};
+
 interface TicketsAndDonationsProps {
   active: string;
 }
 
 const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
   const { watch, setValue } = useFormContext<TEvent>();
-  const { fields, append, remove, update } = useFieldArray<TEvent, "ticketTiers">({
+  const { fields, append, remove, update, move } = useFieldArray<TEvent, "ticketTiers">({
     name: "ticketTiers",
   });
   const {
@@ -122,6 +155,7 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
     append: appendDonation,
     remove: removeDonation,
     update: updateDonation,
+    move: moveDonation,
   } = useFieldArray<TEvent, "donationTiers">({
     name: "donationTiers",
   });
@@ -189,10 +223,31 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
   const [editingFeatureValue, setEditingFeatureValue] = useState("");
   const editInputRef = useRef<HTMLInputElement>(null) as React.RefObject<HTMLInputElement>;
 
+  const tierSensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
   const featureSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  const handleTierDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = fields.findIndex((f) => f.id === active.id);
+    const newIndex = fields.findIndex((f) => f.id === over.id);
+    if (oldIndex !== -1 && newIndex !== -1) move(oldIndex, newIndex);
+  };
+
+  const handleDonationDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = donationFields.findIndex((f) => f.id === active.id);
+    const newIndex = donationFields.findIndex((f) => f.id === over.id);
+    if (oldIndex !== -1 && newIndex !== -1) moveDonation(oldIndex, newIndex);
+  };
 
   const addFeature = () => {
     if (featureInput.trim()) {
@@ -274,54 +329,65 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
           </p>
 
           {fields.length > 0 && (
-            <div className={styles.tierList}>
-              {fields.map((tier, index) => (
-                <div key={tier.id} className={styles.tierCard}>
-                  <div
-                    className={styles.tierCard__accent}
-                    style={{ backgroundColor: tier.color }}
-                  />
-                  <div className={styles.tierCard__body}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span className={styles.tierCard__name}>{tier.name}</span>
-                      {tier.popular && (
-                        <span className={styles.tierCard__popular}>Popular</span>
-                      )}
-                    </div>
-                    <div className={styles.tierCard__meta}>
-                      <span className={styles.tierCard__price}>
-                        {Number(tier.price) === 0 ? "Free" : `$${tier.price}`}
-                      </span>
-                      {tier.ageRange && <span>{tier.ageRange}</span>}
-                      {tier.description && <span>{tier.description}</span>}
-                    </div>
-                    {tier.features.length > 0 && (
-                      <div className={styles.tierCard__features}>
-                        {tier.features.map((f, i) => (
-                          <span key={i} className={styles.tierCard__feature}>
-                            {f}
+            <DndContext
+              sensors={tierSensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleTierDragEnd}
+            >
+              <SortableContext
+                items={fields.map((f) => f.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className={styles.tierList}>
+                  {fields.map((tier, index) => (
+                    <SortableTierCard key={tier.id} id={tier.id}>
+                      <div
+                        className={styles.tierCard__accent}
+                        style={{ backgroundColor: tier.color }}
+                      />
+                      <div className={styles.tierCard__body}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                          <span className={styles.tierCard__name}>{tier.name}</span>
+                          {tier.popular && (
+                            <span className={styles.tierCard__popular}>Popular</span>
+                          )}
+                        </div>
+                        <div className={styles.tierCard__meta}>
+                          <span className={styles.tierCard__price}>
+                            {Number(tier.price) === 0 ? "Free" : `$${tier.price}`}
                           </span>
-                        ))}
+                          {tier.ageRange && <span>{tier.ageRange}</span>}
+                          {tier.description && <span>{tier.description}</span>}
+                        </div>
+                        {tier.features.length > 0 && (
+                          <div className={styles.tierCard__features}>
+                            {tier.features.map((f, i) => (
+                              <span key={i} className={styles.tierCard__feature}>
+                                {f}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <div className={styles.tierCard__actions}>
-                    <IconButton
-                      icon={faPen}
-                      size={28}
-                      iconSize={14}
-                      onClick={() => openEditForm(index)}
-                    />
-                    <IconButton
-                      icon={faTrash}
-                      size={28}
-                      iconSize={14}
-                      onClick={() => remove(index)}
-                    />
-                  </div>
+                      <div className={styles.tierCard__actions}>
+                        <IconButton
+                          icon={faPen}
+                          size={28}
+                          iconSize={14}
+                          onClick={() => openEditForm(index)}
+                        />
+                        <IconButton
+                          icon={faTrash}
+                          size={28}
+                          iconSize={14}
+                          onClick={() => remove(index)}
+                        />
+                      </div>
+                    </SortableTierCard>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </SortableContext>
+            </DndContext>
           )}
 
           {/* Add/Edit Form */}
@@ -560,48 +626,59 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
           </p>
 
           {donationFields.length > 0 && (
-            <div className={styles.tierList}>
-              {donationFields.map((tier, index) => (
-                <div key={tier.id} className={styles.tierCard}>
-                  <div
-                    className={styles.tierCard__accent}
-                    style={{ backgroundColor: tier.color }}
-                  />
-                  <div className={styles.tierCard__body}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span style={{ fontSize: "1.25rem" }}>{tier.emoji}</span>
-                      <span className={styles.tierCard__name}>{tier.name}</span>
-                      <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                        (${tier.minAmount}+)
-                      </span>
-                    </div>
-                    {tier.description && (
-                      <div className={styles.tierCard__meta}>
-                        <span>{tier.description}</span>
+            <DndContext
+              sensors={tierSensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDonationDragEnd}
+            >
+              <SortableContext
+                items={donationFields.map((f) => f.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className={styles.tierList}>
+                  {donationFields.map((tier, index) => (
+                    <SortableTierCard key={tier.id} id={tier.id}>
+                      <div
+                        className={styles.tierCard__accent}
+                        style={{ backgroundColor: tier.color }}
+                      />
+                      <div className={styles.tierCard__body}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                          <span style={{ fontSize: "1.25rem" }}>{tier.emoji}</span>
+                          <span className={styles.tierCard__name}>{tier.name}</span>
+                          <span style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+                            (${tier.minAmount}+)
+                          </span>
+                        </div>
+                        {tier.description && (
+                          <div className={styles.tierCard__meta}>
+                            <span>{tier.description}</span>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <div className={styles.tierCard__actions}>
-                    <IconButton
-                      icon={faPen}
-                      size={28}
-                      iconSize={14}
-                      onClick={() => {
-                        setDonationDraft({ ...tier });
-                        setEditingDonationIndex(index);
-                        setShowDonationTierForm(true);
-                      }}
-                    />
-                    <IconButton
-                      icon={faTrash}
-                      size={28}
-                      iconSize={14}
-                      onClick={() => removeDonation(index)}
-                    />
-                  </div>
+                      <div className={styles.tierCard__actions}>
+                        <IconButton
+                          icon={faPen}
+                          size={28}
+                          iconSize={14}
+                          onClick={() => {
+                            setDonationDraft({ ...tier });
+                            setEditingDonationIndex(index);
+                            setShowDonationTierForm(true);
+                          }}
+                        />
+                        <IconButton
+                          icon={faTrash}
+                          size={28}
+                          iconSize={14}
+                          onClick={() => removeDonation(index)}
+                        />
+                      </div>
+                    </SortableTierCard>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </SortableContext>
+            </DndContext>
           )}
 
           {showDonationTierForm ? (
