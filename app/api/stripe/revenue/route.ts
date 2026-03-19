@@ -8,12 +8,12 @@ const getStripe = (): Stripe => new Stripe(process.env.STRIPE_SECRET_KEY!);
  *
  * Returns revenue summary for a tenant's connected Stripe account.
  *
- * Queries the PLATFORM's PaymentIntents that transferred funds to this
- * connected account (via transfer_data.destination). This catches both
- * Connect-mode payments and shows them in the Hub Revenue tab.
+ * Uses transfers.list to find all payments routed to the connected account,
+ * then fetches the associated charges (with expanded payment_intent) to get
+ * metadata like type, attendee info, etc.
  *
- * Also includes any direct-mode payments (no connected account) as a
- * fallback — those show up on the platform account.
+ * Compatible with all Stripe API versions (replaces the deprecated
+ * paymentIntents.search with transfer_data_destination filter).
  */
 export async function GET(req: Request): Promise<NextResponse> {
   try {
@@ -27,13 +27,41 @@ export async function GET(req: Request): Promise<NextResponse> {
       );
     }
 
-    // Search platform's PaymentIntents that transferred to this account
-    const result = await getStripe().paymentIntents.search({
-      query: `status:"succeeded" AND transfer_data_destination:"${accountId}"`,
+    // List transfers to this connected account
+    const transfers = await getStripe().transfers.list({
+      destination: accountId,
       limit: 100,
     });
 
-    const succeeded = result.data;
+    // Collect unique charge IDs from the transfers
+    const chargeIds: string[] = [];
+    for (const transfer of transfers.data) {
+      if (transfer.source_transaction) {
+        chargeIds.push(transfer.source_transaction as string);
+      }
+    }
+
+    // Batch fetch charges with expanded payment_intent (10 at a time)
+    const succeeded: Stripe.PaymentIntent[] = [];
+    const batchSize = 10;
+    for (let i = 0; i < chargeIds.length; i += batchSize) {
+      const batch = chargeIds.slice(i, i + batchSize);
+      const results = await Promise.all(
+        batch.map((chargeId) =>
+          getStripe()
+            .charges.retrieve(chargeId, { expand: ["payment_intent"] })
+            .catch(() => null),
+        ),
+      );
+      for (const charge of results) {
+        if (!charge) continue;
+        const pi = charge.payment_intent as Stripe.PaymentIntent | null;
+        if (pi && pi.status === "succeeded") {
+          succeeded.push(pi);
+        }
+      }
+    }
+
     const totalRevenue = succeeded.reduce((sum, pi) => sum + pi.amount, 0);
 
     // Group by type

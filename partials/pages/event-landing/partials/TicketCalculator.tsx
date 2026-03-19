@@ -17,11 +17,20 @@ const TicketCalculator = ({ tiers, onContinue }: TicketCalculatorProps): React.R
   const totalAttendees = Object.values(quantities).reduce((sum, q) => sum + q, 0);
   const totalPrice = tiers.reduce((sum, tier) => sum + tier.price * (quantities[tier.id] || 0), 0);
 
+  const getRemaining = (tier: TicketTier): number | undefined => {
+    if (!tier.capacity) return undefined; // unlimited
+    return Math.max(0, tier.capacity - (tier.sold ?? 0));
+  };
+
   const updateQuantity = (tierId: string, delta: number): void => {
-    setQuantities((prev) => ({
-      ...prev,
-      [tierId]: Math.max(0, (prev[tierId] || 0) + delta),
-    }));
+    const tier = tiers.find((t) => t.id === tierId);
+    const remaining = tier ? getRemaining(tier) : undefined;
+    setQuantities((prev) => {
+      const next = Math.max(0, (prev[tierId] || 0) + delta);
+      // Cap at remaining capacity if defined
+      const capped = remaining !== undefined ? Math.min(next, remaining) : next;
+      return { ...prev, [tierId]: capped };
+    });
   };
 
   const handleContinue = (): void => {
@@ -54,37 +63,50 @@ const TicketCalculator = ({ tiers, onContinue }: TicketCalculatorProps): React.R
 
       {/* Tier Rows */}
       <div className={styles.calculator__tiers}>
-        {tiers.map((tier) => (
-          <div key={tier.id} className={styles.calculator__tierRow}>
-            <div className={styles.calculator__tierInfo}>
-              <div className={styles.calculator__tierName}>{tier.name}</div>
-              <div className={styles.calculator__tierDesc}>{tier.description}</div>
+        {tiers.map((tier) => {
+          const remaining = getRemaining(tier);
+          const isSoldOut = remaining === 0;
+          return (
+            <div key={tier.id} className={styles.calculator__tierRow} style={isSoldOut ? { opacity: 0.5 } : undefined}>
+              <div className={styles.calculator__tierInfo}>
+                <div className={styles.calculator__tierName}>
+                  {tier.name}
+                  {isSoldOut && <span className="ml-2 text-xs font-semibold text-red-600 uppercase">Sold Out</span>}
+                </div>
+                <div className={styles.calculator__tierDesc}>
+                  {tier.description}
+                  {remaining !== undefined && !isSoldOut && (
+                    <span className="ml-2 text-xs text-amber-600">({remaining} remaining)</span>
+                  )}
+                </div>
+              </div>
+              <div className={styles.calculator__tierPrice}>${tier.price}</div>
+              <div className={styles.calculator__quantity}>
+                <button
+                  type="button"
+                  className={styles.calculator__qtyBtn}
+                  onClick={() => updateQuantity(tier.id, -1)}
+                  disabled={quantities[tier.id] === 0}
+                  aria-label={`Decrease ${tier.name} quantity`}
+                >
+                  −
+                </button>
+                <span className={styles.calculator__qtyValue}>
+                  {quantities[tier.id]}
+                </span>
+                <button
+                  type="button"
+                  className={styles.calculator__qtyBtn}
+                  onClick={() => updateQuantity(tier.id, 1)}
+                  disabled={isSoldOut || (remaining !== undefined && quantities[tier.id] >= remaining)}
+                  aria-label={`Increase ${tier.name} quantity`}
+                >
+                  +
+                </button>
+              </div>
             </div>
-            <div className={styles.calculator__tierPrice}>${tier.price}</div>
-            <div className={styles.calculator__quantity}>
-              <button
-                type="button"
-                className={styles.calculator__qtyBtn}
-                onClick={() => updateQuantity(tier.id, -1)}
-                disabled={quantities[tier.id] === 0}
-                aria-label={`Decrease ${tier.name} quantity`}
-              >
-                −
-              </button>
-              <span className={styles.calculator__qtyValue}>
-                {quantities[tier.id]}
-              </span>
-              <button
-                type="button"
-                className={styles.calculator__qtyBtn}
-                onClick={() => updateQuantity(tier.id, 1)}
-                aria-label={`Increase ${tier.name} quantity`}
-              >
-                +
-              </button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Summary Bar */}

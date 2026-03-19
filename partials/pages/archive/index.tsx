@@ -16,8 +16,8 @@ import {
   GET_SHELF_CONTENT,
 } from "@graphql/shelf.graphql";
 import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
-import { useRouter } from "next/navigation";
-import React, { Fragment, use, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import React, { Fragment, useState } from "react";
 import useNavigation from "hooks/useNavigation";
 import ShelfForm from "./partials/editForm/ShelfForm";
 import routes from "routes";
@@ -45,7 +45,7 @@ import TippyTooltip from "library/tippy";
 import getEntitySource from "utils/server/getSource";
 
 const ArchiveList = (
-  props: AppPageProps & {
+  props: {
     contentFrom?: "archive" | "pageContent";
     backIconProps?: IconButtonProps;
     contentListContainerClassName?: string;
@@ -55,8 +55,7 @@ const ArchiveList = (
     contentFrom,
     contentListContainerClassName = "grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3",
   } = props;
-  const params = props.params != null ? use(props.params) : ({} as Params);
-  const { archiveId, space } = params;
+  const { archiveId, space } = useParams() as Params & { archiveId: string };
   const router = useRouter();
   const { toSpace } = useNavigation();
 
@@ -68,13 +67,13 @@ const ArchiveList = (
   const query = useDebounce(searchTerm, 500);
 
   const { data: shelfdata } = useQuery(GET_ARCHIVE, {
-    variables: { archiveId },
+    variables: { archiveId: archiveId ?? "" },
   });
 
   const variables = React.useMemo(
     () => ({
       limit: 10,
-      archiveId,
+      archiveId: archiveId ?? "",
       mediaType: mediaFilterCriteria.mediaType,
       searchTerm: query,
       sortBy: mediaFilterCriteria.sortBy,

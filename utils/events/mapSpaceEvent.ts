@@ -69,6 +69,7 @@ function mapTickets(event: GqlSpaceEvent): TicketTier[] {
     color: colors[idx % colors.length],
     features: [],
     popular: idx === 0,
+    capacity: t.quantity || undefined,
   }));
 }
 
@@ -166,7 +167,7 @@ export function mapEventDataToInput(data: Partial<EventData>): Record<string, un
     name: data.name,
     description: data.tagline,
 
-    // Extended fields — backend ignores unknown fields until schema is updated
+    // Extended fields — now accepted by expanded CreateEditSpaceEvent input
     tagline: data.tagline,
     badge: data.badge,
     shortLocation: data.shortLocation,
@@ -184,5 +185,33 @@ export function mapEventDataToInput(data: Partial<EventData>): Record<string, un
     showDonorAmounts: data.showDonorAmounts,
     relationshipOptions: data.relationshipOptions,
     tshirtSizes: data.tshirtSizes,
+
+    // Newly supported by backend (CDK schema update)
+    ticketTiers: data.ticketTiers?.map((t) => ({
+      id: t.id,
+      name: t.name,
+      description: t.description,
+      price: t.price,
+      color: t.color,
+      features: t.features,
+      popular: t.popular,
+    })),
+    donationTiers: data.donationTiers?.map((t) => ({
+      id: t.id,
+      name: t.name,
+      emoji: t.emoji,
+      minAmount: t.minAmount,
+      description: t.description,
+      color: t.color,
+    })),
+    shopItems: data.shopItems?.map((s) => ({
+      id: s.id,
+      name: s.name,
+      price: s.price,
+      description: s.description,
+      color: s.color,
+      icon: s.icon,
+      sizes: s.sizes,
+    })),
   };
 }

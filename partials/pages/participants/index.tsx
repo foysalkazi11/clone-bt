@@ -1,5 +1,5 @@
 "use client";
-import React, { Fragment, use, useState } from "react";
+import React, { Fragment, useState } from "react";
 import styles from "./index.module.scss";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Actionbar, {
@@ -13,7 +13,7 @@ import {
 import ParticipantList from "./partials/ParticipantList.component";
 import InviteUser from "./partials/InviteUser.component";
 import { useRoom } from "context/Room.context";
-import { usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import routes from "routes";
 import useDebounce from "hooks/useDebounce";
 import AddGroup from "@atomic/organism/AddGroup/AddGroup.component";
@@ -24,17 +24,13 @@ import { RoleAccessEnum } from "@type/graphql";
 
 type Panels = "ParticipantList" | "InviteParticipant";
 
-const ParticipantsPage = (props: AppPageProps & {
+const ParticipantsPage = (props: {
   children?: React.ReactNode;
   actionBarProps?: ActionbarProps;
   icon?: TFontawesomeIcon;
 }) => {
-  const params = props.params != null
-    ? (props.params instanceof Promise ? use(props.params) : props.params as Params)
-    : ({} as Params);
-  const searchParams = props.searchParams != null
-    ? (props.searchParams instanceof Promise ? use(props.searchParams) : props.searchParams as Record<string, string>)
-    : {};
+  const params = useParams() as Params;
+  const searchParamsHook = useSearchParams();
   const { icon, actionBarProps = {} } = props;
   const [panel, setPanel] = useState<Panels>("ParticipantList");
   const [searchTerm, setSearchTerm] = useState("");
@@ -45,7 +41,7 @@ const ParticipantsPage = (props: AppPageProps & {
   const { currentLibraryAccess } = useUserRoleAccess();
 
   const { slug: roomId = "", isPrivate } = useRoom();
-  const profile = params?.profile ?? searchParams?.profile;
+  const profile = params?.profile ?? searchParamsHook.get("profile") ?? undefined;
 
   const updatePanel = (panel: Panels) => {
     setPanel(panel);

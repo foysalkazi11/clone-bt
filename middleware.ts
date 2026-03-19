@@ -14,17 +14,8 @@ import { refreshTokensServer, validateTokenServer } from "utils/auth/serverToken
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
-  // Event landing pages — skip auth, pass through with required headers
-  const eventRouteMatch = pathname.match(/^\/([^/]+)\/event\/([^/]+)$/);
-  if (eventRouteMatch) {
-    console.log("🎪 Event route detected, passing through:", pathname);
-    const eventResponse = NextResponse.next();
-    eventResponse.headers.set("Pathname", pathname);
-    eventResponse.headers.set("Tenant", eventRouteMatch[1]);
-    return eventResponse;
-  }
-
   const response = NextResponse.next();
+  const isEventRoute = /^\/[^/]+\/event\/[^/]+$/.test(pathname);
 
   const { searchParams } = request.nextUrl;
   response.headers.set("Pathname", pathname);
@@ -187,6 +178,8 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
       else return tenantRedirect;
     }
   } else {
+    // Event routes are public — always pass through, even without auth
+    if (isEventRoute) return response;
     if (process.env.NODE_ENV === "development") return;
     // If the user is accessing non-tenant specific public pages
     if (

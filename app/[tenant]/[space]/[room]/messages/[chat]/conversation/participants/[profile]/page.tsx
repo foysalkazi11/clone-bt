@@ -2,7 +2,7 @@
 import ProfileFeed from "@atomic/pages/participants/details";
 import useNavigation from "hooks/useNavigation";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import React, { use } from "react";
+import React from "react";
 import routes from "routes";
 // interface PageProps {
 //   params: {
@@ -12,14 +12,14 @@ import routes from "routes";
 //     chat: string; // Include chat if needed
 //   };
 // }
-const ParticipantDetails = (props: AppPageProps) => {
-  const params = useParams();
+const ParticipantDetails = () => {
+  const params = useParams() as Params;
   const router = useRouter();
   const navigation = useNavigation();
   const searchParams = useSearchParams();
   const chatId = params?.chat || searchParams.get("chatId");
   const onBack = () => {
-    let route = navigation.toSpace({
+    const route = navigation.toSpace({
       page: routes.library.messages,
       extension: [
         chatId as string,
@@ -29,10 +29,9 @@ const ParticipantDetails = (props: AppPageProps) => {
     });
     router.push(route);
   };
-  const resolvedParams = props?.params != null ? use(props.params) : undefined;
   return (
     <ProfileFeed
-      params={resolvedParams}
+      params={params}
       actionBarProps={{ onCustomBack: onBack }}
     />
   );

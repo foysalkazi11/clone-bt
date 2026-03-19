@@ -1,12 +1,12 @@
 "use client";
 import { confirmUserAttribute, fetchAuthSession } from "aws-amplify/auth";
 
-import React, { use, useState } from "react";
+import React, { useState } from "react";
 import styles from "../../layout.module.scss";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@apollo/client";
 import { CREATE_USER } from "@graphql/user.graphql";
 import { toastError } from "library/toast";
@@ -23,8 +23,8 @@ const tokenDefault: TToken = {
   token: "",
 };
 
-const VerificationPage = (props: { params: Promise<{ tenant: string }> }) => {
-  const { tenant } = use(props.params);
+const VerificationPage = () => {
+  const { tenant } = useParams() as { tenant: string };
   const { slug, description } = useTenant();
   const { register, handleSubmit } = useForm<TToken>({
     resolver: zodResolver(tokenSchema),

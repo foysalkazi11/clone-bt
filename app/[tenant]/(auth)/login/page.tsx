@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useAuthMethod, useUser } from "context/Auth.context";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import {
   sendUserAttributeVerificationCode,
   signInWithRedirect,
@@ -34,8 +34,8 @@ const loginDefault: TLogin = {
   email: "",
   password: "",
 };
-const LoginPage = (props: AppPageProps) => {
-  const params = props.params as unknown as Params;
+const LoginPage = () => {
+  const params = useParams() as Params;
   const { slug, description } = useTenant();
   const { signIn } = useAuthMethod();
   const searchParams = useSearchParams();

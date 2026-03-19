@@ -26,6 +26,8 @@ interface EventAttendeesProps {
   accessLevel: AccessLevel;
   hasCodeAccess: boolean;
   onVerifyCode: (code: string) => boolean;
+  /** Increment to trigger re-fetch of attendee data (e.g. after new registration) */
+  refetchSignal?: number;
 }
 
 const VIEW_MODE_LABELS: Record<AttendeeViewMode, string> = {
@@ -42,7 +44,7 @@ function compareValues(a: string, b: string, dir: SortDir): number {
   return dir === "asc" ? result : -result;
 }
 
-const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, onVerifyCode }: EventAttendeesProps): React.ReactElement => {
+const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, onVerifyCode, refetchSignal }: EventAttendeesProps): React.ReactElement => {
   const [viewMode, setViewMode] = useState<AttendeeViewMode>("attendee");
   const [facilitatorSub, setFacilitatorSub] = useState<FacilitatorSubView>("payers");
   const [search, setSearch] = useState("");
@@ -55,7 +57,7 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
   }, [sortKey]);
 
   // Fetch live attendee data from GQL backend
-  const { data: liveData } = useQuery(GET_EVENT_REGISTRATIONS, {
+  const { data: liveData, refetch: refetchGql } = useQuery(GET_EVENT_REGISTRATIONS, {
     variables: { eventId: event.id },
     fetchPolicy: "cache-and-network",
   });
@@ -63,6 +65,7 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
   // Also fetch from Stripe REST API — this has full individual attendee details
   // (city, relationship, tshirtSize, payer) that GQL formData may not have
   const [stripeAttendees, setStripeAttendees] = useState<Attendee[]>([]);
+  const [stripeFetchKey, setStripeFetchKey] = useState(0);
 
   useEffect(() => {
     if (!event.id) return;
@@ -91,7 +94,15 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
       .catch(() => {
         // REST fetch failed — GQL/seed data will be used instead
       });
-  }, [event.id]);
+  }, [event.id, stripeFetchKey]);
+
+  // Re-fetch both data sources when refetchSignal changes (e.g. after checkout)
+  useEffect(() => {
+    if (refetchSignal && refetchSignal > 0) {
+      refetchGql();
+      setStripeFetchKey((k) => k + 1);
+    }
+  }, [refetchSignal, refetchGql]);
 
   // Parse registrations — merge GQL, Stripe REST, and seed data
   const parsedRegistrations = useMemo((): { payers: Attendee[]; individuals: Attendee[] } => {

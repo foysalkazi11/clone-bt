@@ -112,6 +112,15 @@ export const GET_SPACE_EVENT_SUGGESTIONS = gql`
   ${SIMPLE_EVENT_FRAGMENT}
 `;
 
+export const GET_SPACE_EVENT_BY_SLUG = gql`
+  query GetSpaceEventBySlug($spaceSlug: String!) {
+    getSpaceEventBySlug(spaceSlug: $spaceSlug) {
+      ...SpaceEvent
+    }
+  }
+  ${SPACE_EVENT_FRAGMENT}
+`;
+
 // --- Mutations ---
 
 export const EDIT_SPACE_EVENT = gql`
@@ -127,6 +136,15 @@ export const DELETE_SPACE_EVENT = gql`
   mutation DeleteSpaceEvent($spaceEventId: ID!) {
     deleteSpaceEvent(spaceEventId: $spaceEventId)
   }
+`;
+
+export const UPDATE_TICKET_TIER = gql`
+  mutation UpdateTicketTier($input: UpdateTicketTierInput!) {
+    updateTicketTier(input: $input) {
+      ...EventTicketFields
+    }
+  }
+  ${EVENT_TICKET_FRAGMENT}
 `;
 
 // --- Payment & Access Mutations (backend Lambda + Stripe) ---

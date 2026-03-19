@@ -2,17 +2,14 @@
 import { EmbedViewer } from "@atomic/molecules/Docviewer/Viewer.component";
 import useGetAMediaData from "hooks/interface/useGetAMediaData";
 import useNavigation from "hooks/useNavigation";
-import { usePathname, useRouter } from "next/navigation";
-import React, { use } from "react";
+import { useParams } from "next/navigation";
+import React from "react";
 import routes from "routes";
 
-interface MediaPreviewProps {
-  params: Promise<Params & { mediaId: string; archiveId: string }>;
-}
-const MediaPreview = (props: MediaPreviewProps) => {
-  const params = use(props.params);
+const MediaPreview = () => {
+  const { mediaId, archiveId } = useParams() as Params & { mediaId: string; archiveId: string };
   const navigate = useNavigation();
-  const { data } = useGetAMediaData(params.mediaId);
+  const { data } = useGetAMediaData(mediaId);
 
   return (
     <EmbedViewer
@@ -20,10 +17,8 @@ const MediaPreview = (props: MediaPreviewProps) => {
         ...data?.mediaInfo!,
         contentFrom: "archive",
         versionId: data?._id!,
-        // mediaId: mediaId // Commented out to avoid error
       }}
       contentFrom="archive"
-      // mediaId={mediaId} // Commented out to avoid error
       show={false}
       onShow={() => {}}
       onHide={() =>
@@ -32,7 +27,7 @@ const MediaPreview = (props: MediaPreviewProps) => {
             keepContext: true,
             keepConversationContext: true,
             page: routes.library.shelves,
-            extension: [params?.archiveId],
+            extension: [archiveId],
           }),
         )
       }

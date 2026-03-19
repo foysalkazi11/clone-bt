@@ -19,7 +19,7 @@ import {
 } from "@graphql/space.graphql";
 import styles from "./page.module.scss";
 import Link from "next/link";
-import React, { Fragment, useEffect, use, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import routes from "routes";
 import { useUser } from "context/Auth.context";
 import { RoleAccessEnum, SpaceFragment } from "@type/graphql";
@@ -62,9 +62,8 @@ const menuFeatured = [
 // Add type for menu tabs
 type FeaturedTab = "Recent Post" | "Popular Post";
 
-const Space = (props: AppPageProps) => {
-  const rawParams = props.params ?? {};
-  const params = rawParams instanceof Promise ? use(rawParams) : rawParams;
+const Space = () => {
+  const params = useParams() as Params;
   const { id: user, existInTenant } = useUser();
   const { theme, toggleTheme } = useTheme();
   const [tabValue, setTabValue] = useState<RecentTab>("Recent Spaces");
