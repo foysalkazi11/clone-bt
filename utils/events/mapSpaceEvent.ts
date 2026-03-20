@@ -147,7 +147,9 @@ export function mapSpaceEventToEventData(event: GqlSpaceEvent): EventData {
   if (configJsonStr) {
     try {
       const config = JSON.parse(configJsonStr) as EventLandingConfig;
-      return applyConfigToEvent(base, config);
+      const result = applyConfigToEvent(base, config);
+      result.configUpdatedAt = config.updatedAt;
+      return result;
     } catch {
       // Invalid JSON — fall through to base
     }

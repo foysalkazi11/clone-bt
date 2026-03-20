@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const getStripe = (): Stripe => new Stripe(process.env.STRIPE_SECRET_KEY!);
+const getStripe = (): Stripe => {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
+    throw new Error("STRIPE_SECRET_KEY is not set in the runtime environment");
+  }
+  return new Stripe(key);
+};
 
 interface ConnectOnboardingBody {
   tenantId: string;
@@ -31,7 +37,13 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    const origin = new URL(req.url).origin;
+    // Amplify SSR Lambdas see internal URLs (localhost:3000) — use forwarded headers for the public origin
+    const headers = new Headers(req.headers);
+    const forwardedHost = headers.get("x-forwarded-host") || headers.get("host") || "";
+    const forwardedProto = headers.get("x-forwarded-proto") || "https";
+    const origin = forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : new URL(req.url).origin;
     let accountId = stripeAccountId;
 
     // Step 1: Create Express account if none exists
@@ -57,13 +69,17 @@ export async function POST(req: Request): Promise<NextResponse> {
     });
   } catch (err) {
     console.error("Stripe connect-onboarding error:", err);
-    const message =
-      err instanceof Stripe.errors.StripeError
-        ? err.message
-        : err instanceof Error
-          ? err.message
-          : "Connect onboarding failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (err instanceof Stripe.errors.StripeError) {
+      return NextResponse.json({
+        error: err.message,
+        type: err.type,
+        code: err.code,
+        statusCode: err.statusCode,
+      }, { status: err.statusCode || 500 });
+    }
+    return NextResponse.json({
+      error: err instanceof Error ? err.message : "Connect onboarding failed",
+    }, { status: 500 });
   }
 }
 
