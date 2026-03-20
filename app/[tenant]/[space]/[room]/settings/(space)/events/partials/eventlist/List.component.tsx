@@ -44,8 +44,9 @@ const EventList = ({
   onImportEvent,
 }: EventListProps) => {
   const { id, space } = useSpace();
-  const { events, loading } = useSpaceEvents(id);
+  const { events, loading } = useSpaceEvents(space?._id || id);
   const { handleDeleteEvent } = useDeleteSpaceEvent();
+  const spaceId = space?._id || id;
 
   const [toggler, setToggler] = useState(true);
 
@@ -81,7 +82,7 @@ const EventList = ({
 
   const handleDelete = async (eventId: string): Promise<void> => {
     try {
-      await handleDeleteEvent(eventId);
+      await handleDeleteEvent(eventId, spaceId);
     } catch (err) {
       console.error("Failed to delete event:", err);
     }
