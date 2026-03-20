@@ -172,6 +172,9 @@ export interface EventData {
   // Live stats from backend
   attendeeCount?: number;
   totalDonations?: number;
+
+  // Config metadata — set when configJson is applied from the database
+  configUpdatedAt?: string;
 }
 
 export type TabId =
