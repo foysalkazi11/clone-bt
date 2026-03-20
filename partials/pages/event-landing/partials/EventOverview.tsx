@@ -20,6 +20,56 @@ const INFO_STYLES: Record<string, { border: string; bg: string; title: string; t
   warning: { border: "border-yellow-500", bg: "bg-yellow-50", title: "text-yellow-900", text: "text-yellow-800", detail: "text-yellow-700" },
 };
 
+/** Convert a hex color to HSL components */
+function hexToHSL(hex: string): { h: number; s: number; l: number } {
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+  else if (max === g) h = ((b - r) / d + 2) / 6;
+  else h = ((r - g) / d + 4) / 6;
+  return { h, s, l };
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const hue2rgb = (p: number, q: number, t: number): number => {
+    const tt = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return `#${[v, v, v].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+  }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const r = Math.round(hue2rgb(p, q, h + 1 / 3) * 255);
+  const g = Math.round(hue2rgb(p, q, h) * 255);
+  const b = Math.round(hue2rgb(p, q, h - 1 / 3) * 255);
+  return `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Derive bar color — brighter, more saturated mid-tone */
+function barColor(hex: string): string {
+  const { h, s } = hexToHSL(hex);
+  return hslToHex(h, Math.min(s * 1.1, 0.9), 0.4);
+}
+
+/** Derive text color — dark, desaturated for readability */
+function textColor(hex: string): string {
+  const { h, s } = hexToHSL(hex);
+  return hslToHex(h, Math.min(s * 0.8, 0.7), 0.2);
+}
+
 const EventOverview = ({ event, onViewTickets }: EventOverviewProps): React.ReactElement => {
   const totalRegistered = event.attendees.length;
 
@@ -140,7 +190,26 @@ const EventOverview = ({ event, onViewTickets }: EventOverviewProps): React.Reac
       {/* Important Info */}
       <div className={styles.overview__infoGrid}>
         {event.importantInfo.map((info, i) => {
-          const infoStyle = INFO_STYLES[info.type] || INFO_STYLES.info;
+          if (info.color) {
+            const bar = barColor(info.color);
+            const text = textColor(info.color);
+            return (
+              <div
+                key={i}
+                className="p-6 rounded-lg"
+                style={{ backgroundColor: info.color, borderLeft: `4px solid ${bar}` }}
+              >
+                <h3 className="font-bold mb-2" style={{ color: text }}>{info.title}</h3>
+                <div className="text-sm mb-2 whitespace-pre-line" style={{ color: text }}>
+                  {info.content}
+                </div>
+                {info.details && (
+                  <p className="text-xs" style={{ color: text }}>{info.details}</p>
+                )}
+              </div>
+            );
+          }
+          const infoStyle = INFO_STYLES[info.type ?? "info"] || INFO_STYLES.info;
           return (
             <div
               key={i}

@@ -298,12 +298,32 @@
 
 .tierCard {
   display: grid;
-  grid-template-columns: 8px 1fr auto;
+  grid-template-columns: 24px 8px 1fr auto;
   align-items: center;
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
   background: var(--bg-primary);
+
+  &__dragHandle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    cursor: grab;
+    color: var(--text-secondary);
+    opacity: 0.4;
+    transition: opacity 0.15s;
+    padding-left: 4px;
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
 
   &__accent {
     width: 8px;

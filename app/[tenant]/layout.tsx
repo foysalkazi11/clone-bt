@@ -35,11 +35,6 @@ const TenantLayout = async ({
   const { tenant } = await params;
   if (!tenant) return <></>;
 
-  // Event landing pages are public — render without tenant providers if needed
-  const headersList = await headers();
-  const pathname = headersList.get("Pathname") || "";
-  const isEventRoute = /^\/[^/]+\/event\//.test(pathname);
-
   const client = await getClient();
   const Meetup = process.env.NEXT_PUBLIC_MEETUP_BUGS_FIX
     ? Fragment
@@ -57,20 +52,13 @@ const TenantLayout = async ({
       result = data.getATenantByTenantIdGlobal;
     } catch (error) {
       console.error("Error fetching tenant data:");
-      // Event routes can render without tenant data (public pages)
-      if (isEventRoute) {
-        return <main>{children}</main>;
-      }
-      redirect("/"); // Redirect to an error page
-      // return;
+      // Let children render — event pages handle their own data via API_KEY
+      return <main>{children}</main>;
     }
   }
 
   if (!result) {
-    if (isEventRoute) {
-      return <main>{children}</main>;
-    }
-    return <div>Error: Tenant data not found</div>;
+    return <main>{children}</main>;
   }
 
   console.log("result", result); // re-deploy test

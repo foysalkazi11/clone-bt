@@ -86,6 +86,12 @@ export const GET_TENANT = gql(`
       replyToEmail
       banner
       hubCover
+      stripeAccountId
+      stripeAccountStatus
+      stripeChargesEnabled
+      stripePayoutsEnabled
+      stripeDetailsSubmitted
+      stripeOnboardingComplete
     }
   }
 `);

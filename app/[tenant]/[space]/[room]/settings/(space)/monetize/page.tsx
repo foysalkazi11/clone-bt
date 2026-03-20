@@ -14,6 +14,8 @@ import { faTrash, faPen } from "@fortawesome/pro-solid-svg-icons";
 import { saveEventConfig } from "utils/eventConfig";
 import { useTenant } from "context/Tenant.context";
 import { usePathname } from "next/navigation";
+import { useQuery } from "@apollo/client";
+import { GET_TENANT } from "@graphql/tenant.graphql";
 import useStripeConnect from "hooks/api/useStripeConnect";
 import type { ConnectStatus } from "hooks/api/useStripeConnect";
 import styles from "./page.module.scss";
@@ -389,6 +391,7 @@ interface HubRevenueData {
     created: string;
     description: string;
     attendeeName?: string;
+    attendeeEmail?: string;
     spaceEventId?: string;
     type: RevenueType;
   }>;
@@ -400,31 +403,30 @@ const RevenueTab = (): React.ReactElement => {
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState<RevenueType | "all">("all");
 
+  // Read stripe account from tenant record via GraphQL
+  const { data: tenantData } = useQuery(GET_TENANT, {
+    variables: { tenantId },
+    skip: !tenantId,
+  });
+
   useEffect(() => {
-    const stored = localStorage.getItem("bigtopa_stripe_connect");
-    if (!stored) {
+    const tenant = tenantData?.getATenantByTenantId;
+    const accountId = tenant?.stripeAccountId;
+
+    if (!tenantData) return; // Still loading tenant query
+    if (!accountId) {
       setLoading(false);
       return;
     }
 
-    try {
-      const parsed = JSON.parse(stored);
-      if (parsed.tenantId !== tenantId || !parsed.stripeAccountId) {
+    fetch(`/api/stripe/revenue?accountId=${accountId}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!json.error) setData(json);
         setLoading(false);
-        return;
-      }
-
-      fetch(`/api/stripe/revenue?accountId=${parsed.stripeAccountId}`)
-        .then((res) => res.json())
-        .then((json) => {
-          if (!json.error) setData(json);
-          setLoading(false);
-        })
-        .catch(() => setLoading(false));
-    } catch {
-      setLoading(false);
-    }
-  }, [tenantId]);
+      })
+      .catch(() => setLoading(false));
+  }, [tenantData]);
 
   if (loading) {
     return (
@@ -518,25 +520,25 @@ const RevenueTab = (): React.ReactElement => {
           </div>
 
           {filteredTransactions.length > 0 ? (
-            <div className={styles.recentTransactions__list}>
+            <div className={styles.txTable}>
+              <div className={`${styles.txTable__row} ${styles["txTable__row--header"]}`}>
+                <span>Name</span>
+                <span>Email</span>
+                <span>Type</span>
+                <span>Amount</span>
+                <span>Date</span>
+              </div>
               {filteredTransactions.map((tx) => (
-                <div key={tx.id} className={styles.recentTransactions__row}>
-                  <div className={styles.recentTransactions__info}>
-                    <span className={styles.recentTransactions__name}>
-                      {tx.attendeeName || "Anonymous"}
-                    </span>
-                    <span className={`${styles.recentTransactions__type} ${tx.type === "donation" ? styles["recentTransactions__type--donation"] : ""}`}>
+                <div key={tx.id} className={styles.txTable__row}>
+                  <span className={styles.txTable__name}>{tx.attendeeName || "Anonymous"}</span>
+                  <span className={styles.txTable__email}>{tx.attendeeEmail || ""}</span>
+                  <span>
+                    <span className={`${styles.txTable__typeBadge} ${tx.type === "donation" ? styles["txTable__typeBadge--donation"] : styles["txTable__typeBadge--ticket"]}`}>
                       {TYPE_LABELS[tx.type] || tx.type}
                     </span>
-                  </div>
-                  <div className={styles.recentTransactions__meta}>
-                    <span className={styles.recentTransactions__amount}>
-                      ${tx.amount.toFixed(2)}
-                    </span>
-                    <span className={styles.recentTransactions__date}>
-                      {new Date(tx.created).toLocaleDateString()}
-                    </span>
-                  </div>
+                  </span>
+                  <span className={styles.txTable__amount}>${tx.amount.toFixed(2)}</span>
+                  <span className={styles.txTable__date}>{new Date(tx.created).toLocaleDateString()}</span>
                 </div>
               ))}
             </div>
@@ -571,6 +573,7 @@ interface EventRevenueData {
     created: string;
     type: "ticket" | "donation";
     attendeeName: string;
+    attendeeEmail: string;
     ticketTierName?: string;
     donorMessage?: string;
   }>;
@@ -665,25 +668,25 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
         </div>
 
         {filteredTransactions.length > 0 ? (
-          <div className={styles.recentTransactions__list}>
+          <div className={styles.txTable}>
+            <div className={`${styles.txTable__row} ${styles["txTable__row--header"]}`}>
+              <span>Name</span>
+              <span>Email</span>
+              <span>Type</span>
+              <span>Amount</span>
+              <span>Date</span>
+            </div>
             {filteredTransactions.map((tx) => (
-              <div key={tx.id} className={styles.recentTransactions__row}>
-                <div className={styles.recentTransactions__info}>
-                  <span className={styles.recentTransactions__name}>
-                    {tx.attendeeName}
+              <div key={tx.id} className={styles.txTable__row}>
+                <span className={styles.txTable__name}>{tx.attendeeName}</span>
+                <span className={styles.txTable__email}>{tx.attendeeEmail}</span>
+                <span>
+                  <span className={`${styles.txTable__typeBadge} ${tx.type === "donation" ? styles["txTable__typeBadge--donation"] : styles["txTable__typeBadge--ticket"]}`}>
+                    {tx.type === "donation" ? "Donation" : "Ticket"}
                   </span>
-                  <span className={`${styles.recentTransactions__type} ${tx.type === "donation" ? styles["recentTransactions__type--donation"] : ""}`}>
-                    {tx.type === "donation" ? "Donation" : tx.ticketTierName || "Ticket"}
-                  </span>
-                </div>
-                <div className={styles.recentTransactions__meta}>
-                  <span className={styles.recentTransactions__amount}>
-                    ${tx.amount.toFixed(2)}
-                  </span>
-                  <span className={styles.recentTransactions__date}>
-                    {new Date(tx.created).toLocaleDateString()}
-                  </span>
-                </div>
+                </span>
+                <span className={styles.txTable__amount}>${tx.amount.toFixed(2)}</span>
+                <span className={styles.txTable__date}>{new Date(tx.created).toLocaleDateString()}</span>
               </div>
             ))}
           </div>
@@ -702,23 +705,15 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
 };
 
 const ConnectStatusBanner = (): React.ReactElement | null => {
-  const [connected, setConnected] = useState<boolean | null>(null);
+  const { id: tenantId } = useTenant();
+  const { data: tenantData, loading: tenantLoading } = useQuery(GET_TENANT, {
+    variables: { tenantId },
+    skip: !tenantId,
+  });
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("bigtopa_stripe_connect");
-      if (raw) {
-        const data = JSON.parse(raw);
-        setConnected(data.status === "active");
-      } else {
-        setConnected(false);
-      }
-    } catch {
-      setConnected(false);
-    }
-  }, []);
+  if (tenantLoading) return null;
 
-  if (connected === null) return null;
+  const connected = !!tenantData?.getATenantByTenantId?.stripeChargesEnabled;
 
   if (connected) {
     return (
@@ -898,7 +893,11 @@ const SpaceMonetize = (): React.ReactElement => {
   }
 
   // Event spaces: revenue dashboard
-  const eventId = space.slug || space._id;
+  // Pass both slug and slug-with-year so the API finds payments regardless
+  // of which ID format was used in Stripe metadata
+  const slug = space.slug || space._id;
+  const year = new Date().getFullYear();
+  const eventIds = `${slug},${slug}-${year}`;
 
   return (
     <SettingPageWrapper
@@ -913,7 +912,7 @@ const SpaceMonetize = (): React.ReactElement => {
           <p className={styles.section__description}>
             Revenue from ticket sales and donations for this event. Manage ticket tiers and donation settings in <strong>Events</strong> settings.
           </p>
-          <EventRevenueDashboard spaceId={eventId} />
+          <EventRevenueDashboard spaceId={eventIds} />
         </div>
       </div>
     </SettingPageWrapper>

@@ -1,11 +1,15 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useMutation } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import {
   CREATE_PAYMENT_INTENT,
   CONFIRM_EVENT_ACCESS,
+  REGISTER_FOR_EVENT,
+  DONATE_TO_EVENT,
 } from "@graphql/event.graphql";
+import { GET_TENANT } from "@graphql/tenant.graphql";
+import { useTenant } from "context/Tenant.context";
 import type { TicketSelection } from "data/events/types";
 
 interface AttendeeDetail {
@@ -53,27 +57,28 @@ interface UseEventCheckoutReturn {
   clearError: () => void;
 }
 
-/**
- * Reads the tenant's Stripe Connected Account ID from localStorage.
- * This is the pre-GraphQL bridge — once backend adds stripeAccountId
- * to the Tenant type, this can be replaced with a GQL query.
- */
-const getConnectedAccountId = (): string | undefined => {
-  try {
-    const raw = localStorage.getItem("bigtopa_stripe_connect");
-    if (!raw) return undefined;
-    const data = JSON.parse(raw);
-    return data.status === "active" ? data.stripeAccountId : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
 export const useEventCheckout = (): UseEventCheckoutReturn => {
+  const { id: tenantId } = useTenant();
+
+  // Read connected account from tenant record
+  const { data: tenantData } = useQuery(GET_TENANT, {
+    variables: { tenantId },
+    skip: !tenantId,
+  });
+
+  const getConnectedAccountId = useCallback((): string | undefined => {
+    const tenant = tenantData?.getATenantByTenantId;
+    if (tenant?.stripeChargesEnabled && tenant?.stripeAccountId) {
+      return tenant.stripeAccountId;
+    }
+    return undefined;
+  }, [tenantData]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createPaymentIntentGql] = useMutation(CREATE_PAYMENT_INTENT);
   const [confirmEventAccess] = useMutation(CONFIRM_EVENT_ACCESS);
+  const [registerForEvent] = useMutation(REGISTER_FOR_EVENT);
+  const [donateToEvent] = useMutation(DONATE_TO_EVENT);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -140,7 +145,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
   );
 
   const confirmAccess = useCallback(
-    async (paymentIntentId: string, _checkoutInput: CheckoutInput): Promise<AccessResult> => {
+    async (paymentIntentId: string, checkoutInput: CheckoutInput): Promise<AccessResult> => {
       setLoading(true);
       setError(null);
 
@@ -156,7 +161,42 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
           throw new Error("Access verification failed");
         }
 
-        return data.confirmEventAccess as AccessResult;
+        const result = data.confirmEventAccess as AccessResult;
+
+        // Persist registration or donation to MongoDB via GraphQL
+        try {
+          if (checkoutInput.type === "donation") {
+            await donateToEvent({
+              variables: {
+                input: {
+                  eventId: checkoutInput.spaceEventId,
+                  name: checkoutInput.attendeeName,
+                  amount: checkoutInput.amount,
+                  message: checkoutInput.donorMessage,
+                  paymentIntentId,
+                },
+              },
+            });
+          } else {
+            await registerForEvent({
+              variables: {
+                input: {
+                  eventId: checkoutInput.spaceEventId,
+                  name: checkoutInput.attendeeName,
+                  email: checkoutInput.attendeeEmail,
+                  ticketType: checkoutInput.ticketTierName || checkoutInput.ticketTierId,
+                  paymentIntentId,
+                  formData: checkoutInput.formData,
+                },
+              },
+            });
+          }
+        } catch {
+          // Persistence failed but payment succeeded — don't block the user
+          console.warn("Payment succeeded but backend persistence failed — will reconcile via webhook");
+        }
+
+        return result;
       } catch {
         // Fallback to REST confirm-access if GraphQL not wired
         try {
@@ -178,7 +218,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
         setLoading(false);
       }
     },
-    [confirmEventAccess],
+    [confirmEventAccess, registerForEvent, donateToEvent],
   );
 
   return { initiateCheckout, confirmAccess, loading, error, clearError };

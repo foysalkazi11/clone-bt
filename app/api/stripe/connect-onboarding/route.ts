@@ -46,8 +46,8 @@ export async function POST(req: Request): Promise<NextResponse> {
     // Step 2: Generate Account Link for onboarding
     const accountLink = await getStripe().accountLinks.create({
       account: accountId,
-      refresh_url: `${origin}${returnPath}?stripe_connect=refresh`,
-      return_url: `${origin}${returnPath}?stripe_connect=complete`,
+      refresh_url: `${origin}${returnPath}?stripe_connect=refresh&accountId=${accountId}`,
+      return_url: `${origin}${returnPath}?stripe_connect=return&accountId=${accountId}`,
       type: "account_onboarding",
     });
 
