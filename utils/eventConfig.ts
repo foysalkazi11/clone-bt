@@ -245,6 +245,19 @@ export function loadEventConfig(
 }
 
 /**
+ * Delete event landing config from localStorage.
+ * Used to prevent stale drafts overriding backend-configured events.
+ */
+export function deleteEventConfig(eventId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(getStorageKey(eventId));
+  } catch (e) {
+    console.warn("Failed to delete event config from localStorage:", e);
+  }
+}
+
+/**
  * Scan all localStorage keys for event config.
  * Fallback when the landing page doesn't know the exact key
  * that settings pages saved under (e.g. space.slug vs event.id).

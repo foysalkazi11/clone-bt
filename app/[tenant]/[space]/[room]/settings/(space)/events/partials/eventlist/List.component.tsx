@@ -44,7 +44,7 @@ const EventList = ({
   onImportEvent,
 }: EventListProps) => {
   const { id, space } = useSpace();
-  const { events, loading } = useSpaceEvents(id);
+  const { events, loading } = useSpaceEvents(space?._id || id);
   const { handleDeleteEvent } = useDeleteSpaceEvent();
 
   const [toggler, setToggler] = useState(true);

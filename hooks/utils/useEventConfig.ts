@@ -1,14 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
 import type { EventData } from "data/events/types";
-import { loadEventConfig, applyConfigToEvent, findEventConfig } from "utils/eventConfig";
+import { loadEventConfig, applyConfigToEvent, type EventLandingConfig } from "utils/eventConfig";
 
 function resolveConfig(baseEvent: EventData) {
   if (typeof window === "undefined") return null;
-  return (
-    loadEventConfig(baseEvent.id) ||
-    (baseEvent.spaceSlug ? loadEventConfig(baseEvent.spaceSlug) : null) ||
-    findEventConfig()
-  );
+
+  const byId = loadEventConfig(baseEvent.id) as EventLandingConfig | null;
+  if (byId) return byId;
+
+  if (baseEvent.spaceSlug) {
+    return loadEventConfig(baseEvent.spaceSlug);
+  }
+
+  return null;
 }
 
 /**
