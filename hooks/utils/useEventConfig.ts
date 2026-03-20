@@ -2,7 +2,16 @@ import { useState, useEffect, useCallback } from "react";
 import type { EventData } from "data/events/types";
 import { loadEventConfig, applyConfigToEvent, type EventLandingConfig } from "utils/eventConfig";
 
-function resolveConfig(baseEvent: EventData) {
+/**
+ * Resolve localStorage config, but only if it's newer than the database config.
+ *
+ * Priority:
+ * - If the server already applied configJson from the database (configUpdatedAt is set),
+ *   only use localStorage if its updatedAt is MORE RECENT. This prevents stale
+ *   localStorage in other browsers from overriding the authoritative DB data.
+ * - If no database config exists, use localStorage as before (backwards-compatible).
+ */
+function resolveConfig(baseEvent: EventData): EventLandingConfig | null {
   if (typeof window === "undefined") return null;
 
   const byId = loadEventConfig(baseEvent.id) as EventLandingConfig | null;
@@ -17,7 +26,11 @@ function resolveConfig(baseEvent: EventData) {
 
 /**
  * Hook that merges localStorage config overrides onto base EventData.
- * Applies config immediately on first client render to avoid flash.
+ *
+ * Only applies localStorage when it's newer than the database config.
+ * This ensures all browsers show consistent data from the DB, while
+ * still allowing live preview in the browser where an admin is editing.
+ *
  * Polls every 2s for same-tab changes from settings pages.
  */
 export function useEventConfig(baseEvent: EventData): EventData {
@@ -31,6 +44,9 @@ export function useEventConfig(baseEvent: EventData): EventData {
     const config = resolveConfig(baseEvent);
     if (config) {
       setEvent(applyConfigToEvent(baseEvent, config));
+    } else {
+      // No localStorage override (or it's stale) — use base from server
+      setEvent(baseEvent);
     }
   }, [baseEvent]);
 

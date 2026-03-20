@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const getStripe = (): Stripe => new Stripe(process.env.STRIPE_SECRET_KEY!);
+const getStripe = (): Stripe => {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new Error("STRIPE_SECRET_KEY is not set in the runtime environment");
+  return new Stripe(key);
+};
 
 /**
  * GET /api/stripe/revenue?accountId=acct_xxx
