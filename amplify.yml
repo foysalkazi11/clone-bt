@@ -20,6 +20,7 @@ frontend:
         - echo "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY" >> .env.production
         - echo "NEXT_PUBLIC_APPSYNC_API_KEY=$NEXT_PUBLIC_APPSYNC_API_KEY" >> .env.production
         - echo "NEXT_PUBLIC_GRAPHQL_ENDPOINT=$NEXT_PUBLIC_GRAPHQL_ENDPOINT" >> .env.production
+        - echo "APPSYNC_API_KEY=$NEXT_PUBLIC_APPSYNC_API_KEY" >> .env.production
         - yarn run build
 
   artifacts:
