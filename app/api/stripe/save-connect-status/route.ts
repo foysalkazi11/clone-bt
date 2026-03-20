@@ -40,7 +40,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       }
     `;
 
-    const res = await fetch(`https://${endpoint}/graphql`, {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -50,13 +50,15 @@ export async function POST(req: Request): Promise<NextResponse> {
         query: mutation,
         variables: {
           input: {
-            tenantId,
-            stripeAccountId,
-            stripeAccountStatus,
-            stripeChargesEnabled,
-            stripePayoutsEnabled,
-            stripeDetailsSubmitted,
-            stripeOnboardingComplete: stripeChargesEnabled,
+            editId: tenantId,
+            editableObject: {
+              stripeAccountId,
+              stripeAccountStatus,
+              stripeChargesEnabled,
+              stripePayoutsEnabled,
+              stripeDetailsSubmitted,
+              stripeOnboardingComplete: stripeChargesEnabled,
+            },
           },
         },
       }),
