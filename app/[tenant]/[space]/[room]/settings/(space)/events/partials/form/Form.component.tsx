@@ -261,7 +261,20 @@ export function formValuesToConfig(values: TEvent): EventLandingConfig {
 }
 
 function eventToFormValues(ev: SimpleSpaceEvent): Partial<TEvent> {
-  return {
+  // Parse configJson first — it carries the full event config (theme, schedule, etc.)
+  let configValues: Partial<TEvent> = {};
+  const configJsonStr = (ev as any).configJson as string | undefined;
+  if (configJsonStr) {
+    try {
+      const config = JSON.parse(configJsonStr) as EventLandingConfig;
+      configValues = configToFormValues(config);
+    } catch {
+      // Invalid JSON — fall through to basic fields
+    }
+  }
+
+  // Basic GraphQL fields override configJson where both exist
+  const basicValues: Partial<TEvent> = {
     name: ev.name || "",
     description: ev.description || "",
     ...(ev.duration ? { endDate: new Date(new Date(ev.createdAtStringType || Date.now()).getTime() + ev.duration * 86400000) } : {}),
@@ -279,6 +292,13 @@ function eventToFormValues(ev: SimpleSpaceEvent): Partial<TEvent> {
       meetups: t.meetups || [],
     })) || [],
   };
+
+  // If configJson had rich ticket tiers, prefer those over bare-bones GQL tickets
+  if (configValues.ticketTiers && configValues.ticketTiers.length > 0) {
+    delete basicValues.ticketTiers;
+  }
+
+  return { ...configValues, ...basicValues };
 }
 
 interface EventFormProps {
