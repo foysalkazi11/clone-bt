@@ -23,6 +23,17 @@ export async function GET(req: Request): Promise<NextResponse> {
     const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
     const apiKey = process.env.APPSYNC_API_KEY || process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
 
+    // Debug: show what env vars the Lambda actually sees
+    if (searchParams.get("debug") === "env") {
+      return NextResponse.json({
+        hasEndpoint: !!endpoint,
+        endpointPrefix: endpoint?.substring(0, 30) + "...",
+        hasApiKey: !!apiKey,
+        apiKeyPrefix: apiKey?.substring(0, 10) + "...",
+        source: process.env.APPSYNC_API_KEY ? "APPSYNC_API_KEY" : process.env.NEXT_PUBLIC_APPSYNC_API_KEY ? "NEXT_PUBLIC_APPSYNC_API_KEY" : "none",
+      });
+    }
+
     if (!endpoint || !apiKey) {
       return NextResponse.json({ error: "AppSync config missing" }, { status: 500 });
     }
