@@ -23,15 +23,38 @@ export async function GET(req: Request): Promise<NextResponse> {
     const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
     const apiKey = process.env.APPSYNC_API_KEY || process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
 
-    // Debug: show what env vars the Lambda actually sees
-    if (searchParams.get("debug") === "env") {
-      return NextResponse.json({
-        hasEndpoint: !!endpoint,
-        endpointPrefix: endpoint?.substring(0, 30) + "...",
-        hasApiKey: !!apiKey,
+    // Debug: show env vars and make a test request
+    if (searchParams.get("debug")) {
+      const debugInfo: Record<string, unknown> = {
+        endpoint: endpoint?.trim(),
         apiKeyPrefix: apiKey?.substring(0, 10) + "...",
+        apiKeyLength: apiKey?.length,
         source: process.env.APPSYNC_API_KEY ? "APPSYNC_API_KEY" : process.env.NEXT_PUBLIC_APPSYNC_API_KEY ? "NEXT_PUBLIC_APPSYNC_API_KEY" : "none",
-      });
+      };
+
+      // Make a minimal test query to see the raw response
+      if (endpoint && apiKey) {
+        try {
+          const testQuery = `query { getASpaceEventGlobal(spaceEventId: "69bdcfd9ce2fe2919fa24957") { _id name } }`;
+          const headers: Record<string, string> = {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey.trim(),
+          };
+          debugInfo.requestHeaders = headers;
+          const res = await fetch(endpoint.trim(), {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ query: testQuery }),
+          });
+          debugInfo.responseStatus = res.status;
+          debugInfo.responseHeaders = Object.fromEntries(res.headers.entries());
+          debugInfo.responseBody = await res.json();
+        } catch (err) {
+          debugInfo.fetchError = err instanceof Error ? err.message : String(err);
+        }
+      }
+
+      return NextResponse.json(debugInfo);
     }
 
     if (!endpoint || !apiKey) {
