@@ -316,10 +316,9 @@ export function applyConfigToEvent(
       merged.theme = { ...merged.theme, ...m.theme };
     }
     if (m.stats && m.stats.length > 0) {
-      merged.stats = m.stats.map((s) => ({
-        ...s,
-        value: resolveStatToken(s.value, merged),
-      }));
+      // Pass tokens through — resolved client-side in EventLandingPage
+      // with live attendee/donor data from GQL + Stripe
+      merged.stats = m.stats;
     }
     if (m.tabAccess) {
       merged.tabAccess = { ...merged.tabAccess, ...m.tabAccess };

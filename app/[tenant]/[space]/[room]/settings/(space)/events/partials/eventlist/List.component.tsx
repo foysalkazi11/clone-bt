@@ -6,8 +6,9 @@ import { useSpace } from "context/Space.context";
 import Options from "@atomic/molecules/options/Options.component";
 import ToggleCard from "@atomic/ui/button/tab/toggleCard.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
-import { faPlus, faClone, faDownload, faUpload } from "@fortawesome/pro-regular-svg-icons";
+import { faPlus, faClone, faDownload, faUpload, faEllipsisV, faCheckDouble, faTrash } from "@fortawesome/pro-regular-svg-icons";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
+import Menu from "@atomic/ui/button/menu/Menu.component";
 import { useSpaceEvents, useDeleteSpaceEvent } from "hooks/api/useEvent";
 import { loadEventConfig, eventDataToConfig } from "utils/eventConfig";
 import { getEventData } from "data/events/meeks-reunion";
@@ -49,6 +50,41 @@ const EventList = ({
   const spaceId = space?._id || id;
 
   const [toggler, setToggler] = useState(true);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [deleting, setDeleting] = useState(false);
+
+  const toggleSelect = (id: string): void => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const selectAll = (): void => {
+    setSelected(new Set(events.map((e) => e._id)));
+  };
+
+  const deselectAll = (): void => {
+    setSelected(new Set());
+  };
+
+  const deleteSelected = async (): Promise<void> => {
+    if (selected.size === 0) return;
+    const count = selected.size;
+    if (!window.confirm(`Delete ${count} event${count > 1 ? "s" : ""}? This cannot be undone.`)) return;
+    setDeleting(true);
+    for (const eventId of selected) {
+      try {
+        await handleDeleteEvent(eventId, spaceId);
+      } catch (err) {
+        console.error(`Failed to delete event ${eventId}:`, err);
+      }
+    }
+    setSelected(new Set());
+    setDeleting(false);
+  };
 
   // Build a local event card from localStorage/mock data when no backend events exist
   const localEvent = useMemo((): LocalEvent | null => {
@@ -163,7 +199,26 @@ const EventList = ({
       <Actionbar title="Events" onSearch={() => {}}>
         <IconButton variant="outline" icon={faUpload} onClick={handleImportClick} title="Import event" />
         <IconButton variant="outline" icon={faPlus} onClick={showForm} />
+        <Menu
+          items={[
+            { title: selected.size === events.length && events.length > 0 ? "Deselect All" : "Select All", icon: faCheckDouble, handler: selected.size === events.length && events.length > 0 ? deselectAll : selectAll },
+            { title: `Delete Selected (${selected.size})`, icon: faTrash, handler: deleteSelected, hide: selected.size === 0 },
+          ]}
+        >
+          <IconButton variant="outline" icon={faEllipsisV} title="More actions" />
+        </Menu>
       </Actionbar>
+      {selected.size > 0 && (
+        <div style={{ padding: "8px 16px", background: "#fef3cd", display: "flex", alignItems: "center", gap: "12px", fontSize: "0.875rem" }}>
+          <span style={{ fontWeight: 600 }}>{selected.size} selected</span>
+          <button type="button" onClick={deleteSelected} disabled={deleting} style={{ color: "#dc2626", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}>
+            {deleting ? "Deleting..." : "Delete Selected"}
+          </button>
+          <button type="button" onClick={deselectAll} style={{ color: "#6b7280", background: "none", border: "none", cursor: "pointer" }}>
+            Cancel
+          </button>
+        </div>
+      )}
       <ToggleCard
         noRoute
         toggler={toggler}
@@ -196,6 +251,9 @@ const EventList = ({
             onDelete={handleDelete}
             onDuplicate={onDuplicateEvent}
             onExport={handleExportBackend}
+            isSelected={selected.has(event._id)}
+            onToggleSelect={() => toggleSelect(event._id)}
+            selectionActive={selected.size > 0}
           />
         ))}
 
@@ -217,9 +275,12 @@ interface EventCardProps {
   onDelete: (eventId: string) => Promise<void>;
   onDuplicate: (event: SimpleSpaceEvent) => void;
   onExport: (event: SimpleSpaceEvent) => void;
+  isSelected?: boolean;
+  onToggleSelect?: () => void;
+  selectionActive?: boolean;
 }
 
-const EventCard = ({ event, onEdit, onDelete, onDuplicate, onExport }: EventCardProps): React.ReactElement => {
+const EventCard = ({ event, onEdit, onDelete, onDuplicate, onExport, isSelected, onToggleSelect, selectionActive }: EventCardProps): React.ReactElement => {
   const {
     name,
     description,
@@ -251,8 +312,18 @@ const EventCard = ({ event, onEdit, onDelete, onDuplicate, onExport }: EventCard
   }, [createdAtStringType]);
 
   return (
-    <div className={styles.event} onClick={() => onEdit(event)} style={{ cursor: "pointer" }}>
+    <div className={styles.event} onClick={() => selectionActive ? onToggleSelect?.() : onEdit(event)} style={{ cursor: "pointer", outline: isSelected ? "2px solid var(--event-accent, #ffd700)" : undefined, borderRadius: isSelected ? "8px" : undefined }}>
       <h3>
+        {selectionActive && (
+          <input
+            type="checkbox"
+            checked={isSelected}
+            onChange={(e) => { e.stopPropagation(); onToggleSelect?.(); }}
+            onClick={(e) => e.stopPropagation()}
+            style={{ marginRight: "8px", width: "18px", height: "18px", cursor: "pointer" }}
+            aria-label={`Select ${name}`}
+          />
+        )}
         {name}
         <Options
           onEdit={() => onEdit(event)}

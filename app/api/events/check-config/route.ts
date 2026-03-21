@@ -21,7 +21,7 @@ export async function GET(req: Request): Promise<NextResponse> {
     }
 
     const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
-    const apiKey = process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
+    const apiKey = process.env.APPSYNC_API_KEY || process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
 
     if (!endpoint || !apiKey) {
       return NextResponse.json({ error: "AppSync config missing" }, { status: 500 });
@@ -29,10 +29,10 @@ export async function GET(req: Request): Promise<NextResponse> {
 
     const results: Record<string, unknown> = {};
 
-    // Strategy 1: getASpaceEvent by ObjectId
+    // Strategy 1: getASpaceEventGlobal (public API_KEY) by ObjectId
     if (eventId && /^[a-f0-9]{24}$/i.test(eventId)) {
-      const query = `query GetASpaceEvent($spaceEventId: ID!) {
-        getASpaceEvent(spaceEventId: $spaceEventId) {
+      const query = `query GetASpaceEventGlobal($spaceEventId: ID!) {
+        getASpaceEventGlobal(spaceEventId: $spaceEventId) {
           _id
           name
           description
@@ -47,49 +47,44 @@ export async function GET(req: Request): Promise<NextResponse> {
       });
       const data = await res.json();
       if (data.errors) {
-        results.getASpaceEvent = { error: data.errors[0]?.message, errorType: data.errors[0]?.errorType };
-      } else if (data.data?.getASpaceEvent) {
-        results.getASpaceEvent = formatEvent(data.data.getASpaceEvent);
+        results.getASpaceEventGlobal = { error: data.errors[0]?.message, errorType: data.errors[0]?.errorType };
+      } else if (data.data?.getASpaceEventGlobal) {
+        results.getASpaceEventGlobal = formatEvent(data.data.getASpaceEventGlobal);
       } else {
-        results.getASpaceEvent = { found: false };
+        results.getASpaceEventGlobal = { found: false };
       }
     }
 
-    // Strategy 2: getAllSpaceEventsForASpace (list query — may have different auth)
-    const targetSpaceId = spaceId || (eventId && /^[a-f0-9]{24}$/i.test(eventId) ? null : null);
-    if (targetSpaceId) {
-      const query = `query GetAllSpaceEventsForASpace($spaceId: ID!) {
-        getAllSpaceEventsForASpace(spaceId: $spaceId) {
+    // Strategy 2: getSpaceEventBySlugGlobal (public API_KEY) by slug
+    if (eventId && !/^[a-f0-9]{24}$/i.test(eventId)) {
+      const query = `query GetSpaceEventBySlugGlobal($spaceSlug: String!) {
+        getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {
           _id
           name
+          description
           configJson
+          spaceId
         }
       }`;
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": apiKey },
-        body: JSON.stringify({ query, variables: { spaceId: targetSpaceId } }),
+        body: JSON.stringify({ query, variables: { spaceSlug: eventId } }),
       });
       const data = await res.json();
       if (data.errors) {
-        results.getAllSpaceEvents = { error: data.errors[0]?.message, errorType: data.errors[0]?.errorType };
-      } else if (data.data?.getAllSpaceEventsForASpace) {
-        results.getAllSpaceEvents = data.data.getAllSpaceEventsForASpace.map(formatEvent);
+        results.getSpaceEventBySlugGlobal = { error: data.errors[0]?.message, errorType: data.errors[0]?.errorType };
+      } else if (data.data?.getSpaceEventBySlugGlobal) {
+        results.getSpaceEventBySlugGlobal = formatEvent(data.data.getSpaceEventBySlugGlobal);
       } else {
-        results.getAllSpaceEvents = { found: false };
+        results.getSpaceEventBySlugGlobal = { found: false };
       }
-    }
-
-    // Strategy 3: Try a test mutation (dry-run style) to check if editASpaceEvent is accessible
-    if (eventId) {
-      results.mutationAuthTest = "Use POST /api/events/save-config to test writes";
     }
 
     return NextResponse.json({
       eventId,
       spaceId,
       strategies: results,
-      note: "If getASpaceEvent returns Unauthorized, ask backend to enable API_KEY auth on event queries for public landing pages",
     });
   } catch (err) {
     return NextResponse.json({

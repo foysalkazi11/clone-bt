@@ -294,7 +294,9 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
   const [tabValue, setTabValue] = useState<string>("details");
   const { space } = useSpace();
   const { handleCreateEvent, handleEditEvent, loading } = useEditSpaceEvent();
-  const isEditing = mode === "edit" && !!event;
+  // Track the backend event ID — once created, subsequent saves edit instead of creating duplicates
+  const savedEventIdRef = useRef<string | null>(event?._id ?? null);
+  const isEditing = (mode === "edit" && !!event) || !!savedEventIdRef.current;
 
   const legacyEventId = space.slug || space._id;
 
@@ -447,14 +449,17 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
           }
         | null = null;
 
-      if (isEditing && event?._id) {
-        savedEvent = (await handleEditEvent(event._id, eventPayload)) ?? null;
+      const editId = savedEventIdRef.current || event?._id;
+      if (isEditing && editId) {
+        savedEvent = (await handleEditEvent(editId, eventPayload)) ?? null;
       } else {
         savedEvent = (await handleCreateEvent(space._id, eventPayload)) ?? null;
       }
 
       const savedEventId = savedEvent?._id ?? null;
       if (savedEventId) {
+        // Track the ID so subsequent saves edit this event instead of creating a new one
+        savedEventIdRef.current = savedEventId;
         saveEventConfig(savedEventId, config);
       }
 
@@ -517,7 +522,7 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
         <VenueSchedule active={tabValue} />
         <TicketsAndDonations active={tabValue} />
         <LandingPage active={tabValue} />
-        <Registration active={tabValue} />
+        <Registration active={tabValue} eventId={savedEventIdRef.current || event?._id} />
       </TabMenu>
     </FormProvider>
   );

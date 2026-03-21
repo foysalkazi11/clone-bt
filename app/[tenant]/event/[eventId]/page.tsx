@@ -1,10 +1,13 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+
+/** Always fetch fresh event data — no SSR caching */
+export const dynamic = "force-dynamic";
 import { HttpLink } from "@apollo/client";
 import { ApolloClient, InMemoryCache } from "@apollo/experimental-nextjs-app-support";
 import cache from "@graphql/cache";
-import { GET_SPACE_EVENT, GET_SPACE_EVENT_BY_SLUG } from "@graphql/event.graphql";
+import { GET_SPACE_EVENT_GLOBAL, GET_SPACE_EVENT_BY_SLUG_GLOBAL } from "@graphql/event.graphql";
 import { mapSpaceEventToEventData } from "utils/events/mapSpaceEvent";
 import { getEventData } from "data/events/meeks-reunion";
 import type { EventData } from "data/events/types";
@@ -47,19 +50,19 @@ async function fetchEvent(eventId: string): Promise<EventData | null> {
 
     if (isObjectId(eventId)) {
       const { data } = await client.query({
-        query: GET_SPACE_EVENT,
+        query: GET_SPACE_EVENT_GLOBAL,
         variables: { spaceEventId: eventId },
       });
-      if (data?.getASpaceEvent) {
-        return mapSpaceEventToEventData(data.getASpaceEvent);
+      if (data?.getASpaceEventGlobal) {
+        return mapSpaceEventToEventData(data.getASpaceEventGlobal);
       }
     } else {
       const { data } = await client.query({
-        query: GET_SPACE_EVENT_BY_SLUG,
+        query: GET_SPACE_EVENT_BY_SLUG_GLOBAL,
         variables: { spaceSlug: eventId },
       });
-      if (data?.getSpaceEventBySlug) {
-        return mapSpaceEventToEventData(data.getSpaceEventBySlug);
+      if (data?.getSpaceEventBySlugGlobal) {
+        return mapSpaceEventToEventData(data.getSpaceEventBySlugGlobal);
       }
     }
   } catch (err) {

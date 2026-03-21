@@ -8,20 +8,6 @@ import gql from "graphql-tag";
 
 // --- Fragments ---
 
-export const EVENT_TICKET_FRAGMENT = gql`
-  fragment EventTicketFields on EventTicketType {
-    _id
-    name
-    price
-    quantity
-    meetups
-    rooms {
-      _id
-      name
-    }
-  }
-`;
-
 export const SIMPLE_EVENT_FRAGMENT = gql`
   fragment SimpleEvent on SimpleSpaceEvent {
     _id
@@ -68,10 +54,17 @@ export const SPACE_EVENT_FRAGMENT = gql`
     attendeeCount
     totalDonations
     tickets {
-      ...EventTicketFields
+      _id
+      name
+      price
+      quantity
+      meetups
+      rooms {
+        _id
+        name
+      }
     }
   }
-  ${EVENT_TICKET_FRAGMENT}
 `;
 
 // --- Queries ---
@@ -121,6 +114,88 @@ export const GET_SPACE_EVENT_BY_SLUG = gql`
   ${SPACE_EVENT_FRAGMENT}
 `;
 
+// --- Global (Public API_KEY) Queries ---
+
+export const GET_SPACE_EVENT_GLOBAL = gql`
+  query GetASpaceEventGlobal($spaceEventId: ID!) {
+    getASpaceEventGlobal(spaceEventId: $spaceEventId) {
+      ...SpaceEvent
+    }
+  }
+  ${SPACE_EVENT_FRAGMENT}
+`;
+
+export const GET_SPACE_EVENT_BY_SLUG_GLOBAL = gql`
+  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {
+    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {
+      ...SpaceEvent
+    }
+  }
+  ${SPACE_EVENT_FRAGMENT}
+`;
+
+export const GET_EVENT_REGISTRATIONS_GLOBAL = gql`
+  query GetEventRegistrationsGlobal($eventId: ID!) {
+    getEventRegistrationsGlobal(eventId: $eventId) {
+      _id
+      eventId
+      name
+      email
+      ticketType
+      paymentIntentId
+      formData
+      status
+      registeredDate
+    }
+  }
+`;
+
+export const GET_EVENT_DONATIONS_GLOBAL = gql`
+  query GetEventDonationsGlobal($eventId: ID!) {
+    getEventDonationsGlobal(eventId: $eventId) {
+      _id
+      eventId
+      name
+      amount
+      message
+      paymentIntentId
+      date
+    }
+  }
+`;
+
+// --- Global (Public API_KEY) Mutations ---
+
+export const REGISTER_FOR_EVENT_GLOBAL = gql`
+  mutation RegisterForEventGlobal($input: EventRegistrationInput!) {
+    registerForEventGlobal(input: $input) {
+      _id
+      eventId
+      name
+      email
+      ticketType
+      paymentIntentId
+      formData
+      status
+      registeredDate
+    }
+  }
+`;
+
+export const DONATE_TO_EVENT_GLOBAL = gql`
+  mutation DonateToEventGlobal($input: EventDonationInput!) {
+    donateToEventGlobal(input: $input) {
+      _id
+      eventId
+      name
+      amount
+      message
+      paymentIntentId
+      date
+    }
+  }
+`;
+
 // --- Mutations ---
 
 export const EDIT_SPACE_EVENT = gql`
@@ -136,15 +211,6 @@ export const DELETE_SPACE_EVENT = gql`
   mutation DeleteSpaceEvent($spaceEventId: ID!) {
     deleteSpaceEvent(spaceEventId: $spaceEventId)
   }
-`;
-
-export const UPDATE_TICKET_TIER = gql`
-  mutation UpdateTicketTier($input: UpdateTicketTierInput!) {
-    updateTicketTier(input: $input) {
-      ...EventTicketFields
-    }
-  }
-  ${EVENT_TICKET_FRAGMENT}
 `;
 
 // --- Payment & Access Mutations (backend Lambda + Stripe) ---
