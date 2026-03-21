@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@apollo/client";
-import { GET_EVENT_DONATIONS } from "@graphql/event.graphql";
+import { GET_EVENT_DONATIONS_GLOBAL } from "@graphql/event.graphql";
 import { format, parseISO } from "date-fns";
 import type { EventData, AccessLevel, Donor, DonationTier } from "data/events/types";
 import AccessCodeGate from "./AccessCodeGate";
@@ -30,6 +30,8 @@ interface EventDonorsProps {
   onVerifyCode: (code: string) => boolean;
   showAmounts: boolean;
   onPaymentSuccess?: () => void;
+  /** Reports computed donor count and total to parent for stats bar / tab counts */
+  onDataReady?: (donorCount: number, totalDonations: number) => void;
 }
 
 interface TieredGroup {
@@ -37,22 +39,50 @@ interface TieredGroup {
   donors: Donor[];
 }
 
-const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmounts, onPaymentSuccess }: EventDonorsProps): React.ReactElement => {
-  // Fetch live donor data from backend
-  const { data: liveData, refetch: refetchDonations } = useQuery(GET_EVENT_DONATIONS, {
+const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmounts, onPaymentSuccess, onDataReady }: EventDonorsProps): React.ReactElement => {
+  // Fetch live donor data from backend (Global = API_KEY auth, works on public pages)
+  const { data: liveData, refetch: refetchDonations } = useQuery(GET_EVENT_DONATIONS_GLOBAL, {
     variables: { eventId: event.id },
     fetchPolicy: "cache-and-network",
   });
 
-  // Wrap onPaymentSuccess to also refetch the local donation query
+  // Also fetch from Stripe REST API as fallback (same pattern as EventAttendees)
+  const [stripeDonors, setStripeDonors] = useState<Donor[]>([]);
+  const [stripeFetchKey, setStripeFetchKey] = useState(0);
+
+  useEffect(() => {
+    if (!event.id) return;
+    fetch(`/api/stripe/event-registrations?eventId=${encodeURIComponent(event.id)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.donors?.length) {
+          setStripeDonors(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            data.donors.map((d: any) => ({
+              id: d.id || d.paymentIntentId || String(Math.random()),
+              name: d.name || "Anonymous",
+              amount: d.amount ?? 0,
+              message: d.message || undefined,
+              date: formatDate(d.date),
+            })),
+          );
+        }
+      })
+      .catch(() => {
+        // REST fetch failed — GQL/seed data will be used instead
+      });
+  }, [event.id, stripeFetchKey]);
+
+  // Wrap onPaymentSuccess to also refetch both data sources
   const handlePaymentSuccess = (): void => {
     refetchDonations();
+    setStripeFetchKey((k) => k + 1);
     onPaymentSuccess?.();
   };
 
-  // Merge: live backend data takes priority, fall back to seed data
+  // Priority: GQL Global > Stripe REST > seed data
   const donors = useMemo((): Donor[] => {
-    const donations = liveData?.getEventDonations;
+    const donations = liveData?.getEventDonationsGlobal;
     if (donations && donations.length > 0) {
       return donations.map((d: Record<string, string | number>) => ({
         id: String(d._id),
@@ -62,8 +92,11 @@ const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmou
         date: formatDate(d.date ? String(d.date) : undefined),
       }));
     }
+    if (stripeDonors.length > 0) {
+      return stripeDonors;
+    }
     return event.donors;
-  }, [liveData, event.donors]);
+  }, [liveData, stripeDonors, event.donors]);
 
   const sortedDonors = useMemo(
     () => [...donors].sort((a, b) => b.amount - a.amount),
@@ -74,6 +107,11 @@ const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmou
     () => sortedDonors.reduce((sum, d) => sum + d.amount, 0),
     [sortedDonors]
   );
+
+  // Report donor count and total to parent for stats bar / tab counts
+  useEffect(() => {
+    onDataReady?.(sortedDonors.length, totalDonated);
+  }, [sortedDonors.length, totalDonated, onDataReady]);
 
   // Group donors into tiers (sorted by minAmount descending)
   const tieredGroups = useMemo((): TieredGroup[] => {

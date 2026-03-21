@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useQuery } from "@apollo/client";
-import { GET_EVENT_REGISTRATIONS } from "@graphql/event.graphql";
+import { GET_EVENT_REGISTRATIONS_GLOBAL } from "@graphql/event.graphql";
 import { format, parseISO } from "date-fns";
 import type { EventData, Attendee, AttendeeViewMode, AccessLevel, FacilitatorSubView } from "data/events/types";
 import AccessCodeGate from "./AccessCodeGate";
@@ -28,13 +28,11 @@ interface EventAttendeesProps {
   onVerifyCode: (code: string) => boolean;
   /** Increment to trigger re-fetch of attendee data (e.g. after new registration) */
   refetchSignal?: number;
+  /** View mode controlled by parent — determines which layout to render */
+  viewMode?: AttendeeViewMode;
+  /** Reports computed attendee count back to parent for stats bar / tab counts */
+  onDataReady?: (attendeeCount: number) => void;
 }
-
-const VIEW_MODE_LABELS: Record<AttendeeViewMode, string> = {
-  facilitator: "Facilitator View",
-  attendee: "Attendee View",
-  public: "Public View",
-};
 
 type SortKey = "name" | "ticketType" | "city" | "relationship" | "registeredDate" | "status" | "payer" | "tshirtSize" | "amount";
 type SortDir = "asc" | "desc";
@@ -44,8 +42,7 @@ function compareValues(a: string, b: string, dir: SortDir): number {
   return dir === "asc" ? result : -result;
 }
 
-const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, onVerifyCode, refetchSignal }: EventAttendeesProps): React.ReactElement => {
-  const [viewMode, setViewMode] = useState<AttendeeViewMode>("attendee");
+const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, onVerifyCode, refetchSignal, viewMode = "attendee", onDataReady }: EventAttendeesProps): React.ReactElement => {
   const [facilitatorSub, setFacilitatorSub] = useState<FacilitatorSubView>("payers");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("name");
@@ -57,7 +54,7 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
   }, [sortKey]);
 
   // Fetch live attendee data from GQL backend
-  const { data: liveData, refetch: refetchGql } = useQuery(GET_EVENT_REGISTRATIONS, {
+  const { data: liveData, refetch: refetchGql } = useQuery(GET_EVENT_REGISTRATIONS_GLOBAL, {
     variables: { eventId: event.id },
     fetchPolicy: "cache-and-network",
   });
@@ -139,7 +136,7 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
     }
 
     // Try GQL data with formData parsing
-    const registrations = liveData?.getEventRegistrations;
+    const registrations = liveData?.getEventRegistrationsGlobal;
     if (!registrations || registrations.length === 0) {
       // Fall back to seed data
       const individuals = event.attendees.map((a) => ({ ...a, payer: a.payer || a.name }));
@@ -227,9 +224,14 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
     return { payers, individuals };
   }, [liveData, event.attendees, stripeAttendees]);
 
-  const activeList = facilitatorSub === "individuals" && viewMode === "facilitator"
-    ? parsedRegistrations.individuals
-    : parsedRegistrations.payers;
+  // Report attendee count to parent for stats bar / tab counts
+  useEffect(() => {
+    onDataReady?.(parsedRegistrations.individuals.length);
+  }, [parsedRegistrations.individuals.length, onDataReady]);
+
+  const activeList = viewMode === "facilitator"
+    ? (facilitatorSub === "individuals" ? parsedRegistrations.individuals : parsedRegistrations.payers)
+    : parsedRegistrations.individuals;
 
   const filteredAndSorted = useMemo(() => {
     let list = activeList;
@@ -292,23 +294,6 @@ const EventAttendees = ({ event, onRegisterClick, accessLevel, hasCodeAccess, on
           <p className="text-gray-600">
             {parsedRegistrations.individuals.length} family members are coming!
           </p>
-        </div>
-        <div className={styles.attendees__controls}>
-          <label className={styles.attendees__modeLabel}>
-            Preview Mode:
-            <select
-              className={styles.attendees__modeSelect}
-              value={viewMode}
-              onChange={(e) => setViewMode(e.target.value as AttendeeViewMode)}
-              aria-label="Preview Mode"
-            >
-              {(Object.keys(VIEW_MODE_LABELS) as AttendeeViewMode[]).map((mode) => (
-                <option key={mode} value={mode}>
-                  {VIEW_MODE_LABELS[mode]}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
       </div>
 

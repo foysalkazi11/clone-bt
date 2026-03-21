@@ -18,6 +18,9 @@
     max-width: 80rem;
     margin: 0 auto;
     padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   &__scroll {
@@ -72,6 +75,34 @@
   &__count {
     font-weight: 400;
     font-size: 0.8rem;
+  }
+
+  &__viewMode {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--event-primary, #8b4513);
+    background: #fff8e7;
+    border: 1px solid var(--event-accent, #ffd700);
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s;
+
+    &:hover {
+      background: #fef3e7;
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--event-accent, #ffd700);
+    }
+
+    @include respond(sm) {
+      padding: 6px 8px;
+      font-size: 0.75rem;
+    }
   }
 }
 
