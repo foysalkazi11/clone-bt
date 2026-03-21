@@ -15,7 +15,7 @@ import EventLandingPage from "@atomic/pages/event-landing";
 
 /** Public Apollo client using API_KEY auth — no login required */
 function getPublicClient(): InstanceType<typeof ApolloClient> {
-  const apiKey = process.env.APPSYNC_API_KEY;
+  const apiKey = process.env.APPSYNC_API_KEY || process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
   if (!apiKey) {
     throw new Error("APPSYNC_API_KEY env var is required for public event pages");
   }
