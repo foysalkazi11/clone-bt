@@ -5,8 +5,8 @@ import { useMutation, useQuery } from "@apollo/client";
 import {
   CREATE_PAYMENT_INTENT,
   CONFIRM_EVENT_ACCESS,
-  REGISTER_FOR_EVENT,
-  DONATE_TO_EVENT,
+  REGISTER_FOR_EVENT_GLOBAL,
+  DONATE_TO_EVENT_GLOBAL,
 } from "@graphql/event.graphql";
 import { GET_TENANT } from "@graphql/tenant.graphql";
 import { useTenant } from "context/Tenant.context";
@@ -77,8 +77,8 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
   const [error, setError] = useState<string | null>(null);
   const [createPaymentIntentGql] = useMutation(CREATE_PAYMENT_INTENT);
   const [confirmEventAccess] = useMutation(CONFIRM_EVENT_ACCESS);
-  const [registerForEvent] = useMutation(REGISTER_FOR_EVENT);
-  const [donateToEvent] = useMutation(DONATE_TO_EVENT);
+  const [registerForEvent] = useMutation(REGISTER_FOR_EVENT_GLOBAL);
+  const [donateToEvent] = useMutation(DONATE_TO_EVENT_GLOBAL);
 
   const clearError = useCallback(() => setError(null), []);
 
