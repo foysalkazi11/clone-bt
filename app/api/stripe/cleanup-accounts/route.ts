@@ -63,13 +63,15 @@ export async function GET(req: Request): Promise<NextResponse> {
 
 /**
  * POST /api/stripe/cleanup-accounts
- * Body: { tenantId: string, keep: string }
+ * Body: { tenantId: string, keep: string, limit?: number }
  *
- * Deletes ALL connected accounts for the given tenantId EXCEPT the one specified in `keep`.
+ * Deletes connected accounts for the given tenantId EXCEPT the one specified in `keep`.
+ * Processes `limit` accounts per call (default 3) to avoid Lambda timeouts.
+ * Call repeatedly until remaining is 0.
  */
 export async function POST(req: Request): Promise<NextResponse> {
   try {
-    const { tenantId, keep } = await req.json();
+    const { tenantId, keep, limit = 3 } = await req.json();
 
     if (!tenantId || !keep) {
       return NextResponse.json(
@@ -83,9 +85,10 @@ export async function POST(req: Request): Promise<NextResponse> {
       (a) => a.metadata?.tenantId === tenantId && a.id !== keep,
     );
 
+    const batch = toDelete.slice(0, limit);
     const results: Array<{ id: string; status: string; error?: string }> = [];
 
-    for (const acct of toDelete) {
+    for (const acct of batch) {
       try {
         await getStripe().accounts.del(acct.id);
         results.push({ id: acct.id, status: "deleted" });
@@ -101,6 +104,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       kept: keep,
       deleted: results.filter((r) => r.status === "deleted").length,
       failed: results.filter((r) => r.status === "failed").length,
+      remaining: toDelete.length - batch.length,
       results,
     });
   } catch (err) {
