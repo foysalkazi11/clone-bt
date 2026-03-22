@@ -100,6 +100,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             spaceEventId: input.spaceEventId,
+            tenantId: tenantId || undefined,
             type: input.type,
             amount: input.amount,
             currency: "usd",
