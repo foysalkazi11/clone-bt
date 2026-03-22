@@ -154,11 +154,11 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
           },
         });
 
-        if (!data?.confirmEventAccess) {
+        if (!data?.confirmEventAccessGlobal) {
           throw new Error("Access verification failed");
         }
 
-        const result = data.confirmEventAccess as AccessResult;
+        const result = data.confirmEventAccessGlobal as AccessResult;
 
         // confirmEventAccess handles everything: payment verification,
         // record creation, and confirmation email. No additional calls needed.
