@@ -301,6 +301,7 @@ const EventCard = ({ event, onEdit, onDelete, onDuplicate, onExport, isSelected,
         if (ticket.price <= lowest) lowest = ticket.price;
       });
 
+    if (lowest === Number.MAX_VALUE) return "$0";
     return lowest === highest ? `$${lowest}` : `$${lowest}-$${highest}`;
   }, [tickets]);
 
@@ -335,6 +336,7 @@ const EventCard = ({ event, onEdit, onDelete, onDuplicate, onExport, isSelected,
         />
       </h3>
       <p>{description}</p>
+      <p style={{ fontSize: "11px", color: "#999", fontFamily: "monospace", margin: "2px 0" }}>ID: {event._id}</p>
       <time>{date}</time>
       <div className={styles.event__info}>
         <span>
