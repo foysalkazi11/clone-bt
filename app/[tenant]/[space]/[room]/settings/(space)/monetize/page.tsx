@@ -14,9 +14,10 @@ import { faTrash, faPen } from "@fortawesome/pro-solid-svg-icons";
 import { saveEventConfig } from "utils/eventConfig";
 import { useTenant } from "context/Tenant.context";
 import { usePathname } from "next/navigation";
-import { useQuery } from "@apollo/client";
+import { useQuery, useApolloClient } from "@apollo/client";
 import { GET_TENANT } from "@graphql/tenant.graphql";
-import { GET_ALL_SPACE_EVENTS, GET_MY_SPACE_EVENTS } from "@graphql/event.graphql";
+import { GET_ALL_SPACE_EVENTS } from "@graphql/event.graphql";
+import { GET_MY_SPACES } from "@graphql/space.graphql";
 import useStripeConnect from "hooks/api/useStripeConnect";
 import type { ConnectStatus } from "hooks/api/useStripeConnect";
 import styles from "./page.module.scss";
@@ -477,6 +478,7 @@ interface HubRevenueData {
 
 const RevenueTab = (): React.ReactElement => {
   const { id: tenantId } = useTenant();
+  const client = useApolloClient();
   const [data, setData] = useState<HubRevenueData | null>(null);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState<RevenueType | "all">("all");
@@ -499,37 +501,62 @@ const RevenueTab = (): React.ReactElement => {
     skip: !tenantId,
   });
 
-  // Get all events for this user — needed to scope revenue to this tenant's events
-  const { data: myEventsData } = useQuery(GET_MY_SPACE_EVENTS);
+  // Get all spaces for this user — used to build event ID list
+  const { data: spacesData } = useQuery(GET_MY_SPACES);
 
   useEffect(() => {
     const tenant = tenantData?.getATenantByTenantId;
     const accountId = tenant?.stripeAccountId;
 
-    if (!tenantData) return; // Still loading tenant query
+    if (!tenantData || !spacesData) return; // Still loading
     if (!accountId) {
       setLoading(false);
       return;
     }
 
-    // Build event ID list from all the tenant's events
-    const idSet = new Set<string>();
-    const events = myEventsData?.getMySpaceEvents ?? [];
-    for (const ev of events) {
-      if (ev._id) idSet.add(ev._id);
-    }
-    const eventIdsParam = idSet.size > 0
-      ? `&eventIds=${Array.from(idSet).join(",")}`
-      : "";
+    // Build event IDs from all spaces: slug variants + actual event _ids
+    const fetchRevenue = async (): Promise<void> => {
+      const idSet = new Set<string>();
+      const spaces = spacesData.getMySpaces ?? [];
+      const year = new Date().getFullYear();
 
-    fetch(`/api/stripe/revenue?accountId=${accountId}&tenantId=${encodeURIComponent(tenantId)}${eventIdsParam}`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (!json.error) setData(json);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, [tenantData, myEventsData, tenantId]);
+      for (const space of spaces) {
+        // Add slug variants (catches mock/localStorage-based payments)
+        const slug = space.slug || space._id;
+        if (slug) {
+          idSet.add(slug);
+          idSet.add(`${slug}-${year}`);
+        }
+
+        // Query events for this space to get actual _ids
+        // (catches GraphQL-originated payments that use event _id)
+        try {
+          const { data: evData } = await client.query({
+            query: GET_ALL_SPACE_EVENTS,
+            variables: { spaceId: space._id },
+          });
+          for (const ev of evData?.getAllSpaceEventsForASpace ?? []) {
+            if (ev._id) idSet.add(ev._id);
+          }
+        } catch {
+          // Space may not have events — continue
+        }
+      }
+
+      const eventIdsParam = idSet.size > 0
+        ? `&eventIds=${Array.from(idSet).join(",")}`
+        : "";
+
+      const res = await fetch(
+        `/api/stripe/revenue?accountId=${accountId}&tenantId=${encodeURIComponent(tenantId)}${eventIdsParam}`,
+      );
+      const json = await res.json();
+      if (!json.error) setData(json);
+      setLoading(false);
+    };
+
+    fetchRevenue().catch(() => setLoading(false));
+  }, [tenantData, spacesData, tenantId, client]);
 
   // Hooks must be called unconditionally — compute before early returns
   const typeFiltered = (data?.recentTransactions ?? []).filter((tx) =>
