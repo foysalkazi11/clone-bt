@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useMutation, useQuery } from "@apollo/client";
+import { usePathname } from "next/navigation";
 import {
   CREATE_PAYMENT_INTENT,
   CONFIRM_EVENT_ACCESS,
@@ -56,7 +57,11 @@ interface UseEventCheckoutReturn {
 }
 
 export const useEventCheckout = (): UseEventCheckoutReturn => {
-  const { id: tenantId } = useTenant();
+  const { id: contextTenantId } = useTenant();
+  const pathname = usePathname();
+  // Fallback: extract tenant slug from URL if TenantProvider isn't in scope
+  // URL pattern: /{tenant}/event/{eventId} or /{tenant}/{space}/{room}/...
+  const tenantId = contextTenantId || pathname?.split("/")[1] || "";
 
   // Read connected account from tenant record
   const { data: tenantData } = useQuery(GET_TENANT, {
