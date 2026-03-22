@@ -10,14 +10,15 @@ const getStripe = (): Stripe => {
 /**
  * GET /api/stripe/revenue?accountId=acct_xxx
  *
- * Returns revenue summary for a tenant's connected Stripe account.
+ * Returns revenue summary for a tenant.
  *
- * Uses transfers.list to find all payments routed to the connected account,
- * then fetches the associated charges (with expanded payment_intent) to get
- * metadata like type, attendee info, etc.
+ * Two-pronged approach:
+ * 1. Search ALL succeeded PaymentIntents with spaceEventId metadata
+ *    (catches payments made before Connect was set up)
+ * 2. List transfers to the connected account
+ *    (catches Connect-routed payments whose metadata may differ)
  *
- * Compatible with all Stripe API versions (replaces the deprecated
- * paymentIntents.search with transfer_data_destination filter).
+ * Results are de-duplicated by PaymentIntent ID.
  */
 export async function GET(req: Request): Promise<NextResponse> {
   try {
@@ -31,44 +32,63 @@ export async function GET(req: Request): Promise<NextResponse> {
       );
     }
 
-    // List transfers to this connected account
-    const transfers = await getStripe().transfers.list({
-      destination: accountId,
-      limit: 100,
-    });
+    const succeeded = new Map<string, Stripe.PaymentIntent>();
 
-    // Collect unique charge IDs from the transfers
-    const chargeIds: string[] = [];
-    for (const transfer of transfers.data) {
-      if (transfer.source_transaction) {
-        chargeIds.push(transfer.source_transaction as string);
+    // Prong 1: Search all succeeded PaymentIntents that have event metadata
+    // This finds payments regardless of whether Connect was active
+    try {
+      const searchResult = await getStripe().paymentIntents.search({
+        query: `status:"succeeded" AND metadata["spaceEventId"]:*`,
+        limit: 100,
+      });
+      for (const pi of searchResult.data) {
+        succeeded.set(pi.id, pi);
       }
+    } catch {
+      // paymentIntents.search may not be available on older API versions
+      // Fall through to transfers approach
     }
 
-    // Batch fetch charges with expanded payment_intent (10 at a time)
-    const succeeded: Stripe.PaymentIntent[] = [];
-    const batchSize = 10;
-    for (let i = 0; i < chargeIds.length; i += batchSize) {
-      const batch = chargeIds.slice(i, i + batchSize);
-      const results = await Promise.all(
-        batch.map((chargeId) =>
-          getStripe()
-            .charges.retrieve(chargeId, { expand: ["payment_intent"] })
-            .catch(() => null),
-        ),
-      );
-      for (const charge of results) {
-        if (!charge) continue;
-        const pi = charge.payment_intent as Stripe.PaymentIntent | null;
-        if (pi && pi.status === "succeeded") {
-          succeeded.push(pi);
+    // Prong 2: List transfers to this connected account
+    try {
+      const transfers = await getStripe().transfers.list({
+        destination: accountId,
+        limit: 100,
+      });
+
+      const chargeIds: string[] = [];
+      for (const transfer of transfers.data) {
+        if (transfer.source_transaction) {
+          chargeIds.push(transfer.source_transaction as string);
         }
       }
+
+      const batchSize = 10;
+      for (let i = 0; i < chargeIds.length; i += batchSize) {
+        const batch = chargeIds.slice(i, i + batchSize);
+        const results = await Promise.all(
+          batch.map((chargeId) =>
+            getStripe()
+              .charges.retrieve(chargeId, { expand: ["payment_intent"] })
+              .catch(() => null),
+          ),
+        );
+        for (const charge of results) {
+          if (!charge) continue;
+          const pi = charge.payment_intent as Stripe.PaymentIntent | null;
+          if (pi && pi.status === "succeeded") {
+            succeeded.set(pi.id, pi);
+          }
+        }
+      }
+    } catch {
+      // Transfers may fail if account is not fully active yet
     }
 
-    const totalRevenue = succeeded.reduce((sum, pi) => sum + pi.amount, 0);
+    const allPIs = Array.from(succeeded.values());
+    const totalRevenue = allPIs.reduce((sum, pi) => sum + pi.amount, 0);
 
-    // Group by type
+    // Group by type — count ALL PIs, not just sliced ones
     let ticketRevenue = 0;
     let donationRevenue = 0;
     let shopRevenue = 0;
@@ -76,40 +96,35 @@ export async function GET(req: Request): Promise<NextResponse> {
     let donationCount = 0;
     let shopCount = 0;
 
-    const recentTransactions = succeeded.slice(0, 30).map((pi) => {
+    for (const pi of allPIs) {
       const amount = pi.amount / 100;
       const piType = pi.metadata.type || "ticket";
+      if (piType === "donation") { donationRevenue += amount; donationCount++; }
+      else if (piType === "shop") { shopRevenue += amount; shopCount++; }
+      else { ticketRevenue += amount; ticketCount++; }
+    }
 
-      if (piType === "donation") {
-        donationRevenue += amount;
-        donationCount++;
-      } else if (piType === "shop") {
-        shopRevenue += amount;
-        shopCount++;
-      } else {
-        ticketRevenue += amount;
-        ticketCount++;
-      }
+    // Sort by most recent first, then take top 50 for display
+    allPIs.sort((a, b) => b.created - a.created);
 
-      return {
-        id: pi.id,
-        amount,
-        currency: pi.currency,
-        created: new Date(pi.created * 1000).toISOString(),
-        description: pi.description || piType,
-        attendeeName: pi.metadata.attendeeName,
-        attendeeEmail: pi.metadata.attendeeEmail,
-        spaceEventId: pi.metadata.spaceEventId,
-        type: piType as "ticket" | "donation" | "shop",
-      };
-    });
+    const recentTransactions = allPIs.slice(0, 50).map((pi) => ({
+      id: pi.id,
+      amount: pi.amount / 100,
+      currency: pi.currency,
+      created: new Date(pi.created * 1000).toISOString(),
+      description: pi.description || pi.metadata.type || "ticket",
+      attendeeName: pi.metadata.attendeeName,
+      attendeeEmail: pi.metadata.attendeeEmail,
+      spaceEventId: pi.metadata.spaceEventId,
+      type: (pi.metadata.type || "ticket") as "ticket" | "donation" | "shop",
+    }));
 
     return NextResponse.json({
       totalRevenue: totalRevenue / 100,
       ticketRevenue,
       donationRevenue,
       shopRevenue,
-      transactionCount: succeeded.length,
+      transactionCount: allPIs.length,
       ticketCount,
       donationCount,
       shopCount,
