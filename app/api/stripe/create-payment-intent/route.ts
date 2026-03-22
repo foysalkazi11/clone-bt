@@ -7,6 +7,37 @@ const getStripe = (): Stripe => {
   return new Stripe(key);
 };
 
+/**
+ * Resolve the tenant's Stripe Connect account server-side via Stripe API.
+ * Lists connected accounts and finds the one with matching tenantId metadata.
+ * Works without any auth — purely server-side Stripe API call.
+ */
+async function resolveConnectedAccount(tenantId: string): Promise<string | null> {
+  if (!tenantId) {
+    console.warn("[Connect] resolveConnectedAccount called with empty tenantId");
+    return null;
+  }
+
+  try {
+    const accounts = await getStripe().accounts.list({ limit: 100 });
+    console.log(`[Connect] Looking for tenantId="${tenantId}" among ${accounts.data.length} accounts`);
+    for (const acct of accounts.data) {
+      console.log(`[Connect]   ${acct.id}: metadata.tenantId="${acct.metadata?.tenantId}", charges_enabled=${acct.charges_enabled}`);
+      if (
+        acct.metadata?.tenantId === tenantId &&
+        acct.charges_enabled
+      ) {
+        console.log(`[Connect] Matched → ${acct.id}`);
+        return acct.id;
+      }
+    }
+    console.warn(`[Connect] No matching account found for tenantId="${tenantId}"`);
+  } catch (err) {
+    console.error("[Connect] accounts.list failed:", err);
+  }
+  return null;
+}
+
 interface AttendeeDetail {
   firstName: string;
   lastName: string;
@@ -17,6 +48,7 @@ interface AttendeeDetail {
 
 interface CreatePaymentIntentBody {
   spaceEventId: string;
+  tenantId?: string; // used to resolve connected account server-side
   type: "ticket" | "donation";
   amount: number; // dollars — converted to cents here
   currency?: string;
@@ -39,6 +71,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     const body: CreatePaymentIntentBody = await req.json();
     const {
       spaceEventId,
+      tenantId,
       type,
       amount,
       currency = "usd",
@@ -60,6 +93,11 @@ export async function POST(req: Request): Promise<NextResponse> {
 
     const amountInCents = Math.round(amount * 100);
 
+    // Resolve connected account: explicit param > server-side lookup by tenantId
+    const connectedAccountId =
+      stripeConnectedAccountId ||
+      (tenantId ? await resolveConnectedAccount(tenantId) : null);
+
     // Build metadata for webhook handler
     const metadata: Record<string, string> = {
       spaceEventId,
@@ -67,6 +105,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       attendeeName,
       attendeeEmail,
     };
+    if (tenantId) metadata.tenantId = tenantId;
 
     if (ticketTierId) metadata.ticketTierId = ticketTierId;
     if (donorMessage) metadata.donorMessage = donorMessage;
@@ -82,14 +121,16 @@ export async function POST(req: Request): Promise<NextResponse> {
       automatic_payment_methods: { enabled: true },
     };
 
-    if (stripeConnectedAccountId) {
+    if (connectedAccountId) {
       // Stripe Connect: money goes to tenant, BigTopa takes platform fee
-      // STRIPE_PLATFORM_FEE_PERCENT env var (0-100) — will be driven by plan tiers later
-      const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "3") / 100;
-      params.transfer_data = { destination: stripeConnectedAccountId };
+      const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "0") / 100;
+      console.log(`[Connect] Creating PI with transfer_data.destination=${connectedAccountId}, fee=${feePercent * 100}%`);
+      params.transfer_data = { destination: connectedAccountId };
       if (feePercent > 0) {
         params.application_fee_amount = Math.round(amountInCents * feePercent);
       }
+    } else {
+      console.log("[Connect] No connected account — payment goes to platform only");
     }
 
     const paymentIntent = await getStripe().paymentIntents.create(params);

@@ -82,9 +82,14 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   const title = `${event.name} | BigTopa`;
   const description = event.tagline || `Join ${event.name} on BigTopa`;
 
+  // Tenant logo follows known S3 pattern: {IMAGE_DOMAIN}/{tenantSlug}/logo
+  const imageDomain = process.env.NEXT_PUBLIC_IMAGE_DOMAIN || "";
+  const tenantLogoUrl = `${imageDomain}/${params.tenant}/logo`;
+
   return {
     title,
     description,
+    icons: { icon: tenantLogoUrl },
     openGraph: {
       title: event.name,
       description,

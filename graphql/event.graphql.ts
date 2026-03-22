@@ -225,8 +225,8 @@ export const CREATE_PAYMENT_INTENT = gql`
 `;
 
 export const CONFIRM_EVENT_ACCESS = gql`
-  mutation ConfirmEventAccess($input: ConfirmEventAccessInput!) {
-    confirmEventAccess(input: $input) {
+  mutation ConfirmEventAccessGlobal($input: ConfirmEventAccessInput!) {
+    confirmEventAccessGlobal(input: $input) {
       granted
       ticketCode
       eventId

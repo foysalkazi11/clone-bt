@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { useSearchParams } from "next/navigation";
 import { GET_TENANT, EDIT_TENANT } from "@graphql/tenant.graphql";
+import { useTenant } from "context/Tenant.context";
 
 export type ConnectStatus =
   | "not_connected"
@@ -37,6 +38,7 @@ export const useStripeConnect = (
   tenantId: string,
   returnPath: string,
 ): UseStripeConnectReturn => {
+  const { name: tenantName } = useTenant();
   const searchParams = useSearchParams();
 
   const [state, setState] = useState<StripeConnectState>({
@@ -203,6 +205,8 @@ export const useStripeConnect = (
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tenantId,
+          tenantName: tenantName || undefined,
+          stripeAccountId: state.stripeAccountId || undefined,
           returnPath,
         }),
       });
@@ -226,6 +230,8 @@ export const useStripeConnect = (
     }
   }, [
     tenantId,
+    tenantName,
+    state.stripeAccountId,
     returnPath,
   ]);
 

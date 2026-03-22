@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { faSackDollar } from "@fortawesome/pro-light-svg-icons";
 import { faPlus } from "@fortawesome/pro-light-svg-icons";
 import SettingPageWrapper from "@atomic/organism/Wrapper/SettingPageWrapper.component";
@@ -14,14 +14,86 @@ import { faTrash, faPen } from "@fortawesome/pro-solid-svg-icons";
 import { saveEventConfig } from "utils/eventConfig";
 import { useTenant } from "context/Tenant.context";
 import { usePathname } from "next/navigation";
-import { useQuery } from "@apollo/client";
+import { useQuery, useApolloClient } from "@apollo/client";
 import { GET_TENANT } from "@graphql/tenant.graphql";
+import { GET_ALL_SPACE_EVENTS } from "@graphql/event.graphql";
+import { GET_MY_SPACES } from "@graphql/space.graphql";
 import useStripeConnect from "hooks/api/useStripeConnect";
 import type { ConnectStatus } from "hooks/api/useStripeConnect";
 import styles from "./page.module.scss";
 
 const EventTabs = ["Tickets", "Donations"] as const;
 const HubTabs = ["Payment", "Revenue"] as const;
+
+// --- Sortable Transaction Table ---
+
+type SortField = "attendeeName" | "attendeeEmail" | "type" | "amount" | "created";
+type SortDir = "asc" | "desc";
+
+interface Transaction {
+  id: string;
+  amount: number;
+  currency?: string;
+  created: string;
+  type: string;
+  attendeeName: string;
+  attendeeEmail: string;
+  ticketTierName?: string;
+  donorMessage?: string;
+}
+
+const SORT_LABELS: Record<SortField, string> = {
+  attendeeName: "Name",
+  attendeeEmail: "Email",
+  type: "Type",
+  amount: "Amount",
+  created: "Date",
+};
+
+function useSortedTransactions(transactions: Transaction[], search: string, sortField: SortField, sortDir: SortDir): Transaction[] {
+  return useMemo(() => {
+    let filtered = transactions;
+    if (search) {
+      const q = search.toLowerCase();
+      filtered = transactions.filter(
+        (tx) =>
+          tx.attendeeName?.toLowerCase().includes(q) ||
+          tx.attendeeEmail?.toLowerCase().includes(q),
+      );
+    }
+    return [...filtered].sort((a, b) => {
+      let cmp = 0;
+      if (sortField === "amount") {
+        cmp = a.amount - b.amount;
+      } else if (sortField === "created") {
+        cmp = new Date(a.created).getTime() - new Date(b.created).getTime();
+      } else {
+        const aVal = (a[sortField] ?? "").toLowerCase();
+        const bVal = (b[sortField] ?? "").toLowerCase();
+        cmp = aVal.localeCompare(bVal);
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+  }, [transactions, search, sortField, sortDir]);
+}
+
+const SortHeader = ({ field, label, current, dir, onSort }: {
+  field: SortField;
+  label: string;
+  current: SortField;
+  dir: SortDir;
+  onSort: (f: SortField) => void;
+}): React.ReactElement => (
+  <span
+    onClick={() => onSort(field)}
+    style={{ cursor: "pointer", userSelect: "none", display: "flex", alignItems: "center", gap: "4px" }}
+  >
+    {label}
+    {current === field && (
+      <span style={{ fontSize: "10px" }}>{dir === "asc" ? "\u25B2" : "\u25BC"}</span>
+    )}
+  </span>
+);
 
 interface TicketTier {
   id: string;
@@ -343,7 +415,7 @@ const StripeConnectCard = (): React.ReactElement => {
 // --- Platform Fee Info ---
 
 const PlatformFeeInfo = (): React.ReactElement => {
-  const feePercent = parseFloat(process.env.NEXT_PUBLIC_STRIPE_PLATFORM_FEE_PERCENT || "3");
+  const feePercent = parseFloat(process.env.NEXT_PUBLIC_STRIPE_PLATFORM_FEE_PERCENT || "0");
   const stripeFixed = 0.30;
   const stripePercent = 2.9;
   const netOnHundred = (100 - (100 * feePercent / 100) - (100 * stripePercent / 100) - stripeFixed).toFixed(0);
@@ -406,9 +478,22 @@ interface HubRevenueData {
 
 const RevenueTab = (): React.ReactElement => {
   const { id: tenantId } = useTenant();
+  const client = useApolloClient();
   const [data, setData] = useState<HubRevenueData | null>(null);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState<RevenueType | "all">("all");
+  const [search, setSearch] = useState("");
+  const [sortField, setSortField] = useState<SortField>("created");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  const handleSort = (field: SortField): void => {
+    if (sortField === field) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortField(field);
+      setSortDir("asc");
+    }
+  };
 
   // Read stripe account from tenant record via GraphQL
   const { data: tenantData } = useQuery(GET_TENANT, {
@@ -416,24 +501,77 @@ const RevenueTab = (): React.ReactElement => {
     skip: !tenantId,
   });
 
+  // Get all spaces for this user — used to build event ID list
+  const { data: spacesData } = useQuery(GET_MY_SPACES);
+
   useEffect(() => {
     const tenant = tenantData?.getATenantByTenantId;
     const accountId = tenant?.stripeAccountId;
 
-    if (!tenantData) return; // Still loading tenant query
+    if (!tenantData || !spacesData) return; // Still loading
     if (!accountId) {
       setLoading(false);
       return;
     }
 
-    fetch(`/api/stripe/revenue?accountId=${accountId}`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (!json.error) setData(json);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, [tenantData]);
+    // Build event IDs from all spaces: slug variants + actual event _ids
+    const fetchRevenue = async (): Promise<void> => {
+      const idSet = new Set<string>();
+      const spaces = spacesData.getMySpaces ?? [];
+      const year = new Date().getFullYear();
+
+      for (const space of spaces) {
+        // Add slug variants (catches mock/localStorage-based payments)
+        const slug = space.slug || space._id;
+        if (slug) {
+          idSet.add(slug);
+          idSet.add(`${slug}-${year}`);
+        }
+
+        // Query events for this space to get actual _ids
+        // (catches GraphQL-originated payments that use event _id)
+        try {
+          const { data: evData } = await client.query({
+            query: GET_ALL_SPACE_EVENTS,
+            variables: { spaceId: space._id },
+          });
+          for (const ev of evData?.getAllSpaceEventsForASpace ?? []) {
+            if (ev._id) idSet.add(ev._id);
+          }
+        } catch {
+          // Space may not have events — continue
+        }
+      }
+
+      const eventIdsParam = idSet.size > 0
+        ? `&eventIds=${Array.from(idSet).join(",")}`
+        : "";
+
+      const res = await fetch(
+        `/api/stripe/revenue?accountId=${accountId}&tenantId=${encodeURIComponent(tenantId)}${eventIdsParam}`,
+      );
+      const json = await res.json();
+      if (!json.error) setData(json);
+      setLoading(false);
+    };
+
+    fetchRevenue().catch(() => setLoading(false));
+  }, [tenantData, spacesData, tenantId, client]);
+
+  // Hooks must be called unconditionally — compute before early returns
+  const typeFiltered = (data?.recentTransactions ?? []).filter((tx) =>
+    filterType === "all" ? true : tx.type === filterType,
+  );
+  const hubTxMapped: Transaction[] = typeFiltered.map((tx) => ({
+    id: tx.id,
+    amount: tx.amount,
+    currency: tx.currency,
+    created: tx.created,
+    type: tx.type,
+    attendeeName: tx.attendeeName || "Anonymous",
+    attendeeEmail: tx.attendeeEmail || "",
+  }));
+  const filteredTransactions = useSortedTransactions(hubTxMapped, search, sortField, sortDir);
 
   if (loading) {
     return (
@@ -466,10 +604,6 @@ const RevenueTab = (): React.ReactElement => {
       </div>
     );
   }
-
-  const filteredTransactions = data.recentTransactions.filter((tx) =>
-    filterType === "all" ? true : tx.type === filterType,
-  );
 
   // Determine which type filters to show (only those with data)
   const activeTypes: Array<RevenueType | "all"> = ["all"];
@@ -504,6 +638,12 @@ const RevenueTab = (): React.ReactElement => {
             </div>
             <div className={styles.revenueSummary__label}>Donations ({data.donationCount})</div>
           </div>
+          <div className={styles.revenueSummary__card}>
+            <div className={styles.revenueSummary__value}>
+              ${data.shopRevenue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </div>
+            <div className={styles.revenueSummary__label}>Shop ({data.shopCount})</div>
+          </div>
         </div>
 
         {/* Transactions */}
@@ -526,22 +666,28 @@ const RevenueTab = (): React.ReactElement => {
             )}
           </div>
 
+          <input
+            type="text"
+            placeholder="Search by name or email..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className={styles.txSearch}
+          />
+
           {filteredTransactions.length > 0 ? (
             <div className={styles.txTable}>
               <div className={`${styles.txTable__row} ${styles["txTable__row--header"]}`}>
-                <span>Name</span>
-                <span>Email</span>
-                <span>Type</span>
-                <span>Amount</span>
-                <span>Date</span>
+                {(["attendeeName", "attendeeEmail", "type", "amount", "created"] as SortField[]).map((f) => (
+                  <SortHeader key={f} field={f} label={SORT_LABELS[f]} current={sortField} dir={sortDir} onSort={handleSort} />
+                ))}
               </div>
               {filteredTransactions.map((tx) => (
                 <div key={tx.id} className={styles.txTable__row}>
-                  <span className={styles.txTable__name}>{tx.attendeeName || "Anonymous"}</span>
-                  <span className={styles.txTable__email}>{tx.attendeeEmail || ""}</span>
+                  <span className={styles.txTable__name}>{tx.attendeeName}</span>
+                  <span className={styles.txTable__email}>{tx.attendeeEmail}</span>
                   <span>
                     <span className={`${styles.txTable__typeBadge} ${tx.type === "donation" ? styles["txTable__typeBadge--donation"] : styles["txTable__typeBadge--ticket"]}`}>
-                      {TYPE_LABELS[tx.type] || tx.type}
+                      {TYPE_LABELS[tx.type as RevenueType] || tx.type}
                     </span>
                   </span>
                   <span className={styles.txTable__amount}>${tx.amount.toFixed(2)}</span>
@@ -590,6 +736,18 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
   const [data, setData] = useState<EventRevenueData | null>(null);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState<"all" | "ticket" | "donation">("all");
+  const [search, setSearch] = useState("");
+  const [sortField, setSortField] = useState<SortField>("created");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  const handleSort = (field: SortField): void => {
+    if (sortField === field) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortField(field);
+      setSortDir("asc");
+    }
+  };
 
   useEffect(() => {
     if (!spaceId) {
@@ -606,6 +764,18 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
       .catch(() => setLoading(false));
   }, [spaceId]);
 
+  // Hooks must be called unconditionally — compute before early returns
+  const revenue = data?.totalRevenue ?? 0;
+  const ticketRev = data?.ticketRevenue ?? 0;
+  const donationRev = data?.donationRevenue ?? 0;
+  const ticketCount = data?.ticketCount ?? 0;
+  const donationCount = data?.donationCount ?? 0;
+
+  const typeFiltered = (data?.transactions ?? []).filter((tx) =>
+    filterType === "all" ? true : tx.type === filterType,
+  );
+  const filteredTransactions = useSortedTransactions(typeFiltered, search, sortField, sortDir);
+
   if (loading) {
     return (
       <div className={styles.connectCard__loading}>
@@ -614,16 +784,6 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
       </div>
     );
   }
-
-  const revenue = data?.totalRevenue ?? 0;
-  const ticketRev = data?.ticketRevenue ?? 0;
-  const donationRev = data?.donationRevenue ?? 0;
-  const ticketCount = data?.ticketCount ?? 0;
-  const donationCount = data?.donationCount ?? 0;
-
-  const filteredTransactions = (data?.transactions ?? []).filter((tx) =>
-    filterType === "all" ? true : tx.type === filterType,
-  );
 
   return (
     <>
@@ -674,14 +834,20 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
           </div>
         </div>
 
+        <input
+          type="text"
+          placeholder="Search by name or email..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className={styles.txSearch}
+        />
+
         {filteredTransactions.length > 0 ? (
           <div className={styles.txTable}>
             <div className={`${styles.txTable__row} ${styles["txTable__row--header"]}`}>
-              <span>Name</span>
-              <span>Email</span>
-              <span>Type</span>
-              <span>Amount</span>
-              <span>Date</span>
+              {(["attendeeName", "attendeeEmail", "type", "amount", "created"] as SortField[]).map((f) => (
+                <SortHeader key={f} field={f} label={SORT_LABELS[f]} current={sortField} dir={sortDir} onSort={handleSort} />
+              ))}
             </div>
             {filteredTransactions.map((tx) => (
               <div key={tx.id} className={styles.txTable__row}>
@@ -762,6 +928,13 @@ const SpaceMonetize = (): React.ReactElement => {
   const [showDonorAmounts, setShowDonorAmounts] = useState(true);
   const [donationsEnabled, setDonationsEnabled] = useState(true);
   const [donorMessages, setDonorMessages] = useState(true);
+
+  // Query events for this space — needed to build comprehensive event ID list
+  // for the revenue search (payments may use _id, slug, or slug-with-year)
+  const { data: eventsData } = useQuery(GET_ALL_SPACE_EVENTS, {
+    variables: { spaceId: space._id },
+    skip: !isEventSpace,
+  });
 
   // Save monetize config to localStorage for landing page bridge
   useEffect(() => {
@@ -900,11 +1073,19 @@ const SpaceMonetize = (): React.ReactElement => {
   }
 
   // Event spaces: revenue dashboard
-  // Pass both slug and slug-with-year so the API finds payments regardless
-  // of which ID format was used in Stripe metadata
+  // Build comprehensive ID list — payments may have been created with:
+  //   - slug (e.g. "meeks-reunion") — from mock/localStorage events
+  //   - slug-with-year (e.g. "meeks-reunion-2026") — from mock data
+  //   - event _id (e.g. "69bcd87e50373e66c10519ac") — from GraphQL events
   const slug = space.slug || space._id;
   const year = new Date().getFullYear();
-  const eventIds = `${slug},${slug}-${year}`;
+  const idSet = new Set([slug, `${slug}-${year}`]);
+  // Add actual event _ids from GraphQL
+  const spaceEvents = eventsData?.getAllSpaceEventsForASpace ?? [];
+  for (const ev of spaceEvents) {
+    if (ev._id) idSet.add(ev._id);
+  }
+  const eventIds = Array.from(idSet).join(",");
 
   return (
     <SettingPageWrapper

@@ -11,6 +11,7 @@ const getStripe = (): Stripe => {
 
 interface ConnectOnboardingBody {
   tenantId: string;
+  tenantName?: string; // used for business_profile on new accounts
   stripeAccountId?: string; // existing account — resume onboarding
   returnPath: string; // e.g. "/meeks-family/meeks-reunion/main/settings/monetize"
 }
@@ -28,7 +29,7 @@ interface ConnectOnboardingBody {
 export async function POST(req: Request): Promise<NextResponse> {
   try {
     const body: ConnectOnboardingBody = await req.json();
-    const { tenantId, stripeAccountId, returnPath } = body;
+    const { tenantId, tenantName, stripeAccountId, returnPath } = body;
 
     if (!tenantId || !returnPath) {
       return NextResponse.json(
@@ -51,6 +52,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       const account = await getStripe().accounts.create({
         type: "express",
         metadata: { tenantId },
+        ...(tenantName ? { business_profile: { name: tenantName } } : {}),
       });
       accountId = account.id;
     }
