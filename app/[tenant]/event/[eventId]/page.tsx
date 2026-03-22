@@ -8,7 +8,6 @@ import { HttpLink } from "@apollo/client";
 import { ApolloClient, InMemoryCache } from "@apollo/experimental-nextjs-app-support";
 import cache from "@graphql/cache";
 import { GET_SPACE_EVENT_GLOBAL, GET_SPACE_EVENT_BY_SLUG_GLOBAL } from "@graphql/event.graphql";
-import { GET_TENANT_META_INFO } from "@graphql/tenant.graphql";
 import { mapSpaceEventToEventData } from "utils/events/mapSpaceEvent";
 import { getEventData } from "data/events/meeks-reunion";
 import type { EventData } from "data/events/types";
@@ -75,35 +74,22 @@ async function fetchEvent(eventId: string): Promise<EventData | null> {
   return getEventData(eventId) ?? null;
 }
 
-/** Fetch tenant logo for favicon */
-async function fetchTenantLogo(tenantSlug: string): Promise<string | null> {
-  try {
-    const client = getPublicClient();
-    const { data } = await client.query({
-      query: GET_TENANT_META_INFO,
-      variables: { tenantId: tenantSlug },
-    });
-    return data?.getATenantByTenantIdGlobal?.logo || null;
-  } catch {
-    return null;
-  }
-}
-
 /** SEO metadata for social sharing and search engines */
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
-  const [event, tenantLogo] = await Promise.all([
-    fetchEvent(params.eventId),
-    fetchTenantLogo(params.tenant),
-  ]);
+  const event = await fetchEvent(params.eventId);
   if (!event) return { title: "Event Not Found" };
 
   const title = `${event.name} | BigTopa`;
   const description = event.tagline || `Join ${event.name} on BigTopa`;
 
+  // Tenant logo follows known S3 pattern: {IMAGE_DOMAIN}/{tenantSlug}/logo
+  const imageDomain = process.env.NEXT_PUBLIC_IMAGE_DOMAIN || "";
+  const tenantLogoUrl = `${imageDomain}/${params.tenant}/logo`;
+
   return {
     title,
     description,
-    ...(tenantLogo ? { icons: { icon: tenantLogo } } : {}),
+    icons: { icon: tenantLogoUrl },
     openGraph: {
       title: event.name,
       description,
