@@ -83,9 +83,13 @@ export async function POST(req: Request): Promise<NextResponse> {
     };
 
     if (stripeConnectedAccountId) {
-      // Stripe Connect: money goes to tenant, BigTopa takes 3% platform fee
+      // Stripe Connect: money goes to tenant, BigTopa takes platform fee
+      // STRIPE_PLATFORM_FEE_PERCENT env var (0-100) — will be driven by plan tiers later
+      const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "3") / 100;
       params.transfer_data = { destination: stripeConnectedAccountId };
-      params.application_fee_amount = Math.round(amountInCents * 0.03);
+      if (feePercent > 0) {
+        params.application_fee_amount = Math.round(amountInCents * feePercent);
+      }
     }
 
     const paymentIntent = await getStripe().paymentIntents.create(params);
