@@ -8,30 +8,24 @@ const getStripe = (): Stripe => {
 };
 
 /**
- * Resolve the tenant's Stripe Connect account server-side via GraphQL.
- * Uses API_KEY auth so it works for unauthenticated (public landing page) requests.
+ * Resolve the tenant's Stripe Connect account server-side via Stripe API.
+ * Lists connected accounts and finds the one with matching tenantId metadata.
+ * Works without any auth — purely server-side Stripe API call.
  */
 async function resolveConnectedAccount(tenantId: string): Promise<string | null> {
-  const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
-  const apiKey = process.env.APPSYNC_API_KEY || process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
-  if (!endpoint || !apiKey || !tenantId) return null;
+  if (!tenantId) return null;
 
   try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        query: `query GetTenantStripe($tenantId: String!) { getATenantByTenantIdGlobal(tenantId: $tenantId) { stripeAccountId stripeChargesEnabled } }`,
-        variables: { tenantId },
-      }),
-    });
-    const json = await res.json();
-    const tenant = json?.data?.getATenantByTenantIdGlobal;
-    if (tenant?.stripeChargesEnabled && tenant?.stripeAccountId) {
-      return tenant.stripeAccountId;
+    // Stripe stores tenantId in account metadata during onboarding
+    // (see connect-onboarding route: metadata: { tenantId })
+    const accounts = await getStripe().accounts.list({ limit: 100 });
+    for (const acct of accounts.data) {
+      if (
+        acct.metadata?.tenantId === tenantId &&
+        acct.charges_enabled
+      ) {
+        return acct.id;
+      }
     }
   } catch {
     // Non-critical — payment still works, just goes to platform
