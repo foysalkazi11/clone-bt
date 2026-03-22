@@ -8,15 +8,14 @@ const getStripe = (): Stripe => {
 };
 
 /**
- * GET /api/stripe/revenue?accountId=acct_xxx
+ * GET /api/stripe/revenue?accountId=acct_xxx&tenantId=xxx&eventIds=id1,id2,id3
  *
- * Returns revenue summary for a tenant.
+ * Returns revenue summary scoped to a single tenant.
  *
- * Two-pronged approach:
- * 1. Search ALL succeeded PaymentIntents with spaceEventId metadata
- *    (catches payments made before Connect was set up)
- * 2. List transfers to the connected account
- *    (catches Connect-routed payments whose metadata may differ)
+ * Scoping strategy:
+ * 1. eventIds — search PaymentIntents by spaceEventId metadata (most reliable)
+ * 2. transfers to connected account (catches Connect-routed payments)
+ * 3. metadata.tenantId match (for future payments that store tenantId)
  *
  * Results are de-duplicated by PaymentIntent ID.
  */
@@ -24,79 +23,96 @@ export async function GET(req: Request): Promise<NextResponse> {
   try {
     const { searchParams } = new URL(req.url);
     const accountId = searchParams.get("accountId");
+    const tenantId = searchParams.get("tenantId");
+    const eventIdsParam = searchParams.get("eventIds");
 
-    if (!accountId) {
+    if (!accountId && !eventIdsParam) {
       return NextResponse.json(
-        { error: "Missing accountId" },
+        { error: "Missing accountId or eventIds" },
         { status: 400 },
       );
     }
 
     const succeeded = new Map<string, Stripe.PaymentIntent>();
 
-    // Prong 1: List all recent PaymentIntents and filter to succeeded ones
-    // with event metadata. This finds payments regardless of Connect status.
-    try {
-      let hasMore = true;
-      let startingAfter: string | undefined;
-      while (hasMore && succeeded.size < 200) {
-        const params: Stripe.PaymentIntentListParams = { limit: 100 };
-        if (startingAfter) params.starting_after = startingAfter;
-        const list = await getStripe().paymentIntents.list(params);
-        for (const pi of list.data) {
-          if (pi.status === "succeeded" && pi.metadata.spaceEventId) {
+    // Prong 1: Search by event IDs (most reliable — works for all payments)
+    if (eventIdsParam) {
+      const eventIds = eventIdsParam.split(",").map((id) => id.trim()).filter(Boolean);
+      for (const eventId of eventIds) {
+        try {
+          const result = await getStripe().paymentIntents.search({
+            query: `metadata["spaceEventId"]:"${eventId}" AND status:"succeeded"`,
+            limit: 100,
+          });
+          for (const pi of result.data) {
             succeeded.set(pi.id, pi);
           }
-        }
-        hasMore = list.has_more;
-        if (list.data.length > 0) {
-          startingAfter = list.data[list.data.length - 1].id;
+        } catch {
+          // Search may fail for some IDs — continue with others
         }
       }
-    } catch (err) {
-      console.error("PaymentIntent list failed:", err);
     }
 
-    // Prong 2: List transfers to this connected account (for Connect payments)
-    try {
-      const transfers = await getStripe().transfers.list({
-        destination: accountId,
-        limit: 100,
-      });
+    // Prong 2: List transfers to connected account (catches Connect payments)
+    if (accountId) {
+      try {
+        const transfers = await getStripe().transfers.list({
+          destination: accountId,
+          limit: 100,
+        });
 
-      const chargeIds: string[] = [];
-      for (const transfer of transfers.data) {
-        if (transfer.source_transaction) {
-          chargeIds.push(transfer.source_transaction as string);
+        const chargeIds: string[] = [];
+        for (const transfer of transfers.data) {
+          if (transfer.source_transaction) {
+            chargeIds.push(transfer.source_transaction as string);
+          }
         }
-      }
 
-      const batchSize = 10;
-      for (let i = 0; i < chargeIds.length; i += batchSize) {
-        const batch = chargeIds.slice(i, i + batchSize);
-        const results = await Promise.all(
-          batch.map((chargeId) =>
-            getStripe()
-              .charges.retrieve(chargeId, { expand: ["payment_intent"] })
-              .catch(() => null),
-          ),
-        );
-        for (const charge of results) {
-          if (!charge) continue;
-          const pi = charge.payment_intent as Stripe.PaymentIntent | null;
-          if (pi && pi.status === "succeeded") {
+        const batchSize = 10;
+        for (let i = 0; i < chargeIds.length; i += batchSize) {
+          const batch = chargeIds.slice(i, i + batchSize);
+          const results = await Promise.all(
+            batch.map((chargeId) =>
+              getStripe()
+                .charges.retrieve(chargeId, { expand: ["payment_intent"] })
+                .catch(() => null),
+            ),
+          );
+          for (const charge of results) {
+            if (!charge) continue;
+            const pi = charge.payment_intent as Stripe.PaymentIntent | null;
+            if (pi && pi.status === "succeeded") {
+              succeeded.set(pi.id, pi);
+            }
+          }
+        }
+      } catch {
+        // Transfers may fail if account is not fully active yet
+      }
+    }
+
+    // Prong 3: Check for tenantId metadata match (future payments)
+    if (tenantId && succeeded.size === 0) {
+      try {
+        const list = await getStripe().paymentIntents.list({ limit: 100 });
+        for (const pi of list.data) {
+          if (
+            pi.status === "succeeded" &&
+            pi.metadata.spaceEventId &&
+            pi.metadata.tenantId === tenantId
+          ) {
             succeeded.set(pi.id, pi);
           }
         }
+      } catch {
+        // Non-critical fallback
       }
-    } catch {
-      // Transfers may fail if account is not fully active yet
     }
 
     const allPIs = Array.from(succeeded.values());
     const totalRevenue = allPIs.reduce((sum, pi) => sum + pi.amount, 0);
 
-    // Group by type — count ALL PIs, not just sliced ones
+    // Group by type
     let ticketRevenue = 0;
     let donationRevenue = 0;
     let shopRevenue = 0;

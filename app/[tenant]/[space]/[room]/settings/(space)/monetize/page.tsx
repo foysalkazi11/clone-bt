@@ -16,7 +16,7 @@ import { useTenant } from "context/Tenant.context";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@apollo/client";
 import { GET_TENANT } from "@graphql/tenant.graphql";
-import { GET_ALL_SPACE_EVENTS } from "@graphql/event.graphql";
+import { GET_ALL_SPACE_EVENTS, GET_MY_SPACE_EVENTS } from "@graphql/event.graphql";
 import useStripeConnect from "hooks/api/useStripeConnect";
 import type { ConnectStatus } from "hooks/api/useStripeConnect";
 import styles from "./page.module.scss";
@@ -499,6 +499,9 @@ const RevenueTab = (): React.ReactElement => {
     skip: !tenantId,
   });
 
+  // Get all events for this user — needed to scope revenue to this tenant's events
+  const { data: myEventsData } = useQuery(GET_MY_SPACE_EVENTS);
+
   useEffect(() => {
     const tenant = tenantData?.getATenantByTenantId;
     const accountId = tenant?.stripeAccountId;
@@ -509,14 +512,24 @@ const RevenueTab = (): React.ReactElement => {
       return;
     }
 
-    fetch(`/api/stripe/revenue?accountId=${accountId}`)
+    // Build event ID list from all the tenant's events
+    const idSet = new Set<string>();
+    const events = myEventsData?.getMySpaceEvents ?? [];
+    for (const ev of events) {
+      if (ev._id) idSet.add(ev._id);
+    }
+    const eventIdsParam = idSet.size > 0
+      ? `&eventIds=${Array.from(idSet).join(",")}`
+      : "";
+
+    fetch(`/api/stripe/revenue?accountId=${accountId}&tenantId=${encodeURIComponent(tenantId)}${eventIdsParam}`)
       .then((res) => res.json())
       .then((json) => {
         if (!json.error) setData(json);
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [tenantData]);
+  }, [tenantData, myEventsData, tenantId]);
 
   // Hooks must be called unconditionally — compute before early returns
   const typeFiltered = (data?.recentTransactions ?? []).filter((tx) =>

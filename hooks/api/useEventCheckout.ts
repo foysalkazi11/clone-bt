@@ -5,8 +5,6 @@ import { useMutation, useQuery } from "@apollo/client";
 import {
   CREATE_PAYMENT_INTENT,
   CONFIRM_EVENT_ACCESS,
-  REGISTER_FOR_EVENT_GLOBAL,
-  DONATE_TO_EVENT_GLOBAL,
 } from "@graphql/event.graphql";
 import { GET_TENANT } from "@graphql/tenant.graphql";
 import { useTenant } from "context/Tenant.context";
@@ -77,8 +75,6 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
   const [error, setError] = useState<string | null>(null);
   const [createPaymentIntentGql] = useMutation(CREATE_PAYMENT_INTENT);
   const [confirmEventAccess] = useMutation(CONFIRM_EVENT_ACCESS);
-  const [registerForEvent] = useMutation(REGISTER_FOR_EVENT_GLOBAL);
-  const [donateToEvent] = useMutation(DONATE_TO_EVENT_GLOBAL);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -164,38 +160,8 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
 
         const result = data.confirmEventAccess as AccessResult;
 
-        // Persist registration or donation to MongoDB via GraphQL
-        try {
-          if (checkoutInput.type === "donation") {
-            await donateToEvent({
-              variables: {
-                input: {
-                  eventId: checkoutInput.spaceEventId,
-                  name: checkoutInput.attendeeName,
-                  amount: checkoutInput.amount,
-                  message: checkoutInput.donorMessage,
-                  paymentIntentId,
-                },
-              },
-            });
-          } else {
-            await registerForEvent({
-              variables: {
-                input: {
-                  eventId: checkoutInput.spaceEventId,
-                  name: checkoutInput.attendeeName,
-                  email: checkoutInput.attendeeEmail,
-                  ticketType: checkoutInput.ticketTierName || checkoutInput.ticketTierId,
-                  paymentIntentId,
-                  formData: checkoutInput.formData,
-                },
-              },
-            });
-          }
-        } catch {
-          // Persistence failed but payment succeeded — don't block the user
-          console.warn("Payment succeeded but backend persistence failed — will reconcile via webhook");
-        }
+        // confirmEventAccess handles everything: payment verification,
+        // record creation, and confirmation email. No additional calls needed.
 
         return result;
       } catch {
@@ -219,7 +185,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
         setLoading(false);
       }
     },
-    [confirmEventAccess, registerForEvent, donateToEvent],
+    [confirmEventAccess],
   );
 
   return { initiateCheckout, confirmAccess, loading, error, clearError };
