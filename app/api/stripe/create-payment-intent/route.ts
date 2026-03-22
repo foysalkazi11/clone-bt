@@ -13,22 +13,27 @@ const getStripe = (): Stripe => {
  * Works without any auth — purely server-side Stripe API call.
  */
 async function resolveConnectedAccount(tenantId: string): Promise<string | null> {
-  if (!tenantId) return null;
+  if (!tenantId) {
+    console.warn("[Connect] resolveConnectedAccount called with empty tenantId");
+    return null;
+  }
 
   try {
-    // Stripe stores tenantId in account metadata during onboarding
-    // (see connect-onboarding route: metadata: { tenantId })
     const accounts = await getStripe().accounts.list({ limit: 100 });
+    console.log(`[Connect] Looking for tenantId="${tenantId}" among ${accounts.data.length} accounts`);
     for (const acct of accounts.data) {
+      console.log(`[Connect]   ${acct.id}: metadata.tenantId="${acct.metadata?.tenantId}", charges_enabled=${acct.charges_enabled}`);
       if (
         acct.metadata?.tenantId === tenantId &&
         acct.charges_enabled
       ) {
+        console.log(`[Connect] Matched → ${acct.id}`);
         return acct.id;
       }
     }
-  } catch {
-    // Non-critical — payment still works, just goes to platform
+    console.warn(`[Connect] No matching account found for tenantId="${tenantId}"`);
+  } catch (err) {
+    console.error("[Connect] accounts.list failed:", err);
   }
   return null;
 }
@@ -118,12 +123,14 @@ export async function POST(req: Request): Promise<NextResponse> {
 
     if (connectedAccountId) {
       // Stripe Connect: money goes to tenant, BigTopa takes platform fee
-      // STRIPE_PLATFORM_FEE_PERCENT env var (0-100) — will be driven by plan tiers later
-      const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "3") / 100;
+      const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "0") / 100;
+      console.log(`[Connect] Creating PI with transfer_data.destination=${connectedAccountId}, fee=${feePercent * 100}%`);
       params.transfer_data = { destination: connectedAccountId };
       if (feePercent > 0) {
         params.application_fee_amount = Math.round(amountInCents * feePercent);
       }
+    } else {
+      console.log("[Connect] No connected account — payment goes to platform only");
     }
 
     const paymentIntent = await getStripe().paymentIntents.create(params);

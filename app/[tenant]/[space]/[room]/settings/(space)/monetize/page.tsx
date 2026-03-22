@@ -415,7 +415,7 @@ const StripeConnectCard = (): React.ReactElement => {
 // --- Platform Fee Info ---
 
 const PlatformFeeInfo = (): React.ReactElement => {
-  const feePercent = parseFloat(process.env.NEXT_PUBLIC_STRIPE_PLATFORM_FEE_PERCENT || "3");
+  const feePercent = parseFloat(process.env.NEXT_PUBLIC_STRIPE_PLATFORM_FEE_PERCENT || "0");
   const stripeFixed = 0.30;
   const stripePercent = 2.9;
   const netOnHundred = (100 - (100 * feePercent / 100) - (100 * stripePercent / 100) - stripeFixed).toFixed(0);
