@@ -342,27 +342,34 @@ const StripeConnectCard = (): React.ReactElement => {
 
 // --- Platform Fee Info ---
 
-const PlatformFeeInfo = (): React.ReactElement => (
-  <div className={styles.feeInfo}>
-    <h4 className={styles.feeInfo__title}>Platform Fees</h4>
-    <p className={styles.feeInfo__desc}>
-      BigTopa applies a small platform fee on each transaction to maintain the service.
-    </p>
-    <div className={styles.feeInfo__grid}>
-      <div className={styles.feeInfo__item}>
-        <span className={styles.feeInfo__rate}>3%</span>
-        <span className={styles.feeInfo__label}>Platform Fee</span>
+const PlatformFeeInfo = (): React.ReactElement => {
+  const feePercent = parseFloat(process.env.NEXT_PUBLIC_STRIPE_PLATFORM_FEE_PERCENT || "3");
+  const stripeFixed = 0.30;
+  const stripePercent = 2.9;
+  const netOnHundred = (100 - (100 * feePercent / 100) - (100 * stripePercent / 100) - stripeFixed).toFixed(0);
+
+  return (
+    <div className={styles.feeInfo}>
+      <h4 className={styles.feeInfo__title}>Platform Fees</h4>
+      <p className={styles.feeInfo__desc}>
+        BigTopa applies a small platform fee on each transaction to maintain the service.
+      </p>
+      <div className={styles.feeInfo__grid}>
+        <div className={styles.feeInfo__item}>
+          <span className={styles.feeInfo__rate}>{feePercent}%</span>
+          <span className={styles.feeInfo__label}>Platform Fee</span>
+        </div>
+        <div className={styles.feeInfo__item}>
+          <span className={styles.feeInfo__rate}>2.9% + 30¢</span>
+          <span className={styles.feeInfo__label}>Stripe Processing</span>
+        </div>
       </div>
-      <div className={styles.feeInfo__item}>
-        <span className={styles.feeInfo__rate}>2.9% + 30¢</span>
-        <span className={styles.feeInfo__label}>Stripe Processing</span>
-      </div>
+      <p className={styles.feeInfo__example}>
+        Example: On a $100 ticket, you receive ~${netOnHundred}.
+      </p>
     </div>
-    <p className={styles.feeInfo__example}>
-      Example: On a $100 ticket, you receive ~$94.
-    </p>
-  </div>
-);
+  );
+};
 
 // --- Revenue Tab (Hub — all spaces) ---
 
