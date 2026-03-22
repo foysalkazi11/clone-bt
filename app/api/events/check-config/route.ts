@@ -35,7 +35,8 @@ export async function GET(req: Request): Promise<NextResponse> {
       // Make a minimal test query to see the raw response
       if (endpoint && apiKey) {
         try {
-          const testQuery = `query { getASpaceEventGlobal(spaceEventId: "69bdcfd9ce2fe2919fa24957") { _id name } }`;
+          const testId = eventId || "69bdcfd9ce2fe2919fa24957";
+          const testQuery = `query { getASpaceEventGlobal(spaceEventId: "${testId}") { _id name configJson } }`;
           const headers: Record<string, string> = {
             "Content-Type": "application/json",
             "x-api-key": apiKey.trim(),
