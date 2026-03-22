@@ -724,15 +724,7 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
       .catch(() => setLoading(false));
   }, [spaceId]);
 
-  if (loading) {
-    return (
-      <div className={styles.connectCard__loading}>
-        <div className={styles.spinner} />
-        <span>Loading revenue data...</span>
-      </div>
-    );
-  }
-
+  // Hooks must be called unconditionally — compute before early returns
   const revenue = data?.totalRevenue ?? 0;
   const ticketRev = data?.ticketRevenue ?? 0;
   const donationRev = data?.donationRevenue ?? 0;
@@ -743,6 +735,15 @@ const EventRevenueDashboard = ({ spaceId }: { spaceId: string }): React.ReactEle
     filterType === "all" ? true : tx.type === filterType,
   );
   const filteredTransactions = useSortedTransactions(typeFiltered, search, sortField, sortDir);
+
+  if (loading) {
+    return (
+      <div className={styles.connectCard__loading}>
+        <div className={styles.spinner} />
+        <span>Loading revenue data...</span>
+      </div>
+    );
+  }
 
   return (
     <>
