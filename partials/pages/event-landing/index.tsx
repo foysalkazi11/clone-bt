@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import type { EventData, TabId } from "data/events/types";
+import type { EventData, TabId, AttendeeViewMode } from "data/events/types";
 import { useEventConfig } from "hooks/utils/useEventConfig";
 import { useEventRegistrations } from "hooks/api/useEventRegistrations";
 import { resolveStatToken } from "utils/eventConfig";
+import { useUser } from "context/Auth.context";
+import { RoleType } from "@type/graphql";
 import EventHero from "./partials/EventHero";
 import EventOverview from "./partials/EventOverview";
 import EventSchedule from "./partials/EventSchedule";
@@ -21,7 +23,7 @@ interface EventLandingPageProps {
   event: EventData;
 }
 
-const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: EventData) => number }[] = [
+const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: EventData, overrides: { attendeeCount?: number; donorCount?: number }) => number }[] = [
   {
     id: "overview",
     label: "Overview",
@@ -57,7 +59,7 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: Event
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
       </svg>
     ),
-    count: (e) => e.attendeeCount ?? e.attendees.length,
+    count: (_e, o) => o.attendeeCount ?? 0,
   },
   {
     id: "donors",
@@ -67,7 +69,7 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: Event
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
       </svg>
     ),
-    count: (e) => e.donors.length,
+    count: (_e, o) => o.donorCount ?? 0,
   },
   {
     id: "shop",
@@ -80,10 +82,21 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: Event
   },
 ];
 
+const FACILITATOR_ROLES = new Set([RoleType.Owner, RoleType.Admin, RoleType.Organizer, RoleType.Facilitator]);
+
+const VIEW_MODE_LABELS: Record<AttendeeViewMode, string> = {
+  facilitator: "Facilitator View",
+  attendee: "Attendee View",
+  public: "Public View",
+};
+
 const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.ReactElement => {
   const event = useEventConfig(baseEvent);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const { hasAccess, verifyCode } = useEventAccess(event.id, event.accessCode);
+  const user = useUser();
+  const isFacilitator = !!user?.id && FACILITATOR_ROLES.has(user.role);
+  const [viewMode, setViewMode] = useState<AttendeeViewMode>(isFacilitator ? "facilitator" : "attendee");
   const { attendees, donors, hasLiveAttendees, hasLiveDonors, refetch: refetchRegistrations } = useEventRegistrations(
     event.id,
     event.attendees,
@@ -91,15 +104,31 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
   );
   const [refetchSignal, setRefetchSignal] = useState(0);
 
+  // Live counts reported by child components (source of truth — from Stripe REST)
+  const [childAttendeeCount, setChildAttendeeCount] = useState<number | undefined>(undefined);
+  const [childDonorCount, setChildDonorCount] = useState<number | undefined>(undefined);
+  const [childDonationTotal, setChildDonationTotal] = useState<number | undefined>(undefined);
+
+  const handleAttendeeDataReady = useCallback((count: number) => {
+    setChildAttendeeCount(count);
+  }, []);
+
+  const handleDonorDataReady = useCallback((count: number, total: number) => {
+    setChildDonorCount(count);
+    setChildDonationTotal(total);
+  }, []);
+
   const handlePaymentSuccess = (): void => {
     refetchRegistrations();
     setRefetchSignal((s) => s + 1);
   };
 
-  // Compute live counts — prefer backend aggregate, then GQL query count
-  const hasLiveData = hasLiveAttendees || hasLiveDonors || event.attendeeCount != null || event.totalDonations != null;
-  const liveAttendeeCount = event.attendeeCount ?? (hasLiveAttendees ? attendees.length : 0);
-  const liveTotalDonations = event.totalDonations ?? (hasLiveDonors ? donors.reduce((sum, d) => sum + d.amount, 0) : 0);
+  // Use child-reported counts (from Stripe) when available, fall back to hook data
+  const liveAttendeeCount = childAttendeeCount ?? event.attendeeCount ?? attendees.length;
+  const liveDonorCount = childDonorCount ?? donors.length;
+  const liveTotalDonations = childDonationTotal ?? event.totalDonations ?? donors.reduce((sum, d) => sum + d.amount, 0);
+  const hasLiveData = liveAttendeeCount > 0 || liveDonorCount > 0 || hasLiveAttendees || hasLiveDonors;
+
   const liveEvent: EventData = {
     ...event,
     attendees,
@@ -107,9 +136,11 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
     attendeeCount: liveAttendeeCount,
     totalDonations: liveTotalDonations,
   };
-  // Re-resolve stat tokens with live data; only override labels when live data exists
+
+  // Resolve stat tokens with live data (tokens like #Attending pass through from config)
   liveEvent.stats = event.stats.map((s) => {
     const resolved = { ...s, value: resolveStatToken(s.value, liveEvent) };
+    // Also override by label — catches pre-resolved raw values
     if (hasLiveData) {
       const label = s.label.toLowerCase();
       if (label.includes("attendee") || label.includes("registered")) {
@@ -120,6 +151,8 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
     }
     return resolved;
   });
+
+  const countOverrides = { attendeeCount: liveAttendeeCount, donorCount: liveDonorCount };
 
   const router = useRouter();
   const params = useParams<{ tenant: string }>();
@@ -135,41 +168,6 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
         router.push(`/${params.tenant}/${event.spaceSlug}/stream`);
       }
     : undefined;
-
-  const renderTabContent = (): React.ReactElement => {
-    switch (activeTab) {
-      case "overview":
-        return <EventOverview event={liveEvent} onViewTickets={() => setActiveTab("tickets")} />;
-      case "schedule":
-        return <EventSchedule event={liveEvent} />;
-      case "tickets":
-        return <EventTickets event={liveEvent} onPaymentSuccess={handlePaymentSuccess} />;
-      case "attendees":
-        return (
-          <EventAttendees
-            event={liveEvent}
-            onRegisterClick={handleRegisterClick}
-            accessLevel={liveEvent.tabAccess.attendees}
-            hasCodeAccess={hasAccess}
-            onVerifyCode={verifyCode}
-            refetchSignal={refetchSignal}
-          />
-        );
-      case "donors":
-        return (
-          <EventDonors
-            event={liveEvent}
-            accessLevel={liveEvent.tabAccess.donors}
-            hasCodeAccess={hasAccess}
-            onVerifyCode={verifyCode}
-            showAmounts={liveEvent.showDonorAmounts}
-            onPaymentSuccess={handlePaymentSuccess}
-          />
-        );
-      case "shop":
-        return <EventShop event={liveEvent} />;
-    }
-  };
 
   return (
     <div
@@ -197,18 +195,58 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
                 <span>{tab.label}</span>
                 {tab.count && (
                   <span className={styles.tabNav__count}>
-                    ({tab.count(liveEvent)})
+                    ({tab.count(liveEvent, countOverrides)})
                   </span>
                 )}
               </button>
             ))}
           </div>
+          {isFacilitator && (
+            <select
+              className={styles.tabNav__viewMode}
+              value={viewMode}
+              onChange={(e) => setViewMode(e.target.value as AttendeeViewMode)}
+              aria-label="Preview Mode"
+            >
+              {(Object.keys(VIEW_MODE_LABELS) as AttendeeViewMode[]).map((mode) => (
+                <option key={mode} value={mode}>{VIEW_MODE_LABELS[mode]}</option>
+              ))}
+            </select>
+          )}
         </div>
       </nav>
 
-      {/* Tab Content */}
+      {/* Tab Content — Attendees & Donors always mounted (data fetches run immediately) */}
       <div className={styles.tabContent}>
-        {renderTabContent()}
+        {activeTab === "overview" && <EventOverview event={liveEvent} onViewTickets={() => setActiveTab("tickets")} />}
+        {activeTab === "schedule" && <EventSchedule event={liveEvent} />}
+        {activeTab === "tickets" && <EventTickets event={liveEvent} onPaymentSuccess={handlePaymentSuccess} />}
+        {activeTab === "shop" && <EventShop event={liveEvent} />}
+
+        {/* Always mounted — hidden when not active, so Stripe fetches run on page load */}
+        <div style={{ display: activeTab === "attendees" ? undefined : "none" }}>
+          <EventAttendees
+            event={liveEvent}
+            onRegisterClick={handleRegisterClick}
+            accessLevel={liveEvent.tabAccess.attendees}
+            hasCodeAccess={hasAccess}
+            onVerifyCode={verifyCode}
+            refetchSignal={refetchSignal}
+            viewMode={viewMode}
+            onDataReady={handleAttendeeDataReady}
+          />
+        </div>
+        <div style={{ display: activeTab === "donors" ? undefined : "none" }}>
+          <EventDonors
+            event={liveEvent}
+            accessLevel={liveEvent.tabAccess.donors}
+            hasCodeAccess={hasAccess}
+            onVerifyCode={verifyCode}
+            showAmounts={liveEvent.showDonorAmounts}
+            onPaymentSuccess={handlePaymentSuccess}
+            onDataReady={handleDonorDataReady}
+          />
+        </div>
       </div>
 
       {/* Footer */}

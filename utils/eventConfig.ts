@@ -245,6 +245,19 @@ export function loadEventConfig(
 }
 
 /**
+ * Delete event landing config from localStorage.
+ * Used to prevent stale drafts overriding backend-configured events.
+ */
+export function deleteEventConfig(eventId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(getStorageKey(eventId));
+  } catch (e) {
+    console.warn("Failed to delete event config from localStorage:", e);
+  }
+}
+
+/**
  * Scan all localStorage keys for event config.
  * Fallback when the landing page doesn't know the exact key
  * that settings pages saved under (e.g. space.slug vs event.id).
@@ -303,10 +316,9 @@ export function applyConfigToEvent(
       merged.theme = { ...merged.theme, ...m.theme };
     }
     if (m.stats && m.stats.length > 0) {
-      merged.stats = m.stats.map((s) => ({
-        ...s,
-        value: resolveStatToken(s.value, merged),
-      }));
+      // Pass tokens through — resolved client-side in EventLandingPage
+      // with live attendee/donor data from GQL + Stripe
+      merged.stats = m.stats;
     }
     if (m.tabAccess) {
       merged.tabAccess = { ...merged.tabAccess, ...m.tabAccess };

@@ -1,4 +1,4 @@
-import { useQuery, useLazyQuery, useMutation } from "@apollo/client";
+import { useQuery, useLazyQuery, useMutation, useApolloClient } from "@apollo/client";
 import {
   GET_SPACE_EVENT,
   GET_ALL_SPACE_EVENTS,
@@ -77,7 +77,43 @@ export const useLazySpaceEvent = () => {
 
 // --- Mutation: create or edit event (upsert) ---
 export const useEditSpaceEvent = () => {
+  const client = useApolloClient();
   const [editEvent, state] = useMutation(EDIT_SPACE_EVENT);
+
+  const upsertInEventsCache = useCallback(
+    (savedEvent: SimpleSpaceEvent): void => {
+      const spaceId = savedEvent.spaceId;
+      if (!spaceId) return;
+
+      type GetAllSpaceEventsForASpaceResult = {
+        getAllSpaceEventsForASpace: SimpleSpaceEvent[];
+      };
+
+      try {
+        const existing = client.readQuery<GetAllSpaceEventsForASpaceResult>({
+          query: GET_ALL_SPACE_EVENTS,
+          variables: { spaceId },
+        });
+
+        const current = existing?.getAllSpaceEventsForASpace ?? [];
+        const idx = current.findIndex((e) => e._id === savedEvent._id);
+
+        const next =
+          idx >= 0
+            ? current.map((e) => (e._id === savedEvent._id ? savedEvent : e))
+            : [savedEvent, ...current];
+
+        client.writeQuery<GetAllSpaceEventsForASpaceResult>({
+          query: GET_ALL_SPACE_EVENTS,
+          variables: { spaceId },
+          data: { getAllSpaceEventsForASpace: next },
+        });
+      } catch {
+        // Cache may not have the query yet; ignore to avoid breaking the save flow.
+      }
+    },
+    [client],
+  );
 
   const handleCreateEvent = useCallback(
     async (spaceId: string, eventData: CreateEditSpaceEvent) => {
@@ -89,9 +125,11 @@ export const useEditSpaceEvent = () => {
           } as EditSpaceEvent,
         },
       });
-      return result.data?.editASpaceEvent;
+      const savedEvent = result.data?.editASpaceEvent as SimpleSpaceEvent | undefined;
+      if (savedEvent) upsertInEventsCache(savedEvent);
+      return savedEvent;
     },
-    [editEvent],
+    [editEvent, upsertInEventsCache],
   );
 
   const handleEditEvent = useCallback(
@@ -104,9 +142,11 @@ export const useEditSpaceEvent = () => {
           } as EditSpaceEvent,
         },
       });
-      return result.data?.editASpaceEvent;
+      const savedEvent = result.data?.editASpaceEvent as SimpleSpaceEvent | undefined;
+      if (savedEvent) upsertInEventsCache(savedEvent);
+      return savedEvent;
     },
-    [editEvent],
+    [editEvent, upsertInEventsCache],
   );
 
   return { handleCreateEvent, handleEditEvent, ...state };
@@ -114,15 +154,40 @@ export const useEditSpaceEvent = () => {
 
 // --- Mutation: delete event ---
 export const useDeleteSpaceEvent = () => {
+  const client = useApolloClient();
   const [deleteEvent, state] = useMutation(DELETE_SPACE_EVENT);
 
   const handleDeleteEvent = useCallback(
-    async (spaceEventId: string) => {
+    async (spaceEventId: string, spaceId?: string) => {
       await deleteEvent({
         variables: { spaceEventId },
       });
+
+      if (!spaceId) return;
+
+      type GetAllSpaceEventsForASpaceResult = {
+        getAllSpaceEventsForASpace: SimpleSpaceEvent[];
+      };
+
+      try {
+        const existing = client.readQuery<GetAllSpaceEventsForASpaceResult>({
+          query: GET_ALL_SPACE_EVENTS,
+          variables: { spaceId },
+        });
+
+        const current = existing?.getAllSpaceEventsForASpace ?? [];
+        const next = current.filter((e) => e._id !== spaceEventId);
+
+        client.writeQuery<GetAllSpaceEventsForASpaceResult>({
+          query: GET_ALL_SPACE_EVENTS,
+          variables: { spaceId },
+          data: { getAllSpaceEventsForASpace: next },
+        });
+      } catch {
+        // Ignore if cache is empty/not initialized.
+      }
     },
-    [deleteEvent],
+    [deleteEvent, client],
   );
 
   return { handleDeleteEvent, ...state };

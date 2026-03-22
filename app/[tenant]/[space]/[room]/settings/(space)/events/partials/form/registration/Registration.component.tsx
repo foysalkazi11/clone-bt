@@ -17,9 +17,11 @@ const FIELD_TYPE_OPTIONS = formFieldTypeOptions.map((t) => ({ option: t }));
 
 interface RegistrationProps {
   active: string;
+  /** The backend event ID (if saved) — used to build the correct sharing link */
+  eventId?: string | null;
 }
 
-const Registration = ({ active }: RegistrationProps) => {
+const Registration = ({ active, eventId }: RegistrationProps) => {
   const { watch, setValue } = useFormContext<TEvent>();
   const { space } = useSpace();
 
@@ -34,9 +36,10 @@ const Registration = ({ active }: RegistrationProps) => {
   const tabAccessSchedule = watch("tabAccessSchedule");
   const tabAccessShop = watch("tabAccessShop");
 
+  const resolvedEventId = eventId || space._id;
   const landingUrl =
     typeof window !== "undefined"
-      ? `${window.location.origin}/${space.slug}/event/${space._id}`
+      ? `${window.location.origin}/${space.slug}/event/${resolvedEventId}`
       : `/{tenant}/event/{eventId}`;
 
   return (

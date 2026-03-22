@@ -881,13 +881,33 @@ export type CreateEditSpaceBlog = {
 };
 
 export type CreateEditSpaceEvent = {
+  accessCode?: InputMaybe<Scalars["String"]["input"]>;
+  accommodation?: InputMaybe<EventAccommodationInput>;
+  badge?: InputMaybe<Scalars["String"]["input"]>;
   configJson?: InputMaybe<Scalars["String"]["input"]>;
+  contactEmail?: InputMaybe<Scalars["String"]["input"]>;
+  contactPhone?: InputMaybe<Scalars["String"]["input"]>;
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   createdBy?: InputMaybe<Scalars["ID"]["input"]>;
+  dates?: InputMaybe<EventDateRangeInput>;
   description?: InputMaybe<Scalars["String"]["input"]>;
+  donationTiers?: InputMaybe<Array<DonationTierInput>>;
   duration?: InputMaybe<Scalars["Float"]["input"]>;
+  formFields?: InputMaybe<Scalars["String"]["input"]>;
+  importantInfo?: InputMaybe<Array<EventImportantInfoInput>>;
+  locations?: InputMaybe<Array<EventLocationInput>>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+  registrationDeadlines?: InputMaybe<EventRegistrationDeadlinesInput>;
+  schedule?: InputMaybe<Array<ScheduleDayInput>>;
+  shopItems?: InputMaybe<Array<ShopItemInput>>;
+  shortLocation?: InputMaybe<Scalars["String"]["input"]>;
+  showDonorAmounts?: InputMaybe<Scalars["Boolean"]["input"]>;
   spaceId?: InputMaybe<Scalars["ID"]["input"]>;
+  stats?: InputMaybe<Array<EventStatInput>>;
+  tabAccess?: InputMaybe<EventTabAccessInput>;
+  tagline?: InputMaybe<Scalars["String"]["input"]>;
+  theme?: InputMaybe<EventThemeInput>;
+  ticketTiers?: InputMaybe<Array<TicketTierInput>>;
   tickets?: InputMaybe<Array<EventTicket>>;
 };
 
@@ -1406,6 +1426,15 @@ export type DirectMessages = {
   tenantId?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type DonationTierInput = {
+  color?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  emoji?: InputMaybe<Scalars["String"]["input"]>;
+  id: Scalars["String"]["input"];
+  minAmount: Scalars["Float"]["input"];
+  name: Scalars["String"]["input"];
+};
+
 export enum DurationUnitEnum {
   Hours = "HOURS",
   Minutes = "MINUTES",
@@ -1700,6 +1729,40 @@ export type EventAccessResult = {
   type?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type EventAccommodation = {
+  __typename?: "EventAccommodation";
+  contact?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type EventAccommodationInput = {
+  contact?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type EventActivity = {
+  __typename?: "EventActivity";
+  description?: Maybe<Scalars["String"]["output"]>;
+  durationLabel?: Maybe<Scalars["String"]["output"]>;
+  features?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
+  location?: Maybe<EventLocation>;
+  subSchedule?: Maybe<Array<Maybe<EventSubSchedule>>>;
+  timeRange: Scalars["String"]["output"];
+  title: Scalars["String"]["output"];
+  whatToBring?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
+};
+
+export type EventActivityInput = {
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  durationLabel?: InputMaybe<Scalars["String"]["input"]>;
+  features?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  location?: InputMaybe<EventLocationInput>;
+  subSchedule?: InputMaybe<Array<InputMaybe<EventSubScheduleInput>>>;
+  timeRange: Scalars["String"]["input"];
+  title: Scalars["String"]["input"];
+  whatToBring?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+};
+
 export type EventAttendee = {
   __typename?: "EventAttendee";
   _id: Scalars["ID"]["output"];
@@ -1714,6 +1777,17 @@ export type EventAttendee = {
   ticketType: Scalars["String"]["output"];
 };
 
+export type EventDateRange = {
+  __typename?: "EventDateRange";
+  end?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  start?: Maybe<Scalars["AWSDateTime"]["output"]>;
+};
+
+export type EventDateRangeInput = {
+  end?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  start?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+};
+
 export type EventDonationInput = {
   amount: Scalars["Float"]["input"];
   email: Scalars["String"]["input"];
@@ -1721,6 +1795,16 @@ export type EventDonationInput = {
   message?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
   paymentIntentId: Scalars["String"]["input"];
+};
+
+export type EventDonationTier = {
+  __typename?: "EventDonationTier";
+  color?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  emoji?: Maybe<Scalars["String"]["output"]>;
+  id: Scalars["String"]["output"];
+  minAmount: Scalars["Float"]["output"];
+  name: Scalars["String"]["output"];
 };
 
 export type EventDonor = {
@@ -1735,6 +1819,45 @@ export type EventDonor = {
   paymentIntentId: Scalars["String"]["output"];
 };
 
+export type EventImportantInfo = {
+  __typename?: "EventImportantInfo";
+  color?: Maybe<Scalars["String"]["output"]>;
+  content: Scalars["String"]["output"];
+  details?: Maybe<Scalars["String"]["output"]>;
+  title: Scalars["String"]["output"];
+  type?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type EventImportantInfoInput = {
+  color?: InputMaybe<Scalars["String"]["input"]>;
+  content: Scalars["String"]["input"];
+  details?: InputMaybe<Scalars["String"]["input"]>;
+  title: Scalars["String"]["input"];
+  type?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type EventLocation = {
+  __typename?: "EventLocation";
+  address?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type EventLocationInput = {
+  address?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type EventRegistrationDeadlines = {
+  __typename?: "EventRegistrationDeadlines";
+  earlyBird?: Maybe<Scalars["String"]["output"]>;
+  final?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type EventRegistrationDeadlinesInput = {
+  earlyBird?: InputMaybe<Scalars["String"]["input"]>;
+  final?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type EventRegistrationInput = {
   email: Scalars["String"]["input"];
   eventId: Scalars["ID"]["input"];
@@ -1745,12 +1868,93 @@ export type EventRegistrationInput = {
   ticketTierName: Scalars["String"]["input"];
 };
 
+export type EventScheduleDay = {
+  __typename?: "EventScheduleDay";
+  activities?: Maybe<Array<Maybe<EventActivity>>>;
+  color?: Maybe<Scalars["String"]["output"]>;
+  date: Scalars["String"]["output"];
+  day: Scalars["Int"]["output"];
+  emoji?: Maybe<Scalars["String"]["output"]>;
+  title: Scalars["String"]["output"];
+};
+
+export type EventShopItem = {
+  __typename?: "EventShopItem";
+  color?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  icon?: Maybe<Scalars["String"]["output"]>;
+  id: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  price: Scalars["Float"]["output"];
+  sizes?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
+};
+
+export type EventStat = {
+  __typename?: "EventStat";
+  label: Scalars["String"]["output"];
+  value: Scalars["String"]["output"];
+};
+
+export type EventStatInput = {
+  label: Scalars["String"]["input"];
+  value: Scalars["String"]["input"];
+};
+
+export type EventSubSchedule = {
+  __typename?: "EventSubSchedule";
+  time?: Maybe<Scalars["String"]["output"]>;
+  title?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type EventSubScheduleInput = {
+  time?: InputMaybe<Scalars["String"]["input"]>;
+  title?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type EventTabAccess = {
+  __typename?: "EventTabAccess";
+  attendees?: Maybe<Scalars["String"]["output"]>;
+  donors?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type EventTabAccessInput = {
+  attendees?: InputMaybe<Scalars["String"]["input"]>;
+  donors?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type EventTheme = {
+  __typename?: "EventTheme";
+  accent?: Maybe<Scalars["String"]["output"]>;
+  heroGradient?: Maybe<Scalars["String"]["output"]>;
+  primary?: Maybe<Scalars["String"]["output"]>;
+  secondary?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type EventThemeInput = {
+  accent?: InputMaybe<Scalars["String"]["input"]>;
+  heroGradient?: InputMaybe<Scalars["String"]["input"]>;
+  primary?: InputMaybe<Scalars["String"]["input"]>;
+  secondary?: InputMaybe<Scalars["String"]["input"]>;
+};
+
 export type EventTicket = {
   meetups?: InputMaybe<Array<Scalars["String"]["input"]>>;
   name: Scalars["String"]["input"];
   price?: InputMaybe<Scalars["Float"]["input"]>;
   quantity?: InputMaybe<Scalars["Float"]["input"]>;
   rooms?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+};
+
+export type EventTicketTier = {
+  __typename?: "EventTicketTier";
+  ageRange?: Maybe<Scalars["String"]["output"]>;
+  color?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  features?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
+  id: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  popular?: Maybe<Scalars["Boolean"]["output"]>;
+  price: Scalars["Float"]["output"];
 };
 
 export type EventTicketType = {
@@ -3408,6 +3612,7 @@ export type Mutation = {
   deleteSpaceRoom: Scalars["String"]["output"];
   denyBlogForHub: Scalars["String"]["output"];
   donateToEvent: EventDonor;
+  donateToEventGlobal: EventDonor;
   editAChatInfo: ChatInfo;
   /**   space settings */
   editAHubSetting: HubSettingPopulated;
@@ -3444,6 +3649,7 @@ export type Mutation = {
   muteAUser: Scalars["Boolean"]["output"];
   publishBlogForHub: Scalars["String"]["output"];
   registerForEvent: EventAttendee;
+  registerForEventGlobal: EventAttendee;
   removeAMeetForStream: Scalars["String"]["output"];
   removeAProjectState: Scalars["String"]["output"];
   removeASpace: Scalars["String"]["output"];
@@ -3482,6 +3688,7 @@ export type Mutation = {
   /**   Role */
   updateRoleAccessInfo: AccessControlType;
   updateSystemRole: Scalars["String"]["output"];
+  updateTicketTier: SpaceEvent;
   updateUser: Scalars["String"]["output"];
   updateUserMeetingJoinStatus: BasicMeetup;
   /**
@@ -3812,6 +4019,10 @@ export type MutationDonateToEventArgs = {
   input: EventDonationInput;
 };
 
+export type MutationDonateToEventGlobalArgs = {
+  input: EventDonationInput;
+};
+
 export type MutationEditAChatInfoArgs = {
   input: EditChatInfoInput;
 };
@@ -3930,6 +4141,10 @@ export type MutationPublishBlogForHubArgs = {
 };
 
 export type MutationRegisterForEventArgs = {
+  input: EventRegistrationInput;
+};
+
+export type MutationRegisterForEventGlobalArgs = {
   input: EventRegistrationInput;
 };
 
@@ -4078,6 +4293,10 @@ export type MutationUpdateRoleAccessInfoArgs = {
 
 export type MutationUpdateSystemRoleArgs = {
   input: InviteInput;
+};
+
+export type MutationUpdateTicketTierArgs = {
+  input: UpdateTicketTierInput;
 };
 
 export type MutationUpdateUserArgs = {
@@ -4531,6 +4750,7 @@ export type Query = {
   getASpaceBlogById: SpaceBlog;
   getASpaceByIdGlobal: Space;
   getASpaceEvent: SpaceEvent;
+  getASpaceEventGlobal: SpaceEvent;
   getASpaceGlobal: Space;
   /**   space settings */
   getASpaceHubSetting: HubSettingPopulated;
@@ -4640,7 +4860,9 @@ export type Query = {
   getControlSetting: ControlSetting;
   getEntitiesMetaInfoGlobal: EntitiesMetaInfo;
   getEventDonations: Array<EventDonor>;
+  getEventDonationsGlobal: Array<EventDonor>;
   getEventRegistrations: Array<EventAttendee>;
+  getEventRegistrationsGlobal: Array<EventAttendee>;
   getFileLoadingStatus: Scalars["Boolean"]["output"];
   getHomeIds: Array<Scalars["String"]["output"]>;
   /**   Invite */
@@ -4663,6 +4885,8 @@ export type Query = {
   getSharedSpaces: SpacesWithPagination;
   getShelfAndFileExtendedInfo: ShelfAndFileExtendedInfo;
   getSpaceById: Space;
+  getSpaceEventBySlug: SpaceEvent;
+  getSpaceEventBySlugGlobal: SpaceEvent;
   getSpaceInviteInfo: SpaceInvitesWithPagination;
   getSpaceMuteStatus: Scalars["Boolean"]["output"];
   getSpaceRoomById: SpaceRoomPopulated;
@@ -4821,6 +5045,10 @@ export type QueryGetASpaceByIdGlobalArgs = {
 };
 
 export type QueryGetASpaceEventArgs = {
+  spaceEventId: Scalars["ID"]["input"];
+};
+
+export type QueryGetASpaceEventGlobalArgs = {
   spaceEventId: Scalars["ID"]["input"];
 };
 
@@ -5128,7 +5356,15 @@ export type QueryGetEventDonationsArgs = {
   eventId: Scalars["ID"]["input"];
 };
 
+export type QueryGetEventDonationsGlobalArgs = {
+  eventId: Scalars["ID"]["input"];
+};
+
 export type QueryGetEventRegistrationsArgs = {
+  eventId: Scalars["ID"]["input"];
+};
+
+export type QueryGetEventRegistrationsGlobalArgs = {
   eventId: Scalars["ID"]["input"];
 };
 
@@ -5186,6 +5422,14 @@ export type QueryGetShelfAndFileExtendedInfoArgs = {
 
 export type QueryGetSpaceByIdArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetSpaceEventBySlugArgs = {
+  spaceSlug: Scalars["String"]["input"];
+};
+
+export type QueryGetSpaceEventBySlugGlobalArgs = {
+  spaceSlug: Scalars["String"]["input"];
 };
 
 export type QueryGetSpaceInviteInfoArgs = {
@@ -5562,6 +5806,15 @@ export type RoomsWithSpace = {
   space: Scalars["String"]["output"];
 };
 
+export type ScheduleDayInput = {
+  activities?: InputMaybe<Array<InputMaybe<EventActivityInput>>>;
+  color?: InputMaybe<Scalars["String"]["input"]>;
+  date: Scalars["String"]["input"];
+  day: Scalars["Int"]["input"];
+  emoji?: InputMaybe<Scalars["String"]["input"]>;
+  title: Scalars["String"]["input"];
+};
+
 export type ScheduleMemberAcceptanceChart = {
   __typename?: "ScheduleMemberAcceptanceChart";
   MAYBE: Scalars["Int"]["output"];
@@ -5728,6 +5981,16 @@ export enum ShiftEnum {
   Am = "AM",
   Pm = "PM",
 }
+
+export type ShopItemInput = {
+  color?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  icon?: InputMaybe<Scalars["String"]["input"]>;
+  id: Scalars["String"]["input"];
+  name: Scalars["String"]["input"];
+  price: Scalars["Float"]["input"];
+  sizes?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+};
 
 export type SimpleEventTicket = {
   __typename?: "SimpleEventTicket";
@@ -5976,16 +6239,36 @@ export enum SpaceCurrentStatus {
 export type SpaceEvent = {
   __typename?: "SpaceEvent";
   _id: Scalars["ID"]["output"];
+  accessCode?: Maybe<Scalars["String"]["output"]>;
+  accommodation?: Maybe<EventAccommodation>;
   attendeeCount?: Maybe<Scalars["Int"]["output"]>;
+  badge?: Maybe<Scalars["String"]["output"]>;
   configJson?: Maybe<Scalars["String"]["output"]>;
+  contactEmail?: Maybe<Scalars["String"]["output"]>;
+  contactPhone?: Maybe<Scalars["String"]["output"]>;
   createdAtDateType?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdAtStringType?: Maybe<Scalars["String"]["output"]>;
   createdBy?: Maybe<Scalars["ID"]["output"]>;
+  dates?: Maybe<EventDateRange>;
   description?: Maybe<Scalars["String"]["output"]>;
+  donationTiers?: Maybe<Array<Maybe<EventDonationTier>>>;
   duration?: Maybe<Scalars["Float"]["output"]>;
+  formFields?: Maybe<Scalars["String"]["output"]>;
+  importantInfo?: Maybe<Array<Maybe<EventImportantInfo>>>;
+  locations?: Maybe<Array<Maybe<EventLocation>>>;
   name: Scalars["String"]["output"];
+  registrationDeadlines?: Maybe<EventRegistrationDeadlines>;
+  schedule?: Maybe<Array<Maybe<EventScheduleDay>>>;
+  shopItems?: Maybe<Array<Maybe<EventShopItem>>>;
+  shortLocation?: Maybe<Scalars["String"]["output"]>;
+  showDonorAmounts?: Maybe<Scalars["Boolean"]["output"]>;
   slug?: Maybe<Scalars["String"]["output"]>;
   spaceId?: Maybe<Scalars["ID"]["output"]>;
+  stats?: Maybe<Array<Maybe<EventStat>>>;
+  tabAccess?: Maybe<EventTabAccess>;
+  tagline?: Maybe<Scalars["String"]["output"]>;
+  theme?: Maybe<EventTheme>;
+  ticketTiers?: Maybe<Array<Maybe<EventTicketTier>>>;
   tickets?: Maybe<Array<EventTicketType>>;
   totalDonations?: Maybe<Scalars["Float"]["output"]>;
 };
@@ -6675,6 +6958,17 @@ export type TicketSelectionInput = {
   tierName: Scalars["String"]["input"];
 };
 
+export type TicketTierInput = {
+  ageRange?: InputMaybe<Scalars["String"]["input"]>;
+  color?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  features?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  id: Scalars["String"]["input"];
+  name: Scalars["String"]["input"];
+  popular?: InputMaybe<Scalars["Boolean"]["input"]>;
+  price: Scalars["Float"]["input"];
+};
+
 export type TimeSummaryType = {
   __typename?: "TimeSummaryType";
   entries: Scalars["Int"]["output"];
@@ -6759,6 +7053,11 @@ export type UpdateFirstNameLastNameOfMeetGuest = {
 export type UpdateRoleAccessInput = {
   accessControl: RoleAccessControlInput;
   roleInfo: GetARoleAccessInput;
+};
+
+export type UpdateTicketTierInput = {
+  spaceEventId: Scalars["ID"]["input"];
+  ticketTier: TicketTierInput;
 };
 
 export type UpdatedMediaDataType = {
@@ -10251,20 +10550,6 @@ export type CheckConversationStatusQuery = {
   checkExistenceOfAChat: string;
 };
 
-export type EventTicketFieldsFragment = {
-  __typename?: "EventTicketType";
-  _id: string;
-  name: string;
-  price?: number | null;
-  quantity?: number | null;
-  meetups?: Array<string> | null;
-  rooms?: Array<{
-    __typename?: "SimpleSpaceRoom";
-    _id: string;
-    name: string;
-  }> | null;
-};
-
 export type SimpleEventFragment = {
   __typename?: "SimpleSpaceEvent";
   _id: string;
@@ -10435,6 +10720,190 @@ export type GetAllSpaceEventSuggestionsQuery = {
       rooms?: Array<string> | null;
     }> | null;
   }>;
+};
+
+export type GetSpaceEventBySlugQueryVariables = Exact<{
+  spaceSlug: Scalars["String"]["input"];
+}>;
+
+export type GetSpaceEventBySlugQuery = {
+  __typename?: "Query";
+  getSpaceEventBySlug: {
+    __typename?: "SpaceEvent";
+    _id: string;
+    name: string;
+    description?: string | null;
+    duration?: number | null;
+    createdBy?: string | null;
+    createdAtDateType?: any | null;
+    createdAtStringType?: string | null;
+    spaceId?: string | null;
+    slug?: string | null;
+    configJson?: string | null;
+    attendeeCount?: number | null;
+    totalDonations?: number | null;
+    tickets?: Array<{
+      __typename?: "EventTicketType";
+      _id: string;
+      name: string;
+      price?: number | null;
+      quantity?: number | null;
+      meetups?: Array<string> | null;
+      rooms?: Array<{
+        __typename?: "SimpleSpaceRoom";
+        _id: string;
+        name: string;
+      }> | null;
+    }> | null;
+  };
+};
+
+export type GetASpaceEventGlobalQueryVariables = Exact<{
+  spaceEventId: Scalars["ID"]["input"];
+}>;
+
+export type GetASpaceEventGlobalQuery = {
+  __typename?: "Query";
+  getASpaceEventGlobal: {
+    __typename?: "SpaceEvent";
+    _id: string;
+    name: string;
+    description?: string | null;
+    duration?: number | null;
+    createdBy?: string | null;
+    createdAtDateType?: any | null;
+    createdAtStringType?: string | null;
+    spaceId?: string | null;
+    slug?: string | null;
+    configJson?: string | null;
+    attendeeCount?: number | null;
+    totalDonations?: number | null;
+    tickets?: Array<{
+      __typename?: "EventTicketType";
+      _id: string;
+      name: string;
+      price?: number | null;
+      quantity?: number | null;
+      meetups?: Array<string> | null;
+      rooms?: Array<{
+        __typename?: "SimpleSpaceRoom";
+        _id: string;
+        name: string;
+      }> | null;
+    }> | null;
+  };
+};
+
+export type GetSpaceEventBySlugGlobalQueryVariables = Exact<{
+  spaceSlug: Scalars["String"]["input"];
+}>;
+
+export type GetSpaceEventBySlugGlobalQuery = {
+  __typename?: "Query";
+  getSpaceEventBySlugGlobal: {
+    __typename?: "SpaceEvent";
+    _id: string;
+    name: string;
+    description?: string | null;
+    duration?: number | null;
+    createdBy?: string | null;
+    createdAtDateType?: any | null;
+    createdAtStringType?: string | null;
+    spaceId?: string | null;
+    slug?: string | null;
+    configJson?: string | null;
+    attendeeCount?: number | null;
+    totalDonations?: number | null;
+    tickets?: Array<{
+      __typename?: "EventTicketType";
+      _id: string;
+      name: string;
+      price?: number | null;
+      quantity?: number | null;
+      meetups?: Array<string> | null;
+      rooms?: Array<{
+        __typename?: "SimpleSpaceRoom";
+        _id: string;
+        name: string;
+      }> | null;
+    }> | null;
+  };
+};
+
+export type GetEventRegistrationsGlobalQueryVariables = Exact<{
+  eventId: Scalars["ID"]["input"];
+}>;
+
+export type GetEventRegistrationsGlobalQuery = {
+  __typename?: "Query";
+  getEventRegistrationsGlobal: Array<{
+    __typename?: "EventAttendee";
+    _id: string;
+    eventId: string;
+    name: string;
+    email: string;
+    ticketType: string;
+    paymentIntentId: string;
+    formData?: string | null;
+    status: string;
+    registeredDate: any;
+  }>;
+};
+
+export type GetEventDonationsGlobalQueryVariables = Exact<{
+  eventId: Scalars["ID"]["input"];
+}>;
+
+export type GetEventDonationsGlobalQuery = {
+  __typename?: "Query";
+  getEventDonationsGlobal: Array<{
+    __typename?: "EventDonor";
+    _id: string;
+    eventId: string;
+    name: string;
+    amount: number;
+    message?: string | null;
+    paymentIntentId: string;
+    date: any;
+  }>;
+};
+
+export type RegisterForEventGlobalMutationVariables = Exact<{
+  input: EventRegistrationInput;
+}>;
+
+export type RegisterForEventGlobalMutation = {
+  __typename?: "Mutation";
+  registerForEventGlobal: {
+    __typename?: "EventAttendee";
+    _id: string;
+    eventId: string;
+    name: string;
+    email: string;
+    ticketType: string;
+    paymentIntentId: string;
+    formData?: string | null;
+    status: string;
+    registeredDate: any;
+  };
+};
+
+export type DonateToEventGlobalMutationVariables = Exact<{
+  input: EventDonationInput;
+}>;
+
+export type DonateToEventGlobalMutation = {
+  __typename?: "Mutation";
+  donateToEventGlobal: {
+    __typename?: "EventDonor";
+    _id: string;
+    eventId: string;
+    name: string;
+    amount: number;
+    message?: string | null;
+    paymentIntentId: string;
+    date: any;
+  };
 };
 
 export type EditASpaceEventMutationVariables = Exact<{
@@ -21262,40 +21731,6 @@ export const SimpleEventFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<SimpleEventFragment, unknown>;
-export const EventTicketFieldsFragmentDoc = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "EventTicketFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "EventTicketType" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "name" } },
-          { kind: "Field", name: { kind: "Name", value: "price" } },
-          { kind: "Field", name: { kind: "Name", value: "quantity" } },
-          { kind: "Field", name: { kind: "Name", value: "meetups" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "rooms" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<EventTicketFieldsFragment, unknown>;
 export const SpaceEventFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -21330,39 +21765,22 @@ export const SpaceEventFragmentDoc = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
-                {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "EventTicketFields" },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
-      name: { kind: "Name", value: "EventTicketFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "EventTicketType" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "name" } },
-          { kind: "Field", name: { kind: "Name", value: "price" } },
-          { kind: "Field", name: { kind: "Name", value: "quantity" } },
-          { kind: "Field", name: { kind: "Name", value: "meetups" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "rooms" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
                 { kind: "Field", name: { kind: "Name", value: "_id" } },
                 { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "price" } },
+                { kind: "Field", name: { kind: "Name", value: "quantity" } },
+                { kind: "Field", name: { kind: "Name", value: "meetups" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "rooms" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
               ],
             },
           },
@@ -30691,35 +31109,6 @@ export const GetASpaceEventDocument = {
     },
     {
       kind: "FragmentDefinition",
-      name: { kind: "Name", value: "EventTicketFields" },
-      typeCondition: {
-        kind: "NamedType",
-        name: { kind: "Name", value: "EventTicketType" },
-      },
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          { kind: "Field", name: { kind: "Name", value: "_id" } },
-          { kind: "Field", name: { kind: "Name", value: "name" } },
-          { kind: "Field", name: { kind: "Name", value: "price" } },
-          { kind: "Field", name: { kind: "Name", value: "quantity" } },
-          { kind: "Field", name: { kind: "Name", value: "meetups" } },
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "rooms" },
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-    {
-      kind: "FragmentDefinition",
       name: { kind: "Name", value: "SpaceEvent" },
       typeCondition: {
         kind: "NamedType",
@@ -30749,9 +31138,21 @@ export const GetASpaceEventDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "price" } },
+                { kind: "Field", name: { kind: "Name", value: "quantity" } },
+                { kind: "Field", name: { kind: "Name", value: "meetups" } },
                 {
-                  kind: "FragmentSpread",
-                  name: { kind: "Name", value: "EventTicketFields" },
+                  kind: "Field",
+                  name: { kind: "Name", value: "rooms" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
                 },
               ],
             },
@@ -30996,6 +31397,589 @@ export const GetAllSpaceEventSuggestionsDocument = {
 } as unknown as DocumentNode<
   GetAllSpaceEventSuggestionsQuery,
   GetAllSpaceEventSuggestionsQueryVariables
+>;
+export const GetSpaceEventBySlugDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceEventBySlug" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceSlug" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceEventBySlug" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceSlug" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceSlug" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "SpaceEvent" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceEvent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceEvent" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAtDateType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdAtStringType" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "configJson" } },
+          { kind: "Field", name: { kind: "Name", value: "attendeeCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalDonations" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "tickets" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "price" } },
+                { kind: "Field", name: { kind: "Name", value: "quantity" } },
+                { kind: "Field", name: { kind: "Name", value: "meetups" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "rooms" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceEventBySlugQuery,
+  GetSpaceEventBySlugQueryVariables
+>;
+export const GetASpaceEventGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetASpaceEventGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceEventId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getASpaceEventGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceEventId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceEventId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "SpaceEvent" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceEvent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceEvent" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAtDateType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdAtStringType" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "configJson" } },
+          { kind: "Field", name: { kind: "Name", value: "attendeeCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalDonations" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "tickets" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "price" } },
+                { kind: "Field", name: { kind: "Name", value: "quantity" } },
+                { kind: "Field", name: { kind: "Name", value: "meetups" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "rooms" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetASpaceEventGlobalQuery,
+  GetASpaceEventGlobalQueryVariables
+>;
+export const GetSpaceEventBySlugGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceEventBySlugGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceSlug" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceEventBySlugGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceSlug" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceSlug" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "SpaceEvent" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceEvent" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceEvent" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAtDateType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdAtStringType" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "configJson" } },
+          { kind: "Field", name: { kind: "Name", value: "attendeeCount" } },
+          { kind: "Field", name: { kind: "Name", value: "totalDonations" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "tickets" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "price" } },
+                { kind: "Field", name: { kind: "Name", value: "quantity" } },
+                { kind: "Field", name: { kind: "Name", value: "meetups" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "rooms" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceEventBySlugGlobalQuery,
+  GetSpaceEventBySlugGlobalQueryVariables
+>;
+export const GetEventRegistrationsGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetEventRegistrationsGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "eventId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getEventRegistrationsGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "eventId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "eventId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "eventId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
+                { kind: "Field", name: { kind: "Name", value: "ticketType" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "paymentIntentId" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "formData" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "registeredDate" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetEventRegistrationsGlobalQuery,
+  GetEventRegistrationsGlobalQueryVariables
+>;
+export const GetEventDonationsGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetEventDonationsGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "eventId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getEventDonationsGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "eventId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "eventId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "eventId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "amount" } },
+                { kind: "Field", name: { kind: "Name", value: "message" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "paymentIntentId" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetEventDonationsGlobalQuery,
+  GetEventDonationsGlobalQueryVariables
+>;
+export const RegisterForEventGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RegisterForEventGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EventRegistrationInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "registerForEventGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "eventId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "email" } },
+                { kind: "Field", name: { kind: "Name", value: "ticketType" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "paymentIntentId" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "formData" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "registeredDate" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RegisterForEventGlobalMutation,
+  RegisterForEventGlobalMutationVariables
+>;
+export const DonateToEventGlobalDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DonateToEventGlobal" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "EventDonationInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "donateToEventGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "eventId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "amount" } },
+                { kind: "Field", name: { kind: "Name", value: "message" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "paymentIntentId" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "date" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DonateToEventGlobalMutation,
+  DonateToEventGlobalMutationVariables
 >;
 export const EditASpaceEventDocument = {
   kind: "Document",

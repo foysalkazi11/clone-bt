@@ -71,13 +71,19 @@ type Documents = {
   "\n  query ChatUsers($chatId: String!) {\n    getAChatInfo(chatId: $chatId) {\n      userList {\n        _id\n        firstName\n        lastName\n        email\n        displayName\n      }\n    }\n  }\n": typeof types.ChatUsersDocument;
   "\n  mutation StartChat($input: CreateNewChatInput!) {\n    createNewChat(input: $input)\n  }\n": typeof types.StartChatDocument;
   "\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n": typeof types.CheckConversationStatusDocument;
-  "\n  fragment EventTicketFields on EventTicketType {\n    _id\n    name\n    price\n    quantity\n    meetups\n    rooms {\n      _id\n      name\n    }\n  }\n": typeof types.EventTicketFieldsFragmentDoc;
   "\n  fragment SimpleEvent on SimpleSpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms\n    }\n  }\n": typeof types.SimpleEventFragmentDoc;
-  "\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    attendeeCount\n    totalDonations\n    tickets {\n      ...EventTicketFields\n    }\n  }\n  \n": typeof types.SpaceEventFragmentDoc;
+  "\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    attendeeCount\n    totalDonations\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n": typeof types.SpaceEventFragmentDoc;
   "\n  query GetASpaceEvent($spaceEventId: ID!) {\n    getASpaceEvent(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetASpaceEventDocument;
   "\n  query GetAllSpaceEventsForASpace($spaceId: ID!) {\n    getAllSpaceEventsForASpace(spaceId: $spaceId) {\n      ...SimpleEvent\n    }\n  }\n  \n": typeof types.GetAllSpaceEventsForASpaceDocument;
   "\n  query GetMySpaceEvents {\n    getMySpaceEvents {\n      ...SimpleEvent\n    }\n  }\n  \n": typeof types.GetMySpaceEventsDocument;
   "\n  query GetAllSpaceEventSuggestions {\n    getAllSpaceEventSuggestions {\n      ...SimpleEvent\n    }\n  }\n  \n": typeof types.GetAllSpaceEventSuggestionsDocument;
+  "\n  query GetSpaceEventBySlug($spaceSlug: String!) {\n    getSpaceEventBySlug(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetSpaceEventBySlugDocument;
+  "\n  query GetASpaceEventGlobal($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetASpaceEventGlobalDocument;
+  "\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetSpaceEventBySlugGlobalDocument;
+  "\n  query GetEventRegistrationsGlobal($eventId: ID!) {\n    getEventRegistrationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n": typeof types.GetEventRegistrationsGlobalDocument;
+  "\n  query GetEventDonationsGlobal($eventId: ID!) {\n    getEventDonationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n": typeof types.GetEventDonationsGlobalDocument;
+  "\n  mutation RegisterForEventGlobal($input: EventRegistrationInput!) {\n    registerForEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n": typeof types.RegisterForEventGlobalDocument;
+  "\n  mutation DonateToEventGlobal($input: EventDonationInput!) {\n    donateToEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n": typeof types.DonateToEventGlobalDocument;
   "\n  mutation EditASpaceEvent($input: EditSpaceEvent!) {\n    editASpaceEvent(input: $input) {\n      ...SimpleEvent\n    }\n  }\n  \n": typeof types.EditASpaceEventDocument;
   "\n  mutation DeleteSpaceEvent($spaceEventId: ID!) {\n    deleteSpaceEvent(spaceEventId: $spaceEventId)\n  }\n": typeof types.DeleteSpaceEventDocument;
   "\n  mutation CreatePaymentIntent($input: CreatePaymentIntentInput!) {\n    createPaymentIntent(input: $input) {\n      clientSecret\n      paymentIntentId\n    }\n  }\n": typeof types.CreatePaymentIntentDocument;
@@ -409,11 +415,9 @@ const documents: Documents = {
     types.StartChatDocument,
   "\n  query CheckConversationStatus($userIds: [String!]!) {\n    checkExistenceOfAChat(userIds: $userIds)\n  }\n":
     types.CheckConversationStatusDocument,
-  "\n  fragment EventTicketFields on EventTicketType {\n    _id\n    name\n    price\n    quantity\n    meetups\n    rooms {\n      _id\n      name\n    }\n  }\n":
-    types.EventTicketFieldsFragmentDoc,
   "\n  fragment SimpleEvent on SimpleSpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms\n    }\n  }\n":
     types.SimpleEventFragmentDoc,
-  "\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    attendeeCount\n    totalDonations\n    tickets {\n      ...EventTicketFields\n    }\n  }\n  \n":
+  "\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    attendeeCount\n    totalDonations\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n":
     types.SpaceEventFragmentDoc,
   "\n  query GetASpaceEvent($spaceEventId: ID!) {\n    getASpaceEvent(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n":
     types.GetASpaceEventDocument,
@@ -423,6 +427,20 @@ const documents: Documents = {
     types.GetMySpaceEventsDocument,
   "\n  query GetAllSpaceEventSuggestions {\n    getAllSpaceEventSuggestions {\n      ...SimpleEvent\n    }\n  }\n  \n":
     types.GetAllSpaceEventSuggestionsDocument,
+  "\n  query GetSpaceEventBySlug($spaceSlug: String!) {\n    getSpaceEventBySlug(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n":
+    types.GetSpaceEventBySlugDocument,
+  "\n  query GetASpaceEventGlobal($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n":
+    types.GetASpaceEventGlobalDocument,
+  "\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n":
+    types.GetSpaceEventBySlugGlobalDocument,
+  "\n  query GetEventRegistrationsGlobal($eventId: ID!) {\n    getEventRegistrationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n":
+    types.GetEventRegistrationsGlobalDocument,
+  "\n  query GetEventDonationsGlobal($eventId: ID!) {\n    getEventDonationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n":
+    types.GetEventDonationsGlobalDocument,
+  "\n  mutation RegisterForEventGlobal($input: EventRegistrationInput!) {\n    registerForEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n":
+    types.RegisterForEventGlobalDocument,
+  "\n  mutation DonateToEventGlobal($input: EventDonationInput!) {\n    donateToEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n":
+    types.DonateToEventGlobalDocument,
   "\n  mutation EditASpaceEvent($input: EditSpaceEvent!) {\n    editASpaceEvent(input: $input) {\n      ...SimpleEvent\n    }\n  }\n  \n":
     types.EditASpaceEventDocument,
   "\n  mutation DeleteSpaceEvent($spaceEventId: ID!) {\n    deleteSpaceEvent(spaceEventId: $spaceEventId)\n  }\n":
@@ -1215,20 +1233,14 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment EventTicketFields on EventTicketType {\n    _id\n    name\n    price\n    quantity\n    meetups\n    rooms {\n      _id\n      name\n    }\n  }\n",
-): (typeof documents)["\n  fragment EventTicketFields on EventTicketType {\n    _id\n    name\n    price\n    quantity\n    meetups\n    rooms {\n      _id\n      name\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(
   source: "\n  fragment SimpleEvent on SimpleSpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms\n    }\n  }\n",
 ): (typeof documents)["\n  fragment SimpleEvent on SimpleSpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    attendeeCount\n    totalDonations\n    tickets {\n      ...EventTicketFields\n    }\n  }\n  \n",
-): (typeof documents)["\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    attendeeCount\n    totalDonations\n    tickets {\n      ...EventTicketFields\n    }\n  }\n  \n"];
+  source: "\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    attendeeCount\n    totalDonations\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment SpaceEvent on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    attendeeCount\n    totalDonations\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -1253,6 +1265,48 @@ export function gql(
 export function gql(
   source: "\n  query GetAllSpaceEventSuggestions {\n    getAllSpaceEventSuggestions {\n      ...SimpleEvent\n    }\n  }\n  \n",
 ): (typeof documents)["\n  query GetAllSpaceEventSuggestions {\n    getAllSpaceEventSuggestions {\n      ...SimpleEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetSpaceEventBySlug($spaceSlug: String!) {\n    getSpaceEventBySlug(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetSpaceEventBySlug($spaceSlug: String!) {\n    getSpaceEventBySlug(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetASpaceEventGlobal($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetASpaceEventGlobal($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n",
+): (typeof documents)["\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetEventRegistrationsGlobal($eventId: ID!) {\n    getEventRegistrationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n",
+): (typeof documents)["\n  query GetEventRegistrationsGlobal($eventId: ID!) {\n    getEventRegistrationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  query GetEventDonationsGlobal($eventId: ID!) {\n    getEventDonationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n",
+): (typeof documents)["\n  query GetEventDonationsGlobal($eventId: ID!) {\n    getEventDonationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation RegisterForEventGlobal($input: EventRegistrationInput!) {\n    registerForEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n",
+): (typeof documents)["\n  mutation RegisterForEventGlobal($input: EventRegistrationInput!) {\n    registerForEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: "\n  mutation DonateToEventGlobal($input: EventDonationInput!) {\n    donateToEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n",
+): (typeof documents)["\n  mutation DonateToEventGlobal($input: EventDonationInput!) {\n    donateToEventGlobal(input: $input) {\n      _id\n      eventId\n      name\n      amount\n      message\n      paymentIntentId\n      date\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

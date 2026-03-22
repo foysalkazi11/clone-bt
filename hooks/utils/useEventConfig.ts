@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import type { EventData } from "data/events/types";
-import { loadEventConfig, applyConfigToEvent, findEventConfig, type EventLandingConfig } from "utils/eventConfig";
+import { loadEventConfig, applyConfigToEvent, type EventLandingConfig } from "utils/eventConfig";
 
 /**
  * Resolve localStorage config, but only if it's newer than the database config.
@@ -14,27 +14,14 @@ import { loadEventConfig, applyConfigToEvent, findEventConfig, type EventLanding
 function resolveConfig(baseEvent: EventData): EventLandingConfig | null {
   if (typeof window === "undefined") return null;
 
-  const localConfig =
-    loadEventConfig(baseEvent.id) ||
-    (baseEvent.spaceSlug ? loadEventConfig(baseEvent.spaceSlug) : null) ||
-    findEventConfig();
+  const byId = loadEventConfig(baseEvent.id) as EventLandingConfig | null;
+  if (byId) return byId;
 
-  if (!localConfig) return null;
-
-  // If the server applied a database config, only use localStorage if it's newer
-  if (baseEvent.configUpdatedAt) {
-    const dbTime = new Date(baseEvent.configUpdatedAt).getTime();
-    const localTime = localConfig.updatedAt
-      ? new Date(localConfig.updatedAt).getTime()
-      : 0;
-
-    if (localTime <= dbTime) {
-      // localStorage is older or same — database wins
-      return null;
-    }
+  if (baseEvent.spaceSlug) {
+    return loadEventConfig(baseEvent.spaceSlug);
   }
 
-  return localConfig;
+  return null;
 }
 
 /**

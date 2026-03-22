@@ -10,7 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { TEvent, eventSchema, eventDefault } from "./Form.schema";
 import { useEditSpaceEvent } from "hooks/api/useEvent";
 import { useSpace } from "context/Space.context";
-import { saveEventConfig, loadEventConfig, eventDataToConfig } from "utils/eventConfig";
+import { deleteEventConfig, saveEventConfig, loadEventConfig, eventDataToConfig } from "utils/eventConfig";
 import { toastError, toastSuccess } from "library/toast";
 import type { EventLandingConfig } from "utils/eventConfig";
 import { getEventData } from "data/events/meeks-reunion";
@@ -261,7 +261,20 @@ export function formValuesToConfig(values: TEvent): EventLandingConfig {
 }
 
 function eventToFormValues(ev: SimpleSpaceEvent): Partial<TEvent> {
-  return {
+  // Parse configJson first — it carries the full event config (theme, schedule, etc.)
+  let configValues: Partial<TEvent> = {};
+  const configJsonStr = (ev as any).configJson as string | undefined;
+  if (configJsonStr) {
+    try {
+      const config = JSON.parse(configJsonStr) as EventLandingConfig;
+      configValues = configToFormValues(config);
+    } catch {
+      // Invalid JSON — fall through to basic fields
+    }
+  }
+
+  // Basic GraphQL fields override configJson where both exist
+  const basicValues: Partial<TEvent> = {
     name: ev.name || "",
     description: ev.description || "",
     ...(ev.duration ? { endDate: new Date(new Date(ev.createdAtStringType || Date.now()).getTime() + ev.duration * 86400000) } : {}),
@@ -279,6 +292,13 @@ function eventToFormValues(ev: SimpleSpaceEvent): Partial<TEvent> {
       meetups: t.meetups || [],
     })) || [],
   };
+
+  // If configJson had rich ticket tiers, prefer those over bare-bones GQL tickets
+  if (configValues.ticketTiers && configValues.ticketTiers.length > 0) {
+    delete basicValues.ticketTiers;
+  }
+
+  return { ...configValues, ...basicValues };
 }
 
 interface EventFormProps {
@@ -294,7 +314,25 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
   const [tabValue, setTabValue] = useState<string>("details");
   const { space } = useSpace();
   const { handleCreateEvent, handleEditEvent, loading } = useEditSpaceEvent();
-  const isEditing = mode === "edit" && !!event;
+  // Track the backend event ID — once created, subsequent saves edit instead of creating duplicates
+  const savedEventIdRef = useRef<string | null>(event?._id ?? null);
+  const isEditing = (mode === "edit" && !!event) || !!savedEventIdRef.current;
+
+  const legacyEventId = space.slug || space._id;
+
+  // Draft key strategy:
+  // - Backend edit: store under real event id (`event._id`)
+  // - Create/duplicate/import: store under generated `draft-*` key
+  // - Local placeholders (editLocal / duplicateFromLocal): keep using legacy key for backward compatibility
+  const draftIdRef = useRef<string>("");
+  if (!draftIdRef.current) {
+    draftIdRef.current = `draft-${legacyEventId}-${Date.now()}`;
+  }
+
+  const isLocalPlaceholder =
+    (mode === "edit" && !event) || (mode === "duplicate" && !!duplicateFromLocal && !duplicateSource);
+
+  const draftEventId = isEditing && event?._id ? event._id : isLocalPlaceholder ? legacyEventId : draftIdRef.current;
 
   // Build initial values based on mode
   const initialValues = useMemo((): TEvent => {
@@ -312,17 +350,17 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
     let seedConfig: EventLandingConfig | null = null;
 
     if (typeof window !== "undefined") {
-      const eventId = space.slug || space._id;
-      savedConfig = loadEventConfig(eventId);
+      const seedEventId = legacyEventId;
+      savedConfig = draftEventId ? loadEventConfig(draftEventId) : null;
 
       // Load mock data as base layer so empty fields get filled
       if (!event) {
-        const seedData = getEventData(eventId) || getEventData("meeks-reunion-2026");
+        const seedData = getEventData(seedEventId) || getEventData("meeks-reunion-2026");
         if (seedData) {
           seedConfig = eventDataToConfig(seedData);
           // If no localStorage yet, persist the seed so landing page can find it
           if (!savedConfig) {
-            saveEventConfig(eventId, seedConfig);
+            if (draftEventId) saveEventConfig(draftEventId, seedConfig);
           }
         }
       }
@@ -373,8 +411,7 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
 
   // Auto-save to localStorage (debounced 500ms) for landing page bridge
   useEffect(() => {
-    const eventId = space.slug || space._id;
-    if (!eventId) return;
+    if (!draftEventId) return;
 
     // Skip the initial render — form just loaded saved values, no need to re-save
     if (!initializedRef.current) {
@@ -385,13 +422,13 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     debounceRef.current = setTimeout(() => {
-      saveEventConfig(eventId, formValuesToConfig(watchedValues));
+      saveEventConfig(draftEventId, formValuesToConfig(watchedValues));
     }, 500);
 
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [watchedValues, space.slug, space._id]);
+  }, [watchedValues, draftEventId]);
 
   // Export current form state as .bigtopa.json
   const handleExport = useCallback(() => {
@@ -399,29 +436,9 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
     exportEventConfig(config);
   }, [watchedValues]);
 
-  // Save configJson via REST as fallback when GQL resolver fails
-  const saveConfigViaRest = async (eventId: string, configJson: string): Promise<boolean> => {
-    try {
-      const res = await fetch("/api/events/save-config", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ spaceEventId: eventId, configJson }),
-      });
-      if (!res.ok) {
-        const errData = await res.json();
-        console.error("REST save-config error:", errData);
-        return false;
-      }
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
   // GraphQL save for backend-supported fields + full config as configJson
   const onSaveEvent: SubmitHandler<TEvent> = async (data) => {
     const config = formValuesToConfig(data);
-    const configJson = JSON.stringify(config);
     const eventPayload = {
       name: data.name,
       description: data.description,
@@ -439,48 +456,48 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
         quantity: 0,
         rooms: t.rooms,
       })),
-      configJson,
+      // Full event config — single JSON field carries everything the backend
+      // doesn't have individual fields for (theme, schedule, locations, etc.)
+      configJson: JSON.stringify(config),
     };
 
-    // Save to localStorage immediately (always works, same device only)
-    const eventId = space.slug || space._id;
-    saveEventConfig(eventId, config);
-
     try {
-      let gqlSuccess = false;
-      try {
-        if (isEditing && event?._id) {
-          const result = await handleEditEvent(event._id, eventPayload);
-          gqlSuccess = !!result?._id;
-        } else {
-          const result = await handleCreateEvent(space._id, eventPayload);
-          gqlSuccess = !!result?._id;
-        }
-      } catch (gqlErr) {
-        console.warn("GQL save failed, trying REST fallback:", gqlErr);
+      const legacyKey = legacyEventId;
+      let savedEvent:
+        | {
+            _id?: string | null;
+          }
+        | null = null;
+
+      const editId = savedEventIdRef.current || event?._id;
+      if (isEditing && editId) {
+        savedEvent = (await handleEditEvent(editId, eventPayload)) ?? null;
+      } else {
+        savedEvent = (await handleCreateEvent(space._id, eventPayload)) ?? null;
       }
 
-      // If GQL failed, try REST fallback with event._id or space-level ID
-      if (!gqlSuccess) {
-        const targetId = event?._id || eventId;
-        const restSuccess = await saveConfigViaRest(targetId, configJson);
-        if (restSuccess) {
-          toastSuccess("Event config saved to database");
-          hideForm();
-          return;
-        }
-        // Both GQL and REST failed — localStorage save still worked
-        toastSuccess("Saved locally (database sync pending — backend resolver issue)");
-        hideForm();
-        return;
+      const savedEventId = savedEvent?._id ?? null;
+      if (savedEventId) {
+        // Track the ID so subsequent saves edit this event instead of creating a new one
+        savedEventIdRef.current = savedEventId;
+        saveEventConfig(savedEventId, config);
+      }
+
+      // Prevent stale overrides (legacy key can collide across multiple events per space)
+      if (legacyKey) {
+        deleteEventConfig(legacyKey);
+      }
+
+      // Remove draft key if it doesn't match the saved backend event id
+      if (draftEventId && draftEventId !== savedEventId) {
+        deleteEventConfig(draftEventId);
       }
 
       toastSuccess("Event saved successfully");
       hideForm();
     } catch (err) {
-      // localStorage save already succeeded above
-      toastSuccess("Saved locally (database sync pending)");
-      hideForm();
+      const message = err instanceof Error ? err.message : "Failed to save event";
+      toastError(message);
     }
   };
 
@@ -525,7 +542,7 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
         <VenueSchedule active={tabValue} />
         <TicketsAndDonations active={tabValue} />
         <LandingPage active={tabValue} />
-        <Registration active={tabValue} />
+        <Registration active={tabValue} eventId={savedEventIdRef.current || event?._id} />
       </TabMenu>
     </FormProvider>
   );
