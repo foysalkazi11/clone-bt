@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useMutation, useQuery } from "@apollo/client";
+import { usePathname } from "next/navigation";
 import {
   CREATE_PAYMENT_INTENT,
   CONFIRM_EVENT_ACCESS,
@@ -56,7 +57,11 @@ interface UseEventCheckoutReturn {
 }
 
 export const useEventCheckout = (): UseEventCheckoutReturn => {
-  const { id: tenantId } = useTenant();
+  const { id: contextTenantId } = useTenant();
+  const pathname = usePathname();
+  // Fallback: extract tenant slug from URL if TenantProvider isn't in scope
+  // URL pattern: /{tenant}/event/{eventId} or /{tenant}/{space}/{room}/...
+  const tenantId = contextTenantId || pathname?.split("/")[1] || "";
 
   // Read connected account from tenant record
   const { data: tenantData } = useQuery(GET_TENANT, {
@@ -147,7 +152,8 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
       setError(null);
 
       try {
-        // Try GraphQL first — backend handles registration persistence
+        // confirmEventAccessGlobal handles everything via @aws_api_key auth:
+        // payment verification, record creation, and confirmation email
         const { data } = await confirmEventAccess({
           variables: {
             input: { paymentIntentId },
@@ -158,29 +164,12 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
           throw new Error("Access verification failed");
         }
 
-        const result = data.confirmEventAccessGlobal as AccessResult;
-
-        // confirmEventAccess handles everything: payment verification,
-        // record creation, and confirmation email. No additional calls needed.
-
-        return result;
-      } catch {
-        // Fallback to REST confirm-access if GraphQL not wired
-        try {
-          const res = await fetch("/api/stripe/confirm-access", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ paymentIntentId }),
-          });
-
-          if (!res.ok) throw new Error("Access verification failed");
-          return await res.json();
-        } catch (fallbackErr) {
-          const message =
-            fallbackErr instanceof Error ? fallbackErr.message : "Access verification failed";
-          setError(message);
-          throw fallbackErr;
-        }
+        return data.confirmEventAccessGlobal as AccessResult;
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Access verification failed";
+        setError(message);
+        throw err;
       } finally {
         setLoading(false);
       }

@@ -188,6 +188,7 @@ const ConnectStepIndicator = ({ status }: { status: ConnectStatus }): React.Reac
 const StripeConnectCard = (): React.ReactElement => {
   const { id: tenantId } = useTenant();
   const pathname = usePathname();
+  const [dashboardLoading, setDashboardLoading] = useState(false);
 
   const {
     status,
@@ -199,6 +200,31 @@ const StripeConnectCard = (): React.ReactElement => {
     startOnboarding,
     refreshStatus,
   } = useStripeConnect(tenantId, pathname);
+
+  const openExpressDashboard = async (): Promise<void> => {
+    if (!stripeAccountId) return;
+    setDashboardLoading(true);
+    try {
+      const res = await fetch("/api/stripe/express-login-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accountId: stripeAccountId }),
+      });
+      if (!res.ok) throw new Error("Failed to generate dashboard link");
+      const { url } = await res.json();
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      console.error("Express login link error:", err);
+      // Fallback to direct URL pattern
+      window.open(
+        `https://connect.stripe.com/app/express#${stripeAccountId}/overview`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+    } finally {
+      setDashboardLoading(false);
+    }
+  };
 
   return (
     <div className={styles.connectCard}>
@@ -380,14 +406,14 @@ const StripeConnectCard = (): React.ReactElement => {
               )}
             </div>
             <div className={styles.connectCard__actions}>
-              <a
-                href="https://connect.stripe.com/express_login"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 className={styles.connectCard__secondaryBtn}
+                onClick={openExpressDashboard}
+                disabled={dashboardLoading}
               >
-                Open Stripe Dashboard
-              </a>
+                {dashboardLoading ? "Opening…" : "Open Stripe Dashboard"}
+              </button>
               <button
                 type="button"
                 className={styles.connectCard__ghostBtn}
