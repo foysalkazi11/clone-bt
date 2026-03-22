@@ -34,22 +34,30 @@ export async function GET(req: Request): Promise<NextResponse> {
 
     const succeeded = new Map<string, Stripe.PaymentIntent>();
 
-    // Prong 1: Search all succeeded PaymentIntents that have event metadata
-    // This finds payments regardless of whether Connect was active
+    // Prong 1: List all recent PaymentIntents and filter to succeeded ones
+    // with event metadata. This finds payments regardless of Connect status.
     try {
-      const searchResult = await getStripe().paymentIntents.search({
-        query: `status:"succeeded" AND metadata["spaceEventId"]:*`,
-        limit: 100,
-      });
-      for (const pi of searchResult.data) {
-        succeeded.set(pi.id, pi);
+      let hasMore = true;
+      let startingAfter: string | undefined;
+      while (hasMore && succeeded.size < 200) {
+        const params: Stripe.PaymentIntentListParams = { limit: 100 };
+        if (startingAfter) params.starting_after = startingAfter;
+        const list = await getStripe().paymentIntents.list(params);
+        for (const pi of list.data) {
+          if (pi.status === "succeeded" && pi.metadata.spaceEventId) {
+            succeeded.set(pi.id, pi);
+          }
+        }
+        hasMore = list.has_more;
+        if (list.data.length > 0) {
+          startingAfter = list.data[list.data.length - 1].id;
+        }
       }
-    } catch {
-      // paymentIntents.search may not be available on older API versions
-      // Fall through to transfers approach
+    } catch (err) {
+      console.error("PaymentIntent list failed:", err);
     }
 
-    // Prong 2: List transfers to this connected account
+    // Prong 2: List transfers to this connected account (for Connect payments)
     try {
       const transfers = await getStripe().transfers.list({
         destination: accountId,
