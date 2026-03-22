@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useQuery } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client";
 import { useSearchParams } from "next/navigation";
-import { GET_TENANT } from "@graphql/tenant.graphql";
+import { GET_TENANT, EDIT_TENANT } from "@graphql/tenant.graphql";
 
 export type ConnectStatus =
   | "not_connected"
@@ -51,6 +51,9 @@ export const useStripeConnect = (
 
   // Prevent tenant query from overwriting state set by refreshStatus
   const refreshedFromStripe = useRef(false);
+
+  // Mutation to persist stripe fields — uses Cognito auth (user is logged in on settings page)
+  const [editTenant] = useMutation(EDIT_TENANT);
 
   // Query tenant data for stripe fields
   const { data: tenantData, error: tenantError, refetch: refetchTenant } = useQuery(GET_TENANT, {
@@ -147,21 +150,23 @@ export const useStripeConnect = (
         error: null,
       });
 
-      // Persist stripe fields to tenant record via REST
+      // Persist stripe fields to tenant record via Apollo (Cognito auth)
       try {
-        await fetch("/api/stripe/save-connect-status", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tenantId,
-            stripeAccountId: accountId,
-            stripeAccountStatus: status,
-            stripeChargesEnabled: data.chargesEnabled ?? false,
-            stripePayoutsEnabled: data.payoutsEnabled ?? false,
-            stripeDetailsSubmitted: data.detailsSubmitted ?? false,
-          }),
+        await editTenant({
+          variables: {
+            input: {
+              editId: tenantId,
+              editableObject: {
+                stripeAccountId: accountId,
+                stripeAccountStatus: status,
+                stripeChargesEnabled: data.chargesEnabled ?? false,
+                stripePayoutsEnabled: data.payoutsEnabled ?? false,
+                stripeDetailsSubmitted: data.detailsSubmitted ?? false,
+                stripeOnboardingComplete: data.chargesEnabled ?? false,
+              },
+            },
+          },
         });
-        // Refetch tenant after persisting so future loads pick up the data
         refetchTenant();
       } catch {
         // Non-critical — local state is correct, tenant will be updated on next webhook
@@ -183,6 +188,7 @@ export const useStripeConnect = (
   }, [
     tenantId,
     refetchTenant,
+    editTenant,
     state.stripeAccountId,
   ]);
 
