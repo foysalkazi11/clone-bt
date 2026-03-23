@@ -121,7 +121,21 @@ export const useStripeConnect = (
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
     try {
-      const accountId = overrideAccountId || state.stripeAccountId;
+      let accountId = overrideAccountId || state.stripeAccountId;
+
+      // If no account ID stored, try to find it from Stripe by tenantId
+      if (!accountId && tenantId) {
+        try {
+          const lookupRes = await fetch(`/api/stripe/debug-resolve?tenantId=${encodeURIComponent(tenantId)}`);
+          if (lookupRes.ok) {
+            const lookupData = await lookupRes.json();
+            accountId = lookupData.resolvedAccount?.id ?? null;
+          }
+        } catch {
+          // Non-critical — fall through
+        }
+      }
+
       if (!accountId) {
         setState((prev) => ({ ...prev, loading: false }));
         return;
