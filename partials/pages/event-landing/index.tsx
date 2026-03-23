@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import type { EventData, TabId, AttendeeViewMode } from "data/events/types";
 import { useEventConfig } from "hooks/utils/useEventConfig";
@@ -93,6 +93,11 @@ const VIEW_MODE_LABELS: Record<AttendeeViewMode, string> = {
 const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.ReactElement => {
   const event = useEventConfig(baseEvent);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const tabNavRef = useRef<HTMLElement>(null);
+
+  const scrollToTabs = useCallback((): void => {
+    tabNavRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
   const { hasAccess, verifyCode } = useEventAccess(event.id, event.accessCode);
   const user = useUser();
   const isFacilitator = !!user?.id && FACILITATOR_ROLES.has(user.role);
@@ -159,7 +164,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
 
   const handleRegisterClick = (): void => {
     setActiveTab("tickets");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTabs();
   };
 
   const isVirtualOrHybrid = event.eventType === "virtual" || event.eventType === "hybrid";
@@ -181,7 +186,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
       <EventHero event={liveEvent} onRegisterClick={handleRegisterClick} onEnterEvent={handleEnterEvent} />
 
       {/* Tab Navigation */}
-      <nav className={styles.tabNav}>
+      <nav ref={tabNavRef} className={styles.tabNav}>
         <div className={styles.tabNav__inner}>
           <div className={styles.tabNav__scroll}>
             {TABS.map((tab) => (
@@ -189,7 +194,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
                 key={tab.id}
                 type="button"
                 className={`${styles.tabNav__button} ${activeTab === tab.id ? styles["tabNav__button--active"] : ""}`}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => { setActiveTab(tab.id); scrollToTabs(); }}
               >
                 {tab.icon}
                 <span>{tab.label}</span>
@@ -218,7 +223,7 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
 
       {/* Tab Content — Attendees & Donors always mounted (data fetches run immediately) */}
       <div className={styles.tabContent}>
-        {activeTab === "overview" && <EventOverview event={liveEvent} onViewTickets={() => setActiveTab("tickets")} />}
+        {activeTab === "overview" && <EventOverview event={liveEvent} onViewTickets={() => { setActiveTab("tickets"); scrollToTabs(); }} />}
         {activeTab === "schedule" && <EventSchedule event={liveEvent} />}
         {activeTab === "tickets" && <EventTickets event={liveEvent} onPaymentSuccess={handlePaymentSuccess} />}
         {activeTab === "shop" && <EventShop event={liveEvent} />}
