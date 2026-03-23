@@ -147,6 +147,7 @@ interface AttendeeDetail {
 
 interface CreatePaymentIntentBody {
   spaceEventId: string;
+  resolvedTenantId?: string; // Server-resolved tenant ID (from event page SSR)
   tenantId?: string; // URL slug — may be space slug, not tenant ID
   type: "ticket" | "donation";
   amount: number; // dollars — converted to cents here
@@ -170,6 +171,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     const body: CreatePaymentIntentBody = await req.json();
     const {
       spaceEventId,
+      resolvedTenantId,
       tenantId: urlSlug,
       type,
       amount,
@@ -195,32 +197,49 @@ export async function POST(req: Request): Promise<NextResponse> {
     // ── Resolve connected account ──────────────────────────────────
     // Priority:
     //   1. Explicit param from client (authenticated pages with tenant context)
-    //   2. Server-side: event → space → tenant → Stripe account (public pages)
-    //   3. Legacy fallback: treat URL slug as tenantId directly
+    //   2. resolvedTenantId from event page SSR (server-resolved, most reliable)
+    //   3. AppSync chain: event → space → tenant (fallback)
+    //   4. URL slug as tenantId directly (legacy fallback)
     let connectedAccountId = stripeConnectedAccountId || null;
     let canonicalTenantId: string | null = null;
+    let resolutionPath = "none";
 
-    if (!connectedAccountId) {
-      // Resolve the actual tenant ID from the event's space hierarchy
-      canonicalTenantId = await resolveTenantId(spaceEventId);
-      if (canonicalTenantId) {
-        connectedAccountId = await resolveConnectedAccount(canonicalTenantId);
+    if (connectedAccountId) {
+      resolutionPath = "explicit";
+      canonicalTenantId = resolvedTenantId || urlSlug || null;
+    }
+
+    // Path 2: Use resolvedTenantId from event page SSR
+    if (!connectedAccountId && resolvedTenantId) {
+      connectedAccountId = await resolveConnectedAccount(resolvedTenantId);
+      if (connectedAccountId) {
+        canonicalTenantId = resolvedTenantId;
+        resolutionPath = "resolvedTenantId";
       }
     }
 
+    // Path 3: AppSync chain fallback (event → space → tenant)
+    if (!connectedAccountId) {
+      const chainTenantId = await resolveTenantId(spaceEventId);
+      if (chainTenantId) {
+        connectedAccountId = await resolveConnectedAccount(chainTenantId);
+        if (connectedAccountId) {
+          canonicalTenantId = chainTenantId;
+          resolutionPath = "appSyncChain";
+        }
+      }
+    }
+
+    // Path 4: URL slug as tenantId directly (works when slug IS the tenant ID)
     if (!connectedAccountId && urlSlug) {
-      // Legacy fallback: try the URL slug directly (works when slug IS the tenant ID)
-      console.log(`[Connect] Trying URL slug "${urlSlug}" as fallback`);
       connectedAccountId = await resolveConnectedAccount(urlSlug);
       if (connectedAccountId) {
-        // If this matched, the URL slug was actually the tenant ID
         canonicalTenantId = urlSlug;
+        resolutionPath = "urlSlugFallback";
       }
     }
 
-    // Use the canonical tenant ID (from server-side resolution) for metadata.
-    // Falls back to URL slug only if server-side resolution wasn't attempted.
-    const resolvedTenantId = canonicalTenantId || urlSlug;
+    const effectiveTenantId = canonicalTenantId || resolvedTenantId || urlSlug;
 
     // Build metadata for webhook handler
     const metadata: Record<string, string> = {
@@ -229,7 +248,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       attendeeName,
       attendeeEmail,
     };
-    if (resolvedTenantId) metadata.tenantId = resolvedTenantId;
+    if (effectiveTenantId) metadata.tenantId = effectiveTenantId;
 
     if (ticketTierId) metadata.ticketTierId = ticketTierId;
     if (donorMessage) metadata.donorMessage = donorMessage;
@@ -248,13 +267,13 @@ export async function POST(req: Request): Promise<NextResponse> {
     if (connectedAccountId) {
       // Stripe Connect: money goes to tenant, BigTopa takes platform fee
       const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "0") / 100;
-      console.log(`[Connect] Creating PI with transfer_data.destination=${connectedAccountId}, fee=${feePercent * 100}%`);
+      console.log(`[Connect] Resolution: path=${resolutionPath}, tenant=${effectiveTenantId}, account=${connectedAccountId}, fee=${feePercent * 100}%`);
       params.transfer_data = { destination: connectedAccountId };
       if (feePercent > 0) {
         params.application_fee_amount = Math.round(amountInCents * feePercent);
       }
     } else {
-      console.log("[Connect] No connected account — payment goes to platform only");
+      console.warn(`[Connect] Resolution: path=${resolutionPath}, tenant=${effectiveTenantId}, account=NONE — payment goes to platform only`);
     }
 
     const paymentIntent = await getStripe().paymentIntents.create(params);

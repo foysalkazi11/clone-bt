@@ -149,6 +149,10 @@ export function mapSpaceEventToEventData(event: GqlSpaceEvent): EventData {
       const config = JSON.parse(configJsonStr) as EventLandingConfig;
       const result = applyConfigToEvent(base, config);
       result.configUpdatedAt = config.updatedAt;
+      // Carry tenantId from configJson — used for Stripe Connect payment routing
+      if (config.tenantId) {
+        result.tenantId = config.tenantId;
+      }
       return result;
     } catch {
       // Invalid JSON — fall through to base

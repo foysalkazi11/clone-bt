@@ -167,6 +167,7 @@ const EventDonors = ({ event, accessLevel, hasCodeAccess, onVerifyCode, showAmou
       <DonationForm
         eventId={event.id}
         eventName={event.name}
+        tenantId={event.tenantId}
         onBack={() => setShowDonateForm(false)}
         onPaymentSuccess={handlePaymentSuccess}
       />

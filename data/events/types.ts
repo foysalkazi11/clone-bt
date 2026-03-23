@@ -128,6 +128,7 @@ export type EventType = "in-person" | "virtual" | "hybrid";
 export interface EventData {
   id: string;
   spaceSlug?: string; // Links to the interior space route (e.g. "meeks-reunion")
+  tenantId?: string; // Owning tenant ID — resolved server-side for Connect payment routing
   eventType?: EventType;
   enterEventDate?: string; // ISO date — when virtual/hybrid attendees can enter the space
   name: string;

@@ -82,6 +82,7 @@ export interface DetailsConfig {
 
 // --- Combined Config ---
 export interface EventLandingConfig {
+  tenantId?: string; // Owning tenant ID — written on event save, used for Stripe Connect routing
   market?: MarketConfig;
   monetize?: MonetizeConfig;
   details?: DetailsConfig;

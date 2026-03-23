@@ -160,6 +160,7 @@ const EventTickets = ({ event, onPaymentSuccess }: EventTicketsProps): React.Rea
       <EventCheckout
         isOpen={showCheckout}
         spaceEventId={event.id}
+        tenantId={event.tenantId}
         type="ticket"
         selections={selections}
         totalAmount={totalAmount}

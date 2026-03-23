@@ -35,6 +35,7 @@ function isObjectId(id: string): boolean {
   return /^[a-f0-9]{24}$/i.test(id);
 }
 
+
 interface EventPageProps {
   params: {
     tenant: string;
@@ -117,6 +118,13 @@ const EventPage = async ({ params }: EventPageProps): Promise<React.ReactElement
 
   if (!event) {
     notFound();
+  }
+
+  // tenantId for Stripe Connect payment routing:
+  // 1. Prefer configJson.tenantId (set by settings page, always the real tenant ID)
+  // 2. Fall back to URL param (may be space slug, not tenant ID — legacy behavior)
+  if (!event.tenantId) {
+    event.tenantId = params.tenant;
   }
 
   return <EventLandingPage event={event} />;

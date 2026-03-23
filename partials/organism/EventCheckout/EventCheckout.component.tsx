@@ -25,6 +25,7 @@ interface AttendeeDetail {
 interface EventCheckoutProps {
   isOpen: boolean;
   spaceEventId: string;
+  tenantId?: string; // Resolved server-side — for Connect payment routing
   type: "ticket" | "donation";
   // Ticket-specific
   selections?: TicketSelection[];
@@ -47,6 +48,7 @@ interface EventCheckoutProps {
 const EventCheckout = ({
   isOpen,
   spaceEventId,
+  tenantId,
   type,
   selections,
   totalAmount,
@@ -81,6 +83,7 @@ const EventCheckout = ({
     try {
       const result = await initiateCheckout({
         spaceEventId,
+        resolvedTenantId: tenantId,
         type,
         amount,
         attendeeName: name,
