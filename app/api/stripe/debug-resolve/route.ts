@@ -8,29 +8,134 @@ const getStripe = (): Stripe => {
 };
 
 /**
+ * Test the EXACT AppSync resolution chain used by create-payment-intent:
+ *   spaceEventId → getASpaceEventGlobal → spaceId
+ *   spaceId → getEntitiesMetaInfoGlobal → tenantId
+ *   tenantId → Stripe accounts.list → connectedAccountId
+ */
+async function testResolutionChain(spaceEventId: string): Promise<{
+  step1_spaceId: string | null;
+  step1_error: string | null;
+  step2_tenantId: string | null;
+  step2_error: string | null;
+  step3_connectedAccountId: string | null;
+  envCheck: { hasEndpoint: boolean; hasApiKey: boolean };
+}> {
+  const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
+  const apiKey = process.env.APPSYNC_API_KEY || process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
+
+  const result = {
+    step1_spaceId: null as string | null,
+    step1_error: null as string | null,
+    step2_tenantId: null as string | null,
+    step2_error: null as string | null,
+    step3_connectedAccountId: null as string | null,
+    envCheck: { hasEndpoint: !!endpoint, hasApiKey: !!apiKey },
+  };
+
+  if (!endpoint || !apiKey) return result;
+
+  const headers = { "Content-Type": "application/json", "x-api-key": apiKey };
+
+  // Step 1: event → spaceId
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        query: `query($spaceEventId: ID!) {
+          getASpaceEventGlobal(spaceEventId: $spaceEventId) { spaceId }
+        }`,
+        variables: { spaceEventId },
+      }),
+    });
+    const data = await res.json();
+    if (data.errors) {
+      result.step1_error = JSON.stringify(data.errors);
+    } else {
+      result.step1_spaceId = data?.data?.getASpaceEventGlobal?.spaceId ?? null;
+    }
+  } catch (err) {
+    result.step1_error = err instanceof Error ? err.message : "fetch failed";
+  }
+
+  if (!result.step1_spaceId) return result;
+
+  // Step 2: spaceId → tenantId
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        query: `query($input: GetEntitiesMetaInfoGlobalInput!) {
+          getEntitiesMetaInfoGlobal(input: $input) {
+            tenantInfo { tenantId }
+          }
+        }`,
+        variables: { input: { spaceId: result.step1_spaceId } },
+      }),
+    });
+    const data = await res.json();
+    if (data.errors) {
+      result.step2_error = JSON.stringify(data.errors);
+    } else {
+      result.step2_tenantId = data?.data?.getEntitiesMetaInfoGlobal?.tenantInfo?.tenantId ?? null;
+      if (!result.step2_tenantId) {
+        // Show full response for debugging
+        result.step2_error = `No tenantId in response: ${JSON.stringify(data?.data?.getEntitiesMetaInfoGlobal)}`;
+      }
+    }
+  } catch (err) {
+    result.step2_error = err instanceof Error ? err.message : "fetch failed";
+  }
+
+  if (!result.step2_tenantId) return result;
+
+  // Step 3: tenantId → Stripe account
+  try {
+    const accounts = await getStripe().accounts.list({ limit: 100 });
+    for (const acct of accounts.data) {
+      if (acct.metadata?.tenantId === result.step2_tenantId && acct.charges_enabled) {
+        result.step3_connectedAccountId = acct.id;
+        break;
+      }
+    }
+  } catch {
+    // non-critical
+  }
+
+  return result;
+}
+
+/**
  * GET /api/stripe/debug-resolve?tenantId=xxx
- *
- * Diagnostic endpoint — runs the same resolution logic as create-payment-intent
- * and shows exactly what it finds. Also checks the latest PaymentIntent to see
- * if transfer_data was set.
+ * GET /api/stripe/debug-resolve?spaceEventId=xxx  (tests full AppSync chain)
  */
 export async function GET(req: Request): Promise<NextResponse> {
   const { searchParams } = new URL(req.url);
   const tenantId = searchParams.get("tenantId");
-
-  if (!tenantId) {
-    return NextResponse.json({ error: "Missing tenantId" }, { status: 400 });
-  }
+  const spaceEventId = searchParams.get("spaceEventId");
 
   try {
-    // Step 1: Run the same resolution logic
+    // If spaceEventId is provided, test the full resolution chain
+    if (spaceEventId) {
+      const chain = await testResolutionChain(spaceEventId);
+      return NextResponse.json({ spaceEventId, resolutionChain: chain });
+    }
+
+    if (!tenantId) {
+      return NextResponse.json(
+        { error: "Provide tenantId or spaceEventId" },
+        { status: 400 },
+      );
+    }
+
     const accounts = await getStripe().accounts.list({ limit: 100 });
     const allAccounts = accounts.data.map((a) => ({
       id: a.id,
       metadataTenantId: a.metadata?.tenantId ?? null,
       metadataSpaceSlugs: a.metadata?.spaceSlugs ?? null,
       chargesEnabled: a.charges_enabled,
-      detailsSubmitted: a.details_submitted,
     }));
 
     const matched = accounts.data.find((a) => {
@@ -40,7 +145,6 @@ export async function GET(req: Request): Promise<NextResponse> {
       return spaceSlugs.includes(tenantId);
     });
 
-    // Step 2: Check the latest PaymentIntents for transfer_data
     const recentPIs = await getStripe().paymentIntents.list({ limit: 5 });
     const piInfo = recentPIs.data.map((pi) => ({
       id: pi.id,
@@ -48,18 +152,14 @@ export async function GET(req: Request): Promise<NextResponse> {
       status: pi.status,
       created: new Date(pi.created * 1000).toISOString(),
       metadataTenantId: pi.metadata?.tenantId ?? null,
-      metadataType: pi.metadata?.type ?? null,
+      metadataSpaceEventId: pi.metadata?.spaceEventId ?? null,
       transferData: pi.transfer_data ?? null,
-      applicationFeeAmount: pi.application_fee_amount ?? null,
     }));
 
     return NextResponse.json({
       tenantId,
-      totalAccounts: accounts.data.length,
       allAccounts,
-      resolvedAccount: matched
-        ? { id: matched.id, chargesEnabled: matched.charges_enabled }
-        : null,
+      resolvedAccount: matched ? { id: matched.id } : null,
       recentPaymentIntents: piInfo,
     });
   } catch (err) {
@@ -74,10 +174,6 @@ export async function GET(req: Request): Promise<NextResponse> {
 /**
  * POST /api/stripe/debug-resolve
  * Body: { accountId: string, spaceSlugs: string }
- *
- * Updates a Stripe Connect account's metadata to include space slugs.
- * spaceSlugs is a comma-separated list of space slugs that should resolve
- * to this connected account (e.g. "meeks-reunion,another-space").
  */
 export async function POST(req: Request): Promise<NextResponse> {
   try {
