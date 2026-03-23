@@ -46,7 +46,7 @@ async function testResolutionChain(spaceEventId: string): Promise<{
         headers,
         body: JSON.stringify({
           query: `query($spaceEventId: ID!) {
-            getASpaceEventGlobal(spaceEventId: $spaceEventId) { spaceId tenantId }
+            getASpaceEventGlobal(spaceEventId: $spaceEventId) { spaceId configJson }
           }`,
           variables: { spaceEventId },
         }),
@@ -57,9 +57,12 @@ async function testResolutionChain(spaceEventId: string): Promise<{
       } else {
         const event = data?.data?.getASpaceEventGlobal;
         result.step1_spaceId = event?.spaceId ?? null;
-        // Check if tenantId is directly available on the event
-        if (event?.tenantId) {
-          result.step2_tenantId = event.tenantId;
+        // Extract tenantId from configJson (Option E)
+        if (event?.configJson) {
+          try {
+            const config = JSON.parse(event.configJson);
+            if (config.tenantId) result.step2_tenantId = config.tenantId;
+          } catch { /* invalid JSON */ }
         }
       }
     } else {
@@ -69,7 +72,7 @@ async function testResolutionChain(spaceEventId: string): Promise<{
         headers,
         body: JSON.stringify({
           query: `query($spaceSlug: String!) {
-            getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) { spaceId tenantId }
+            getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) { spaceId configJson }
           }`,
           variables: { spaceSlug: spaceEventId },
         }),
@@ -80,8 +83,11 @@ async function testResolutionChain(spaceEventId: string): Promise<{
       } else {
         const event = data?.data?.getSpaceEventBySlugGlobal;
         result.step1_spaceId = event?.spaceId ?? null;
-        if (event?.tenantId) {
-          result.step2_tenantId = event.tenantId;
+        if (event?.configJson) {
+          try {
+            const config = JSON.parse(event.configJson);
+            if (config.tenantId) result.step2_tenantId = config.tenantId;
+          } catch { /* invalid JSON */ }
         }
       }
     }
