@@ -184,9 +184,10 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
   const PUBLIC_OPERATIONS = [
     "CreatePaymentIntent",
     "ConfirmEventAccessGlobal",
-    "GetASpaceEvent",
-    "GetEventRegistrations",
-    "GetEventDonations",
+    "GetASpaceEventGlobal",
+    "GetSpaceEventBySlugGlobal",
+    "GetEventRegistrationsGlobal",
+    "GetEventDonationsGlobal",
   ];
   const isPublicOperation = (operation: { operationName: string }): boolean =>
     PUBLIC_OPERATIONS.includes(operation.operationName);
