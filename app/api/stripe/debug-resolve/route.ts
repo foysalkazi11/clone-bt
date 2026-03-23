@@ -28,13 +28,17 @@ export async function GET(req: Request): Promise<NextResponse> {
     const allAccounts = accounts.data.map((a) => ({
       id: a.id,
       metadataTenantId: a.metadata?.tenantId ?? null,
+      metadataSpaceSlugs: a.metadata?.spaceSlugs ?? null,
       chargesEnabled: a.charges_enabled,
       detailsSubmitted: a.details_submitted,
     }));
 
-    const matched = accounts.data.find(
-      (a) => a.metadata?.tenantId === tenantId && a.charges_enabled,
-    );
+    const matched = accounts.data.find((a) => {
+      if (!a.charges_enabled) return false;
+      if (a.metadata?.tenantId === tenantId) return true;
+      const spaceSlugs = (a.metadata?.spaceSlugs || "").split(",").map((s: string) => s.trim()).filter(Boolean);
+      return spaceSlugs.includes(tenantId);
+    });
 
     // Step 2: Check the latest PaymentIntents for transfer_data
     const recentPIs = await getStripe().paymentIntents.list({ limit: 5 });
@@ -62,6 +66,42 @@ export async function GET(req: Request): Promise<NextResponse> {
     console.error("Debug resolve error:", err);
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Debug failed" },
+      { status: 500 },
+    );
+  }
+}
+
+/**
+ * POST /api/stripe/debug-resolve
+ * Body: { accountId: string, spaceSlugs: string }
+ *
+ * Updates a Stripe Connect account's metadata to include space slugs.
+ * spaceSlugs is a comma-separated list of space slugs that should resolve
+ * to this connected account (e.g. "meeks-reunion,another-space").
+ */
+export async function POST(req: Request): Promise<NextResponse> {
+  try {
+    const { accountId, spaceSlugs } = await req.json();
+
+    if (!accountId || !spaceSlugs) {
+      return NextResponse.json(
+        { error: "Missing accountId or spaceSlugs" },
+        { status: 400 },
+      );
+    }
+
+    const account = await getStripe().accounts.update(accountId, {
+      metadata: { spaceSlugs },
+    });
+
+    return NextResponse.json({
+      accountId: account.id,
+      metadata: account.metadata,
+    });
+  } catch (err) {
+    console.error("Update account metadata error:", err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Update failed" },
       { status: 500 },
     );
   }

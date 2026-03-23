@@ -12,26 +12,35 @@ const getStripe = (): Stripe => {
  * Lists connected accounts and finds the one with matching tenantId metadata.
  * Works without any auth — purely server-side Stripe API call.
  */
-async function resolveConnectedAccount(tenantId: string): Promise<string | null> {
-  if (!tenantId) {
-    console.warn("[Connect] resolveConnectedAccount called with empty tenantId");
+/**
+ * Resolve the tenant's Stripe Connect account server-side.
+ *
+ * The `slug` passed by the client comes from the URL path segment, which may be
+ * a tenant slug (e.g. "themeeksfamily") OR a space slug (e.g. "meeks-reunion").
+ * We check both `metadata.tenantId` and `metadata.spaceSlugs` (comma-separated)
+ * so that payments route correctly regardless of which slug appears in the URL.
+ */
+async function resolveConnectedAccount(slug: string): Promise<string | null> {
+  if (!slug) {
+    console.warn("[Connect] resolveConnectedAccount called with empty slug");
     return null;
   }
 
   try {
     const accounts = await getStripe().accounts.list({ limit: 100 });
-    console.log(`[Connect] Looking for tenantId="${tenantId}" among ${accounts.data.length} accounts`);
+    console.log(`[Connect] Looking for slug="${slug}" among ${accounts.data.length} accounts`);
     for (const acct of accounts.data) {
-      console.log(`[Connect]   ${acct.id}: metadata.tenantId="${acct.metadata?.tenantId}", charges_enabled=${acct.charges_enabled}`);
+      const spaceSlugs = (acct.metadata?.spaceSlugs || "").split(",").map((s: string) => s.trim()).filter(Boolean);
+      console.log(`[Connect]   ${acct.id}: tenantId="${acct.metadata?.tenantId}", spaceSlugs=[${spaceSlugs}], charges_enabled=${acct.charges_enabled}`);
       if (
-        acct.metadata?.tenantId === tenantId &&
-        acct.charges_enabled
+        acct.charges_enabled &&
+        (acct.metadata?.tenantId === slug || spaceSlugs.includes(slug))
       ) {
         console.log(`[Connect] Matched → ${acct.id}`);
         return acct.id;
       }
     }
-    console.warn(`[Connect] No matching account found for tenantId="${tenantId}"`);
+    console.warn(`[Connect] No matching account found for slug="${slug}"`);
   } catch (err) {
     console.error("[Connect] accounts.list failed:", err);
   }
