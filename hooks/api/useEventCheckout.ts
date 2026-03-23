@@ -22,6 +22,7 @@ interface AttendeeDetail {
 
 interface CheckoutInput {
   spaceEventId: string;
+  resolvedTenantId?: string; // Server-resolved tenant ID — primary path for Connect routing
   type: "ticket" | "donation";
   amount: number;
   attendeeName: string;
@@ -109,6 +110,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             spaceEventId: input.spaceEventId,
+            resolvedTenantId: input.resolvedTenantId || undefined,
             tenantId: tenantIdHint || undefined,
             type: input.type,
             amount: input.amount,
@@ -151,7 +153,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
         setLoading(false);
       }
     },
-    [],
+    [getConnectedAccountId, tenantIdHint],
   );
 
   const confirmAccess = useCallback(

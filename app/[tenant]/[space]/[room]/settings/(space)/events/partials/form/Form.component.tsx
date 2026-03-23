@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { TEvent, eventSchema, eventDefault } from "./Form.schema";
 import { useEditSpaceEvent } from "hooks/api/useEvent";
 import { useSpace } from "context/Space.context";
+import { useTenant } from "context/Tenant.context";
 import { deleteEventConfig, saveEventConfig, loadEventConfig, eventDataToConfig } from "utils/eventConfig";
 import { toastError, toastSuccess } from "library/toast";
 import type { EventLandingConfig } from "utils/eventConfig";
@@ -156,9 +157,11 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
 /**
  * Convert TEvent form values → EventLandingConfig.
  * Extracted from the auto-save effect so it can also be used for export.
+ * @param tenantId — owning tenant ID, written once for Stripe Connect payment routing
  */
-export function formValuesToConfig(values: TEvent): EventLandingConfig {
+export function formValuesToConfig(values: TEvent, tenantId?: string): EventLandingConfig {
   return {
+    ...(tenantId ? { tenantId } : {}),
     market: {
       eventName: values.name || undefined,
       tagline: values.tagline || undefined,
@@ -313,6 +316,7 @@ interface EventFormProps {
 const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateFromLocal, importConfig }: EventFormProps) => {
   const [tabValue, setTabValue] = useState<string>("details");
   const { space } = useSpace();
+  const { id: tenantId } = useTenant();
   const { handleCreateEvent, handleEditEvent, loading } = useEditSpaceEvent();
   // Track the backend event ID — once created, subsequent saves edit instead of creating duplicates
   const savedEventIdRef = useRef<string | null>(event?._id ?? null);
@@ -422,7 +426,7 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     debounceRef.current = setTimeout(() => {
-      saveEventConfig(draftEventId, formValuesToConfig(watchedValues));
+      saveEventConfig(draftEventId, formValuesToConfig(watchedValues, tenantId));
     }, 500);
 
     return () => {
@@ -432,13 +436,13 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
 
   // Export current form state as .bigtopa.json
   const handleExport = useCallback(() => {
-    const config = formValuesToConfig(watchedValues);
+    const config = formValuesToConfig(watchedValues, tenantId);
     exportEventConfig(config);
-  }, [watchedValues]);
+  }, [watchedValues, tenantId]);
 
   // GraphQL save for backend-supported fields + full config as configJson
   const onSaveEvent: SubmitHandler<TEvent> = async (data) => {
-    const config = formValuesToConfig(data);
+    const config = formValuesToConfig(data, tenantId);
     const eventPayload = {
       name: data.name,
       description: data.description,

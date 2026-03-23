@@ -37,23 +37,53 @@ async function testResolutionChain(spaceEventId: string): Promise<{
 
   const headers = { "Content-Type": "application/json", "x-api-key": apiKey };
 
-  // Step 1: event → spaceId
+  // Step 1: event → spaceId (try ObjectId query first, then slug query)
+  const isObjectId = /^[a-f0-9]{24}$/i.test(spaceEventId);
   try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        query: `query($spaceEventId: ID!) {
-          getASpaceEventGlobal(spaceEventId: $spaceEventId) { spaceId }
-        }`,
-        variables: { spaceEventId },
-      }),
-    });
-    const data = await res.json();
-    if (data.errors) {
-      result.step1_error = JSON.stringify(data.errors);
+    if (isObjectId) {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          query: `query($spaceEventId: ID!) {
+            getASpaceEventGlobal(spaceEventId: $spaceEventId) { spaceId tenantId }
+          }`,
+          variables: { spaceEventId },
+        }),
+      });
+      const data = await res.json();
+      if (data.errors) {
+        result.step1_error = JSON.stringify(data.errors);
+      } else {
+        const event = data?.data?.getASpaceEventGlobal;
+        result.step1_spaceId = event?.spaceId ?? null;
+        // Check if tenantId is directly available on the event
+        if (event?.tenantId) {
+          result.step2_tenantId = event.tenantId;
+        }
+      }
     } else {
-      result.step1_spaceId = data?.data?.getASpaceEventGlobal?.spaceId ?? null;
+      // Slug-based lookup
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          query: `query($spaceSlug: String!) {
+            getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) { spaceId tenantId }
+          }`,
+          variables: { spaceSlug: spaceEventId },
+        }),
+      });
+      const data = await res.json();
+      if (data.errors) {
+        result.step1_error = JSON.stringify(data.errors);
+      } else {
+        const event = data?.data?.getSpaceEventBySlugGlobal;
+        result.step1_spaceId = event?.spaceId ?? null;
+        if (event?.tenantId) {
+          result.step2_tenantId = event.tenantId;
+        }
+      }
     }
   } catch (err) {
     result.step1_error = err instanceof Error ? err.message : "fetch failed";

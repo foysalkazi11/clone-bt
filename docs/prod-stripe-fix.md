@@ -44,6 +44,28 @@ Added to `amplify.yml` build phase (before `yarn build`):
 ### Key Takeaway
 **Any new server-side env var added to Amplify Console must ALSO be added to the `amplify.yml` build commands.** The Console setting alone is not enough for Next.js SSR routes.
 
+## Issue 3: Connect Payments Not Routed to Tenant (transfer_data: null)
+
+**Date:** 2026-03-23
+**Symptom:** All PaymentIntents created with `transferData: null` — payments go to platform, not to connected tenant account.
+
+### Root Cause
+`resolveTenantId()` in `create-payment-intent/route.ts` used `getASpaceGlobal` for Step 2 (space → tenant resolution), but `GetASpaceByIdGlobalInput` requires BOTH `spaceId` AND `tenantId` as non-nullable fields. Since `tenantId` is what we're trying to resolve, this creates a circular dependency. The query always failed, so `connectedAccountId` was never set.
+
+Additionally, on public event pages the URL pattern is `/{spaceSlug}/event/{eventId}`, where the first segment is a **space** slug (e.g. "meeks-reunion"), not the tenant ID ("themeeksfamily"). The client was sending this space slug as `tenantId`, which never matched any Stripe account metadata.
+
+### Fix
+1. **Replaced `getASpaceGlobal` with `getEntitiesMetaInfoGlobal`** — this query accepts `spaceId` as the only input (all fields optional) and returns `tenantInfo { tenantId }`, breaking the circular dependency.
+2. **Eliminated redundant `accounts.list` call** — the old code called Stripe `accounts.list` a second time just to read back the tenantId for metadata. Now we track the canonical tenantId from the resolution step.
+3. **Added pagination to `resolveConnectedAccount`** — was limited to first 100 accounts; now paginates through all.
+4. **Updated `useEventCheckout` hook** — clarified that client-side `tenantId` is a best-effort hint; server does canonical resolution.
+
+### Remaining Scalability Concern
+`resolveConnectedAccount` still iterates through all Stripe accounts to find one with matching `metadata.tenantId`. This works now but won't scale beyond ~1000 tenants. Long-term fix: add `stripeAccountId` to the `TenantGlobal` GraphQL type so the server can resolve it in a single AppSync query instead of paginating Stripe.
+
+### Env Vars Required (server-side)
+The fix uses `NEXT_PUBLIC_GRAPHQL_ENDPOINT` and `APPSYNC_API_KEY` (or `NEXT_PUBLIC_APPSYNC_API_KEY`) for server-side AppSync calls. Both must be available at runtime (see Issue 2 fix for env var propagation).
+
 ## Architecture Reference
 
 ### Monetize Page Flow
@@ -76,4 +98,5 @@ app/[tenant]/[space]/[room]/settings/(space)/monetize/page.tsx
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Client (build-time) | Yes (for consistency) |
 | `NEXT_PUBLIC_APPSYNC_API_KEY` | Client (build-time) | Yes (for consistency) |
 | `NEXT_PUBLIC_GRAPHQL_ENDPOINT` | Client (build-time) | Yes (for consistency) |
+| `APPSYNC_API_KEY` | Server-side | Yes — used by create-payment-intent for tenant resolution |
 | `NPM_TOKEN` | Build-only | Used in preBuild for Font Awesome registry |

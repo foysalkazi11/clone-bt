@@ -120,7 +120,17 @@
       "Bash(echo \"exit: $?\")",
       "Bash(ls -la \"/c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/[room]/settings/\\(space\\)/events/\")",
       "Bash(find \"/c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/[room]/settings/\\(space\\)/events\" -type f)",
-      "Bash(git diff:*)"
+      "Bash(git diff:*)",
+      "Bash(git merge:*)",
+      "Bash(curl -s -X POST \"https://mxfslocnfrgffhnq54t54k7lb4.appsync-api.us-east-1.amazonaws.com/graphql\" -H \"Content-Type: application/json\" -H \"x-api-key: da2-oopbtrwbp5dqfpvhm7lzdqjfei\" -d '{\"\"query\"\":\"\"query { getATenantByTenantIdGlobal\\(tenantId: \\\\\"\"themeeksfamily\\\\\"\"\\) { stripeAccountId stripeChargesEnabled stripePayoutsEnabled } }\"\"}')",
+      "Bash(curl -s -X POST \"https://mxfslocnfrgffhnq54t54k7lb4.appsync-api.us-east-1.amazonaws.com/graphql\" -H \"Content-Type: application/json\" -H \"x-api-key: da2-oopbtrwbp5dqfpvhm7lzdqjfei\" -d '{\"\"query\"\":\"\"query { getATenantByTenantId\\(tenantId: \\\\\"\"themeeksfamily\\\\\"\"\\) { stripeAccountId stripeChargesEnabled } }\"\"}')",
+      "Bash(node -e \":*)",
+      "Bash(curl -s -X POST \"https://mxfslocnfrgffhnq54t54k7lb4.appsync-api.us-east-1.amazonaws.com/graphql\" -H \"Content-Type: application/json\" -H \"x-api-key: da2-oopbtrwbp5dqfpvhm7lzdqjfei\" -d '{\"\"query\"\":\"\"query { getATenantByTenantIdGlobal\\(tenantId: \\\\\"\"themeeksfamily\\\\\"\"\\) { tenantName logo } }\"\"}')",
+      "Bash(npx eslint:*)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/api/events/check-config)",
+      "Bash(curl -s -X POST http://localhost:3000/api/events/backfill-tenant -H \"Content-Type: application/json\" -d '{\"\"spaceEventId\"\":\"\"69bdcfd9ce2fe2919fa24957\"\",\"\"tenantId\"\":\"\"themeeksfamily\"\"}')",
+      "Bash(curl -s -X POST http://localhost:3000/api/events/backfill-tenant -H \"Content-Type: application/json\" -d '{\"\"spaceEventId\"\":\"\"69bcd87e50373e66c10519ac\"\",\"\"tenantId\"\":\"\"themeeksfamily\"\"}')",
+      "Bash(curl -s -X POST http://localhost:3000/api/events/save-config -H \"Content-Type: application/json\" -d '{\"\"spaceEventId\"\":\"\"69bdcfd9ce2fe2919fa24957\"\",\"\"configJson\"\":\"\"{\\\\\"\"tenantId\\\\\"\":\\\\\"\"themeeksfamily\\\\\"\",\\\\\"\"updatedAt\\\\\"\":\\\\\"\"2026-03-23T00:00:00Z\\\\\"\"}\"\"}')"
     ]
   }
 }

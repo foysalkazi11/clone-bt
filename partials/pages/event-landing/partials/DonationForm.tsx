@@ -7,13 +7,14 @@ import styles from "./DonationForm.module.scss";
 interface DonationFormProps {
   eventId: string;
   eventName: string;
+  tenantId?: string;
   onBack: () => void;
   onPaymentSuccess?: () => void;
 }
 
 const PRESET_AMOUNTS = [25, 50, 100, 250, 500];
 
-const DonationForm = ({ eventId, eventName, onBack, onPaymentSuccess }: DonationFormProps): React.ReactElement => {
+const DonationForm = ({ eventId, eventName, tenantId, onBack, onPaymentSuccess }: DonationFormProps): React.ReactElement => {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(100);
   const [customAmount, setCustomAmount] = useState("");
   const [isCustom, setIsCustom] = useState(false);
@@ -193,6 +194,7 @@ const DonationForm = ({ eventId, eventName, onBack, onPaymentSuccess }: Donation
       <EventCheckout
         isOpen={showCheckout}
         spaceEventId={eventId}
+        tenantId={tenantId}
         type="donation"
         donationAmount={activeAmount}
         donorName={isAnonymous ? "Anonymous" : `${firstName} ${lastName}`}
