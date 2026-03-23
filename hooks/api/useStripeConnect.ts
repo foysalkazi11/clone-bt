@@ -93,10 +93,16 @@ export const useStripeConnect = (
       return;
     }
 
-    const status = deriveStatus(tenant);
+    // Ensure stripeAccountId is a string — backend may return unexpected shape
+    const rawAccountId = tenant.stripeAccountId;
+    const accountIdStr = typeof rawAccountId === "string" ? rawAccountId
+      : rawAccountId && typeof rawAccountId === "object" ? (rawAccountId as Record<string, unknown>).S as string ?? JSON.stringify(rawAccountId)
+      : null;
+
+    const status = deriveStatus({ ...tenant, stripeAccountId: accountIdStr });
     setState({
       status,
-      stripeAccountId: tenant.stripeAccountId ?? null,
+      stripeAccountId: accountIdStr,
       chargesEnabled: !!tenant.stripeChargesEnabled,
       payoutsEnabled: !!tenant.stripePayoutsEnabled,
       detailsSubmitted: !!tenant.stripeDetailsSubmitted,
@@ -121,9 +127,11 @@ export const useStripeConnect = (
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
     try {
-      let accountId = overrideAccountId || state.stripeAccountId;
+      // Ensure accountId is always a string — backend may return object shape
+      const rawId = overrideAccountId || state.stripeAccountId;
+      let accountId: string | null = typeof rawId === "string" ? rawId : null;
 
-      // If no account ID stored, try to find it from Stripe by tenantId
+      // If no valid account ID, try to find it from Stripe by tenantId
       if (!accountId && tenantId) {
         try {
           const lookupRes = await fetch(`/api/stripe/debug-resolve?tenantId=${encodeURIComponent(tenantId)}`);
@@ -142,7 +150,7 @@ export const useStripeConnect = (
       }
 
       const res = await fetch(
-        `/api/stripe/connect-onboarding?accountId=${accountId}`,
+        `/api/stripe/connect-onboarding?accountId=${encodeURIComponent(accountId)}`,
       );
       if (!res.ok) throw new Error("Failed to fetch account status");
       const data = await res.json();
