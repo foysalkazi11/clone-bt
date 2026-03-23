@@ -183,7 +183,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
   // Public operations (unauthenticated) use API_KEY auth, bypassing Cognito
   const PUBLIC_OPERATIONS = [
     "CreatePaymentIntent",
-    "ConfirmEventAccess",
+    "ConfirmEventAccessGlobal",
     "GetASpaceEvent",
     "GetEventRegistrations",
     "GetEventDonations",
