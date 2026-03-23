@@ -8,39 +8,87 @@ const getStripe = (): Stripe => {
 };
 
 /**
- * Resolve the tenant's Stripe Connect account server-side via Stripe API.
- * Lists connected accounts and finds the one with matching tenantId metadata.
- * Works without any auth — purely server-side Stripe API call.
- */
-/**
- * Resolve the tenant's Stripe Connect account server-side.
+ * Query AppSync (public API_KEY auth) to resolve:
+ *   spaceEventId → spaceId → tenant.tenantId
  *
- * The `slug` passed by the client comes from the URL path segment, which may be
- * a tenant slug (e.g. "themeeksfamily") OR a space slug (e.g. "meeks-reunion").
- * We check both `metadata.tenantId` and `metadata.spaceSlugs` (comma-separated)
- * so that payments route correctly regardless of which slug appears in the URL.
+ * This is the canonical way to find which tenant owns an event,
+ * regardless of what slug appears in the URL.
  */
-async function resolveConnectedAccount(slug: string): Promise<string | null> {
-  if (!slug) {
-    console.warn("[Connect] resolveConnectedAccount called with empty slug");
+async function resolveTenantId(spaceEventId: string): Promise<string | null> {
+  const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
+  const apiKey = process.env.APPSYNC_API_KEY || process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
+
+  if (!endpoint || !apiKey) {
+    console.warn("[Connect] AppSync config missing — cannot resolve tenant from event");
+    return null;
+  }
+
+  try {
+    // Step 1: Get the event's spaceId
+    const eventRes = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+      body: JSON.stringify({
+        query: `query GetEvent($spaceEventId: ID!) {
+          getASpaceEventGlobal(spaceEventId: $spaceEventId) { spaceId }
+        }`,
+        variables: { spaceEventId },
+      }),
+    });
+    const eventData = await eventRes.json();
+    const spaceId = eventData?.data?.getASpaceEventGlobal?.spaceId;
+
+    if (!spaceId) {
+      console.warn(`[Connect] Event ${spaceEventId} has no spaceId`);
+      return null;
+    }
+
+    // Step 2: Get the space's tenant
+    const spaceRes = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+      body: JSON.stringify({
+        query: `query GetSpace($input: GetASpaceByIdGlobalInput!) {
+          getASpaceGlobal(input: $input) { tenant { tenantId } }
+        }`,
+        variables: { input: { spaceId } },
+      }),
+    });
+    const spaceData = await spaceRes.json();
+    const tenantId = spaceData?.data?.getASpaceGlobal?.tenant?.tenantId;
+
+    if (!tenantId) {
+      console.warn(`[Connect] Space ${spaceId} has no tenant.tenantId`);
+      return null;
+    }
+
+    console.log(`[Connect] Resolved: event=${spaceEventId} → space=${spaceId} → tenant=${tenantId}`);
+    return tenantId;
+  } catch (err) {
+    console.error("[Connect] resolveTenantId failed:", err);
+    return null;
+  }
+}
+
+/**
+ * Find the Stripe Connect account for a tenant by matching metadata.tenantId.
+ */
+async function resolveConnectedAccount(tenantId: string): Promise<string | null> {
+  if (!tenantId) {
+    console.warn("[Connect] resolveConnectedAccount called with empty tenantId");
     return null;
   }
 
   try {
     const accounts = await getStripe().accounts.list({ limit: 100 });
-    console.log(`[Connect] Looking for slug="${slug}" among ${accounts.data.length} accounts`);
+    console.log(`[Connect] Looking for tenantId="${tenantId}" among ${accounts.data.length} accounts`);
     for (const acct of accounts.data) {
-      const spaceSlugs = (acct.metadata?.spaceSlugs || "").split(",").map((s: string) => s.trim()).filter(Boolean);
-      console.log(`[Connect]   ${acct.id}: tenantId="${acct.metadata?.tenantId}", spaceSlugs=[${spaceSlugs}], charges_enabled=${acct.charges_enabled}`);
-      if (
-        acct.charges_enabled &&
-        (acct.metadata?.tenantId === slug || spaceSlugs.includes(slug))
-      ) {
+      if (acct.metadata?.tenantId === tenantId && acct.charges_enabled) {
         console.log(`[Connect] Matched → ${acct.id}`);
         return acct.id;
       }
     }
-    console.warn(`[Connect] No matching account found for slug="${slug}"`);
+    console.warn(`[Connect] No matching account found for tenantId="${tenantId}"`);
   } catch (err) {
     console.error("[Connect] accounts.list failed:", err);
   }
@@ -57,7 +105,7 @@ interface AttendeeDetail {
 
 interface CreatePaymentIntentBody {
   spaceEventId: string;
-  tenantId?: string; // used to resolve connected account server-side
+  tenantId?: string; // URL slug — may be space slug, not tenant ID
   type: "ticket" | "donation";
   amount: number; // dollars — converted to cents here
   currency?: string;
@@ -80,7 +128,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     const body: CreatePaymentIntentBody = await req.json();
     const {
       spaceEventId,
-      tenantId,
+      tenantId: urlSlug,
       type,
       amount,
       currency = "usd",
@@ -102,10 +150,34 @@ export async function POST(req: Request): Promise<NextResponse> {
 
     const amountInCents = Math.round(amount * 100);
 
-    // Resolve connected account: explicit param > server-side lookup by tenantId
-    const connectedAccountId =
-      stripeConnectedAccountId ||
-      (tenantId ? await resolveConnectedAccount(tenantId) : null);
+    // Resolve connected account:
+    // 1. Explicit param from client (authenticated pages)
+    // 2. Look up event → space → tenant → Stripe account (public pages)
+    // 3. Fall back to URL slug match (legacy)
+    let connectedAccountId = stripeConnectedAccountId || null;
+
+    if (!connectedAccountId) {
+      // Resolve the actual tenant ID from the event's space hierarchy
+      const tenantId = await resolveTenantId(spaceEventId);
+      if (tenantId) {
+        connectedAccountId = await resolveConnectedAccount(tenantId);
+      }
+    }
+
+    if (!connectedAccountId && urlSlug) {
+      // Legacy fallback: try the URL slug directly (works when slug IS the tenant ID)
+      console.log(`[Connect] Trying URL slug "${urlSlug}" as fallback`);
+      connectedAccountId = await resolveConnectedAccount(urlSlug);
+    }
+
+    // Resolve the tenant ID for metadata — prefer the canonical one
+    const resolvedTenantId = connectedAccountId
+      ? (await (async (): Promise<string | undefined> => {
+          const accounts = await getStripe().accounts.list({ limit: 100 });
+          const acct = accounts.data.find((a) => a.id === connectedAccountId);
+          return acct?.metadata?.tenantId;
+        })()) ?? urlSlug
+      : urlSlug;
 
     // Build metadata for webhook handler
     const metadata: Record<string, string> = {
@@ -114,7 +186,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       attendeeName,
       attendeeEmail,
     };
-    if (tenantId) metadata.tenantId = tenantId;
+    if (resolvedTenantId) metadata.tenantId = resolvedTenantId;
 
     if (ticketTierId) metadata.ticketTierId = ticketTierId;
     if (donorMessage) metadata.donorMessage = donorMessage;
