@@ -59,14 +59,22 @@ interface UseEventCheckoutReturn {
 export const useEventCheckout = (): UseEventCheckoutReturn => {
   const { id: contextTenantId } = useTenant();
   const pathname = usePathname();
-  // Fallback: extract tenant slug from URL if TenantProvider isn't in scope
-  // URL pattern: /{tenant}/event/{eventId} or /{tenant}/{space}/{room}/...
-  const tenantId = contextTenantId || pathname?.split("/")[1] || "";
+  // Best-effort tenant hint from client context.
+  // On authenticated pages, TenantProvider gives the real tenantId.
+  // On public event pages (/{spaceSlug}/event/{id}), the first URL segment
+  // is a SPACE slug, not a tenant ID. The server-side route handles canonical
+  // resolution via: spaceEventId → spaceId → getEntitiesMetaInfoGlobal → tenantId.
+  // This client-side value is sent as a fallback hint only.
+  const tenantIdHint = contextTenantId || pathname?.split("/")[1] || "";
 
-  // Read connected account from tenant record
+  // Try to read connected account from tenant record (works when tenantIdHint
+  // is the actual tenant ID, e.g. on authenticated/settings pages).
+  // On public pages where the hint is a space slug, this query will return no
+  // matching tenant, so connectedAccountId will be undefined — that's OK,
+  // the server resolves it via AppSync.
   const { data: tenantData } = useQuery(GET_TENANT, {
-    variables: { tenantId },
-    skip: !tenantId,
+    variables: { tenantId: tenantIdHint },
+    skip: !tenantIdHint,
   });
 
   const getConnectedAccountId = useCallback((): string | undefined => {
@@ -101,7 +109,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             spaceEventId: input.spaceEventId,
-            tenantId: tenantId || undefined,
+            tenantId: tenantIdHint || undefined,
             type: input.type,
             amount: input.amount,
             currency: "usd",

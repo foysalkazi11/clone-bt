@@ -11,8 +11,15 @@ const getStripe = (): Stripe => {
  * Query AppSync (public API_KEY auth) to resolve:
  *   spaceEventId → spaceId → tenant.tenantId
  *
- * This is the canonical way to find which tenant owns an event,
- * regardless of what slug appears in the URL.
+ * Uses two public (API_KEY) queries:
+ *   1. getASpaceEventGlobal — gets the event's spaceId (no auth needed)
+ *   2. getEntitiesMetaInfoGlobal — gets tenantInfo from spaceId alone
+ *
+ * NOTE: We previously used getASpaceGlobal for Step 2, but its input type
+ * (GetASpaceByIdGlobalInput) requires BOTH spaceId AND tenantId — creating
+ * a circular dependency since tenantId is what we're trying to resolve.
+ * getEntitiesMetaInfoGlobal accepts spaceId as optional-only input and
+ * returns tenantInfo.tenantId, breaking the cycle.
  */
 async function resolveTenantId(spaceEventId: string): Promise<string | null> {
   const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
@@ -23,11 +30,13 @@ async function resolveTenantId(spaceEventId: string): Promise<string | null> {
     return null;
   }
 
+  const headers = { "Content-Type": "application/json", "x-api-key": apiKey };
+
   try {
     // Step 1: Get the event's spaceId
     const eventRes = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+      headers,
       body: JSON.stringify({
         query: `query GetEvent($spaceEventId: ID!) {
           getASpaceEventGlobal(spaceEventId: $spaceEventId) { spaceId }
@@ -43,22 +52,29 @@ async function resolveTenantId(spaceEventId: string): Promise<string | null> {
       return null;
     }
 
-    // Step 2: Get the space's tenant
-    const spaceRes = await fetch(endpoint, {
+    // Step 2: Resolve space → tenant via getEntitiesMetaInfoGlobal
+    // This query accepts spaceId alone (tenantId is optional) and returns
+    // the tenant metadata including tenantId.
+    const metaRes = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+      headers,
       body: JSON.stringify({
-        query: `query GetSpace($input: GetASpaceByIdGlobalInput!) {
-          getASpaceGlobal(input: $input) { tenant { tenantId } }
+        query: `query GetEntityMeta($input: GetEntitiesMetaInfoGlobalInput!) {
+          getEntitiesMetaInfoGlobal(input: $input) {
+            tenantInfo { tenantId }
+          }
         }`,
         variables: { input: { spaceId } },
       }),
     });
-    const spaceData = await spaceRes.json();
-    const tenantId = spaceData?.data?.getASpaceGlobal?.tenant?.tenantId;
+    const metaData = await metaRes.json();
+    const tenantId = metaData?.data?.getEntitiesMetaInfoGlobal?.tenantInfo?.tenantId;
 
     if (!tenantId) {
-      console.warn(`[Connect] Space ${spaceId} has no tenant.tenantId`);
+      console.warn(
+        `[Connect] Space ${spaceId} → no tenantId via getEntitiesMetaInfoGlobal`,
+        metaData?.errors ? JSON.stringify(metaData.errors) : "(no GQL errors)",
+      );
       return null;
     }
 
@@ -72,6 +88,11 @@ async function resolveTenantId(spaceEventId: string): Promise<string | null> {
 
 /**
  * Find the Stripe Connect account for a tenant by matching metadata.tenantId.
+ *
+ * Paginates through all connected accounts (Stripe returns max 100 per page).
+ * TODO: Replace with a direct DB lookup (Tenant.stripeAccountId) once the
+ * authenticated tenant query is accessible from this server route, or add
+ * stripeAccountId to the TenantGlobal type in the GraphQL schema.
  */
 async function resolveConnectedAccount(tenantId: string): Promise<string | null> {
   if (!tenantId) {
@@ -80,15 +101,36 @@ async function resolveConnectedAccount(tenantId: string): Promise<string | null>
   }
 
   try {
-    const accounts = await getStripe().accounts.list({ limit: 100 });
-    console.log(`[Connect] Looking for tenantId="${tenantId}" among ${accounts.data.length} accounts`);
-    for (const acct of accounts.data) {
-      if (acct.metadata?.tenantId === tenantId && acct.charges_enabled) {
-        console.log(`[Connect] Matched → ${acct.id}`);
-        return acct.id;
+    const stripe = getStripe();
+    let hasMore = true;
+    let startingAfter: string | undefined;
+    let pageCount = 0;
+
+    while (hasMore) {
+      const params: Stripe.AccountListParams = { limit: 100 };
+      if (startingAfter) params.starting_after = startingAfter;
+
+      const accounts = await stripe.accounts.list(params);
+      pageCount++;
+
+      if (pageCount === 1) {
+        console.log(`[Connect] Looking for tenantId="${tenantId}" (page 1, ${accounts.data.length} accounts)`);
+      }
+
+      for (const acct of accounts.data) {
+        if (acct.metadata?.tenantId === tenantId && acct.charges_enabled) {
+          console.log(`[Connect] Matched → ${acct.id} (found on page ${pageCount})`);
+          return acct.id;
+        }
+      }
+
+      hasMore = accounts.has_more;
+      if (hasMore && accounts.data.length > 0) {
+        startingAfter = accounts.data[accounts.data.length - 1].id;
       }
     }
-    console.warn(`[Connect] No matching account found for tenantId="${tenantId}"`);
+
+    console.warn(`[Connect] No matching account found for tenantId="${tenantId}" (searched ${pageCount} page(s))`);
   } catch (err) {
     console.error("[Connect] accounts.list failed:", err);
   }
@@ -150,17 +192,19 @@ export async function POST(req: Request): Promise<NextResponse> {
 
     const amountInCents = Math.round(amount * 100);
 
-    // Resolve connected account:
-    // 1. Explicit param from client (authenticated pages)
-    // 2. Look up event → space → tenant → Stripe account (public pages)
-    // 3. Fall back to URL slug match (legacy)
+    // ── Resolve connected account ──────────────────────────────────
+    // Priority:
+    //   1. Explicit param from client (authenticated pages with tenant context)
+    //   2. Server-side: event → space → tenant → Stripe account (public pages)
+    //   3. Legacy fallback: treat URL slug as tenantId directly
     let connectedAccountId = stripeConnectedAccountId || null;
+    let canonicalTenantId: string | null = null;
 
     if (!connectedAccountId) {
       // Resolve the actual tenant ID from the event's space hierarchy
-      const tenantId = await resolveTenantId(spaceEventId);
-      if (tenantId) {
-        connectedAccountId = await resolveConnectedAccount(tenantId);
+      canonicalTenantId = await resolveTenantId(spaceEventId);
+      if (canonicalTenantId) {
+        connectedAccountId = await resolveConnectedAccount(canonicalTenantId);
       }
     }
 
@@ -168,16 +212,15 @@ export async function POST(req: Request): Promise<NextResponse> {
       // Legacy fallback: try the URL slug directly (works when slug IS the tenant ID)
       console.log(`[Connect] Trying URL slug "${urlSlug}" as fallback`);
       connectedAccountId = await resolveConnectedAccount(urlSlug);
+      if (connectedAccountId) {
+        // If this matched, the URL slug was actually the tenant ID
+        canonicalTenantId = urlSlug;
+      }
     }
 
-    // Resolve the tenant ID for metadata — prefer the canonical one
-    const resolvedTenantId = connectedAccountId
-      ? (await (async (): Promise<string | undefined> => {
-          const accounts = await getStripe().accounts.list({ limit: 100 });
-          const acct = accounts.data.find((a) => a.id === connectedAccountId);
-          return acct?.metadata?.tenantId;
-        })()) ?? urlSlug
-      : urlSlug;
+    // Use the canonical tenant ID (from server-side resolution) for metadata.
+    // Falls back to URL slug only if server-side resolution wasn't attempted.
+    const resolvedTenantId = canonicalTenantId || urlSlug;
 
     // Build metadata for webhook handler
     const metadata: Record<string, string> = {
