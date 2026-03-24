@@ -1,4 +1,5 @@
 import { gql } from "@type/gql";
+import gqlTag from "graphql-tag";
 
 export const CREATE_TENANT = gql(`
   mutation CreateTenant($input: CreateNewTenantInput!) {
@@ -218,11 +219,13 @@ export const EDIT_TENANT_THEME = gql(`
   }
 `);
 
-export const DISCONNECT_STRIPE_CONNECT = gql(`
+// Uses graphql-tag (untyped) — mutation is new and not yet in codegen schema.
+// After running `yarn compile` with updated schema, switch to typed gql().
+export const DISCONNECT_STRIPE_CONNECT = gqlTag`
   mutation DisconnectStripeConnect {
     disconnectStripeConnect
   }
-`);
+`;
 
 export const GET_SPACE_MAP = gql(`
   query SpaceTree {
