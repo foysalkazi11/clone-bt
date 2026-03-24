@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { EventData, TicketSelection, FormField } from "data/events/types";
 import { DEFAULT_FORM_FIELDS } from "data/events/types";
 import TicketCalculator from "./TicketCalculator";
@@ -19,6 +19,7 @@ interface EventTicketsProps {
 }
 
 const EventTickets = ({ event, onPaymentSuccess }: EventTicketsProps): React.ReactElement => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<"calculator" | "registration">("calculator");
   const [selections, setSelections] = useState<TicketSelection[]>([]);
   const [showCheckout, setShowCheckout] = useState(false);
@@ -32,7 +33,7 @@ const EventTickets = ({ event, onPaymentSuccess }: EventTicketsProps): React.Rea
   const handleContinue = (sel: TicketSelection[]): void => {
     setSelections(sel);
     setStep("registration");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    containerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleBack = (): void => {
@@ -67,7 +68,7 @@ const EventTickets = ({ event, onPaymentSuccess }: EventTicketsProps): React.Rea
   };
 
   return (
-    <div className={styles.tickets}>
+    <div ref={containerRef} className={styles.tickets}>
       <div className="text-center mb-8">
         <h2 className="text-3xl font-bold text-gray-900 mb-3">
           {step === "calculator" ? "Choose Your Tickets" : "Complete Registration"}
