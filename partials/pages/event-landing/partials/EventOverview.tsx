@@ -71,7 +71,7 @@ function textColor(hex: string): string {
 }
 
 const EventOverview = ({ event, onViewTickets }: EventOverviewProps): React.ReactElement => {
-  const totalRegistered = event.attendees.length;
+  const totalRegistered = event.attendeeCount ?? event.attendees.length;
 
   return (
     <div className={styles.overview}>
