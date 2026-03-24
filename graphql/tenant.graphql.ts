@@ -223,7 +223,9 @@ export const EDIT_TENANT_THEME = gql(`
 // After running `yarn compile` with updated schema, switch to typed gql().
 export const DISCONNECT_STRIPE_CONNECT = gqlTag`
   mutation DisconnectStripeConnect {
-    disconnectStripeConnect
+    disconnectStripeConnect {
+      success
+    }
   }
 `;
 
