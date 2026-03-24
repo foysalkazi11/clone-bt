@@ -433,23 +433,28 @@ const StripeConnectCard = (): React.ReactElement => {
                   Disconnect
                 </button>
               ) : (
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span style={{ fontSize: "0.875rem", color: "#dc2626" }}>Are you sure?</span>
-                  <button
-                    type="button"
-                    className={styles.connectCard__ghostBtn}
-                    onClick={async () => { await disconnect(); setConfirmDisconnect(false); }}
-                    style={{ color: "#dc2626", fontWeight: 700 }}
-                  >
-                    Yes, Disconnect
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.connectCard__ghostBtn}
-                    onClick={() => setConfirmDisconnect(false)}
-                  >
-                    Cancel
-                  </button>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <p style={{ fontSize: "0.813rem", color: "#6b7280", margin: 0, lineHeight: 1.4 }}>
+                    This will unlink your Stripe account. You&apos;ll need to re-onboard with a new account.
+                    If you just need to update your bank account or business type, use <strong>Open Stripe Dashboard</strong> instead.
+                  </p>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <button
+                      type="button"
+                      className={styles.connectCard__ghostBtn}
+                      onClick={async () => { await disconnect(); setConfirmDisconnect(false); }}
+                      style={{ color: "#dc2626", fontWeight: 700 }}
+                    >
+                      Yes, Disconnect
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.connectCard__ghostBtn}
+                      onClick={() => setConfirmDisconnect(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
