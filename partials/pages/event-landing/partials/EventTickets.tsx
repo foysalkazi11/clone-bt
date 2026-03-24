@@ -115,39 +115,52 @@ const EventTickets = ({ event, onPaymentSuccess }: EventTicketsProps): React.Rea
             ))}
           </div>
 
-          {/* Family Package Example */}
-          <div className={styles.tickets__familyExample}>
-            <h3 className="text-2xl font-bold text-gray-900 mb-3">Family Package Example</h3>
-            <p className="text-gray-700 mb-4">
-              Register your whole household in one transaction!
-            </p>
-            <div className={styles.tickets__familyCalc}>
-              <h4 className="font-semibold text-gray-900 mb-4">Sample Family of 5:</h4>
-              <div className="space-y-2 mb-4">
-                <div className="flex justify-between text-gray-700">
-                  <span>2 Adults @ $100 each</span>
-                  <span className="font-semibold">$200</span>
-                </div>
-                <div className="flex justify-between text-gray-700">
-                  <span>2 Youth @ $50 each</span>
-                  <span className="font-semibold">$100</span>
-                </div>
-                <div className="flex justify-between text-gray-700">
-                  <span>1 Child @ $25</span>
-                  <span className="font-semibold">$25</span>
-                </div>
-                <div className="border-t-2 border-gray-300 pt-3">
-                  <div className="flex justify-between text-xl font-bold text-green-700">
-                    <span>Total</span>
-                    <span>$325</span>
+          {/* Family Package Example — derived from actual ticket tiers */}
+          {(() => {
+            const tiers = event.ticketTiers;
+            const findTier = (name: string) => tiers.find((t) => t.name.toLowerCase() === name.toLowerCase());
+            const adultTier = findTier("Adult");
+            const youthTier = findTier("Youth");
+            const childTier = findTier("Child");
+            if (!adultTier || !youthTier || !childTier) return null;
+
+            const lines = [
+              { qty: 2, label: `Adults @ $${adultTier.price} each`, total: 2 * adultTier.price },
+              { qty: 2, label: `Youth @ $${youthTier.price} each`, total: 2 * youthTier.price },
+              { qty: 1, label: `Child @ $${childTier.price}`, total: childTier.price },
+            ];
+            const familyTotal = lines.reduce((sum, l) => sum + l.total, 0);
+            const headCount = lines.reduce((sum, l) => sum + l.qty, 0);
+
+            return (
+              <div className={styles.tickets__familyExample}>
+                <h3 className="text-2xl font-bold text-gray-900 mb-3">Family Package Example</h3>
+                <p className="text-gray-700 mb-4">
+                  Register your whole household in one transaction!
+                </p>
+                <div className={styles.tickets__familyCalc}>
+                  <h4 className="font-semibold text-gray-900 mb-4">Sample Family of {headCount}:</h4>
+                  <div className="space-y-2 mb-4">
+                    {lines.map((line) => (
+                      <div key={line.label} className="flex justify-between text-gray-700">
+                        <span>{line.qty} {line.label}</span>
+                        <span className="font-semibold">${line.total}</span>
+                      </div>
+                    ))}
+                    <div className="border-t-2 border-gray-300 pt-3">
+                      <div className="flex justify-between text-xl font-bold text-green-700">
+                        <span>Total</span>
+                        <span>${familyTotal}</span>
+                      </div>
+                    </div>
                   </div>
+                  <p className="text-sm text-gray-600 italic">
+                    All {headCount} family members get full access to all activities, meals, and swag!
+                  </p>
                 </div>
               </div>
-              <p className="text-sm text-gray-600 italic">
-                All 5 family members get full access to all activities, meals, and swag!
-              </p>
-            </div>
-          </div>
+            );
+          })()}
         </>
       ) : (
         <RegistrationForm
