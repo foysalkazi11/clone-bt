@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { useSearchParams } from "next/navigation";
-import { GET_TENANT, EDIT_TENANT } from "@graphql/tenant.graphql";
+import { GET_TENANT, EDIT_TENANT, DISCONNECT_STRIPE_CONNECT } from "@graphql/tenant.graphql";
 import { useTenant } from "context/Tenant.context";
 
 export type ConnectStatus =
@@ -25,6 +25,7 @@ interface StripeConnectState {
 interface UseStripeConnectReturn extends StripeConnectState {
   startOnboarding: () => Promise<void>;
   refreshStatus: () => Promise<void>;
+  disconnect: () => Promise<void>;
 }
 
 /**
@@ -56,6 +57,7 @@ export const useStripeConnect = (
 
   // Mutation to persist stripe fields — uses Cognito auth (user is logged in on settings page)
   const [editTenant] = useMutation(EDIT_TENANT);
+  const [disconnectStripe] = useMutation(DISCONNECT_STRIPE_CONNECT);
 
   // Query tenant data for stripe fields
   const { data: tenantData, error: tenantError, refetch: refetchTenant } = useQuery(GET_TENANT, {
@@ -257,10 +259,35 @@ export const useStripeConnect = (
     returnPath,
   ]);
 
+  const disconnect = useCallback(async (): Promise<void> => {
+    setState((prev) => ({ ...prev, loading: true, error: null }));
+    try {
+      await disconnectStripe();
+      refreshedFromStripe.current = true;
+      setState({
+        status: "not_connected",
+        stripeAccountId: null,
+        chargesEnabled: false,
+        payoutsEnabled: false,
+        detailsSubmitted: false,
+        loading: false,
+        error: null,
+      });
+      refetchTenant();
+    } catch (err) {
+      setState((prev) => ({
+        ...prev,
+        loading: false,
+        error: err instanceof Error ? err.message : "Disconnect failed",
+      }));
+    }
+  }, [disconnectStripe, refetchTenant]);
+
   return {
     ...state,
     startOnboarding,
     refreshStatus,
+    disconnect,
   };
 };
 

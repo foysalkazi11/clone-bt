@@ -218,6 +218,12 @@ export const EDIT_TENANT_THEME = gql(`
   }
 `);
 
+export const DISCONNECT_STRIPE_CONNECT = gql(`
+  mutation DisconnectStripeConnect {
+    disconnectStripeConnect
+  }
+`);
+
 export const GET_SPACE_MAP = gql(`
   query SpaceTree {
     getSpaceTree {

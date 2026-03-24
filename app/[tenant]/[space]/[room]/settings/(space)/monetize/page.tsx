@@ -199,7 +199,9 @@ const StripeConnectCard = (): React.ReactElement => {
     error,
     startOnboarding,
     refreshStatus,
+    disconnect,
   } = useStripeConnect(tenantId, pathname);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   const openExpressDashboard = async (): Promise<void> => {
     if (!stripeAccountId) return;
@@ -421,6 +423,35 @@ const StripeConnectCard = (): React.ReactElement => {
               >
                 Refresh Status
               </button>
+              {!confirmDisconnect ? (
+                <button
+                  type="button"
+                  className={styles.connectCard__ghostBtn}
+                  onClick={() => setConfirmDisconnect(true)}
+                  style={{ color: "#dc2626" }}
+                >
+                  Disconnect
+                </button>
+              ) : (
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span style={{ fontSize: "0.875rem", color: "#dc2626" }}>Are you sure?</span>
+                  <button
+                    type="button"
+                    className={styles.connectCard__ghostBtn}
+                    onClick={async () => { await disconnect(); setConfirmDisconnect(false); }}
+                    style={{ color: "#dc2626", fontWeight: 700 }}
+                  >
+                    Yes, Disconnect
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.connectCard__ghostBtn}
+                    onClick={() => setConfirmDisconnect(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
             </div>
           </>
         )}
