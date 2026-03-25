@@ -40,7 +40,7 @@ export const useStripeConnect = (
   returnPath: string,
   userEmail?: string,
 ): UseStripeConnectReturn => {
-  const { name: tenantName } = useTenant();
+  const { name: tenantName, slug: tenantSlug } = useTenant();
   const searchParams = useSearchParams();
 
   const [state, setState] = useState<StripeConnectState>({
@@ -121,6 +121,10 @@ export const useStripeConnect = (
     if (stripeConnect === "return") {
       // Returned from Stripe — refresh status, use accountId from URL if available
       refreshStatus(accountIdParam ?? undefined);
+    } else if (stripeConnect === "refresh") {
+      // Account Link expired or was invalid — restart onboarding to generate a new link.
+      // The accountId is preserved so we resume the same Express account.
+      startOnboarding();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -231,7 +235,10 @@ export const useStripeConnect = (
         body: JSON.stringify({
           tenantId,
           tenantName: tenantName || undefined,
+          tenantSlug: tenantSlug || undefined,
           email: userEmail || undefined,
+          businessType: "individual",
+          country: "US",
           stripeAccountId: state.stripeAccountId || undefined,
           returnPath,
         }),
@@ -292,6 +299,7 @@ export const useStripeConnect = (
   }, [
     tenantId,
     tenantName,
+    tenantSlug,
     userEmail,
     editTenant,
     state.stripeAccountId,
