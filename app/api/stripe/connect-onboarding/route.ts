@@ -12,6 +12,7 @@ const getStripe = (): Stripe => {
 interface ConnectOnboardingBody {
   tenantId: string;
   tenantName?: string; // used for business_profile on new accounts
+  email?: string; // pre-fill email on Express account — streamlines live-mode onboarding
   stripeAccountId?: string; // existing account — resume onboarding
   returnPath: string; // e.g. "/meeks-family/meeks-reunion/main/settings/monetize"
 }
@@ -29,7 +30,7 @@ interface ConnectOnboardingBody {
 export async function POST(req: Request): Promise<NextResponse> {
   try {
     const body: ConnectOnboardingBody = await req.json();
-    const { tenantId, tenantName, stripeAccountId, returnPath } = body;
+    const { tenantId, tenantName, email, stripeAccountId, returnPath } = body;
 
     if (!tenantId || !returnPath) {
       return NextResponse.json(
@@ -47,14 +48,25 @@ export async function POST(req: Request): Promise<NextResponse> {
       : new URL(req.url).origin;
     let accountId = stripeAccountId;
 
-    // Step 1: Create Express account if none exists
+    // Step 1: Find or create Express account for this tenant
     if (!accountId) {
-      const account = await getStripe().accounts.create({
-        type: "express",
-        metadata: { tenantId },
-        ...(tenantName ? { business_profile: { name: tenantName } } : {}),
-      });
-      accountId = account.id;
+      // Search for an existing account with this tenantId to avoid duplicates
+      const existing = await getStripe().accounts.list({ limit: 100 });
+      const match = existing.data.find(
+        (a) => a.metadata?.tenantId === tenantId,
+      );
+
+      if (match) {
+        accountId = match.id;
+      } else {
+        const account = await getStripe().accounts.create({
+          type: "express",
+          ...(email ? { email } : {}),
+          metadata: { tenantId },
+          ...(tenantName ? { business_profile: { name: tenantName } } : {}),
+        });
+        accountId = account.id;
+      }
     }
 
     // Step 2: Generate Account Link for onboarding

@@ -92,10 +92,16 @@ export async function POST(req: Request): Promise<NextResponse> {
       try {
         await getStripe().accounts.del(acct.id);
         results.push({ id: acct.id, status: "deleted" });
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "Unknown error";
-        console.error(`Failed to delete ${acct.id}:`, message);
-        results.push({ id: acct.id, status: "failed", error: message });
+      } catch {
+        // Express accounts can't be deleted — reject instead (disables the account)
+        try {
+          await getStripe().accounts.reject(acct.id, { reason: "other" });
+          results.push({ id: acct.id, status: "rejected" });
+        } catch (rejectErr) {
+          const message = rejectErr instanceof Error ? rejectErr.message : "Unknown error";
+          console.error(`Failed to delete/reject ${acct.id}:`, message);
+          results.push({ id: acct.id, status: "failed", error: message });
+        }
       }
     }
 
