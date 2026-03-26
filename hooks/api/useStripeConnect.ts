@@ -38,8 +38,9 @@ interface UseStripeConnectReturn extends StripeConnectState {
 export const useStripeConnect = (
   tenantId: string,
   returnPath: string,
+  userEmail?: string,
 ): UseStripeConnectReturn => {
-  const { name: tenantName } = useTenant();
+  const { name: tenantName, slug: tenantSlug } = useTenant();
   const searchParams = useSearchParams();
 
   const [state, setState] = useState<StripeConnectState>({
@@ -120,6 +121,10 @@ export const useStripeConnect = (
     if (stripeConnect === "return") {
       // Returned from Stripe — refresh status, use accountId from URL if available
       refreshStatus(accountIdParam ?? undefined);
+    } else if (stripeConnect === "refresh") {
+      // Account Link expired or was invalid — restart onboarding to generate a new link.
+      // The accountId is preserved so we resume the same Express account.
+      startOnboarding();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -230,6 +235,10 @@ export const useStripeConnect = (
         body: JSON.stringify({
           tenantId,
           tenantName: tenantName || undefined,
+          tenantSlug: tenantSlug || undefined,
+          email: userEmail || undefined,
+          businessType: "individual",
+          country: "US",
           stripeAccountId: state.stripeAccountId || undefined,
           returnPath,
         }),
@@ -242,8 +251,43 @@ export const useStripeConnect = (
 
       const { accountId, onboardingUrl } = await res.json();
 
-      // Save to tenant record via REST refetch (GQL editTenant triggers Apollo auth error)
-      // The account ID will be persisted when refreshStatus runs after Stripe redirect
+      // Persist accountId to tenant BEFORE redirect so we don't create duplicates
+      try {
+        await editTenant({
+          variables: {
+            input: {
+              editId: tenantId,
+              editableObject: {
+                stripeAccountId: accountId,
+                stripeAccountStatus: "onboarding",
+              },
+            },
+          },
+        });
+      } catch {
+        // Non-critical for redirect — also save via REST as fallback
+        try {
+          await fetch("/api/stripe/save-connect-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tenantId,
+              stripeAccountId: accountId,
+              stripeAccountStatus: "onboarding",
+            }),
+          });
+        } catch {
+          // Last resort — at least update local state so retry reuses the account
+        }
+      }
+
+      // Update local state before redirect
+      setState((prev) => ({
+        ...prev,
+        stripeAccountId: accountId,
+        status: "onboarding",
+      }));
+
       window.location.href = onboardingUrl;
     } catch (err) {
       setState((prev) => ({
@@ -255,6 +299,9 @@ export const useStripeConnect = (
   }, [
     tenantId,
     tenantName,
+    tenantSlug,
+    userEmail,
+    editTenant,
     state.stripeAccountId,
     returnPath,
   ]);

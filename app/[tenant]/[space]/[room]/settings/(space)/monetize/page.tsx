@@ -189,6 +189,17 @@ const StripeConnectCard = (): React.ReactElement => {
   const { id: tenantId } = useTenant();
   const pathname = usePathname();
   const [dashboardLoading, setDashboardLoading] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | undefined>();
+
+  // Get logged-in user's email for Stripe account pre-fill
+  useEffect(() => {
+    import("aws-amplify/auth").then(({ fetchAuthSession }) =>
+      fetchAuthSession().then((session) => {
+        const email = session?.tokens?.idToken?.payload?.email as string | undefined;
+        if (email) setUserEmail(email);
+      }),
+    ).catch(() => {});
+  }, []);
 
   const {
     status,
@@ -200,7 +211,7 @@ const StripeConnectCard = (): React.ReactElement => {
     startOnboarding,
     refreshStatus,
     disconnect,
-  } = useStripeConnect(tenantId, pathname);
+  } = useStripeConnect(tenantId, pathname, userEmail);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   const openExpressDashboard = async (): Promise<void> => {

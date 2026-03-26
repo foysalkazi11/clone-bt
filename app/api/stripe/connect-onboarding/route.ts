@@ -12,6 +12,10 @@ const getStripe = (): Stripe => {
 interface ConnectOnboardingBody {
   tenantId: string;
   tenantName?: string; // used for business_profile on new accounts
+  tenantSlug?: string; // used to build business_profile.url
+  email?: string; // pre-fill email on Express account — streamlines live-mode onboarding
+  businessType?: "individual" | "company" | "non_profit"; // default: individual
+  country?: string; // ISO 3166-1 alpha-2, default: US
   stripeAccountId?: string; // existing account — resume onboarding
   returnPath: string; // e.g. "/meeks-family/meeks-reunion/main/settings/monetize"
 }
@@ -29,7 +33,16 @@ interface ConnectOnboardingBody {
 export async function POST(req: Request): Promise<NextResponse> {
   try {
     const body: ConnectOnboardingBody = await req.json();
-    const { tenantId, tenantName, stripeAccountId, returnPath } = body;
+    const {
+      tenantId,
+      tenantName,
+      tenantSlug,
+      email,
+      businessType = "individual",
+      country = "US",
+      stripeAccountId,
+      returnPath,
+    } = body;
 
     if (!tenantId || !returnPath) {
       return NextResponse.json(
@@ -47,22 +60,61 @@ export async function POST(req: Request): Promise<NextResponse> {
       : new URL(req.url).origin;
     let accountId = stripeAccountId;
 
-    // Step 1: Create Express account if none exists
+    // Step 1: Find or create Express account for this tenant
     if (!accountId) {
-      const account = await getStripe().accounts.create({
-        type: "express",
-        metadata: { tenantId },
-        ...(tenantName ? { business_profile: { name: tenantName } } : {}),
-      });
-      accountId = account.id;
+      // Search for an existing account with this tenantId to avoid duplicates.
+      // Skip rejected accounts — they are permanently disabled and can't be reused.
+      const existing = await getStripe().accounts.list({ limit: 100 });
+      const match = existing.data.find(
+        (a) =>
+          a.metadata?.tenantId === tenantId &&
+          // Rejected accounts have charges_enabled=false AND payouts_enabled=false
+          // AND details_submitted may be true. The definitive check is that a rejected
+          // account will throw "account has been rejected" on any operation.
+          // For safety, skip accounts that have no capabilities at all and aren't usable.
+          !(a.charges_enabled === false && a.payouts_enabled === false && a.details_submitted === false && a.requirements?.disabled_reason?.includes("rejected")),
+      );
+
+      if (match) {
+        accountId = match.id;
+      } else {
+        // Build the tenant's public URL for business_profile.url
+        const tenantUrl = tenantSlug
+          ? `${origin}/${tenantSlug}`
+          : undefined;
+
+        const account = await getStripe().accounts.create({
+          type: "express",
+          country,
+          business_type: businessType,
+          ...(email ? { email } : {}),
+          metadata: { tenantId },
+          capabilities: {
+            card_payments: { requested: true },
+            transfers: { requested: true },
+          },
+          business_profile: {
+            ...(tenantName ? { name: tenantName } : {}),
+            ...(tenantUrl ? { url: tenantUrl } : {}),
+          },
+        });
+        accountId = account.id;
+      }
     }
 
     // Step 2: Generate Account Link for onboarding
+    // Use eventually_due to collect ALL requirements upfront — avoids
+    // Stripe asking for more info later and interrupting the tenant.
+    // Include future_requirements so upcoming Stripe changes don't cause surprise requests.
     const accountLink = await getStripe().accountLinks.create({
       account: accountId,
       refresh_url: `${origin}${returnPath}?stripe_connect=refresh&accountId=${accountId}`,
       return_url: `${origin}${returnPath}?stripe_connect=return&accountId=${accountId}`,
       type: "account_onboarding",
+      collection_options: {
+        fields: "eventually_due",
+        future_requirements: "include",
+      },
     });
 
     return NextResponse.json({
