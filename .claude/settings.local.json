@@ -130,7 +130,10 @@
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/api/events/check-config)",
       "Bash(curl -s -X POST http://localhost:3000/api/events/backfill-tenant -H \"Content-Type: application/json\" -d '{\"\"spaceEventId\"\":\"\"69bdcfd9ce2fe2919fa24957\"\",\"\"tenantId\"\":\"\"themeeksfamily\"\"}')",
       "Bash(curl -s -X POST http://localhost:3000/api/events/backfill-tenant -H \"Content-Type: application/json\" -d '{\"\"spaceEventId\"\":\"\"69bcd87e50373e66c10519ac\"\",\"\"tenantId\"\":\"\"themeeksfamily\"\"}')",
-      "Bash(curl -s -X POST http://localhost:3000/api/events/save-config -H \"Content-Type: application/json\" -d '{\"\"spaceEventId\"\":\"\"69bdcfd9ce2fe2919fa24957\"\",\"\"configJson\"\":\"\"{\\\\\"\"tenantId\\\\\"\":\\\\\"\"themeeksfamily\\\\\"\",\\\\\"\"updatedAt\\\\\"\":\\\\\"\"2026-03-23T00:00:00Z\\\\\"\"}\"\"}')"
+      "Bash(curl -s -X POST http://localhost:3000/api/events/save-config -H \"Content-Type: application/json\" -d '{\"\"spaceEventId\"\":\"\"69bdcfd9ce2fe2919fa24957\"\",\"\"configJson\"\":\"\"{\\\\\"\"tenantId\\\\\"\":\\\\\"\"themeeksfamily\\\\\"\",\\\\\"\"updatedAt\\\\\"\":\\\\\"\"2026-03-23T00:00:00Z\\\\\"\"}\"\"}')",
+      "Bash(find /c/Users/gsbra/Documents/Apps/blending-space/app/[tenant]/[space]/[room]/settings/\\\\\\(space\\\\\\)/monetize -type f)",
+      "WebSearch",
+      "WebFetch(domain:docs.stripe.com)"
     ]
   }
 }

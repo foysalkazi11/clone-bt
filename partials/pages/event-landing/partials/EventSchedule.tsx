@@ -13,6 +13,21 @@ const COLOR_MAP: Record<string, { gradient: string; bg: string; text: string; bo
   amber: { gradient: "from-amber-500 to-orange-500", bg: "bg-amber-50", text: "text-amber-900", border: "border-amber-200", badge: "bg-amber-500" },
 };
 
+function getDirectionsHref(location: { address?: string; directionsUrl?: string }): string {
+  if (location.directionsUrl) {
+    const url = location.directionsUrl.trim();
+    // Ensure it's an absolute URL — add https:// if missing protocol
+    if (/^https?:\/\//i.test(url)) return url;
+    if (url.startsWith("//")) return `https:${url}`;
+    return `https://${url}`;
+  }
+  // Fallback: generate Google Maps link from address
+  if (location.address) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.address)}`;
+  }
+  return "";
+}
+
 function ActivityBlock({ activity, color }: { activity: ScheduleActivity; color: string }): React.ReactElement {
   const theme = COLOR_MAP[color] || COLOR_MAP.amber;
 
@@ -41,8 +56,8 @@ function ActivityBlock({ activity, color }: { activity: ScheduleActivity; color:
               <div>
                 <div className="font-semibold text-gray-900">{activity.location.name}</div>
                 <div className="text-gray-600 text-sm">{activity.location.address}</div>
-                {activity.location.directionsUrl && (
-                  <a href={activity.location.directionsUrl} target="_blank" rel="noopener noreferrer" className={`text-sm hover:underline`} style={{ color: "var(--event-secondary)" }}>
+                {(activity.location.directionsUrl || activity.location.address) && (
+                  <a href={getDirectionsHref(activity.location)} target="_blank" rel="noopener noreferrer" className={`text-sm hover:underline`} style={{ color: "var(--event-secondary)" }}>
                     Get Directions →
                   </a>
                 )}
