@@ -95,6 +95,8 @@ export function mapSpaceEventToEventData(event: GqlSpaceEvent): EventData {
     badge: getExtendedField<string>(event, "badge"),
     shortLocation: getExtendedField<string>(event, "shortLocation"),
     heroImage: getExtendedField<string>(event, "heroImage"),
+    ogImage: getExtendedField<string>(event, "ogImage"),
+    logo: getExtendedField<string>(event, "logo"),
 
     // --- Dates ---
     dates: {
@@ -178,6 +180,8 @@ export function mapEventDataToInput(data: Partial<EventData>): Record<string, un
     badge: data.badge,
     shortLocation: data.shortLocation,
     heroImage: data.heroImage,
+    ogImage: data.ogImage,
+    logo: data.logo,
     startDate: data.dates?.start,
     endDate: data.dates?.end,
     theme: data.theme,

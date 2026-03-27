@@ -83,25 +83,30 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   const title = `${event.name} | BigTopa`;
   const description = event.tagline || `Join ${event.name} on BigTopa`;
 
-  // Tenant logo follows known S3 pattern: {IMAGE_DOMAIN}/{tenantSlug}/logo
+  // Separate image concerns: ogImage (social preview), heroImage (banner fallback), logo (favicon)
+  const ogImage = event.ogImage || event.heroImage || null;
+
+  // Favicon: event logo → tenant logo from S3 → BigTopa default
   const imageDomain = process.env.NEXT_PUBLIC_IMAGE_DOMAIN || "";
-  const tenantLogoUrl = `${imageDomain}/${params.tenant}/logo`;
+  const faviconUrl = event.logo
+    || (imageDomain ? `${imageDomain}/${params.tenant}/logo` : "/icons/favicon.ico");
 
   return {
     title,
     description,
-    icons: { icon: tenantLogoUrl },
+    icons: { icon: faviconUrl },
     openGraph: {
       title: event.name,
       description,
       type: "website",
-      ...(event.heroImage ? { images: [{ url: event.heroImage }] } : {}),
+      siteName: "BigTopa Events",
+      ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630, alt: event.name }] } : {}),
     },
     twitter: {
-      card: event.heroImage ? "summary_large_image" : "summary",
+      card: ogImage ? "summary_large_image" : "summary",
       title: event.name,
       description,
-      ...(event.heroImage ? { images: [event.heroImage] } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
   };
 }
