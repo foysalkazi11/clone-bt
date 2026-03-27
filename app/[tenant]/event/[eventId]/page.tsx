@@ -88,8 +88,13 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
 
   // Favicon: event logo → tenant logo from S3 → BigTopa default
   const imageDomain = process.env.NEXT_PUBLIC_IMAGE_DOMAIN || "";
-  const faviconUrl = event.logo
-    || (imageDomain ? `${imageDomain}/${params.tenant}/logo` : "/icons/favicon.ico");
+  const logoUrl = event.logo
+    || (imageDomain ? `${imageDomain}/${params.tenant}/logo` : null);
+  const faviconUrl = logoUrl || "/icons/favicon.ico";
+
+  // Canonical URL for og:url
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || `https://${process.env.NEXT_PUBLIC_DOMAIN || "bigtopa.com"}`;
+  const pageUrl = `${baseUrl}/${params.tenant}/event/${params.eventId}`;
 
   return {
     title,
@@ -99,6 +104,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
       title: event.name,
       description,
       type: "website",
+      url: pageUrl,
       siteName: "BigTopa Events",
       ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630, alt: event.name }] } : {}),
     },
@@ -108,6 +114,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
       description,
       ...(ogImage ? { images: [ogImage] } : {}),
     },
+    ...(logoUrl ? { other: { "og:logo": logoUrl } } : {}),
   };
 }
 
