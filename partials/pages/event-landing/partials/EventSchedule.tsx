@@ -61,7 +61,7 @@ function ActivityBlock({ activity, color }: { activity: ScheduleActivity; color:
                     type="button"
                     className="text-sm hover:underline cursor-pointer bg-transparent border-none p-0"
                     style={{ color: "var(--event-secondary)" }}
-                    onClick={() => window.open(getDirectionsHref(activity.location), "_blank", "noopener,noreferrer")}
+                    onClick={() => window.open(getDirectionsHref(activity.location!), "_blank", "noopener,noreferrer")}
                   >
                     Get Directions →
                   </button>

@@ -17,10 +17,13 @@ const EventHero = ({ event, onRegisterClick, onEnterEvent }: EventHeroProps): Re
       <div
         className={styles.hero}
         style={{
-          backgroundImage: event.heroImage
+          "--hero-bg": event.heroImage
             ? `${event.theme.heroGradient}, url(${event.heroImage})`
             : event.theme.heroGradient,
-        }}
+          "--hero-bg-mobile": (event.ogImage || event.heroImage)
+            ? `${event.theme.heroGradient}, url(${event.ogImage || event.heroImage})`
+            : event.theme.heroGradient,
+        } as React.CSSProperties}
       >
         <div className={styles.hero__pattern} />
         <div className={styles.hero__content}>
