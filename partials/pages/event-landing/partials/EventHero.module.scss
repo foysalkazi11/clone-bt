@@ -3,8 +3,13 @@
 .hero {
   position: relative;
   overflow: hidden;
+  background-image: var(--hero-bg);
   background-size: cover;
   background-position: center;
+
+  @include respond(sm) {
+    background-image: var(--hero-bg-mobile);
+  }
 
   &__pattern {
     position: absolute;

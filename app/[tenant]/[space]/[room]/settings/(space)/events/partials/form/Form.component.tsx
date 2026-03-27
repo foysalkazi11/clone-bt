@@ -40,6 +40,7 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     if (m.badge) values.badge = m.badge;
     if (m.shortLocation) values.shortLocation = m.shortLocation;
     if (m.heroImage) values.heroImage = m.heroImage;
+    if (m.logo) values.logo = m.logo;
     if (m.theme) {
       if (m.theme.primary) values.primaryColor = m.theme.primary;
       if (m.theme.secondary) values.secondaryColor = m.theme.secondary;
@@ -168,6 +169,7 @@ export function formValuesToConfig(values: TEvent, tenantId?: string): EventLand
       badge: values.badge || undefined,
       shortLocation: values.shortLocation || undefined,
       heroImage: values.heroImage || undefined,
+      logo: values.logo || undefined,
       theme: {
         primary: values.primaryColor,
         secondary: values.secondaryColor,

@@ -141,6 +141,8 @@ export interface EventData {
   locations: EventLocation[];
   shortLocation?: string;
   heroImage?: string;
+  ogImage?: string; // Social sharing preview (1200x630) — falls back to heroImage
+  logo?: string; // Event identity mark / favicon (square, ~512x512)
   theme: EventTheme;
   stats: EventStats[];
   ticketTiers: TicketTier[];
