@@ -359,23 +359,7 @@ export function applyConfigToEvent(
       };
     }
     if (d.locations && d.locations.length > 0) merged.locations = d.locations;
-    if (d.accommodation) {
-      merged.accommodation = d.accommodation;
-      // Update the importantInfo "Hotel Accommodations" entry
-      const desc = d.accommodation.description;
-      const contact = d.accommodation.contact;
-      if (desc || contact) {
-        const idx = merged.importantInfo.findIndex((i) => i.title === "Hotel Accommodations");
-        if (idx >= 0) {
-          merged.importantInfo = [...merged.importantInfo];
-          merged.importantInfo[idx] = {
-            ...merged.importantInfo[idx],
-            content: desc || merged.importantInfo[idx].content,
-            details: contact ? `Contact ${contact}` : merged.importantInfo[idx].details,
-          };
-        }
-      }
-    }
+    if (d.accommodation) merged.accommodation = d.accommodation;
     if (d.schedule && d.schedule.length > 0) {
       merged.schedule = d.schedule.map((day) => ({
         ...day,
@@ -398,18 +382,38 @@ export function applyConfigToEvent(
         }),
       }));
     }
+    // Apply importantInfo FIRST, then patch derived entries on top
     if (d.importantInfo && d.importantInfo.length > 0) merged.importantInfo = d.importantInfo;
+
+    // Patch "Hotel Accommodations" entry from structured accommodation data
+    if (d.accommodation) {
+      const desc = d.accommodation.description;
+      const contact = d.accommodation.contact;
+      if (desc || contact) {
+        const idx = merged.importantInfo.findIndex((i) =>
+          i.title.toLowerCase().includes("accommodation"),
+        );
+        if (idx >= 0) {
+          merged.importantInfo = [...merged.importantInfo];
+          merged.importantInfo[idx] = {
+            ...merged.importantInfo[idx],
+            content: desc || merged.importantInfo[idx].content,
+            details: contact ? `Contact ${contact}` : merged.importantInfo[idx].details,
+          };
+        }
+      }
+    }
+
+    // Patch "Registration Deadline" entry from structured deadline dates
     if (d.registrationDeadlines) {
       merged.registrationDeadlines = {
         earlyBird: d.registrationDeadlines.earlyBird || undefined,
         final: d.registrationDeadlines.final || "",
       };
-      // Update the importantInfo "Registration Deadline" entry with new dates
       const earlyBird = d.registrationDeadlines.earlyBird;
       const final = d.registrationDeadlines.final;
       if (earlyBird || final) {
         const fmtDate = (dateStr: string): string => {
-          // Parse YYYY-MM-DD as local time (not UTC) to avoid off-by-one day shift
           const [y, m, d2] = dateStr.split("-").map(Number);
           const dt = new Date(y, m - 1, d2);
           return dt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -417,7 +421,9 @@ export function applyConfigToEvent(
         const lines: string[] = [];
         if (earlyBird) lines.push(`Early Bird: ${fmtDate(earlyBird)}`);
         if (final) lines.push(`Final Cutoff: ${fmtDate(final)}`);
-        const idx = merged.importantInfo.findIndex((i) => i.title === "Registration Deadline");
+        const idx = merged.importantInfo.findIndex((i) =>
+          i.title.toLowerCase().includes("registration deadline"),
+        );
         if (idx >= 0) {
           merged.importantInfo = [...merged.importantInfo];
           merged.importantInfo[idx] = { ...merged.importantInfo[idx], content: lines.join("\n") };
