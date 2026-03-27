@@ -19,6 +19,8 @@ interface LandingPageProps {
 const LandingPage = ({ active }: LandingPageProps) => {
   const { watch, setValue } = useFormContext<TEvent>();
   const heroImage = watch("heroImage");
+  const ogImage = watch("ogImage");
+  const logo = watch("logo");
   const heroGradient = watch("heroGradient");
   const eventName = watch("name");
   const tagline = watch("tagline");
@@ -43,18 +45,16 @@ const LandingPage = ({ active }: LandingPageProps) => {
     remove: removeIncluded,
   } = useFieldArray<TEvent>({ name: "whatsIncluded" as never });
 
-  const compressImage = useCallback(
-    (file: File): void => {
+  const compressAndSet = useCallback(
+    (file: File, field: "heroImage" | "ogImage" | "logo", maxW: number, maxH: number): void => {
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(url);
-        const MAX_W = 1280;
-        const MAX_H = 600;
         let w = img.width;
         let h = img.height;
-        if (w > MAX_W) { h = Math.round(h * (MAX_W / w)); w = MAX_W; }
-        if (h > MAX_H) { w = Math.round(w * (MAX_H / h)); h = MAX_H; }
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        if (h > maxH) { w = Math.round(w * (maxH / h)); h = maxH; }
         const canvas = document.createElement("canvas");
         canvas.width = w;
         canvas.height = h;
@@ -62,27 +62,26 @@ const LandingPage = ({ active }: LandingPageProps) => {
         if (!ctx) return;
         ctx.drawImage(img, 0, 0, w, h);
         const dataUrl = canvas.toDataURL("image/jpeg", 0.5);
-        setValue("heroImage", dataUrl);
+        setValue(field, dataUrl);
       };
       img.src = url;
     },
     [setValue],
   );
 
-  const handleHeroImageChange = useCallback(
-    (image: File | string | null) => {
-      if (!image) {
-        setValue("heroImage", "");
-        return;
-      }
-      if (typeof image === "string") {
-        setValue("heroImage", image);
-        return;
-      }
-      compressImage(image);
-    },
-    [setValue, compressImage],
+  const makeImageHandler = useCallback(
+    (field: "heroImage" | "ogImage" | "logo", maxW: number, maxH: number) =>
+      (image: File | string | null) => {
+        if (!image) { setValue(field, ""); return; }
+        if (typeof image === "string") { setValue(field, image); return; }
+        compressAndSet(image, field, maxW, maxH);
+      },
+    [setValue, compressAndSet],
   );
+
+  const handleHeroImageChange = useCallback(makeImageHandler("heroImage", 1280, 600), [makeImageHandler]);
+  const handleOgImageChange = useCallback(makeImageHandler("ogImage", 1200, 630), [makeImageHandler]);
+  const handleLogoChange = useCallback(makeImageHandler("logo", 512, 512), [makeImageHandler]);
 
   return (
     <TabContent id="landing" value={active}>
@@ -109,17 +108,41 @@ const LandingPage = ({ active }: LandingPageProps) => {
           </div>
         </div>
 
-        {/* Hero Image */}
+        {/* Event Images */}
         <div className={styles.section}>
-          <h3 className={styles.section__title}>Hero Image</h3>
+          <h3 className={styles.section__title}>Event Images</h3>
           <p className={styles.section__description}>
-            Upload a background image for the hero banner.
+            Each image serves a different purpose — banner, social sharing, and identity.
           </p>
-          <ImageUpload
-            existingImage={heroImage || null}
-            onImageChange={handleHeroImageChange}
-            maxSizeMB={5}
-          />
+          <div className={styles.imageGrid}>
+            <div className={styles.imageGrid__item}>
+              <div className={styles.imageGrid__label}>Hero Banner</div>
+              <div className={styles.imageGrid__hint}>Wide background for the page header</div>
+              <ImageUpload
+                existingImage={heroImage || null}
+                onImageChange={handleHeroImageChange}
+                maxSizeMB={5}
+              />
+            </div>
+            <div className={styles.imageGrid__item}>
+              <div className={styles.imageGrid__label}>OG Image</div>
+              <div className={styles.imageGrid__hint}>Social sharing preview (1200x630)</div>
+              <ImageUpload
+                existingImage={ogImage || null}
+                onImageChange={handleOgImageChange}
+                maxSizeMB={3}
+              />
+            </div>
+            <div className={styles.imageGrid__item}>
+              <div className={styles.imageGrid__label}>Logo</div>
+              <div className={styles.imageGrid__hint}>Event favicon / identity mark</div>
+              <ImageUpload
+                existingImage={logo || null}
+                onImageChange={handleLogoChange}
+                maxSizeMB={2}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Theme Colors */}

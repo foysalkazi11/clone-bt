@@ -25,6 +25,7 @@ export interface MarketConfig {
   heroImage?: string;
   theme?: Partial<EventTheme>;
   stats?: EventStats[];
+  logo?: string;
   seo?: {
     title?: string;
     description?: string;
@@ -313,6 +314,8 @@ export function applyConfigToEvent(
     if (m.badge !== undefined) merged.badge = m.badge;
     if (m.shortLocation) merged.shortLocation = m.shortLocation;
     if (m.heroImage !== undefined) merged.heroImage = m.heroImage;
+    if (m.logo !== undefined) merged.logo = m.logo;
+    if (m.seo?.ogImage !== undefined) merged.ogImage = m.seo.ogImage;
     if (m.theme) {
       merged.theme = { ...merged.theme, ...m.theme };
     }

@@ -200,6 +200,7 @@ export const eventSchema = z.object({
   seoTitle: z.string(),
   seoDescription: z.string(),
   ogImage: z.string(),
+  logo: z.string(),
 });
 
 export type TEvent = z.infer<typeof eventSchema>;
@@ -266,4 +267,5 @@ export const eventDefault: TEvent = {
   seoTitle: "",
   seoDescription: "",
   ogImage: "",
+  logo: "",
 };
