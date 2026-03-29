@@ -257,6 +257,7 @@ const LandingPage = ({ active }: LandingPageProps) => {
                 <Textfield
                   label="Title"
                   name={`importantInfo.${index}.title`}
+                  defaultValue={block.title}
                   className="mb-2"
                 />
                 <div>
@@ -285,6 +286,7 @@ const LandingPage = ({ active }: LandingPageProps) => {
               <Textarea
                 label="Content"
                 name={`importantInfo.${index}.content`}
+                defaultValue={block.content}
                 className="mb-2"
               />
             </div>
