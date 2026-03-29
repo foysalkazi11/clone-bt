@@ -382,53 +382,60 @@ export function applyConfigToEvent(
         }),
       }));
     }
-    // Apply importantInfo FIRST, then patch derived entries on top
-    if (d.importantInfo && d.importantInfo.length > 0) merged.importantInfo = d.importantInfo;
+    // importantInfo: if explicitly saved, use it as source of truth (user edits content directly).
+    // Only patch from structured data (registrationDeadlines, accommodation) when importantInfo
+    // was NOT explicitly saved — i.e., it came from mock/backend defaults.
+    if (d.importantInfo && d.importantInfo.length > 0) {
+      merged.importantInfo = d.importantInfo;
+    } else {
+      // No explicit importantInfo — patch from structured fields as fallback
+      if (d.accommodation) {
+        const desc = d.accommodation.description;
+        const contact = d.accommodation.contact;
+        if (desc || contact) {
+          const idx = merged.importantInfo.findIndex((i) =>
+            i.title.toLowerCase().includes("accommodation"),
+          );
+          if (idx >= 0) {
+            merged.importantInfo = [...merged.importantInfo];
+            merged.importantInfo[idx] = {
+              ...merged.importantInfo[idx],
+              content: desc || merged.importantInfo[idx].content,
+              details: contact || merged.importantInfo[idx].details,
+            };
+          }
+        }
+      }
 
-    // Patch "Hotel Accommodations" entry from structured accommodation data
-    if (d.accommodation) {
-      const desc = d.accommodation.description;
-      const contact = d.accommodation.contact;
-      if (desc || contact) {
-        const idx = merged.importantInfo.findIndex((i) =>
-          i.title.toLowerCase().includes("accommodation"),
-        );
-        if (idx >= 0) {
-          merged.importantInfo = [...merged.importantInfo];
-          merged.importantInfo[idx] = {
-            ...merged.importantInfo[idx],
-            content: desc || merged.importantInfo[idx].content,
-            details: contact ? `Contact ${contact}` : merged.importantInfo[idx].details,
+      if (d.registrationDeadlines) {
+        const earlyBird = d.registrationDeadlines.earlyBird;
+        const final = d.registrationDeadlines.final;
+        if (earlyBird || final) {
+          const fmtDate = (dateStr: string): string => {
+            const [y, m, d2] = dateStr.split("-").map(Number);
+            const dt = new Date(y, m - 1, d2);
+            return dt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
           };
+          const lines: string[] = [];
+          if (earlyBird) lines.push(`Early Bird: ${fmtDate(earlyBird)}`);
+          if (final) lines.push(`Final Cutoff: ${fmtDate(final)}`);
+          const idx = merged.importantInfo.findIndex((i) =>
+            i.title.toLowerCase().includes("registration deadline"),
+          );
+          if (idx >= 0) {
+            merged.importantInfo = [...merged.importantInfo];
+            merged.importantInfo[idx] = { ...merged.importantInfo[idx], content: lines.join("\n") };
+          }
         }
       }
     }
 
-    // Patch "Registration Deadline" entry from structured deadline dates
+    // Always store structured deadline data for the form to read back
     if (d.registrationDeadlines) {
       merged.registrationDeadlines = {
         earlyBird: d.registrationDeadlines.earlyBird || undefined,
         final: d.registrationDeadlines.final || "",
       };
-      const earlyBird = d.registrationDeadlines.earlyBird;
-      const final = d.registrationDeadlines.final;
-      if (earlyBird || final) {
-        const fmtDate = (dateStr: string): string => {
-          const [y, m, d2] = dateStr.split("-").map(Number);
-          const dt = new Date(y, m - 1, d2);
-          return dt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-        };
-        const lines: string[] = [];
-        if (earlyBird) lines.push(`Early Bird: ${fmtDate(earlyBird)}`);
-        if (final) lines.push(`Final Cutoff: ${fmtDate(final)}`);
-        const idx = merged.importantInfo.findIndex((i) =>
-          i.title.toLowerCase().includes("registration deadline"),
-        );
-        if (idx >= 0) {
-          merged.importantInfo = [...merged.importantInfo];
-          merged.importantInfo[idx] = { ...merged.importantInfo[idx], content: lines.join("\n") };
-        }
-      }
     }
     if (d.accessCode !== undefined) merged.accessCode = d.accessCode;
     if (d.formFields && d.formFields.length > 0) merged.formFields = d.formFields;
