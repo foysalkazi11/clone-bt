@@ -28,7 +28,6 @@ import {
   faPenToSquare,
   faToolbox,
   faImages as faImagesLight,
-  faGift as faGiftLight,
   faClipboardCheck as faClipboardCheckLight,
 } from "@fortawesome/pro-light-svg-icons";
 import {
@@ -491,26 +490,6 @@ export const EVENT_LIBRARY_MENU: TLibrarySection[] = [
     ],
   },
   {
-    section: "Productivity",
-    items: [
-      {
-        link: routes.library.blogs,
-        title: "Posts",
-        icon: faPenToSquare,
-      },
-      {
-        link: "",
-        title: "Notes",
-        icon: faNotes,
-      },
-      {
-        link: routes.library.canvas,
-        title: "Canvas",
-        icon: faChalkboard,
-      },
-    ],
-  },
-  {
     section: "Family Hub",
     items: [
       {
@@ -518,12 +497,6 @@ export const EVENT_LIBRARY_MENU: TLibrarySection[] = [
         title: "Photo Gallery",
         icon: faImagesLight,
         iconSolid: faImages,
-      },
-      {
-        link: "gift-registry",
-        title: "Gift Registry",
-        icon: faGiftLight,
-        iconSolid: faGift,
       },
       {
         link: "rsvp",

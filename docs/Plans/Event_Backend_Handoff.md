@@ -540,6 +540,221 @@ Work in this sequence. Each step unblocks the next.
 
 ---
 
+## Priority 6: Event Space Interior (Three-Panel Layout)
+
+**Added:** 2026-03-27
+**Frontend status:** Partially built — live queries wired, menu cleaned up, focus panel connected to existing APIs.
+
+The Event Space Interior is the three-panel layout that event participants see after entering the space. It reuses the standard `[room]/layout.tsx` provider chain (SpaceProvider → RoomProvider → PanelProvider) but with event-specific content in the right panel (EventFocusPanel) and a filtered library menu.
+
+### What's Already Working
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| Three-panel layout | Works | Standard `@sidemenu` / `@center` / children parallel routes |
+| Stream (chat) | Works | Reuses existing stream infrastructure |
+| Direct Messages | Works | Reuses existing DM infrastructure |
+| Meetup list + join | Works | `GET_MEETUP_LIST` query with space/room filter |
+| Blog/post list | Works | `GET_SPACE_BLOGS` query with space filter |
+| Shelves | Works | Existing shelf infrastructure |
+| Participants list | Works | Existing participant infrastructure |
+| Event Focus Panel | Works | Right panel shows live meetups + recent posts from GraphQL |
+
+### What the Interior Needs from Backend
+
+#### 6A: Event-Scoped Activity Feed
+
+The EventFocusPanel currently shows meetups and posts. It should also show a combined activity feed — recent registrations, donations, meetup starts/ends, new posts. This requires a new query:
+
+```graphql
+type Query {
+  getEventActivity(input: EventActivityInput!): EventActivityConnection!
+}
+
+input EventActivityInput {
+  spaceId: ID!
+  limit: Int
+  cursor: String
+}
+
+type EventActivityConnection {
+  items: [EventActivity!]!
+  nextCursor: String
+}
+
+type EventActivity {
+  _id: ID!
+  type: EventActivityType!       # REGISTRATION, DONATION, MEETUP_START, MEETUP_END, POST, ANNOUNCEMENT
+  actorName: String!
+  actorId: ID
+  message: String!
+  metadata: String               # JSON — type-specific data (ticketType, amount, meetupName, etc.)
+  createdAt: AWSDateTime!
+}
+
+enum EventActivityType {
+  REGISTRATION
+  DONATION
+  MEETUP_START
+  MEETUP_END
+  POST
+  ANNOUNCEMENT
+}
+```
+
+**How activity items are created:**
+- `REGISTRATION` — written when `registerForEvent` mutation fires (Priority 3)
+- `DONATION` — written when `donateToEvent` mutation fires (Priority 3)
+- `MEETUP_START` / `MEETUP_END` — written by `AVBackendMicroservice` when meetup status changes (needs coordination with AV team)
+- `POST` — written when a blog/post is created in the event space (hook into existing blog creation flow)
+- `ANNOUNCEMENT` — written by event admin via a new `createEventAnnouncement` mutation (lower priority)
+
+**DynamoDB key pattern suggestion:** `PK: SPACE#{spaceId} / SK: ACTIVITY#{timestamp}#{activityId}` — allows efficient time-sorted queries.
+
+**Priority:** Medium. The focus panel works without this (shows meetups + posts directly). Activity feed is a polish feature.
+
+#### 6B: Event Announcements
+
+Event admins should be able to post announcements that appear in the focus panel and optionally trigger push notifications.
+
+```graphql
+type Mutation {
+  createEventAnnouncement(input: EventAnnouncementInput!): EventActivity!
+}
+
+input EventAnnouncementInput {
+  spaceId: ID!
+  message: String!
+  notifyParticipants: Boolean    # trigger push notification to all space members
+}
+```
+
+**Priority:** Low. Can be deferred to post-MVP.
+
+#### 6C: RSVP Tracking
+
+The event library menu includes an "RSVP Tracker" section. Frontend UI exists but needs backend queries:
+
+```graphql
+type Query {
+  getEventRSVPs(eventId: ID!): [EventRSVP!]!
+}
+
+type Mutation {
+  updateEventRSVP(input: EventRSVPInput!): EventRSVP!
+}
+
+type EventRSVP {
+  _id: ID!
+  eventId: ID!
+  userId: ID!
+  name: String!
+  status: RSVPStatus!            # ATTENDING, DECLINED, MAYBE, PENDING
+  ticketType: String
+  updatedAt: AWSDateTime!
+}
+
+enum RSVPStatus {
+  ATTENDING
+  DECLINED
+  MAYBE
+  PENDING
+}
+
+input EventRSVPInput {
+  eventId: ID!
+  status: RSVPStatus!
+}
+```
+
+**Relationship to registrations:** An RSVP is a lightweight intent signal (free events, invitations). A registration is a paid commitment with ticket + form data. Some events have both (RSVP first, then register/pay). The `EventAttendee` type from Priority 3 handles paid registrations; `EventRSVP` handles the unpaid intent tracking.
+
+**Priority:** Medium. Needed for free/invitation-based events.
+
+#### 6D: Photo Gallery
+
+The event library menu includes a "Photo Gallery" section. This needs backend support for event-scoped media uploads:
+
+```graphql
+type Query {
+  getEventPhotos(input: EventPhotosInput!): EventPhotoConnection!
+}
+
+type Mutation {
+  uploadEventPhoto(input: UploadEventPhotoInput!): EventPhoto!
+  deleteEventPhoto(photoId: ID!): String!
+}
+
+input EventPhotosInput {
+  spaceId: ID!
+  limit: Int
+  cursor: String
+}
+
+type EventPhotoConnection {
+  items: [EventPhoto!]!
+  nextCursor: String
+}
+
+type EventPhoto {
+  _id: ID!
+  spaceId: ID!
+  uploadedBy: ID!
+  uploaderName: String!
+  url: String!
+  thumbnailUrl: String
+  caption: String
+  createdAt: AWSDateTime!
+}
+
+input UploadEventPhotoInput {
+  spaceId: ID!
+  url: String!
+  thumbnailUrl: String
+  caption: String
+}
+```
+
+**Storage:** Photos should use S3 (existing image upload pattern) with DynamoDB metadata records.
+
+**Priority:** Low. Can be deferred to post-MVP. Shelves can serve as a temporary photo repository.
+
+### Frontend Files for Interior
+
+| File | What It Does |
+|------|-------------|
+| `partials/pages/event-interior/EventFocusPanel.tsx` | Right panel — live meetups + posts from GraphQL |
+| `partials/pages/event-interior/EventFocusPanel.module.scss` | Focus panel styles |
+| `data/menu.ts` → `EVENT_LIBRARY_MENU` | Event-specific sidebar menu (Core, Family Hub, Event Rooms sections) |
+| `app/[tenant]/[space]/[room]/@sidemenu/` | Left panel (library menu) — parallel route |
+| `app/[tenant]/[space]/[room]/@center/` | Center panel — parallel route |
+
+---
+
+## Updated Execution Order
+
+```
+Phase 1 — Unblock event CRUD (existing priorities 1-2):
+  1. Sync configJson to CDK schema file
+  2. Attach editASpaceEvent resolver
+  3. Attach deleteSpaceEvent resolver
+
+Phase 2 — Unblock payments + registration (priorities 3-5):
+  4. Add registerForEvent + donateToEvent mutations
+  5. Add getEventRegistrations + getEventDonations queries
+  6. Build backend Stripe webhook (Option B)
+  7. Wire EventBridge notifications
+  8. Add stripeAccountId to tenant record
+
+Phase 3 — Event interior features (priority 6):
+  9.  Add getEventRSVPs + updateEventRSVP (for free/invitation events)
+  10. Add getEventActivity query + write activity items from mutations
+  11. Add photo gallery queries (or defer — shelves work as interim)
+  12. Add createEventAnnouncement mutation (post-MVP)
+```
+
+---
+
 ## Repo Sync Note
 
 This file is the single source of truth. The backend repo (`blending_messaging_app`) should have a read-only copy. After changes here, copy to `blending_messaging_app/docs/Plans/Event_Backend_Handoff.md`. Do not maintain two independent versions — one will fall behind.
