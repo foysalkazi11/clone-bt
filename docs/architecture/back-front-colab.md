@@ -16,8 +16,8 @@ Copy between repos after each update. Do not maintain two independent versions.
 ## RSVP System
 
 **Added:** 2026-03-30
-**Frontend branch:** dev
-**Backend branch:** (pending)
+**Frontend branch:** dev (commit df44265f)
+**Backend deployed:** master (2026-03-30)
 
 ### Architecture Decisions
 
@@ -45,7 +45,11 @@ Copy between repos after each update. Do not maintain two independent versions.
 
 ### Backend Asks (Frontend → Backend)
 
-#### [OPEN] RSVPForm CRUD
+#### [✅ DONE] RSVPForm CRUD
+
+Deployed to master 2026-03-30. All CRUD operations live:
+- `createRSVPForm`, `updateRSVPForm`, `deleteRSVPForm`
+- `getRSVPForms(spaceId)`, `getRSVPForm(formId)`
 
 The existing `getEventRSVPs` / `updateEventRSVP` only handles responses. Need the form object itself.
 
@@ -109,9 +113,10 @@ type Query {
 }
 ```
 
-#### [OPEN] RSVPResponse schema update
+#### [✅ DONE] RSVPResponse schema update
 
-Current `updateEventRSVP` is scoped to `eventId`. Needs to accept `formId` instead so responses link to RSVPForm not just SpaceEvent.
+`getEventRSVPs` now accepts `formId` OR `eventId` (backwards compatible).
+`updateEventRSVP` auto-increments `RSVPForm.responseCount` when `formId` is provided.
 
 ```graphql
 # Update existing mutation:
@@ -139,17 +144,16 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 
 | Component | Status |
 |-----------|--------|
-| GraphQL operations (getRSVPForms, createRSVPForm, etc.) | ⏳ Pending backend |
-| `useRSVP` hook | ⏳ Pending backend |
-| RSVPTracker panel (library menu → right panel) | ⏳ Not started |
-| RSVPCard (pinned above chat) | ⏳ Not started |
-| RSVPCard in EventFocusPanel | ⏳ Not started |
-| RSVPCard on landing page | ⏳ Not started |
-| Create RSVP form (admin) | ⏳ Not started |
-| Full RSVP panel (details + list) | ⏳ Not started |
+| GraphQL operations (getRSVPForms, createRSVPForm, etc.) | ✅ Done (event.graphql.ts) |
+| `useRSVP` hook | ✅ Done (hooks/api/useRSVP.ts) |
+| RSVPTracker panel (library menu → right panel) | ✅ Done — route: /[room]/rsvp |
+| RSVPCard (pinned above chat alongside meetup banner) | ✅ Done |
+| RSVPCard in EventFocusPanel | ✅ Done — renders from pinned RSVP forms |
+| Create RSVP form (admin) | ✅ Done (RSVPCreateForm.tsx) |
+| Full RSVP panel (details + respondent list) | ✅ Done (RSVPDetailPanel.tsx) |
+| RSVPCard on landing page | ⏳ Not started — needs design decision |
 
-**Blocked on:** `createRSVPForm` mutation + `getRSVPForms` query from backend.
-Frontend can build UI shells and mock data in parallel, but cannot go live until backend lands.
+**Ready to test** — backend and frontend both deployed. Need E2E test with real space.
 
 ---
 
@@ -157,14 +161,13 @@ Frontend can build UI shells and mock data in parallel, but cannot go live until
 
 | Item | Status |
 |------|--------|
-| `getEventRSVPs(eventId)` | ✅ Live (prod) |
-| `updateEventRSVP` | ✅ Live (prod) |
-| `createRSVPForm` | ⏳ Not started |
-| `getRSVPForms` | ⏳ Not started |
-| `getRSVPForm` | ⏳ Not started |
-| `updateRSVPForm` | ⏳ Not started |
-| `deleteRSVPForm` | ⏳ Not started |
-| RSVPResponse → formId migration | ⏳ Not started |
+| `getEventRSVPs(formId or eventId)` | ✅ Live — backwards compatible |
+| `updateEventRSVP` (auto-increments responseCount) | ✅ Live |
+| `createRSVPForm` | ✅ Live (master 2026-03-30) |
+| `getRSVPForms(spaceId)` | ✅ Live |
+| `getRSVPForm(formId)` | ✅ Live |
+| `updateRSVPForm` | ✅ Live |
+| `deleteRSVPForm` | ✅ Live |
 
 ---
 
@@ -209,9 +212,12 @@ Frontend can build UI shells and mock data in parallel, but cannot go live until
 | Item | Status |
 |------|--------|
 | CDK schema sync (`configJson`) | ⚠️ Required before next CDK deploy |
-| `editASpaceEvent` resolver | ⏳ Not attached |
+| `editASpaceEvent` resolver | ✅ Ready — frontend can now call to persist configJson to MongoDB |
 | `deleteSpaceEvent` resolver | ⏳ Not attached |
 | `registerForEventGlobal` | ✅ Live |
 | `donateToEventGlobal` | ✅ Live |
 | `getEventRegistrations` | ✅ Live |
 | `getEventDonations` | ✅ Live |
+
+### Frontend TODO — Now Unblocked
+- Wire event settings form save to `editASpaceEvent` mutation with `configJson` — frontend already built, resolver now ready
