@@ -198,16 +198,13 @@ const NotificationContent = ({
           {filteredNotifications.length > 0 ? (
             filteredNotifications.map((notification, index) => {
               let time: Date;
+              const timestamp = notification?.timestamp || notification?.createdAt || "";
               try {
-                time = notification?.timestamp
-                  ? parseISO(notification.timestamp)
-                  : new Date();
-              } catch {
+                time = timestamp ? parseISO(timestamp) : new Date();
+              } catch (error) {
                 time = new Date();
               }
-              const key =
-                notification?._id ??
-                `notif-${notification?.timestamp ?? ""}-${index}`;
+              const key = notification?._id ?? `notif-${timestamp}-${index}`;
               const actionUrl = getNotificationActionUrl(
                 notification,
                 {
