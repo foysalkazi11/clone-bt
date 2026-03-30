@@ -7,6 +7,17 @@
   flex-direction: column;
   background-color: var(--background-light);
 
+  &__banners {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    @include respond(md) {
+      flex-direction: column;
+    }
+  }
+
   &__stream {
     flex: 1;
     overflow-y: auto;

@@ -299,3 +299,99 @@ export const GET_EVENT_DONATIONS = gql`
     }
   }
 `;
+
+// --- RSVP ---
+// NOTE: Operations below target the RSVPForm/RSVPResponse schema (see docs/architecture/back-front-colab.md).
+// Backend is in progress — these will return null until resolvers are deployed.
+
+export const RSVP_FORM_FRAGMENT = gql`
+  fragment RSVPFormFields on RSVPForm {
+    _id
+    spaceId
+    createdBy
+    title
+    description
+    targetType
+    targetId
+    targetLabel
+    targetDate
+    visibility
+    access
+    status
+    pinned
+    responseCount
+    createdAt
+    updatedAt
+  }
+`;
+
+export const RSVP_RESPONSE_FRAGMENT = gql`
+  fragment RSVPResponseFields on EventRSVP {
+    _id
+    formId
+    userId
+    name
+    status
+    updatedAt
+  }
+`;
+
+export const GET_RSVP_FORMS = gql`
+  query GetRSVPForms($spaceId: ID!, $status: RSVPFormStatus) {
+    getRSVPForms(spaceId: $spaceId, status: $status) {
+      ...RSVPFormFields
+    }
+  }
+  ${RSVP_FORM_FRAGMENT}
+`;
+
+export const GET_RSVP_FORM = gql`
+  query GetRSVPForm($formId: ID!) {
+    getRSVPForm(formId: $formId) {
+      ...RSVPFormFields
+    }
+  }
+  ${RSVP_FORM_FRAGMENT}
+`;
+
+export const GET_RSVP_RESPONSES = gql`
+  query GetEventRSVPs($formId: ID!) {
+    getEventRSVPs(formId: $formId) {
+      ...RSVPResponseFields
+    }
+  }
+  ${RSVP_RESPONSE_FRAGMENT}
+`;
+
+export const CREATE_RSVP_FORM = gql`
+  mutation CreateRSVPForm($input: CreateRSVPFormInput!) {
+    createRSVPForm(input: $input) {
+      ...RSVPFormFields
+    }
+  }
+  ${RSVP_FORM_FRAGMENT}
+`;
+
+export const UPDATE_RSVP_FORM = gql`
+  mutation UpdateRSVPForm($input: UpdateRSVPFormInput!) {
+    updateRSVPForm(input: $input) {
+      ...RSVPFormFields
+    }
+  }
+  ${RSVP_FORM_FRAGMENT}
+`;
+
+export const DELETE_RSVP_FORM = gql`
+  mutation DeleteRSVPForm($formId: ID!) {
+    deleteRSVPForm(formId: $formId)
+  }
+`;
+
+export const UPDATE_RSVP_RESPONSE = gql`
+  mutation UpdateEventRSVP($input: EventRSVPInput!) {
+    updateEventRSVP(input: $input) {
+      ...RSVPResponseFields
+    }
+  }
+  ${RSVP_RESPONSE_FRAGMENT}
+`;
