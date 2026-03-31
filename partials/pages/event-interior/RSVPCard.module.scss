@@ -6,12 +6,10 @@
   justify-content: space-between;
   background: white;
   border-radius: 8px;
-  padding: 1.25rem 1.5rem;
+  padding: 0.875rem 1.5rem;
   border: 1px solid #e5e7eb;
   border-left: 4px solid #7c3aed;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  flex: 1;
-  min-width: 0;
 
   @include respond(sm) {
     flex-direction: column;
@@ -24,6 +22,8 @@
     align-items: center;
     gap: 0.75rem;
     min-width: 0;
+    flex: 1;
+    overflow: hidden;
   }
 
   &__icon {
@@ -36,6 +36,11 @@
     justify-content: center;
     flex-shrink: 0;
     color: #7c3aed;
+  }
+
+  &__text {
+    min-width: 0;
+    overflow: hidden;
   }
 
   &__label {
@@ -52,20 +57,24 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 200px;
   }
 
   &__date {
-    font-size: 0.75rem;
-    color: #9ca3af;
-    margin: 0;
+    display: block;
+    font-size: 0.8125rem;
+    color: #6b7280;
+    text-align: right;
+
+    @include respond(sm) {
+      text-align: left;
+    }
   }
 
   &__right {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 0.5rem;
+    gap: 0.25rem;
     flex-shrink: 0;
 
     @include respond(sm) {

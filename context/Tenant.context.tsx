@@ -23,7 +23,7 @@ const TenantContext = createContext<TenantContext>({
 
 interface TenantProviderProps {
   slug: string;
-  tenant: TenantGlobalInfoQuery["getATenantByTenantIdGlobal"];
+  tenant: TenantGlobalInfoQuery["getATenantByTenantIdGlobal"] | null;
   children: React.ReactNode;
 }
 

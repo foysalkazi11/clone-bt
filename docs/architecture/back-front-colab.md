@@ -183,8 +183,8 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 ### Frontend Status
 | Component | Status |
 |-----------|--------|
-| GraphQL operation `GET_EVENT_ACTIVITY` | ⏳ Not started |
-| Activity tab in EventFocusPanel | ⏳ Not started |
+| GraphQL operation `GET_EVENT_ACTIVITY` | ✅ Done (event.graphql.ts) |
+| Activity section in EventFocusPanel | ✅ Done — renders below Recent Posts, hidden until backend returns data |
 
 ---
 
@@ -219,5 +219,7 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 | `getEventRegistrations` | ✅ Live |
 | `getEventDonations` | ✅ Live |
 
-### Frontend TODO — Now Unblocked
-- Wire event settings form save to `editASpaceEvent` mutation with `configJson` — frontend already built, resolver now ready
+### Frontend Status
+| Component | Status |
+|-----------|--------|
+| Wire `editASpaceEvent` with `configJson` | ✅ Done — form save calls `handleEditEvent(id, { configJson, ...fields })` |

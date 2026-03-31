@@ -39,42 +39,38 @@ const SpaceProfile = () => {
     } catch (error) {}
   };
 
-  const updateProfileProps: ProfileSettingsProps = React.useMemo(
-    () => ({
-      name: space.name || "",
-      description: space.description || "",
-      image: {
-        hash: space.image?.hash ?? "",
-        url: space.image?.url ?? "",
-      },
-      discoveryImage: space.banner || "",
-      updateProfile: async (value) => {
-        await changeSettings({
-          variables: {
-            data: {
-              editId: spaceSlug,
-              editableObject: {
-                name: value.name,
-                description: value.description,
-                spaceImage: {
-                  imageHash: value.image?.hash ?? "",
-                  url: value.image?.url ?? "",
-                },
-                discoveryImage: value.discoveryImage,
+  const updateProfileProps: ProfileSettingsProps = {
+    name: space.name || "",
+    description: space.description || "",
+    image: {
+      hash: space.image?.hash ?? "",
+      url: space.image?.url ?? "",
+    },
+    discoveryImage: space.banner || "",
+    updateProfile: async (value) => {
+      await changeSettings({
+        variables: {
+          data: {
+            editId: spaceSlug,
+            editableObject: {
+              name: value.name,
+              description: value.description,
+              spaceImage: {
+                imageHash: value.image?.hash ?? "",
+                url: value.image?.url ?? "",
               },
+              discoveryImage: value.discoveryImage,
             },
           },
-        });
-      },
-      profileUpdateLoading: editSpaceLoading,
-      headerTitle: "Space Profile",
-      contentTitle: "About Space",
-      onDeleteLoading: spaceDeleteLoading,
-      onDelete: handleRemoveASpace,
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+        },
+      });
+    },
+    profileUpdateLoading: editSpaceLoading,
+    headerTitle: "Space Profile",
+    contentTitle: "About Space",
+    onDeleteLoading: spaceDeleteLoading,
+    onDelete: handleRemoveASpace,
+  };
 
   return (
     <SettingPageWrapper

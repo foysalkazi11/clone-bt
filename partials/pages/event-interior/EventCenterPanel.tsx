@@ -17,7 +17,7 @@ const EventCenterPanel = (): React.ReactElement => {
   const params = useParams<{ tenant: string; space: string; room: string }>();
 
   // Fetch pinned active RSVPs — gracefully returns [] until backend is live
-  const { forms: rsvpForms } = useRSVPForms(space._id, "ACTIVE");
+  const { forms: rsvpForms, refetch: refetchRSVPs } = useRSVPForms(space._id, "ACTIVE");
   const pinnedRSVPs = rsvpForms.filter((f) => f.pinned);
 
   const handleViewRSVPList = (): void => {
@@ -35,6 +35,7 @@ const EventCenterPanel = (): React.ReactElement => {
               key={form._id}
               form={form}
               onViewList={handleViewRSVPList}
+              onResponded={refetchRSVPs}
             />
           ))}
         </div>

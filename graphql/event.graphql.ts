@@ -395,3 +395,22 @@ export const UPDATE_RSVP_RESPONSE = gql`
   }
   ${RSVP_RESPONSE_FRAGMENT}
 `;
+
+// --- Activity Feed ---
+
+export const GET_EVENT_ACTIVITY = gql`
+  query GetEventActivity($input: EventActivityFeedInput!) {
+    getEventActivity(input: $input) {
+      items {
+        _id
+        type
+        actorName
+        actorId
+        message
+        metadata
+        createdAt
+      }
+      nextCursor
+    }
+  }
+`;

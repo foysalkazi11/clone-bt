@@ -1,15 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useUser } from "context/Auth.context";
-import { useRespondToRSVP, type RSVPForm, type RSVPResponse, type RSVPStatus } from "hooks/api/useRSVP";
+import { useRespondToRSVP, useRSVPResponses, type RSVPForm, type RSVPResponse, type RSVPStatus } from "hooks/api/useRSVP";
 import styles from "./RSVPCard.module.scss";
 
 interface RSVPCardProps {
   form: RSVPForm;
-  myResponse?: RSVPResponse | null;
-  responseCount?: number;
   onViewList?: (formId: string) => void;
+  onResponded?: () => void;
 }
 
 const STATUS_LABELS: Record<RSVPStatus, string> = {
@@ -27,25 +26,35 @@ function formatDate(dateStr: string | null | undefined): string {
 
 const RSVPCard = ({
   form,
-  myResponse,
-  responseCount,
   onViewList,
+  onResponded,
 }: RSVPCardProps): React.ReactElement => {
-  const { existInTenant } = useUser();
+  const user = useUser();
   const { respond, loading } = useRespondToRSVP();
-  const [localStatus, setLocalStatus] = useState<RSVPStatus | null>(
-    myResponse?.status ?? null,
-  );
+  const { responses, refetch: refetchResponses } = useRSVPResponses(form._id);
+
+  const myResponse = responses.find((r) => r.userId === user.id) ?? null;
+
+  const [localStatus, setLocalStatus] = useState<RSVPStatus | null>(null);
   const [showOptions, setShowOptions] = useState(false);
 
+  // Sync localStatus from fetched response (persists across refreshes)
+  useEffect(() => {
+    if (myResponse?.status && myResponse.status !== "PENDING") {
+      setLocalStatus(myResponse.status);
+    }
+  }, [myResponse?.status]);
+
   const hasResponded = !!localStatus && localStatus !== "PENDING";
-  const count = responseCount ?? form.responseCount ?? 0;
+  const count = form.responseCount ?? 0;
 
   const handleRespond = async (status: RSVPStatus): Promise<void> => {
-    if (!existInTenant) return;
+    if (!user.existInTenant) return;
     setShowOptions(false);
     setLocalStatus(status);
     await respond(form._id, status);
+    await refetchResponses();
+    onResponded?.();
   };
 
   return (
@@ -56,16 +65,16 @@ const RSVPCard = ({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
         </div>
-        <div>
+        <div className={styles.card__text}>
           <h3 className={styles.card__label}>RSVP</h3>
           <p className={styles.card__title}>{form.title}</p>
-          {form.targetDate && (
-            <p className={styles.card__date}>{formatDate(form.targetDate)}</p>
-          )}
         </div>
       </div>
 
       <div className={styles.card__right}>
+        {form.targetDate && (
+          <span className={styles.card__date}>{formatDate(form.targetDate)}</span>
+        )}
         {count > 0 && (
           <button
             type="button"
@@ -87,9 +96,9 @@ const RSVPCard = ({
               type="button"
               className={styles.card__change}
               onClick={() => setShowOptions(true)}
-              aria-label="Change RSVP"
+              aria-label="Edit RSVP"
             >
-              Change
+              Edit
             </button>
           </div>
         ) : (
@@ -104,8 +113,8 @@ const RSVPCard = ({
               <button
                 type="button"
                 className={styles.card__rsvpBtn}
-                onClick={() => existInTenant ? setShowOptions(true) : undefined}
-                disabled={!existInTenant || loading}
+                onClick={() => user.existInTenant ? setShowOptions(true) : undefined}
+                disabled={!user.existInTenant || loading}
                 aria-label="RSVP to this event"
               >
                 RSVP

@@ -7,7 +7,7 @@ import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
 import { faTimes, faTrash, faTrashCan } from "@fortawesome/pro-light-svg-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useForm, SubmitHandler, FormProvider } from "react-hook-form";
 import { toast } from "react-toastify";
@@ -52,6 +52,7 @@ export type ProfileSettingsProps = {
 const ProfileSettings = (props: ProfileSettingsProps) => {
   const params = useParams();
   const { space, room, tenant } = params;
+  const router = useRouter();
   const methods = useForm<TSpaceProfile>({
     resolver: zodResolver(spaceProfileSchema),
     defaultValues: spaceProfileDefault,
@@ -109,11 +110,15 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
         discoveryImage,
       });
 
+      // Update local state to saved URLs so preview reflects confirmed save
+      setBanner(discoveryImage);
+      setImage(spaceImage);
+
       toast.update(id, {
         render: "Space is updated successfully",
         type: "success",
         isLoading: false,
-        autoClose: 3000,
+        autoClose: 5000,
       });
     } catch (error: any) {
       console.log({ error });

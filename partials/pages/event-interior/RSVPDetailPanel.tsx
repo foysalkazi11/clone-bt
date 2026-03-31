@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import { useRSVPForm, useRSVPResponses, type RSVPStatus } from "hooks/api/useRSVP";
+import React, { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { useRSVPForm, useRSVPResponses, useUpdateRSVPForm, type RSVPStatus, type RSVPVisibility, type RSVPAccess, type RSVPFormStatus } from "hooks/api/useRSVP";
 import styles from "./RSVPDetailPanel.module.scss";
 
 interface RSVPDetailPanelProps {
@@ -43,13 +44,59 @@ function getInitials(name: string): string {
 
 const AVATAR_COLORS = ["#2dd4bf", "#fb923c", "#818cf8", "#f472b6", "#34d399", "#fbbf24"];
 
+interface EditValues {
+  title: string;
+  description: string;
+  visibility: RSVPVisibility;
+  access: RSVPAccess;
+  pinned: boolean;
+  status: RSVPFormStatus;
+}
+
 const RSVPDetailPanel = ({ formId, isAdmin, onClose }: RSVPDetailPanelProps): React.ReactElement => {
-  const { form, loading: formLoading } = useRSVPForm(formId);
+  const { form, loading: formLoading, refetch } = useRSVPForm(formId);
   const { responses, loading: responsesLoading } = useRSVPResponses(formId);
+  const { updateForm, loading: updateLoading } = useUpdateRSVPForm();
+  const [editing, setEditing] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const { register, handleSubmit, reset } = useForm<EditValues>();
+
+  useEffect(() => {
+    if (form && editing) {
+      reset({
+        title: form.title,
+        description: form.description ?? "",
+        visibility: form.visibility,
+        access: form.access,
+        pinned: form.pinned,
+        status: form.status,
+      });
+    }
+  }, [form, editing, reset]);
 
   const attending = responses.filter((r) => r.status === "ATTENDING").length;
   const maybe = responses.filter((r) => r.status === "MAYBE").length;
   const declined = responses.filter((r) => r.status === "DECLINED").length;
+
+  const onSave = async (values: EditValues): Promise<void> => {
+    setSubmitError(null);
+    try {
+      await updateForm({
+        formId,
+        title: values.title,
+        description: values.description || undefined,
+        visibility: values.visibility,
+        access: values.access,
+        pinned: values.pinned,
+        status: values.status,
+      });
+      await refetch();
+      setEditing(false);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to save changes");
+    }
+  };
 
   return (
     <div className={styles.panel}>
@@ -58,19 +105,31 @@ const RSVPDetailPanel = ({ formId, isAdmin, onClose }: RSVPDetailPanelProps): Re
           <h2 className={styles.panel__title}>
             {formLoading ? "Loading..." : (form?.title ?? "RSVP")}
           </h2>
-          <button
-            type="button"
-            className={styles.panel__closeBtn}
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          <div className={styles.panel__titleActions}>
+            {isAdmin && form && !editing && (
+              <button
+                type="button"
+                className={styles.panel__editBtn}
+                onClick={() => setEditing(true)}
+                aria-label="Edit RSVP"
+              >
+                Edit
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.panel__closeBtn}
+              onClick={onClose}
+              aria-label="Close"
+            >
+              <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        {form && (
+        {form && !editing && (
           <>
             {form.targetLabel && (
               <p className={styles.panel__meta}>{form.targetLabel}</p>
@@ -84,6 +143,57 @@ const RSVPDetailPanel = ({ formId, isAdmin, onClose }: RSVPDetailPanelProps): Re
               {form.pinned && <span className={styles.panel__badge}>📌 Pinned</span>}
             </div>
           </>
+        )}
+
+        {form && editing && (
+          <form onSubmit={handleSubmit(onSave)} className={styles.panel__editForm}>
+            <div className={styles.panel__editField}>
+              <label className={styles.panel__editLabel}>Title</label>
+              <input className={styles.panel__editInput} {...register("title", { required: true })} />
+            </div>
+            <div className={styles.panel__editField}>
+              <label className={styles.panel__editLabel}>Description</label>
+              <textarea className={styles.panel__editTextarea} rows={2} {...register("description")} />
+            </div>
+            <div className={styles.panel__editRow}>
+              <div className={styles.panel__editField}>
+                <label className={styles.panel__editLabel}>Visibility</label>
+                <select className={styles.panel__editSelect} {...register("visibility")}>
+                  <option value="BOTH">Space + Landing Page</option>
+                  <option value="SPACE">Space Only</option>
+                  <option value="LANDING_PAGE">Landing Page Only</option>
+                </select>
+              </div>
+              <div className={styles.panel__editField}>
+                <label className={styles.panel__editLabel}>Access</label>
+                <select className={styles.panel__editSelect} {...register("access")}>
+                  <option value="OPEN">Open</option>
+                  <option value="PRIVATE">Private</option>
+                </select>
+              </div>
+              <div className={styles.panel__editField}>
+                <label className={styles.panel__editLabel}>Status</label>
+                <select className={styles.panel__editSelect} {...register("status")}>
+                  <option value="ACTIVE">Active</option>
+                  <option value="CLOSED">Closed</option>
+                  <option value="ARCHIVED">Archived</option>
+                </select>
+              </div>
+            </div>
+            <label className={styles.panel__editCheckbox}>
+              <input type="checkbox" {...register("pinned")} />
+              <span>Pin above chat</span>
+            </label>
+            {submitError && <p className={styles.panel__editError}>{submitError}</p>}
+            <div className={styles.panel__editActions}>
+              <button type="button" className={styles.panel__cancelBtn} onClick={() => setEditing(false)}>
+                Cancel
+              </button>
+              <button type="submit" className={styles.panel__saveBtn} disabled={updateLoading}>
+                {updateLoading ? "Saving..." : "Save"}
+              </button>
+            </div>
+          </form>
         )}
 
         {/* Summary counts */}

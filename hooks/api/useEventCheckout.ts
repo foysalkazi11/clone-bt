@@ -76,6 +76,7 @@ export const useEventCheckout = (): UseEventCheckoutReturn => {
   const { data: tenantData } = useQuery(GET_TENANT, {
     variables: { tenantId: tenantIdHint },
     skip: !tenantIdHint,
+    errorPolicy: "ignore",
   });
 
   const getConnectedAccountId = useCallback((): string | undefined => {

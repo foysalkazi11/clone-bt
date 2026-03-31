@@ -80,6 +80,7 @@ export const useRSVPForms = (spaceId: string, status?: RSVPFormStatus) => {
   const { data, loading, error, refetch } = useQuery(GET_RSVP_FORMS, {
     variables: { spaceId, ...(status ? { status } : {}) },
     skip: !spaceId,
+    errorPolicy: "ignore",
   });
 
   return {
@@ -95,6 +96,7 @@ export const useRSVPForm = (formId: string) => {
   const { data, loading, error, refetch } = useQuery(GET_RSVP_FORM, {
     variables: { formId },
     skip: !formId,
+    errorPolicy: "ignore",
   });
 
   return {
@@ -110,6 +112,7 @@ export const useRSVPResponses = (formId: string) => {
   const { data, loading, error, refetch } = useQuery(GET_RSVP_RESPONSES, {
     variables: { formId },
     skip: !formId,
+    errorPolicy: "ignore",
   });
 
   return {

@@ -152,6 +152,139 @@
     color: #9ca3af;
   }
 
+  &__titleActions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  &__editBtn {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #7c3aed;
+    background: none;
+    border: 1px solid #7c3aed;
+    border-radius: 6px;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    &:hover {
+      background: #f5f3ff;
+    }
+  }
+
+  &__editForm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  &__editField {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__editRow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+
+    @include respond(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__editLabel {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  &__editInput,
+  &__editSelect {
+    padding: 6px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    color: #111827;
+    background: white;
+    width: 100%;
+
+    &:focus {
+      outline: none;
+      border-color: #7c3aed;
+    }
+  }
+
+  &__editTextarea {
+    padding: 6px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    color: #111827;
+    background: white;
+    width: 100%;
+    resize: vertical;
+
+    &:focus {
+      outline: none;
+      border-color: #7c3aed;
+    }
+  }
+
+  &__editCheckbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: #374151;
+    cursor: pointer;
+  }
+
+  &__editError {
+    font-size: 0.8125rem;
+    color: #dc2626;
+    margin: 0;
+  }
+
+  &__editActions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  &__cancelBtn {
+    padding: 6px 16px;
+    background: none;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #6b7280;
+    cursor: pointer;
+
+    &:hover { background: #f9fafb; }
+  }
+
+  &__saveBtn {
+    padding: 6px 16px;
+    background: #7c3aed;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.15s;
+
+    &:hover:not(:disabled) { opacity: 0.9; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
   &__status {
     font-size: 0.6875rem;
     font-weight: 600;

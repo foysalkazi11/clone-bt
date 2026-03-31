@@ -35,39 +35,34 @@ async function SpaceLayout(props: SpaceLayoutProps) {
   const isHome = space === "home";
   const client = await getClient();
 
-  let data: TSpaceData;
+  let data: TSpaceData | undefined;
 
-  if (user?.id && !isHome) {
-    const spaceData = await client.query({
-      query: GET_SPACE_BY_ID,
-      variables: {
-        spaceId: space,
-      },
-    });
-    data = spaceData?.data?.getSpaceById;
-  } else if (!user?.id && !isHome) {
-    if (!tenant || tenant == "_next" || tenant == "favicon.ico") return <></>;
-    const globalSpaceData = await client.query({
-      query: GET_A_SPACE_GLOBAL,
-      variables: {
-        input: {
-          spaceId: space,
-          tenantId: tenant,
-        },
-      },
-    });
-    data = globalSpaceData?.data?.getASpaceGlobal;
-  } else {
-    const spaceData = await client.query({
-      query: GET_SPACE_BY_ID,
-      variables: {
-        spaceId: space,
-      },
-    });
-    data = spaceData?.data?.getSpaceById;
+  if (!tenant || tenant == "_next" || tenant == "favicon.ico") return <></>;
+
+  try {
+    if (!isHome) {
+      // Always try GET_SPACE_BY_ID first — works for authenticated users and dev tokens
+      const spaceData = await client.query({
+        query: GET_SPACE_BY_ID,
+        variables: { spaceId: space },
+      });
+      data = spaceData?.data?.getSpaceById;
+    }
+  } catch {
+    // Authenticated query failed — try public fallback
+    try {
+      const globalSpaceData = await client.query({
+        query: GET_A_SPACE_GLOBAL,
+        variables: { input: { spaceId: space, tenantId: tenant } },
+      });
+      data = globalSpaceData?.data?.getASpaceGlobal;
+    } catch (error) {
+      console.error("[SpaceLayout] Both space queries failed:", error);
+      // data stays undefined → HomeSpace fallback
+    }
   }
   return (
-    <SpaceProvider params={resolvedParams as Params} data={data}>
+    <SpaceProvider params={resolvedParams as Params} data={data ?? HomeSpace}>
       <RoomProvider space={space}>
         <PanelProvider>
           {/* <MeetupContextProvider> */}

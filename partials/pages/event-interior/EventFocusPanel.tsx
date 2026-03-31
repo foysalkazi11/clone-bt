@@ -6,6 +6,7 @@ import { useRoom } from "context/Room.context";
 import { useParams, useRouter } from "next/navigation";
 import { GET_MEETUP_LIST } from "@graphql/meetup.graphql";
 import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
+import { GET_EVENT_ACTIVITY } from "@graphql/event.graphql";
 import { MeetStatusEnum } from "@type/graphql";
 import styles from "./EventFocusPanel.module.scss";
 
@@ -34,6 +35,15 @@ function getInitials(name: string): string {
 
 const AVATAR_COLORS = ["#2dd4bf", "#fb923c", "#818cf8", "#f472b6", "#34d399", "#fbbf24"];
 
+const ACTIVITY_TYPE_ICONS: Record<string, string> = {
+  REGISTRATION: "🎟",
+  DONATION: "💝",
+  MEETUP_START: "🎙",
+  MEETUP_END: "✅",
+  POST: "📝",
+  ANNOUNCEMENT: "📣",
+};
+
 const EventFocusPanel = (): React.ReactElement => {
   const { space } = useSpace();
   const room = useRoom();
@@ -52,8 +62,22 @@ const EventFocusPanel = (): React.ReactElement => {
     skip: !space._id,
   });
 
+  // Fetch recent activity feed — gracefully returns [] until backend is wired
+  const { data: activityData, loading: activityLoading } = useQuery(GET_EVENT_ACTIVITY, {
+    variables: { input: { spaceId: space._id, limit: 10 } },
+    skip: !space._id,
+    errorPolicy: "ignore",
+  });
+
   const meetups = meetupData?.getMeetUpList ?? [];
   const blogs = blogData?.getAllSpaceBlogs?.blogs ?? [];
+  const activityItems: Array<{
+    _id: string;
+    type: string;
+    actorName: string;
+    message: string;
+    createdAt: string;
+  }> = activityData?.getEventActivity?.items ?? [];
 
   const navigateToMeetup = (meetup: typeof meetups[number]): void => {
     const slug = meetup.slug || meetup.meetId || meetup._id;
@@ -193,6 +217,34 @@ const EventFocusPanel = (): React.ReactElement => {
           );
         })}
       </div>
+
+      {/* Activity Feed */}
+      {(activityLoading || activityItems.length > 0) && (
+        <>
+          <h3 className={styles.focus__sectionTitle} style={{ marginTop: "2rem" }}>Activity</h3>
+          <div className={styles.focus__activity}>
+            {activityLoading && (
+              <div className={styles.focus__empty}>Loading activity...</div>
+            )}
+            {activityItems.map((item, i) => (
+              <div key={item._id} className={styles.focus__activityItem}>
+                <div
+                  className={styles.focus__activityAvatar}
+                  style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length], fontSize: "1rem" }}
+                >
+                  {ACTIVITY_TYPE_ICONS[item.type] ?? "📌"}
+                </div>
+                <div className={styles.focus__activityInfo}>
+                  <span className={styles.focus__activityName}>{item.message}</span>
+                  <span className={styles.focus__activityAction}>
+                    {item.actorName} &middot; {formatShortDate(item.createdAt)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 };
