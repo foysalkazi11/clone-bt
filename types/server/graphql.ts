@@ -29,6 +29,8 @@ export type Scalars = {
   Float: { input: number; output: number };
   /** The `AWSDateTime` scalar type provided by AWS AppSync, represents a valid ***extended*** [ISO 8601 DateTime](https://en.wikipedia.org/wiki/ISO_8601#Combined_date_and_time_representations) string. In other words, this scalar type accepts datetime strings of the form `YYYY-MM-DDThh:mm:ss.SSSZ`.  The scalar can also accept "negative years" of the form `-YYYY` which correspond to years before `0000`. For example, "**-2017-01-01T00:00Z**" and "**-9999-01-01T00:00Z**" are both valid datetime strings.  The field after the two digit seconds field is a nanoseconds field. It can accept between 1 and 9 digits. So, for example, "**1970-01-01T12:00:00.2Z**", "**1970-01-01T12:00:00.277Z**" and "**1970-01-01T12:00:00.123456789Z**" are all valid datetime strings.  The seconds and nanoseconds fields are optional (the seconds field must be specified if the nanoseconds field is to be used).  The [time zone offset](https://en.wikipedia.org/wiki/ISO_8601#Time_zone_designators) is compulsory for this scalar. The time zone offset must either be `Z` (representing the UTC time zone) or be in the format `±hh:mm:ss`. The seconds field in the timezone offset will be considered valid even though it is not part of the ISO 8601 standard. */
   AWSDateTime: { input: any; output: any };
+  /** The `AWSJSON` scalar type provided by AWS AppSync, represents a JSON string that complies with [RFC 8259](https://tools.ietf.org/html/rfc8259).  Maps like "**{\\"upvotes\\": 10}**", lists like "**[1,2,3]**", and scalar values like "**\\"AWSJSON example string\\"**", "**1**", and "**true**" are accepted as valid JSON and will automatically be parsed and loaded in the resolver mapping templates as Maps, Lists, or Scalar values rather than as the literal input strings.  Invalid JSON strings like "**{a: 1}**", "**{'a': 1}**" and "**Unquoted string**" will throw GraphQL validation errors. */
+  AWSJSON: { input: any; output: any };
 };
 
 export type AcceptRequestAccessInput = {
@@ -303,6 +305,7 @@ export type AttendeeDetailInput = {
   firstName: Scalars["String"]["input"];
   lastName: Scalars["String"]["input"];
   relationship?: InputMaybe<Scalars["String"]["input"]>;
+  tShirtSize?: InputMaybe<Scalars["String"]["input"]>;
   type: Scalars["String"]["input"];
 };
 
@@ -1356,6 +1359,19 @@ export type CreatePaymentIntentInput = {
   type: Scalars["String"]["input"];
 };
 
+export type CreateRsvpFormInput = {
+  access: RsvpAccess;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  pinned?: InputMaybe<Scalars["Boolean"]["input"]>;
+  spaceId: Scalars["ID"]["input"];
+  targetDate?: InputMaybe<Scalars["AWSDateTime"]["input"]>;
+  targetId?: InputMaybe<Scalars["ID"]["input"]>;
+  targetLabel?: InputMaybe<Scalars["String"]["input"]>;
+  targetType: RsvpTargetType;
+  title: Scalars["String"]["input"];
+  visibility: RsvpVisibility;
+};
+
 export type CreateReoccurringMeetInviteInput = {
   meetId: Scalars["String"]["input"];
 };
@@ -1424,6 +1440,12 @@ export type DirectMessages = {
   chatId?: Maybe<Scalars["String"]["output"]>;
   receiverId?: Maybe<Scalars["String"]["output"]>;
   tenantId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type DisconnectStripeConnectResult = {
+  __typename?: "DisconnectStripeConnectResult";
+  disconnectedAccountId: Scalars["String"]["output"];
+  success: Scalars["Boolean"]["output"];
 };
 
 export type DonationTierInput = {
@@ -1819,6 +1841,40 @@ export type EventDonor = {
   paymentIntentId: Scalars["String"]["output"];
 };
 
+export type EventFeedConnection = {
+  __typename?: "EventFeedConnection";
+  items: Array<EventFeedItem>;
+  nextCursor?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type EventFeedInput = {
+  cursor?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  spaceId: Scalars["ID"]["input"];
+};
+
+export type EventFeedItem = {
+  __typename?: "EventFeedItem";
+  _id: Scalars["ID"]["output"];
+  actorId?: Maybe<Scalars["ID"]["output"]>;
+  actorName: Scalars["String"]["output"];
+  createdAt: Scalars["AWSDateTime"]["output"];
+  eventId?: Maybe<Scalars["ID"]["output"]>;
+  message: Scalars["String"]["output"];
+  metadata?: Maybe<Scalars["String"]["output"]>;
+  spaceId: Scalars["ID"]["output"];
+  type: EventFeedItemType;
+};
+
+export enum EventFeedItemType {
+  Announcement = "ANNOUNCEMENT",
+  Donation = "DONATION",
+  MeetupEnd = "MEETUP_END",
+  MeetupStart = "MEETUP_START",
+  Post = "POST",
+  Registration = "REGISTRATION",
+}
+
 export type EventImportantInfo = {
   __typename?: "EventImportantInfo";
   color?: Maybe<Scalars["String"]["output"]>;
@@ -1845,6 +1901,25 @@ export type EventLocation = {
 export type EventLocationInput = {
   address?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type EventRsvp = {
+  __typename?: "EventRSVP";
+  _id: Scalars["ID"]["output"];
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  eventId?: Maybe<Scalars["ID"]["output"]>;
+  formId?: Maybe<Scalars["ID"]["output"]>;
+  name: Scalars["String"]["output"];
+  status: RsvpStatus;
+  ticketType?: Maybe<Scalars["String"]["output"]>;
+  updatedAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  userId: Scalars["ID"]["output"];
+};
+
+export type EventRsvpInput = {
+  eventId?: InputMaybe<Scalars["ID"]["input"]>;
+  formId?: InputMaybe<Scalars["ID"]["input"]>;
+  status: RsvpStatus;
 };
 
 export type EventRegistrationDeadlines = {
@@ -2725,6 +2800,18 @@ export type ListAdminMessageInput = {
   spaceMessageInput: SpaceMessageInput;
 };
 
+export type MarkNotificationBellAsReadInput = {
+  markAll?: InputMaybe<Scalars["Boolean"]["input"]>;
+  notificationId?: InputMaybe<Scalars["String"]["input"]>;
+  read_status?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+export type MarkNotificationBellAsReadResult = {
+  __typename?: "MarkNotificationBellAsReadResult";
+  modifiedCount: Scalars["Int"]["output"];
+  success: Scalars["Boolean"]["output"];
+};
+
 export type MediaDataInputSubscription = {
   _id: Scalars["ID"]["input"];
   access?: InputMaybe<SpaceAccessEnum>;
@@ -3518,6 +3605,7 @@ export type Mutation = {
   cancelRequestSpaceAccess: Scalars["String"]["output"];
   changeUsersMeetActiveStatus: Scalars["String"]["output"];
   confirmEventAccess: EventAccessResult;
+  confirmEventAccessGlobal: EventAccessResult;
   createAReoccurringMeeting: Scalars["String"]["output"];
   createDirectMessage?: Maybe<Message>;
   createHomeMessage?: Maybe<Message>;
@@ -3596,6 +3684,7 @@ export type Mutation = {
   createNewUserReference: Scalars["String"]["output"];
   createParticipantUserMessage?: Maybe<ChatParticipant>;
   createPaymentIntent: PaymentIntentResult;
+  createRSVPForm: RsvpForm;
   createReoccurringMeetInvite: BasicMeetup;
   createStripeConnectAccount: StripeConnectAccountResult;
   createSupervisorInvite: Scalars["String"]["output"];
@@ -3606,11 +3695,13 @@ export type Mutation = {
   deleteAnApplicationForAdmin: Scalars["String"]["output"];
   deleteAnApplicationForUser: Scalars["String"]["output"];
   deleteFileInfo: Scalars["String"]["output"];
+  deleteRSVPForm: Scalars["String"]["output"];
   deleteSpaceArchive: Scalars["String"]["output"];
   deleteSpaceBlog: Scalars["String"]["output"];
   deleteSpaceEvent: Scalars["String"]["output"];
   deleteSpaceRoom: Scalars["String"]["output"];
   denyBlogForHub: Scalars["String"]["output"];
+  disconnectStripeConnect: DisconnectStripeConnectResult;
   donateToEvent: EventDonor;
   donateToEventGlobal: EventDonor;
   editAChatInfo: ChatInfo;
@@ -3645,6 +3736,7 @@ export type Mutation = {
   installDefaultRoleManager: Scalars["String"]["output"];
   joinASpace: Scalars["String"]["output"];
   leaveASpace: Scalars["String"]["output"];
+  markNotificationBellAsRead: MarkNotificationBellAsReadResult;
   muteASpace: Scalars["Boolean"]["output"];
   muteAUser: Scalars["Boolean"]["output"];
   publishBlogForHub: Scalars["String"]["output"];
@@ -3682,9 +3774,11 @@ export type Mutation = {
   updateAdminSettings: AdminSettings;
   updateAnApplicationSettingForAdmin: ApplicationSetting;
   updateAnApplicationSettingForUser: ApplicationSetting;
+  updateEventRSVP: EventRsvp;
   updateFileInfo: UpdatedMediaDataType;
   updateFirstNameLastNameOfMeetGuest: BasicMeetup;
   updateLastSpaceAccess: Scalars["String"]["output"];
+  updateRSVPForm: RsvpForm;
   /**   Role */
   updateRoleAccessInfo: AccessControlType;
   updateSystemRole: Scalars["String"]["output"];
@@ -3796,6 +3890,10 @@ export type MutationChangeUsersMeetActiveStatusArgs = {
 };
 
 export type MutationConfirmEventAccessArgs = {
+  input: ConfirmEventAccessInput;
+};
+
+export type MutationConfirmEventAccessGlobalArgs = {
   input: ConfirmEventAccessInput;
 };
 
@@ -3952,6 +4050,10 @@ export type MutationCreatePaymentIntentArgs = {
   input: CreatePaymentIntentInput;
 };
 
+export type MutationCreateRsvpFormArgs = {
+  input: CreateRsvpFormInput;
+};
+
 export type MutationCreateReoccurringMeetInviteArgs = {
   input: CreateReoccurringMeetInviteInput;
 };
@@ -3993,6 +4095,10 @@ export type MutationDeleteAnApplicationForUserArgs = {
 
 export type MutationDeleteFileInfoArgs = {
   mediaId: Scalars["String"]["input"];
+};
+
+export type MutationDeleteRsvpFormArgs = {
+  formId: Scalars["ID"]["input"];
 };
 
 export type MutationDeleteSpaceArchiveArgs = {
@@ -4126,6 +4232,10 @@ export type MutationJoinASpaceArgs = {
 
 export type MutationLeaveASpaceArgs = {
   input: LeaveASpaceInput;
+};
+
+export type MutationMarkNotificationBellAsReadArgs = {
+  input?: InputMaybe<MarkNotificationBellAsReadInput>;
 };
 
 export type MutationMuteASpaceArgs = {
@@ -4275,6 +4385,10 @@ export type MutationUpdateAnApplicationSettingForUserArgs = {
   input: EditApplicationSetting;
 };
 
+export type MutationUpdateEventRsvpArgs = {
+  input: EventRsvpInput;
+};
+
 export type MutationUpdateFileInfoArgs = {
   input: UpdateFileInfoInput;
 };
@@ -4285,6 +4399,10 @@ export type MutationUpdateFirstNameLastNameOfMeetGuestArgs = {
 
 export type MutationUpdateLastSpaceAccessArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type MutationUpdateRsvpFormArgs = {
+  input: UpdateRsvpFormInput;
 };
 
 export type MutationUpdateRoleAccessInfoArgs = {
@@ -4415,6 +4533,53 @@ export type Notification = {
   tenant?: Maybe<Scalars["String"]["output"]>;
   type?: Maybe<NotificationType>;
   userId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type NotificationBellActor = {
+  __typename?: "NotificationBellActor";
+  displayName?: Maybe<Scalars["String"]["output"]>;
+  image?: Maybe<Scalars["String"]["output"]>;
+  userId?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type NotificationBellItem = {
+  __typename?: "NotificationBellItem";
+  _id: Scalars["ID"]["output"];
+  badge?: Maybe<Scalars["String"]["output"]>;
+  createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  createdBy?: Maybe<NotificationBellActor>;
+  icon?: Maybe<Scalars["String"]["output"]>;
+  is_archived?: Maybe<Scalars["Boolean"]["output"]>;
+  link?: Maybe<Scalars["String"]["output"]>;
+  message: Scalars["String"]["output"];
+  metadata?: Maybe<Scalars["AWSJSON"]["output"]>;
+  priority?: Maybe<Scalars["String"]["output"]>;
+  read_status: Scalars["Boolean"]["output"];
+  subtype?: Maybe<Scalars["String"]["output"]>;
+  tag?: Maybe<Scalars["String"]["output"]>;
+  timestamp: Scalars["AWSDateTime"]["output"];
+  title: Scalars["String"]["output"];
+  type: Scalars["String"]["output"];
+  userList: Array<NotificationBellUserState>;
+};
+
+export type NotificationBellList = {
+  __typename?: "NotificationBellList";
+  items: Array<NotificationBellItem>;
+  nextToken?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type NotificationBellListInput = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  nextToken?: InputMaybe<Scalars["String"]["input"]>;
+  unreadOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+export type NotificationBellUserState = {
+  __typename?: "NotificationBellUserState";
+  readAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  read_status: Scalars["Boolean"]["output"];
+  userId: Scalars["String"]["output"];
 };
 
 export type NotificationCentreSetting = {
@@ -4859,8 +5024,10 @@ export type Query = {
   /**   getSoundControlSetting: SoundControlSetting! */
   getControlSetting: ControlSetting;
   getEntitiesMetaInfoGlobal: EntitiesMetaInfo;
+  getEventActivity: EventFeedConnection;
   getEventDonations: Array<EventDonor>;
   getEventDonationsGlobal: Array<EventDonor>;
+  getEventRSVPs: Array<EventRsvp>;
   getEventRegistrations: Array<EventAttendee>;
   getEventRegistrationsGlobal: Array<EventAttendee>;
   getFileLoadingStatus: Scalars["Boolean"]["output"];
@@ -4880,6 +5047,8 @@ export type Query = {
   getMySpacesName: Array<SimpleSpace>;
   getNextGroupName: Scalars["String"]["output"];
   getOrCreateChatInfo: ChatInfo;
+  getRSVPForm: RsvpForm;
+  getRSVPForms: Array<RsvpForm>;
   getRoleList: Array<RoleType>;
   getRoomInviteInfo: SpaceInvitesWithPagination;
   getSharedSpaces: SpacesWithPagination;
@@ -4938,6 +5107,7 @@ export type Query = {
   listMessagesForSpace: MessageConnection;
   listMessagesForSpaceGlobal: MessageConnection;
   listNotification: Notification;
+  listNotificationBell: NotificationBellList;
   listPinMessages: PinMessageList;
   listRecentContacts: RecentContacts;
   listSingleUserMessages: MessageConnection;
@@ -5352,12 +5522,21 @@ export type QueryGetEntitiesMetaInfoGlobalArgs = {
   input: GetEntitiesMetaInfoGlobalInput;
 };
 
+export type QueryGetEventActivityArgs = {
+  input: EventFeedInput;
+};
+
 export type QueryGetEventDonationsArgs = {
   eventId: Scalars["ID"]["input"];
 };
 
 export type QueryGetEventDonationsGlobalArgs = {
   eventId: Scalars["ID"]["input"];
+};
+
+export type QueryGetEventRsvPsArgs = {
+  eventId?: InputMaybe<Scalars["ID"]["input"]>;
+  formId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type QueryGetEventRegistrationsArgs = {
@@ -5402,6 +5581,15 @@ export type QueryGetMySpaceRoleArgs = {
 
 export type QueryGetOrCreateChatInfoArgs = {
   userIds: Array<Scalars["String"]["input"]>;
+};
+
+export type QueryGetRsvpFormArgs = {
+  formId: Scalars["ID"]["input"];
+};
+
+export type QueryGetRsvpFormsArgs = {
+  spaceId: Scalars["ID"]["input"];
+  status?: InputMaybe<RsvpFormStatus>;
 };
 
 export type QueryGetRoleListArgs = {
@@ -5528,6 +5716,10 @@ export type QueryListNotificationArgs = {
   input: NotificationInput;
 };
 
+export type QueryListNotificationBellArgs = {
+  input?: InputMaybe<NotificationBellListInput>;
+};
+
 export type QueryListPinMessagesArgs = {
   input: PinQueryInput;
 };
@@ -5592,6 +5784,56 @@ export type QuietHoursInputData = {
   minutes: Scalars["Int"]["input"];
   shift: ShiftEnum;
 };
+
+export enum RsvpAccess {
+  Open = "OPEN",
+  Private = "PRIVATE",
+}
+
+export type RsvpForm = {
+  __typename?: "RSVPForm";
+  _id: Scalars["ID"]["output"];
+  access: RsvpAccess;
+  createdAt: Scalars["AWSDateTime"]["output"];
+  createdBy: Scalars["ID"]["output"];
+  description?: Maybe<Scalars["String"]["output"]>;
+  pinned: Scalars["Boolean"]["output"];
+  responseCount?: Maybe<Scalars["Int"]["output"]>;
+  spaceId: Scalars["ID"]["output"];
+  status: RsvpFormStatus;
+  targetDate?: Maybe<Scalars["AWSDateTime"]["output"]>;
+  targetId?: Maybe<Scalars["ID"]["output"]>;
+  targetLabel?: Maybe<Scalars["String"]["output"]>;
+  targetType: RsvpTargetType;
+  title: Scalars["String"]["output"];
+  updatedAt: Scalars["AWSDateTime"]["output"];
+  visibility: RsvpVisibility;
+};
+
+export enum RsvpFormStatus {
+  Active = "ACTIVE",
+  Archived = "ARCHIVED",
+  Closed = "CLOSED",
+}
+
+export enum RsvpStatus {
+  Attending = "ATTENDING",
+  Declined = "DECLINED",
+  Maybe = "MAYBE",
+  Pending = "PENDING",
+}
+
+export enum RsvpTargetType {
+  Event = "EVENT",
+  Meetup = "MEETUP",
+  Other = "OTHER",
+}
+
+export enum RsvpVisibility {
+  Both = "BOTH",
+  LandingPage = "LANDING_PAGE",
+  Space = "SPACE",
+}
 
 export type RecentContacts = {
   __typename?: "RecentContacts";
@@ -7048,6 +7290,16 @@ export type UpdateFirstNameLastNameOfMeetGuest = {
   firstName: Scalars["String"]["input"];
   lastName: Scalars["String"]["input"];
   meetId: Scalars["String"]["input"];
+};
+
+export type UpdateRsvpFormInput = {
+  access?: InputMaybe<RsvpAccess>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  formId: Scalars["ID"]["input"];
+  pinned?: InputMaybe<Scalars["Boolean"]["input"]>;
+  status?: InputMaybe<RsvpFormStatus>;
+  title?: InputMaybe<Scalars["String"]["input"]>;
+  visibility?: InputMaybe<RsvpVisibility>;
 };
 
 export type UpdateRoleAccessInput = {
@@ -10957,13 +11209,13 @@ export type CreatePaymentIntentMutation = {
   };
 };
 
-export type ConfirmEventAccessMutationVariables = Exact<{
+export type ConfirmEventAccessGlobalMutationVariables = Exact<{
   input: ConfirmEventAccessInput;
 }>;
 
-export type ConfirmEventAccessMutation = {
+export type ConfirmEventAccessGlobalMutation = {
   __typename?: "Mutation";
-  confirmEventAccess: {
+  confirmEventAccessGlobal: {
     __typename?: "EventAccessResult";
     granted: boolean;
     ticketCode?: string | null;
@@ -12472,6 +12724,92 @@ export type OnUserActivitySubscription = {
     userId?: string | null;
     online?: boolean | null;
     isInMeet?: boolean | null;
+  };
+};
+
+export type NotificationBellItemFieldsFragment = {
+  __typename?: "NotificationBellItem";
+  _id: string;
+  type: string;
+  subtype?: string | null;
+  title: string;
+  message: string;
+  timestamp: any;
+  createdAt?: any | null;
+  priority?: string | null;
+  read_status: boolean;
+  metadata?: any | null;
+  icon?: string | null;
+  link?: string | null;
+  tag?: string | null;
+  badge?: string | null;
+  is_archived?: boolean | null;
+  createdBy?: {
+    __typename?: "NotificationBellActor";
+    userId?: string | null;
+    displayName?: string | null;
+    image?: string | null;
+  } | null;
+  userList: Array<{
+    __typename?: "NotificationBellUserState";
+    userId: string;
+    read_status: boolean;
+    readAt?: any | null;
+  }>;
+};
+
+export type ListNotificationBellQueryVariables = Exact<{
+  input?: InputMaybe<NotificationBellListInput>;
+}>;
+
+export type ListNotificationBellQuery = {
+  __typename?: "Query";
+  listNotificationBell: {
+    __typename?: "NotificationBellList";
+    nextToken?: string | null;
+    items: Array<{
+      __typename?: "NotificationBellItem";
+      _id: string;
+      type: string;
+      subtype?: string | null;
+      title: string;
+      message: string;
+      timestamp: any;
+      createdAt?: any | null;
+      priority?: string | null;
+      read_status: boolean;
+      metadata?: any | null;
+      icon?: string | null;
+      link?: string | null;
+      tag?: string | null;
+      badge?: string | null;
+      is_archived?: boolean | null;
+      createdBy?: {
+        __typename?: "NotificationBellActor";
+        userId?: string | null;
+        displayName?: string | null;
+        image?: string | null;
+      } | null;
+      userList: Array<{
+        __typename?: "NotificationBellUserState";
+        userId: string;
+        read_status: boolean;
+        readAt?: any | null;
+      }>;
+    }>;
+  };
+};
+
+export type MarkNotificationBellAsReadMutationVariables = Exact<{
+  input: MarkNotificationBellAsReadInput;
+}>;
+
+export type MarkNotificationBellAsReadMutation = {
+  __typename?: "Mutation";
+  markNotificationBellAsRead: {
+    __typename?: "MarkNotificationBellAsReadResult";
+    success: boolean;
+    modifiedCount: number;
   };
 };
 
@@ -16555,6 +16893,18 @@ export type TenantEditThemeQueryVariables = Exact<{
 export type TenantEditThemeQuery = {
   __typename?: "Query";
   getATenantByTenantIdGlobal: { __typename?: "TenantGlobal"; _id: string };
+};
+
+export type DisconnectStripeConnectMutationVariables = Exact<{
+  [key: string]: never;
+}>;
+
+export type DisconnectStripeConnectMutation = {
+  __typename?: "Mutation";
+  disconnectStripeConnect: {
+    __typename?: "DisconnectStripeConnectResult";
+    success: boolean;
+  };
 };
 
 export type SpaceTreeQueryVariables = Exact<{ [key: string]: never }>;
@@ -22199,6 +22549,63 @@ export const NotificationFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<NotificationFragment, unknown>;
+export const NotificationBellItemFieldsFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "NotificationBellItemFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "NotificationBellItem" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "subtype" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+          { kind: "Field", name: { kind: "Name", value: "timestamp" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "read_status" } },
+          { kind: "Field", name: { kind: "Name", value: "metadata" } },
+          { kind: "Field", name: { kind: "Name", value: "icon" } },
+          { kind: "Field", name: { kind: "Name", value: "link" } },
+          { kind: "Field", name: { kind: "Name", value: "tag" } },
+          { kind: "Field", name: { kind: "Name", value: "badge" } },
+          { kind: "Field", name: { kind: "Name", value: "is_archived" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "userId" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "userId" } },
+                { kind: "Field", name: { kind: "Name", value: "read_status" } },
+                { kind: "Field", name: { kind: "Name", value: "readAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NotificationBellItemFieldsFragment, unknown>;
 export const RoomFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -32184,13 +32591,13 @@ export const CreatePaymentIntentDocument = {
   CreatePaymentIntentMutation,
   CreatePaymentIntentMutationVariables
 >;
-export const ConfirmEventAccessDocument = {
+export const ConfirmEventAccessGlobalDocument = {
   kind: "Document",
   definitions: [
     {
       kind: "OperationDefinition",
       operation: "mutation",
-      name: { kind: "Name", value: "ConfirmEventAccess" },
+      name: { kind: "Name", value: "ConfirmEventAccessGlobal" },
       variableDefinitions: [
         {
           kind: "VariableDefinition",
@@ -32212,7 +32619,7 @@ export const ConfirmEventAccessDocument = {
         selections: [
           {
             kind: "Field",
-            name: { kind: "Name", value: "confirmEventAccess" },
+            name: { kind: "Name", value: "confirmEventAccessGlobal" },
             arguments: [
               {
                 kind: "Argument",
@@ -32239,8 +32646,8 @@ export const ConfirmEventAccessDocument = {
     },
   ],
 } as unknown as DocumentNode<
-  ConfirmEventAccessMutation,
-  ConfirmEventAccessMutationVariables
+  ConfirmEventAccessGlobalMutation,
+  ConfirmEventAccessGlobalMutationVariables
 >;
 export const RegisterForEventDocument = {
   kind: "Document",
@@ -36448,6 +36855,183 @@ export const OnUserActivityDocument = {
 } as unknown as DocumentNode<
   OnUserActivitySubscription,
   OnUserActivitySubscriptionVariables
+>;
+export const ListNotificationBellDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "ListNotificationBell" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NamedType",
+            name: { kind: "Name", value: "NotificationBellListInput" },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "listNotificationBell" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "items" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "FragmentSpread",
+                        name: {
+                          kind: "Name",
+                          value: "NotificationBellItemFields",
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "NotificationBellItemFields" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "NotificationBellItem" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "type" } },
+          { kind: "Field", name: { kind: "Name", value: "subtype" } },
+          { kind: "Field", name: { kind: "Name", value: "title" } },
+          { kind: "Field", name: { kind: "Name", value: "message" } },
+          { kind: "Field", name: { kind: "Name", value: "timestamp" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+          { kind: "Field", name: { kind: "Name", value: "priority" } },
+          { kind: "Field", name: { kind: "Name", value: "read_status" } },
+          { kind: "Field", name: { kind: "Name", value: "metadata" } },
+          { kind: "Field", name: { kind: "Name", value: "icon" } },
+          { kind: "Field", name: { kind: "Name", value: "link" } },
+          { kind: "Field", name: { kind: "Name", value: "tag" } },
+          { kind: "Field", name: { kind: "Name", value: "badge" } },
+          { kind: "Field", name: { kind: "Name", value: "is_archived" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdBy" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "userId" } },
+                { kind: "Field", name: { kind: "Name", value: "displayName" } },
+                { kind: "Field", name: { kind: "Name", value: "image" } },
+              ],
+            },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "userList" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "userId" } },
+                { kind: "Field", name: { kind: "Name", value: "read_status" } },
+                { kind: "Field", name: { kind: "Name", value: "readAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  ListNotificationBellQuery,
+  ListNotificationBellQueryVariables
+>;
+export const MarkNotificationBellAsReadDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "MarkNotificationBellAsRead" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "MarkNotificationBellAsReadInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "markNotificationBellAsRead" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "success" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "modifiedCount" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  MarkNotificationBellAsReadMutation,
+  MarkNotificationBellAsReadMutationVariables
 >;
 export const GetAllMembersDocument = {
   kind: "Document",
@@ -48868,6 +49452,34 @@ export const TenantEditThemeDocument = {
 } as unknown as DocumentNode<
   TenantEditThemeQuery,
   TenantEditThemeQueryVariables
+>;
+export const DisconnectStripeConnectDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DisconnectStripeConnect" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "disconnectStripeConnect" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "success" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DisconnectStripeConnectMutation,
+  DisconnectStripeConnectMutationVariables
 >;
 export const SpaceTreeDocument = {
   kind: "Document",

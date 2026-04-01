@@ -107,7 +107,7 @@ const Toolbar = () => {
   const queryParams = useSearchParams();
   // Convert URLSearchParams to a plain object
   const queryParamsObject = Object.fromEntries(queryParams.entries());
-  const { currentMeetups, switchingMeetup } = useMeetupContext();
+  const { currentMeetups, switchingMeetup, updateUserMeetupStatus } = useMeetupContext();
   const currentMeetup = React.useMemo(
     () => currentMeetups?.findMeetup(meetup as string),
     [currentMeetups, meetup],
@@ -126,6 +126,10 @@ const Toolbar = () => {
       // await handleLeaveMeetup();
       await service?.kickTheMeetupParticipant(meetup as string);
       setLeaveMeetupLoading(false);
+      updateUserMeetupStatus({
+        isPreviewed: false,
+        isJoined: false,
+      });
       // await currentMeetups.handleGetMeetups();
       handleRedirect();
     } catch (error) {
@@ -143,6 +147,10 @@ const Toolbar = () => {
       await handleUpdateMeetStatus({
         createEditMeetStream: { meetStatus: MeetStatusEnum.Closed },
         editId: (meetup as string) || "",
+      });
+      updateUserMeetupStatus({
+        isPreviewed: false,
+        isJoined: false,
       });
       // service?.updateMeetup({
       //   endTime: new Date(),

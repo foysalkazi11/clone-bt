@@ -63,3 +63,53 @@ export const SUBSCRIBE_USER_STATUS = gql(`
     }
   }
 `);
+
+gql(`
+  fragment NotificationBellItemFields on NotificationBellItem {
+    _id
+    type
+    subtype
+    title
+    message
+    timestamp
+    createdAt
+    priority
+    read_status
+    metadata
+    icon
+    link
+    tag
+    badge
+    is_archived
+    createdBy {
+      userId
+      displayName
+      image
+    }
+    userList {
+      userId
+      read_status
+      readAt
+    }
+  }
+`);
+
+export const LIST_NOTIFICATION_BELL = gql(`
+  query ListNotificationBell($input: NotificationBellListInput) {
+    listNotificationBell(input: $input) {
+      nextToken
+      items {
+        ...NotificationBellItemFields
+      }
+    }
+  }
+`);
+
+export const MARK_NOTIFICATION_BELL_AS_READ = gql(`
+  mutation MarkNotificationBellAsRead($input: MarkNotificationBellAsReadInput!) {
+    markNotificationBellAsRead(input: $input) {
+      success
+      modifiedCount
+    }
+  }
+`);
