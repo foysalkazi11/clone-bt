@@ -1,4 +1,3 @@
-import Icon from "@atomic/atoms/Icon/Icon.component";
 import IconButton, {
   IconButtonProps,
 } from "@atomic/ui/button/icon/IconButton.component";
@@ -10,20 +9,17 @@ import {
 import Tippy from "@tippyjs/react";
 import React, { useState } from "react";
 import styles from "./NotificationMenu.module.scss";
-import { Skeleton } from "@atomic/atoms/Skeleton/Skeleton.component";
 import Menu from "@atomic/ui/button/menu/Menu.component";
 import { faEllipsisV } from "@fortawesome/pro-regular-svg-icons";
-import Notification from "./partials/Meetup";
 import { getNotificationActionUrl } from "context/Notification";
 import { INotification, useNotifications } from "context/Notifications.Context";
 import { useTenant } from "context/Tenant.context";
-import getDateAgo from "utils/date/getDateAgo";
 import { parseISO } from "date-fns";
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
+import useIntersectionObserver from "hooks/interface/useIntersectionObserver";
 import Modal from "@atomic/molecules/Modal/Modal.component";
 import { useParams, useRouter } from "next/navigation";
 
-// Import reusable navigation components
 import {
   NavigationContainer,
   NavigationHeader,
@@ -37,11 +33,26 @@ const NotificationMenu = ({
 }: {
   iconButtonProps?: IconButtonProps;
 }) => {
-  const { notifications, newCount, newCountReset } = useNotifications();
+  const {
+    notifications,
+    newCount,
+    newCountReset,
+    refetchBell,
+    loadMore,
+    hasMore,
+    loadingMore,
+    markBellAsRead,
+    markAllBellAsRead,
+  } = useNotifications();
 
   const [opened, setOpened] = useState(false);
   const isMd = useMediaQuery("md");
   const [showNotifications, setShowNotifications] = useState(false);
+
+  const onBellOpen = () => {
+    newCountReset();
+    void refetchBell();
+  };
 
   if (isMd) {
     return (
@@ -57,6 +68,11 @@ const NotificationMenu = ({
             newCount={newCount}
             isMobileView={true}
             hideModal={() => setShowNotifications(false)}
+            loadMore={loadMore}
+            hasMore={hasMore}
+            loadingMore={loadingMore}
+            markBellAsRead={markBellAsRead}
+            markAllBellAsRead={markAllBellAsRead}
           />
         </Modal>
         <span className={styles.bellWrapper}>
@@ -66,7 +82,7 @@ const NotificationMenu = ({
             className="mr-4"
             active={opened}
             onClick={() => {
-              newCountReset();
+              onBellOpen();
               setShowNotifications(true);
             }}
             {...iconButtonProps}
@@ -87,12 +103,18 @@ const NotificationMenu = ({
         <NotificationContent
           notifications={notifications}
           newCount={newCount}
+          loadMore={loadMore}
+          hasMore={hasMore}
+          loadingMore={loadingMore}
+          markBellAsRead={markBellAsRead}
+          markAllBellAsRead={markAllBellAsRead}
         />
       }
       trigger="click"
       inlinePositioning
       maxWidth={450}
       interactive
+      onShow={onBellOpen}
       onHide={() => setOpened(false)}
     >
       <span className={styles.bellWrapper}>
@@ -102,7 +124,6 @@ const NotificationMenu = ({
           className="mr-4"
           active={opened}
           onClick={() => {
-            newCountReset();
             setOpened((prev) => !prev);
           }}
           {...iconButtonProps}
@@ -134,16 +155,33 @@ const NotificationContent = ({
   newCount,
   isMobileView = false,
   hideModal = () => {},
+  loadMore,
+  hasMore,
+  loadingMore,
+  markBellAsRead,
+  markAllBellAsRead,
 }: {
   notifications: INotification[];
   newCount: number;
   isMobileView?: boolean;
   hideModal?: () => void;
+  loadMore: () => Promise<void>;
+  hasMore: boolean;
+  loadingMore: boolean;
+  markBellAsRead: (notificationId: string) => Promise<void>;
+  markAllBellAsRead: () => Promise<void>;
 }) => {
   const [filter, setFilter] = React.useState("all");
   const params = useParams();
   const router = useRouter();
   const tenantId = useTenant()?.id ?? "";
+
+  const onLoadMoreSection = React.useCallback(() => {
+    if (!hasMore || loadingMore) return;
+    void loadMore();
+  }, [hasMore, loadingMore, loadMore]);
+
+  const loadMoreSentinelRef = useIntersectionObserver(onLoadMoreSection);
 
   const filteredNotifications = React.useMemo(() => {
     switch (filter) {
@@ -158,6 +196,20 @@ const NotificationContent = ({
     }
   }, [notifications, filter]);
 
+  const menuItems = React.useMemo(
+    () => [
+      { title: "Clear All" },
+      {
+        title: "Mark All Read",
+        handler: () => {
+          void markAllBellAsRead();
+        },
+      },
+      { title: "Settings" },
+    ],
+    [markAllBellAsRead],
+  );
+
   return (
     <NavigationContainer minWidth="20rem" maxHeight="70vh">
       <NavigationHeader
@@ -167,7 +219,6 @@ const NotificationContent = ({
         onClose={hideModal}
       />
 
-      {/* Filter Controls for Mobile */}
       {isMobileView && (
         <div className={styles.mobileFilters}>
           <select
@@ -180,61 +231,70 @@ const NotificationContent = ({
             <option value="unread">Unread</option>
             <option value="read">Read</option>
           </select>
-          <Menu
-            items={[
-              { title: "Clear All" },
-              { title: "Mark All Read" },
-              { title: "Settings" },
-            ]}
-          >
+          <Menu items={menuItems}>
             <IconButton icon={faEllipsisV} />
           </Menu>
         </div>
       )}
 
-      {/* Notifications Section */}
       <NavigationSection title="Today" icon={faBell}>
         <NavigationList>
           {filteredNotifications.length > 0 ? (
-            filteredNotifications.map((notification, index) => {
-              let time: Date;
-              const timestamp = notification?.timestamp || notification?.createdAt || "";
-              try {
-                time = timestamp ? parseISO(timestamp) : new Date();
-              } catch (error) {
-                time = new Date();
-              }
-              const key = notification?._id ?? `notif-${timestamp}-${index}`;
-              const actionUrl = getNotificationActionUrl(
-                notification,
-                {
-                  tenant: params?.tenant as string | undefined,
-                  space: params?.space as string | undefined,
-                  room: params?.room as string | undefined,
-                },
-                tenantId
-              );
-              return (
-                <li key={key}>
-                  <NotificationNavigationItem
-                    icon={getNotificationIcon(notification)}
-                    title={notification?.title || "New Notification"}
-                    message={
-                      notification?.message ||
-                      "Please Check Bigtopa for more details"
-                    }
-                    time={time}
-                    isUnread={notification?.read_status !== true}
-                    onClick={() => {
-                      if (actionUrl) {
-                        router.push(actionUrl);
-                        hideModal();
+            <>
+              {filteredNotifications.map((notification, index) => {
+                let time: Date;
+                const timestamp =
+                  notification?.timestamp || notification?.createdAt || "";
+                try {
+                  time = timestamp ? parseISO(timestamp) : new Date();
+                } catch {
+                  time = new Date();
+                }
+                const key = notification?._id ?? `notif-${timestamp}-${index}`;
+                const actionUrl = getNotificationActionUrl(
+                  notification,
+                  {
+                    tenant: params?.tenant as string | undefined,
+                    space: params?.space as string | undefined,
+                    room: params?.room as string | undefined,
+                  },
+                  tenantId,
+                );
+                const id = notification._id;
+                return (
+                  <li key={key}>
+                    <NotificationNavigationItem
+                      icon={getNotificationIcon(notification)}
+                      title={notification?.title || "New Notification"}
+                      message={
+                        notification?.message ||
+                        "Please Check Bigtopa for more details"
                       }
-                    }}
-                  />
+                      time={time}
+                      isUnread={notification?.read_status !== true}
+                      onClick={() => {
+                        void (async () => {
+                          if (id) await markBellAsRead(id);
+                          if (actionUrl) {
+                            router.push(actionUrl);
+                            hideModal();
+                          }
+                        })();
+                      }}
+                    />
+                  </li>
+                );
+              })}
+              {hasMore && (
+                <li className={styles.loadMoreSentinel} aria-hidden>
+                  <div ref={loadMoreSentinelRef}>
+                    {loadingMore ? (
+                      <span className={styles.loadMoreLabel}>Loading…</span>
+                    ) : null}
+                  </div>
                 </li>
-              );
-            })
+              )}
+            </>
           ) : (
             <li className={styles.emptyState}>
               <p>No notifications to display</p>
@@ -244,16 +304,4 @@ const NotificationContent = ({
       </NavigationSection>
     </NavigationContainer>
   );
-};
-
-// Skeleton Components
-const Skeletons = () => {
-  return [1, 2, 3, 4].map((num) => (
-    <div key={num} className={styles.skeleton}>
-      <Skeleton width={25} height={25} className={styles.skeleton__icon} />
-      <div className={styles.skeleton__content}>
-        <Skeleton height={25} width={"100%"} />
-      </div>
-    </div>
-  ));
 };
