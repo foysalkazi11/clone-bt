@@ -33,29 +33,52 @@ Fit Architecture
   └── Nomenclature               ← SMALL — label overrides per tenant
 ```
 
-**Core Modules** are always available regardless of tier.
+**All features are registered — nothing is hard-coded as "always available."** The Feature Registry is the single source of truth. Every module and capability is a database record. Plans reference features via `plan_features`. A chat-only tenant's plan simply doesn't include `mod_meetups`, `mod_marketing`, or `mod_monetization` — these are NOT guaranteed core. The true always-on baseline is only: Spaces, Streams, Participants, Access & Security.
 
-**Extension Modules** are unlocked by subscription. Shop is an Extension Module:
-- Available in Membership market subscriptions
-- Available in Creator market subscriptions (higher tiers)
-- `shopEnabled: true` in FitContext means the tenant's subscription includes the Shop extension
+**Module hierarchy in the registry:**
+```
+module     → top-level product area (controls nav + route access)
+  feature  → specific capability within a module
+    capability → fine-grained sub-feature
+```
+Access cascade: if `mod_shop` is NOT in the plan, all child features are automatically blocked. No need to gate each child individually.
 
-**Nomenclature** is a label layer — tenants can override domain defaults:
-- School tenant selects "Education" market template → gets `students/teachers` defaults
-- Tenant customizes `students` → `cadets`
-- These are display labels only, not schema changes
-- For MVP: stub with defaults, do not build the full admin UI
+**Extension Modules** are subscription-gated. Shop key hierarchy:
+```
+mod_shop                   [module, boolean]       → is shop available for this tenant
+├── shop_products_quota    [feature, metered/quota] → max active products (null=unlimited)
+├── shop_campaigns_quota   [feature, metered/quota] → max campaigns
+├── shop_pod_enabled       [capability, boolean]   → Printify/POD products
+└── shop_digital_enabled   [capability, boolean]   → digital download products
+```
 
-**Metering** (max products, digital/POD flags, etc.) — include as schema properties only:
-- Enforcement is NOT built in BigTopa frontend for MVP
-- The Doerfy Feature Registry already has full metering infrastructure (Tasks, Stories, Notes, Content counts with limits + upgrades per plan)
-- BigTopa's shop metering will delegate to Doerfy when that integration is built
-- For now: store properties on the subscription record, read them into FitContext, no gating logic
+**Two Plan Layers — important for shop:**
+
+| Layer | Subscriber | Controls |
+|-------|-----------|---------|
+| **BigTopa SaaS Plan** | Tenant subscribes to BigTopa | Which modules tenant's platform has (`mod_shop`, `mod_meetups`, etc.) |
+| **Tenant Connect Plan** | Member subscribes to a tenant | What that member can access/buy within the tenant's space |
+
+BigTopa SaaS plan = gates whether shop EXISTS for the tenant at all.  
+Tenant Connect plan = gates which products/campaigns a member can SEE or PURCHASE within that shop.  
+Phase 2+: tenant creates their own Connect plans with shop product visibility tiers.
+
+**Section Gating — design in from day 1:**
+Features can have three behaviors, not just on/off:
+- `"show"` — accessible, render normally
+- `"lock"` — inaccessible on this plan, show feature with upgrade prompt (upsell)
+- `"hide"` — inaccessible, do not render at all
+
+This matters for shop UI: a tenant on a plan without `mod_shop` should see `"lock"` (upgrade prompt), not just `"hide"`, if BigTopa wants to surface upsell opportunities. Plan defines which behavior applies per feature.
+
+**Metering enforcement** — schema properties exist in FitContext (`limits`), no enforcement built in BigTopa frontend for MVP. The Doerfy Feature Registry (with `EntitlementService`, `checkAccess`, `trackUsage`) is the enforcement engine. BigTopa will adopt it wholesale when the Doerfy integration happens — only `getQuotaCount` and `featureKeys.ts` need BigTopa-specific values.
+
+**Nomenclature** is a small label layer — tenant overrides domain defaults (e.g., "students"→"cadets"). MVP: default labels only, no admin UI.
 
 **Markets** (Tenant Domain templates):
 - Creator — Creator/Influencer, Culinary, Fitness, Wellness, Gaming, Family, Membership, Developer, Marketplace, Fan, Event
 - Membership — same domain list but different Extension bundles
-- Market determines which Extensions are available and what the default Nomenclature is
+- Market determines which Extensions are available and what default Nomenclature is used
 
 ---
 
@@ -171,6 +194,7 @@ export interface CampaignDiscount {
 ### ❌ Missing — Must Build
 | Item | Blocks |
 |------|--------|
+| `constants/featureKeys.ts` | FitContext, all gating |
 | `context/Fit.context.tsx` | **BLOCKING** — all shop UI |
 | `types/order.types.ts` | Checkout, webhook |
 | `types/product.types.ts` | All product UI |
@@ -254,9 +278,34 @@ export interface ShopCampaign {
 }
 ```
 
-**Step 3: `context/Fit.context.tsx`** — BLOCKING ALL SHOP UI
+**Step 3a: `constants/featureKeys.ts`** — BigTopa feature key constants
+
+Create now so all shop gating uses typed constants, not string literals. This is also the adapter surface when Doerfy's EntitlementService is integrated — only this file and `getQuotaCount` change.
+
+```typescript
+export const FEATURE_KEYS = {
+  // Shop module
+  MOD_SHOP:               'mod_shop',
+  SHOP_PRODUCTS_QUOTA:    'shop_products_quota',
+  SHOP_CAMPAIGNS_QUOTA:   'shop_campaigns_quota',
+  SHOP_POD_ENABLED:       'shop_pod_enabled',
+  SHOP_DIGITAL_ENABLED:   'shop_digital_enabled',
+
+  // Other modules (add as features are built)
+  MOD_MEETUPS:            'mod_meetups',
+  MOD_MARKETING:          'mod_marketing',
+  MOD_MONETIZATION:       'mod_monetization',
+  MOD_TICKETING:          'mod_ticketing',
+} as const;
+
+export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS];
+```
+
+**Step 3b: `context/Fit.context.tsx`** — BLOCKING ALL SHOP UI
 
 Place `<FitProvider>` at the Space layout level (`app/[tenant]/[space]/layout.tsx`), not inside the room layout. Check what providers already exist there first.
+
+**Phase 2 migration path:** The MVP FitContext stubs all entitlements as hardcoded `true`. When Doerfy's EntitlementService is integrated, replace the hardcoded values with `useFeature(FEATURE_KEYS.MOD_SHOP)` calls from an `EntitlementContext`. The component API (`useFitContext().shopEnabled`) stays identical — zero component changes needed at migration time.
 
 ```typescript
 'use client';
@@ -565,7 +614,9 @@ Data model and checkout already support `fulfillmentType: 'printify'` and shippi
 ## 4. Architectural Rules (Non-Negotiable)
 
 1. **FitContext gate on everything** — `useFitContext().shopEnabled` before any shop UI renders. No hardcoded flags.
-2. **Atomic Design** — ShopWidget/panels → `organism/`, ProductCard/CampaignCard → `molecules/`, PriceTag/VariantPicker/DiscountBadge → `atoms/`
+2. **Section gating — three states, not two** — shop nav items and tabs must handle `"show" | "lock" | "hide"`. `"lock"` = show the item/tab with an upgrade prompt (upsell). Never reduce gating to a boolean. MVP can start with show/hide; `"lock"` must be designed into the component from the start.
+3. **Feature key constants** — always use `FEATURE_KEYS.MOD_SHOP` etc. from `constants/featureKeys.ts`. Never use raw strings.
+4. **Atomic Design** — ShopWidget/panels → `organism/`, ProductCard/CampaignCard → `molecules/`, PriceTag/VariantPicker/DiscountBadge → `atoms/`
 3. **GraphQL operations** → `graphql/shop.graphql.ts` only. Never inline.
 4. **Hooks** → `hooks/api/useShop.ts`, `hooks/api/useCart.ts`, `hooks/api/useOrders.ts`, `hooks/api/usePrintify.ts`
 5. **Never trust client prices** — route always fetches and validates prices from DB
@@ -611,6 +662,10 @@ Data model and checkout already support `fulfillmentType: 'printify'` and shippi
 | Shop is what in Fit? | **Extension Module** — unlocked by subscription. Core Modules always available. |
 | Nomenclature (schema dimension)? | **Label overrides only** — tenant customizes domain defaults (e.g., "students"→"cadets"). MVP: default labels, no admin UI. |
 | Metering enforcement? | **Schema properties only for MVP** — include `limits` in FitContext but no gating. Enforcement delegates to Doerfy Feature Registry (Phase 2+). |
+| Are Marketing/Monetization/Meetups always core? | **No** — all modules are registered features, any can be excluded from a plan. Chat-only tenant won't have them. FitContext stubs all as `true` for MVP. |
+| Plan layers? | **Two layers**: BigTopa SaaS plan (tenant↔BigTopa, gates which modules exist) + Tenant Connect plan (member↔tenant, gates what members can buy/see). Member gating is Phase 2+. |
+| Section gating? | **Three states from day 1** — `"show" \| "lock" \| "hide"`. "lock" = upgrade prompt. Components must be built to handle all three. |
+| FitContext migration path? | **MVP stubs all flags as `true`**. Phase 2: replace with `useFeature(FEATURE_KEYS.*)` from EntitlementContext. Component API unchanged — zero component rewrites. |
 | Hub-level campaigns? | **MVP scope** — `spaceId: null` = tenant-wide. Appears in all space shops, hub stream, tenant landing. |
 | Printify day 1? | **Architecture day 1, API delivery phased** — types + checkout support it, integration follows |
 | Space-level enable? | Admin enables at space setup, facilitator activates when ready |
