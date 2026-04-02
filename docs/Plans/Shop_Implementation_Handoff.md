@@ -309,10 +309,32 @@ export interface CampaignDiscount {
   value: number;             // percent: 0-100, fixed: cents
 }
 
+export type CampaignContextLevel = 'hub' | 'space' | 'room' | 'meetup';
+export type CampaignDeploymentChannel = 'stream' | 'email' | 'landing_page' | 'room' | 'meetup' | 'external';
+
+export interface CampaignSourceContext {
+  level: CampaignContextLevel;
+  contextId: string;      // spaceId | roomId | meetupId
+  contextLabel?: string;  // "Family Reunion Space"
+}
+
+export interface CampaignDeployment {
+  _id: string;
+  channel: CampaignDeploymentChannel;
+  channelId?: string;      // emailId, landingPageId, roomId, meetupId
+  channelLabel?: string;   // "Welcome Email", "Hub Stream"
+  deployedAt: string;
+  // Phase 2+ (requires Marketing module):
+  orderCount?: number;     // attributed orders from this deployment
+  revenue?: number;        // attributed revenue (cents)
+}
+
 export interface ShopCampaign {
   _id: string;
   tenantId: string;
-  spaceId: string | null;    // null = hub-wide campaign (all spaces)
+  spaceId: string | null;                // null = hub-wide campaign (all spaces)
+  sourceContext?: CampaignSourceContext; // where campaign was created
+  deployments?: CampaignDeployment[];   // channels deployed to; MVP: record channel+deployedAt
   name: string;
   description?: string;
   productIds: string[];
@@ -321,6 +343,8 @@ export interface ShopCampaign {
   endDate?: string;          // ISO — undefined = always visible
   isActive: boolean;
   isPublished: boolean;      // true = can be pinned to stream / shared as rich link
+  // Campaign URL: /[tenant]/shop/campaign/[id]
+  // Attribution:  /[tenant]/shop/campaign/[id]?ref=[deploymentId]
   createdAt: string;
   updatedAt: string;
 }
@@ -382,16 +406,21 @@ interface FitLimits {
 
 interface FitContextValue {
   // Identity
-  spaceType: 'work' | 'community' | 'provider' | 'event';
+  spaceType: 'work' | 'community' | 'provider' | 'event' | null; // null at hub/tenant level
   market: Market;          // MVP: derive from space/tenant; Phase 2: from subscription record
   userRole: string;
   subscriptionTier: 'tier1' | 'tier2' | 'tier3'; // MVP: hardcoded tier3
 
-  // Extension Module availability (Core Modules always available)
-  shopEnabled: boolean;        // MVP: true. Phase 2: check subscription extension list
+  // Extension Module availability — convenience booleans (derived from getFeatureAccess)
+  shopEnabled: boolean;        // true when getFeatureAccess(MOD_SHOP) === 'show'
   marketingEnabled: boolean;
   monetizationEnabled: boolean;
   ticketingEnabled: boolean;
+
+  // Section gating — 3-state access check (replaces boolean gating in components)
+  // MVP: always returns 'show'. Phase 2: reads from subscription section_gating JSON.
+  // Components MUST use this, not shopEnabled directly, for nav items and tab rendering.
+  getFeatureAccess: (key: FeatureKey) => 'show' | 'lock' | 'hide';
 
   // Nomenclature — label overrides per tenant (small, stub for MVP)
   labels: FitLabels;
@@ -433,8 +462,11 @@ export const FitProvider = ({ children }: React.PropsWithChildren): React.ReactE
     userRole: userRole ?? '',
     subscriptionTier: 'tier3', // MVP: hardcoded. Phase 2: real tier check
 
-    // Extension Modules — MVP: all enabled. Phase 2: check subscription extension list
-    shopEnabled: true,
+    // Section gating — MVP: always 'show'. Phase 2: read from subscription section_gating
+    getFeatureAccess: (_key: FeatureKey) => 'show' as const,
+
+    // Extension Modules — derived from getFeatureAccess for convenience
+    shopEnabled: true,        // Phase 2: getFeatureAccess(MOD_SHOP) === 'show'
     marketingEnabled: true,
     monetizationEnabled: true,
     ticketingEnabled: true,
@@ -471,7 +503,10 @@ Add `<FitProvider>` in `app/[tenant]/[space]/layout.tsx`. Read that file first �
 Use operations from `docs/Shop_Extension_Handoff.md` sections 4B and 6B. Add collection operations:
 - `GET_HUB_PRODUCTS`, `GET_SPACE_PRODUCTS`
 - `CREATE_PRODUCT`, `UPDATE_PRODUCT`, `ARCHIVE_PRODUCT`, `ASSIGN_PRODUCT_TO_SPACES`
-- `GET_SPACE_CAMPAIGNS`, `CREATE_CAMPAIGN`, `UPDATE_CAMPAIGN`, `DELETE_CAMPAIGN`
+- `GET_SPACE_CAMPAIGNS`, `GET_HUB_CAMPAIGNS`, `CREATE_CAMPAIGN`, `UPDATE_CAMPAIGN`, `DELETE_CAMPAIGN`, `PUBLISH_CAMPAIGN`
+- `CREATE_ORDER` (pre-create pending — called from REST route Step 10, not from frontend directly)
+- `UPDATE_ORDER_STATUS` (called from Stripe webhook Step 11 to set confirmed/failed/refunded)
+- `CONFIRM_ORDER_GLOBAL` (called from `useShopCheckout` Step 6 after payment — returns orderId + fulfillment status)
 - `GET_HUB_ORDERS`, `GET_ORDER_DETAIL`
 - Printify: `CONNECT_PRINTIFY`, `GET_PRINTIFY_SHOPS`, `GET_PRINTIFY_CATALOG`, `IMPORT_PRINTIFY_PRODUCTS`
 
@@ -600,13 +635,13 @@ const requiresShipping = cart.items.some(
 // Physical or POD (even mixed with digital) → show shipping form
 ```
 
-**Step 9: Extend `app/api/stripe/create-payment-intent/route.ts`**
+**Step 10: Extend `app/api/stripe/create-payment-intent/route.ts`**
 - Accept `items[]` in body alongside existing single-item params
 - Backward compat: if `items` present → use new items path; if absent → existing path
 - Items path: fetch each product from DB, validate prices server-side, sum total
 - Never trust client-sent prices
 
-**Step 10: Implement Stripe webhook stubs**
+**Step 11: Implement Stripe webhook stubs**
 
 File: `app/api/webhooks/stripe/route.ts` — implement the existing TODOs.
 
@@ -642,7 +677,7 @@ For `payment_intent.payment_failed`:
 
 ### Phase 3 — Hub Shop Admin
 
-**Step 11: Hub shop settings route**
+**Step 12: Hub shop settings route**
 
 Pattern: `app/[tenant]/[space]/[room]/settings/(hub)/dashboard/` exactly.
 
@@ -686,11 +721,11 @@ Nav item: add "Shop" to hub settings sidebar, gated by `useFitContext().shopEnab
 
 ### Phase 4 — Space Shop Extension
 
-**Step 12: Space feature toggle**
+**Step 13: Space feature toggle**
 
 Add `shopEnabled: boolean` to the space settings form (same as other space features). Persisted on the Space record.
 
-**Step 13: Left panel nav item**
+**Step 14: Left panel nav item**
 
 ```typescript
 const { shopEnabled } = useFitContext();
@@ -698,7 +733,7 @@ const spaceShopEnabled = space?.shopEnabled ?? false;
 {shopEnabled && spaceShopEnabled && <NavItem href="shop" label="Shop" icon={faStore} />}
 ```
 
-**Step 14: Space shop panel**
+**Step 15: Space shop panel**
 
 ```
 app/[tenant]/[space]/[room]/shop/
@@ -714,7 +749,7 @@ app/[tenant]/[space]/[room]/shop/
 - **User view:** Active products only. No campaign names visible. Add to Cart → BigTopaCheckout.
 - **Expanded view:** Triggered by expand button. Covers center panel. Same breakpoint + animation as shelves.
 
-**Step 15: Stream integration**
+**Step 16: Stream integration**
 
 Two modes — follow `RSVPCard.tsx` pattern exactly:
 
@@ -726,18 +761,60 @@ Two modes — follow `RSVPCard.tsx` pattern exactly:
 
 ### Phase 5 — Landing Page + Tenant Storefront
 
-**Step 16: Wire EventShop tab**
+**Step 17: Wire EventShop tab**
 
 `partials/pages/event-landing/partials/EventShop.tsx` — replace the `alert()` stub:
 - `useCart()` for cart state
 - BigTopaCheckout modal for checkout
 - Products from `GET_SPACE_PRODUCTS(spaceId, eventId)` — only active products assigned to this event
 
-**Step 17: Public tenant storefront**
+**Step 18: Public tenant storefront + TenantFitProvider**
+
+Create `app/[tenant]/shop/layout.tsx` with a `TenantFitProvider`. This route has no `SpaceProvider`, so the standard `FitProvider` (which calls `useSpace()`) cannot be used here.
+
+```typescript
+// app/[tenant]/shop/layout.tsx
+'use client';
+import { useTenant } from 'context/Tenant.context';
+import { FitContext } from 'context/Fit.context';
+import { FEATURE_KEYS } from 'constants/featureKeys';
+import type { FeatureKey } from 'constants/featureKeys';
+
+// Reuses the same FitContextValue interface — spaceType is null at hub level
+export default function ShopLayout({ children }: React.PropsWithChildren) {
+  const { id: tenantId } = useTenant();  // available from parent app/[tenant]/layout.tsx
+
+  const value: FitContextValue = {
+    spaceType: null,             // hub storefront — no space context
+    market: 'membership',        // MVP: hardcoded. Phase 2: from tenant subscription record
+    userRole: '',                // no room-level role at storefront level
+    subscriptionTier: 'tier3',
+
+    getFeatureAccess: (_key: FeatureKey) => 'show' as const,  // MVP: all show
+
+    shopEnabled: true,
+    marketingEnabled: true,
+    monetizationEnabled: true,
+    ticketingEnabled: true,
+
+    labels: DEFAULT_LABELS,
+    limits: DEFAULT_LIMITS,
+
+    availableMeetups: { broadCast: false, meet: false, meetings: false, webinars: false },
+  };
+
+  return (
+    <FitContext.Provider value={value}>
+      {children}
+    </FitContext.Provider>
+  );
+}
+```
 
 `app/[tenant]/shop/page.tsx` — public route, API_KEY auth, no login required.
 - `GET_HUB_PRODUCTS(tenantId, status: ACTIVE)`
 - Toggle in hub shop settings (`storefrontEnabled: boolean` on hub shop config)
+- Uses `<CartProvider>` for Add to Cart → BigTopaCheckout flow
 
 ---
 
