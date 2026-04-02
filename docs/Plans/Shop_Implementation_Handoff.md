@@ -146,21 +146,47 @@ Collections are **not just grouping** — they are marketing/promotion campaigns
 - Example: facilitator adds 25 products (20 active), builds 5 campaigns from varying combos, each with its own visibility window and discounts
 
 ```typescript
+type CampaignContextLevel = 'hub' | 'space' | 'room' | 'meetup';
+type CampaignDeploymentChannel = 'stream' | 'email' | 'landing_page' | 'room' | 'meetup' | 'external';
+
+interface CampaignSourceContext {
+  level: CampaignContextLevel;
+  contextId: string;      // spaceId | roomId | meetupId
+  contextLabel?: string;  // "Family Reunion Space"
+}
+
+interface CampaignDeployment {
+  _id: string;
+  channel: CampaignDeploymentChannel;
+  channelId?: string;      // emailId, landingPageId, roomId, meetupId
+  channelLabel?: string;   // "Welcome Email", "Hub Stream"
+  deployedAt: string;
+  // Phase 2+ (requires Marketing module):
+  orderCount?: number;     // attributed orders from this deployment
+  revenue?: number;        // attributed revenue (cents)
+}
+
 export interface ShopCampaign {
   _id: string;
   tenantId: string;
-  spaceId: string | null;        // null = hub-wide / tenant-wide campaign
+  spaceId: string | null;             // null = hub-wide / tenant-wide campaign
+  sourceContext?: CampaignSourceContext; // where campaign was created
+  deployments?: CampaignDeployment[];    // MVP: record channel+deployedAt only
   name: string;
   description?: string;
   productIds: string[];
-  discounts: CampaignDiscount[]; // per-product or group-level
-  startDate?: string;            // ISO — undefined = always visible
-  endDate?: string;              // ISO — undefined = always visible
+  discounts: CampaignDiscount[];      // per-product or group-level
+  startDate?: string;                 // ISO — undefined = always visible
+  endDate?: string;                   // ISO — undefined = always visible
   isActive: boolean;
-  isPublished: boolean;          // true = pinnable to stream / shareable as rich link
+  isPublished: boolean;               // true = pinnable to stream / shareable as rich link
   createdAt: string;
   updatedAt: string;
 }
+
+// Campaign URL: /[tenant]/shop/campaign/[id]  (tenant-scoped, works in all contexts)
+// Attribution:  /[tenant]/shop/campaign/[id]?ref=[deploymentId]
+//   ?ref stored in PaymentIntent metadata → enables order→deployment attribution in Orders tab
 
 export interface CampaignDiscount {
   scope: 'group' | 'product';
@@ -218,7 +244,9 @@ export interface CampaignDiscount {
 | `context/Fit.context.tsx` | **BLOCKING** — all shop UI |
 | `types/order.types.ts` | Checkout, webhook |
 | `types/product.types.ts` | All product UI |
-| `hooks/api/useCart.ts` | Checkout, widget |
+| `utils/stripe/resolveConnectedAccount.ts` | Both checkout hooks |
+| `context/Cart.context.tsx` + `hooks/api/useCart.ts` | All shop UI |
+| `hooks/api/useShopCheckout.ts` | Checkout (sibling to useEventCheckout — do NOT modify that file) |
 | `hooks/api/useShop.ts` | Hub admin, space shop |
 | `hooks/api/useOrders.ts` | Order management |
 | `graphql/shop.graphql.ts` | All hooks |
@@ -447,38 +475,120 @@ Use operations from `docs/Shop_Extension_Handoff.md` sections 4B and 6B. Add col
 - `GET_HUB_ORDERS`, `GET_ORDER_DETAIL`
 - Printify: `CONNECT_PRINTIFY`, `GET_PRINTIFY_SHOPS`, `GET_PRINTIFY_CATALOG`, `IMPORT_PRINTIFY_PRODUCTS`
 
-**Step 5: `hooks/api/useCart.ts`** — client-side only, no persistence
+**Step 5a: `utils/stripe/resolveConnectedAccount.ts`** — shared Stripe utility
+
+Extract from `useEventCheckout.ts` so both checkout hooks share the same logic without duplication:
 ```typescript
-// Use useReducer, not multiple useState
-// Derive requiresShipping and total from items[] — never store as state
-// Cart resets on page reload — intentional for MVP
-// See docs/Shop_Extension_Handoff.md section 7 for CartState interface
+// Reads stripeAccountId from tenant record.
+// Handles both authenticated pages (real tenantId) and public event pages
+// (URL segment is space slug — server resolves via AppSync, this returns undefined gracefully).
+export async function resolveConnectedAccount(tenantIdHint: string): Promise<string | undefined>
 ```
 
-**Step 6: `hooks/api/useShop.ts`**
-Wraps product + collection operations from `graphql/shop.graphql.ts`.
+**Step 5b: `context/Cart.context.tsx`** — REQUIRED before any shop UI
 
-**Step 7: `hooks/api/useOrders.ts`**
+Cart state must be shared between ProductCard (Add to Cart) and BigTopaCheckout (reads cart). A hook alone gives isolated state per component — useless for a cart.
+
+```typescript
+// context/Cart.context.tsx
+// Wraps useReducer cart state, exposes useCart()
+// Place <CartProvider> in the space shop layout (and event landing page)
+// Cart resets on page reload — intentional for MVP
+
+interface CartItem {
+  productId: string;
+  variantId: string;
+  name: string;
+  variantLabel: string;
+  price: number;           // cents, validated server-side on checkout
+  fulfillmentType: ProductFulfillmentType;
+  quantity: number;
+  image?: string;
+}
+
+interface CartState {
+  items: CartItem[];
+  // Derived — never stored as state:
+  //   total: items.reduce((sum, i) => sum + i.price * i.quantity, 0)
+  //   requiresShipping: items.some(i => i.fulfillmentType === 'self' || 'printify')
+  //   itemCount: items.reduce((sum, i) => sum + i.quantity, 0)
+}
+```
+
+**Step 5c: `hooks/api/useCart.ts`** — context consumer (not standalone)
+```typescript
+// Thin wrapper: calls useContext(CartContext)
+// Exposes: items, addItem, removeItem, updateQuantity, clearCart, total, requiresShipping, itemCount
+// Use useReducer inside CartProvider, not multiple useState
+// See docs/Shop_Extension_Handoff.md section 7 for full CartState interface
+```
+
+**Step 6: `hooks/api/useShopCheckout.ts`** — sibling to useEventCheckout, NOT a replacement
+
+```typescript
+// useEventCheckout.ts handles tickets + donations — DO NOT MODIFY
+// useShopCheckout.ts handles product purchases — new file
+// Both call utils/stripe/resolveConnectedAccount (Step 5a)
+// Both call /api/stripe/create-payment-intent (same REST route, different body)
+// Confirmation: useShopCheckout calls confirmOrderGlobal (not confirmEventAccessGlobal)
+//
+// Phase 2 (post-checkout upsell): OrderConfirmation step accepts optional relatedProducts[]
+// from GET_SPACE_PRODUCTS — rendered as "While you're here..." section below confirmation.
+// User can add items → CartProvider pre-populates → fresh useShopCheckout transaction starts.
+// This is sequential transactions, NOT a mixed PaymentIntent.
+//
+// Phase 3 (mixed cart): Merge both hooks into useCheckout.ts with discriminated union input.
+```
+
+**Step 7: `hooks/api/useShop.ts`**
+Wraps product + campaign operations from `graphql/shop.graphql.ts`.
+
+**Step 8: `hooks/api/useOrders.ts`**
 Wraps `GET_HUB_ORDERS`, `GET_ORDER_DETAIL`.
 
 ---
 
 ### Phase 2 — Checkout Extension
 
-**Step 8: BigTopaCheckout**
+**Step 9: BigTopaCheckout**
 
 New directory — do NOT modify `EventCheckout` in place. Create, then migrate callers.
 
 ```
 partials/organism/BigTopaCheckout/
-  BigTopaCheckout.component.tsx      → Main modal, 5-step flow
+  BigTopaCheckout.component.tsx      → Main modal, up to 6 steps
   BigTopaCheckout.module.scss
   partials/
     CartSummary.component.tsx        → Step 1: items, quantities, subtotal, discounts
     AttendeeForm.component.tsx       → Step 2: name, email (reuse from EventCheckout)
     ShippingForm.component.tsx       → Step 3: ONLY if requiresShipping
     PaymentStep.component.tsx        → Step 4: Stripe PaymentElement
-    OrderConfirmation.component.tsx  → Step 5: ticket codes + "ships to [address]"
+    OrderConfirmation.component.tsx  → Step 5: confirmation + optional upsell
+    UpsellStep.component.tsx         → Step 6: "While you're here..." related products
+```
+
+**Order state machine — explicit transitions:**
+```
+Order status:    pending → confirmed → failed | refunded
+Fulfillment:     unfulfilled → partial → fulfilled
+```
+- `pending` created in REST route alongside PaymentIntent (returns `orderId` + `clientSecret`)
+- `confirmed` set by `payment_intent.succeeded` webhook via `updateOrderStatus` mutation
+- `failed` set by `payment_intent.payment_failed` webhook
+- `refunded` set manually or via `charge.refunded` webhook
+
+**Post-checkout upsell flow (Phase 2 feature, architect into structure now):**
+
+`OrderConfirmation` accepts an optional `relatedProducts?: Product[]` prop. When provided, renders a "While you're here..." section below the order summary. User adds items → `CartProvider` pre-populates → BigTopaCheckout cycles back to `CartSummary` (Step 1) → fresh `useShopCheckout` transaction. Sequential transactions, never a mixed PaymentIntent.
+
+```typescript
+// BigTopaCheckout.component.tsx
+interface BigTopaCheckoutProps {
+  // ...
+  relatedProducts?: Product[]; // Phase 2: passed from GET_SPACE_PRODUCTS on confirmation
+}
+// MVP: omit relatedProducts prop — UpsellStep never renders
+// Phase 2: event landing page and space shop pass related products after ticket purchase
 ```
 
 Shipping trigger:
@@ -500,19 +610,32 @@ const requiresShipping = cart.items.some(
 
 File: `app/api/webhooks/stripe/route.ts` — implement the existing TODOs.
 
+**Order was pre-created as `pending` in the REST route. Webhook only updates status — never creates.**
+
 For `payment_intent.succeeded`:
 ```typescript
-// 1. Determine order type from metadata
+// 1. Determine order type from metadata (type, orderId, deploymentRef)
 // 2. If type === 'ticket' || type === 'donation':
 //    Call registerForEventGlobal or donateToEventGlobal mutation
 //    // BACKEND NEEDED: registerForEventGlobal resolver must write to MongoDB eventattendees
 //    // BACKEND NEEDED: donateToEventGlobal resolver must write to MongoDB eventdonors
 // 3. If type === 'product':
-//    Call createOrder mutation to persist to MongoDB orders collection
-//    // BACKEND NEEDED: createOrder resolver must write to MongoDB orders
+//    Call updateOrderStatus(orderId, 'confirmed') — NOT createOrder (order already exists)
+//    // BACKEND NEEDED: updateOrderStatus resolver must update MongoDB orders collection
+//    If metadata.deploymentRef: attribute order to campaign deployment
+//    // BACKEND NEEDED: increment CampaignDeployment.orderCount for deploymentRef
 //    If fulfillmentType === 'printify': stub triggerPrintifyOrder (Phase 6c)
-//    If fulfillmentType === 'self': notify tenant (email stub acceptable)
-// 4. Send order confirmation email (stub: console.log for MVP)
+//    If fulfillmentType === 'self':
+//      Post stream notification to space: "New order: [buyer] — [items]"
+//      Uses same stream post mutation as other stream content — no email infrastructure needed
+//      // BACKEND NEEDED: stream post mutation must accept system/notification post type
+// 4. Inventory: decrement variant.inventory, set isAvailable=false if inventory reaches 0
+//    // BACKEND NEEDED: inventory update resolver
+```
+
+For `payment_intent.payment_failed`:
+```typescript
+// Call updateOrderStatus(orderId, 'failed')
 ```
 
 ---
@@ -689,6 +812,11 @@ Data model and checkout already support `fulfillmentType: 'printify'` and shippi
 | Plan layers? | **Two layers**: BigTopa SaaS plan (tenant↔BigTopa, gates which modules exist) + Tenant Connect plan (member↔tenant, gates what members can buy/see). Member gating is Phase 2+. |
 | Section gating? | **Three states from day 1** — `"show" \| "lock" \| "hide"`. "lock" = upgrade prompt. Components must be built to handle all three. |
 | FitContext migration path? | **MVP stubs all flags as `true`**. Phase 2: replace with `useFeature(FEATURE_KEYS.*)` from EntitlementContext. Component API unchanged — zero component rewrites. |
+| Checkout hooks — merge or separate? | **Two siblings**: `useEventCheckout` (tickets/donations, untouched) + `useShopCheckout` (products). Shared Stripe Connect logic extracted to `utils/stripe/resolveConnectedAccount.ts`. Merge into `useCheckout.ts` at Phase 3 (mixed cart). |
+| Post-checkout upsell? | **Phase 2**: After ticket confirmation, `OrderConfirmation` shows related products. User adds → CartProvider → fresh `useShopCheckout` transaction. Sequential, NOT mixed PaymentIntent. |
+| Campaign attribution? | `CampaignDeployment[]` tracks channel + deployedAt. `?ref=[deploymentId]` in URL stored in PaymentIntent metadata. Phase 2+: orderCount + revenue per deployment. |
+| Order notification (tenant)? | **Stream post MVP** (not email) — "New order: [buyer] — [items]" pinned to space stream. Same infrastructure as shop pins. Email is Phase 2. |
+| Tenant storefront context? | Minimal `TenantFitProvider` in `app/[tenant]/shop/layout.tsx` reading from `useTenant()`. |
 | Hub-level campaigns? | **MVP scope** — `spaceId: null` = tenant-wide. Appears in all space shops, hub stream, tenant landing. |
 | Printify day 1? | **Architecture day 1, API delivery phased** — types + checkout support it, integration follows |
 | Space-level enable? | Admin enables at space setup, facilitator activates when ready |
