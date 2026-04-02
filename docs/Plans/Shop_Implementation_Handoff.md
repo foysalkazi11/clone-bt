@@ -25,8 +25,9 @@ Fit has three components. Priority order:
 ```
 Fit Architecture
   ├── Core and Extension Modules  ← CRITICAL — subscription entitlements
-  │     ├── Core (always available): Spaces, Streams, Meetups, Marketing,
-  │     │                            Monetization, Access & Security, Participants
+  │     ├── Core (true baseline, always available): Spaces, Streams,
+  │     │                            Participants, Access & Security
+  │     │   (Meetups, Marketing, Monetization are modules — NOT guaranteed core)
   │     └── Extensions (subscription-gated): Ticketing, Shop, Blog, Podcast,
   │                           Gamification, Booking, Course, Social, Voting, ...
   ├── Business Rules and Workflows
@@ -112,8 +113,8 @@ Hub Level
 Space Level (Event, Community, Provider, Work)
   └── Left panel nav item "Shop"         → Opens right panel
   └── Right panel
-        Admin: collections list + manage
-        User:  active products grid only (no collection labels)
+        Admin: campaigns list + manage
+        User:  active products grid only (no campaign labels)
   └── Expanded view                      → Covers center panel (same pattern as Shelves)
   └── Stream integration
         • Pinned product/collection card → Like RSVP card pinned to stream
@@ -212,10 +213,10 @@ export interface CampaignDiscount {
 
 ### Stripe Webhook — Frontend Owns It
 - `app/api/webhooks/stripe/route.ts` is owned by the frontend and is fully stubbed (TODOs)
-- **Agent implements** the `payment_intent.succeeded` handler for ORDER type
-- Handler calls GraphQL mutations (`registerForEventGlobal`, `donateToEventGlobal`, `createOrder`)
-- **Backend dependency:** those AppSync resolvers must be wired to write to MongoDB — agent documents which resolvers need backend attention in a `// BACKEND NEEDED:` comment
-- For shop orders: create order record, notify tenant (email stub acceptable for MVP)
+- **Agent implements** `payment_intent.succeeded` and `payment_intent.payment_failed` handlers
+- Order is **pre-created as `pending`** in the REST route — webhook only calls `updateOrderStatus`, never `createOrder`
+- Tenant notification on new order = **stream post** (not email) — uses same mutation as shop stream pins
+- See Step 11 for the complete implementation spec with all `// BACKEND NEEDED:` comments
 
 ---
 
@@ -708,14 +709,7 @@ Hub admin can create tenant-wide campaigns that appear across:
 - Tenant landing page
 - Entire tenant mailing list (via Doerfy CampaignManager integration — stub for MVP)
 
-`ShopCampaign` distinguishes hub vs space campaigns via `spaceId`:
-```typescript
-spaceId: string | null; // null = hub-wide campaign (all spaces)
-```
-
-Update the `ShopCampaign` interface in `types/product.types.ts` to allow `spaceId: string | null`.
-
-Nav item: add "Shop" to hub settings sidebar, gated by `useFitContext().shopEnabled`.
+Nav item: add "Shop" to hub settings sidebar, gated by `useFitContext().getFeatureAccess(FEATURE_KEYS.MOD_SHOP) !== 'hide'`.
 
 ---
 
@@ -728,9 +722,13 @@ Add `shopEnabled: boolean` to the space settings form (same as other space featu
 **Step 14: Left panel nav item**
 
 ```typescript
-const { shopEnabled } = useFitContext();
+const { getFeatureAccess } = useFitContext();
 const spaceShopEnabled = space?.shopEnabled ?? false;
-{shopEnabled && spaceShopEnabled && <NavItem href="shop" label="Shop" icon={faStore} />}
+const shopAccess = getFeatureAccess(FEATURE_KEYS.MOD_SHOP);
+
+if (shopAccess === 'hide' || !spaceShopEnabled) return null;
+if (shopAccess === 'lock') return <NavItem href="shop" label="Shop" icon={faStore} badge="Upgrade" />;
+return <NavItem href="shop" label="Shop" icon={faStore} />;
 ```
 
 **Step 15: Space shop panel**
@@ -859,7 +857,7 @@ Data model and checkout already support `fulfillmentType: 'printify'` and shippi
 | `partials/pages/event-interior/RSVPCard.tsx` | Stream pin card pattern |
 | `partials/pages/event-interior/RSVPDetailPanel.tsx` | Right panel expand pattern |
 | `partials/organism/EventCheckout/EventCheckout.component.tsx` | What BigTopaCheckout replaces |
-| `hooks/api/useEventCheckout.ts` | Checkout hook to extend |
+| `hooks/api/useEventCheckout.ts` | Pattern to mirror for `useShopCheckout` — **DO NOT MODIFY** |
 | `app/api/webhooks/stripe/route.ts` | Webhook stubs to implement |
 | `app/api/stripe/create-payment-intent/route.ts` | Payment route to extend for items[] |
 | `app/[tenant]/[space]/[room]/settings/(hub)/dashboard/` | Hub settings page pattern |
@@ -911,5 +909,5 @@ Shop MVP is live when:
 3. Product assigned to the reunion Event Space
 4. Swag Shop tab on event landing page shows real product with working Add to Cart
 5. BigTopaCheckout handles: cart → attendee info → shipping form (physical items) → Stripe payment
-6. Stripe webhook `payment_intent.succeeded` creates order record and notifies tenant
+6. Stripe webhook `payment_intent.succeeded` updates order to `confirmed` and posts stream notification to space
 7. Order visible in hub shop Orders tab
