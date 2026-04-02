@@ -1,0 +1,632 @@
+# BigTopa — Shop Extension: Implementation Handoff
+**Date:** 2026-04-02
+**Branch:** `feature/shop-extension`
+**Author:** Architecture session with product owner
+**Prerequisite reading:** `CLAUDE.md`, `docs/Shop_Extension_Handoff.md` (product DNA + data model)
+
+---
+
+## 0. Read This First
+
+The original handoff doc (`docs/Shop_Extension_Handoff.md`) covers product DNA, data models, and GraphQL schema. This document is the **implementation handoff** — what to build, in what order, with exact file paths and patterns to follow. Read the original doc first for the WHY. This doc is the HOW.
+
+---
+
+## 1. Architecture — Corrected From Design Session
+
+The original handoff assumed shop lived only on the event landing page. The corrected architecture:
+
+---
+
+### Fit Architecture — Full Model
+
+Fit has three components. Priority order:
+
+```
+Fit Architecture
+  ├── Core and Extension Modules  ← CRITICAL — subscription entitlements
+  │     ├── Core (always available): Spaces, Streams, Meetups, Marketing,
+  │     │                            Monetization, Access & Security, Participants
+  │     └── Extensions (subscription-gated): Ticketing, Shop, Blog, Podcast,
+  │                           Gamification, Booking, Course, Social, Voting, ...
+  ├── Business Rules and Workflows
+  └── Nomenclature               ← SMALL — label overrides per tenant
+```
+
+**Core Modules** are always available regardless of tier.
+
+**Extension Modules** are unlocked by subscription. Shop is an Extension Module:
+- Available in Membership market subscriptions
+- Available in Creator market subscriptions (higher tiers)
+- `shopEnabled: true` in FitContext means the tenant's subscription includes the Shop extension
+
+**Nomenclature** is a label layer — tenants can override domain defaults:
+- School tenant selects "Education" market template → gets `students/teachers` defaults
+- Tenant customizes `students` → `cadets`
+- These are display labels only, not schema changes
+- For MVP: stub with defaults, do not build the full admin UI
+
+**Metering** (max products, digital/POD flags, etc.) — include as schema properties only:
+- Enforcement is NOT built in BigTopa frontend for MVP
+- The Doerfy Feature Registry already has full metering infrastructure (Tasks, Stories, Notes, Content counts with limits + upgrades per plan)
+- BigTopa's shop metering will delegate to Doerfy when that integration is built
+- For now: store properties on the subscription record, read them into FitContext, no gating logic
+
+**Markets** (Tenant Domain templates):
+- Creator — Creator/Influencer, Culinary, Fitness, Wellness, Gaming, Family, Membership, Developer, Marketplace, Fan, Event
+- Membership — same domain list but different Extension bundles
+- Market determines which Extensions are available and what the default Nomenclature is
+
+---
+
+### Shop Surfaces
+
+```
+Hub Level
+  └── /[tenant]/shop                     → Public storefront (optional, togglable)
+  └── settings/(hub)/shop/               → Catalog admin (products, collections, orders)
+
+Space Level (Event, Community, Provider, Work)
+  └── Left panel nav item "Shop"         → Opens right panel
+  └── Right panel
+        Admin: collections list + manage
+        User:  active products grid only (no collection labels)
+  └── Expanded view                      → Covers center panel (same pattern as Shelves)
+  └── Stream integration
+        • Pinned product/collection card → Like RSVP card pinned to stream
+        • Rich link in chat              → Inline product preview with Add to Cart
+  └── Event landing page tab            → Swag Shop tab (stub already exists)
+```
+
+### Space Feature Lifecycle
+```
+Space Setup   → Admin enables "Shop" feature → Space saved with shopEnabled: true
+Facilitator   → Activates shop when ready (makes it visible to members)
+Members       → See "Shop" in left panel nav, browse and purchase
+```
+
+### Three-Panel Layout Pattern (mirrors Shelves)
+```
+Left panel:   "Shop" label in nav list (same style as Photo Gallery / Gift Registry)
+Right panel:  Admin → collections they've built for this space
+              User  → active products only
+Expanded:     Covers center panel (triggered by expand button, same as shelves)
+```
+
+### Collections — Promotions/Campaign Tool
+Collections are **not just grouping** — they are marketing/promotion campaigns:
+- Admin adds products to the space shop (base catalog for that space)
+- Admin creates campaigns = named promotional offers from those products
+  - Apply discount group-wide or per individual product within
+  - Set visibility window (start date / end date — e.g., "5 day offer")
+  - Publish: pin to stream, rich link in chat, future: email campaign via Doerfy CampaignManager
+- Example: facilitator adds 25 products (20 active), builds 5 campaigns from varying combos, each with its own visibility window and discounts
+
+```typescript
+export interface ShopCampaign {
+  _id: string;
+  tenantId: string;
+  spaceId: string | null;        // null = hub-wide / tenant-wide campaign
+  name: string;
+  description?: string;
+  productIds: string[];
+  discounts: CampaignDiscount[]; // per-product or group-level
+  startDate?: string;            // ISO — undefined = always visible
+  endDate?: string;              // ISO — undefined = always visible
+  isActive: boolean;
+  isPublished: boolean;          // true = pinnable to stream / shareable as rich link
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CampaignDiscount {
+  scope: 'group' | 'product';
+  productId?: string;            // required when scope = 'product'
+  type: 'percent' | 'fixed';
+  value: number;                 // percent: 0-100, fixed: cents
+}
+```
+
+### FitProvider Placement
+- `FitProvider` lives at the **Space layout level** — `app/[tenant]/[space]/layout.tsx`
+- Space is provisioned at Hub level. After creation, the Space and ALL children (Room, Meetup, Breakout) are managed from the Space. So Fit context must be available across all of them.
+- This naturally cascades: Space → Room → Meetup → Breakout all inherit the same FitContext
+- Check `app/[tenant]/[space]/layout.tsx` for existing providers before adding — may need to find the correct layout file for this level
+- Rooms do NOT have their own shop toggles — shop is enabled at the Space level
+- Tenant storefront (Phase 5) adds its own minimal FitProvider since it has no room context
+
+### Checkout Flow (MVP)
+- Ticket registration and shop purchase are **separate flows**
+- Ticket: existing form → Stripe payment (unchanged for MVP)
+- Shop: Add to Cart from any surface → BigTopaCheckout modal → attendee info + shipping + payment
+- Mixed cart (ticket + product in one checkout) is **Phase 2**
+
+### Stripe Webhook — Frontend Owns It
+- `app/api/webhooks/stripe/route.ts` is owned by the frontend and is fully stubbed (TODOs)
+- **Agent implements** the `payment_intent.succeeded` handler for ORDER type
+- Handler calls GraphQL mutations (`registerForEventGlobal`, `donateToEventGlobal`, `createOrder`)
+- **Backend dependency:** those AppSync resolvers must be wired to write to MongoDB — agent documents which resolvers need backend attention in a `// BACKEND NEEDED:` comment
+- For shop orders: create order record, notify tenant (email stub acceptable for MVP)
+
+---
+
+## 2. What Already Exists — Verified in Codebase
+
+### ✅ Exists
+| Item | File |
+|------|------|
+| Stripe Connect (tenant payment infra) | `hooks/api/useStripeConnect.ts` |
+| EventCheckout component | `partials/organism/EventCheckout/` |
+| useEventCheckout hook | `hooks/api/useEventCheckout.ts` |
+| create-payment-intent route (server-side price validation + Connect) | `app/api/stripe/create-payment-intent/route.ts` |
+| Stripe webhook handler (exists, fully stubbed) | `app/api/webhooks/stripe/route.ts` |
+| Swag Shop tab stub (alert() on Add to Cart) | `partials/pages/event-landing/partials/EventShop.tsx` |
+| ShopItem type | `data/events/types.ts` |
+| shopItems in EventData + mapper | `utils/events/mapSpaceEvent.ts` |
+| Hub settings nav pattern | `app/[tenant]/[space]/[room]/settings/(hub)/` |
+| Shelves (3-panel pattern to mirror) | `app/[tenant]/[space]/[room]/shelves/` |
+| RSVP card (stream pin pattern) | `partials/pages/event-interior/RSVPCard.tsx` |
+| RSVP detail panel (right panel expand pattern) | `partials/pages/event-interior/RSVPDetailPanel.tsx` |
+
+### ❌ Missing — Must Build
+| Item | Blocks |
+|------|--------|
+| `context/Fit.context.tsx` | **BLOCKING** — all shop UI |
+| `types/order.types.ts` | Checkout, webhook |
+| `types/product.types.ts` | All product UI |
+| `hooks/api/useCart.ts` | Checkout, widget |
+| `hooks/api/useShop.ts` | Hub admin, space shop |
+| `hooks/api/useOrders.ts` | Order management |
+| `graphql/shop.graphql.ts` | All hooks |
+| Hub shop settings route | Product management |
+| Space shop (left/right panel) | Space surface |
+| BigTopaCheckout | Purchase flow |
+
+---
+
+## 3. Build Order
+
+Build sequentially — each phase unblocks the next.
+
+---
+
+### Phase 1 — Foundation (no UI yet)
+
+**Step 1: `types/order.types.ts`**
+Use exact interfaces from `docs/Shop_Extension_Handoff.md` section 3A. No deviation.
+
+**Step 2: `types/product.types.ts`**
+```typescript
+export type ProductFulfillmentType = 'self' | 'printify' | 'digital';
+export type ProductStatus = 'draft' | 'active' | 'archived';
+
+export interface ProductVariant {
+  id: string;
+  label: string;             // "Large / Black"
+  sku?: string;
+  price: number;             // cents
+  inventory?: number;        // undefined = unlimited (POD or digital)
+  printifyVariantId?: number;
+  isAvailable: boolean;
+}
+
+export interface Product {
+  _id: string;
+  tenantId: string;
+  name: string;
+  description?: string;
+  images: string[];
+  basePrice: number;         // cents
+  fulfillmentType: ProductFulfillmentType;
+  status: ProductStatus;
+  variants: ProductVariant[];
+  category?: string;
+  tags?: string[];
+  totalInventory?: number;   // physical only
+  printifyProductId?: string;
+  printifyShopId?: string;
+  assignedSpaces: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CampaignDiscount {
+  scope: 'group' | 'product';
+  productId?: string;        // required when scope = 'product'
+  type: 'percent' | 'fixed';
+  value: number;             // percent: 0-100, fixed: cents
+}
+
+export interface ShopCampaign {
+  _id: string;
+  tenantId: string;
+  spaceId: string | null;    // null = hub-wide campaign (all spaces)
+  name: string;
+  description?: string;
+  productIds: string[];
+  discounts: CampaignDiscount[];
+  startDate?: string;        // ISO — undefined = always visible
+  endDate?: string;          // ISO — undefined = always visible
+  isActive: boolean;
+  isPublished: boolean;      // true = can be pinned to stream / shared as rich link
+  createdAt: string;
+  updatedAt: string;
+}
+```
+
+**Step 3: `context/Fit.context.tsx`** — BLOCKING ALL SHOP UI
+
+Place `<FitProvider>` at the Space layout level (`app/[tenant]/[space]/layout.tsx`), not inside the room layout. Check what providers already exist there first.
+
+```typescript
+'use client';
+import React, { createContext, useContext } from 'react';
+import { useSpace } from 'context/Space.context';
+import { useUserRoleAccess } from 'context/UserRoleAccess.context';
+
+// Tenant domain market — determines which Extension Modules are available
+type Market = 'creator' | 'membership' | 'enterprise';
+
+// Nomenclature labels — tenant-customizable, defaulted from market template
+interface FitLabels {
+  member: string;   // e.g., 'Member' | 'Student' | 'Cadet' | 'Fan'
+  admin: string;    // e.g., 'Admin' | 'Teacher' | 'Coach'
+  space: string;    // e.g., 'Space' | 'Class' | 'Community'
+}
+
+// Metering schema properties — stored, not enforced in MVP
+// Enforcement delegated to Doerfy Feature Registry integration (Phase 2+)
+interface FitLimits {
+  maxProducts?: number;    // undefined = unlimited
+  maxCampaigns?: number;
+  digitalEnabled: boolean; // digital product type allowed
+  podEnabled: boolean;     // print-on-demand (Printify) allowed
+}
+
+interface FitContextValue {
+  // Identity
+  spaceType: 'work' | 'community' | 'provider' | 'event';
+  market: Market;          // MVP: derive from space/tenant; Phase 2: from subscription record
+  userRole: string;
+  subscriptionTier: 'tier1' | 'tier2' | 'tier3'; // MVP: hardcoded tier3
+
+  // Extension Module availability (Core Modules always available)
+  shopEnabled: boolean;        // MVP: true. Phase 2: check subscription extension list
+  marketingEnabled: boolean;
+  monetizationEnabled: boolean;
+  ticketingEnabled: boolean;
+
+  // Nomenclature — label overrides per tenant (small, stub for MVP)
+  labels: FitLabels;
+
+  // Metering — schema properties only, no enforcement in MVP
+  limits: FitLimits;
+
+  // Meetup solutions
+  availableMeetups: {
+    broadCast: boolean;
+    meet: boolean;
+    meetings: boolean;
+    webinars: boolean;
+  };
+}
+
+const DEFAULT_LABELS: FitLabels = {
+  member: 'Member',
+  admin: 'Admin',
+  space: 'Space',
+};
+
+const DEFAULT_LIMITS: FitLimits = {
+  maxProducts: undefined,
+  maxCampaigns: undefined,
+  digitalEnabled: false,
+  podEnabled: false,
+};
+
+const FitContext = createContext<FitContextValue | null>(null);
+
+export const FitProvider = ({ children }: React.PropsWithChildren): React.ReactElement => {
+  const { space } = useSpace();
+  const { userRole } = useUserRoleAccess();
+
+  const value: FitContextValue = {
+    spaceType: (space?.spaceType as FitContextValue['spaceType']) ?? 'work',
+    market: 'membership', // MVP: hardcoded. Phase 2: from tenant subscription record
+    userRole: userRole ?? '',
+    subscriptionTier: 'tier3', // MVP: hardcoded. Phase 2: real tier check
+
+    // Extension Modules — MVP: all enabled. Phase 2: check subscription extension list
+    shopEnabled: true,
+    marketingEnabled: true,
+    monetizationEnabled: true,
+    ticketingEnabled: true,
+
+    // Nomenclature — MVP: defaults. Phase 2: read from tenant settings
+    labels: DEFAULT_LABELS,
+
+    // Metering — MVP: no limits enforced. Phase 2: read from subscription record
+    limits: DEFAULT_LIMITS,
+
+    availableMeetups: {
+      broadCast: space?.meetupSolutions?.broadCast ?? false,
+      meet: space?.meetupSolutions?.meet ?? false,
+      meetings: space?.meetupSolutions?.meetings ?? false,
+      webinars: space?.meetupSolutions?.webinars ?? false,
+    },
+  };
+
+  return <FitContext.Provider value={value}>{children}</FitContext.Provider>;
+};
+
+export const useFitContext = (): FitContextValue => {
+  const ctx = useContext(FitContext);
+  if (!ctx) throw new Error('useFitContext must be used within a FitProvider');
+  return ctx;
+};
+
+export default FitProvider;
+```
+
+Add `<FitProvider>` in `app/[tenant]/[space]/layout.tsx`. Read that file first — check what providers exist at that level and where to inject FitProvider in the chain.
+
+**Step 4: `graphql/shop.graphql.ts`**
+Use operations from `docs/Shop_Extension_Handoff.md` sections 4B and 6B. Add collection operations:
+- `GET_HUB_PRODUCTS`, `GET_SPACE_PRODUCTS`
+- `CREATE_PRODUCT`, `UPDATE_PRODUCT`, `ARCHIVE_PRODUCT`, `ASSIGN_PRODUCT_TO_SPACES`
+- `GET_SPACE_CAMPAIGNS`, `CREATE_CAMPAIGN`, `UPDATE_CAMPAIGN`, `DELETE_CAMPAIGN`
+- `GET_HUB_ORDERS`, `GET_ORDER_DETAIL`
+- Printify: `CONNECT_PRINTIFY`, `GET_PRINTIFY_SHOPS`, `GET_PRINTIFY_CATALOG`, `IMPORT_PRINTIFY_PRODUCTS`
+
+**Step 5: `hooks/api/useCart.ts`** — client-side only, no persistence
+```typescript
+// Use useReducer, not multiple useState
+// Derive requiresShipping and total from items[] — never store as state
+// Cart resets on page reload — intentional for MVP
+// See docs/Shop_Extension_Handoff.md section 7 for CartState interface
+```
+
+**Step 6: `hooks/api/useShop.ts`**
+Wraps product + collection operations from `graphql/shop.graphql.ts`.
+
+**Step 7: `hooks/api/useOrders.ts`**
+Wraps `GET_HUB_ORDERS`, `GET_ORDER_DETAIL`.
+
+---
+
+### Phase 2 — Checkout Extension
+
+**Step 8: BigTopaCheckout**
+
+New directory — do NOT modify `EventCheckout` in place. Create, then migrate callers.
+
+```
+partials/organism/BigTopaCheckout/
+  BigTopaCheckout.component.tsx      → Main modal, 5-step flow
+  BigTopaCheckout.module.scss
+  partials/
+    CartSummary.component.tsx        → Step 1: items, quantities, subtotal, discounts
+    AttendeeForm.component.tsx       → Step 2: name, email (reuse from EventCheckout)
+    ShippingForm.component.tsx       → Step 3: ONLY if requiresShipping
+    PaymentStep.component.tsx        → Step 4: Stripe PaymentElement
+    OrderConfirmation.component.tsx  → Step 5: ticket codes + "ships to [address]"
+```
+
+Shipping trigger:
+```typescript
+const requiresShipping = cart.items.some(
+  item => item.fulfillmentType === 'self' || item.fulfillmentType === 'printify'
+);
+// Digital-only or ticket-only → skip shipping form
+// Physical or POD (even mixed with digital) → show shipping form
+```
+
+**Step 9: Extend `app/api/stripe/create-payment-intent/route.ts`**
+- Accept `items[]` in body alongside existing single-item params
+- Backward compat: if `items` present → use new items path; if absent → existing path
+- Items path: fetch each product from DB, validate prices server-side, sum total
+- Never trust client-sent prices
+
+**Step 10: Implement Stripe webhook stubs**
+
+File: `app/api/webhooks/stripe/route.ts` — implement the existing TODOs.
+
+For `payment_intent.succeeded`:
+```typescript
+// 1. Determine order type from metadata
+// 2. If type === 'ticket' || type === 'donation':
+//    Call registerForEventGlobal or donateToEventGlobal mutation
+//    // BACKEND NEEDED: registerForEventGlobal resolver must write to MongoDB eventattendees
+//    // BACKEND NEEDED: donateToEventGlobal resolver must write to MongoDB eventdonors
+// 3. If type === 'product':
+//    Call createOrder mutation to persist to MongoDB orders collection
+//    // BACKEND NEEDED: createOrder resolver must write to MongoDB orders
+//    If fulfillmentType === 'printify': stub triggerPrintifyOrder (Phase 6c)
+//    If fulfillmentType === 'self': notify tenant (email stub acceptable)
+// 4. Send order confirmation email (stub: console.log for MVP)
+```
+
+---
+
+### Phase 3 — Hub Shop Admin
+
+**Step 11: Hub shop settings route**
+
+Pattern: `app/[tenant]/[space]/[room]/settings/(hub)/dashboard/` exactly.
+
+```
+app/[tenant]/[space]/[room]/settings/(hub)/shop/
+  page.tsx                           → Tabs: Products | Campaigns | Orders | Printify
+  partials/
+    products/
+      ProductList.component.tsx      → Table: draft/active/archived, sortable
+      ProductForm.component.tsx      → Create/edit: name, desc, images, variants, fulfillment type
+      ProductVariants.component.tsx  → Per-variant: size/color label, price, inventory
+    campaigns/
+      CampaignList.component.tsx     → All campaigns (hub-wide + space-level)
+      CampaignForm.component.tsx     → Name, products picker, discounts, date window, publish toggle
+                                        scope selector: "Hub-wide" or specific space(s)
+    printify/
+      PrintifyConnect.component.tsx  → API key entry + shop selector
+      PrintifyImport.component.tsx   → Browse catalog, select products/variants, set retail price
+    orders/
+      OrderList.component.tsx        → All orders, filter by status/fulfillment
+      OrderDetail.component.tsx      → Items, fulfillment status, tracking info
+```
+
+**Hub-level campaigns — MVP scope:**
+Hub admin can create tenant-wide campaigns that appear across:
+- All space shops (any space with shop enabled)
+- Hub stream (tenant activity feed)
+- Tenant landing page
+- Entire tenant mailing list (via Doerfy CampaignManager integration — stub for MVP)
+
+`ShopCampaign` distinguishes hub vs space campaigns via `spaceId`:
+```typescript
+spaceId: string | null; // null = hub-wide campaign (all spaces)
+```
+
+Update the `ShopCampaign` interface in `types/product.types.ts` to allow `spaceId: string | null`.
+
+Nav item: add "Shop" to hub settings sidebar, gated by `useFitContext().shopEnabled`.
+
+---
+
+### Phase 4 — Space Shop Extension
+
+**Step 12: Space feature toggle**
+
+Add `shopEnabled: boolean` to the space settings form (same as other space features). Persisted on the Space record.
+
+**Step 13: Left panel nav item**
+
+```typescript
+const { shopEnabled } = useFitContext();
+const spaceShopEnabled = space?.shopEnabled ?? false;
+{shopEnabled && spaceShopEnabled && <NavItem href="shop" label="Shop" icon={faStore} />}
+```
+
+**Step 14: Space shop panel**
+
+```
+app/[tenant]/[space]/[room]/shop/
+  page.tsx                          → Role-based: AdminShopView or UserShopView
+  @sidemenu/shop/page.tsx           → Left panel nav item
+  partials/
+    AdminShopView.component.tsx     → Campaigns list for this space + manage
+    UserShopView.component.tsx      → Active products grid, no campaign labels
+    ShopExpandedView.component.tsx  → Full-width overlay (same as shelves expanded)
+```
+
+- **Admin view:** List of campaigns for this space. Each campaign shows name, product count, visibility window, discount summary, active/inactive toggle, publish button.
+- **User view:** Active products only. No campaign names visible. Add to Cart → BigTopaCheckout.
+- **Expanded view:** Triggered by expand button. Covers center panel. Same breakpoint + animation as shelves.
+
+**Step 15: Stream integration**
+
+Two modes — follow `RSVPCard.tsx` pattern exactly:
+
+*Pinned card:* Admin pins a product or campaign (if `isPublished: true`) to the stream. Renders as a non-message card in the feed. Shows: image, name, price (or discount price), Add to Cart / View Campaign button.
+
+*Rich link:* When admin pastes a product/campaign URL in chat, renders inline preview card with image, name, price, CTA.
+
+---
+
+### Phase 5 — Landing Page + Tenant Storefront
+
+**Step 16: Wire EventShop tab**
+
+`partials/pages/event-landing/partials/EventShop.tsx` — replace the `alert()` stub:
+- `useCart()` for cart state
+- BigTopaCheckout modal for checkout
+- Products from `GET_SPACE_PRODUCTS(spaceId, eventId)` — only active products assigned to this event
+
+**Step 17: Public tenant storefront**
+
+`app/[tenant]/shop/page.tsx` — public route, API_KEY auth, no login required.
+- `GET_HUB_PRODUCTS(tenantId, status: ACTIVE)`
+- Toggle in hub shop settings (`storefrontEnabled: boolean` on hub shop config)
+
+---
+
+### Phase 6 — Printify (Day 1 Architecture, Phased Delivery)
+
+Data model and checkout already support `fulfillmentType: 'printify'` and shipping from day 1. The API integration phases in separately:
+
+| Phase | What | When |
+|-------|------|------|
+| 6a | `PrintifyConnect` + `connectPrintify` resolver | After foundation solid |
+| 6b | `getPrintifyCatalog` + `PrintifyImport` component | After 6a |
+| 6c | `triggerPrintifyOrder` in Stripe webhook | After 6b |
+| 6d | Printify webhook for order status (nice to have) | Post-MVP |
+
+---
+
+## 4. Architectural Rules (Non-Negotiable)
+
+1. **FitContext gate on everything** — `useFitContext().shopEnabled` before any shop UI renders. No hardcoded flags.
+2. **Atomic Design** — ShopWidget/panels → `organism/`, ProductCard/CampaignCard → `molecules/`, PriceTag/VariantPicker/DiscountBadge → `atoms/`
+3. **GraphQL operations** → `graphql/shop.graphql.ts` only. Never inline.
+4. **Hooks** → `hooks/api/useShop.ts`, `hooks/api/useCart.ts`, `hooks/api/useOrders.ts`, `hooks/api/usePrintify.ts`
+5. **Never trust client prices** — route always fetches and validates prices from DB
+6. **Printify API key** — encrypted at rest, never logged, never returned to frontend, never in GraphQL response
+7. **Inline checkout** — BigTopaCheckout is a drawer/modal, never page navigation
+8. **Flow-aware assignment** — products assigned to spaces explicitly. Never auto-inherit full hub catalog.
+9. **SCSS modules + Tailwind hybrid** — `.module.scss` for component-scoped styles
+10. **TypeScript strict** — zero `any`, explicit return types on exported functions
+11. **Mirror Shelves** — space shop three-panel follows `app/[tenant]/[space]/[room]/shelves/` exactly
+12. **Mirror RSVP** — stream pin card follows `RSVPCard.tsx` exactly
+13. **Backend dependency comments** — any mutation that needs a resolver wired gets a `// BACKEND NEEDED:` comment explaining what the resolver must do
+
+---
+
+## 5. Key Files to Read Before Starting
+
+| File | Why |
+|------|-----|
+| `app/[tenant]/[space]/[room]/shelves/` | Three-panel pattern to mirror |
+| `partials/pages/event-interior/RSVPCard.tsx` | Stream pin card pattern |
+| `partials/pages/event-interior/RSVPDetailPanel.tsx` | Right panel expand pattern |
+| `partials/organism/EventCheckout/EventCheckout.component.tsx` | What BigTopaCheckout replaces |
+| `hooks/api/useEventCheckout.ts` | Checkout hook to extend |
+| `app/api/webhooks/stripe/route.ts` | Webhook stubs to implement |
+| `app/api/stripe/create-payment-intent/route.ts` | Payment route to extend for items[] |
+| `app/[tenant]/[space]/[room]/settings/(hub)/dashboard/` | Hub settings page pattern |
+| `context/Space.context.tsx` | Space data for FitContext |
+| `context/UserRoleAccess.context.tsx` | Role data for FitContext |
+| `partials/pages/event-landing/partials/EventShop.tsx` | Stub to wire (Phase 5) |
+| `data/events/types.ts` | ShopItem type already defined |
+| `docs/Shop_Extension_Handoff.md` | Product DNA, full data models, GraphQL schema |
+
+---
+
+## 6. Decisions Made
+
+| Question | Decision |
+|----------|----------|
+| Single or separate checkout? | **BigTopaCheckout** replaces EventCheckout — one unified component |
+| Shop checkout vs registration? | **Separate flows for MVP** — shop is independent from ticket registration |
+| Collections or Campaigns? | **Campaigns** — promotional offers with discounts, visibility windows, publish/share |
+| FitProvider placement? | **Space layout level** — `app/[tenant]/[space]/layout.tsx`. Cascades to all children (Room, Meetup, Breakout). Not room layout. |
+| Shop is what in Fit? | **Extension Module** — unlocked by subscription. Core Modules always available. |
+| Nomenclature (schema dimension)? | **Label overrides only** — tenant customizes domain defaults (e.g., "students"→"cadets"). MVP: default labels, no admin UI. |
+| Metering enforcement? | **Schema properties only for MVP** — include `limits` in FitContext but no gating. Enforcement delegates to Doerfy Feature Registry (Phase 2+). |
+| Hub-level campaigns? | **MVP scope** — `spaceId: null` = tenant-wide. Appears in all space shops, hub stream, tenant landing. |
+| Printify day 1? | **Architecture day 1, API delivery phased** — types + checkout support it, integration follows |
+| Space-level enable? | Admin enables at space setup, facilitator activates when ready |
+| Public storefront? | Both options — toggled via hub shop settings |
+| Stream integration? | Pinned card (like RSVP) OR rich link in chat |
+| Webhook ownership? | **Frontend owns it** — agent implements stubs, documents backend resolver dependencies |
+
+---
+
+## 7. MVP Definition
+
+Shop MVP is live when:
+1. `FitContext` exists and `shopEnabled: true`
+2. Hub admin can create a manual product (physical T-shirt with size variants) in hub shop settings
+3. Product assigned to the reunion Event Space
+4. Swag Shop tab on event landing page shows real product with working Add to Cart
+5. BigTopaCheckout handles: cart → attendee info → shipping form (physical items) → Stripe payment
+6. Stripe webhook `payment_intent.succeeded` creates order record and notifies tenant
+7. Order visible in hub shop Orders tab
