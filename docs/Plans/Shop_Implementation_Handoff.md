@@ -46,11 +46,31 @@ Access cascade: if `mod_shop` is NOT in the plan, all child features are automat
 **Extension Modules** are subscription-gated. Shop key hierarchy:
 ```
 mod_shop                   [module, boolean]       → is shop available for this tenant
-├── shop_products_quota    [feature, metered/quota] → max active products (null=unlimited)
+├── shop_products_quota    [feature, metered/quota] → max ACTIVE products in hub catalog
+│                                                     quota = MongoDB count(products,
+│                                                       tenantId=X AND status='active')
+│                                                     hub-level count — not per-space
 ├── shop_campaigns_quota   [feature, metered/quota] → max campaigns
 ├── shop_pod_enabled       [capability, boolean]   → Printify/POD products
 └── shop_digital_enabled   [capability, boolean]   → digital download products
 ```
+
+**Marketing module child features** (relevant to shop campaign publishing):
+```
+mod_marketing              [module, boolean]
+├── marketing_email        [feature, boolean]   → email announcements (lowest tier)
+├── marketing_forms        [feature, boolean]   → form builder
+├── marketing_landing_pages [feature, boolean]  → Doerfy landing page builder
+└── marketing_campaigns    [feature, boolean]   → full CampaignManager (highest tier)
+```
+
+**Shop → Marketing integration point:** `ShopCampaign.isPublished = true` unlocks distribution via Marketing module:
+- `marketing_email` → campaign sent as email blast
+- `marketing_landing_pages` → campaign embedded in landing page
+- `marketing_campaigns` → campaign flows into full CampaignManager
+- **MVP:** publish button pins to stream only. Email/landing page distribution is Phase 2 (requires Marketing module).
+
+**Database integration (Phase 2):** BigTopa gets its own MongoDB collections mirroring the Doerfy plan schema: `features`, `plans`, `plan_features`, `subscriptions`, `subscription_overrides`, `feature_usage`. The `EntitlementService` is adapted to query MongoDB instead of Prisma — only `getQuotaCount` and `featureKeys.ts` require BigTopa-specific values.
 
 **Two Plan Layers — important for shop:**
 
@@ -662,7 +682,10 @@ Data model and checkout already support `fulfillmentType: 'printify'` and shippi
 | Shop is what in Fit? | **Extension Module** — unlocked by subscription. Core Modules always available. |
 | Nomenclature (schema dimension)? | **Label overrides only** — tenant customizes domain defaults (e.g., "students"→"cadets"). MVP: default labels, no admin UI. |
 | Metering enforcement? | **Schema properties only for MVP** — include `limits` in FitContext but no gating. Enforcement delegates to Doerfy Feature Registry (Phase 2+). |
-| Are Marketing/Monetization/Meetups always core? | **No** — all modules are registered features, any can be excluded from a plan. Chat-only tenant won't have them. FitContext stubs all as `true` for MVP. |
+| Are Marketing/Monetization/Meetups always core? | **No** — all modules are registered features, any can be excluded. Chat-only community = no monetization needed but may have Marketing (email/forms). FitContext stubs all as `true` for MVP. |
+| BigTopa SaaS plan tiers (beta)? | **Starter** (Free): Work spaces, basic meetups, no Monetization. **Pro** ($1/yr): +Provider/Community, Monetization, Email Marketing. **Team** ($2/yr): +Event, Tickets, Broadcast. Future: market-adapted tiers. |
+| Shop quota definition? | Hub total active catalog count — `products` where `tenantId=X AND status='active'`. One product counted once regardless of how many spaces it's assigned to. |
+| Phase 2 DB integration method? | BigTopa gets own MongoDB collections mirroring Doerfy plan schema (features, plans, plan_features, subscriptions, overrides, usage). EntitlementService adapted for MongoDB. |
 | Plan layers? | **Two layers**: BigTopa SaaS plan (tenant↔BigTopa, gates which modules exist) + Tenant Connect plan (member↔tenant, gates what members can buy/see). Member gating is Phase 2+. |
 | Section gating? | **Three states from day 1** — `"show" \| "lock" \| "hide"`. "lock" = upgrade prompt. Components must be built to handle all three. |
 | FitContext migration path? | **MVP stubs all flags as `true`**. Phase 2: replace with `useFeature(FEATURE_KEYS.*)` from EntitlementContext. Component API unchanged — zero component rewrites. |
