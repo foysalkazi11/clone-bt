@@ -309,8 +309,9 @@ async function handleShopCheckout(body: CreatePaymentIntentBody): Promise<NextRe
             quantity: i.quantity,
             unitPrice: i.unitPrice,
           })),
-          attendeeInfo: { name: attendeeName, email: attendeeEmail },
-          shippingAddress: shippingAddress ?? null,
+          attendeeName,
+          attendeeEmail,
+          ...(shippingAddress ? { shippingAddress } : {}),
         },
       },
     );
