@@ -125,7 +125,14 @@ export const ProductForm = ({
         imageUrl = productImage;
       }
 
-      const images = imageUrl ? [imageUrl] : input.images;
+      // On create: use uploaded URL or empty array
+      // On edit: use uploaded URL, or keep existing images if no new image selected
+      const images = imageUrl
+        ? [imageUrl]
+        : isEdit
+          ? (product!.images ?? [])
+          : [];
+
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { tenantId: _t, status: _s, ...updateFields } = input;
       const saved = isEdit
