@@ -27,6 +27,7 @@ const routes = Object.freeze({
     blogs: "toolbox/posts",
     tasks: "toolbox/tasks",
     canvas: "toolbox/canvas",
+    shop: "shop",
   },
   library_meetup: {
     shelves: "archive",
@@ -52,6 +53,7 @@ const routes = Object.freeze({
       createSpace: "settings/spaces/create-space",
       participants: "settings/participants",
       monetize: "settings/monetize",
+      shop: "settings/shop",
       market: "settings/market",
       events: "settings/events",
       users: "settings/users",

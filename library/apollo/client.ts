@@ -209,7 +209,6 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
       config,
       new HttpLink({ uri: config.url }),
     ),
-    headerLink,
   ]);
 
   // Route public mutations through API_KEY, everything else through Cognito

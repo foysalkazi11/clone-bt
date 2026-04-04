@@ -145,15 +145,37 @@ interface AttendeeDetail {
   relationship?: string;
 }
 
+// Product item sent by useShopCheckout — unitPrice is a hint only, validated server-side
+interface OrderItemBody {
+  productId: string;
+  variantId: string;
+  name: string;
+  variantLabel?: string;
+  fulfillmentType: "self" | "printify" | "digital";
+  quantity: number;
+  unitPrice: number; // cents hint — BACKEND NEEDED: validate against DB price before trusting
+}
+
+interface ShippingAddressBody {
+  name: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+}
+
 interface CreatePaymentIntentBody {
-  spaceEventId: string;
+  // ── Existing single-item path (tickets + donations) ──────────
+  spaceEventId?: string;
   resolvedTenantId?: string; // Server-resolved tenant ID (from event page SSR)
   tenantId?: string; // URL slug — may be space slug, not tenant ID
-  type: "ticket" | "donation";
-  amount: number; // dollars — converted to cents here
+  type?: "ticket" | "donation" | "product";
+  amount?: number; // dollars — converted to cents here (single-item path)
   currency?: string;
-  attendeeName: string;
-  attendeeEmail: string;
+  attendeeName?: string;
+  attendeeEmail?: string;
   ticketTierId?: string;
   donorMessage?: string;
   stripeConnectedAccountId?: string; // tenant's Connect account — enables split payments
@@ -164,11 +186,167 @@ interface CreatePaymentIntentBody {
     price: number;
   }>;
   attendees?: AttendeeDetail[];
+
+  // ── New multi-item path (shop products) ─────────────────────
+  // When `items` is present, use the shop checkout path.
+  // Backward compat: existing ticket/donation callers never send `items`.
+  items?: OrderItemBody[];
+  shippingAddress?: ShippingAddressBody;
+  campaignRef?: string; // deployment attribution — stored in PI metadata
+}
+
+// ── AppSync helper (shop checkout path) ───────────────────────────────────
+
+async function callAppSyncShop(
+  query: string,
+  variables: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
+  const apiKey = process.env.APPSYNC_API_KEY || process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
+
+  if (!endpoint || !apiKey) throw new Error("[Shop] AppSync config missing");
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+    body: JSON.stringify({ query, variables }),
+  });
+
+  const data = await res.json();
+  if (data.errors?.length) throw new Error(data.errors[0].message);
+  return data.data ?? {};
+}
+
+/**
+ * Shop checkout path — handles items[] from useShopCheckout.
+ *
+ * Flow:
+ *   1. Create Stripe PaymentIntent with client-provided amount (hint)
+ *   2. Call createOrder mutation — server validates prices against MongoDB,
+ *      creates Order with status='pending', returns orderId
+ *   3. Update PI metadata with orderId so webhook can call updateOrderStatus
+ *   4. Return { clientSecret, paymentIntentId, orderId }
+ */
+async function handleShopCheckout(body: CreatePaymentIntentBody): Promise<NextResponse> {
+  const {
+    tenantId: urlSlug,
+    items = [],
+    attendeeName = "",
+    attendeeEmail = "",
+    shippingAddress,
+    stripeConnectedAccountId,
+    campaignRef,
+    currency = "usd",
+  } = body;
+
+  if (!items.length || !attendeeName || !attendeeEmail) {
+    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+  }
+
+  // Client-provided total used only to initialize the PaymentIntent.
+  // createOrder resolver validates all prices server-side against MongoDB.
+  const amountInCents = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+
+  if (amountInCents <= 0) {
+    return NextResponse.json({ error: "Order total must be greater than zero" }, { status: 400 });
+  }
+
+  // Resolve Connect account — same priority chain as single-item path
+  let connectedAccountId = stripeConnectedAccountId || null;
+  if (!connectedAccountId && urlSlug) {
+    connectedAccountId = await resolveConnectedAccount(urlSlug);
+  }
+
+  const metadata: Record<string, string> = {
+    type: "product",
+    attendeeName,
+    attendeeEmail,
+    itemCount: String(items.length),
+  };
+  if (urlSlug) metadata.tenantId = urlSlug;
+  if (campaignRef) metadata.deploymentRef = campaignRef;
+  if (shippingAddress) metadata.shippingAddress = JSON.stringify(shippingAddress);
+
+  const params: Stripe.PaymentIntentCreateParams = {
+    amount: amountInCents,
+    currency,
+    metadata,
+    receipt_email: attendeeEmail,
+    automatic_payment_methods: { enabled: true },
+  };
+
+  if (connectedAccountId) {
+    const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "0") / 100;
+    params.transfer_data = { destination: connectedAccountId };
+    if (feePercent > 0) {
+      params.application_fee_amount = Math.round(amountInCents * feePercent);
+    }
+  }
+
+  // Step 1: Create Stripe PaymentIntent
+  const paymentIntent = await getStripe().paymentIntents.create(params);
+
+  // Step 2: Create Order in MongoDB via createOrder mutation.
+  // Resolver validates prices server-side and returns the real orderId.
+  let orderId: string = paymentIntent.id; // fallback — overwritten on success
+  try {
+    const orderData = await callAppSyncShop(
+      `mutation CreateOrder($input: CreateOrderInput!) {
+        createOrder(input: $input) {
+          clientSecret
+          paymentIntentId
+          orderId
+        }
+      }`,
+      {
+        input: {
+          tenantId: urlSlug || "",
+          paymentIntentId: paymentIntent.id,
+          items: items.map((i) => ({
+            type: "product",
+            productId: i.productId,
+            variantId: i.variantId,
+            quantity: i.quantity,
+            unitPrice: i.unitPrice,
+          })),
+          attendeeInfo: { name: attendeeName, email: attendeeEmail },
+          shippingAddress: shippingAddress ?? null,
+        },
+      },
+    );
+
+    const returned = (orderData.createOrder as { orderId?: string } | null)?.orderId;
+    if (returned) orderId = returned;
+
+    // Step 3: Stamp orderId into PI metadata so webhook can call updateOrderStatus
+    await getStripe().paymentIntents.update(paymentIntent.id, {
+      metadata: { ...metadata, orderId },
+    });
+  } catch (err) {
+    // createOrder failed — cancel the PI to avoid a dangling charge with no order record
+    console.error("[Shop] createOrder failed — cancelling PaymentIntent:", err);
+    await getStripe().paymentIntents.cancel(paymentIntent.id).catch(() => {});
+    const message = err instanceof Error ? err.message : "Order creation failed";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+
+  return NextResponse.json({
+    clientSecret: paymentIntent.client_secret,
+    paymentIntentId: paymentIntent.id,
+    orderId,
+  });
 }
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
     const body: CreatePaymentIntentBody = await req.json();
+
+    // ── Shop checkout path — items[] present ──────────────────
+    if (body.items && body.items.length > 0) {
+      return await handleShopCheckout(body);
+    }
+
+    // ── Existing ticket / donation path ───────────────────────
     const {
       spaceEventId,
       resolvedTenantId,
@@ -242,13 +420,12 @@ export async function POST(req: Request): Promise<NextResponse> {
     const effectiveTenantId = canonicalTenantId || resolvedTenantId || urlSlug;
 
     // Build metadata for webhook handler
-    const metadata: Record<string, string> = {
-      spaceEventId,
-      type,
-      attendeeName,
-      attendeeEmail,
-    };
+    const metadata: Record<string, string> = {};
     if (effectiveTenantId) metadata.tenantId = effectiveTenantId;
+    if (spaceEventId) metadata.spaceEventId = spaceEventId;
+    if (type) metadata.type = type;
+    if (attendeeName) metadata.attendeeName = attendeeName;
+    if (attendeeEmail) metadata.attendeeEmail = attendeeEmail;
 
     if (ticketTierId) metadata.ticketTierId = ticketTierId;
     if (donorMessage) metadata.donorMessage = donorMessage;

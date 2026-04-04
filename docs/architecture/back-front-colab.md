@@ -16,8 +16,8 @@ Copy between repos after each update. Do not maintain two independent versions.
 ## RSVP System
 
 **Added:** 2026-03-30
-**Frontend branch:** dev (commit df44265f)
-**Backend deployed:** master (2026-03-30)
+**Frontend branch:** dev
+**Backend branch:** (pending)
 
 ### Architecture Decisions
 
@@ -45,11 +45,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 
 ### Backend Asks (Frontend → Backend)
 
-#### [✅ DONE] RSVPForm CRUD
-
-Deployed to master 2026-03-30. All CRUD operations live:
-- `createRSVPForm`, `updateRSVPForm`, `deleteRSVPForm`
-- `getRSVPForms(spaceId)`, `getRSVPForm(formId)`
+#### [OPEN] RSVPForm CRUD
 
 The existing `getEventRSVPs` / `updateEventRSVP` only handles responses. Need the form object itself.
 
@@ -113,10 +109,9 @@ type Query {
 }
 ```
 
-#### [✅ DONE] RSVPResponse schema update
+#### [OPEN] RSVPResponse schema update
 
-`getEventRSVPs` now accepts `formId` OR `eventId` (backwards compatible).
-`updateEventRSVP` auto-increments `RSVPForm.responseCount` when `formId` is provided.
+Current `updateEventRSVP` is scoped to `eventId`. Needs to accept `formId` instead so responses link to RSVPForm not just SpaceEvent.
 
 ```graphql
 # Update existing mutation:
@@ -144,16 +139,17 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 
 | Component | Status |
 |-----------|--------|
-| GraphQL operations (getRSVPForms, createRSVPForm, etc.) | ✅ Done (event.graphql.ts) |
-| `useRSVP` hook | ✅ Done (hooks/api/useRSVP.ts) |
-| RSVPTracker panel (library menu → right panel) | ✅ Done — route: /[room]/rsvp |
-| RSVPCard (pinned above chat alongside meetup banner) | ✅ Done |
-| RSVPCard in EventFocusPanel | ✅ Done — renders from pinned RSVP forms |
-| Create RSVP form (admin) | ✅ Done (RSVPCreateForm.tsx) |
-| Full RSVP panel (details + respondent list) | ✅ Done (RSVPDetailPanel.tsx) |
-| RSVPCard on landing page | ⏳ Not started — needs design decision |
+| GraphQL operations (getRSVPForms, createRSVPForm, etc.) | ⏳ Pending backend |
+| `useRSVP` hook | ⏳ Pending backend |
+| RSVPTracker panel (library menu → right panel) | ⏳ Not started |
+| RSVPCard (pinned above chat) | ⏳ Not started |
+| RSVPCard in EventFocusPanel | ⏳ Not started |
+| RSVPCard on landing page | ⏳ Not started |
+| Create RSVP form (admin) | ⏳ Not started |
+| Full RSVP panel (details + list) | ⏳ Not started |
 
-**Ready to test** — backend and frontend both deployed. Need E2E test with real space.
+**Blocked on:** `createRSVPForm` mutation + `getRSVPForms` query from backend.
+Frontend can build UI shells and mock data in parallel, but cannot go live until backend lands.
 
 ---
 
@@ -161,13 +157,14 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 
 | Item | Status |
 |------|--------|
-| `getEventRSVPs(formId or eventId)` | ✅ Live — backwards compatible |
-| `updateEventRSVP` (auto-increments responseCount) | ✅ Live |
-| `createRSVPForm` | ✅ Live (master 2026-03-30) |
-| `getRSVPForms(spaceId)` | ✅ Live |
-| `getRSVPForm(formId)` | ✅ Live |
-| `updateRSVPForm` | ✅ Live |
-| `deleteRSVPForm` | ✅ Live |
+| `getEventRSVPs(eventId)` | ✅ Live (prod) |
+| `updateEventRSVP` | ✅ Live (prod) |
+| `createRSVPForm` | ⏳ Not started |
+| `getRSVPForms` | ⏳ Not started |
+| `getRSVPForm` | ⏳ Not started |
+| `updateRSVPForm` | ⏳ Not started |
+| `deleteRSVPForm` | ⏳ Not started |
+| RSVPResponse → formId migration | ⏳ Not started |
 
 ---
 
@@ -183,8 +180,8 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 ### Frontend Status
 | Component | Status |
 |-----------|--------|
-| GraphQL operation `GET_EVENT_ACTIVITY` | ✅ Done (event.graphql.ts) |
-| Activity section in EventFocusPanel | ✅ Done — renders below Recent Posts, hidden until backend returns data |
+| GraphQL operation `GET_EVENT_ACTIVITY` | ⏳ Not started |
+| Activity tab in EventFocusPanel | ⏳ Not started |
 
 ---
 
@@ -211,15 +208,92 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 ### Backend Status
 | Item | Status |
 |------|--------|
-| CDK schema sync (`configJson`) | ⚠️ Required before next CDK deploy |
-| `editASpaceEvent` resolver | ✅ Ready — frontend can now call to persist configJson to MongoDB |
-| `deleteSpaceEvent` resolver | ⏳ Not attached |
+| CDK schema sync (`configJson`) | ✅ Done — in CDK schema, no manual edits needed |
+| `editASpaceEvent` resolver | ✅ Live — accepts configJson, persists to MongoDB |
+| `deleteSpaceEvent` resolver | ✅ Live |
 | `registerForEventGlobal` | ✅ Live |
 | `donateToEventGlobal` | ✅ Live |
 | `getEventRegistrations` | ✅ Live |
 | `getEventDonations` | ✅ Live |
+| `confirmEventAccessGlobal` | ✅ Live — verifies Stripe, persists record, sends SES email |
+| `getASpaceEventGlobal` | ✅ Live — returns configJson + live attendeeCount/totalDonations |
+| `getSpaceEventBySlugGlobal` | ✅ Live |
+
+> Note: Storage is MongoDB, not DynamoDB. All event/attendee/donor data is in MongoDB Atlas (`production_space_messaging`).
+
+---
+
+## Shop Extension
+
+**Added:** 2026-04-04
+**Backend branch:** master (dev deployed)
+
+### 🔴 URGENT — Fix needed before Stripe payments work
+
+`registerForEventGlobal` and `donateToEventGlobal` are called by the Stripe webhook (`app/api/webhooks/stripe/route.ts`) using API_KEY auth. Both mutations currently have no auth directive — they're Lambda-auth only, which rejects API_KEY requests.
+
+**Backend fix (10 minutes):** Add `@aws_api_key` to both in `graphql/mutation.graphql`:
+```graphql
+registerForEventGlobal(input: RegisterForEventInput!): EventAttendee! @aws_api_key
+donateToEventGlobal(input: DonateToEventInput!): EventDonation! @aws_api_key
+```
+Then `npx tsc && npm run deploy:dev`.
+
+---
+
+### Architecture Decisions
+
+**Two Lambdas handle shop operations:**
+- `BigtopaAdministration` — admin ops (Product CRUD, Campaign CRUD, Order queries). Uses Lambda default auth. `tenantId` comes from GraphQL args (not headers) for read queries.
+- `GlobalBigtopaAPIsLambda` — public/checkout ops (`createOrder`, `updateOrderStatus`, `confirmOrderGlobal`, `getSpaceProducts`, `getProductVariantPrice`). Uses `@aws_api_key`.
+
+**Auth directives:**
+- Admin ops: no directive (Lambda default)
+- Public/storefront ops: `@aws_api_key`
+- Do NOT add `@aws_cognito_user_pools` — it's not a configured auth mode (see `back-front-kt.md`)
+
+**Price validation:** `createOrder` validates all product prices server-side against MongoDB. Client-submitted prices are ignored for `product` type items.
+
+**Enum values are UPPERCASE** in both MongoDB and GraphQL: `SELF`, `PRINTIFY`, `DIGITAL`, `DRAFT`, `ACTIVE`, `INACTIVE`, `ARCHIVED`.
+
+**`ProductStatus` enum** — `INACTIVE` was added as a 4th value. Backend needs to add it to AppSync schema and Mongoose enum: `DRAFT | ACTIVE | INACTIVE | ARCHIVED`. Semantics: DRAFT = unpublished, ACTIVE = live, INACTIVE = temporarily hidden (admin-reversible), ARCHIVED = retired. `SOLD_OUT` is a derived display state computed from variant inventory — not stored.
+
+---
+
+### Backend Status
+
+| Item | Track | Status |
+|------|-------|--------|
+| `createOrder` | 1 | ✅ Live (dev) |
+| `updateOrderStatus` | 1 | ✅ Live (dev) |
+| `confirmOrderGlobal` | 1 | ✅ Live (dev) |
+| Server-side price validation | 1 | ✅ Live (dev) |
+| `createProduct` | 2 | ✅ Live (dev) |
+| `updateProduct` | 2 | ✅ Live (dev) |
+| `archiveProduct` | 2 | ✅ Live (dev) |
+| `assignProductToSpaces` | 2 | ✅ Live (dev) |
+| `getHubProducts` | 2 | ✅ Live (dev) |
+| `getSpaceProducts` | 2 | ✅ Live (dev) |
+| `getProductVariantPrice` | 2 | ✅ Live (dev) |
+| `createCampaign` | 2 | ✅ Live (dev) |
+| `updateCampaign` | 2 | ✅ Live (dev) |
+| `deleteCampaign` | 2 | ✅ Live (dev) |
+| `publishCampaign` | 2 | ✅ Live (dev) |
+| `getHubCampaigns` | 2 | ✅ Live (dev) |
+| `getSpaceCampaigns` | 2 | ✅ Live (dev) |
+| `getHubOrders` | 2 | ✅ Live (dev) |
+| `getOrderDetail` | 2 | ✅ Live (dev) |
+| `registerForEventGlobal` + `donateToEventGlobal` — add `@aws_api_key` | 1 | 🔴 Urgent |
+| `connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder` | 3 | 🔲 Not started |
+
+---
 
 ### Frontend Status
-| Component | Status |
-|-----------|--------|
-| Wire `editASpaceEvent` with `configJson` | ✅ Done — form save calls `handleEditEvent(id, { configJson, ...fields })` |
+
+| Item | Status |
+|------|--------|
+| Products tab — list, create, archive | ✅ Done |
+| Campaigns tab — list, create | ✅ Done |
+| Orders tab — list | ✅ Done |
+| Assign product to spaces UI | 🔲 Not started |
+| PrintifyImport browse UI | 🔲 Blocked on Track 3 backend |
