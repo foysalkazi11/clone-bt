@@ -71,7 +71,9 @@ export const ProductVariants = (): React.ReactElement => {
               min={0}
               placeholder="∞"
               className={styles.input}
-              {...register(`variants.${index}.inventory`, { valueAsNumber: true })}
+              {...register(`variants.${index}.inventory`, {
+                setValueAs: (v) => (v === "" || v === null || v === undefined) ? undefined : parseInt(v, 10),
+              })}
             />
           </div>
 
