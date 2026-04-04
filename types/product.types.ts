@@ -27,6 +27,7 @@ export interface Product {
   printifyProductId?: string;
   printifyShopId?: string;
   assignedSpaces: string[];
+  campaignCount?: number;      // computed by API — count of campaigns this product appears in
   createdAt: string;
   updatedAt: string;
 }

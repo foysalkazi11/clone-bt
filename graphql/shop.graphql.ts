@@ -28,6 +28,7 @@ export const GET_HUB_PRODUCTS = gql(`
       printifyProductId
       printifyShopId
       assignedSpaces
+      campaignCount
       createdAt
       updatedAt
     }
@@ -59,6 +60,7 @@ export const GET_SPACE_PRODUCTS = gql(`
       totalInventory
       printifyProductId
       assignedSpaces
+      campaignCount
       createdAt
       updatedAt
     }

@@ -225,7 +225,8 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
               <th>Base Price</th>
               <th>Variants</th>
               <th>Status</th>
-              <th>Assigned Spaces</th>
+              <th>Spaces</th>
+              <th>Campaigns</th>
               <th></th>
             </tr>
           </thead>
@@ -251,6 +252,7 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
                   )}
                 </td>
                 <td>{product.assignedSpaces.length}</td>
+                <td>{product.campaignCount ?? 0}</td>
                 <td className={styles.table__actions}>
                   <button
                     type="button"

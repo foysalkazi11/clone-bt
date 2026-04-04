@@ -338,15 +338,16 @@ type Product {
 | `getSpaceCampaigns` | 2 | ✅ Live (dev) |
 | `getHubOrders` | 2 | ✅ Live (dev) |
 | `getOrderDetail` | 2 | ✅ Live (dev) |
-| `registerForEventGlobal` + `donateToEventGlobal` — add `@aws_api_key` | 1 | 🔴 Urgent |
-| `getSpaceProducts` — add `@aws_api_key` (public storefront, currently Lambda-auth only → 401) | 2 | 🔴 Urgent |
-| `getSpaceCampaigns` — add `@aws_api_key` (same reason) | 2 | 🔴 Urgent |
-| `UpdateProductInput` — add `status` (DRAFT\|ACTIVE\|INACTIVE\|ARCHIVED) + `images: [String]` fields | 2 | 🔲 Needed |
-| `deleteProduct(id)` — hard delete, DRAFT products only (no order history). Returns `{ _id }` | 2 | 🔲 Needed |
-| `event.shopCampaignIds: [String]` — add field to event document for campaign sections on event landing page | 2 | 🔲 Needed |
-| `campaignCount` on product — add to `getHubProducts` + `getSpaceProducts` response (count of campaigns product appears in) | 2 | 🔲 Needed |
+| `registerForEventGlobal` + `donateToEventGlobal` — `@aws_api_key` | 1 | ✅ Was already live |
+| `getSpaceProducts` — `@aws_api_key` | 2 | ✅ Was already live |
+| `getSpaceCampaigns` — moved to GlobalBigtopaAPIsLambda + `@aws_api_key` | 2 | ✅ Live (prod) |
+| `deleteProduct(id)` — DRAFT-only guard, hard delete, returns `{ _id }` | 2 | ✅ Live (prod) |
+| `event.shopCampaignIds: [String]` — on SpaceEvent type, input, Mongoose schema | 2 | ✅ Live (prod) |
+| `campaignCount: Int` on Product — computed in getHubProducts + getSpaceProducts | 2 | ✅ Live (prod) |
+| `@aws_api_key` on nested types (ProductVariant, CampaignDiscount, CampaignSourceContext, CampaignDeployment) | 2 | ✅ Live (prod) |
+| `UpdateProductInput` — add `status` + `images: [String]` fields | 2 | 🔲 Needed |
 | `getCampaignViews(campaignId)` — returns [{userId, sourceType, sourceId, viewedAt}] | 4 | 🔲 Not started |
-| `recordCampaignView(input: {campaignId, userId, sourceType, sourceId, ref})` — log view on campaign page load | 4 | 🔲 Not started |
+| `recordCampaignView(input: {campaignId, userId, sourceType, sourceId, ref})` — `@aws_api_key` | 4 | 🔲 Not started |
 | `connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder` | 3 | 🔲 Not started |
 
 ---
