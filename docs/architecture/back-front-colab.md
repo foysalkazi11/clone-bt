@@ -286,10 +286,14 @@ Then `npx tsc && npm run deploy:dev`.
 | `getHubOrders` | 2 | ✅ Live (dev) |
 | `getOrderDetail` | 2 | ✅ Live (dev) |
 | `registerForEventGlobal` + `donateToEventGlobal` — add `@aws_api_key` | 1 | 🔴 Urgent |
-| `getSpaceProducts` — add `@aws_api_key` (public storefront query, currently Lambda-auth only → 401 in right panel) | 2 | 🔴 Urgent |
-| `getSpaceCampaigns` — add `@aws_api_key` (same reason, needed for space storefront) | 2 | 🔴 Urgent |
-| `getCampaignViews(campaignId)` — new query: who viewed a campaign and from where (sourceContext: space/room/meetup + userId) | 4 | 🔲 Not started |
-| `recordCampaignView(input)` — new mutation: log a view event (campaignId, userId, sourceType, sourceId, referrer) | 4 | 🔲 Not started |
+| `getSpaceProducts` — add `@aws_api_key` (public storefront, currently Lambda-auth only → 401) | 2 | 🔴 Urgent |
+| `getSpaceCampaigns` — add `@aws_api_key` (same reason) | 2 | 🔴 Urgent |
+| `UpdateProductInput` — add `status` (DRAFT\|ACTIVE\|INACTIVE\|ARCHIVED) + `images: [String]` fields | 2 | 🔲 Needed |
+| `deleteProduct(id)` — hard delete, DRAFT products only (no order history). Returns `{ _id }` | 2 | 🔲 Needed |
+| `event.shopCampaignIds: [String]` — add field to event document for campaign sections on event landing page | 2 | 🔲 Needed |
+| `campaignCount` on product — add to `getHubProducts` + `getSpaceProducts` response (count of campaigns product appears in) | 2 | 🔲 Needed |
+| `getCampaignViews(campaignId)` — returns [{userId, sourceType, sourceId, viewedAt}] | 4 | 🔲 Not started |
+| `recordCampaignView(input: {campaignId, userId, sourceType, sourceId, ref})` — log view on campaign page load | 4 | 🔲 Not started |
 | `connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder` | 3 | 🔲 Not started |
 
 ---
@@ -340,7 +344,7 @@ Tenant (Hub)
 | Products tab — list, create, archive, publish, kebab menu | ✅ Done |
 | Campaigns tab — list, create | ✅ Done |
 | Orders tab — list | ✅ Done |
-| Tenant-level shop page (`[tenant]/shop`) | 🔲 In progress |
+| Tenant-level shop page (`[tenant]/shop`) | ✅ Done |
 | Space right panel — role-aware storefront + admin toggle | 🔲 In progress |
 | Assign product to spaces UI (space admin panel) | 🔲 In progress |
 | Campaign rich link + attribution view tracking | 🔲 Blocked on backend (recordCampaignView) |
