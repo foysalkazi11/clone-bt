@@ -7,7 +7,9 @@ export interface CartItem {
   variantId: string;
   name: string;
   variantLabel: string;
-  price: number;             // cents — validated server-side on checkout
+  price: number;             // cents — effective (discounted) price, for display
+  basePrice: number;         // cents — base price, sent to server as unitPrice
+  campaignId?: string;       // campaign that applied the discount, if any
   fulfillmentType: ProductFulfillmentType;
   quantity: number;
   image?: string;
@@ -101,7 +103,7 @@ export const CartProvider = ({ children }: React.PropsWithChildren): React.React
 
   const total = state.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const requiresShipping = state.items.some(
-    (i) => i.fulfillmentType === 'self' || i.fulfillmentType === 'printify',
+    (i) => i.fulfillmentType === 'SELF' || i.fulfillmentType === 'PRINTIFY',
   );
   const itemCount = state.items.reduce((sum, i) => sum + i.quantity, 0);
 

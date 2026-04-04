@@ -20,6 +20,11 @@ export const ProductCard = ({ product, campaigns }: ProductCardProps): React.Rea
   const effectivePrice = getEffectivePrice(product, campaigns);
   const discounted = hasDiscount(product, campaigns);
 
+  // Find the campaign that applies the best discount — passed to server for validation
+  const activeCampaign = campaigns
+    .filter((c) => c.isActive && c.productIds.includes(product._id))
+    .find((c) => c.discounts.length > 0);
+
   const formatPrice = (cents: number): string =>
     (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
@@ -30,9 +35,12 @@ export const ProductCard = ({ product, campaigns }: ProductCardProps): React.Rea
       variantId: selectedVariant.id,
       name: product.name,
       variantLabel: selectedVariant.label,
-      price: effectivePrice,
+      price: effectivePrice,          // display price (discounted)
+      basePrice: product.basePrice,   // base price sent to server as unitPrice
+      campaignId: activeCampaign?._id,
       fulfillmentType: product.fulfillmentType,
       quantity: 1,
+      image: product.images?.[0],
     });
   };
 

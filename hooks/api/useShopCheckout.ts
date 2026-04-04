@@ -92,14 +92,12 @@ export const useShopCheckout = (): UseShopCheckoutReturn => {
             tenantId: input.tenantId || tenantIdHint || undefined,
             type: 'product',
             items: input.items.map((item) => ({
+              type: 'product',
               productId: item.productId,
               variantId: item.variantId,
-              name: item.name,
-              variantLabel: item.variantLabel,
-              fulfillmentType: item.fulfillmentType,
               quantity: item.quantity,
-              // unitPrice sent as hint only — server validates against DB price
-              unitPrice: item.price,
+              unitPrice: item.basePrice,   // base price — server computes discount via campaignId
+              ...(item.campaignId ? { campaignId: item.campaignId } : {}),
             })),
             attendeeName: input.attendeeName,
             attendeeEmail: input.attendeeEmail,

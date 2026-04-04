@@ -149,11 +149,9 @@ interface AttendeeDetail {
 interface OrderItemBody {
   productId: string;
   variantId: string;
-  name: string;
-  variantLabel?: string;
-  fulfillmentType: "self" | "printify" | "digital";
   quantity: number;
-  unitPrice: number; // cents hint — BACKEND NEEDED: validate against DB price before trusting
+  unitPrice: number;   // base price in cents — backend applies campaign discount server-side
+  campaignId?: string; // optional — backend uses to compute and validate effective price
 }
 
 interface ShippingAddressBody {
@@ -308,6 +306,7 @@ async function handleShopCheckout(body: CreatePaymentIntentBody): Promise<NextRe
             variantId: i.variantId,
             quantity: i.quantity,
             unitPrice: i.unitPrice,
+            ...(i.campaignId ? { campaignId: i.campaignId } : {}),
           })),
           attendeeInfo: { name: attendeeName, email: attendeeEmail },
           ...(shippingAddress ? { shippingAddress } : {}),
