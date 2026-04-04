@@ -298,17 +298,38 @@ Then `npx tsc && npm run deploy:dev`.
 
 ```
 Tenant (Hub)
-  └── Full product catalog + admin (app/[tenant]/shop — standalone page outside room layout)
-        └── Space
-              ├── Admin: select active hub products → assign to space store; manage space campaigns
-              ├── Member: space storefront (right panel) — role-based view toggle
-              └── Room / Meetup
-                    └── Pin hub or space campaigns to stream; campaign rich links shareable anywhere
+  ├── Full product catalog + admin — app/[tenant]/shop (standalone, outside room layout)
+  │     └── All hub products live here. Admins create/manage all products at this level.
+  └── Space
+        ├── Admin right panel: select active hub products → assign to space store
+        │     Manage space-level campaigns (can also create hub-wide campaigns)
+        ├── Member right panel: space storefront (role-based view toggle, same route)
+        └── Room / Meetup
+              └── Admins pin hub or space campaigns to stream
+                    Campaign rich links shareable anywhere (stream, email, external)
 ```
 
-**Campaign attribution:** each campaign has a rich link `/[tenant]/shop/campaign/[id]?ref=[deploymentId]`.
-Backend needs `recordCampaignView` mutation (campaignId, userId, sourceType, sourceId) + `getCampaignViews` query.
-Frontend fires view event on campaign page load and tracks `ref` param to attribute source.
+**Campaign scope:**
+- `spaceId: null` = tenant-wide (available everywhere)
+- `spaceId: string` = space-scoped (available in that space + its rooms/meetups)
+- Both levels can be created by admins at the respective level
+
+**Event landing page shop sections:**
+- Tickets tab in event settings has a "Campaign Sections" block below ticket tiers
+- Admin selects one or more campaigns to display inline on the public event page
+- `event.shopCampaignIds: string[]` — MVP: array of campaign IDs on event document (backend needs to add this field)
+- Frontend renders each as a campaign card section on the event landing page
+
+**Campaign attribution:** each campaign has a rich link `/[tenant]/shop/campaign/[id]?ref=[source]`.
+- `ref` = sourceType:sourceId (e.g. `space:abc123`, `email:xyz`, `external`)
+- Authenticated arrival → redirect to space context if campaign has sourceContext space
+- Unauthenticated + public product → lands on tenant storefront (`[tenant]/shop`)
+- Backend needs `recordCampaignView` mutation + `getCampaignViews` query (Track 4)
+
+**Copy Link / context menu:**
+- Admin list views (campaigns, products) → kebab menu includes "Copy Link"
+- Campaign/product cards → "Copy Link" button
+- Link format: `/[tenant]/shop/campaign/[id]` or `/[tenant]/shop/product/[id]`
 
 **Space product assignment:** calls existing `assignProductToSpaces` mutation — admin selects from active hub catalog, not creating new products.
 
