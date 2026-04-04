@@ -250,7 +250,7 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
                     </span>
                   )}
                 </td>
-                <td>{product.assignedSpaces.length} space{product.assignedSpaces.length !== 1 ? "s" : ""}</td>
+                <td>{product.assignedSpaces.length}</td>
                 <td className={styles.table__actions}>
                   <button
                     type="button"
