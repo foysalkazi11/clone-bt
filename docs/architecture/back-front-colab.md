@@ -258,6 +258,8 @@ Then `npx tsc && npm run deploy:dev`.
 
 **`ProductStatus` enum** — `INACTIVE` was added as a 4th value. Backend needs to add it to AppSync schema and Mongoose enum: `DRAFT | ACTIVE | INACTIVE | ARCHIVED`. Semantics: DRAFT = unpublished, ACTIVE = live, INACTIVE = temporarily hidden (admin-reversible), ARCHIVED = retired. `SOLD_OUT` is a derived display state computed from variant inventory — not stored.
 
+**`UpdateProductInput` schema gap (found in testing 2026-04-04):** The frontend strips `tenantId` and `status` from update calls since `UpdateProductInput` rejects them. Backend needs to add `status` and `images` fields to `UpdateProductInput` so admins can change product status via the form and upload images on edit. Until then, status changes use the list's Deactivate/Reactivate buttons (separate `updateProduct` call with only `{ status }`), and image edits require a new create.
+
 ---
 
 ### Backend Status

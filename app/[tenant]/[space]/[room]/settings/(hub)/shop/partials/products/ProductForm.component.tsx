@@ -122,9 +122,12 @@ export const ProductForm = ({
         imageUrl = productImage;
       }
 
+      const images = imageUrl ? [imageUrl] : input.images;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { tenantId: _t, status: _s, ...updateFields } = input;
       const saved = isEdit
-        ? await updateProduct(product!._id, { ...input, images: imageUrl ? [imageUrl] : input.images })
-        : await createProduct({ ...input, images: imageUrl ? [imageUrl] : [] });
+        ? await updateProduct(product!._id, { ...updateFields, images })
+        : await createProduct({ ...input, images });
       onSave(saved);
     } catch (err) {
       setServerError(err instanceof Error ? err.message : "Save failed");
