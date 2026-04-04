@@ -120,7 +120,8 @@ export const ProductForm = ({
       let imageUrl: string | undefined;
       if (productImage instanceof File) {
         const uploaded = await uploadImageByPath(productImage, "products");
-        imageUrl = uploaded?.file_url;
+        // uploadImageByPath returns response.data — API wraps in { data: { file_url } }
+        imageUrl = uploaded?.data?.file_url ?? uploaded?.file_url;
       } else if (typeof productImage === "string") {
         imageUrl = productImage;
       }
