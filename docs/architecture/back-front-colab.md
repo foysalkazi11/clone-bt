@@ -251,6 +251,7 @@ Then `npx tsc && npm run deploy:dev`.
 - Admin ops: no directive (Lambda default)
 - Public/storefront ops: `@aws_api_key`
 - Do NOT add `@aws_cognito_user_pools` — it's not a configured auth mode (see `back-front-kt.md`)
+- **`@aws_api_key` on types is exclusive** — it tells AppSync "only API_KEY requests can access these fields", which locks out Lambda-auth admin queries. Never add `@aws_api_key` to shared types (Product, ProductVariant, ShopCampaign, etc.). Only add it to specific query/mutation operations that need public access.
 
 **Price validation:** `createOrder` validates all product prices server-side against MongoDB. Client-submitted prices are ignored for `product` type items.
 
@@ -327,14 +328,14 @@ type Product {
 | `updateProduct` | 2 | ✅ Live (dev) |
 | `archiveProduct` | 2 | ✅ Live (dev) |
 | `assignProductToSpaces` | 2 | ✅ Live (dev) |
-| `getHubProducts` | 2 | 🔴 VTL envelope bug — returning bare array, must return `{ data: result }` |
+| `getHubProducts` | 2 | ✅ Live (prod) |
 | `getSpaceProducts` | 2 | ✅ Live (dev) |
 | `getProductVariantPrice` | 2 | ✅ Live (dev) |
 | `createCampaign` | 2 | ✅ Live (dev) |
 | `updateCampaign` | 2 | ✅ Live (dev) |
 | `deleteCampaign` | 2 | ✅ Live (dev) |
 | `publishCampaign` | 2 | ✅ Live (dev) |
-| `getHubCampaigns` | 2 | 🔴 VTL envelope bug — returning bare array, must return `{ data: result }` |
+| `getHubCampaigns` | 2 | ✅ Live (prod) |
 | `getSpaceCampaigns` | 2 | ✅ Live (dev) |
 | `getHubOrders` | 2 | ✅ Live (dev) |
 | `getOrderDetail` | 2 | ✅ Live (dev) |

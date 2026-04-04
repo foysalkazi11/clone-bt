@@ -246,6 +246,8 @@ yarn storybook       # Storybook dev server (port 6006)
 
 **Apollo batching + auth:** Apollo batches simultaneous queries into one HTTP request. If any field in the batch has a stricter auth directive, AppSync rejects the entire batch. When debugging "Not Authorized" on a new query, check `errors[].path` in the Network response — the failing field may be a different query in the same batch.
 
+**`@aws_api_key` on types is exclusive:** Adding `@aws_api_key` to a GraphQL *type* (not a query/mutation) tells AppSync that only API_KEY requests can access those fields — it locks out Lambda-auth admin queries for every field on that type. Never add `@aws_api_key` to shared types (Product, ShopCampaign, etc.). Only add it to the specific query/mutation operations that need public access.
+
 **Enum casing:** AppSync schema enums are UPPERCASE (`ACTIVE`, `DRAFT`, `SELF`, `PRINTIFY`). Frontend forms must `.toUpperCase()` enum values before submitting. Stale lowercase data in MongoDB requires a migration script.
 
 **BigtopaAdministration Lambda guard:** New read-only admin queries need an early-dispatch block before the JWT + tenant_id header guards. Mutations must still go through the full JWT check.
