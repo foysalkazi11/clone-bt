@@ -260,6 +260,59 @@ Then `npx tsc && npm run deploy:dev`.
 
 **`UpdateProductInput` schema gap (found in testing 2026-04-04):** The frontend strips `tenantId` and `status` from update calls since `UpdateProductInput` rejects them. Backend needs to add `status` and `images` fields to `UpdateProductInput` so admins can change product status via the form and upload images on edit. Until then, status changes use the list's Deactivate/Reactivate buttons (separate `updateProduct` call with only `{ status }`), and image edits require a new create.
 
+```graphql
+# Add to UpdateProductInput:
+input UpdateProductInput {
+  # existing fields...
+  status: ProductStatus        # ← add
+  images: [String]             # ← add
+}
+
+# New mutation — hard delete, DRAFT products only:
+type Mutation {
+  deleteProduct(id: String!): DeletedProduct!
+}
+type DeletedProduct { _id: String! }
+
+# New field on SpaceEvent document:
+type SpaceEvent {
+  # existing fields...
+  shopCampaignIds: [String]    # ← add: campaign IDs shown on event landing page
+}
+
+# New for campaign attribution (Track 4):
+type CampaignView {
+  campaignId: String!
+  userId: String
+  sourceType: String!          # "space" | "room" | "meetup" | "email" | "external"
+  sourceId: String             # spaceId | roomId | meetupId
+  ref: String                  # raw ?ref= param from URL
+  viewedAt: AWSDateTime!
+}
+
+input RecordCampaignViewInput {
+  campaignId: String!
+  userId: String
+  sourceType: String!
+  sourceId: String
+  ref: String
+}
+
+type Mutation {
+  recordCampaignView(input: RecordCampaignViewInput!): CampaignView! @aws_api_key
+}
+
+type Query {
+  getCampaignViews(campaignId: String!): [CampaignView!]!
+}
+
+# campaignCount on product responses — denormalized count of campaigns the product appears in:
+type Product {
+  # existing fields...
+  campaignCount: Int           # ← add to getHubProducts + getSpaceProducts response
+}
+```
+
 ---
 
 ### Backend Status
