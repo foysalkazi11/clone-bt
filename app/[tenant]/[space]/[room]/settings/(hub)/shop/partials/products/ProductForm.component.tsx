@@ -197,17 +197,8 @@ export const ProductForm = ({
             />
           </div>
 
-          {isEdit && (
-            <div className={styles.field}>
-              <label className={styles.label}>Status</label>
-              <select className={styles.select} {...register("status")}>
-                <option value="DRAFT">Draft</option>
-                <option value="ACTIVE">Active</option>
-                <option value="INACTIVE">Inactive</option>
-                <option value="ARCHIVED">Archived</option>
-              </select>
-            </div>
-          )}
+          {/* Status is managed via Publish / Deactivate / Reactivate in the product list.
+              Re-enable this select once backend adds status to UpdateProductInput. */}
         </div>
 
         <div className={styles.field}>

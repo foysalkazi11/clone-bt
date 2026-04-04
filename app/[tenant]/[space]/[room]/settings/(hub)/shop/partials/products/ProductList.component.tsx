@@ -159,6 +159,16 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
                   >
                     Edit
                   </button>
+                  {product.status === "DRAFT" && (
+                    <button
+                      type="button"
+                      className={styles.btnPrimary}
+                      onClick={() => handleSetStatus(product._id, "ACTIVE")}
+                      disabled={updatingStatus}
+                    >
+                      Publish
+                    </button>
+                  )}
                   {product.status === "ACTIVE" && (
                     <button
                       type="button"
