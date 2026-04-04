@@ -19,9 +19,9 @@ const STATUS_LABELS: Record<ProductStatus, string> = {
 
 const STATUS_FILTER_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "", label: "All" },
+  { value: "DRAFT", label: "Draft" },
   { value: "ACTIVE", label: "Active" },
   { value: "INACTIVE", label: "Inactive" },
-  { value: "DRAFT", label: "Draft" },
   { value: "ARCHIVED", label: "Archived" },
 ];
 
