@@ -327,14 +327,14 @@ type Product {
 | `updateProduct` | 2 | ✅ Live (dev) |
 | `archiveProduct` | 2 | ✅ Live (dev) |
 | `assignProductToSpaces` | 2 | ✅ Live (dev) |
-| `getHubProducts` | 2 | ✅ Live (dev) |
+| `getHubProducts` | 2 | 🔴 VTL envelope bug — returning bare array, must return `{ data: result }` |
 | `getSpaceProducts` | 2 | ✅ Live (dev) |
 | `getProductVariantPrice` | 2 | ✅ Live (dev) |
 | `createCampaign` | 2 | ✅ Live (dev) |
 | `updateCampaign` | 2 | ✅ Live (dev) |
 | `deleteCampaign` | 2 | ✅ Live (dev) |
 | `publishCampaign` | 2 | ✅ Live (dev) |
-| `getHubCampaigns` | 2 | ✅ Live (dev) |
+| `getHubCampaigns` | 2 | 🔴 VTL envelope bug — returning bare array, must return `{ data: result }` |
 | `getSpaceCampaigns` | 2 | ✅ Live (dev) |
 | `getHubOrders` | 2 | ✅ Live (dev) |
 | `getOrderDetail` | 2 | ✅ Live (dev) |
