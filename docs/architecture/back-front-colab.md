@@ -258,6 +258,61 @@ Then `npx tsc && npm run deploy:dev`.
 
 **`ProductStatus` enum** — `INACTIVE` was added as a 4th value. Backend needs to add it to AppSync schema and Mongoose enum: `DRAFT | ACTIVE | INACTIVE | ARCHIVED`. Semantics: DRAFT = unpublished, ACTIVE = live, INACTIVE = temporarily hidden (admin-reversible), ARCHIVED = retired. `SOLD_OUT` is a derived display state computed from variant inventory — not stored.
 
+**`UpdateProductInput` schema gap (found in testing 2026-04-04):** The frontend strips `tenantId` and `status` from update calls since `UpdateProductInput` rejects them. Backend needs to add `status` and `images` fields to `UpdateProductInput` so admins can change product status via the form and upload images on edit. Until then, status changes use the list's Deactivate/Reactivate buttons (separate `updateProduct` call with only `{ status }`), and image edits require a new create.
+
+```graphql
+# Add to UpdateProductInput:
+input UpdateProductInput {
+  # existing fields...
+  status: ProductStatus        # ← add
+  images: [String]             # ← add
+}
+
+# New mutation — hard delete, DRAFT products only:
+type Mutation {
+  deleteProduct(id: String!): DeletedProduct!
+}
+type DeletedProduct { _id: String! }
+
+# New field on SpaceEvent document:
+type SpaceEvent {
+  # existing fields...
+  shopCampaignIds: [String]    # ← add: campaign IDs shown on event landing page
+}
+
+# New for campaign attribution (Track 4):
+type CampaignView {
+  campaignId: String!
+  userId: String
+  sourceType: String!          # "space" | "room" | "meetup" | "email" | "external"
+  sourceId: String             # spaceId | roomId | meetupId
+  ref: String                  # raw ?ref= param from URL
+  viewedAt: AWSDateTime!
+}
+
+input RecordCampaignViewInput {
+  campaignId: String!
+  userId: String
+  sourceType: String!
+  sourceId: String
+  ref: String
+}
+
+type Mutation {
+  recordCampaignView(input: RecordCampaignViewInput!): CampaignView! @aws_api_key
+}
+
+type Query {
+  getCampaignViews(campaignId: String!): [CampaignView!]!
+}
+
+# campaignCount on product responses — denormalized count of campaigns the product appears in:
+type Product {
+  # existing fields...
+  campaignCount: Int           # ← add to getHubProducts + getSpaceProducts response
+}
+```
+
 ---
 
 ### Backend Status
@@ -283,17 +338,69 @@ Then `npx tsc && npm run deploy:dev`.
 | `getSpaceCampaigns` | 2 | ✅ Live (dev) |
 | `getHubOrders` | 2 | ✅ Live (dev) |
 | `getOrderDetail` | 2 | ✅ Live (dev) |
-| `registerForEventGlobal` + `donateToEventGlobal` — add `@aws_api_key` | 1 | 🔴 Urgent |
+| `registerForEventGlobal` + `donateToEventGlobal` — `@aws_api_key` | 1 | ✅ Was already live |
+| `getSpaceProducts` — `@aws_api_key` | 2 | ✅ Was already live |
+| `getSpaceCampaigns` — moved to GlobalBigtopaAPIsLambda + `@aws_api_key` | 2 | ✅ Live (prod) |
+| `deleteProduct(id)` — DRAFT-only guard, hard delete, returns `{ _id }` | 2 | ✅ Live (prod) |
+| `event.shopCampaignIds: [String]` — on SpaceEvent type, input, Mongoose schema | 2 | ✅ Live (prod) |
+| `campaignCount: Int` on Product — computed in getHubProducts + getSpaceProducts | 2 | ✅ Live (prod) |
+| `@aws_api_key` on nested types (ProductVariant, CampaignDiscount, CampaignSourceContext, CampaignDeployment) | 2 | ✅ Live (prod) |
+| `UpdateProductInput` — add `status` + `images: [String]` fields | 2 | 🔲 Needed |
+| `getCampaignViews(campaignId)` — returns [{userId, sourceType, sourceId, viewedAt}] | 4 | 🔲 Not started |
+| `recordCampaignView(input: {campaignId, userId, sourceType, sourceId, ref})` — `@aws_api_key` | 4 | 🔲 Not started |
 | `connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder` | 3 | 🔲 Not started |
 
 ---
+
+### Shop Hierarchy (confirmed 2026-04-04)
+
+```
+Tenant (Hub)
+  ├── Full product catalog + admin — app/[tenant]/shop (standalone, outside room layout)
+  │     └── All hub products live here. Admins create/manage all products at this level.
+  └── Space
+        ├── Admin right panel: select active hub products → assign to space store
+        │     Manage space-level campaigns (can also create hub-wide campaigns)
+        ├── Member right panel: space storefront (role-based view toggle, same route)
+        └── Room / Meetup
+              └── Admins pin hub or space campaigns to stream
+                    Campaign rich links shareable anywhere (stream, email, external)
+```
+
+**Campaign scope:**
+- `spaceId: null` = tenant-wide (available everywhere)
+- `spaceId: string` = space-scoped (available in that space + its rooms/meetups)
+- Both levels can be created by admins at the respective level
+
+**Event landing page shop sections:**
+- Tickets tab in event settings has a "Campaign Sections" block below ticket tiers
+- Admin selects one or more campaigns to display inline on the public event page
+- `event.shopCampaignIds: string[]` — MVP: array of campaign IDs on event document (backend needs to add this field)
+- Frontend renders each as a campaign card section on the event landing page
+
+**Campaign attribution:** each campaign has a rich link `/[tenant]/shop/campaign/[id]?ref=[source]`.
+- `ref` = sourceType:sourceId (e.g. `space:abc123`, `email:xyz`, `external`)
+- Authenticated arrival → redirect to space context if campaign has sourceContext space
+- Unauthenticated + public product → lands on tenant storefront (`[tenant]/shop`)
+- Backend needs `recordCampaignView` mutation + `getCampaignViews` query (Track 4)
+
+**Copy Link / context menu:**
+- Admin list views (campaigns, products) → kebab menu includes "Copy Link"
+- Campaign/product cards → "Copy Link" button
+- Link format: `/[tenant]/shop/campaign/[id]` or `/[tenant]/shop/product/[id]`
+
+**Space product assignment:** calls existing `assignProductToSpaces` mutation — admin selects from active hub catalog, not creating new products.
 
 ### Frontend Status
 
 | Item | Status |
 |------|--------|
-| Products tab — list, create, archive | ✅ Done |
+| Products tab — list, create, archive, publish, kebab menu | ✅ Done |
 | Campaigns tab — list, create | ✅ Done |
 | Orders tab — list | ✅ Done |
-| Assign product to spaces UI | 🔲 Not started |
+| Tenant-level shop page (`[tenant]/shop`) | ✅ Done |
+| Space right panel — role-aware storefront + admin toggle | 🔲 In progress |
+| Assign product to spaces UI (space admin panel) | 🔲 In progress |
+| Campaign rich link + attribution view tracking | 🔲 Blocked on backend (recordCampaignView) |
+| Room/meetup campaign pin to stream | 🔲 In progress |
 | PrintifyImport browse UI | 🔲 Blocked on Track 3 backend |

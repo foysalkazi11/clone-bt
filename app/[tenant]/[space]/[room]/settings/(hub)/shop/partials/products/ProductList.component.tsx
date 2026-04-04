@@ -1,6 +1,6 @@
 "use client";
-import React, { useState } from "react";
-import { useHubProducts, useArchiveProduct, useUpdateProduct } from "hooks/api/useShop";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useHubProducts, useArchiveProduct, useUpdateProduct, useDeleteProduct } from "hooks/api/useShop";
 import { useTenant } from "context/Tenant.context";
 import { ProductForm } from "./ProductForm.component";
 import type { Product, ProductStatus } from "types/product.types";
@@ -19,9 +19,9 @@ const STATUS_LABELS: Record<ProductStatus, string> = {
 
 const STATUS_FILTER_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "", label: "All" },
+  { value: "DRAFT", label: "Draft" },
   { value: "ACTIVE", label: "Active" },
   { value: "INACTIVE", label: "Inactive" },
-  { value: "DRAFT", label: "Draft" },
   { value: "ARCHIVED", label: "Archived" },
 ];
 
@@ -29,11 +29,94 @@ const isSoldOut = (product: Product): boolean =>
   product.variants.length > 0 &&
   product.variants.every((v) => !v.isAvailable || (v.inventory !== undefined && v.inventory <= 0));
 
+// ── Kebab menu ────────────────────────────────────────────────────────────────
+interface KebabMenuProps {
+  product: Product;
+  onArchive: () => void;
+  onDelete: () => void;
+  onDuplicate: () => void;
+  archiving: boolean;
+  deleting: boolean;
+}
+
+const KebabMenu = ({ product, onArchive, onDelete, onDuplicate, archiving, deleting }: KebabMenuProps): React.ReactElement => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent): void => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  const handle = (fn: () => void): void => {
+    setOpen(false);
+    fn();
+  };
+
+  return (
+    <div className={styles.kebab} ref={ref}>
+      <button
+        type="button"
+        className={styles.kebab__trigger}
+        aria-label="More actions"
+        onClick={() => setOpen((o) => !o)}
+      >
+        ⋮
+      </button>
+
+      {open && (
+        <div className={styles.kebab__menu} role="menu">
+          <button
+            type="button"
+            className={styles.kebab__item}
+            role="menuitem"
+            onClick={() => handle(onDuplicate)}
+          >
+            Duplicate
+          </button>
+
+          <div className={styles.kebab__divider} />
+
+          {product.status !== "ARCHIVED" && (
+            <button
+              type="button"
+              className={styles.kebab__item}
+              role="menuitem"
+              onClick={() => handle(onArchive)}
+              disabled={archiving}
+            >
+              Archive
+            </button>
+          )}
+
+          {product.status === "DRAFT" && (
+            <button
+              type="button"
+              className={`${styles.kebab__item} ${styles["kebab__item--danger"]}`}
+              role="menuitem"
+              onClick={() => handle(onDelete)}
+              disabled={deleting}
+            >
+              Delete
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ── ProductList ───────────────────────────────────────────────────────────────
 export const ProductList = ({ params }: ProductListProps): React.ReactElement => {
   const { id: tenantId } = useTenant();
   const [statusFilter, setStatusFilter] = useState("");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [creating, setCreating] = useState(false);
+  const [duplicateSource, setDuplicateSource] = useState<Product | null>(null);
 
   const { products, loading, error, refetch } = useHubProducts(
     tenantId,
@@ -41,15 +124,27 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
   );
   const { archiveProduct, loading: archiving } = useArchiveProduct();
   const { updateProduct, loading: updatingStatus } = useUpdateProduct();
+  const { deleteProduct, loading: deleting } = useDeleteProduct();
 
   const formatPrice = (cents: number): string =>
     (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 
-  const handleArchive = async (productId: string): Promise<void> => {
+  const handleArchive = useCallback(async (productId: string): Promise<void> => {
     if (!window.confirm("Archive this product? It will no longer appear in any space shop.")) return;
     await archiveProduct(productId);
     refetch();
-  };
+  }, [archiveProduct, refetch]);
+
+  const handleDelete = useCallback(async (product: Product): Promise<void> => {
+    if (!window.confirm(`Permanently delete "${product.name}"? This cannot be undone.`)) return;
+    await deleteProduct(product._id);
+    refetch();
+  }, [deleteProduct, refetch]);
+
+  const handleDuplicate = useCallback((product: Product): void => {
+    setDuplicateSource(product);
+    setCreating(true);
+  }, []);
 
   const handleSetStatus = async (productId: string, status: "ACTIVE" | "INACTIVE"): Promise<void> => {
     await updateProduct(productId, { status });
@@ -59,18 +154,23 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
   const handleSave = (): void => {
     setEditingProduct(null);
     setCreating(false);
+    setDuplicateSource(null);
     refetch();
   };
 
   if (creating || editingProduct) {
+    // duplicateSource pre-fills the form but creates a new product (no _id)
+    const formProduct = editingProduct ?? (duplicateSource ? { ...duplicateSource, _id: "", name: `${duplicateSource.name} (Copy)` } : undefined);
     return (
       <ProductForm
         tenantId={tenantId}
-        product={editingProduct ?? undefined}
+        product={formProduct?._id ? formProduct : undefined}
+        prefill={formProduct?._id ? undefined : formProduct}
         onSave={handleSave}
         onCancel={() => {
           setCreating(false);
           setEditingProduct(null);
+          setDuplicateSource(null);
         }}
       />
     );
@@ -125,7 +225,8 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
               <th>Base Price</th>
               <th>Variants</th>
               <th>Status</th>
-              <th>Assigned Spaces</th>
+              <th>Spaces</th>
+              <th>Campaigns</th>
               <th></th>
             </tr>
           </thead>
@@ -150,7 +251,8 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
                     </span>
                   )}
                 </td>
-                <td>{product.assignedSpaces.length} space{product.assignedSpaces.length !== 1 ? "s" : ""}</td>
+                <td>{product.assignedSpaces.length}</td>
+                <td>{product.campaignCount ?? 0}</td>
                 <td className={styles.table__actions}>
                   <button
                     type="button"
@@ -159,6 +261,16 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
                   >
                     Edit
                   </button>
+                  {product.status === "DRAFT" && (
+                    <button
+                      type="button"
+                      className={styles.btnPrimary}
+                      onClick={() => handleSetStatus(product._id, "ACTIVE")}
+                      disabled={updatingStatus}
+                    >
+                      Publish
+                    </button>
+                  )}
                   {product.status === "ACTIVE" && (
                     <button
                       type="button"
@@ -179,16 +291,14 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
                       Reactivate
                     </button>
                   )}
-                  {product.status !== "ARCHIVED" && (
-                    <button
-                      type="button"
-                      className={`${styles.actionBtn} ${styles["actionBtn--danger"]}`}
-                      onClick={() => handleArchive(product._id)}
-                      disabled={archiving}
-                    >
-                      Archive
-                    </button>
-                  )}
+                  <KebabMenu
+                    product={product}
+                    onArchive={() => handleArchive(product._id)}
+                    onDelete={() => handleDelete(product)}
+                    onDuplicate={() => handleDuplicate(product)}
+                    archiving={archiving}
+                    deleting={deleting}
+                  />
                 </td>
               </tr>
             ))}

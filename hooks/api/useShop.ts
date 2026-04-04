@@ -7,6 +7,7 @@ import {
   CREATE_PRODUCT,
   UPDATE_PRODUCT,
   ARCHIVE_PRODUCT,
+  DELETE_PRODUCT,
   ASSIGN_PRODUCT_TO_SPACES,
   GET_SPACE_CAMPAIGNS,
   GET_HUB_CAMPAIGNS,
@@ -111,6 +112,22 @@ export const useArchiveProduct = (): {
   );
 
   return { archiveProduct, loading };
+};
+
+export const useDeleteProduct = (): {
+  deleteProduct: (id: string) => Promise<void>;
+  loading: boolean;
+} => {
+  const [deleteProductMutation, { loading }] = useMutation(DELETE_PRODUCT);
+
+  const deleteProduct = useCallback(
+    async (id: string): Promise<void> => {
+      await deleteProductMutation({ variables: { id } });
+    },
+    [deleteProductMutation],
+  );
+
+  return { deleteProduct, loading };
 };
 
 export const useAssignProductToSpaces = (): {

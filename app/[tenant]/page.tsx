@@ -10,6 +10,7 @@ import {
   faSliders,
   faSunBright,
   faUser,
+  faStore,
 } from "@fortawesome/pro-regular-svg-icons";
 import {
   GET_ALL_RECENT_SPACES,
@@ -520,10 +521,16 @@ const LinkButtons = () => {
           href={navigation.toTenant(routes.hub)}
           btnText="Spaces Hub"
           icon={<Icon className="mr-2" icon={faBtHub} size={20} />}
-          // counter={mySpaceCount?.getMySpacesCount}
           isMobile={isMd}
         />
       )}
+
+      <LinkBtn
+        href={navigation.toTenant("shop")}
+        btnText="Store"
+        icon={<Icon className="mr-2" icon={faStore} size={18} />}
+        isMobile={isMd}
+      />
 
       {/* <LinkBtn
         counter={mySpaceCount?.getMySpacesCount}
