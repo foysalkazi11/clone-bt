@@ -137,6 +137,14 @@ export const ARCHIVE_PRODUCT = gql(`
   }
 `);
 
+export const DELETE_PRODUCT = gql(`
+  mutation DeleteProduct($id: String!) {
+    deleteProduct(id: $id) {
+      _id
+    }
+  }
+`);
+
 export const ASSIGN_PRODUCT_TO_SPACES = gql(`
   mutation AssignProductToSpaces($productId: String!, $spaceIds: [String!]!) {
     assignProductToSpaces(productId: $productId, spaceIds: $spaceIds) {

@@ -37,6 +37,7 @@ export type ProductFormData = z.infer<typeof schema>;
 interface ProductFormProps {
   tenantId: string;
   product?: Product;           // undefined = create mode
+  prefill?: Partial<Product>;  // pre-populate create form (duplicate)
   onSave: (product: Product) => void;
   onCancel: () => void;
 }
@@ -46,28 +47,30 @@ interface ProductFormProps {
 export const ProductForm = ({
   tenantId,
   product,
+  prefill,
   onSave,
   onCancel,
 }: ProductFormProps): React.ReactElement => {
   const isEdit = !!product;
+  const source = product ?? prefill;
   const { createProduct, loading: creating } = useCreateProduct();
   const { updateProduct, loading: updating } = useUpdateProduct();
   const [serverError, setServerError] = useState<string | null>(null);
   const [productImage, setProductImage] = useState<File | string | null>(
-    product?.images?.[0] ?? null,
+    source?.images?.[0] ?? null,
   );
 
   const methods = useForm<ProductFormData>({
     resolver: zodResolver(schema),
-    defaultValues: product
+    defaultValues: source
       ? {
-          name: product.name,
-          description: product.description ?? "",
-          fulfillmentType: product.fulfillmentType,
-          status: product.status,
-          basePrice: product.basePrice / 100,
-          category: product.category ?? "",
-          variants: product.variants.map((v) => ({
+          name: source.name ?? "",
+          description: source.description ?? "",
+          fulfillmentType: source.fulfillmentType ?? "SELF",
+          status: source.status,
+          basePrice: source.basePrice ? source.basePrice / 100 : 0,
+          category: source.category ?? "",
+          variants: (source.variants ?? []).map((v) => ({
             label: v.label,
             priceDisplay: v.price / 100,
             inventory: v.inventory,
@@ -104,7 +107,7 @@ export const ProductForm = ({
       category: data.category || undefined,
       images: [],
       variants: data.variants.map((v, i) => ({
-        id: product?.variants[i]?.id ?? crypto.randomUUID(),
+        id: isEdit ? (product!.variants[i]?.id ?? crypto.randomUUID()) : crypto.randomUUID(),
         label: v.label,
         price: Math.round(v.priceDisplay * 100),
         inventory: v.inventory,
