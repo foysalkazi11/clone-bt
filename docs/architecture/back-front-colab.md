@@ -286,16 +286,42 @@ Then `npx tsc && npm run deploy:dev`.
 | `getHubOrders` | 2 | ✅ Live (dev) |
 | `getOrderDetail` | 2 | ✅ Live (dev) |
 | `registerForEventGlobal` + `donateToEventGlobal` — add `@aws_api_key` | 1 | 🔴 Urgent |
+| `getSpaceProducts` — add `@aws_api_key` (public storefront query, currently Lambda-auth only → 401 in right panel) | 2 | 🔴 Urgent |
+| `getSpaceCampaigns` — add `@aws_api_key` (same reason, needed for space storefront) | 2 | 🔴 Urgent |
+| `getCampaignViews(campaignId)` — new query: who viewed a campaign and from where (sourceContext: space/room/meetup + userId) | 4 | 🔲 Not started |
+| `recordCampaignView(input)` — new mutation: log a view event (campaignId, userId, sourceType, sourceId, referrer) | 4 | 🔲 Not started |
 | `connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder` | 3 | 🔲 Not started |
 
 ---
+
+### Shop Hierarchy (confirmed 2026-04-04)
+
+```
+Tenant (Hub)
+  └── Full product catalog + admin (app/[tenant]/shop — standalone page outside room layout)
+        └── Space
+              ├── Admin: select active hub products → assign to space store; manage space campaigns
+              ├── Member: space storefront (right panel) — role-based view toggle
+              └── Room / Meetup
+                    └── Pin hub or space campaigns to stream; campaign rich links shareable anywhere
+```
+
+**Campaign attribution:** each campaign has a rich link `/[tenant]/shop/campaign/[id]?ref=[deploymentId]`.
+Backend needs `recordCampaignView` mutation (campaignId, userId, sourceType, sourceId) + `getCampaignViews` query.
+Frontend fires view event on campaign page load and tracks `ref` param to attribute source.
+
+**Space product assignment:** calls existing `assignProductToSpaces` mutation — admin selects from active hub catalog, not creating new products.
 
 ### Frontend Status
 
 | Item | Status |
 |------|--------|
-| Products tab — list, create, archive | ✅ Done |
+| Products tab — list, create, archive, publish, kebab menu | ✅ Done |
 | Campaigns tab — list, create | ✅ Done |
 | Orders tab — list | ✅ Done |
-| Assign product to spaces UI | 🔲 Not started |
+| Tenant-level shop page (`[tenant]/shop`) | 🔲 In progress |
+| Space right panel — role-aware storefront + admin toggle | 🔲 In progress |
+| Assign product to spaces UI (space admin panel) | 🔲 In progress |
+| Campaign rich link + attribution view tracking | 🔲 Blocked on backend (recordCampaignView) |
+| Room/meetup campaign pin to stream | 🔲 In progress |
 | PrintifyImport browse UI | 🔲 Blocked on Track 3 backend |
