@@ -1,0 +1,261 @@
+"use client";
+import React, { useState } from "react";
+import { useForm, FormProvider } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useCreateProduct, useUpdateProduct } from "hooks/api/useShop";
+import { ProductVariants } from "./ProductVariants.component";
+import ImageUpload from "partials/organism/Upload/ImageUpload/ImageUpload.component";
+import { uploadImageByPath } from "utils/image/uploadImage";
+import type { Product, ProductFulfillmentType } from "types/product.types";
+import styles from "../../shop.module.scss";
+
+// ── Schema ────────────────────────────────────────────────────
+
+const variantSchema = z.object({
+  label: z.string().min(1, "Label required"),
+  priceDisplay: z.number().min(0, "Price must be 0 or more"), // dollars for UX, cents sent to API
+  inventory: z.number().int().min(0).optional(),
+  sku: z.string().optional(),
+  isAvailable: z.boolean().default(true),
+});
+
+const schema = z.object({
+  name: z.string().min(1, "Name required"),
+  description: z.string().optional(),
+  fulfillmentType: z.enum(["SELF", "PRINTIFY", "DIGITAL"]),
+  status: z.enum(["DRAFT", "ACTIVE", "INACTIVE", "ARCHIVED"]).optional(),
+  pickupAvailable: z.boolean().default(false),
+  basePrice: z.number().min(0, "Price must be 0 or more"), // dollars for UX
+  category: z.string().optional(),
+  variants: z.array(variantSchema).min(1, "Add at least one variant"),
+});
+
+export type ProductFormData = z.infer<typeof schema>;
+
+// ── Props ─────────────────────────────────────────────────────
+
+interface ProductFormProps {
+  tenantId: string;
+  product?: Product;           // undefined = create mode
+  prefill?: Partial<Product>;  // pre-populate create form (duplicate)
+  onSave: (product: Product) => void;
+  onCancel: () => void;
+}
+
+// ── Component ─────────────────────────────────────────────────
+
+export const ProductForm = ({
+  tenantId,
+  product,
+  prefill,
+  onSave,
+  onCancel,
+}: ProductFormProps): React.ReactElement => {
+  const isEdit = !!product;
+  const source = product ?? prefill;
+  const { createProduct, loading: creating } = useCreateProduct();
+  const { updateProduct, loading: updating } = useUpdateProduct();
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [productImage, setProductImage] = useState<File | string | null>(
+    source?.images?.[0] ?? null,
+  );
+
+  const methods = useForm<ProductFormData>({
+    resolver: zodResolver(schema),
+    defaultValues: source
+      ? {
+          name: source.name ?? "",
+          description: source.description ?? "",
+          fulfillmentType: source.fulfillmentType ?? "SELF",
+          status: source.status,
+          pickupAvailable: source.pickupAvailable ?? false,
+          basePrice: source.basePrice ? source.basePrice / 100 : 0,
+          category: source.category ?? "",
+          variants: (source.variants ?? []).map((v) => ({
+            label: v.label,
+            priceDisplay: v.price / 100,
+            inventory: v.inventory,
+            sku: v.sku ?? "",
+            isAvailable: v.isAvailable,
+          })),
+        }
+      : {
+          name: "",
+          description: "",
+          fulfillmentType: "SELF" as ProductFulfillmentType,
+          basePrice: 0,
+          category: "",
+          variants: [{ label: "", priceDisplay: 0, inventory: undefined, sku: "", isAvailable: true }],
+        },
+  });
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = methods;
+
+  const watchedFulfillmentType = watch("fulfillmentType");
+
+  const onSubmit = async (data: ProductFormData): Promise<void> => {
+    setServerError(null);
+    // Convert display dollars → cents for API
+    const input = {
+      tenantId,
+      name: data.name,
+      description: data.description || undefined,
+      fulfillmentType: data.fulfillmentType,
+      status: isEdit ? data.status : "DRAFT",
+      pickupAvailable: data.fulfillmentType === "SELF" ? data.pickupAvailable : false,
+      basePrice: Math.round(data.basePrice * 100),
+      category: data.category || undefined,
+      images: [],
+      variants: data.variants.map((v, i) => ({
+        id: isEdit ? (product!.variants[i]?.id ?? crypto.randomUUID()) : crypto.randomUUID(),
+        label: v.label,
+        price: Math.round(v.priceDisplay * 100),
+        inventory: v.inventory,
+        sku: v.sku || undefined,
+        isAvailable: v.isAvailable,
+      })),
+    };
+
+    try {
+      let imageUrl: string | undefined;
+      if (productImage instanceof File) {
+        // Use product _id (edit) or a fresh UUID (create) so each product gets a unique S3 key.
+        // Without a unique subfolder, every upload lands at the same path and overwrites the last.
+        const uploadPath = `products/${product?._id ?? crypto.randomUUID()}`;
+        const uploaded = await uploadImageByPath(productImage, uploadPath);
+        // uploadImageByPath returns response.data — API returns { data: { image: url } }
+        imageUrl = uploaded?.data?.image ?? uploaded?.data?.file_url ?? uploaded?.image ?? uploaded?.file_url;
+      } else if (typeof productImage === "string") {
+        imageUrl = productImage;
+      }
+
+      // On create: use uploaded URL or empty array
+      // On edit: use uploaded URL, or keep existing images if no new image selected
+      const images = imageUrl
+        ? [imageUrl]
+        : isEdit
+          ? (product!.images ?? [])
+          : [];
+
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { tenantId: _t, status: _s, ...updateFields } = input;
+      const saved = isEdit
+        ? await updateProduct(product!._id, { ...updateFields, images })
+        : await createProduct({ ...input, images });
+      onSave(saved);
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : "Save failed");
+    }
+  };
+
+  const loading = creating || updating;
+
+  return (
+    <FormProvider {...methods}>
+      <form onSubmit={handleSubmit(onSubmit)} className={styles.form} noValidate>
+        <h2 className={styles.form__title}>
+          {isEdit ? "Edit Product" : "New Product"}
+        </h2>
+
+        <div className={styles.field}>
+          <label className={styles.label}>Product Name</label>
+          <input
+            type="text"
+            className={`${styles.input}${errors.name ? ` ${styles["input--error"]}` : ""}`}
+            {...register("name")}
+          />
+          {errors.name && <span className={styles.fieldError}>{errors.name.message}</span>}
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label}>Description</label>
+          <textarea
+            rows={3}
+            className={styles.textarea}
+            {...register("description")}
+          />
+        </div>
+
+        <div className={styles["field--row"]}>
+          <div className={styles.field}>
+            <label className={styles.label}>Fulfillment Type</label>
+            <select className={styles.select} {...register("fulfillmentType")}>
+              <option value="SELF">Self-fulfilled (ship yourself)</option>
+              <option value="DIGITAL">Digital download</option>
+              <option value="PRINTIFY">Print-on-demand (Printify)</option>
+            </select>
+            {watchedFulfillmentType === "SELF" && (
+              <label className={styles.checkboxLabel}>
+                <input type="checkbox" {...register("pickupAvailable")} />
+                Allow event pickup (buyer can choose pickup or shipping at checkout)
+              </label>
+            )}
+          </div>
+
+          <div className={styles.field}>
+            <label className={styles.label}>Base Price ($)</label>
+            <input
+              type="number"
+              min={0}
+              step={0.01}
+              placeholder="0.00"
+              className={`${styles.input}${errors.basePrice ? ` ${styles["input--error"]}` : ""}`}
+              {...register("basePrice", { valueAsNumber: true })}
+            />
+            {errors.basePrice && (
+              <span className={styles.fieldError}>{errors.basePrice.message}</span>
+            )}
+          </div>
+
+          <div className={styles.field}>
+            <label className={styles.label}>Category</label>
+            <input
+              type="text"
+              placeholder="e.g. Apparel"
+              className={styles.input}
+              {...register("category")}
+            />
+          </div>
+
+          {/* Status is managed via Publish / Deactivate / Reactivate in the product list.
+              Re-enable this select once backend adds status to UpdateProductInput. */}
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label}>Product Image</label>
+          <ImageUpload
+            existingImage={productImage}
+            onImageChange={setProductImage}
+          />
+        </div>
+
+        <ProductVariants />
+
+        {errors.variants?.root && (
+          <span className={styles.fieldError}>{errors.variants.root.message}</span>
+        )}
+        {serverError && <div className={styles.error}>{serverError}</div>}
+
+        <div className={styles.form__actions}>
+          <button
+            type="button"
+            className={styles.btnOutline}
+            onClick={onCancel}
+            disabled={loading}
+          >
+            Cancel
+          </button>
+          <button type="submit" className={styles.btnPrimary} disabled={loading}>
+            {loading ? "Saving..." : isEdit ? "Save Changes" : "Create Product"}
+          </button>
+        </div>
+      </form>
+    </FormProvider>
+  );
+};

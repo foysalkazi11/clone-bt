@@ -5,6 +5,7 @@ import { getClient } from "library/apollo/server";
 import { SpaceQuery } from "@type/graphql";
 import { ApolloQueryResult, useQuery } from "@apollo/client";
 import StreamLayout from "./wrapper";
+import FitProvider from "context/Fit.context";
 import PanelProvider from "context/Panel.context";
 import styles from "./layout.module.scss";
 import React from "react";
@@ -63,6 +64,7 @@ async function SpaceLayout(props: SpaceLayoutProps) {
   }
   return (
     <SpaceProvider params={resolvedParams as Params} data={data ?? HomeSpace}>
+      <FitProvider>
       <RoomProvider space={space}>
         <PanelProvider>
           {/* <MeetupContextProvider> */}
@@ -73,6 +75,7 @@ async function SpaceLayout(props: SpaceLayoutProps) {
           {/* </MeetupContextProvider> */}
         </PanelProvider>
       </RoomProvider>
+      </FitProvider>
     </SpaceProvider>
   );
 }

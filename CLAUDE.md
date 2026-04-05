@@ -232,6 +232,28 @@ yarn storybook       # Storybook dev server (port 6006)
 - Subscriptions for all real-time features
 - Optimistic updates for UX-critical mutations
 - Server-side fetching in layouts (see `app/[tenant]/[space]/[room]/layout.tsx` pattern)
+- New GraphQL operations not yet in codegen: use `import gql from "graphql-tag"` (not `import { gql } from "@type/gql"` — that returns `unknown` for unregistered ops)
+
+### AppSync + Lambda — Critical Patterns (learned the hard way)
+
+**VTL response envelope:** All Lambda functions MUST return `{ data: result }`. The AppSync VTL response template unwraps `.data` — returning values directly produces null at the AppSync layer regardless of what the Lambda returns. "Cannot return null for non-nullable type" almost always means the Lambda returned without the `{ data }` wrapper, NOT that the resolver is broken.
+
+**Auth architecture — do not change:**
+- Default auth: `AWS_LAMBDA` (always-authorized Lambda authorizer)
+- Additional mode: `API_KEY` only (public/storefront/webhook)
+- NO `AMAZON_COGNITO_USER_POOLS` in `additionalAuthorizationModes`
+- Apollo client sends Cognito JWTs → AppSync finds no USER_POOLS mode → falls through to Lambda authorizer → passes. This is intentional. Adding Cognito as an additional mode breaks this fallthrough.
+
+**Apollo batching + auth:** Apollo batches simultaneous queries into one HTTP request. If any field in the batch has a stricter auth directive, AppSync rejects the entire batch. When debugging "Not Authorized" on a new query, check `errors[].path` in the Network response — the failing field may be a different query in the same batch.
+
+**`@aws_api_key` on types — when to add and when not to:**
+- **Safe:** Add `@aws_api_key` (alongside `@aws_lambda`) on types returned *only* by `@aws_api_key` operations — e.g. `OrderResult`, `ConfirmOrderResult`, `SpaceEvent`. Without it, API_KEY requests can invoke the mutation but cannot read fields on the returned type ("Not Authorized to access X on type Y").
+- **Do NOT add:** Types returned by *both* Lambda-auth admin queries AND public API_KEY queries — e.g. `Product`, `ShopCampaign`. Adding `@aws_api_key` to these locks out Lambda-auth admin reads.
+- **Rule:** if a type is only ever returned through public endpoints → add both directives. If admin endpoints also return it → annotate only the query/mutation operation, not the type.
+
+**Enum casing:** AppSync schema enums are UPPERCASE (`ACTIVE`, `DRAFT`, `SELF`, `PRINTIFY`). Frontend forms must `.toUpperCase()` enum values before submitting. Stale lowercase data in MongoDB requires a migration script.
+
+**BigtopaAdministration Lambda guard:** New read-only admin queries need an early-dispatch block before the JWT + tenant_id header guards. Mutations must still go through the full JWT check.
 
 ### Testing
 - Vitest for unit tests

@@ -16,8 +16,8 @@ Copy between repos after each update. Do not maintain two independent versions.
 ## RSVP System
 
 **Added:** 2026-03-30
-**Frontend branch:** dev (commit df44265f)
-**Backend deployed:** master (2026-03-30)
+**Frontend branch:** dev
+**Backend branch:** (pending)
 
 ### Architecture Decisions
 
@@ -45,11 +45,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 
 ### Backend Asks (Frontend → Backend)
 
-#### [✅ DONE] RSVPForm CRUD
-
-Deployed to master 2026-03-30. All CRUD operations live:
-- `createRSVPForm`, `updateRSVPForm`, `deleteRSVPForm`
-- `getRSVPForms(spaceId)`, `getRSVPForm(formId)`
+#### [OPEN] RSVPForm CRUD
 
 The existing `getEventRSVPs` / `updateEventRSVP` only handles responses. Need the form object itself.
 
@@ -113,10 +109,9 @@ type Query {
 }
 ```
 
-#### [✅ DONE] RSVPResponse schema update
+#### [OPEN] RSVPResponse schema update
 
-`getEventRSVPs` now accepts `formId` OR `eventId` (backwards compatible).
-`updateEventRSVP` auto-increments `RSVPForm.responseCount` when `formId` is provided.
+Current `updateEventRSVP` is scoped to `eventId`. Needs to accept `formId` instead so responses link to RSVPForm not just SpaceEvent.
 
 ```graphql
 # Update existing mutation:
@@ -144,16 +139,17 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 
 | Component | Status |
 |-----------|--------|
-| GraphQL operations (getRSVPForms, createRSVPForm, etc.) | ✅ Done (event.graphql.ts) |
-| `useRSVP` hook | ✅ Done (hooks/api/useRSVP.ts) |
-| RSVPTracker panel (library menu → right panel) | ✅ Done — route: /[room]/rsvp |
-| RSVPCard (pinned above chat alongside meetup banner) | ✅ Done |
-| RSVPCard in EventFocusPanel | ✅ Done — renders from pinned RSVP forms |
-| Create RSVP form (admin) | ✅ Done (RSVPCreateForm.tsx) |
-| Full RSVP panel (details + respondent list) | ✅ Done (RSVPDetailPanel.tsx) |
-| RSVPCard on landing page | ⏳ Not started — needs design decision |
+| GraphQL operations (getRSVPForms, createRSVPForm, etc.) | ⏳ Pending backend |
+| `useRSVP` hook | ⏳ Pending backend |
+| RSVPTracker panel (library menu → right panel) | ⏳ Not started |
+| RSVPCard (pinned above chat) | ⏳ Not started |
+| RSVPCard in EventFocusPanel | ⏳ Not started |
+| RSVPCard on landing page | ⏳ Not started |
+| Create RSVP form (admin) | ⏳ Not started |
+| Full RSVP panel (details + list) | ⏳ Not started |
 
-**Ready to test** — backend and frontend both deployed. Need E2E test with real space.
+**Blocked on:** `createRSVPForm` mutation + `getRSVPForms` query from backend.
+Frontend can build UI shells and mock data in parallel, but cannot go live until backend lands.
 
 ---
 
@@ -161,13 +157,14 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 
 | Item | Status |
 |------|--------|
-| `getEventRSVPs(formId or eventId)` | ✅ Live — backwards compatible |
-| `updateEventRSVP` (auto-increments responseCount) | ✅ Live |
-| `createRSVPForm` | ✅ Live (master 2026-03-30) |
-| `getRSVPForms(spaceId)` | ✅ Live |
-| `getRSVPForm(formId)` | ✅ Live |
-| `updateRSVPForm` | ✅ Live |
-| `deleteRSVPForm` | ✅ Live |
+| `getEventRSVPs(eventId)` | ✅ Live (prod) |
+| `updateEventRSVP` | ✅ Live (prod) |
+| `createRSVPForm` | ⏳ Not started |
+| `getRSVPForms` | ⏳ Not started |
+| `getRSVPForm` | ⏳ Not started |
+| `updateRSVPForm` | ⏳ Not started |
+| `deleteRSVPForm` | ⏳ Not started |
+| RSVPResponse → formId migration | ⏳ Not started |
 
 ---
 
@@ -183,8 +180,8 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 ### Frontend Status
 | Component | Status |
 |-----------|--------|
-| GraphQL operation `GET_EVENT_ACTIVITY` | ✅ Done (event.graphql.ts) |
-| Activity section in EventFocusPanel | ✅ Done — renders below Recent Posts, hidden until backend returns data |
+| GraphQL operation `GET_EVENT_ACTIVITY` | ⏳ Not started |
+| Activity tab in EventFocusPanel | ⏳ Not started |
 
 ---
 
@@ -211,15 +208,262 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 ### Backend Status
 | Item | Status |
 |------|--------|
-| CDK schema sync (`configJson`) | ⚠️ Required before next CDK deploy |
-| `editASpaceEvent` resolver | ✅ Ready — frontend can now call to persist configJson to MongoDB |
-| `deleteSpaceEvent` resolver | ⏳ Not attached |
+| CDK schema sync (`configJson`) | ✅ Done — in CDK schema, no manual edits needed |
+| `editASpaceEvent` resolver | ✅ Live — accepts configJson, persists to MongoDB |
+| `deleteSpaceEvent` resolver | ✅ Live |
 | `registerForEventGlobal` | ✅ Live |
 | `donateToEventGlobal` | ✅ Live |
 | `getEventRegistrations` | ✅ Live |
 | `getEventDonations` | ✅ Live |
+| `confirmEventAccessGlobal` | ✅ Live — verifies Stripe, persists record, sends SES email |
+| `getASpaceEventGlobal` | ✅ Live — returns configJson + live attendeeCount/totalDonations |
+| `getSpaceEventBySlugGlobal` | ✅ Live |
+
+> Note: Storage is MongoDB, not DynamoDB. All event/attendee/donor data is in MongoDB Atlas (`production_space_messaging`).
+
+---
+
+## Shop Extension
+
+**Added:** 2026-04-04
+**Backend branch:** master (dev deployed)
+
+### ✅ All urgent items resolved (2026-04-04)
+
+`registerForEventGlobal`, `donateToEventGlobal`, `getSpaceProducts`, and `getSpaceCampaigns` all have `@aws_api_key`. No blocking issues remain.
+
+> **Note (2026-04-04):** Do NOT add `@aws_api_key` to type definitions (`type Product`, `type ShopCampaign`, etc.). Directive on the type is exclusive — it locks out Lambda-auth requests, breaking admin queries. Only add `@aws_api_key` to the query/mutation field itself.
+
+---
+
+### Architecture Decisions
+
+**Two Lambdas handle shop operations:**
+- `BigtopaAdministration` — admin ops (Product CRUD, Campaign CRUD, Order queries). Uses Lambda default auth. `tenantId` comes from GraphQL args (not headers) for read queries.
+- `GlobalBigtopaAPIsLambda` — public/checkout ops (`createOrder`, `updateOrderStatus`, `confirmOrderGlobal`, `getSpaceProducts`, `getProductVariantPrice`). Uses `@aws_api_key`.
+
+**Auth directives:**
+- Admin ops: no directive (Lambda default)
+- Public/storefront ops: `@aws_api_key`
+- Do NOT add `@aws_cognito_user_pools` — it's not a configured auth mode (see `back-front-kt.md`)
+
+**Price validation:** `createOrder` validates all product prices server-side against MongoDB. Client-submitted prices are ignored for `product` type items.
+
+**Enum values are UPPERCASE** in both MongoDB and GraphQL: `SELF`, `PRINTIFY`, `DIGITAL`, `DRAFT`, `ACTIVE`, `INACTIVE`, `ARCHIVED`.
+
+**`ProductStatus` enum** — `INACTIVE` was added as a 4th value. Backend needs to add it to AppSync schema and Mongoose enum: `DRAFT | ACTIVE | INACTIVE | ARCHIVED`. Semantics: DRAFT = unpublished, ACTIVE = live, INACTIVE = temporarily hidden (admin-reversible), ARCHIVED = retired. `SOLD_OUT` is a derived display state computed from variant inventory — not stored.
+
+**`UpdateProductInput` schema gap (found in testing 2026-04-04):** The frontend strips `tenantId` and `status` from update calls since `UpdateProductInput` rejects them. Backend needs to add `status` and `images` fields to `UpdateProductInput` so admins can change product status via the form and upload images on edit. Until then, status changes use the list's Deactivate/Reactivate buttons (separate `updateProduct` call with only `{ status }`), and image edits require a new create.
+
+```graphql
+# @aws_api_key on types — rule confirmed in testing (2026-04-04):
+# Types returned ONLY by @aws_api_key operations → safe to add both @aws_lambda @aws_api_key
+# Types returned by BOTH Lambda-auth admin AND public API_KEY ops → do NOT add to type, only to operation
+# OrderResult is only returned by createOrder (@aws_api_key) → safe to annotate the type:
+type OrderResult @aws_lambda @aws_api_key {
+  clientSecret: String
+  paymentIntentId: String
+  orderId: String
+}
+
+# ConfirmOrderResult fix (2026-04-04):
+# Cannot add @aws_api_key to OrderItem — it's also used by getHubOrders (Lambda auth admin).
+# Solution: dedicated ConfirmedOrderItem @aws_api_key type used only by ConfirmOrderResult.
+# Frontend: update ConfirmOrderResult.items type from OrderItem[] → ConfirmedOrderItem[].
+type ConfirmedOrderItem @aws_api_key {
+  type: String!
+  productName: String
+  variantLabel: String
+  fulfillmentType: String
+  quantity: Int!
+  unitPrice: Int!
+  subtotal: Int!
+}
+
+type ConfirmOrderResult @aws_api_key {
+  orderId: String!
+  status: String!
+  fulfillmentStatus: String!
+  items: [ConfirmedOrderItem!]!
+}
+
+# Add to UpdateProductInput:
+input UpdateProductInput {
+  # existing fields...
+  status: ProductStatus        # ← add
+  images: [String]             # ← add
+}
+
+# New mutation — hard delete, DRAFT products only:
+type Mutation {
+  deleteProduct(id: String!): DeletedProduct!
+}
+type DeletedProduct { _id: String! }
+
+# New field on SpaceEvent document:
+type SpaceEvent {
+  # existing fields...
+  shopCampaignIds: [String]    # ← add: campaign IDs shown on event landing page
+}
+
+# New for campaign attribution (Track 4):
+type CampaignView {
+  campaignId: String!
+  userId: String
+  sourceType: String!          # "space" | "room" | "meetup" | "email" | "external"
+  sourceId: String             # spaceId | roomId | meetupId
+  ref: String                  # raw ?ref= param from URL
+  viewedAt: AWSDateTime!
+}
+
+input RecordCampaignViewInput {
+  campaignId: String!
+  userId: String
+  sourceType: String!
+  sourceId: String
+  ref: String
+}
+
+type Mutation {
+  recordCampaignView(input: RecordCampaignViewInput!): CampaignView! @aws_api_key
+}
+
+type Query {
+  getCampaignViews(campaignId: String!): [CampaignView!]!
+}
+
+# campaignCount on product responses — denormalized count of campaigns the product appears in:
+type Product {
+  # existing fields...
+  campaignCount: Int           # ← add to getHubProducts + getSpaceProducts response
+}
+```
+
+---
+
+### Backend Status
+
+| Item | Track | Status |
+|------|-------|--------|
+| `createOrder` | 1 | ✅ Live (dev) |
+| `updateOrderStatus` | 1 | ✅ Live (dev) |
+| `confirmOrderGlobal` | 1 | ✅ Live (dev) |
+| Server-side price validation | 1 | ✅ Live (dev) |
+| `createProduct` | 2 | ✅ Live (dev) |
+| `updateProduct` | 2 | ✅ Live (dev) |
+| `archiveProduct` | 2 | ✅ Live (dev) |
+| `assignProductToSpaces` | 2 | ✅ Live (dev) |
+| `getHubProducts` | 2 | ✅ Live (dev) |
+| `getSpaceProducts` (`@aws_api_key`) | 2 | ✅ Live (dev) |
+| `getProductVariantPrice` | 2 | ✅ Live (dev) |
+| `createCampaign` | 2 | ✅ Live (dev) |
+| `updateCampaign` | 2 | ✅ Live (dev) |
+| `deleteCampaign` | 2 | ✅ Live (dev) |
+| `publishCampaign` | 2 | ✅ Live (dev) |
+| `getHubCampaigns` | 2 | ✅ Live (dev) |
+| `getSpaceCampaigns` (`@aws_api_key`, GlobalLambda) | 2 | ✅ Live (prod 2026-04-04) |
+| `getHubOrders` | 2 | ✅ Live (prod) |
+| `getOrderDetail` | 2 | ✅ Live (prod) |
+| `deleteProduct(id)` — hard delete, DRAFT only, returns `{ _id }` | 2 | ✅ Live (prod 2026-04-04) |
+| `event.shopCampaignIds: [String]` — SpaceEvent document + input | 2 | ✅ Live (prod 2026-04-04) |
+| `campaignCount` on Product — in `getHubProducts` + `getSpaceProducts` | 2 | ✅ Live (prod 2026-04-04) |
+| `UpdateProductInput` — `status` + `images` (were already present) | 2 | ✅ Live (prod) |
+| `pickupAvailable: Boolean` on Product — schema + Mongoose + CreateProductInput + UpdateProductInput + all product query responses | 2 | ✅ Live (prod 2026-04-04) |
+| `getCampaignViews(campaignId)` — returns [{userId, sourceType, sourceId, viewedAt}] | 4 | 🔲 Not started |
+| `recordCampaignView(input: {campaignId, userId, sourceType, sourceId, ref})` — log view on campaign page load | 4 | 🔲 Not started |
+| `connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder` | 3 | 🔲 Not started |
+
+---
+
+### Optional Pickup / Shipping Choice (2026-04-04)
+
+**Use case:** Event organizer sells t-shirts. Attendees pick up at the event; non-attendees or post-event buyers need shipping. Same product, buyer decides at checkout.
+
+**Model:** Add `pickupAvailable: Boolean` to `Product`. Only meaningful for `SELF` fulfillment. Controls whether buyer gets a delivery choice at checkout.
+
+| fulfillmentType | pickupAvailable | Checkout behavior |
+|---|---|---|
+| PRINTIFY | n/a | Always ships |
+| DIGITAL | n/a | Never ships |
+| SELF | false (default) | Shipping required |
+| SELF | true | Buyer chooses: Pick up at event OR Ship to me |
+
+**Checkout step flow:**
+```
+cart → attendee → [delivery choice — if any SELF item in cart]
+     → [shipping form — only if buyer chose "ship to me"]
+     → payment → confirmation
+```
+
+**Backend asks:**
+```graphql
+# Add to Product type and all query responses (getHubProducts, getSpaceProducts):
+type Product {
+  pickupAvailable: Boolean   # default false
+}
+
+# Add to inputs:
+input CreateProductInput {
+  pickupAvailable: Boolean
+}
+input UpdateProductInput {
+  pickupAvailable: Boolean
+}
+```
+
+**Frontend:** `DeliveryStep` component built and wired. `pickupAvailable` stubbed as optional (`?: boolean`) in `Product` type — frontend treats `undefined` as `false` (shipping required) until backend ships the field. Admin checkbox "Allow event pickup" added to `ProductForm` (visible only when fulfillmentType = SELF).
+
+---
+
+### Shop Hierarchy (confirmed 2026-04-04)
+
+```
+Tenant (Hub)
+  ├── Full product catalog + admin — app/[tenant]/shop (standalone, outside room layout)
+  │     └── All hub products live here. Admins create/manage all products at this level.
+  └── Space
+        ├── Admin right panel: select active hub products → assign to space store
+        │     Manage space-level campaigns (can also create hub-wide campaigns)
+        ├── Member right panel: space storefront (role-based view toggle, same route)
+        └── Room / Meetup
+              └── Admins pin hub or space campaigns to stream
+                    Campaign rich links shareable anywhere (stream, email, external)
+```
+
+**Campaign scope:**
+- `spaceId: null` = tenant-wide (available everywhere)
+- `spaceId: string` = space-scoped (available in that space + its rooms/meetups)
+- Both levels can be created by admins at the respective level
+
+**Event landing page shop sections:**
+- Tickets tab in event settings has a "Campaign Sections" block below ticket tiers
+- Admin selects one or more campaigns to display inline on the public event page
+- `event.shopCampaignIds: string[]` — MVP: array of campaign IDs on event document (backend needs to add this field)
+- Frontend renders each as a campaign card section on the event landing page
+
+**Campaign attribution:** each campaign has a rich link `/[tenant]/shop/campaign/[id]?ref=[source]`.
+- `ref` = sourceType:sourceId (e.g. `space:abc123`, `email:xyz`, `external`)
+- Authenticated arrival → redirect to space context if campaign has sourceContext space
+- Unauthenticated + public product → lands on tenant storefront (`[tenant]/shop`)
+- Backend needs `recordCampaignView` mutation + `getCampaignViews` query (Track 4)
+
+**Copy Link / context menu:**
+- Admin list views (campaigns, products) → kebab menu includes "Copy Link"
+- Campaign/product cards → "Copy Link" button
+- Link format: `/[tenant]/shop/campaign/[id]` or `/[tenant]/shop/product/[id]`
+
+**Space product assignment:** calls existing `assignProductToSpaces` mutation — admin selects from active hub catalog, not creating new products.
 
 ### Frontend Status
-| Component | Status |
-|-----------|--------|
-| Wire `editASpaceEvent` with `configJson` | ✅ Done — form save calls `handleEditEvent(id, { configJson, ...fields })` |
+
+| Item | Status |
+|------|--------|
+| Products tab — list, create, archive, publish, kebab menu | ✅ Done |
+| Campaigns tab — list, create | ✅ Done |
+| Orders tab — list | ✅ Done |
+| Tenant-level shop page (`[tenant]/shop`) | ✅ Done |
+| Space right panel — role-aware storefront + admin toggle | 🔲 In progress |
+| Assign product to spaces UI (space admin panel) | 🔲 In progress |
+| Campaign rich link + attribution view tracking | 🔲 Blocked on backend (recordCampaignView) |
+| Room/meetup campaign pin to stream | 🔲 In progress |
+| PrintifyImport browse UI | 🔲 Blocked on Track 3 backend |
