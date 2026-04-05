@@ -14,14 +14,14 @@ interface PrintifyImportProps {
 }
 
 export const PrintifyImport = ({ params: _params }: PrintifyImportProps): React.ReactElement => {
-  const { id: tenantId } = useTenant();
-  const { shops, loading: loadingShops } = useGetPrintifyShops(tenantId);
+  const { id: tenantId, slug: tenantSlug } = useTenant();
+  const { shops, loading: loadingShops } = useGetPrintifyShops(tenantSlug);
 
   const [selectedShopId, setSelectedShopId] = useState<string>("");
   const activeShopId = selectedShopId || shops[0]?.id || "";
 
   const { products: catalog, loading: loadingCatalog, error: catalogError } =
-    useGetPrintifyCatalog(tenantId, activeShopId);
+    useGetPrintifyCatalog(tenantSlug, activeShopId);
 
   const { importProducts, loading: importing } = useImportPrintifyProducts();
 
@@ -43,7 +43,7 @@ export const PrintifyImport = ({ params: _params }: PrintifyImportProps): React.
     setImportError(null);
     setImportResult(null);
     try {
-      const imported = await importProducts(tenantId, [...selected]);
+      const imported = await importProducts(tenantSlug, [...selected]);
       setImportResult({ count: imported.length });
       setSelected(new Set());
     } catch (err) {

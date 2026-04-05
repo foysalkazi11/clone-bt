@@ -10,9 +10,9 @@ interface PrintifyConnectProps {
 }
 
 export const PrintifyConnect = ({ params: _params, onConnected }: PrintifyConnectProps): React.ReactElement => {
-  const { id: tenantId, slug: tenantSlug } = useTenant();
+  const { slug: tenantSlug } = useTenant();
   const { connectPrintify, loading: connecting } = useConnectPrintify();
-  const { shops, loading: loadingShops, refetch: refetchShops } = useGetPrintifyShops(tenantId);
+  const { shops, loading: loadingShops, refetch: refetchShops } = useGetPrintifyShops(tenantSlug);
 
   const [apiKey, setApiKey] = useState("");
   const [shopId, setShopId] = useState("");
