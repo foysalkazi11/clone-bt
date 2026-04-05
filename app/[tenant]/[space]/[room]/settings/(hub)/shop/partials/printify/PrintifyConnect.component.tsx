@@ -10,7 +10,7 @@ interface PrintifyConnectProps {
 }
 
 export const PrintifyConnect = ({ params: _params, onConnected }: PrintifyConnectProps): React.ReactElement => {
-  const { id: tenantId } = useTenant();
+  const { id: tenantId, slug: tenantSlug } = useTenant();
   const { connectPrintify, loading: connecting } = useConnectPrintify();
   const { shops, loading: loadingShops, refetch: refetchShops } = useGetPrintifyShops(tenantId);
 
@@ -25,7 +25,7 @@ export const PrintifyConnect = ({ params: _params, onConnected }: PrintifyConnec
     if (!apiKey.trim() || !shopId.trim()) return;
     setError(null);
     try {
-      await connectPrintify(tenantId, apiKey.trim(), shopId.trim());
+      await connectPrintify(tenantSlug, apiKey.trim(), shopId.trim());
       setApiKey("");
       setShopId("");
       setJustConnected(true);
