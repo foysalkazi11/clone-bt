@@ -427,3 +427,87 @@
   color: var(--foreground-light);
   font-size: 0.95rem;
 }
+
+// ── Campaign landing hero ─────────────────────────────────────────────────────
+
+.campaign__hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+  }
+}
+
+.campaign__heroContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.campaign__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--foreground-dark);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.campaign__desc {
+  font-size: 0.95rem;
+  color: var(--foreground-light);
+  margin: 0;
+  line-height: 1.5;
+  max-width: 40rem;
+}
+
+.campaign__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.campaign__metaItem {
+  font-size: 0.8rem;
+  color: var(--foreground-light);
+}
+
+.campaign__badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  background: var(--color-warning-light);
+  color: var(--color-warning-dark);
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.campaign__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.campaign__shopLink {
+  padding: 0.5rem 1rem;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--foreground-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+}

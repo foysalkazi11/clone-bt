@@ -9,6 +9,7 @@ import {
   ARCHIVE_PRODUCT,
   DELETE_PRODUCT,
   ASSIGN_PRODUCT_TO_SPACES,
+  GET_CAMPAIGN,
   GET_SPACE_CAMPAIGNS,
   GET_HUB_CAMPAIGNS,
   CREATE_CAMPAIGN,
@@ -154,6 +155,24 @@ export const useAssignProductToSpaces = (): {
 };
 
 // --- Campaign hooks ---
+
+export const useGetCampaign = (campaignId: string): {
+  campaign: ShopCampaign | null;
+  loading: boolean;
+  error: string | null;
+} => {
+  const { data, loading, error } = useQuery(GET_CAMPAIGN, {
+    variables: { campaignId },
+    skip: !campaignId,
+    errorPolicy: 'all',
+  });
+
+  return {
+    campaign: (data?.getCampaign ?? null) as ShopCampaign | null,
+    loading,
+    error: error?.message ?? null,
+  };
+};
 
 export const useSpaceCampaigns = (spaceId: string): {
   campaigns: ShopCampaign[];

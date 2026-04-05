@@ -1,6 +1,6 @@
 "use client";
-import React, { useState } from "react";
-import { useHubCampaigns, useDeleteCampaign, usePublishCampaign } from "hooks/api/useShop";
+import React, { useState, useCallback } from "react";
+import { useHubCampaigns, useDeleteCampaign, usePublishCampaign, useGetCampaignViews } from "hooks/api/useShop";
 import { useTenant } from "context/Tenant.context";
 import { CampaignForm } from "./CampaignForm.component";
 import type { ShopCampaign } from "types/product.types";
@@ -10,6 +10,13 @@ interface CampaignListProps {
   params: Params;
 }
 
+// Inline view count — one query per row, acceptable for admin list
+const CampaignViewBadge = ({ campaignId }: { campaignId: string }): React.ReactElement => {
+  const { totalViews, loading } = useGetCampaignViews(campaignId);
+  if (loading) return <span className={styles.badge}>Views: …</span>;
+  return <span className={styles.badge}>{totalViews} view{totalViews !== 1 ? "s" : ""}</span>;
+};
+
 export const CampaignList = ({ params }: CampaignListProps): React.ReactElement => {
   const { id: tenantId } = useTenant();
   const { campaigns, loading, error, refetch } = useHubCampaigns(tenantId);
@@ -17,6 +24,15 @@ export const CampaignList = ({ params }: CampaignListProps): React.ReactElement 
   const { publishCampaign, loading: publishing } = usePublishCampaign();
   const [editing, setEditing] = useState<ShopCampaign | null>(null);
   const [creating, setCreating] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const handleCopyLink = useCallback((campaignId: string): void => {
+    const url = `${window.location.origin}/${params.tenant}/shop/campaign/${campaignId}`;
+    void navigator.clipboard.writeText(url).then(() => {
+      setCopied(campaignId);
+      setTimeout(() => setCopied(null), 2000);
+    });
+  }, [params.tenant]);
 
   const handleDelete = async (id: string): Promise<void> => {
     if (!window.confirm("Delete this campaign? This cannot be undone.")) return;
@@ -100,6 +116,7 @@ export const CampaignList = ({ params }: CampaignListProps): React.ReactElement 
                   <span className={styles.campaignCard__dates}>
                     {formatDateRange(campaign.startDate, campaign.endDate)}
                   </span>
+                  <CampaignViewBadge campaignId={campaign._id} />
                 </div>
 
                 {campaign.description && (
@@ -131,6 +148,15 @@ export const CampaignList = ({ params }: CampaignListProps): React.ReactElement 
                   onClick={() => setEditing(campaign)}
                 >
                   Edit
+                </button>
+
+                <button
+                  type="button"
+                  className={styles.actionBtn}
+                  onClick={() => handleCopyLink(campaign._id)}
+                  title="Copy shareable link"
+                >
+                  {copied === campaign._id ? "Copied!" : "Copy Link"}
                 </button>
 
                 {!campaign.isPublished && campaign.isActive && (

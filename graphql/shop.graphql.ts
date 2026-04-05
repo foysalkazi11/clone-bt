@@ -163,6 +163,36 @@ export const ASSIGN_PRODUCT_TO_SPACES = gql(`
 
 // --- Campaign Queries ---
 
+export const GET_CAMPAIGN = gql(`
+  query GetCampaign($campaignId: String!) {
+    getCampaign(campaignId: $campaignId) {
+      _id
+      tenantId
+      spaceId
+      name
+      description
+      productIds
+      discounts {
+        scope
+        productId
+        type
+        value
+      }
+      startDate
+      endDate
+      isActive
+      isPublished
+      sourceContext {
+        level
+        contextId
+        contextLabel
+      }
+      createdAt
+      updatedAt
+    }
+  }
+`);
+
 export const GET_SPACE_CAMPAIGNS = gql(`
   query GetSpaceCampaigns($spaceId: String!) {
     getSpaceCampaigns(spaceId: $spaceId) {
