@@ -296,9 +296,7 @@ export const useConnectPrintify = (): {
 
   const connectPrintify = useCallback(
     async (tenantId: string, apiKey: string, shopId: string): Promise<{ success: boolean }> => {
-      console.log('[connectPrintify] sending:', { tenantId, shopId });
       const { data } = await connectPrintifyMutation({ variables: { tenantId, apiKey, shopId } });
-      console.log('[connectPrintify] response:', data);
       // Backend returns a scalar (String/Boolean) — truthy = success
       if (!data?.connectPrintify) throw new Error('Failed to connect Printify');
       return { success: true };
