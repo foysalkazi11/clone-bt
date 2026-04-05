@@ -15,6 +15,7 @@ import { Elements } from '@stripe/react-stripe-js';
 import { stripePromise } from 'library/stripe';
 import { useCart } from 'hooks/api/useCart';
 import { useShopCheckout } from 'hooks/api/useShopCheckout';
+import { useTriggerPrintifyOrder } from 'hooks/api/useShop';
 import { CartSummary } from './partials/CartSummary.component';
 import { AttendeeForm, type AttendeeFormData } from './partials/AttendeeForm.component';
 import { ShippingForm } from './partials/ShippingForm.component';
@@ -68,6 +69,7 @@ const BigTopaCheckout = ({
 }: BigTopaCheckoutProps): React.ReactElement | null => {
   const { items, requiresShipping, hasPickupChoice, total, clearCart } = useCart();
   const { initiateCheckout, confirmOrder, loading, error, clearError } = useShopCheckout();
+  const { triggerOrder: triggerPrintifyOrder } = useTriggerPrintifyOrder();
 
   const [step, setStep] = useState<CheckoutStep>('cart');
   const [attendeeData, setAttendeeData] = useState<AttendeeFormData | null>(null);
@@ -192,6 +194,12 @@ const BigTopaCheckout = ({
         items: result.items,
       });
       setStep('confirmation');
+      // Fire-and-forget: submit PRINTIFY items to Printify for production
+      if (items.some((i) => i.fulfillmentType === 'PRINTIFY')) {
+        triggerPrintifyOrder(result.orderId).catch(() => {
+          // Non-fatal — order is confirmed, Printify trigger can be retried by admin
+        });
+      }
     } catch {
       // Payment went through but confirm failed — still show a success screen
       setConfirmedOrder({
@@ -202,6 +210,7 @@ const BigTopaCheckout = ({
           variantLabel: i.variantLabel,
           quantity: i.quantity,
           unitPrice: i.price,
+          subtotal: i.price * i.quantity,
         })),
       });
       setStep('confirmation');

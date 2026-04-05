@@ -17,6 +17,11 @@ import {
   PUBLISH_CAMPAIGN,
   CONNECT_PRINTIFY,
   GET_PRINTIFY_SHOPS,
+  GET_PRINTIFY_CATALOG,
+  IMPORT_PRINTIFY_PRODUCTS,
+  TRIGGER_PRINTIFY_ORDER,
+  RECORD_CAMPAIGN_VIEW,
+  GET_CAMPAIGN_VIEWS,
 } from '@graphql/shop.graphql';
 import type { Product, ShopCampaign } from 'types/product.types';
 
@@ -265,15 +270,16 @@ export const usePublishCampaign = (): {
 // --- Printify hooks ---
 
 export const useConnectPrintify = (): {
-  connectPrintify: (tenantId: string, apiKey: string) => Promise<void>;
+  connectPrintify: (tenantId: string, apiKey: string, shopId: string) => Promise<{ success: boolean; shopName?: string }>;
   loading: boolean;
 } => {
   const [connectPrintifyMutation, { loading }] = useMutation(CONNECT_PRINTIFY);
 
   const connectPrintify = useCallback(
-    async (tenantId: string, apiKey: string): Promise<void> => {
-      const { data } = await connectPrintifyMutation({ variables: { tenantId, apiKey } });
-      if (!data?.connectPrintify) throw new Error('Failed to connect Printify');
+    async (tenantId: string, apiKey: string, shopId: string): Promise<{ success: boolean; shopName?: string }> => {
+      const { data } = await connectPrintifyMutation({ variables: { tenantId, apiKey, shopId } });
+      if (!data?.connectPrintify?.success) throw new Error('Failed to connect Printify');
+      return data.connectPrintify;
     },
     [connectPrintifyMutation],
   );
@@ -284,8 +290,9 @@ export const useConnectPrintify = (): {
 export const useGetPrintifyShops = (tenantId: string): {
   shops: Array<{ id: string; title: string }>;
   loading: boolean;
+  refetch: () => void;
 } => {
-  const { data, loading } = useQuery(GET_PRINTIFY_SHOPS, {
+  const { data, loading, refetch } = useQuery(GET_PRINTIFY_SHOPS, {
     variables: { tenantId },
     skip: !tenantId,
     errorPolicy: 'all',
@@ -294,5 +301,129 @@ export const useGetPrintifyShops = (tenantId: string): {
   return {
     shops: (data?.getPrintifyShops ?? []) as Array<{ id: string; title: string }>,
     loading,
+    refetch,
   };
+};
+
+export interface PrintifyCatalogVariant {
+  id: string;
+  title: string;
+  price: number;   // cents
+  isAvailable: boolean;
+}
+
+export interface PrintifyCatalogProduct {
+  id: string;
+  title: string;
+  images: string[];
+  variants: PrintifyCatalogVariant[];
+}
+
+export const useGetPrintifyCatalog = (
+  tenantId: string,
+  shopId: string,
+  page = 1,
+  limit = 20,
+): {
+  products: PrintifyCatalogProduct[];
+  loading: boolean;
+  error: string | null;
+} => {
+  const { data, loading, error } = useQuery(GET_PRINTIFY_CATALOG, {
+    variables: { tenantId, shopId, page, limit },
+    skip: !tenantId || !shopId,
+    errorPolicy: 'all',
+  });
+
+  return {
+    products: (data?.getPrintifyCatalog ?? []) as PrintifyCatalogProduct[],
+    loading,
+    error: error?.message ?? null,
+  };
+};
+
+export const useImportPrintifyProducts = (): {
+  importProducts: (tenantId: string, printifyProductIds: string[], spaceId?: string) => Promise<Product[]>;
+  loading: boolean;
+} => {
+  const [importMutation, { loading }] = useMutation(IMPORT_PRINTIFY_PRODUCTS);
+
+  const importProducts = useCallback(
+    async (tenantId: string, printifyProductIds: string[], spaceId?: string): Promise<Product[]> => {
+      const { data } = await importMutation({
+        variables: { tenantId, spaceId: spaceId ?? null, printifyProductIds },
+      });
+      if (!data?.importPrintifyProducts) throw new Error('Import failed');
+      return data.importPrintifyProducts as Product[];
+    },
+    [importMutation],
+  );
+
+  return { importProducts, loading };
+};
+
+export const useTriggerPrintifyOrder = (): {
+  triggerOrder: (orderId: string) => Promise<boolean>;
+  loading: boolean;
+} => {
+  const [triggerMutation, { loading }] = useMutation(TRIGGER_PRINTIFY_ORDER);
+
+  const triggerOrder = useCallback(
+    async (orderId: string): Promise<boolean> => {
+      const { data } = await triggerMutation({ variables: { orderId } });
+      return !!data?.triggerPrintifyOrder;
+    },
+    [triggerMutation],
+  );
+
+  return { triggerOrder, loading };
+};
+
+// --- Campaign attribution hooks (Track 4) ---
+
+export interface CampaignViewInput {
+  campaignId: string;
+  userId?: string;
+  sourceType: string;   // "space" | "room" | "meetup" | "email" | "external"
+  sourceId?: string;
+  ref?: string;
+}
+
+export const useRecordCampaignView = (): {
+  recordView: (input: CampaignViewInput) => Promise<void>;
+} => {
+  const [recordMutation] = useMutation(RECORD_CAMPAIGN_VIEW);
+
+  const recordView = useCallback(
+    async (input: CampaignViewInput): Promise<void> => {
+      await recordMutation({ variables: { input } });
+      // Fire-and-forget — errors are silently swallowed (analytics, non-critical)
+    },
+    [recordMutation],
+  );
+
+  return { recordView };
+};
+
+export const useGetCampaignViews = (campaignId: string): {
+  views: Array<{ campaignId: string; userId?: string; sourceType: string; sourceId?: string; ref?: string; viewedAt: string }>;
+  loading: boolean;
+  totalViews: number;
+} => {
+  const { data, loading } = useQuery(GET_CAMPAIGN_VIEWS, {
+    variables: { campaignId },
+    skip: !campaignId,
+    errorPolicy: 'all',
+  });
+
+  const views = (data?.getCampaignViews ?? []) as Array<{
+    campaignId: string;
+    userId?: string;
+    sourceType: string;
+    sourceId?: string;
+    ref?: string;
+    viewedAt: string;
+  }>;
+
+  return { views, loading, totalViews: views.length };
 };

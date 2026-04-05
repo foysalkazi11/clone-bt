@@ -185,6 +185,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
     "CreatePaymentIntent",
     "ConfirmOrderGlobal",        // shop — post-payment order confirmation (GlobalBigtopaAPIsLambda, @aws_api_key)
     "GetSpaceProducts",          // shop storefront — public product listing (@aws_api_key)
+    "RecordCampaignView",        // campaign attribution — public analytics (@aws_api_key)
     "ConfirmEventAccessGlobal",
     "GetASpaceEventGlobal",
     "GetSpaceEventBySlugGlobal",

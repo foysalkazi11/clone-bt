@@ -34,6 +34,7 @@ type CampaignFormData = z.infer<typeof schema>;
 
 interface CampaignFormProps {
   campaign?: ShopCampaign;
+  defaultSpaceId?: string;   // pre-scopes new campaigns to a space (space shop settings)
   onSave: (campaign: ShopCampaign) => void;
   onCancel: () => void;
 }
@@ -42,6 +43,7 @@ interface CampaignFormProps {
 
 export const CampaignForm = ({
   campaign,
+  defaultSpaceId,
   onSave,
   onCancel,
 }: CampaignFormProps): React.ReactElement => {
@@ -85,7 +87,7 @@ export const CampaignForm = ({
           startDate: "",
           endDate: "",
           isActive: true,
-          spaceId: "",
+          spaceId: defaultSpaceId ?? "",
         },
   });
 

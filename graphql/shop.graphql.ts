@@ -460,11 +460,14 @@ export const CONNECT_PRINTIFY = gql(`
 `);
 
 export const IMPORT_PRINTIFY_PRODUCTS = gql(`
-  mutation ImportPrintifyProducts($tenantId: String!, $printifyProductIds: [String!]!) {
-    importPrintifyProducts(tenantId: $tenantId, printifyProductIds: $printifyProductIds) {
+  mutation ImportPrintifyProducts($tenantId: String!, $spaceId: String, $printifyProductIds: [String!]!) {
+    importPrintifyProducts(tenantId: $tenantId, spaceId: $spaceId, printifyProductIds: $printifyProductIds) {
       _id
       name
       fulfillmentType
+      status
+      images
+      basePrice
       variants {
         id
         label
@@ -472,6 +475,12 @@ export const IMPORT_PRINTIFY_PRODUCTS = gql(`
         isAvailable
       }
     }
+  }
+`);
+
+export const TRIGGER_PRINTIFY_ORDER = gql(`
+  mutation TriggerPrintifyOrder($orderId: String!) {
+    triggerPrintifyOrder(orderId: $orderId)
   }
 `);
 
@@ -487,8 +496,8 @@ export const GET_PRINTIFY_SHOPS = gql(`
 `);
 
 export const GET_PRINTIFY_CATALOG = gql(`
-  query GetPrintifyCatalog($tenantId: String!) {
-    getPrintifyCatalog(tenantId: $tenantId) {
+  query GetPrintifyCatalog($tenantId: String!, $shopId: String!, $page: Int, $limit: Int) {
+    getPrintifyCatalog(tenantId: $tenantId, shopId: $shopId, page: $page, limit: $limit) {
       id
       title
       images
@@ -498,6 +507,31 @@ export const GET_PRINTIFY_CATALOG = gql(`
         price
         isAvailable
       }
+    }
+  }
+`);
+
+// --- Campaign Attribution (Track 4) ---
+
+export const RECORD_CAMPAIGN_VIEW = gql(`
+  mutation RecordCampaignView($input: RecordCampaignViewInput!) {
+    recordCampaignView(input: $input) {
+      campaignId
+      sourceType
+      viewedAt
+    }
+  }
+`);
+
+export const GET_CAMPAIGN_VIEWS = gql(`
+  query GetCampaignViews($campaignId: String!) {
+    getCampaignViews(campaignId: $campaignId) {
+      campaignId
+      userId
+      sourceType
+      sourceId
+      ref
+      viewedAt
     }
   }
 `);

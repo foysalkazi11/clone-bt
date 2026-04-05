@@ -13,6 +13,17 @@ Copy between repos after each update. Do not maintain two independent versions.
 
 ---
 
+## 🗂 Backend Priority Queue (updated 2026-04-04)
+
+| Priority | Work | Status |
+|----------|------|--------|
+| 1 | RSVP Form CRUD + formId migration | ✅ All live (prod) |
+| 2 | Track 3 Printify (5 operations) | ✅ All live (prod 2026-04-04) |
+| 3 | Track 4 Campaign attribution (2 operations) | ✅ All live (prod 2026-04-04) |
+| 4 | Event activity feed frontend integration | ⏳ Backend live, frontend pending |
+
+---
+
 ## RSVP System
 
 **Added:** 2026-03-30
@@ -159,12 +170,12 @@ Frontend can build UI shells and mock data in parallel, but cannot go live until
 |------|--------|
 | `getEventRSVPs(eventId)` | ✅ Live (prod) |
 | `updateEventRSVP` | ✅ Live (prod) |
-| `createRSVPForm` | ⏳ Not started |
-| `getRSVPForms` | ⏳ Not started |
-| `getRSVPForm` | ⏳ Not started |
-| `updateRSVPForm` | ⏳ Not started |
-| `deleteRSVPForm` | ⏳ Not started |
-| RSVPResponse → formId migration | ⏳ Not started |
+| `createRSVPForm` | ✅ Live (prod) |
+| `getRSVPForms` | ✅ Live (prod) |
+| `getRSVPForm` | ✅ Live (prod) |
+| `updateRSVPForm` | ✅ Live (prod) |
+| `deleteRSVPForm` | ✅ Live (prod) |
+| RSVPResponse → formId migration | ✅ Live (prod) — `updateEventRSVP` + `getEventRSVPs` accept both `formId` and `eventId` |
 
 ---
 
@@ -369,9 +380,13 @@ type Product {
 | `campaignCount` on Product — in `getHubProducts` + `getSpaceProducts` | 2 | ✅ Live (prod 2026-04-04) |
 | `UpdateProductInput` — `status` + `images` (were already present) | 2 | ✅ Live (prod) |
 | `pickupAvailable: Boolean` on Product — schema + Mongoose + CreateProductInput + UpdateProductInput + all product query responses | 2 | ✅ Live (prod 2026-04-04) |
-| `getCampaignViews(campaignId)` — returns [{userId, sourceType, sourceId, viewedAt}] | 4 | 🔲 Not started |
-| `recordCampaignView(input: {campaignId, userId, sourceType, sourceId, ref})` — log view on campaign page load | 4 | 🔲 Not started |
-| `connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder` | 3 | 🔲 Not started |
+| `getCampaignViews(campaignId)` — admin query, returns all views sorted newest first | 4 | ✅ Live (prod 2026-04-04) |
+| `recordCampaignView(input)` — `@aws_api_key` public mutation, logs to CampaignView collection | 4 | ✅ Live (prod 2026-04-04) |
+| `connectPrintify(tenantId, apiKey, shopId)` — validates key + stores on tenant | 3 | ✅ Live (prod 2026-04-04) |
+| `getPrintifyShops(tenantId)` — list shops from Printify account | 3 | ✅ Live (prod 2026-04-04) |
+| `getPrintifyCatalog(tenantId, shopId, page, limit)` — paged product list from Printify shop | 3 | ✅ Live (prod 2026-04-04) |
+| `importPrintifyProducts(tenantId, spaceId, printifyProductIds)` — creates DRAFT Product records (fulfillmentType=PRINTIFY) | 3 | ✅ Live (prod 2026-04-04) |
+| `triggerPrintifyOrder(orderId)` — submits PRINTIFY line items to Printify, stores printifyOrderId | 3 | ✅ Live (prod 2026-04-04) |
 
 ---
 
@@ -412,6 +427,61 @@ input UpdateProductInput {
 ```
 
 **Frontend:** `DeliveryStep` component built and wired. `pickupAvailable` stubbed as optional (`?: boolean`) in `Product` type — frontend treats `undefined` as `false` (shipping required) until backend ships the field. Admin checkbox "Allow event pickup" added to `ProductForm` (visible only when fulfillmentType = SELF).
+
+---
+
+### Track 3 — Printify Integration (2026-04-04)
+
+**Flow:**
+1. Admin connects Printify account in hub settings → `connectPrintify` stores API key + shopId on tenant
+2. Admin browses Printify catalog → `getPrintifyCatalog` returns paged product list
+3. Admin selects products to import → `importPrintifyProducts` creates BigTopa `Product` records with `fulfillmentType: PRINTIFY` and `printifyProductId` / `printifyVariantId` populated
+4. Products then flow through the normal hub catalog → space store → checkout
+5. After payment confirmation, `triggerPrintifyOrder` submits the order to Printify for production + direct shipping to customer
+
+**Key data model notes:**
+- `ProductVariant.printifyVariantId: Int` — already in schema, maps to Printify's variant ID
+- `Product.printifyProductId: String` and `Product.printifyShopId: String` — already in schema
+- `fulfillmentType: PRINTIFY` — already in enum
+- Printify handles shipping directly — `requiresShipping` always true, no pickup option
+- Printify webhook → `updateOrderStatus` when production complete / shipped
+
+**Frontend stubs already exist:**
+- `PrintifyConnect.component.tsx` — connect UI shell (needs `connectPrintify` + `getPrintifyShops` wired)
+- `PrintifyImport.component.tsx` — import UI shell (needs `getPrintifyCatalog` + `importPrintifyProducts` wired)
+
+**Backend asks — schema:**
+```graphql
+type PrintifyShop {
+  shopId: String!
+  title: String!
+}
+
+type PrintifyCatalogProduct {
+  printifyProductId: String!
+  title: String!
+  description: String
+  images: [String]
+  variants: [PrintifyCatalogVariant]
+}
+
+type PrintifyCatalogVariant {
+  printifyVariantId: Int!
+  title: String!
+  price: Int!   # cents
+}
+
+type Mutation {
+  connectPrintify(tenantId: String!, apiKey: String!, shopId: String!): Boolean! @aws_lambda
+  importPrintifyProducts(tenantId: String!, spaceId: String, printifyProductIds: [String!]!): [Product!]! @aws_lambda
+  triggerPrintifyOrder(orderId: String!): Boolean! @aws_lambda
+}
+
+type Query {
+  getPrintifyShops(tenantId: String!): [PrintifyShop!]! @aws_lambda
+  getPrintifyCatalog(tenantId: String!, shopId: String!, page: Int, limit: Int): [PrintifyCatalogProduct!]! @aws_lambda
+}
+```
 
 ---
 
@@ -465,5 +535,5 @@ Tenant (Hub)
 | Space right panel — role-aware storefront + admin toggle | 🔲 In progress |
 | Assign product to spaces UI (space admin panel) | 🔲 In progress |
 | Campaign rich link + attribution view tracking | 🔲 Blocked on backend (recordCampaignView) |
-| Room/meetup campaign pin to stream | 🔲 In progress |
+| Room/meetup campaign — share rich link to stream (then optionally pin) | 🔲 In progress |
 | PrintifyImport browse UI | 🔲 Blocked on Track 3 backend |

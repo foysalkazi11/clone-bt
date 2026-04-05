@@ -10,8 +10,9 @@ import { ProductList } from "./partials/products/ProductList.component";
 import { CampaignList } from "./partials/campaigns/CampaignList.component";
 import { OrderList } from "./partials/orders/OrderList.component";
 import { PrintifyConnect } from "./partials/printify/PrintifyConnect.component";
+import { PrintifyImport } from "./partials/printify/PrintifyImport.component";
 
-const Menu = ["Products", "Campaigns", "Orders", "Printify"] as const;
+const Menu = ["Products", "Campaigns", "Orders", "Printify", "Import"] as const;
 type TTab = (typeof Menu)[number];
 
 const ShopPage = (): React.ReactElement => {
@@ -54,7 +55,11 @@ const ShopPage = (): React.ReactElement => {
         </TabContent>
 
         <TabContent id="Printify" value={tab} className="mt-12">
-          <PrintifyConnect params={params} />
+          <PrintifyConnect params={params} onConnected={() => setTab("Import")} />
+        </TabContent>
+
+        <TabContent id="Import" value={tab} className="mt-12">
+          <PrintifyImport params={params} />
         </TabContent>
       </TabMenu>
     </SettingPageWrapper>
