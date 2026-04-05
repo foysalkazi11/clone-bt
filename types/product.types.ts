@@ -28,6 +28,7 @@ export interface Product {
   printifyShopId?: string;
   assignedSpaces: string[];
   campaignCount?: number;      // computed by API — count of campaigns this product appears in
+  pickupAvailable?: boolean;   // SELF only — buyer can choose pickup vs ship at checkout (backend field pending)
   createdAt: string;
   updatedAt: string;
 }

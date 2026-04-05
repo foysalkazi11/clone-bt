@@ -8,8 +8,10 @@ interface ConfirmedItem {
   type: string;
   productName?: string;
   variantLabel?: string;
+  fulfillmentType?: string;
   quantity: number;
-  unitPrice: number;  // cents
+  unitPrice: number;   // cents
+  subtotal?: number;   // cents — preferred; fallback to unitPrice * quantity
 }
 
 interface OrderConfirmationProps {
@@ -31,7 +33,7 @@ export const OrderConfirmation = ({
   const formatPrice = (cents: number): string =>
     (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
-  const total = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const total = items.reduce((sum, i) => sum + (i.subtotal ?? i.unitPrice * i.quantity), 0);
 
   return (
     <div className={styles.step}>
@@ -59,7 +61,7 @@ export const OrderConfirmation = ({
                 {item.quantity}× {item.productName ?? 'Item'}
                 {item.variantLabel ? ` (${item.variantLabel})` : ''}
               </span>
-              <span>{formatPrice(item.unitPrice * item.quantity)}</span>
+              <span>{formatPrice(item.subtotal ?? item.unitPrice * item.quantity)}</span>
             </div>
           ))}
           <div

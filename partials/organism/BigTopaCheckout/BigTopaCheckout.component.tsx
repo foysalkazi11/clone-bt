@@ -18,6 +18,7 @@ import { useShopCheckout } from 'hooks/api/useShopCheckout';
 import { CartSummary } from './partials/CartSummary.component';
 import { AttendeeForm, type AttendeeFormData } from './partials/AttendeeForm.component';
 import { ShippingForm } from './partials/ShippingForm.component';
+import { DeliveryStep, type DeliveryMethod } from './partials/DeliveryStep.component';
 import { PaymentStep } from './partials/PaymentStep.component';
 import { OrderConfirmation } from './partials/OrderConfirmation.component';
 import styles from './BigTopaCheckout.module.scss';
@@ -26,7 +27,7 @@ import type { Product } from 'types/product.types';
 
 // ── Types ─────────────────────────────────────────────────────
 
-type CheckoutStep = 'cart' | 'attendee' | 'shipping' | 'payment' | 'confirmation';
+type CheckoutStep = 'cart' | 'attendee' | 'delivery' | 'shipping' | 'payment' | 'confirmation';
 
 interface ConfirmedOrder {
   orderId: string;
@@ -34,8 +35,10 @@ interface ConfirmedOrder {
     type: string;
     productName?: string;
     variantLabel?: string;
+    fulfillmentType?: string;
     quantity: number;
-    unitPrice: number;
+    unitPrice: number;   // cents
+    subtotal: number;    // cents
   }>;
 }
 
@@ -51,6 +54,7 @@ interface BigTopaCheckoutProps {
 // ── Step labels for progress indicator ───────────────────────
 
 const STEPS_WITH_SHIPPING: CheckoutStep[] = ['cart', 'attendee', 'shipping', 'payment', 'confirmation'];
+const STEPS_WITH_DELIVERY_CHOICE: CheckoutStep[] = ['cart', 'attendee', 'delivery', 'payment', 'confirmation']; // shipping inserted dynamically if "ship" chosen
 const STEPS_NO_SHIPPING: CheckoutStep[] = ['cart', 'attendee', 'payment', 'confirmation'];
 
 // ── Component ─────────────────────────────────────────────────
@@ -62,16 +66,21 @@ const BigTopaCheckout = ({
   onSuccess,
   // relatedProducts — Phase 2 upsell, not used in MVP
 }: BigTopaCheckoutProps): React.ReactElement | null => {
-  const { items, requiresShipping, total, clearCart } = useCart();
+  const { items, requiresShipping, hasPickupChoice, total, clearCart } = useCart();
   const { initiateCheckout, confirmOrder, loading, error, clearError } = useShopCheckout();
 
   const [step, setStep] = useState<CheckoutStep>('cart');
   const [attendeeData, setAttendeeData] = useState<AttendeeFormData | null>(null);
   const [shippingData, setShippingData] = useState<ShippingAddress | null>(null);
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(null);
 
-  const stepList = requiresShipping ? STEPS_WITH_SHIPPING : STEPS_NO_SHIPPING;
+  const stepList = requiresShipping
+    ? STEPS_WITH_SHIPPING
+    : hasPickupChoice
+      ? STEPS_WITH_DELIVERY_CHOICE
+      : STEPS_NO_SHIPPING;
   const stepIndex = stepList.indexOf(step);
   // Exclude 'confirmation' from progress dots
   const progressSteps = stepList.filter((s) => s !== 'confirmation');
@@ -79,6 +88,7 @@ const BigTopaCheckout = ({
   const STEP_TITLES: Record<CheckoutStep, string> = {
     cart: 'Your Cart',
     attendee: 'Contact Info',
+    delivery: 'Delivery',
     shipping: 'Shipping Address',
     payment: 'Payment',
     confirmation: '',
@@ -90,6 +100,7 @@ const BigTopaCheckout = ({
     setStep('cart');
     setAttendeeData(null);
     setShippingData(null);
+    setDeliveryMethod(null);
     setClientSecret(null);
     setConfirmedOrder(null);
     clearError();
@@ -101,6 +112,7 @@ const BigTopaCheckout = ({
     setStep('cart');
     setAttendeeData(null);
     setShippingData(null);
+    setDeliveryMethod(null);
     setClientSecret(null);
     setConfirmedOrder(null);
     onSuccess?.(confirmedOrder?.orderId ?? '');
@@ -113,7 +125,7 @@ const BigTopaCheckout = ({
     setStep('attendee');
   };
 
-  // Attendee → Shipping or → initiate checkout → Payment
+  // Attendee → Shipping | Delivery choice | Payment
   const handleAttendeeNext = async (data: AttendeeFormData): Promise<void> => {
     setAttendeeData(data);
     clearError();
@@ -123,8 +135,27 @@ const BigTopaCheckout = ({
       return;
     }
 
-    // No shipping required — initiate checkout now
+    if (hasPickupChoice) {
+      setStep('delivery');
+      return;
+    }
+
+    // Digital-only cart — go straight to payment
     await initiatePayment(data, undefined);
+  };
+
+  // Delivery choice → Shipping form (ship) or Payment (pickup)
+  const handleDeliveryNext = async (method: DeliveryMethod): Promise<void> => {
+    setDeliveryMethod(method);
+    clearError();
+
+    if (method === 'ship') {
+      setStep('shipping');
+      return;
+    }
+
+    // Pickup — no address needed
+    await initiatePayment(attendeeData!, undefined);
   };
 
   // Shipping → initiate checkout → Payment
@@ -231,13 +262,20 @@ const BigTopaCheckout = ({
           />
         )}
 
+        {step === 'delivery' && (
+          <DeliveryStep
+            onNext={handleDeliveryNext}
+            onBack={() => setStep('attendee')}
+          />
+        )}
+
         {step === 'shipping' && (
           <ShippingForm
             defaultValues={shippingData ?? undefined}
             loading={loading}
             error={error}
             onNext={handleShippingNext}
-            onBack={() => setStep('attendee')}
+            onBack={() => setStep(hasPickupChoice ? 'delivery' : 'attendee')}
           />
         )}
 
@@ -246,7 +284,15 @@ const BigTopaCheckout = ({
             <PaymentStep
               total={total}
               onSuccess={handlePaymentSuccess}
-              onBack={() => setStep(requiresShipping ? 'shipping' : 'attendee')}
+              onBack={() =>
+                requiresShipping
+                  ? setStep('shipping')
+                  : deliveryMethod === 'ship'
+                    ? setStep('shipping')
+                    : hasPickupChoice
+                      ? setStep('delivery')
+                      : setStep('attendee')
+              }
             />
           </Elements>
         )}

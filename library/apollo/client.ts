@@ -183,6 +183,8 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
   // Public operations (unauthenticated) use API_KEY auth, bypassing Cognito
   const PUBLIC_OPERATIONS = [
     "CreatePaymentIntent",
+    "ConfirmOrderGlobal",        // shop — post-payment order confirmation (GlobalBigtopaAPIsLambda, @aws_api_key)
+    "GetSpaceProducts",          // shop storefront — public product listing (@aws_api_key)
     "ConfirmEventAccessGlobal",
     "GetASpaceEventGlobal",
     "GetSpaceEventBySlugGlobal",

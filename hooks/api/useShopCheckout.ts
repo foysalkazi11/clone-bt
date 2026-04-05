@@ -43,8 +43,10 @@ interface ConfirmOrderResult {
     type: string;
     productName?: string;
     variantLabel?: string;
+    fulfillmentType?: string;
     quantity: number;
-    unitPrice: number;
+    unitPrice: number;   // cents
+    subtotal: number;    // cents
   }>;
 }
 

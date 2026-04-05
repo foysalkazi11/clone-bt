@@ -39,6 +39,7 @@ export const ProductCard = ({ product, campaigns }: ProductCardProps): React.Rea
       basePrice: product.basePrice,   // base price sent to server as unitPrice
       campaignId: activeCampaign?._id,
       fulfillmentType: product.fulfillmentType,
+      pickupAvailable: product.pickupAvailable,
       quantity: 1,
       image: product.images?.[0],
     });
@@ -46,6 +47,12 @@ export const ProductCard = ({ product, campaigns }: ProductCardProps): React.Rea
 
   return (
     <div className={styles.productCard}>
+      {product.images?.[0] && (
+        <div className={styles.productCard__image}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={product.images[0]} alt={product.name} />
+        </div>
+      )}
       <div className={styles.productCard__body}>
         <h3 className={styles.productCard__name}>{product.name}</h3>
         {product.description && (

@@ -228,16 +228,11 @@ Frontend can build UI shells and mock data in parallel, but cannot go live until
 **Added:** 2026-04-04
 **Backend branch:** master (dev deployed)
 
-### 🔴 URGENT — Fix needed before Stripe payments work
+### ✅ All urgent items resolved (2026-04-04)
 
-`registerForEventGlobal` and `donateToEventGlobal` are called by the Stripe webhook (`app/api/webhooks/stripe/route.ts`) using API_KEY auth. Both mutations currently have no auth directive — they're Lambda-auth only, which rejects API_KEY requests.
+`registerForEventGlobal`, `donateToEventGlobal`, `getSpaceProducts`, and `getSpaceCampaigns` all have `@aws_api_key`. No blocking issues remain.
 
-**Backend fix (10 minutes):** Add `@aws_api_key` to both in `graphql/mutation.graphql`:
-```graphql
-registerForEventGlobal(input: RegisterForEventInput!): EventAttendee! @aws_api_key
-donateToEventGlobal(input: DonateToEventInput!): EventDonation! @aws_api_key
-```
-Then `npx tsc && npm run deploy:dev`.
+> **Note (2026-04-04):** Do NOT add `@aws_api_key` to type definitions (`type Product`, `type ShopCampaign`, etc.). Directive on the type is exclusive — it locks out Lambda-auth requests, breaking admin queries. Only add `@aws_api_key` to the query/mutation field itself.
 
 ---
 
@@ -251,7 +246,6 @@ Then `npx tsc && npm run deploy:dev`.
 - Admin ops: no directive (Lambda default)
 - Public/storefront ops: `@aws_api_key`
 - Do NOT add `@aws_cognito_user_pools` — it's not a configured auth mode (see `back-front-kt.md`)
-- **`@aws_api_key` on types is exclusive** — it tells AppSync "only API_KEY requests can access these fields", which locks out Lambda-auth admin queries. Never add `@aws_api_key` to shared types (Product, ProductVariant, ShopCampaign, etc.). Only add it to specific query/mutation operations that need public access.
 
 **Price validation:** `createOrder` validates all product prices server-side against MongoDB. Client-submitted prices are ignored for `product` type items.
 
@@ -262,6 +256,37 @@ Then `npx tsc && npm run deploy:dev`.
 **`UpdateProductInput` schema gap (found in testing 2026-04-04):** The frontend strips `tenantId` and `status` from update calls since `UpdateProductInput` rejects them. Backend needs to add `status` and `images` fields to `UpdateProductInput` so admins can change product status via the form and upload images on edit. Until then, status changes use the list's Deactivate/Reactivate buttons (separate `updateProduct` call with only `{ status }`), and image edits require a new create.
 
 ```graphql
+# @aws_api_key on types — rule confirmed in testing (2026-04-04):
+# Types returned ONLY by @aws_api_key operations → safe to add both @aws_lambda @aws_api_key
+# Types returned by BOTH Lambda-auth admin AND public API_KEY ops → do NOT add to type, only to operation
+# OrderResult is only returned by createOrder (@aws_api_key) → safe to annotate the type:
+type OrderResult @aws_lambda @aws_api_key {
+  clientSecret: String
+  paymentIntentId: String
+  orderId: String
+}
+
+# ConfirmOrderResult fix (2026-04-04):
+# Cannot add @aws_api_key to OrderItem — it's also used by getHubOrders (Lambda auth admin).
+# Solution: dedicated ConfirmedOrderItem @aws_api_key type used only by ConfirmOrderResult.
+# Frontend: update ConfirmOrderResult.items type from OrderItem[] → ConfirmedOrderItem[].
+type ConfirmedOrderItem @aws_api_key {
+  type: String!
+  productName: String
+  variantLabel: String
+  fulfillmentType: String
+  quantity: Int!
+  unitPrice: Int!
+  subtotal: Int!
+}
+
+type ConfirmOrderResult @aws_api_key {
+  orderId: String!
+  status: String!
+  fulfillmentStatus: String!
+  items: [ConfirmedOrderItem!]!
+}
+
 # Add to UpdateProductInput:
 input UpdateProductInput {
   # existing fields...
@@ -328,28 +353,65 @@ type Product {
 | `updateProduct` | 2 | ✅ Live (dev) |
 | `archiveProduct` | 2 | ✅ Live (dev) |
 | `assignProductToSpaces` | 2 | ✅ Live (dev) |
-| `getHubProducts` | 2 | ✅ Live (prod) |
-| `getSpaceProducts` | 2 | ✅ Live (dev) |
+| `getHubProducts` | 2 | ✅ Live (dev) |
+| `getSpaceProducts` (`@aws_api_key`) | 2 | ✅ Live (dev) |
 | `getProductVariantPrice` | 2 | ✅ Live (dev) |
 | `createCampaign` | 2 | ✅ Live (dev) |
 | `updateCampaign` | 2 | ✅ Live (dev) |
 | `deleteCampaign` | 2 | ✅ Live (dev) |
 | `publishCampaign` | 2 | ✅ Live (dev) |
-| `getHubCampaigns` | 2 | ✅ Live (prod) |
-| `getSpaceCampaigns` | 2 | ✅ Live (dev) |
-| `getHubOrders` | 2 | ✅ Live (dev) |
-| `getOrderDetail` | 2 | ✅ Live (dev) |
-| `registerForEventGlobal` + `donateToEventGlobal` — `@aws_api_key` | 1 | ✅ Was already live |
-| `getSpaceProducts` — `@aws_api_key` | 2 | ✅ Was already live |
-| `getSpaceCampaigns` — moved to GlobalBigtopaAPIsLambda + `@aws_api_key` | 2 | ✅ Live (prod) |
-| `deleteProduct(id)` — DRAFT-only guard, hard delete, returns `{ _id }` | 2 | ✅ Live (prod) |
-| `event.shopCampaignIds: [String]` — on SpaceEvent type, input, Mongoose schema | 2 | ✅ Live (prod) |
-| `campaignCount: Int` on Product — computed in getHubProducts + getSpaceProducts | 2 | ✅ Live (prod) |
-| `@aws_api_key` on nested types (ProductVariant, CampaignDiscount, CampaignSourceContext, CampaignDeployment) | 2 | ✅ Live (prod) |
-| `UpdateProductInput` — add `status` + `images: [String]` fields | 2 | 🔲 Needed |
+| `getHubCampaigns` | 2 | ✅ Live (dev) |
+| `getSpaceCampaigns` (`@aws_api_key`, GlobalLambda) | 2 | ✅ Live (prod 2026-04-04) |
+| `getHubOrders` | 2 | ✅ Live (prod) |
+| `getOrderDetail` | 2 | ✅ Live (prod) |
+| `deleteProduct(id)` — hard delete, DRAFT only, returns `{ _id }` | 2 | ✅ Live (prod 2026-04-04) |
+| `event.shopCampaignIds: [String]` — SpaceEvent document + input | 2 | ✅ Live (prod 2026-04-04) |
+| `campaignCount` on Product — in `getHubProducts` + `getSpaceProducts` | 2 | ✅ Live (prod 2026-04-04) |
+| `UpdateProductInput` — `status` + `images` (were already present) | 2 | ✅ Live (prod) |
+| `pickupAvailable: Boolean` on Product — schema + Mongoose + CreateProductInput + UpdateProductInput + all product query responses | 2 | ✅ Live (prod 2026-04-04) |
 | `getCampaignViews(campaignId)` — returns [{userId, sourceType, sourceId, viewedAt}] | 4 | 🔲 Not started |
-| `recordCampaignView(input: {campaignId, userId, sourceType, sourceId, ref})` — `@aws_api_key` | 4 | 🔲 Not started |
+| `recordCampaignView(input: {campaignId, userId, sourceType, sourceId, ref})` — log view on campaign page load | 4 | 🔲 Not started |
 | `connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder` | 3 | 🔲 Not started |
+
+---
+
+### Optional Pickup / Shipping Choice (2026-04-04)
+
+**Use case:** Event organizer sells t-shirts. Attendees pick up at the event; non-attendees or post-event buyers need shipping. Same product, buyer decides at checkout.
+
+**Model:** Add `pickupAvailable: Boolean` to `Product`. Only meaningful for `SELF` fulfillment. Controls whether buyer gets a delivery choice at checkout.
+
+| fulfillmentType | pickupAvailable | Checkout behavior |
+|---|---|---|
+| PRINTIFY | n/a | Always ships |
+| DIGITAL | n/a | Never ships |
+| SELF | false (default) | Shipping required |
+| SELF | true | Buyer chooses: Pick up at event OR Ship to me |
+
+**Checkout step flow:**
+```
+cart → attendee → [delivery choice — if any SELF item in cart]
+     → [shipping form — only if buyer chose "ship to me"]
+     → payment → confirmation
+```
+
+**Backend asks:**
+```graphql
+# Add to Product type and all query responses (getHubProducts, getSpaceProducts):
+type Product {
+  pickupAvailable: Boolean   # default false
+}
+
+# Add to inputs:
+input CreateProductInput {
+  pickupAvailable: Boolean
+}
+input UpdateProductInput {
+  pickupAvailable: Boolean
+}
+```
+
+**Frontend:** `DeliveryStep` component built and wired. `pickupAvailable` stubbed as optional (`?: boolean`) in `Product` type — frontend treats `undefined` as `false` (shipping required) until backend ships the field. Admin checkbox "Allow event pickup" added to `ProductForm` (visible only when fulfillmentType = SELF).
 
 ---
 

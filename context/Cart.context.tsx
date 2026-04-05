@@ -11,6 +11,7 @@ export interface CartItem {
   basePrice: number;         // cents — base price, sent to server as unitPrice
   campaignId?: string;       // campaign that applied the discount, if any
   fulfillmentType: ProductFulfillmentType;
+  pickupAvailable?: boolean;  // SELF only — buyer can choose pickup vs ship
   quantity: number;
   image?: string;
 }
@@ -78,7 +79,8 @@ interface CartContextValue {
   clearCart: () => void;
   // Derived — never stored as state
   total: number;             // cents
-  requiresShipping: boolean;
+  requiresShipping: boolean; // true = at least one item must ship (no pickup option)
+  hasPickupChoice: boolean;  // true = all shippable items allow pickup — show delivery choice step
   itemCount: number;
 }
 
@@ -102,14 +104,24 @@ export const CartProvider = ({ children }: React.PropsWithChildren): React.React
   const clearCart = (): void => dispatch({ type: 'CLEAR_CART' });
 
   const total = state.items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const requiresShipping = state.items.some(
+
+  const shippableItems = state.items.filter(
     (i) => i.fulfillmentType === 'SELF' || i.fulfillmentType === 'PRINTIFY',
   );
+  // requiresShipping: cart has physical items AND at least one cannot be picked up
+  const requiresShipping =
+    shippableItems.length > 0 &&
+    shippableItems.some((i) => i.fulfillmentType === 'PRINTIFY' || !i.pickupAvailable);
+  // hasPickupChoice: cart has physical items AND ALL of them allow pickup (no forced-ship items)
+  const hasPickupChoice =
+    shippableItems.length > 0 &&
+    shippableItems.every((i) => i.fulfillmentType === 'SELF' && i.pickupAvailable === true);
+
   const itemCount = state.items.reduce((sum, i) => sum + i.quantity, 0);
 
   return (
     <CartContext.Provider
-      value={{ items: state.items, addItem, removeItem, updateQuantity, clearCart, total, requiresShipping, itemCount }}
+      value={{ items: state.items, addItem, removeItem, updateQuantity, clearCart, total, requiresShipping, hasPickupChoice, itemCount }}
     >
       {children}
     </CartContext.Provider>

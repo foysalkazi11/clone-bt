@@ -233,7 +233,17 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
           <tbody>
             {products.map((product) => (
               <tr key={product._id}>
-                <td className={styles.table__name}>{product.name}</td>
+                <td className={styles.table__name}>
+                  {product.images?.[0] && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={product.images[0]}
+                      alt=""
+                      className={styles.table__thumb}
+                    />
+                  )}
+                  {product.name}
+                </td>
                 <td>
                   <span className={styles.badge}>{product.fulfillmentType}</span>
                 </td>

@@ -437,6 +437,86 @@
   }
 }
 
+// ── Step shared ────────────────────────────────────────────────
+
+.step__subtitle {
+  font-size: 1rem;
+  color: #374151;
+  margin: 0 0 20px;
+}
+
+.step__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btnBack {
+  flex: 1;
+  padding: 14px 24px;
+  background: transparent;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: #f9fafb;
+  }
+}
+
+// ── Delivery choice step ────────────────────────────────────────
+
+.deliveryOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.deliveryOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+
+  input[type="radio"] {
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: #16a34a;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &--selected {
+    border-color: #16a34a;
+    background: #f0fdf4;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #111827;
+  }
+
+  &__desc {
+    font-size: 0.8125rem;
+    color: #6b7280;
+  }
+}
+
 // ── Responsive ─────────────────────────────────────────────────
 
 @media (max-width: 520px) {

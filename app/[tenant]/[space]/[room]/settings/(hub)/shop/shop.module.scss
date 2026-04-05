@@ -288,6 +288,24 @@
   color: var(--foreground-dark, #3f3f46);
 }
 
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--foreground, #52525b);
+  cursor: pointer;
+
+  input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+}
+
 .fieldHint {
   font-size: 0.75rem;
   color: var(--foreground-light, #71717a);
@@ -408,6 +426,18 @@
   &__name {
     font-weight: 500;
     color: var(--foreground-dark, #3f3f46);
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  &__thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+    background: var(--background-dark, #e4e4e7);
   }
 
   &__actions {

@@ -246,7 +246,10 @@ yarn storybook       # Storybook dev server (port 6006)
 
 **Apollo batching + auth:** Apollo batches simultaneous queries into one HTTP request. If any field in the batch has a stricter auth directive, AppSync rejects the entire batch. When debugging "Not Authorized" on a new query, check `errors[].path` in the Network response — the failing field may be a different query in the same batch.
 
-**`@aws_api_key` on types is exclusive:** Adding `@aws_api_key` to a GraphQL *type* (not a query/mutation) tells AppSync that only API_KEY requests can access those fields — it locks out Lambda-auth admin queries for every field on that type. Never add `@aws_api_key` to shared types (Product, ShopCampaign, etc.). Only add it to the specific query/mutation operations that need public access.
+**`@aws_api_key` on types — when to add and when not to:**
+- **Safe:** Add `@aws_api_key` (alongside `@aws_lambda`) on types returned *only* by `@aws_api_key` operations — e.g. `OrderResult`, `ConfirmOrderResult`, `SpaceEvent`. Without it, API_KEY requests can invoke the mutation but cannot read fields on the returned type ("Not Authorized to access X on type Y").
+- **Do NOT add:** Types returned by *both* Lambda-auth admin queries AND public API_KEY queries — e.g. `Product`, `ShopCampaign`. Adding `@aws_api_key` to these locks out Lambda-auth admin reads.
+- **Rule:** if a type is only ever returned through public endpoints → add both directives. If admin endpoints also return it → annotate only the query/mutation operation, not the type.
 
 **Enum casing:** AppSync schema enums are UPPERCASE (`ACTIVE`, `DRAFT`, `SELF`, `PRINTIFY`). Frontend forms must `.toUpperCase()` enum values before submitting. Stale lowercase data in MongoDB requires a migration script.
 

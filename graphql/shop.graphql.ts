@@ -29,6 +29,7 @@ export const GET_HUB_PRODUCTS = gql(`
       printifyShopId
       assignedSpaces
       campaignCount
+      pickupAvailable
       createdAt
       updatedAt
     }
@@ -61,6 +62,7 @@ export const GET_SPACE_PRODUCTS = gql(`
       printifyProductId
       assignedSpaces
       campaignCount
+      pickupAvailable
       createdAt
       updatedAt
     }
@@ -95,6 +97,7 @@ export const CREATE_PRODUCT = gql(`
       printifyProductId
       printifyShopId
       assignedSpaces
+      pickupAvailable
       createdAt
       updatedAt
     }
@@ -124,6 +127,7 @@ export const UPDATE_PRODUCT = gql(`
       tags
       totalInventory
       assignedSpaces
+      pickupAvailable
       updatedAt
     }
   }
@@ -353,8 +357,10 @@ export const CONFIRM_ORDER_GLOBAL = gql(`
         type
         productName
         variantLabel
+        fulfillmentType
         quantity
         unitPrice
+        subtotal
       }
     }
   }

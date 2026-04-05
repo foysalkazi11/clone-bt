@@ -25,6 +25,7 @@ const schema = z.object({
   description: z.string().optional(),
   fulfillmentType: z.enum(["SELF", "PRINTIFY", "DIGITAL"]),
   status: z.enum(["DRAFT", "ACTIVE", "INACTIVE", "ARCHIVED"]).optional(),
+  pickupAvailable: z.boolean().default(false),
   basePrice: z.number().min(0, "Price must be 0 or more"), // dollars for UX
   category: z.string().optional(),
   variants: z.array(variantSchema).min(1, "Add at least one variant"),
@@ -68,6 +69,7 @@ export const ProductForm = ({
           description: source.description ?? "",
           fulfillmentType: source.fulfillmentType ?? "SELF",
           status: source.status,
+          pickupAvailable: source.pickupAvailable ?? false,
           basePrice: source.basePrice ? source.basePrice / 100 : 0,
           category: source.category ?? "",
           variants: (source.variants ?? []).map((v) => ({
@@ -91,8 +93,11 @@ export const ProductForm = ({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = methods;
+
+  const watchedFulfillmentType = watch("fulfillmentType");
 
   const onSubmit = async (data: ProductFormData): Promise<void> => {
     setServerError(null);
@@ -103,6 +108,7 @@ export const ProductForm = ({
       description: data.description || undefined,
       fulfillmentType: data.fulfillmentType,
       status: isEdit ? data.status : "DRAFT",
+      pickupAvailable: data.fulfillmentType === "SELF" ? data.pickupAvailable : false,
       basePrice: Math.round(data.basePrice * 100),
       category: data.category || undefined,
       images: [],
@@ -119,9 +125,12 @@ export const ProductForm = ({
     try {
       let imageUrl: string | undefined;
       if (productImage instanceof File) {
-        const uploaded = await uploadImageByPath(productImage, "products");
-        // uploadImageByPath returns response.data — API wraps in { data: { file_url } }
-        imageUrl = uploaded?.data?.file_url ?? uploaded?.file_url;
+        // Use product _id (edit) or a fresh UUID (create) so each product gets a unique S3 key.
+        // Without a unique subfolder, every upload lands at the same path and overwrites the last.
+        const uploadPath = `products/${product?._id ?? crypto.randomUUID()}`;
+        const uploaded = await uploadImageByPath(productImage, uploadPath);
+        // uploadImageByPath returns response.data — API returns { data: { image: url } }
+        imageUrl = uploaded?.data?.image ?? uploaded?.data?.file_url ?? uploaded?.image ?? uploaded?.file_url;
       } else if (typeof productImage === "string") {
         imageUrl = productImage;
       }
@@ -181,6 +190,12 @@ export const ProductForm = ({
               <option value="DIGITAL">Digital download</option>
               <option value="PRINTIFY">Print-on-demand (Printify)</option>
             </select>
+            {watchedFulfillmentType === "SELF" && (
+              <label className={styles.checkboxLabel}>
+                <input type="checkbox" {...register("pickupAvailable")} />
+                Allow event pickup (buyer can choose pickup or shipping at checkout)
+              </label>
+            )}
           </div>
 
           <div className={styles.field}>
