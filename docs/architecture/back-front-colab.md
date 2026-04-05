@@ -22,6 +22,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 | 3 | Track 4 Campaign attribution (2 operations) | ✅ All live (prod 2026-04-04) |
 | 4 | Event activity feed | ✅ Backend + frontend both done |
 | 5 | `connectPrintify` — credentials not persisting | 🔴 **Bug** — see Printify section below |
+| 6 | `getSpaceCampaigns` — Not Authorized | 🔴 **Bug** — needs Lambda dispatcher entry |
 
 ---
 
@@ -537,7 +538,7 @@ Tenant (Hub)
 | Orders tab — list | ✅ Done |
 | Tenant-level shop page (`[tenant]/shop`) | ✅ Done |
 | Space shop admin — assign products from hub catalog | ✅ Done (dev) |
-| Space shop admin — space-level campaigns | ✅ Done (dev) |
+| Space shop admin — space-level campaigns | 🔴 Blocked — `getSpaceCampaigns` Not Authorized (Lambda dispatcher) |
 | Printify connect UI (API key + shop ID) | ✅ Done (dev) |
 | Printify catalog browse + import | ✅ Done (dev) |
 | Campaign rich link page (`[tenant]/shop/campaign/[id]`) | ✅ Done (dev) |
