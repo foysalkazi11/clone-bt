@@ -21,7 +21,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 | 2 | Track 3 Printify (5 operations) | ✅ All live (prod 2026-04-04) |
 | 3 | Track 4 Campaign attribution (2 operations) | ✅ All live (prod 2026-04-04) |
 | 4 | Event activity feed | ✅ Backend + frontend both done |
-| 5 | `getCampaign(campaignId)` — single campaign by ID | ⏳ **New ask** — see Shop section below |
+| 5 | `connectPrintify` — credentials not persisting | 🔴 **Bug** — see Printify section below |
 
 ---
 
@@ -430,6 +430,12 @@ input UpdateProductInput {
 
 ### Track 3 — Printify Integration (2026-04-04)
 
+#### 🔴 Bug: `connectPrintify` credentials not persisting (2026-04-05)
+
+`connectPrintify(tenantId, apiKey, shopId)` returns successfully (no error) but after refresh `getPrintifyShops(tenantId)` returns empty — API key and shop ID are not being written to the tenant record.
+
+Frontend confirmed: mutation reaches AppSync with correct params. Fix needed in the Lambda resolver — ensure credentials are saved to MongoDB tenant document before returning.
+
 **Flow:**
 1. Admin connects Printify account in hub settings → `connectPrintify` stores API key + shopId on tenant
 2. Admin browses Printify catalog → `getPrintifyCatalog` returns paged product list
@@ -540,17 +546,3 @@ Tenant (Hub)
 | Room/meetup campaign — share rich link to stream | 🔲 Not started |
 | Event landing page — RSVP card + campaign display | 🔲 Not started |
 
-### Backend Ask — New (2026-04-05)
-
-**`getCampaign(campaignId: String!): ShopCampaign`**
-
-Single campaign by ID. Needed for the public campaign landing page (`/[tenant]/shop/campaign/[id]`).
-
-```graphql
-type Query {
-  getCampaign(campaignId: String!): ShopCampaign
-}
-```
-
-Auth: Lambda auth (same as `getHubCampaigns`). Returns `null` if not found — page handles gracefully.
-Frontend operation is already wired (`GET_CAMPAIGN` in `graphql/shop.graphql.ts`) and will light up when resolver is deployed.
