@@ -15,6 +15,7 @@ export function getNotificationActionUrl(
   // if (notification.link && typeof notification.link === "string") {
   //   return notification.link;
   // }
+  const isRoom  = params.room !== "room";
   const meetId =
     notification.metadata && typeof notification.metadata.meetId === "string"
       ? notification.metadata.meetId
@@ -23,9 +24,16 @@ export function getNotificationActionUrl(
   const messageId = notification.metadata && typeof notification.metadata.messageId === "string" ? notification.metadata.messageId : ""
   const tenant =
     typeof params.tenant === "string" ? params.tenant : fallbackTenant;
-  const space = notification.metadata && typeof notification.metadata.spaceSlug === "string" ? notification.metadata.spaceSlug : typeof params.space === "string" ? params.space : "home";
-  const room = notification.metadata && typeof notification.metadata.roomSlug === "string" ? notification.metadata.roomSlug : typeof params.room === "string" ? params.room : "";
+  const space = notification.metadata && typeof notification.metadata.spaceSlug === "string" ? notification.metadata.spaceSlug :  "home";
+  const room = notification.metadata && typeof notification.metadata.roomSlug === "string" ? notification.metadata.roomSlug :  "";
 
+  if (meetId && chatId) {
+    if (room) {
+      return `/${tenant}/${space}/${room}/meetups/${meetId}/stream?chatId=${chatId}`;
+    }
+    return `/${tenant}/${space}/meetups/${meetId}/stream?chatId=${chatId}`;
+  }
+  
   if (meetId) {
     if (room) {
       return `/${tenant}/${space}/${room}/meetups/${meetId}/stream`;
@@ -34,7 +42,7 @@ export function getNotificationActionUrl(
   }
 
   if (chatId) {
-    return `/${tenant}/home/messages/${chatId}`;
+    return `/${tenant}/home/messages/${chatId}/conversation/stream`;
   }
 
   if (messageId) {
@@ -49,7 +57,6 @@ export function getNotificationActionUrl(
 
   
 }
-
 
 const notificatinExampleData : INotification[] = [
   {
