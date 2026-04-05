@@ -482,10 +482,7 @@ export const GET_ORDER_DETAIL = gql(`
 
 export const CONNECT_PRINTIFY = gql(`
   mutation ConnectPrintify($tenantId: String!, $apiKey: String!, $shopId: String!) {
-    connectPrintify(tenantId: $tenantId, apiKey: $apiKey, shopId: $shopId) {
-      success
-      shopName
-    }
+    connectPrintify(tenantId: $tenantId, apiKey: $apiKey, shopId: $shopId)
   }
 `);
 

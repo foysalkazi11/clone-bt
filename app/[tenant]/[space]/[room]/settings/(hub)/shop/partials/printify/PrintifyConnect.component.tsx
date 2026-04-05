@@ -17,7 +17,7 @@ export const PrintifyConnect = ({ params: _params, onConnected }: PrintifyConnec
   const [apiKey, setApiKey] = useState("");
   const [shopId, setShopId] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [connectedShopName, setConnectedShopName] = useState<string | null>(null);
+  const [justConnected, setJustConnected] = useState(false);
 
   const isConnected = shops.length > 0;
 
@@ -25,10 +25,10 @@ export const PrintifyConnect = ({ params: _params, onConnected }: PrintifyConnec
     if (!apiKey.trim() || !shopId.trim()) return;
     setError(null);
     try {
-      const result = await connectPrintify(tenantId, apiKey.trim(), shopId.trim());
-      setConnectedShopName(result.shopName ?? null);
+      await connectPrintify(tenantId, apiKey.trim(), shopId.trim());
       setApiKey("");
       setShopId("");
+      setJustConnected(true);
       refetchShops();
       onConnected?.();
     } catch (err) {
@@ -87,9 +87,9 @@ export const PrintifyConnect = ({ params: _params, onConnected }: PrintifyConnec
       ) : null}
 
       {/* Success flash */}
-      {connectedShopName && (
+      {justConnected && (
         <div className={styles.loading} style={{ color: "var(--color-primary)" }}>
-          ✓ Connected to &quot;{connectedShopName}&quot;. You can now import products.
+          ✓ Connected. You can now import products from the Import tab.
         </div>
       )}
 

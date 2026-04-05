@@ -289,16 +289,17 @@ export const usePublishCampaign = (): {
 // --- Printify hooks ---
 
 export const useConnectPrintify = (): {
-  connectPrintify: (tenantId: string, apiKey: string, shopId: string) => Promise<{ success: boolean; shopName?: string }>;
+  connectPrintify: (tenantId: string, apiKey: string, shopId: string) => Promise<{ success: boolean }>;
   loading: boolean;
 } => {
   const [connectPrintifyMutation, { loading }] = useMutation(CONNECT_PRINTIFY);
 
   const connectPrintify = useCallback(
-    async (tenantId: string, apiKey: string, shopId: string): Promise<{ success: boolean; shopName?: string }> => {
+    async (tenantId: string, apiKey: string, shopId: string): Promise<{ success: boolean }> => {
       const { data } = await connectPrintifyMutation({ variables: { tenantId, apiKey, shopId } });
-      if (!data?.connectPrintify?.success) throw new Error('Failed to connect Printify');
-      return data.connectPrintify;
+      // Backend returns a scalar (String/Boolean) — truthy = success
+      if (!data?.connectPrintify) throw new Error('Failed to connect Printify');
+      return { success: true };
     },
     [connectPrintifyMutation],
   );
