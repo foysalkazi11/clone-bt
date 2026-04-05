@@ -13,14 +13,15 @@ Copy between repos after each update. Do not maintain two independent versions.
 
 ---
 
-## 🗂 Backend Priority Queue (updated 2026-04-04)
+## 🗂 Backend Priority Queue (updated 2026-04-05)
 
 | Priority | Work | Status |
 |----------|------|--------|
 | 1 | RSVP Form CRUD + formId migration | ✅ All live (prod) |
 | 2 | Track 3 Printify (5 operations) | ✅ All live (prod 2026-04-04) |
 | 3 | Track 4 Campaign attribution (2 operations) | ✅ All live (prod 2026-04-04) |
-| 4 | Event activity feed frontend integration | ⏳ Backend live, frontend pending |
+| 4 | Event activity feed | ✅ Backend + frontend both done |
+| 5 | `getCampaign(campaignId)` — single campaign by ID | ⏳ **New ask** — see Shop section below |
 
 ---
 
@@ -150,17 +151,14 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 
 | Component | Status |
 |-----------|--------|
-| GraphQL operations (getRSVPForms, createRSVPForm, etc.) | ⏳ Pending backend |
-| `useRSVP` hook | ⏳ Pending backend |
-| RSVPTracker panel (library menu → right panel) | ⏳ Not started |
-| RSVPCard (pinned above chat) | ⏳ Not started |
-| RSVPCard in EventFocusPanel | ⏳ Not started |
-| RSVPCard on landing page | ⏳ Not started |
-| Create RSVP form (admin) | ⏳ Not started |
-| Full RSVP panel (details + list) | ⏳ Not started |
-
-**Blocked on:** `createRSVPForm` mutation + `getRSVPForms` query from backend.
-Frontend can build UI shells and mock data in parallel, but cannot go live until backend lands.
+| GraphQL operations (getRSVPForms, createRSVPForm, etc.) | ✅ Done (dev) |
+| `useRSVP` hook | ✅ Done (dev) |
+| RSVPTracker panel (library menu → right panel) | ✅ Done (dev) |
+| RSVPCard (pinned above chat) | ✅ Done (dev) |
+| RSVPCard in EventFocusPanel | ✅ Done (dev) |
+| Create RSVP form (admin) | ✅ Done (dev) |
+| Full RSVP detail panel (edit + respondent list) | ✅ Done (dev) |
+| RSVPCard on event landing page | 🔲 Pending landing page build |
 
 ---
 
@@ -191,8 +189,8 @@ Frontend can build UI shells and mock data in parallel, but cannot go live until
 ### Frontend Status
 | Component | Status |
 |-----------|--------|
-| GraphQL operation `GET_EVENT_ACTIVITY` | ⏳ Not started |
-| Activity tab in EventFocusPanel | ⏳ Not started |
+| GraphQL operation `GET_EVENT_ACTIVITY` | ✅ Done (dev) |
+| Activity section in EventFocusPanel | ✅ Done (dev) — renders when items present |
 
 ---
 
@@ -528,12 +526,31 @@ Tenant (Hub)
 
 | Item | Status |
 |------|--------|
-| Products tab — list, create, archive, publish, kebab menu | ✅ Done |
-| Campaigns tab — list, create | ✅ Done |
+| Products tab — list, create, archive, publish | ✅ Done |
+| Campaigns tab — list, create, copy link, view count | ✅ Done |
 | Orders tab — list | ✅ Done |
 | Tenant-level shop page (`[tenant]/shop`) | ✅ Done |
-| Space right panel — role-aware storefront + admin toggle | 🔲 In progress |
-| Assign product to spaces UI (space admin panel) | 🔲 In progress |
-| Campaign rich link + attribution view tracking | 🔲 Blocked on backend (recordCampaignView) |
-| Room/meetup campaign — share rich link to stream (then optionally pin) | 🔲 In progress |
-| PrintifyImport browse UI | 🔲 Blocked on Track 3 backend |
+| Space shop admin — assign products from hub catalog | ✅ Done (dev) |
+| Space shop admin — space-level campaigns | ✅ Done (dev) |
+| Printify connect UI (API key + shop ID) | ✅ Done (dev) |
+| Printify catalog browse + import | ✅ Done (dev) |
+| Campaign rich link page (`[tenant]/shop/campaign/[id]`) | ✅ Done (dev) |
+| Campaign attribution — `recordCampaignView` on page load | ✅ Done (dev) |
+| Campaign view count in admin list | ✅ Done (dev) |
+| Room/meetup campaign — share rich link to stream | 🔲 Not started |
+| Event landing page — RSVP card + campaign display | 🔲 Not started |
+
+### Backend Ask — New (2026-04-05)
+
+**`getCampaign(campaignId: String!): ShopCampaign`**
+
+Single campaign by ID. Needed for the public campaign landing page (`/[tenant]/shop/campaign/[id]`).
+
+```graphql
+type Query {
+  getCampaign(campaignId: String!): ShopCampaign
+}
+```
+
+Auth: Lambda auth (same as `getHubCampaigns`). Returns `null` if not found — page handles gracefully.
+Frontend operation is already wired (`GET_CAMPAIGN` in `graphql/shop.graphql.ts`) and will light up when resolver is deployed.
