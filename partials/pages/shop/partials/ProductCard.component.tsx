@@ -55,11 +55,27 @@ export const ProductCard = ({ product, campaigns }: ProductCardProps): React.Rea
       )}
       <div className={styles.productCard__body}>
         <h3 className={styles.productCard__name}>{product.name}</h3>
-        {product.description && (
-          <p className={styles.productCard__desc}>
-            {product.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}
-          </p>
-        )}
+        {product.description && (() => {
+          const text = product.description
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<\/p>/gi, '\n')
+            .replace(/<\/li>/gi, '\n')
+            .replace(/<li>/gi, '• ')
+            .replace(/<[^>]*>/g, '')
+            .replace(/&nbsp;/g, ' ')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+          const lines = text.split('\n');
+          return (
+            <p className={styles.productCard__desc}>
+              {lines.map((line, i) => (
+                <React.Fragment key={i}>
+                  {line}{i < lines.length - 1 && <br />}
+                </React.Fragment>
+              ))}
+            </p>
+          );
+        })()}
 
         <div className={styles.productCard__price}>
           {discounted ? (

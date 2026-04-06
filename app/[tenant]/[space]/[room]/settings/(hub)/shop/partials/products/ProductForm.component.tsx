@@ -61,12 +61,15 @@ export const ProductForm = ({
     source?.images?.[0] ?? null,
   );
 
+  const stripHtml = (html: string): string =>
+    html.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+
   const methods = useForm<ProductFormData>({
     resolver: zodResolver(schema),
     defaultValues: source
       ? {
           name: source.name ?? "",
-          description: source.description ?? "",
+          description: source.description ? stripHtml(source.description) : "",
           fulfillmentType: source.fulfillmentType ?? "SELF",
           status: source.status,
           pickupAvailable: source.pickupAvailable ?? false,
@@ -176,8 +179,9 @@ export const ProductForm = ({
         <div className={styles.field}>
           <label className={styles.label}>Description</label>
           <textarea
-            rows={3}
+            rows={4}
             className={styles.textarea}
+            style={{ maxHeight: '10rem', overflowY: 'auto', resize: 'vertical' }}
             {...register("description")}
           />
         </div>
