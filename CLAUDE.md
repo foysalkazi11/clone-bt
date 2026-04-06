@@ -359,6 +359,25 @@ extend type Message {
 - **Codebase audit:** `docs/Plans/Codebase_Audit_Feb2026.md`
 - **Competitive analysis, brand story, patents** — see Notion workspace
 
+## Shared Docs Sync
+
+Two docs are shared with the backend repo via S3. **Always sync at the start of every session and after any update.**
+
+**S3 bucket:** `development-bigtopa-bucket/shared-docs/`
+**Local paths:** `docs/architecture/back-front-colab.md`, `docs/architecture/back-front-kt.md`
+
+```bash
+# Pull latest from S3 (run at session start):
+aws s3 cp s3://development-bigtopa-bucket/shared-docs/back-front-colab.md docs/architecture/back-front-colab.md
+aws s3 cp s3://development-bigtopa-bucket/shared-docs/back-front-kt.md docs/architecture/back-front-kt.md
+
+# Push to S3 (run after any doc update):
+aws s3 cp docs/architecture/back-front-colab.md s3://development-bigtopa-bucket/shared-docs/back-front-colab.md
+aws s3 cp docs/architecture/back-front-kt.md s3://development-bigtopa-bucket/shared-docs/back-front-kt.md
+```
+
+---
+
 ## Agent Coordination
 
 **Start every session by opening the Agent Hub:**
