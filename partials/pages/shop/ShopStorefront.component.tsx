@@ -3,9 +3,15 @@ import React, { useState } from 'react';
 import { useSpace } from 'context/Space.context';
 import { useSpaceProducts, useSpaceCampaigns } from 'hooks/api/useShop';
 import { useCart } from 'hooks/api/useCart';
+import { useUserRoleAccess } from 'context/UserRoleAccess.context';
+import { RoleAccessEnum } from '@type/graphql';
 import { ProductGrid } from './partials/ProductGrid.component';
 import { CartDrawer } from './partials/CartDrawer.component';
 import BigTopaCheckout from 'partials/organism/BigTopaCheckout/BigTopaCheckout.component';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCartShopping, faPenToSquare } from '@fortawesome/pro-solid-svg-icons';
+import useNavigation from 'hooks/useNavigation';
+import routes from 'routes';
 import styles from './shop.module.scss';
 
 type Params = { tenant: string; space: string; room: string };
@@ -20,23 +26,40 @@ export const ShopStorefront = ({ params: _params }: ShopStorefrontProps): React.
   const { products, loading: loadingProducts, error: productsError } = useSpaceProducts(spaceId);
   const { campaigns, loading: loadingCampaigns } = useSpaceCampaigns(spaceId);
   const { itemCount } = useCart();
+  const { currentSettingAccess } = useUserRoleAccess();
+  const navigate = useNavigation();
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const loading = loadingProducts || loadingCampaigns;
+  const isAdmin = currentSettingAccess?.root !== RoleAccessEnum.Na;
+  const adminShopUrl = navigate.toSpace({ page: routes.settings.space.shop });
 
   return (
     <div className={styles.storefront}>
       <div className={styles.storefront__header}>
         <h1 className={styles.storefront__title}>Shop</h1>
-        <button
-          type="button"
-          className={styles.cartBtn}
-          onClick={() => setCartOpen(true)}
-          aria-label={`Open cart, ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
-        >
-          Cart {itemCount > 0 && <span className={styles.cartBadge}>{itemCount}</span>}
-        </button>
+        <div className={styles.storefront__actions}>
+          {isAdmin && (
+            <a
+              href={adminShopUrl}
+              className={styles.adminBtn}
+              aria-label="Manage shop"
+              title="Manage shop"
+            >
+              <FontAwesomeIcon icon={faPenToSquare} />
+            </a>
+          )}
+          <button
+            type="button"
+            className={styles.cartBtn}
+            onClick={() => setCartOpen(true)}
+            aria-label={`Open cart, ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
+          >
+            <FontAwesomeIcon icon={faCartShopping} />
+            {itemCount > 0 && <span className={styles.cartBadge}>{itemCount}</span>}
+          </button>
+        </div>
       </div>
 
       {productsError && <div className={styles.error}>{productsError}</div>}
