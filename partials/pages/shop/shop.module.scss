@@ -52,6 +52,40 @@
   }
 }
 
+// ── Admin tabs (inline in right panel) ───────────────────────────────────────
+
+.adminTabs {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--background-light);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.2rem;
+}
+
+.adminTab {
+  padding: 0.35rem 0.875rem;
+  border-radius: 0.35rem;
+  border: none;
+  background: transparent;
+  color: var(--foreground-light);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    color: var(--foreground-dark);
+  }
+
+  &--active {
+    background: var(--background);
+    color: var(--color-primary);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+}
+
 // ── Cart button ───────────────────────────────────────────────────────────────
 
 .cartBtn {
