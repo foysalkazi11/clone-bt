@@ -96,7 +96,7 @@ const KebabMenu = ({ product, onArchive, onDelete, onDuplicate, archiving, delet
             </button>
           )}
 
-          {product.status === "DRAFT" && (
+          {(product.status === "DRAFT" || product.status === "INACTIVE") && (
             <button
               type="button"
               className={`${styles.kebab__item} ${styles["kebab__item--danger"]}`}
