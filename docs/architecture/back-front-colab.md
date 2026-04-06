@@ -23,6 +23,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 | 4 | Event activity feed | ✅ Backend + frontend both done |
 | 5 | Printify — `getPrintifyShops` field mismatch (`shopId` vs `id`) | ✅ Fixed (prod 2026-04-06) |
 | 6 | `getSpaceCampaigns` — Not Authorized + Printify catalog field names | ✅ Fixed (dev 2026-04-06) |
+| 7 | `importPrintifyProducts` — importing full blueprint variants (1013), not shop variants | 🔴 **Bug** |
 
 ---
 
@@ -432,6 +433,12 @@ input UpdateProductInput {
 ### Track 3 — Printify Integration (2026-04-04)
 
 **Root cause resolved (2026-04-06):** `connectPrintify` was saving credentials correctly all along. `getPrintifyShops` was failing with `FieldUndefined: Field 'id'` because the schema had `shopId` but frontend queried `id`. Backend renamed to `id` in schema + Lambda response. All 5 Printify operations are fully wired pipeline resolvers.
+
+#### 🔴 Bug: `importPrintifyProducts` imports full blueprint variants (2026-04-06)
+
+After importing a product, it has 1013 variants — the full Printify blueprint variant count across all colors/sizes globally, not the variants configured for this shop.
+
+`importPrintifyProducts` should only import variants that belong to the specific `printifyProductId` within this shop (i.e. the variants returned by `getPrintifyCatalog` for this shop), with prices set for this shop. The frontend sends the correct `printifyProductIds` array — the scoping to shop variants needs to happen in the Lambda.
 
 **Flow:**
 1. Admin connects Printify account in hub settings → `connectPrintify` stores API key + shopId on tenant
