@@ -184,7 +184,7 @@ export function createApolloClient(token: string, tenant: string = "tenant") {
   const PUBLIC_OPERATIONS = [
     "CreatePaymentIntent",
     "ConfirmOrderGlobal",        // shop — post-payment order confirmation (GlobalBigtopaAPIsLambda, @aws_api_key)
-    "GetSpaceProducts",          // shop storefront — public product listing (@aws_api_key)
+    // "GetSpaceProducts" — removed: Product type is not @aws_api_key (shared with admin queries). Uses Lambda auth.
     "RecordCampaignView",        // campaign attribution — public analytics (@aws_api_key)
     "ConfirmEventAccessGlobal",
     "GetASpaceEventGlobal",
