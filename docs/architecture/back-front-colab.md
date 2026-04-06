@@ -21,7 +21,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 | 2 | Track 3 Printify (5 operations) | ✅ All live (prod 2026-04-04) |
 | 3 | Track 4 Campaign attribution (2 operations) | ✅ All live (prod 2026-04-04) |
 | 4 | Event activity feed | ✅ Backend + frontend both done |
-| 5 | `connectPrintify` — credentials not persisting | 🔴 **Bug** — see Printify section below |
+| 5 | Printify — `getPrintifyShops` field mismatch (`shopId` vs `id`) | ✅ Fixed (prod 2026-04-06) |
 | 6 | `getSpaceCampaigns` — Not Authorized | 🔴 **Bug** — needs Lambda dispatcher entry |
 
 ---
@@ -431,11 +431,7 @@ input UpdateProductInput {
 
 ### Track 3 — Printify Integration (2026-04-04)
 
-#### 🔴 Bug: `connectPrintify` credentials not persisting (2026-04-05)
-
-`connectPrintify(tenantId, apiKey, shopId)` returns successfully (no error) but after refresh `getPrintifyShops(tenantId)` returns empty — API key and shop ID are not being written to the tenant record.
-
-Frontend confirmed: mutation reaches AppSync with correct params. Fix needed in the Lambda resolver — ensure credentials are saved to MongoDB tenant document before returning.
+**Root cause resolved (2026-04-06):** `connectPrintify` was saving credentials correctly all along. `getPrintifyShops` was failing with `FieldUndefined: Field 'id'` because the schema had `shopId` but frontend queried `id`. Backend renamed to `id` in schema + Lambda response. All 5 Printify operations are fully wired pipeline resolvers.
 
 **Flow:**
 1. Admin connects Printify account in hub settings → `connectPrintify` stores API key + shopId on tenant
