@@ -195,6 +195,9 @@ const useJoinMeetup = (meetId?: string) => {
       // notification("error", "Meetup session timed out");
       throw new Error("Meetup session timed out");
     }
+    if (!socket) {
+      throw new Error("Socket not connected");
+    }
 
     setLoading(true);
     try {
