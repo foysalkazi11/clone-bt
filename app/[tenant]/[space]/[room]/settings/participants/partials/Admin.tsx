@@ -81,8 +81,8 @@ const Admin = () => {
           maxWidthOrHeight: 150,
         },
       });
-      image = response?.data?.data?.file_url;
-      setValue("profilePicture", response?.data?.data?.file_url);
+      image = response?.data?.data?.file_url ?? image;
+      setValue("profilePicture", response?.data?.data?.file_url ?? "");
     }
     try {
       await updateAdminSettings({
