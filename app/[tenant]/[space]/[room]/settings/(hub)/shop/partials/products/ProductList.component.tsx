@@ -26,8 +26,11 @@ const STATUS_FILTER_OPTIONS: Array<{ value: string; label: string }> = [
 ];
 
 const isSoldOut = (product: Product): boolean =>
-  product.variants.length > 0 &&
-  product.variants.every((v) => !v.isAvailable || (v.inventory !== undefined && v.inventory <= 0));
+  // PRINTIFY is print-on-demand — inventory is managed by Printify, never sold out
+  product.fulfillmentType === 'PRINTIFY'
+    ? false
+    : product.variants.length > 0 &&
+      product.variants.every((v) => !v.isAvailable || (v.inventory !== undefined && v.inventory <= 0));
 
 // ── Kebab menu ────────────────────────────────────────────────────────────────
 interface KebabMenuProps {

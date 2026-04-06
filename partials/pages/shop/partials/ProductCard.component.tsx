@@ -56,7 +56,9 @@ export const ProductCard = ({ product, campaigns }: ProductCardProps): React.Rea
       <div className={styles.productCard__body}>
         <h3 className={styles.productCard__name}>{product.name}</h3>
         {product.description && (
-          <p className={styles.productCard__desc}>{product.description}</p>
+          <p className={styles.productCard__desc}>
+            {product.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}
+          </p>
         )}
 
         <div className={styles.productCard__price}>
