@@ -95,7 +95,15 @@ All 5 Printify operations (`connectPrintify`, `getPrintifyShops`, `getPrintifyCa
 
 **Frontend always sends `useTenant().slug`** for all Printify calls — not `useTenant().id`.
 
-**Root cause of Printify debugging (2026-04-06):** `getPrintifyShops` schema had field `shopId` but frontend queried `id`. Backend fixed by renaming to `id` in schema + Lambda response. All 5 ops are fully wired pipeline resolvers — none are stubs.
+**Field name reference — Printify schema:**
+
+| Type | Field | Notes |
+|------|-------|-------|
+| `PrintifyShop` | `id`, `title` | — |
+| `PrintifyCatalogProduct` | `printifyProductId`, `title`, `description`, `images`, `variants` | No `isAvailable` on catalog — only on stored `ProductVariant` post-import |
+| `PrintifyCatalogVariant` | `printifyVariantId`, `title`, `price` | — |
+
+**Root cause of Printify debugging (2026-04-06):** `getPrintifyShops` schema had `shopId` but frontend queried `id`. Catalog had same issue with `id`/`isAvailable`. Backend fixed field names. All 5 ops are fully wired pipeline resolvers — none are stubs.
 
 ---
 
