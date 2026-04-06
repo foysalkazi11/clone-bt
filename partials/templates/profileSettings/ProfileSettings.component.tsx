@@ -100,7 +100,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
           file: banner,
           folderName: params.tenant as string,
         });
-        discoveryImage = result.data.data.file_url;
+        discoveryImage = result.data.data.file_url ?? "";
       } else {
         discoveryImage = banner;
       }
