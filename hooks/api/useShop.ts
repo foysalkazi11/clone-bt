@@ -326,15 +326,15 @@ export const useGetPrintifyShops = (tenantId: string): {
 };
 
 export interface PrintifyCatalogVariant {
-  id: string;
+  printifyVariantId: string;
   title: string;
   price: number;   // cents
-  isAvailable: boolean;
 }
 
 export interface PrintifyCatalogProduct {
-  id: string;
+  printifyProductId: string;
   title: string;
+  description?: string;
   images: string[];
   variants: PrintifyCatalogVariant[];
 }

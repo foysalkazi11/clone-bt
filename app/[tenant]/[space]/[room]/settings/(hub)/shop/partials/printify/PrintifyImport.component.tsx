@@ -125,22 +125,21 @@ export const PrintifyImport = ({ params: _params }: PrintifyImportProps): React.
             </thead>
             <tbody>
               {catalog.map((product: PrintifyCatalogProduct) => {
-                const isSelected = selected.has(product.id);
-                const availableVariants = product.variants.filter((v) => v.isAvailable);
-                const minPrice = availableVariants.length > 0
-                  ? Math.min(...availableVariants.map((v) => v.price))
+                const isSelected = selected.has(product.printifyProductId);
+                const minPrice = product.variants.length > 0
+                  ? Math.min(...product.variants.map((v) => v.price))
                   : 0;
                 return (
                   <tr
-                    key={product.id}
+                    key={product.printifyProductId}
                     style={{ cursor: "pointer", background: isSelected ? "color-mix(in srgb, var(--color-primary) 6%, transparent)" : undefined }}
-                    onClick={() => toggleSelect(product.id)}
+                    onClick={() => toggleSelect(product.printifyProductId)}
                   >
                     <td>
                       <input
                         type="checkbox"
                         checked={isSelected}
-                        onChange={() => toggleSelect(product.id)}
+                        onChange={() => toggleSelect(product.printifyProductId)}
                         onClick={(e) => e.stopPropagation()}
                         style={{ accentColor: "var(--color-primary)", width: "1rem", height: "1rem" }}
                       />
@@ -156,7 +155,7 @@ export const PrintifyImport = ({ params: _params }: PrintifyImportProps): React.
                       )}
                       {product.title}
                     </td>
-                    <td>{availableVariants.length}</td>
+                    <td>{product.variants.length}</td>
                     <td>{minPrice > 0 ? `from ${formatPrice(minPrice)}` : "—"}</td>
                   </tr>
                 );

@@ -525,14 +525,14 @@ export const GET_PRINTIFY_SHOPS = gql(`
 export const GET_PRINTIFY_CATALOG = gql(`
   query GetPrintifyCatalog($tenantId: String!, $shopId: String!, $page: Int, $limit: Int) {
     getPrintifyCatalog(tenantId: $tenantId, shopId: $shopId, page: $page, limit: $limit) {
-      id
+      printifyProductId
       title
+      description
       images
       variants {
-        id
+        printifyVariantId
         title
         price
-        isAvailable
       }
     }
   }
