@@ -85,6 +85,18 @@ if (['getHubProducts', 'getHubCampaigns', 'getHubOrders', 'getOrderDetail', 'get
 // JWT guard continues below for mutations...
 ```
 
+**Note:** `getSpaceCampaigns` currently returns "Not Authorized" — needs adding to the early-dispatch block.
+
+---
+
+### Printify — tenantId vs slug
+
+All 5 Printify operations (`connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder`) take `tenantId` as a param. The backend resolves by **slug** (the URL segment, e.g. `"blending101"`), not MongoDB `_id`.
+
+**Frontend always sends `useTenant().slug`** for all Printify calls — not `useTenant().id`.
+
+**Root cause of Printify debugging (2026-04-06):** `getPrintifyShops` schema had field `shopId` but frontend queried `id`. Backend fixed by renaming to `id` in schema + Lambda response. All 5 ops are fully wired pipeline resolvers — none are stubs.
+
 ---
 
 ### Enum Casing
@@ -140,21 +152,29 @@ The webhook at `app/api/webhooks/stripe/route.ts` calls AppSync via `callAppSync
 
 | Feature | Backend work | Frontend work | Status |
 |---------|-------------|---------------|--------|
-| **Printify integration** | `connectPrintify`, `getPrintifyShops`, `getPrintifyCatalog`, `importPrintifyProducts`, `triggerPrintifyOrder` (Track 3) | PrintifyImport browse UI — can't build until backend ops are live | 🔲 |
 | **Stripe webhook mutations** | Add `@aws_api_key` to `registerForEventGlobal` + `donateToEventGlobal` in `graphql/mutation.graphql` | Webhook (`app/api/webhooks/stripe/route.ts`) uses API_KEY — these mutations will silently fail until directive is added | 🔲 |
 
 ### Backend only
 
-| Item | Track | Status |
-|------|-------|--------|
-| *(none beyond shared items above)* | — | — |
+| Item | Status |
+|------|--------|
+| `getSpaceCampaigns` — Not Authorized (needs early-dispatch entry in BigtopaAdministration) | 🔴 |
 
 ### Frontend only
 
 | Item | Depends on | Status |
 |------|-----------|--------|
-| Assign product to spaces UI in ProductList | — | 🔲 |
 | FitContext real entitlement data | EntitlementService | 🔲 |
+
+### Done (for reference)
+
+| Feature | Completed |
+|---------|-----------|
+| Printify — all 5 ops wired, field name fix (`shopId` → `id`) | ✅ 2026-04-06 |
+| RSVP Form CRUD + frontend | ✅ 2026-03-30 |
+| Shop extension (products, campaigns, orders, checkout) | ✅ 2026-04-04 |
+| Campaign attribution (recordCampaignView, getCampaignViews) | ✅ 2026-04-04 |
+| Space shop admin (assign products, space campaigns) | ✅ 2026-04-05 |
 
 ---
 
