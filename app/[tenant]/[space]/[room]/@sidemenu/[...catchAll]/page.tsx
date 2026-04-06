@@ -17,6 +17,7 @@ import {
   faMessages,
   faCommentLines,
   faToolbox,
+  faBagShopping as faBagShoppingLight,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCameraWeb as faCameraWebSolid,
@@ -31,6 +32,7 @@ import {
   faFolders as faFoldersSolid,
   faMessages as faMessagesSolid,
   faCommentLines as faCommentLinesSolid,
+  faBagShopping,
 } from "@fortawesome/pro-solid-svg-icons";
 import routes from "routes";
 import { useParams } from "next/navigation";
@@ -130,6 +132,16 @@ const SpaceSidemenu = () => {
       icon: faRocket,
       iconSolid: faRocketSolid,
     },
+    ...(isHome
+      ? [
+          {
+            link: routes.library.shop,
+            title: "Shop",
+            icon: faBagShoppingLight,
+            iconSolid: faBagShopping,
+          },
+        ]
+      : []),
     {
       link: routes.library.tasks,
       title: "Toolbox",
