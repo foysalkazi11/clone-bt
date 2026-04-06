@@ -22,7 +22,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 | 3 | Track 4 Campaign attribution (2 operations) | ✅ All live (prod 2026-04-04) |
 | 4 | Event activity feed | ✅ Backend + frontend both done |
 | 5 | Printify — `getPrintifyShops` field mismatch (`shopId` vs `id`) | ✅ Fixed (prod 2026-04-06) |
-| 6 | `getSpaceCampaigns` — Not Authorized | 🔴 **Bug** — needs Lambda dispatcher entry |
+| 6 | `getSpaceCampaigns` — Not Authorized + Printify catalog field names | ✅ Fixed (dev 2026-04-06) |
 
 ---
 
@@ -534,7 +534,7 @@ Tenant (Hub)
 | Orders tab — list | ✅ Done |
 | Tenant-level shop page (`[tenant]/shop`) | ✅ Done |
 | Space shop admin — assign products from hub catalog | ✅ Done (dev) |
-| Space shop admin — space-level campaigns | 🔴 Blocked — `getSpaceCampaigns` Not Authorized (Lambda dispatcher) |
+| Space shop admin — space-level campaigns | ✅ Done (dev) |
 | Printify connect UI (API key + shop ID) | ✅ Done (dev) |
 | Printify catalog browse + import | ✅ Done (dev) |
 | Campaign rich link page (`[tenant]/shop/campaign/[id]`) | ✅ Done (dev) |

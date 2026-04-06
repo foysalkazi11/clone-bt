@@ -158,7 +158,7 @@ The webhook at `app/api/webhooks/stripe/route.ts` calls AppSync via `callAppSync
 
 | Item | Status |
 |------|--------|
-| `getSpaceCampaigns` — Not Authorized (needs early-dispatch entry in BigtopaAdministration) | 🔴 |
+| `getSpaceCampaigns` — Not Authorized | ✅ Fixed (dev 2026-04-06) — `@aws_lambda` directive added |
 
 ### Frontend only
 
