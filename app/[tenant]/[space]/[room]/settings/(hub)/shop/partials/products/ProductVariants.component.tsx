@@ -31,7 +31,7 @@ export const ProductVariants = (): React.ReactElement => {
 
       {fields.length === 0 && (
         <p className={styles.variants__empty}>
-          No variants yet. Add at least one (e.g. "One Size", "Small / Black").
+          No variants yet. Add at least one (e.g. &quot;One Size&quot;, &quot;Small / Black&quot;).
         </p>
       )}
 

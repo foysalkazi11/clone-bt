@@ -143,7 +143,7 @@ export const ProductForm = ({
           ? (product!.images ?? [])
           : [];
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      // eslint-disable-next-line no-unused-vars
       const { tenantId: _t, status: _s, ...updateFields } = input;
       const saved = isEdit
         ? await updateProduct(product!._id, { ...updateFields, images })
