@@ -24,6 +24,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 | 5 | Printify — `getPrintifyShops` field mismatch (`shopId` vs `id`) | ✅ Fixed (prod 2026-04-06) |
 | 6 | `getSpaceCampaigns` — Not Authorized + Printify catalog field names | ✅ Fixed (dev 2026-04-06) |
 | 7 | `importPrintifyProducts` — importing full blueprint variants (1013), not shop variants | 🔴 **Bug** |
+| 8 | `getSpaceProducts` — add `@aws_lambda` directive alongside `@aws_api_key` in AppSync schema | 🔴 **Blocking** |
 
 ---
 
@@ -58,6 +59,21 @@ Copy between repos after each update. Do not maintain two independent versions.
 ---
 
 ### Backend Asks (Frontend → Backend)
+
+#### [BLOCKING] getSpaceProducts — add @aws_lambda directive
+
+**Date:** 2026-04-06
+
+`getSpaceProducts` currently only has `@aws_api_key` in the AppSync schema. The `Product` type is shared with admin queries (Lambda auth path), so adding `@aws_api_key` to the `Product` type would break admin reads.
+
+**Fix needed:** Add `@aws_lambda` alongside `@aws_api_key` on the `getSpaceProducts` query field in the schema:
+```graphql
+getSpaceProducts(spaceId: ID!, eventId: ID): [Product] @aws_api_key @aws_lambda
+```
+
+This allows authenticated users (Lambda auth) to reach the storefront query without routing through API_KEY. Until this is fixed, authenticated users see "Not Authorized" on all Product fields in the storefront.
+
+---
 
 #### [OPEN] RSVPForm CRUD
 
