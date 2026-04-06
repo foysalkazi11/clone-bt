@@ -21,7 +21,7 @@ const Thumbnail = (props: Thumbnail) => {
       file: files[0],
       folderName: "blogs",
     });
-    onUpload(response.data.data.file_url);
+    onUpload(response.data.data.file_url ?? "");
   };
 
   return (
