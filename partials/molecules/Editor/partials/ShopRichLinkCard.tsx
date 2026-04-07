@@ -1,9 +1,8 @@
 "use client";
 
 import React from "react";
-import { useSpace } from "context/Space.context";
 import { useTenant } from "context/Tenant.context";
-import { useSpaceProducts, useSpaceCampaigns } from "hooks/api/useShop";
+import { useHubProducts, useHubCampaigns } from "hooks/api/useShop";
 import type { ShopLinkType } from "../extensions/ShopLinkNode";
 
 interface ShopRichLinkCardProps {
@@ -24,11 +23,10 @@ export const ShopRichLinkCard = ({
   onClick,
   selected,
 }: ShopRichLinkCardProps): React.ReactElement => {
-  const { id: spaceId } = useSpace();
   const { id: tenantId } = useTenant();
 
-  const { products, loading: loadingProducts } = useSpaceProducts(spaceId);
-  const { campaigns, loading: loadingCampaigns } = useSpaceCampaigns(spaceId);
+  const { products, loading: loadingProducts } = useHubProducts(tenantId, "ACTIVE");
+  const { campaigns, loading: loadingCampaigns } = useHubCampaigns(tenantId);
 
   const loading = loadingProducts || loadingCampaigns;
 
