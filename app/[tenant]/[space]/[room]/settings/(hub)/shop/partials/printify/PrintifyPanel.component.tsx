@@ -5,6 +5,7 @@ import {
   useGetPrintifyShops,
   useGetPrintifyCatalog,
   useImportPrintifyProducts,
+  useHubProducts,
   type PrintifyCatalogProduct,
 } from "hooks/api/useShop";
 import { useTenant } from "context/Tenant.context";
@@ -15,7 +16,7 @@ interface PrintifyPanelProps {
 }
 
 export const PrintifyPanel = ({ params: _params }: PrintifyPanelProps): React.ReactElement => {
-  const { slug: tenantSlug } = useTenant();
+  const { id: tenantId, slug: tenantSlug } = useTenant();
   const { connectPrintify, loading: connecting } = useConnectPrintify();
   const { shops, loading: loadingShops, refetch: refetchShops } = useGetPrintifyShops(tenantSlug);
 
@@ -27,6 +28,12 @@ export const PrintifyPanel = ({ params: _params }: PrintifyPanelProps): React.Re
 
   const isConnected = !loadingShops && shops.length > 0;
   const activeShop = shops[0];
+
+  // Track which Printify products are already in the hub catalog (prevent duplicate imports)
+  const { products: hubProducts } = useHubProducts(tenantId);
+  const importedPrintifyIds = new Set(
+    hubProducts.flatMap((p) => (p.printifyProductId ? [p.printifyProductId] : [])),
+  );
 
   const handleConnect = async (): Promise<void> => {
     if (!apiKey.trim() || !shopId.trim()) return;
@@ -277,6 +284,7 @@ export const PrintifyPanel = ({ params: _params }: PrintifyPanelProps): React.Re
           </thead>
           <tbody>
             {catalog.map((product: PrintifyCatalogProduct) => {
+              const isAlreadyImported = importedPrintifyIds.has(product.printifyProductId);
               const isSelected = selected.has(product.printifyProductId);
               const minPrice = product.variants.length > 0
                 ? Math.min(...product.variants.map((v) => v.price))
@@ -311,6 +319,11 @@ export const PrintifyPanel = ({ params: _params }: PrintifyPanelProps): React.Re
                       />
                     )}
                     {product.title}
+                    {isAlreadyImported && (
+                      <span className={`${styles.badge} ${styles["badge--imported"]}`} style={{ marginLeft: "0.5rem" }}>
+                        Imported
+                      </span>
+                    )}
                   </td>
                   <td>{product.variants.length}</td>
                   <td>{minPrice > 0 ? `from ${formatPrice(minPrice)}` : "—"}</td>

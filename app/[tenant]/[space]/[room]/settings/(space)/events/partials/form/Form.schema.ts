@@ -175,6 +175,8 @@ export const eventSchema = z.object({
   donationsEnabled: z.boolean(),
   showDonorAmounts: z.boolean(),
   donorMessages: z.boolean(),
+  shopCampaignIds: z.array(z.string()),
+  shopSubtitle: z.string(),
 
   // Tab 4: Landing Page
   heroImage: z.string(),
@@ -228,6 +230,8 @@ export const eventDefault: TEvent = {
   donationsEnabled: true,
   showDonorAmounts: true,
   donorMessages: true,
+  shopCampaignIds: [],
+  shopSubtitle: "",
 
   // Tab 4: Landing Page
   heroImage: "",

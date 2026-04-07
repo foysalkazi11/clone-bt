@@ -459,6 +459,11 @@
   font-weight: 500;
   background: var(--background-dark, #e4e4e7);
   color: var(--foreground, #52525b);
+
+  &--imported {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+  }
 }
 
 .statusBadge {

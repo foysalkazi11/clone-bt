@@ -64,6 +64,7 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     if (m.whatsIncluded) values.whatsIncluded = m.whatsIncluded;
     if (m.contactEmail) values.contactEmail = m.contactEmail;
     if (m.contactPhone) values.contactPhone = m.contactPhone;
+    if (m.shopSubtitle !== undefined) values.shopSubtitle = m.shopSubtitle;
   }
   const mon = config.monetize;
   if (mon) {
@@ -193,6 +194,7 @@ export function formValuesToConfig(values: TEvent, tenantId?: string): EventLand
       whatsIncluded: values.whatsIncluded.filter(Boolean),
       contactEmail: values.contactEmail || undefined,
       contactPhone: values.contactPhone || undefined,
+      shopSubtitle: values.shopSubtitle || undefined,
     },
     monetize: {
       ticketTiers: values.ticketTiers.map((t) => ({
@@ -282,6 +284,7 @@ function eventToFormValues(ev: SimpleSpaceEvent): Partial<TEvent> {
   const basicValues: Partial<TEvent> = {
     name: ev.name || "",
     description: ev.description || "",
+    shopCampaignIds: (ev as any).shopCampaignIds ?? [],
     ...(ev.duration ? { endDate: new Date(new Date(ev.createdAtStringType || Date.now()).getTime() + ev.duration * 86400000) } : {}),
     ...(ev.createdAtStringType ? { startDate: new Date(ev.createdAtStringType) } : {}),
     ticketTiers: ev.tickets?.map((t: any) => ({
@@ -465,6 +468,7 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
       // Full event config — single JSON field carries everything the backend
       // doesn't have individual fields for (theme, schedule, locations, etc.)
       configJson: JSON.stringify(config),
+      shopCampaignIds: data.shopCampaignIds,
     };
 
     try {
@@ -546,7 +550,7 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
       >
         <Details active={tabValue} />
         <VenueSchedule active={tabValue} />
-        <TicketsAndDonations active={tabValue} />
+        <TicketsAndDonations active={tabValue} tenantId={tenantId} />
         <LandingPage active={tabValue} />
         <Registration active={tabValue} eventId={savedEventIdRef.current || event?._id} />
       </TabMenu>

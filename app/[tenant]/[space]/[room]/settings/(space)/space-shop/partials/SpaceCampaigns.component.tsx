@@ -20,7 +20,7 @@ export const SpaceCampaigns = (): React.ReactElement => {
     return (
       <div className={styles.panel}>
         <CampaignForm
-          defaultSpaceId={spaceId}
+          forcedSpaceId={spaceId}
           campaign={editing ?? undefined}
           onSave={() => { setCreating(false); setEditing(null); refetch(); }}
           onCancel={() => { setCreating(false); setEditing(null); }}
@@ -31,11 +31,6 @@ export const SpaceCampaigns = (): React.ReactElement => {
 
   return (
     <div className={styles.panel}>
-      <div className={styles.campaignNote}>
-        <strong>Hub-wide campaigns</strong> automatically apply to this space. Create a{' '}
-        <strong>space campaign</strong> to target promotions specifically to shoppers here.
-      </div>
-
       <div className={styles.toolbar}>
         <button
           type="button"

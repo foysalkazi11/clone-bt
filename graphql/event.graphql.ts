@@ -400,7 +400,7 @@ export const UPDATE_RSVP_RESPONSE = gql`
 // --- Activity Feed ---
 
 export const GET_EVENT_ACTIVITY = gql`
-  query GetEventActivity($input: EventActivityFeedInput!) {
+  query GetEventActivity($input: EventFeedInput!) {
     getEventActivity(input: $input) {
       items {
         _id

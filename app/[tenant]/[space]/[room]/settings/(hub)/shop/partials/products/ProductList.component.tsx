@@ -38,11 +38,13 @@ interface KebabMenuProps {
   onArchive: () => void;
   onDelete: () => void;
   onDuplicate: () => void;
+  onCopyLink: () => void;
   archiving: boolean;
   deleting: boolean;
+  copied: boolean;
 }
 
-const KebabMenu = ({ product, onArchive, onDelete, onDuplicate, archiving, deleting }: KebabMenuProps): React.ReactElement => {
+const KebabMenu = ({ product, onArchive, onDelete, onDuplicate, onCopyLink, archiving, deleting, copied }: KebabMenuProps): React.ReactElement => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -73,6 +75,15 @@ const KebabMenu = ({ product, onArchive, onDelete, onDuplicate, archiving, delet
 
       {open && (
         <div className={styles.kebab__menu} role="menu">
+          <button
+            type="button"
+            className={styles.kebab__item}
+            role="menuitem"
+            onClick={() => handle(onCopyLink)}
+          >
+            {copied ? "Copied!" : "Copy Link"}
+          </button>
+
           <button
             type="button"
             className={styles.kebab__item}
@@ -120,6 +131,7 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [creating, setCreating] = useState(false);
   const [duplicateSource, setDuplicateSource] = useState<Product | null>(null);
+  const [copiedProductId, setCopiedProductId] = useState<string | null>(null);
 
   const { products, loading, error, refetch } = useHubProducts(
     tenantId,
@@ -148,6 +160,14 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
     setDuplicateSource(product);
     setCreating(true);
   }, []);
+
+  const handleCopyLink = useCallback((productId: string): void => {
+    const url = `${window.location.origin}/${params.tenant}/shop/product/${productId}`;
+    void navigator.clipboard.writeText(url).then(() => {
+      setCopiedProductId(productId);
+      setTimeout(() => setCopiedProductId(null), 2000);
+    });
+  }, [params.tenant]);
 
   const handleSetStatus = async (productId: string, status: "ACTIVE" | "INACTIVE"): Promise<void> => {
     await updateProduct(productId, { status });
@@ -309,8 +329,10 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
                     onArchive={() => handleArchive(product._id)}
                     onDelete={() => handleDelete(product)}
                     onDuplicate={() => handleDuplicate(product)}
+                    onCopyLink={() => handleCopyLink(product._id)}
                     archiving={archiving}
                     deleting={deleting}
+                    copied={copiedProductId === product._id}
                   />
                 </td>
               </tr>

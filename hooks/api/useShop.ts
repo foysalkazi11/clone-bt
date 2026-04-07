@@ -219,7 +219,10 @@ export const useCreateCampaign = (): {
   loading: boolean;
   error: string | null;
 } => {
-  const [createCampaignMutation, { loading, error }] = useMutation(CREATE_CAMPAIGN);
+  const [createCampaignMutation, { loading, error }] = useMutation(CREATE_CAMPAIGN, {
+    refetchQueries: ['GetSpaceCampaigns', 'GetHubCampaigns'],
+    awaitRefetchQueries: true,
+  });
 
   const createCampaign = useCallback(
     async (input: Record<string, unknown>): Promise<ShopCampaign> => {
@@ -238,7 +241,10 @@ export const useUpdateCampaign = (): {
   loading: boolean;
   error: string | null;
 } => {
-  const [updateCampaignMutation, { loading, error }] = useMutation(UPDATE_CAMPAIGN);
+  const [updateCampaignMutation, { loading, error }] = useMutation(UPDATE_CAMPAIGN, {
+    refetchQueries: ['GetSpaceCampaigns', 'GetHubCampaigns'],
+    awaitRefetchQueries: true,
+  });
 
   const updateCampaign = useCallback(
     async (id: string, input: Record<string, unknown>): Promise<ShopCampaign> => {
@@ -426,7 +432,7 @@ export const useRecordCampaignView = (): {
 };
 
 export const useGetCampaignViews = (campaignId: string): {
-  views: Array<{ campaignId: string; userId?: string; sourceType: string; sourceId?: string; ref?: string; viewedAt: string }>;
+  views: Array<{ campaignId: string; userId?: string; sourceType: string; sourceId?: string; ref?: string; createdAt: string }>;
   loading: boolean;
   totalViews: number;
 } => {
@@ -442,7 +448,7 @@ export const useGetCampaignViews = (campaignId: string): {
     sourceType: string;
     sourceId?: string;
     ref?: string;
-    viewedAt: string;
+    createdAt: string;
   }>;
 
   return { views, loading, totalViews: views.length };

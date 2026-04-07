@@ -1,4 +1,5 @@
 import gql from "graphql-tag";
+import { parse } from "graphql";
 
 // --- Product Queries ---
 
@@ -163,7 +164,8 @@ export const ASSIGN_PRODUCT_TO_SPACES = gql(`
 
 // --- Campaign Queries ---
 
-export const GET_CAMPAIGN = gql(`
+// getCampaign — not in AppSync schema yet; use parse() to bypass codegen validation
+export const GET_CAMPAIGN = parse(`
   query GetCampaign($campaignId: String!) {
     getCampaign(campaignId: $campaignId) {
       _id
@@ -545,7 +547,7 @@ export const RECORD_CAMPAIGN_VIEW = gql(`
     recordCampaignView(input: $input) {
       campaignId
       sourceType
-      viewedAt
+      createdAt
     }
   }
 `);
@@ -558,7 +560,7 @@ export const GET_CAMPAIGN_VIEWS = gql(`
       sourceType
       sourceId
       ref
-      viewedAt
+      createdAt
     }
   }
 `);

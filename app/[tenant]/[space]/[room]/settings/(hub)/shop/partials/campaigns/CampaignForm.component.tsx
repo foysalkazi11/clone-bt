@@ -25,7 +25,6 @@ const schema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   isActive: z.boolean().default(true),
-  spaceId: z.string().optional(), // empty string = hub-wide
 });
 
 type CampaignFormData = z.infer<typeof schema>;
@@ -34,7 +33,12 @@ type CampaignFormData = z.infer<typeof schema>;
 
 interface CampaignFormProps {
   campaign?: ShopCampaign;
-  defaultSpaceId?: string;   // pre-scopes new campaigns to a space (space shop settings)
+  /**
+   * When set, this campaign is space-scoped to the given spaceId.
+   * Scope UI is hidden and spaceId is sent on create.
+   * When absent, campaign is hub-wide (spaceId = null).
+   */
+  forcedSpaceId?: string;
   onSave: (campaign: ShopCampaign) => void;
   onCancel: () => void;
 }
@@ -43,7 +47,7 @@ interface CampaignFormProps {
 
 export const CampaignForm = ({
   campaign,
-  defaultSpaceId,
+  forcedSpaceId,
   onSave,
   onCancel,
 }: CampaignFormProps): React.ReactElement => {
@@ -77,7 +81,6 @@ export const CampaignForm = ({
           startDate: campaign.startDate ? campaign.startDate.slice(0, 10) : "",
           endDate: campaign.endDate ? campaign.endDate.slice(0, 10) : "",
           isActive: campaign.isActive,
-          spaceId: campaign.spaceId ?? "",
         }
       : {
           name: "",
@@ -87,7 +90,6 @@ export const CampaignForm = ({
           startDate: "",
           endDate: "",
           isActive: true,
-          spaceId: defaultSpaceId ?? "",
         },
   });
 
@@ -110,27 +112,38 @@ export const CampaignForm = ({
 
   const onSubmit = async (data: CampaignFormData): Promise<void> => {
     setServerError(null);
-    const input = {
-      tenantId,
-      spaceId: data.spaceId || null,
-      name: data.name,
-      description: data.description || undefined,
-      productIds: data.productIds,
-      discounts: data.discounts.map((d) => ({
-        scope: d.scope,
-        productId: d.productId || undefined,
-        type: d.type,
-        value: d.type === "fixed" ? Math.round(d.value * 100) : d.value, // convert back to cents
-      })),
-      startDate: data.startDate || undefined,
-      endDate: data.endDate || undefined,
-      isActive: data.isActive,
-    };
+    const discounts = data.discounts.map((d) => ({
+      scope: d.scope,
+      productId: d.productId || undefined,
+      type: d.type,
+      value: d.type === "fixed" ? Math.round(d.value * 100) : d.value, // convert back to cents
+    }));
 
     try {
       const saved = isEdit
-        ? await updateCampaign(campaign!._id, input)
-        : await createCampaign(input);
+        ? await updateCampaign(campaign!._id, {
+            // tenantId and spaceId are NOT included — backend UpdateCampaignInput doesn't accept them
+            name: data.name,
+            description: data.description || undefined,
+            productIds: data.productIds,
+            discounts,
+            startDate: data.startDate || undefined,
+            endDate: data.endDate || undefined,
+            isActive: data.isActive,
+          })
+        : await createCampaign({
+            tenantId,
+            spaceId: forcedSpaceId ?? null, // null = hub-wide, string = space-scoped
+            name: data.name,
+            description: data.description || undefined,
+            productIds: data.productIds,
+            discounts,
+            startDate: data.startDate || undefined,
+            endDate: data.endDate || undefined,
+            isActive: data.isActive,
+          });
+      // Temporary debug — remove after spaceId bug is confirmed resolved
+      console.debug('[CampaignForm] saved campaign spaceId:', saved.spaceId, '| expected:', forcedSpaceId ?? null);
       onSave(saved);
     } catch (err) {
       setServerError(err instanceof Error ? err.message : "Save failed");
@@ -142,6 +155,19 @@ export const CampaignForm = ({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className={styles.form} noValidate>
       <h2 className={styles.form__title}>{isEdit ? "Edit Campaign" : "New Campaign"}</h2>
+
+      {/* Scope — read-only indicator, determined by context */}
+      {forcedSpaceId ? null : (
+        <div className={styles.field}>
+          <label className={styles.label}>
+            <input type="checkbox" checked readOnly style={{ marginRight: 8 }} />
+            Hub-wide (visible across all spaces)
+          </label>
+          <span className={styles.fieldHint}>
+            Hub campaigns are always hub-wide. Create space campaigns from within each space.
+          </span>
+        </div>
+      )}
 
       <div className={styles.field}>
         <label className={styles.label}>Campaign Name</label>
@@ -156,17 +182,6 @@ export const CampaignForm = ({
       <div className={styles.field}>
         <label className={styles.label}>Description</label>
         <textarea rows={2} className={styles.textarea} {...register("description")} />
-      </div>
-
-      <div className={styles.field}>
-        <label className={styles.label}>Scope</label>
-        <select className={styles.select} {...register("spaceId")}>
-          <option value="">Hub-wide (all spaces)</option>
-          {/* Phase 2: populate with space list from SpaceContext */}
-        </select>
-        <span className={styles.fieldHint}>
-          Hub-wide campaigns appear across all space shops.
-        </span>
       </div>
 
       <div className={`${styles["field--row"]}`}>

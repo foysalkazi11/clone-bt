@@ -39,6 +39,8 @@ import getUserName from "utils/string/userName";
 import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
 import { faWifi } from "@fortawesome/pro-regular-svg-icons";
 import useGetUserOnlineStatue from "hooks/api/user/useGetUserOnlineStatus";
+import { useShopLinksFromContent } from "hooks/utils/useShopLinksFromContent";
+import { ShopRichLinkCard } from "../Editor/partials/ShopRichLinkCard";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -125,6 +127,9 @@ const Post = (props: PostProps) => {
   const navigation = useNavigation();
 
   const output = useEditorContent(content!);
+  const shopLinks = useShopLinksFromContent(content);
+
+  const shopUrl = navigation.toSpace({ page: routes.library.shop });
 
   let touchTimer: any;
   const onTouchStart = () => {
@@ -269,6 +274,19 @@ const Post = (props: PostProps) => {
             className={styles.post__message}
             dangerouslySetInnerHTML={{ __html: output }}
           />
+
+          {shopLinks.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.5rem" }}>
+              {shopLinks.map((link, i) => (
+                <ShopRichLinkCard
+                  key={`${link.linkType}-${link.entityId}-${i}`}
+                  linkType={link.linkType}
+                  entityId={link.entityId}
+                  onClick={() => navigate("right", shopUrl)}
+                />
+              ))}
+            </div>
+          )}
         </div>
         <section className={styles.files}>
           {files &&

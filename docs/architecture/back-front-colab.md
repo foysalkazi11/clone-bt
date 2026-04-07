@@ -22,9 +22,12 @@ Copy between repos after each update. Do not maintain two independent versions.
 | 3 | Track 4 Campaign attribution (2 operations) | ✅ All live (prod 2026-04-04) |
 | 4 | Event activity feed | ✅ Backend + frontend both done |
 | 5 | Printify — `getPrintifyShops` field mismatch (`shopId` vs `id`) | ✅ Fixed (prod 2026-04-06) |
-| 6 | `getSpaceCampaigns` — Not Authorized + Printify catalog field names | ✅ Fixed (dev 2026-04-06) |
-| 7 | `importPrintifyProducts` — importing full blueprint variants (1013), not shop variants | 🔴 **Bug** |
-| 8 | `getSpaceProducts` — add `@aws_lambda` directive alongside `@aws_api_key` in AppSync schema | 🔴 **Blocking** |
+| 6 | `getSpaceCampaigns` — Not Authorized + Printify catalog field names | ✅ Fixed (prod 2026-04-06) |
+| 7 | `importPrintifyProducts` — importing full blueprint variants (1013), not shop variants | ✅ Fixed (prod 2026-04-06) |
+| 8 | `getSpaceProducts` — add `@aws_lambda` directive alongside `@aws_api_key` in AppSync schema | ✅ Fixed (prod 2026-04-06) |
+| 9 | `importPrintifyProducts` — upsert by `printifyProductId` instead of always inserting | ✅ Fixed (prod 2026-04-07) |
+| 10 | `CreateCampaignInput.spaceId` — already in schema + model + Lambda. No backend change needed. | ✅ Already live |
+| 11 | `createCampaign` Lambda — verify `spaceId` from input is actually written to the Campaign document (campaigns always appear hub-wide regardless of spaceId sent) | 🔴 **Suspected bug** |
 
 ---
 
@@ -280,6 +283,10 @@ Index `rsvp_forms` on `spaceId`. Index `rsvp_responses` on `formId` + `userId`.
 
 **`ProductStatus` enum** — `INACTIVE` was added as a 4th value. Backend needs to add it to AppSync schema and Mongoose enum: `DRAFT | ACTIVE | INACTIVE | ARCHIVED`. Semantics: DRAFT = unpublished, ACTIVE = live, INACTIVE = temporarily hidden (admin-reversible), ARCHIVED = retired. `SOLD_OUT` is a derived display state computed from variant inventory — not stored.
 
+**`createCampaign` Lambda — spaceId not being persisted (suspected, 2026-04-07):** Every campaign created from space-level UI appears in the hub campaign list as "Hub-wide" (spaceId: null), regardless of the `spaceId` value sent in the `CreateCampaignInput`. The frontend is confirmed sending the correct MongoDB ObjectId as `spaceId` (verified by inspecting the mutation payload). The backend Lambda likely receives `spaceId` but does not write it to the Campaign MongoDB document. **Fix needed:** In the `createCampaign` Lambda handler, ensure `spaceId: input.spaceId` is included when constructing the new Campaign document. After fix, `getSpaceCampaigns(spaceId)` should return campaigns created for that space.
+
+**`CreateCampaignInput.spaceId` (resolved 2026-04-07):** `spaceId` was already in the schema and has been since launch — no backend change was needed. Root cause of space campaigns saving as hub-wide was a frontend bug: the form referenced an undefined `defaultSpaceId` variable and the scope `<select>` had no matching option, so it always submitted `""`. Fixed: scope UI removed, `forcedSpaceId` prop sets spaceId on create, `UpdateCampaignInput` strips `tenantId`/`spaceId` (which ARE rejected on update — immutable after create). Frontend also needed `yarn compile` to pick up `spaceId` in local codegen types.
+
 **`UpdateProductInput` schema gap (found in testing 2026-04-04):** The frontend strips `tenantId` and `status` from update calls since `UpdateProductInput` rejects them. Backend needs to add `status` and `images` fields to `UpdateProductInput` so admins can change product status via the form and upload images on edit. Until then, status changes use the list's Deactivate/Reactivate buttons (separate `updateProduct` call with only `{ status }`), and image edits require a new create.
 
 ```graphql
@@ -450,6 +457,23 @@ input UpdateProductInput {
 
 **Root cause resolved (2026-04-06):** `connectPrintify` was saving credentials correctly all along. `getPrintifyShops` was failing with `FieldUndefined: Field 'id'` because the schema had `shopId` but frontend queried `id`. Backend renamed to `id` in schema + Lambda response. All 5 Printify operations are fully wired pipeline resolvers.
 
+#### 🔴 Bug: `importPrintifyProducts` always creates new products — should upsert (2026-04-06)
+
+Every call to `importPrintifyProducts` inserts a new `Product` document even if a product with the same `printifyProductId` already exists for this tenant. Reimporting the same Printify product creates duplicates.
+
+**Fix needed:** Upsert by `printifyProductId`. If a Product with `printifyProductId == X` already exists for this tenant, update its name, description, images, basePrice, and variants instead of inserting. Do NOT change `status` — an already-published product should stay published after a reimport.
+
+**Expected behavior:**
+- Admin selects 10 products (5 new + 5 already imported) → clicks Import
+- 5 new → created as DRAFT
+- 5 existing → updated in place (name/description/images/basePrice/variants snapshotted from Printify at import time)
+- Result: 10 products total, no duplicates
+- Prices from Printify catalog are live at browse time, but are **snapshotted** when imported — they do NOT auto-sync to the hub catalog. Admin controls when prices update by choosing to reimport.
+
+**Frontend (2026-04-06):** Catalog shows an "Imported" badge on products already in the hub catalog (informational only — they can still be selected for reimport to sync latest prices/variants).
+
+---
+
 #### 🔴 Bug: `importPrintifyProducts` imports full blueprint variants (2026-04-06)
 
 After importing a product, it has 1013 variants — the full Printify blueprint variant count across all colors/sizes globally, not the variants configured for this shop.
@@ -563,6 +587,7 @@ Tenant (Hub)
 | Campaign rich link page (`[tenant]/shop/campaign/[id]`) | ✅ Done (dev) |
 | Campaign attribution — `recordCampaignView` on page load | ✅ Done (dev) |
 | Campaign view count in admin list | ✅ Done (dev) |
-| Room/meetup campaign — share rich link to stream | 🔲 Not started |
-| Event landing page — RSVP card + campaign display | 🔲 Not started |
+| Room/meetup campaign — share rich link to stream | ✅ Done (dev) |
+| Event landing page — Swag Shop tab (campaign-based) | ✅ Done (dev) |
+| Event landing page — RSVP card | 🔲 Not started |
 

@@ -25,6 +25,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { type TEvent, type TTicketTier, ticketTierDefault, type TDonationTier, donationTierDefault } from "../Form.schema";
+import { useHubCampaigns } from "hooks/api/useShop";
 import styles from "../EventForm.module.scss";
 
 // --- Sortable Feature Chip ---
@@ -143,9 +144,10 @@ const SortableTierCard = ({ id, children }: { id: string; children: React.ReactN
 
 interface TicketsAndDonationsProps {
   active: string;
+  tenantId: string;
 }
 
-const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
+const TicketsAndDonations = ({ active, tenantId }: TicketsAndDonationsProps) => {
   const { watch, setValue } = useFormContext<TEvent>();
   const { fields, append, remove, update, move } = useFieldArray<TEvent, "ticketTiers">({
     name: "ticketTiers",
@@ -163,6 +165,18 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
   const donationsEnabled = watch("donationsEnabled");
   const showDonorAmounts = watch("showDonorAmounts");
   const donorMessages = watch("donorMessages");
+  const shopCampaignIds = watch("shopCampaignIds");
+  const shopSubtitle = watch("shopSubtitle");
+
+  const { campaigns: hubCampaigns, loading: loadingCampaigns } = useHubCampaigns(tenantId);
+  const activeCampaigns = hubCampaigns.filter((c) => c.isActive && c.isPublished);
+
+  const toggleCampaign = (id: string): void => {
+    const next = shopCampaignIds.includes(id)
+      ? shopCampaignIds.filter((cid) => cid !== id)
+      : [...shopCampaignIds, id];
+    setValue("shopCampaignIds", next);
+  };
 
   const [showTierForm, setShowTierForm] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -791,6 +805,76 @@ const TicketsAndDonations = ({ active }: TicketsAndDonationsProps) => {
             >
               <Icon icon={faPlus} size={14} /> Add Donation Tier
             </button>
+          )}
+        </div>
+        {/* Shop Campaigns */}
+        <div className={styles.section}>
+          <h3 className={styles.section__title}>Swag Shop</h3>
+          <p className={styles.section__description}>
+            Select one or more campaigns to display on the Swag Shop tab of your event landing page. The tab is hidden when no campaigns are selected.
+          </p>
+
+          <div style={{ marginBottom: "1rem" }}>
+            <label className={styles.section__label}>Shop Subtitle</label>
+            <input
+              type="text"
+              value={shopSubtitle}
+              onChange={(e) => setValue("shopSubtitle", e.target.value)}
+              placeholder="e.g. Get your reunion merch!"
+              className={styles.featureInput__field}
+              style={{ width: "100%", padding: "10px 12px" }}
+            />
+          </div>
+
+          {loadingCampaigns ? (
+            <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>Loading campaigns…</p>
+          ) : activeCampaigns.length === 0 ? (
+            <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+              No active campaigns found. Create and publish campaigns in Hub Settings → Shop → Campaigns.
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              {activeCampaigns.map((c) => {
+                const checked = shopCampaignIds.includes(c._id);
+                return (
+                  <label
+                    key={c._id}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.75rem",
+                      padding: "0.625rem 0.75rem",
+                      borderRadius: "0.5rem",
+                      border: `1px solid ${checked ? "var(--color-primary)" : "var(--border)"}`,
+                      background: checked ? "color-mix(in srgb, var(--color-primary) 6%, transparent)" : undefined,
+                      cursor: "pointer",
+                      fontSize: "0.875rem",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleCampaign(c._id)}
+                      style={{ accentColor: "var(--color-primary)", width: "1rem", height: "1rem", flexShrink: 0 }}
+                    />
+                    <span style={{ fontWeight: checked ? 600 : 400 }}>{c.name}</span>
+                    {c.discounts.length > 0 && (
+                      <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "var(--color-primary)", fontWeight: 600 }}>
+                        {c.discounts[0].type === "percent"
+                          ? `${c.discounts[0].value}% off`
+                          : `$${(c.discounts[0].value / 100).toFixed(0)} off`}
+                      </span>
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+          )}
+
+          {shopCampaignIds.length > 0 && (
+            <p style={{ marginTop: "0.75rem", fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+              {shopCampaignIds.length} campaign{shopCampaignIds.length !== 1 ? "s" : ""} selected — Swag Shop tab will be visible on your landing page.
+            </p>
           )}
         </div>
       </div>

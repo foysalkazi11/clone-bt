@@ -35,6 +35,7 @@ export interface MarketConfig {
   whatsIncluded?: string[];
   contactEmail?: string;
   contactPhone?: string;
+  shopSubtitle?: string;
 }
 
 // --- Monetize Settings Config ---
@@ -330,6 +331,7 @@ export function applyConfigToEvent(
     if (m.whatsIncluded && m.whatsIncluded.length > 0) merged.whatsIncluded = m.whatsIncluded;
     if (m.contactEmail) merged.contactEmail = m.contactEmail;
     if (m.contactPhone) merged.contactPhone = m.contactPhone;
+    if (m.shopSubtitle !== undefined) merged.shopSubtitle = m.shopSubtitle;
   }
 
   // Monetize overrides

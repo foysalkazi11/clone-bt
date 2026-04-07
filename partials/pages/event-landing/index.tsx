@@ -23,7 +23,7 @@ interface EventLandingPageProps {
   event: EventData;
 }
 
-const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: EventData, overrides: { attendeeCount?: number; donorCount?: number }) => number }[] = [
+const ALL_TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: EventData, overrides: { attendeeCount?: number; donorCount?: number }) => number }[] = [
   {
     id: "overview",
     label: "Overview",
@@ -92,6 +92,8 @@ const VIEW_MODE_LABELS: Record<AttendeeViewMode, string> = {
 
 const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.ReactElement => {
   const event = useEventConfig(baseEvent);
+  const hasShop = (event.shopCampaignIds?.length ?? 0) > 0 && !!event.spaceId;
+  const TABS = ALL_TABS.filter((t) => t.id !== "shop" || hasShop);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const tabNavRef = useRef<HTMLElement>(null);
 
@@ -226,7 +228,14 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
         {activeTab === "overview" && <EventOverview event={liveEvent} onViewTickets={() => { setActiveTab("tickets"); scrollToTabs(); }} />}
         {activeTab === "schedule" && <EventSchedule event={liveEvent} />}
         {activeTab === "tickets" && <EventTickets event={liveEvent} onPaymentSuccess={handlePaymentSuccess} />}
-        {activeTab === "shop" && <EventShop event={liveEvent} />}
+        {activeTab === "shop" && hasShop && (
+          <EventShop
+            spaceId={liveEvent.spaceId!}
+            shopCampaignIds={liveEvent.shopCampaignIds!}
+            shopSubtitle={liveEvent.shopSubtitle}
+            tenantId={liveEvent.tenantId}
+          />
+        )}
 
         {/* Always mounted — hidden when not active, so Stripe fetches run on page load */}
         <div style={{ display: activeTab === "attendees" ? undefined : "none" }}>

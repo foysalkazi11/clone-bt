@@ -151,6 +151,9 @@ export interface EventData {
   donors: Donor[];
   donationTiers?: DonationTier[];
   shopItems: ShopItem[];
+  shopCampaignIds?: string[];   // campaign IDs shown on Swag Shop tab (empty = tab hidden)
+  shopSubtitle?: string;        // editable subtitle shown on Swag Shop tab
+  spaceId?: string;             // MongoDB _id of the linked space (for product/campaign queries)
   importantInfo: ImportantInfo[];
   registrationDeadlines?: {
     earlyBird?: string;
