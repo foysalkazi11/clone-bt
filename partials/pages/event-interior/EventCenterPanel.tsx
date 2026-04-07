@@ -8,6 +8,9 @@ import RSVPCard from "./RSVPCard";
 import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { useSpace } from "context/Space.context";
 import { useRSVPForms } from "hooks/api/useRSVP";
+import { useHubCampaigns } from "hooks/api/useShop";
+import { useTenant } from "context/Tenant.context";
+import { ShopRichLinkCard } from "partials/molecules/Editor/partials/ShopRichLinkCard";
 import styles from "./EventCenterPanel.module.scss";
 
 const EventCenterPanel = (): React.ReactElement => {
@@ -15,10 +18,17 @@ const EventCenterPanel = (): React.ReactElement => {
   const { space } = useSpace();
   const router = useRouter();
   const params = useParams<{ tenant: string; space: string; room: string }>();
+  const { id: tenantId } = useTenant();
 
-  // Fetch pinned active RSVPs — gracefully returns [] until backend is live
+  // Fetch pinned active RSVPs
   const { forms: rsvpForms, refetch: refetchRSVPs } = useRSVPForms(space._id, "ACTIVE");
   const pinnedRSVPs = rsvpForms.filter((f) => f.pinned);
+
+  // Published campaigns shown as banners (isPublished set by "Pin to Stream" admin action)
+  const { campaigns: allCampaigns } = useHubCampaigns(tenantId);
+  const pinnedCampaigns = allCampaigns.filter((c) => c.isPublished && c.isActive);
+
+  const shopUrl = `/${params.tenant}/${params.space}/${params.room}/shop`;
 
   const handleViewRSVPList = (): void => {
     router.push(`/${params.tenant}/${params.space}/${params.room}/rsvp`);
@@ -36,6 +46,14 @@ const EventCenterPanel = (): React.ReactElement => {
               form={form}
               onViewList={handleViewRSVPList}
               onResponded={refetchRSVPs}
+            />
+          ))}
+          {pinnedCampaigns.map((c) => (
+            <ShopRichLinkCard
+              key={c._id}
+              linkType="campaign"
+              entityId={c._id}
+              onClick={() => router.push(shopUrl)}
             />
           ))}
         </div>

@@ -12,6 +12,10 @@ interface ShopRichLinkCardProps {
   onClick?: () => void;
   /** Whether the node is selected in the editor (adds focus ring) */
   selected?: boolean;
+  /** Admin-only: show pin action on campaign cards */
+  isAdmin?: boolean;
+  /** Admin-only: pin campaign to stream banner */
+  onPin?: () => Promise<void>;
 }
 
 const formatPrice = (cents: number): string =>
@@ -22,7 +26,20 @@ export const ShopRichLinkCard = ({
   entityId,
   onClick,
   selected,
+  isAdmin,
+  onPin,
 }: ShopRichLinkCardProps): React.ReactElement => {
+  const [pinning, setPinning] = React.useState(false);
+  const [pinned, setPinned] = React.useState(false);
+
+  const handlePin = async (e: React.MouseEvent): Promise<void> => {
+    e.stopPropagation();
+    if (!onPin || pinning) return;
+    setPinning(true);
+    await onPin();
+    setPinned(true);
+    setPinning(false);
+  };
   const { id: tenantId } = useTenant();
 
   const { products, loading: loadingProducts } = useHubProducts(tenantId, "ACTIVE");
@@ -148,7 +165,32 @@ export const ShopRichLinkCard = ({
     : null;
 
   return (
-    <div style={cardStyle}>
+    <div style={{ ...cardStyle, position: "relative" }}>
+      {/* Admin pin button */}
+      {isAdmin && onPin && (
+        <button
+          type="button"
+          onClick={handlePin}
+          disabled={pinning || pinned}
+          title={pinned ? "Pinned to stream" : "Pin to stream banner"}
+          style={{
+            position: "absolute",
+            top: "0.5rem",
+            right: "0.5rem",
+            background: pinned ? "var(--color-primary)" : "rgba(0,0,0,0.45)",
+            color: "#fff",
+            border: "none",
+            borderRadius: "9999px",
+            padding: "0.2rem 0.55rem",
+            fontSize: "0.7rem",
+            fontWeight: 600,
+            cursor: pinned ? "default" : "pointer",
+            letterSpacing: "0.03em",
+          }}
+        >
+          {pinned ? "📌 Pinned" : pinning ? "…" : "📌 Pin"}
+        </button>
+      )}
       <div style={{ padding: "0.75rem 1rem" }}>
         {/* Header row */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.625rem" }}>

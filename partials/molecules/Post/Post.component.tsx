@@ -28,7 +28,10 @@ import { EmojiClickData } from "emoji-picker-react";
 import { MessageParams } from "@atomic/organism/Threads/types";
 import TippyTooltip from "library/tippy";
 import { usePanel } from "context/Panel.context";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { RoleAccessEnum } from "@type/graphql";
+import { usePublishCampaign } from "hooks/api/useShop";
 import { ContentFragment } from "@type/graphql";
 import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
@@ -124,12 +127,24 @@ const Post = (props: PostProps) => {
   const { id: tenant } = useTenant();
   const status = useGetUserOnlineStatue();
   const { navigate } = usePanel();
+  const router = useRouter();
   const navigation = useNavigation();
+  const { currentSettingAccess } = useUserRoleAccess();
+  const { publishCampaign } = usePublishCampaign();
+  const isAdmin = currentSettingAccess?.root !== RoleAccessEnum.Na;
 
   const output = useEditorContent(content!);
   const shopLinks = useShopLinksFromContent(content);
 
   const shopUrl = navigation.toSpace({ page: routes.library.shop });
+
+  const handleShopCardClick = (): void => {
+    router.push(shopUrl);
+  };
+
+  const handlePinCampaign = async (campaignId: string): Promise<void> => {
+    await publishCampaign(campaignId, "stream");
+  };
 
   let touchTimer: any;
   const onTouchStart = () => {
@@ -282,7 +297,9 @@ const Post = (props: PostProps) => {
                   key={`${link.linkType}-${link.entityId}-${i}`}
                   linkType={link.linkType}
                   entityId={link.entityId}
-                  onClick={() => navigate("right", shopUrl)}
+                  onClick={handleShopCardClick}
+                  isAdmin={isAdmin && link.linkType === "campaign"}
+                  onPin={link.linkType === "campaign" ? () => handlePinCampaign(link.entityId) : undefined}
                 />
               ))}
             </div>
