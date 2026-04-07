@@ -1,10 +1,12 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useHubCampaigns } from 'hooks/api/useShop';
 import { useSpace } from 'context/Space.context';
 import { useTenant } from 'context/Tenant.context';
 import { CampaignForm } from '../../../(hub)/shop/partials/campaigns/CampaignForm.component';
 import type { ShopCampaign } from 'types/product.types';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPenToSquare, faLink } from '@fortawesome/pro-regular-svg-icons';
 import styles from '../shop.module.scss';
 
 export const SpaceCampaigns = (): React.ReactElement => {
@@ -14,6 +16,15 @@ export const SpaceCampaigns = (): React.ReactElement => {
   const { campaigns: allCampaigns, loading, error, refetch } = useHubCampaigns(tenantId);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<ShopCampaign | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const handleCopyLink = useCallback((campaignId: string): void => {
+    const url = `${window.location.origin}/${tenantId}/shop/campaign/${campaignId}`;
+    void navigator.clipboard.writeText(url).then(() => {
+      setCopied(campaignId);
+      setTimeout(() => setCopied(null), 2000);
+    });
+  }, [tenantId]);
 
   // Filter to only campaigns scoped to this space
   const campaigns = allCampaigns.filter((c) => c.spaceId === spaceId);
@@ -68,10 +79,21 @@ export const SpaceCampaigns = (): React.ReactElement => {
               <div className={styles.campaignRow__actions}>
                 <button
                   type="button"
-                  className={styles.actionBtn}
+                  className={styles.iconBtn}
                   onClick={() => setEditing(c)}
+                  title="Edit campaign"
+                  aria-label="Edit campaign"
                 >
-                  Edit
+                  <FontAwesomeIcon icon={faPenToSquare} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => handleCopyLink(c._id)}
+                  title={copied === c._id ? 'Copied!' : 'Copy link'}
+                  aria-label="Copy campaign link"
+                >
+                  <FontAwesomeIcon icon={faLink} style={{ color: copied === c._id ? 'var(--color-primary)' : undefined }} />
                 </button>
               </div>
             </div>
