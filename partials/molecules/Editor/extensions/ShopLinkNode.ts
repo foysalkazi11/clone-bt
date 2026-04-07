@@ -1,6 +1,6 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import { ReactNodeViewRenderer } from "@tiptap/react";
-import { Plugin, PluginKey } from "prosemirror-state";
+import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { ShopLinkNodeView } from "../partials/ShopLinkNodeView";
 
 export type ShopLinkType = "product" | "campaign";
@@ -92,6 +92,9 @@ export const ShopLinkNode = Node.create({
               });
               if (!node) return false;
               const tr = state.tr.replaceSelectionWith(node);
+              // Move cursor to after the inserted node so typing doesn't replace it
+              const afterPos = tr.selection.to;
+              tr.setSelection(TextSelection.create(tr.doc, afterPos));
               dispatch(tr);
               return true;
             }
@@ -109,6 +112,9 @@ export const ShopLinkNode = Node.create({
               });
               if (!node) return false;
               const tr = state.tr.replaceSelectionWith(node);
+              // Move cursor to after the inserted node so typing doesn't replace it
+              const afterPos = tr.selection.to;
+              tr.setSelection(TextSelection.create(tr.doc, afterPos));
               dispatch(tr);
               return true;
             }
