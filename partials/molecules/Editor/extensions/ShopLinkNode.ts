@@ -91,10 +91,14 @@ export const ShopLinkNode = Node.create({
                 entityId: productMatch[1],
               });
               if (!node) return false;
+              // Insert node then a new paragraph after it, place cursor in the paragraph
               const tr = state.tr.replaceSelectionWith(node);
-              // Move cursor to after the inserted node so typing doesn't replace it
-              const afterPos = tr.selection.to;
-              tr.setSelection(TextSelection.create(tr.doc, afterPos));
+              const insertPos = tr.selection.to;
+              const paragraph = state.schema.nodes.paragraph?.create();
+              if (paragraph) {
+                tr.insert(insertPos, paragraph);
+                tr.setSelection(TextSelection.create(tr.doc, insertPos + 1));
+              }
               dispatch(tr);
               return true;
             }
@@ -111,10 +115,14 @@ export const ShopLinkNode = Node.create({
                 entityId: campaignMatch[1],
               });
               if (!node) return false;
+              // Insert node then a new paragraph after it, place cursor in the paragraph
               const tr = state.tr.replaceSelectionWith(node);
-              // Move cursor to after the inserted node so typing doesn't replace it
-              const afterPos = tr.selection.to;
-              tr.setSelection(TextSelection.create(tr.doc, afterPos));
+              const insertPos = tr.selection.to;
+              const paragraph = state.schema.nodes.paragraph?.create();
+              if (paragraph) {
+                tr.insert(insertPos, paragraph);
+                tr.setSelection(TextSelection.create(tr.doc, insertPos + 1));
+              }
               dispatch(tr);
               return true;
             }

@@ -424,11 +424,10 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
 
       // Check if plainContent is empty and all files have empty URLs
       const hasEmptyFiles = contents.every((file) => !file.url);
-      const hasShopLink = (content.content ?? []).some(
-        (node: { type: string }) => node.type === "shopLink",
-      );
-      const hasEmptyContent =
-        !plainContent && !hasShopLink;
+      // shopLink is an atom with no text so getText() misses it — walk the doc
+      let hasShopLink = false;
+      editor.state.doc.descendants((node) => { if (node.type.name === "shopLink") hasShopLink = true; });
+      const hasEmptyContent = !plainContent && !hasShopLink;
 
       if (hasEmptyContent && hasEmptyFiles) {
         console.log("Cannot send message: no content and no valid files");
