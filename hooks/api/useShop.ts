@@ -220,7 +220,7 @@ export const useCreateCampaign = (): {
   error: string | null;
 } => {
   const [createCampaignMutation, { loading, error }] = useMutation(CREATE_CAMPAIGN, {
-    refetchQueries: ['GetSpaceCampaigns', 'GetHubCampaigns'],
+    refetchQueries: ['GetHubCampaigns'],
     awaitRefetchQueries: true,
   });
 
@@ -242,7 +242,7 @@ export const useUpdateCampaign = (): {
   error: string | null;
 } => {
   const [updateCampaignMutation, { loading, error }] = useMutation(UPDATE_CAMPAIGN, {
-    refetchQueries: ['GetSpaceCampaigns', 'GetHubCampaigns'],
+    refetchQueries: ['GetHubCampaigns'],
     awaitRefetchQueries: true,
   });
 

@@ -1,7 +1,8 @@
 'use client';
 import React, { useState } from 'react';
-import { useSpaceCampaigns } from 'hooks/api/useShop';
+import { useHubCampaigns } from 'hooks/api/useShop';
 import { useSpace } from 'context/Space.context';
+import { useTenant } from 'context/Tenant.context';
 import { CampaignForm } from '../../../(hub)/shop/partials/campaigns/CampaignForm.component';
 import type { ShopCampaign } from 'types/product.types';
 import styles from '../shop.module.scss';
@@ -9,9 +10,13 @@ import styles from '../shop.module.scss';
 export const SpaceCampaigns = (): React.ReactElement => {
   const { space } = useSpace();
   const spaceId = space._id;
-  const { campaigns, loading, error, refetch } = useSpaceCampaigns(spaceId);
+  const { id: tenantId } = useTenant();
+  const { campaigns: allCampaigns, loading, error, refetch } = useHubCampaigns(tenantId);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<ShopCampaign | null>(null);
+
+  // Filter to only campaigns scoped to this space
+  const campaigns = allCampaigns.filter((c) => c.spaceId === spaceId);
 
   const formatDate = (iso?: string): string =>
     iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
