@@ -8,6 +8,7 @@ import RSVPCard from "./RSVPCard";
 import SpaceThread from "@atomic/organism/Threads/Space/SpaceThread.component";
 import { useSpace } from "context/Space.context";
 import { useRSVPForms } from "hooks/api/useRSVP";
+import { usePanel } from "context/Panel.context";
 import { useHubCampaigns } from "hooks/api/useShop";
 import { useTenant } from "context/Tenant.context";
 import { ShopRichLinkCard } from "partials/molecules/Editor/partials/ShopRichLinkCard";
@@ -19,6 +20,7 @@ const EventCenterPanel = (): React.ReactElement => {
   const router = useRouter();
   const params = useParams<{ tenant: string; space: string; room: string }>();
   const { id: tenantId } = useTenant();
+  const { openPanel } = usePanel();
 
   // Fetch pinned active RSVPs
   const { forms: rsvpForms, refetch: refetchRSVPs } = useRSVPForms(space._id, "ACTIVE");
@@ -53,7 +55,7 @@ const EventCenterPanel = (): React.ReactElement => {
               key={c._id}
               linkType="campaign"
               entityId={c._id}
-              onClick={() => router.push(shopUrl)}
+              onClick={() => { openPanel("right"); router.push(shopUrl); }}
             />
           ))}
         </div>

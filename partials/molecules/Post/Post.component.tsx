@@ -126,7 +126,7 @@ const Post = (props: PostProps) => {
   const { id: userId } = useUser();
   const { id: tenant } = useTenant();
   const status = useGetUserOnlineStatue();
-  const { navigate } = usePanel();
+  const { navigate, openPanel } = usePanel();
   const router = useRouter();
   const navigation = useNavigation();
   const { currentSettingAccess } = useUserRoleAccess();
@@ -140,6 +140,7 @@ const Post = (props: PostProps) => {
   const shopUrl = `/${tenantSlug}/${spaceSlug}/${roomSlug}/shop`;
 
   const handleShopCardClick = (): void => {
+    openPanel("right");
     router.push(shopUrl);
   };
 
