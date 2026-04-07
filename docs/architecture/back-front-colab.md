@@ -27,7 +27,8 @@ Copy between repos after each update. Do not maintain two independent versions.
 | 8 | `getSpaceProducts` — add `@aws_lambda` directive alongside `@aws_api_key` in AppSync schema | ✅ Fixed (prod 2026-04-06) |
 | 9 | `importPrintifyProducts` — upsert by `printifyProductId` instead of always inserting | ✅ Fixed (prod 2026-04-07) |
 | 10 | `CreateCampaignInput.spaceId` — already in schema + model + Lambda. No backend change needed. | ✅ Already live |
-| 11 | `createCampaign` Lambda — verify `spaceId` from input is actually written to the Campaign document (campaigns always appear hub-wide regardless of spaceId sent) | 🔴 **Suspected bug** |
+| 11 | `createCampaign` Lambda — explicit `spaceId` mapping to guarantee it's written to Campaign document | ✅ Fixed (prod 2026-04-07) |
+| 12 | `publishCampaign` — CastError: "Cast to embedded failed for value {...} at path 'deployments'" — Lambda writes deployment object in wrong shape for Mongoose subdocument | 🔴 **Bug** |
 
 ---
 

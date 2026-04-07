@@ -31,7 +31,7 @@ import { usePanel } from "context/Panel.context";
 import { useParams, useRouter } from "next/navigation";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 import { RoleAccessEnum } from "@type/graphql";
-import { usePublishCampaign } from "hooks/api/useShop";
+import { useUpdateCampaign } from "hooks/api/useShop";
 import { ContentFragment } from "@type/graphql";
 import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
@@ -130,20 +130,21 @@ const Post = (props: PostProps) => {
   const router = useRouter();
   const navigation = useNavigation();
   const { currentSettingAccess } = useUserRoleAccess();
-  const { publishCampaign } = usePublishCampaign();
+  const { updateCampaign } = useUpdateCampaign();
   const isAdmin = currentSettingAccess?.root !== RoleAccessEnum.Na;
 
   const output = useEditorContent(content!);
   const shopLinks = useShopLinksFromContent(content);
 
-  const shopUrl = navigation.toSpace({ page: routes.library.shop });
+  const shopUrl = navigation.toSpace({ page: routes.library.shop }, true);
 
   const handleShopCardClick = (): void => {
     router.push(shopUrl);
   };
 
   const handlePinCampaign = async (campaignId: string): Promise<void> => {
-    await publishCampaign(campaignId, "stream");
+    // publishCampaign has a backend CastError on deployments — use updateCampaign to set isPublished directly
+    await updateCampaign(campaignId, { isPublished: true });
   };
 
   let touchTimer: any;

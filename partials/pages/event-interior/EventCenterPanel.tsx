@@ -28,7 +28,7 @@ const EventCenterPanel = (): React.ReactElement => {
   const { campaigns: allCampaigns } = useHubCampaigns(tenantId);
   const pinnedCampaigns = allCampaigns.filter((c) => c.isPublished && c.isActive);
 
-  const shopUrl = `/${params.tenant}/${params.space}/${params.room}/shop`;
+  const shopUrl = `/${params.tenant}/${params.space}/${params.room ?? "room"}/shop`;
 
   const handleViewRSVPList = (): void => {
     router.push(`/${params.tenant}/${params.space}/${params.room}/rsvp`);
