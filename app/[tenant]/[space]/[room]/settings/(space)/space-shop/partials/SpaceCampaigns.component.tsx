@@ -65,13 +65,15 @@ export const SpaceCampaigns = (): React.ReactElement => {
                     : ' · Always visible'}
                 </div>
               </div>
-              <button
-                type="button"
-                style={{ fontSize: '0.8rem', padding: '0.3rem 0.75rem', border: '1px solid var(--border)', borderRadius: '0.375rem', background: 'none', cursor: 'pointer' }}
-                onClick={() => setEditing(c)}
-              >
-                Edit
-              </button>
+              <div className={styles.campaignRow__actions}>
+                <button
+                  type="button"
+                  className={styles.actionBtn}
+                  onClick={() => setEditing(c)}
+                >
+                  Edit
+                </button>
+              </div>
             </div>
           ))}
         </div>
