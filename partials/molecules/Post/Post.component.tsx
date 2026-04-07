@@ -122,7 +122,7 @@ const Post = (props: PostProps) => {
   // const userInfo = adminSenderInfo || senderInfo;
   const userInfo = senderInfo;
 
-  const { profile } = useParams<MessageParams>();
+  const { profile, tenant: tenantSlug, space: spaceSlug, room: roomSlug } = useParams<MessageParams>();
   const { id: userId } = useUser();
   const { id: tenant } = useTenant();
   const status = useGetUserOnlineStatue();
@@ -136,7 +136,8 @@ const Post = (props: PostProps) => {
   const output = useEditorContent(content!);
   const shopLinks = useShopLinksFromContent(content);
 
-  const shopUrl = navigation.toSpace({ page: routes.library.shop }, true);
+  // Build shop URL directly — navigation.toSpace inRoom adds /rooms/ segment which is wrong for right-panel routes
+  const shopUrl = `/${tenantSlug}/${spaceSlug}/${roomSlug}/shop`;
 
   const handleShopCardClick = (): void => {
     router.push(shopUrl);
