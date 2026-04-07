@@ -6,7 +6,7 @@ import { useTenant } from 'context/Tenant.context';
 import { CampaignForm } from '../../../(hub)/shop/partials/campaigns/CampaignForm.component';
 import type { ShopCampaign } from 'types/product.types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPenToSquare, faLink } from '@fortawesome/pro-regular-svg-icons';
+import { faPenToSquare, faCopy } from '@fortawesome/pro-regular-svg-icons';
 import styles from '../shop.module.scss';
 
 export const SpaceCampaigns = (): React.ReactElement => {
@@ -93,7 +93,7 @@ export const SpaceCampaigns = (): React.ReactElement => {
                   title={copied === c._id ? 'Copied!' : 'Copy link'}
                   aria-label="Copy campaign link"
                 >
-                  <FontAwesomeIcon icon={faLink} style={{ color: copied === c._id ? 'var(--color-primary)' : undefined }} />
+                  <FontAwesomeIcon icon={faCopy} style={{ color: copied === c._id ? 'var(--color-primary)' : undefined }} />
                 </button>
               </div>
             </div>
