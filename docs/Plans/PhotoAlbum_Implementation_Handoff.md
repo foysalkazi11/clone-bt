@@ -37,14 +37,15 @@ Three panel states for the gallery viewer:
 
 **Mode 2 — Viewer** (when user clicks a photo):
 - Left panel: open or collapsed
-- Center panel: active full-size photo with left/right nav arrows
-- Right panel: horizontal thumbnail strip for navigation
+- Center panel: active full-size photo with left/right nav arrows always visible
+- Right panel (if open): vertical scrollable thumbnail strip — clicking a thumbnail navigates to that photo
+- Navigation is dual: left/right arrows in center panel OR thumbnail click in right panel — both work simultaneously
 
 **Mode 3 — Near Full-Screen** (user collapses left + right panels):
 - Left panel: collapsed
-- Center panel: near full-screen photo
+- Center panel: near full-screen photo, left/right arrows remain visible
 - Right panel: collapsed
-- Left/right arrow buttons remain visible for navigation
+- Thumbnail navigation unavailable (right panel closed) — arrow-only navigation
 
 Viewer mode is triggered by clicking any thumbnail. Closing the viewer returns to Mode 1. Panel collapse uses existing `PanelContext` `toggle()`.
 
@@ -313,16 +314,19 @@ interface GalleryViewerProps {
 }
 ```
 
-- Center panel: active photo, left/right arrow buttons, photo caption below
-- Right panel: `GalleryThumbnailStrip` — scrollable vertical strip of thumbnails, active photo highlighted
-- Keyboard: `←` `→` arrows navigate, `Escape` closes
-- Panel collapse (via PanelContext toggle): Mode 3 near full-screen — photo fills center
+- Center panel: active photo, left/right arrow buttons always visible, photo caption below
+- Right panel (if open): `GalleryThumbnailStrip` — scrollable vertical strip of thumbnails, active photo highlighted
+- **Dual navigation:** arrow buttons in center panel OR thumbnail click in right panel — both update active index
+- Keyboard: `←` `→` arrows navigate, `Escape` closes viewer (returns to Mode 1)
+- Panel collapse (via PanelContext toggle): Mode 3 near full-screen — arrows remain, thumbnail strip unavailable
 
 ```typescript
-// GalleryThumbnailStrip
-// Clicking a thumbnail → sets active photo index in GalleryViewer
-// Active thumbnail scrolled into view automatically
-// Strip is scrollable; max-height: calc(100vh - 60px)
+// GalleryViewer manages activeIndex state
+// Arrow buttons: setActiveIndex(prev => prev ± 1)
+// GalleryThumbnailStrip: onThumbnailClick(index) → setActiveIndex(index)
+// Active thumbnail auto-scrolls into view in the strip
+// Strip: scrollable, max-height: calc(100vh - 60px)
+// Right panel open/closed state from PanelContext — strip renders only when right panel open
 ```
 
 ---
@@ -418,7 +422,7 @@ Add `EventGallery` to `ALL_TABS` in `index.tsx` — actually it's not a tab, it'
 
 ---
 
-## 5. Key Files to Read Before Starting
+## 7. Key Files to Read Before Starting
 
 | File | Why |
 |------|-----|
@@ -436,7 +440,7 @@ Add `EventGallery` to `ALL_TABS` in `index.tsx` — actually it's not a tab, it'
 
 ---
 
-## 7. What Already Exists
+## 8. What Already Exists
 
 ### ✅ Reuse without modification
 | Item | File |
@@ -465,7 +469,7 @@ Add `EventGallery` to `ALL_TABS` in `index.tsx` — actually it's not a tab, it'
 
 ---
 
-## 8. Decisions Made
+## 9. Decisions Made
 
 | Question | Decision |
 |----------|----------|
@@ -487,7 +491,7 @@ Add `EventGallery` to `ALL_TABS` in `index.tsx` — actually it's not a tab, it'
 
 ---
 
-## 9. MVP Definition
+## 10. MVP Definition
 
 Photo Album MVP is live when:
 1. `mod_photo_album` in `featureKeys.ts`, `photoAlbumEnabled` in `FitContext`
