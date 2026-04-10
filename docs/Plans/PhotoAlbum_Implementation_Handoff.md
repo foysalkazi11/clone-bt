@@ -505,3 +505,198 @@ Photo Album MVP is live when:
 9. Panels can be collapsed for near full-screen view
 
 Event landing page gallery section is Phase 3 (after stream is working).
+
+---
+
+## 11. Backend Collaboration
+
+### How This Works
+
+The frontend and backend teams coordinate via a shared doc synced to S3. The file at `docs/architecture/back-front-colab.md` is the single source of truth for what the backend team needs to build and what they have shipped.
+
+**S3 bucket:** `development-bigtopa-bucket/shared-docs/`
+
+```bash
+# Pull latest from S3 (run at the START of your session before reading the doc):
+aws s3 cp s3://development-bigtopa-bucket/shared-docs/back-front-colab.md docs/architecture/back-front-colab.md
+
+# Push to S3 (run AFTER you update the doc):
+aws s3 cp docs/architecture/back-front-colab.md s3://development-bigtopa-bucket/shared-docs/back-front-colab.md
+```
+
+### What You Must Do After Phase 1
+
+After completing Phase 1 (types + GraphQL stubs + hooks), you have enough context to write the backend asks. Do the following:
+
+1. Pull the latest `back-front-colab.md` from S3
+2. Add a `## Photo Album` section following the exact format of existing sections in that doc
+3. Push the updated doc back to S3
+
+The backend team reads `back-front-colab.md` and will not pick up work unless it appears there with the correct format.
+
+### Pre-Written Backend Asks
+
+Copy the block below into `back-front-colab.md` as a new `## Photo Album` section. Adjust status fields as work progresses.
+
+---
+
+```markdown
+## Photo Album
+
+**Frontend Status:** Phase 1 complete — types, GraphQL stubs, hooks built. Waiting on resolvers.
+**Backend Status:** Not started.
+
+### Architecture Decisions
+
+- Photos belong to a space (`spaceId` + `tenantId`). One implicit album per space — no explicit album create operation.
+- First `addPhotosToAlbum` call creates the album record if it does not exist.
+- Gallery = curated ordered subset of photo `_id`s from the space album. `isPublished: true` = shareable + stream-pinnable.
+- Upload to S3 is handled client-side via `uploadImageByPath()` (existing utility). Backend receives `url` + `blurhash` only — it does NOT handle the S3 upload.
+- `participantAccess.addingToAlbum` and `participantAccess.creatingGallery` are stored on the existing `Space.hubSettingInfo.settings.participantAccess` object. Extend that object, do not create a new collection.
+
+### MongoDB Collections Needed
+
+| Collection | Description |
+|------------|-------------|
+| `space_photos` | Individual photo records — one doc per photo |
+| `space_galleries` | Gallery records — photoIds is an ordered array of `space_photos._id` values |
+
+`space_albums` is not needed as a separate collection — album is just the full set of `space_photos` for a given `spaceId`.
+
+### Backend Asks
+
+**1. `addPhotosToAlbum` mutation**
+
+```graphql
+addPhotosToAlbum(spaceId: ID!, tenantId: ID!, photos: [PhotoInput!]!): [Photo!]!
+
+input PhotoInput {
+  url: String!
+  blurhash: String
+  caption: String
+  uploadedBy: ID!
+}
+```
+
+Resolver: insert one `space_photos` doc per photo with `spaceId`, `tenantId`, `status: "active"`, `uploadedAt: now`. Return inserted docs.
+
+---
+
+**2. `deletePhoto` mutation**
+
+```graphql
+deletePhoto(photoId: ID!): Boolean!
+```
+
+Resolver: set `space_photos[photoId].status = "deleted"`. Do NOT hard-delete — photos may be referenced in galleries. Return `true`.
+
+---
+
+**3. `createGallery` mutation**
+
+```graphql
+createGallery(spaceId: ID!, tenantId: ID!, name: String!, description: String, photoIds: [ID!]!, coverPhotoId: ID): Gallery!
+```
+
+Resolver: insert one `space_galleries` doc. `isPublished: false` by default. `photoIds` is an ordered array — preserve insertion order.
+
+---
+
+**4. `updateGallery` mutation**
+
+```graphql
+updateGallery(galleryId: ID!, input: UpdateGalleryInput!): Gallery!
+
+input UpdateGalleryInput {
+  name: String
+  description: String
+  photoIds: [ID!]
+  coverPhotoId: ID
+  landingPageConfig: GalleryLandingPageConfigInput
+}
+
+input GalleryLandingPageConfigInput {
+  position: String!         # "before" | "after"
+  relativeTo: String!       # section id: "overview" | "schedule" | "tickets" | etc.
+  autoplay: Boolean!
+  transition: String!       # "fade" | "slide" | "none"
+  speed: Int!               # milliseconds
+  layout: String!           # "grid" | "masonry" | "carousel"
+}
+```
+
+Resolver: partial update — only overwrite provided fields. `updatedAt: now`.
+
+---
+
+**5. `deleteGallery` mutation**
+
+```graphql
+deleteGallery(galleryId: ID!): Boolean!
+```
+
+Resolver: hard-delete `space_galleries` doc. Return `true`.
+
+---
+
+**6. `publishGallery` mutation**
+
+```graphql
+publishGallery(galleryId: ID!, isPublished: Boolean!): Gallery!
+```
+
+Resolver: set `space_galleries[galleryId].isPublished = isPublished`. `updatedAt: now`. Return updated gallery.
+
+When `isPublished: true`, this gallery becomes queryable by `getSpaceGalleries(spaceId, publishedOnly: true)` — the stream uses this query to find gallery cards to display.
+
+---
+
+**7. `getSpaceAlbum` query**
+
+```graphql
+getSpaceAlbum(spaceId: ID!): SpaceAlbum!
+
+type SpaceAlbum {
+  spaceId: ID!
+  tenantId: ID!
+  photoCount: Int!
+  photos: [Photo!]!
+}
+```
+
+Resolver: query `space_photos` where `spaceId = $spaceId AND status = "active"`, sorted by `uploadedAt DESC`. Return wrapped in `SpaceAlbum`.
+
+---
+
+**8. `getSpaceGalleries` query**
+
+```graphql
+getSpaceGalleries(spaceId: ID!, publishedOnly: Boolean): [Gallery!]!
+```
+
+Resolver: query `space_galleries` where `spaceId = $spaceId`. If `publishedOnly: true`, additionally filter `isPublished: true`. Sorted by `createdAt DESC`.
+
+---
+
+**9. `getGallery` query**
+
+```graphql
+getGallery(galleryId: ID!): Gallery!
+```
+
+Resolver: fetch `space_galleries[galleryId]`. The `photoIds` field is an ordered array of `space_photos._id` values — the frontend will resolve photo details separately or you can populate them inline (confirm with frontend which is preferred). Prefer **inline population** (return resolved `Photo[]` alongside `photoIds`) so the viewer doesn't need a second query.
+```
+
+---
+
+### Tracking Progress
+
+After backend ships each resolver, update the **Backend Status** line in the `back-front-colab.md` Photo Album section and push to S3. The format used by other sections in that doc is:
+
+```
+✅ Done — [mutation name] — [date]
+🔧 In Progress — [mutation name]
+⏳ Queued
+```
+
+Frontend hooks are stubbed and will activate automatically once the AppSync resolvers respond. You do not need to notify the frontend agent — they will see the status update in `back-front-colab.md` on their next session pull.
