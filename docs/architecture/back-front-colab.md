@@ -13,7 +13,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 
 ---
 
-## 🗂 Backend Priority Queue (updated 2026-04-05)
+## 🗂 Backend Priority Queue (updated 2026-04-11)
 
 | Priority | Work | Status |
 |----------|------|--------|
@@ -29,6 +29,7 @@ Copy between repos after each update. Do not maintain two independent versions.
 | 10 | `CreateCampaignInput.spaceId` — already in schema + model + Lambda. No backend change needed. | ✅ Already live |
 | 11 | `createCampaign` Lambda — explicit `spaceId` mapping to guarantee it's written to Campaign document | ✅ Fixed (prod 2026-04-07) |
 | 12 | `publishCampaign` — CastError: "Cast to embedded failed for value {...} at path 'deployments'" — Lambda writes deployment object in wrong shape for Mongoose subdocument | 🔴 **Bug** |
+| 13 | **Photo Album** — 11 backend items: 2 schema changes, 2 MongoDB collections, 9 resolvers. Full spec in `## Photo Album` section below. Frontend is 100% complete and blocked on these. | ⏳ **Ready for Backend** |
 
 ---
 
@@ -591,4 +592,286 @@ Tenant (Hub)
 | Room/meetup campaign — share rich link to stream | ✅ Done (dev) |
 | Event landing page — Swag Shop tab (campaign-based) | ✅ Done (dev) |
 | Event landing page — RSVP card | 🔲 Not started |
+
+---
+
+## Photo Album
+
+**Added:** 2026-04-09
+**Frontend branch:** feature/photo-album
+**Frontend Status:** All phases complete (Phases 1–5) — types, GraphQL stubs, hooks, Space Album UI, GalleryViewer, stream integration, event landing page gallery section. All operations backend-blocked; UI renders stub/empty state until resolvers are live.
+**Backend Status:** Not started.
+
+### Architecture Decisions
+
+- Photos belong to a space (`spaceId` + `tenantId`). One implicit album per space — no explicit album create operation.
+- First `addPhotosToAlbum` call creates the album record if it does not exist.
+- Gallery = curated ordered subset of photo `_id`s from the space album. `isPublished: true` = shareable + stream-pinnable.
+- Upload to S3 is handled client-side via `uploadImageByPath()` (existing utility). Backend receives `url` + `blurhash` only — it does NOT handle the S3 upload.
+- `participantAccess.addingToAlbum` and `participantAccess.creatingGallery` are stored on the existing `Space.hubSettingInfo.settings.participantAccess` object. Extend that object, do not create a new collection.
+- `albumEnabled: Boolean` field needed on the Space type — controls whether the Photo Album nav item appears for that space.
+
+### Architecture Note — Gallery Rich Link Route
+
+The rich link URL `/[tenant]/gallery/[id]` sits outside the `[tenant]/[space]/[room]` hierarchy. Frontend will need a standalone Next.js page at `app/[tenant]/gallery/[id]/page.tsx` with its own layout (no room shell). This route is Phase 2+ for the frontend.
+
+**Backend requirement:** `getGallery(galleryId)` must be accessible without a `spaceId`/`roomId` in context (Lambda auth only — no room context needed). The resolver should accept `galleryId` only.
+
+### MongoDB Collections Needed
+
+| Collection | Description |
+|------------|-------------|
+| `space_photos` | Individual photo records — one doc per photo |
+| `space_galleries` | Gallery records — `photoIds` is an ordered array of `space_photos._id` values |
+
+`space_albums` is not needed as a separate collection — album is just the full set of `space_photos` for a given `spaceId`.
+
+### Schema Changes Needed
+
+```graphql
+# 1. Extend Space type with albumEnabled field:
+type Space {
+  # existing fields...
+  albumEnabled: Boolean   # default false — space admin enables Photo Album via settings toggle
+}
+
+# 2. Extend ParticipantAccess type with album permission fields:
+type ParticipantAccess {
+  # existing fields: creatingRoom, invitingParticipants, publishingPosts, libraryCollection
+  addingToAlbum: String    # RoleType minimum — e.g. "Member"
+  creatingGallery: String  # RoleType minimum — e.g. "Organizer"
+}
+
+# 3. New Photo type:
+type Photo {
+  _id: ID!
+  spaceId: ID!
+  tenantId: ID!
+  url: String!
+  blurhash: String
+  caption: String
+  uploadedBy: ID!
+  uploadedAt: AWSDateTime!
+  status: String!   # "active" | "deleted"
+}
+
+# 4. New SpaceAlbum type:
+type SpaceAlbum {
+  spaceId: ID!
+  tenantId: ID!
+  photoCount: Int!
+  photos: [Photo!]!
+}
+
+# 5. New Gallery type:
+type Gallery {
+  _id: ID!
+  spaceId: ID!
+  tenantId: ID!
+  name: String!
+  description: String
+  coverPhotoId: ID
+  photoIds: [ID!]!
+  isPublished: Boolean!
+  deployments: [GalleryDeployment]
+  landingPageConfig: GalleryLandingPageConfig
+  createdBy: ID!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type GalleryDeployment {
+  _id: ID!
+  channel: String!       # "stream" | "landing_page" | "email" | "external"
+  channelId: String
+  channelLabel: String
+  deployedAt: AWSDateTime!
+  viewCount: Int
+}
+
+type GalleryLandingPageConfig {
+  position: String!      # "before" | "after"
+  relativeTo: String!    # "overview" | "schedule" | "tickets" | "attendees" | "shop"
+  autoplay: Boolean!
+  transition: String!    # "fade" | "slide" | "none"
+  speed: Int!            # milliseconds
+  layout: String!        # "grid" | "masonry" | "carousel"
+}
+```
+
+### Backend Asks
+
+**1. `addPhotosToAlbum` mutation**
+
+```graphql
+input PhotoInput {
+  url: String!
+  blurhash: String
+  caption: String
+  uploadedBy: ID!
+}
+
+type Mutation {
+  addPhotosToAlbum(spaceId: ID!, tenantId: ID!, photos: [PhotoInput!]!): [Photo!]! @aws_lambda
+}
+```
+
+Resolver: insert one `space_photos` doc per photo with `spaceId`, `tenantId`, `status: "active"`, `uploadedAt: now`. Return inserted docs.
+
+---
+
+**2. `deletePhoto` mutation**
+
+```graphql
+type Mutation {
+  deletePhoto(photoId: ID!): Boolean! @aws_lambda
+}
+```
+
+Resolver: set `space_photos[photoId].status = "deleted"`. Do NOT hard-delete — photos may be referenced in galleries.
+
+---
+
+**3. `getSpaceAlbum` query**
+
+```graphql
+type Query {
+  getSpaceAlbum(spaceId: ID!): SpaceAlbum! @aws_lambda
+}
+```
+
+Resolver: query `space_photos` where `spaceId = $spaceId AND status = "active"`, sorted by `uploadedAt DESC`. Wrap in `SpaceAlbum { spaceId, tenantId, photoCount, photos }`.
+
+---
+
+**4. `getSpaceGalleries` query**
+
+```graphql
+type Query {
+  getSpaceGalleries(spaceId: ID!, publishedOnly: Boolean): [Gallery!]! @aws_lambda
+}
+```
+
+Resolver: query `space_galleries` where `spaceId = $spaceId`. If `publishedOnly: true`, additionally filter `isPublished: true`. Sorted by `createdAt DESC`. Stream uses `publishedOnly: true` to find gallery cards.
+
+---
+
+**5. `getGallery` query**
+
+```graphql
+type Query {
+  getGallery(galleryId: ID!): Gallery! @aws_lambda
+}
+```
+
+Resolver: fetch `space_galleries[galleryId]`. Inline-populate `Photo` details for each `photoId` so the viewer doesn't need a second query. Must work without `spaceId`/`roomId` in context (supports standalone gallery rich link route).
+
+---
+
+**6. `createGallery` mutation**
+
+```graphql
+type Mutation {
+  createGallery(
+    spaceId: ID!
+    tenantId: ID!
+    name: String!
+    description: String
+    photoIds: [ID!]!
+    coverPhotoId: ID
+  ): Gallery! @aws_lambda
+}
+```
+
+Resolver: insert one `space_galleries` doc. `isPublished: false` by default. `photoIds` is ordered — preserve insertion order.
+
+---
+
+**7. `updateGallery` mutation**
+
+```graphql
+input UpdateGalleryInput {
+  name: String
+  description: String
+  photoIds: [ID!]
+  coverPhotoId: ID
+  landingPageConfig: GalleryLandingPageConfigInput
+}
+
+input GalleryLandingPageConfigInput {
+  position: String!
+  relativeTo: String!
+  autoplay: Boolean!
+  transition: String!
+  speed: Int!
+  layout: String!
+}
+
+type Mutation {
+  updateGallery(galleryId: ID!, input: UpdateGalleryInput!): Gallery! @aws_lambda
+}
+```
+
+Resolver: partial update — only overwrite provided fields. `updatedAt: now`.
+
+---
+
+**8. `deleteGallery` mutation**
+
+```graphql
+type Mutation {
+  deleteGallery(galleryId: ID!): Boolean! @aws_lambda
+}
+```
+
+Resolver: hard-delete `space_galleries` doc.
+
+---
+
+**9. `publishGallery` mutation**
+
+```graphql
+type Mutation {
+  publishGallery(galleryId: ID!, isPublished: Boolean!): Gallery! @aws_lambda
+}
+```
+
+Resolver: set `space_galleries[galleryId].isPublished = isPublished`. `updatedAt: now`. When `isPublished: true`, gallery becomes queryable via `getSpaceGalleries(spaceId, publishedOnly: true)`.
+
+### Frontend Status
+
+| Component | Status |
+|-----------|--------|
+| `types/album.types.ts` + `GalleryEventConfig` | ✅ Done (feature/photo-album) |
+| `constants/featureKeys.ts` — album keys | ✅ Done (feature/photo-album) |
+| `context/Fit.context.tsx` — `photoAlbumEnabled` | ✅ Done (feature/photo-album) |
+| `graphql/album.graphql.ts` — all 9 operations stubbed | ✅ Done (feature/photo-album) |
+| `hooks/api/useAlbum.ts` | ✅ Done (feature/photo-album) |
+| `hooks/api/useGallery.ts` | ✅ Done (feature/photo-album) |
+| Album route (`app/[tenant]/[space]/[room]/album/`) | ✅ Done (feature/photo-album) |
+| `AlbumBrowser`, `GalleryList`, `PhotoUploader`, `GalleryEditor`, `AlbumSettings` | ✅ Done (feature/photo-album) |
+| `GalleryViewer` — dual nav, keyboard, fade animation | ✅ Done (feature/photo-album) |
+| `GalleryThumbnailStrip` — scroll-into-view on active | ✅ Done (feature/photo-album) |
+| `@sidemenu` — `AlbumSidemenu` swap on album route | ✅ Done (feature/photo-album) |
+| `StreamGalleryCard` — stream pin card | ✅ Done (feature/photo-album) |
+| `GalleryLinkNode` (TipTap) + `GalleryRichLinkCard` | ✅ Done (feature/photo-album) |
+| `EventCenterPanel` — gallery cards in event stream | ✅ Done (feature/photo-album) |
+| `EventGallery` — inline section on landing page with lightbox | ✅ Done (feature/photo-album) |
+| `EventLandingConfig.gallery` + form admin UI | ✅ Done (feature/photo-album) |
+
+### Backend Status
+
+| Item | Status |
+|------|--------|
+| `Space.albumEnabled` field | ⏳ Queued |
+| `ParticipantAccess.addingToAlbum` + `creatingGallery` | ⏳ Queued |
+| `addPhotosToAlbum` mutation | ⏳ Queued |
+| `deletePhoto` mutation | ⏳ Queued |
+| `getSpaceAlbum` query | ⏳ Queued |
+| `getSpaceGalleries` query | ⏳ Queued |
+| `getGallery` query | ⏳ Queued |
+| `createGallery` mutation | ⏳ Queued |
+| `updateGallery` mutation | ⏳ Queued |
+| `deleteGallery` mutation | ⏳ Queued |
+| `publishGallery` mutation | ⏳ Queued |
 

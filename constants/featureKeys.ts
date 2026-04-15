@@ -13,6 +13,11 @@ export const FEATURE_KEYS = {
   SHOP_POD_ENABLED:       'shop_pod_enabled',     // Printify/POD products
   SHOP_DIGITAL_ENABLED:   'shop_digital_enabled', // digital download products
 
+  // Photo Album module
+  MOD_PHOTO_ALBUM:        'mod_photo_album',
+  ALBUM_ADD_PHOTOS:       'album_add_photos',
+  ALBUM_CREATE_GALLERY:   'album_create_gallery',
+
   // Other modules (add as features are built)
   MOD_MEETUPS:            'mod_meetups',
   MOD_MARKETING:          'mod_marketing',

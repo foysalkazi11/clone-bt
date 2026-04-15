@@ -190,6 +190,16 @@ export const eventSchema = z.object({
   contactEmail: z.string(),
   contactPhone: z.string(),
 
+  // Tab 4: Landing Page — Photo Gallery section
+  galleryEnabled: z.boolean(),
+  galleryId: z.string(),
+  galleryPosition: z.enum(["before", "after"]),
+  galleryRelativeTo: z.enum(["hero", "content"]),
+  galleryLayout: z.enum(["grid", "masonry", "carousel"]),
+  galleryAutoplay: z.boolean(),
+  gallerySpeed: z.coerce.number(),
+  galleryTransition: z.enum(["fade", "slide", "none"]),
+
   // Tab 5: Registration & Access
   registrationDeadlineEarlyBird: z.string(),
   registrationDeadlineFinal: z.string(),
@@ -248,6 +258,16 @@ export const eventDefault: TEvent = {
   whatsIncluded: [],
   contactEmail: "",
   contactPhone: "",
+
+  // Tab 4: Landing Page — Photo Gallery section
+  galleryEnabled: false,
+  galleryId: "",
+  galleryPosition: "after" as const,
+  galleryRelativeTo: "hero" as const,
+  galleryLayout: "grid" as const,
+  galleryAutoplay: false,
+  gallerySpeed: 4000,
+  galleryTransition: "fade" as const,
 
   // Tab 5: Registration & Access
   registrationDeadlineEarlyBird: "",

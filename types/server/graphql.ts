@@ -2280,6 +2280,52 @@ export enum FlowEnum {
   RepliedTo = "REPLIED_TO",
 }
 
+export type Gallery = {
+  __typename?: "Gallery";
+  _id: Scalars["ID"]["output"];
+  coverPhotoId?: Maybe<Scalars["ID"]["output"]>;
+  createdAt: Scalars["AWSDateTime"]["output"];
+  createdBy: Scalars["ID"]["output"];
+  deployments?: Maybe<Array<Maybe<GalleryDeployment>>>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  isPublished: Scalars["Boolean"]["output"];
+  landingPageConfig?: Maybe<GalleryLandingPageConfig>;
+  name: Scalars["String"]["output"];
+  photoIds: Array<Scalars["ID"]["output"]>;
+  spaceId: Scalars["ID"]["output"];
+  tenantId: Scalars["ID"]["output"];
+  updatedAt: Scalars["AWSDateTime"]["output"];
+};
+
+export type GalleryDeployment = {
+  __typename?: "GalleryDeployment";
+  _id: Scalars["ID"]["output"];
+  channel: Scalars["String"]["output"];
+  channelId?: Maybe<Scalars["String"]["output"]>;
+  channelLabel?: Maybe<Scalars["String"]["output"]>;
+  deployedAt: Scalars["AWSDateTime"]["output"];
+  viewCount?: Maybe<Scalars["Int"]["output"]>;
+};
+
+export type GalleryLandingPageConfig = {
+  __typename?: "GalleryLandingPageConfig";
+  autoplay: Scalars["Boolean"]["output"];
+  layout: Scalars["String"]["output"];
+  position: Scalars["String"]["output"];
+  relativeTo: Scalars["String"]["output"];
+  speed: Scalars["Int"]["output"];
+  transition: Scalars["String"]["output"];
+};
+
+export type GalleryLandingPageConfigInput = {
+  autoplay: Scalars["Boolean"]["input"];
+  layout: Scalars["String"]["input"];
+  position: Scalars["String"]["input"];
+  relativeTo: Scalars["String"]["input"];
+  speed: Scalars["Int"]["input"];
+  transition: Scalars["String"]["input"];
+};
+
 export type GetARoleAccessInput = {
   entityType: EntityRoleEnum;
   meetId?: InputMaybe<Scalars["String"]["input"]>;
@@ -3708,6 +3754,8 @@ export type Mutation = {
   addOrRemoveAnEntityToFavoriteList: EntitiesWithPagination;
   addOrRemoveContentsToASpaceArchive: Scalars["String"]["output"];
   addOrRemoveItemsOnGroups: Array<NewGroupItemsCount>;
+  /**   ── Photo Album ────────────────────────────────────────────────── */
+  addPhotosToAlbum: Array<Photo>;
   approveBlogForHub: Scalars["String"]["output"];
   archiveProduct: Product;
   assignProductToSpaces: Product;
@@ -3721,6 +3769,7 @@ export type Mutation = {
   createAReoccurringMeeting: Scalars["String"]["output"];
   createCampaign: ShopCampaign;
   createDirectMessage?: Maybe<Message>;
+  createGallery: Gallery;
   createHomeMessage?: Maybe<Message>;
   createIndividualDirectMessage?: Maybe<ChatData>;
   createMeetInvite: BasicMeetup;
@@ -3813,6 +3862,8 @@ export type Mutation = {
   deleteAnApplicationForUser: Scalars["String"]["output"];
   deleteCampaign: ShopCampaign;
   deleteFileInfo: Scalars["String"]["output"];
+  deleteGallery: Scalars["Boolean"]["output"];
+  deletePhoto: Scalars["Boolean"]["output"];
   deleteProduct: DeletedProduct;
   deleteRSVPForm: Scalars["String"]["output"];
   deleteSpaceArchive: Scalars["String"]["output"];
@@ -3861,6 +3912,7 @@ export type Mutation = {
   muteAUser: Scalars["Boolean"]["output"];
   publishBlogForHub: Scalars["String"]["output"];
   publishCampaign: ShopCampaign;
+  publishGallery: Gallery;
   /**   ── Shop — Track 4 Campaign attribution ─────────────────────── */
   recordCampaignView: CampaignView;
   registerForEvent: EventAttendee;
@@ -3902,6 +3954,7 @@ export type Mutation = {
   updateEventRSVP: EventRsvp;
   updateFileInfo: UpdatedMediaDataType;
   updateFirstNameLastNameOfMeetGuest: BasicMeetup;
+  updateGallery: Gallery;
   updateLastSpaceAccess: Scalars["String"]["output"];
   updateOrderStatus: Order;
   updateProduct: Product;
@@ -4004,6 +4057,12 @@ export type MutationAddOrRemoveItemsOnGroupsArgs = {
   input: AddOrRemoveItemsOnAGroupInput;
 };
 
+export type MutationAddPhotosToAlbumArgs = {
+  photos: Array<PhotoInput>;
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+};
+
 export type MutationApproveBlogForHubArgs = {
   input: ApproveBlogForHub;
 };
@@ -4053,6 +4112,15 @@ export type MutationCreateCampaignArgs = {
 
 export type MutationCreateDirectMessageArgs = {
   input?: InputMaybe<MessageInput>;
+};
+
+export type MutationCreateGalleryArgs = {
+  coverPhotoId?: InputMaybe<Scalars["ID"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  name: Scalars["String"]["input"];
+  photoIds: Array<Scalars["ID"]["input"]>;
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
 };
 
 export type MutationCreateHomeMessageArgs = {
@@ -4259,6 +4327,14 @@ export type MutationDeleteFileInfoArgs = {
   mediaId: Scalars["String"]["input"];
 };
 
+export type MutationDeleteGalleryArgs = {
+  galleryId: Scalars["ID"]["input"];
+};
+
+export type MutationDeletePhotoArgs = {
+  photoId: Scalars["ID"]["input"];
+};
+
 export type MutationDeleteProductArgs = {
   id: Scalars["String"]["input"];
 };
@@ -4428,6 +4504,11 @@ export type MutationPublishCampaignArgs = {
   id: Scalars["String"]["input"];
 };
 
+export type MutationPublishGalleryArgs = {
+  galleryId: Scalars["ID"]["input"];
+  isPublished: Scalars["Boolean"]["input"];
+};
+
 export type MutationRecordCampaignViewArgs = {
   input: RecordCampaignViewInput;
 };
@@ -4586,6 +4667,11 @@ export type MutationUpdateFileInfoArgs = {
 
 export type MutationUpdateFirstNameLastNameOfMeetGuestArgs = {
   input: UpdateFirstNameLastNameOfMeetGuest;
+};
+
+export type MutationUpdateGalleryArgs = {
+  galleryId: Scalars["ID"]["input"];
+  input: UpdateGalleryInput;
 };
 
 export type MutationUpdateLastSpaceAccessArgs = {
@@ -4909,7 +4995,9 @@ export type OrderResult = {
 
 export type ParticipantAccess = {
   __typename?: "ParticipantAccess";
+  addingToAlbum?: Maybe<Scalars["String"]["output"]>;
   app: TenantRoleType;
+  creatingGallery?: Maybe<Scalars["String"]["output"]>;
   creatingMeetups: TenantRoleType;
   creatingRoom: TenantRoleType;
   invitingParticipants: TenantRoleType;
@@ -4969,6 +5057,28 @@ export type PaymentIntentResult = {
   __typename?: "PaymentIntentResult";
   clientSecret: Scalars["String"]["output"];
   paymentIntentId: Scalars["String"]["output"];
+};
+
+/**   ── Photo Album ────────────────────────────────────────────────── */
+export type Photo = {
+  __typename?: "Photo";
+  _id: Scalars["ID"]["output"];
+  blurhash?: Maybe<Scalars["String"]["output"]>;
+  caption?: Maybe<Scalars["String"]["output"]>;
+  spaceId: Scalars["ID"]["output"];
+  status: Scalars["String"]["output"];
+  tenantId: Scalars["ID"]["output"];
+  uploadedAt: Scalars["AWSDateTime"]["output"];
+  uploadedBy: Scalars["ID"]["output"];
+  url: Scalars["String"]["output"];
+};
+
+/**   ── Photo Album inputs ─────────────────────────────────────────── */
+export type PhotoInput = {
+  blurhash?: InputMaybe<Scalars["String"]["input"]>;
+  caption?: InputMaybe<Scalars["String"]["input"]>;
+  uploadedBy: Scalars["ID"]["input"];
+  url: Scalars["String"]["input"];
 };
 
 export type PinListQueryInput = {
@@ -5381,6 +5491,7 @@ export type Query = {
   getEventRegistrations: Array<EventAttendee>;
   getEventRegistrationsGlobal: Array<EventAttendee>;
   getFileLoadingStatus: Scalars["Boolean"]["output"];
+  getGallery: Gallery;
   getHomeIds: Array<Scalars["String"]["output"]>;
   getHubCampaigns: Array<ShopCampaign>;
   getHubOrders: Array<Order>;
@@ -5416,11 +5527,14 @@ export type Query = {
   getRoomInviteInfo: SpaceInvitesWithPagination;
   getSharedSpaces: SpacesWithPagination;
   getShelfAndFileExtendedInfo: ShelfAndFileExtendedInfo;
+  /**   ── Photo Album ────────────────────────────────────────────────── */
+  getSpaceAlbum: SpaceAlbum;
   getSpaceById: Space;
   /**   ── Shop — Campaign + Order queries (Lambda auth default) ───────── */
   getSpaceCampaigns: Array<ShopCampaign>;
   getSpaceEventBySlug: SpaceEvent;
   getSpaceEventBySlugGlobal: SpaceEvent;
+  getSpaceGalleries: Array<Gallery>;
   getSpaceInviteInfo: SpaceInvitesWithPagination;
   getSpaceMuteStatus: Scalars["Boolean"]["output"];
   getSpaceProducts: Array<Product>;
@@ -5921,6 +6035,10 @@ export type QueryGetFileLoadingStatusArgs = {
   mediaId: Scalars["String"]["input"];
 };
 
+export type QueryGetGalleryArgs = {
+  galleryId: Scalars["ID"]["input"];
+};
+
 export type QueryGetHubCampaignsArgs = {
   tenantId: Scalars["String"]["input"];
 };
@@ -6013,6 +6131,10 @@ export type QueryGetShelfAndFileExtendedInfoArgs = {
   input?: InputMaybe<GetShelfAnFileExtendedInfoInput>;
 };
 
+export type QueryGetSpaceAlbumArgs = {
+  spaceId: Scalars["ID"]["input"];
+};
+
 export type QueryGetSpaceByIdArgs = {
   spaceId: Scalars["String"]["input"];
 };
@@ -6027,6 +6149,11 @@ export type QueryGetSpaceEventBySlugArgs = {
 
 export type QueryGetSpaceEventBySlugGlobalArgs = {
   spaceSlug: Scalars["String"]["input"];
+};
+
+export type QueryGetSpaceGalleriesArgs = {
+  publishedOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
+  spaceId: Scalars["ID"]["input"];
 };
 
 export type QueryGetSpaceInviteInfoArgs = {
@@ -6834,6 +6961,7 @@ export type Space = {
   __typename?: "Space";
   _id: Scalars["ID"]["output"];
   accessStatus?: Maybe<InviteStatusType>;
+  albumEnabled?: Maybe<Scalars["Boolean"]["output"]>;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   /**
    *   isEnabledJoin: Boolean
@@ -6879,6 +7007,14 @@ export enum SpaceAccessEnum {
   Public = "PUBLIC",
   Secret = "SECRET",
 }
+
+export type SpaceAlbum = {
+  __typename?: "SpaceAlbum";
+  photoCount: Scalars["Int"]["output"];
+  photos: Array<Photo>;
+  spaceId: Scalars["ID"]["output"];
+  tenantId: Scalars["ID"]["output"];
+};
 
 export type SpaceBlog = {
   __typename?: "SpaceBlog";
@@ -7766,6 +7902,14 @@ export type UpdateFirstNameLastNameOfMeetGuest = {
   meetId: Scalars["String"]["input"];
 };
 
+export type UpdateGalleryInput = {
+  coverPhotoId?: InputMaybe<Scalars["ID"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  landingPageConfig?: InputMaybe<GalleryLandingPageConfigInput>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  photoIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+};
+
 export type UpdateProductInput = {
   basePrice?: InputMaybe<Scalars["Int"]["input"]>;
   category?: InputMaybe<Scalars["String"]["input"]>;
@@ -8275,6 +8419,191 @@ export type SoundSettingType = {
   isTurnedOn: Scalars["Boolean"]["input"];
   sound: Scalars["ID"]["input"];
   soundPercentage: Scalars["Int"]["input"];
+};
+
+export type GetSpaceAlbumQueryVariables = Exact<{
+  spaceId: Scalars["ID"]["input"];
+}>;
+
+export type GetSpaceAlbumQuery = {
+  __typename?: "Query";
+  getSpaceAlbum: {
+    __typename?: "SpaceAlbum";
+    spaceId: string;
+    tenantId: string;
+    photoCount: number;
+    photos: Array<{
+      __typename?: "Photo";
+      _id: string;
+      spaceId: string;
+      tenantId: string;
+      url: string;
+      blurhash?: string | null;
+      caption?: string | null;
+      uploadedBy: string;
+      uploadedAt: any;
+      status: string;
+    }>;
+  };
+};
+
+export type GetSpaceGalleriesQueryVariables = Exact<{
+  spaceId: Scalars["ID"]["input"];
+  publishedOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
+}>;
+
+export type GetSpaceGalleriesQuery = {
+  __typename?: "Query";
+  getSpaceGalleries: Array<{
+    __typename?: "Gallery";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    name: string;
+    description?: string | null;
+    coverPhotoId?: string | null;
+    photoIds: Array<string>;
+    isPublished: boolean;
+    createdBy: string;
+    createdAt: any;
+    updatedAt: any;
+  }>;
+};
+
+export type GetGalleryQueryVariables = Exact<{
+  galleryId: Scalars["ID"]["input"];
+}>;
+
+export type GetGalleryQuery = {
+  __typename?: "Query";
+  getGallery: {
+    __typename?: "Gallery";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    name: string;
+    description?: string | null;
+    coverPhotoId?: string | null;
+    photoIds: Array<string>;
+    isPublished: boolean;
+    createdBy: string;
+    createdAt: any;
+    updatedAt: any;
+    deployments?: Array<{
+      __typename?: "GalleryDeployment";
+      _id: string;
+      channel: string;
+      channelId?: string | null;
+      channelLabel?: string | null;
+      deployedAt: any;
+    } | null> | null;
+  };
+};
+
+export type AddPhotosToAlbumMutationVariables = Exact<{
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+  photos: Array<PhotoInput> | PhotoInput;
+}>;
+
+export type AddPhotosToAlbumMutation = {
+  __typename?: "Mutation";
+  addPhotosToAlbum: Array<{
+    __typename?: "Photo";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    url: string;
+    blurhash?: string | null;
+    caption?: string | null;
+    uploadedBy: string;
+    uploadedAt: any;
+    status: string;
+  }>;
+};
+
+export type DeletePhotoMutationVariables = Exact<{
+  photoId: Scalars["ID"]["input"];
+}>;
+
+export type DeletePhotoMutation = {
+  __typename?: "Mutation";
+  deletePhoto: boolean;
+};
+
+export type CreateGalleryMutationVariables = Exact<{
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+  name: Scalars["String"]["input"];
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  photoIds: Array<Scalars["ID"]["input"]> | Scalars["ID"]["input"];
+  coverPhotoId?: InputMaybe<Scalars["ID"]["input"]>;
+}>;
+
+export type CreateGalleryMutation = {
+  __typename?: "Mutation";
+  createGallery: {
+    __typename?: "Gallery";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    name: string;
+    description?: string | null;
+    coverPhotoId?: string | null;
+    photoIds: Array<string>;
+    isPublished: boolean;
+    createdBy: string;
+    createdAt: any;
+    updatedAt: any;
+  };
+};
+
+export type UpdateGalleryMutationVariables = Exact<{
+  galleryId: Scalars["ID"]["input"];
+  input: UpdateGalleryInput;
+}>;
+
+export type UpdateGalleryMutation = {
+  __typename?: "Mutation";
+  updateGallery: {
+    __typename?: "Gallery";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    name: string;
+    description?: string | null;
+    coverPhotoId?: string | null;
+    photoIds: Array<string>;
+    isPublished: boolean;
+    createdBy: string;
+    createdAt: any;
+    updatedAt: any;
+  };
+};
+
+export type DeleteGalleryMutationVariables = Exact<{
+  galleryId: Scalars["ID"]["input"];
+}>;
+
+export type DeleteGalleryMutation = {
+  __typename?: "Mutation";
+  deleteGallery: boolean;
+};
+
+export type PublishGalleryMutationVariables = Exact<{
+  galleryId: Scalars["ID"]["input"];
+  isPublished: Scalars["Boolean"]["input"];
+}>;
+
+export type PublishGalleryMutation = {
+  __typename?: "Mutation";
+  publishGallery: {
+    __typename?: "Gallery";
+    _id: string;
+    name: string;
+    isPublished: boolean;
+    updatedAt: any;
+  };
 };
 
 export type BreadcrumbQueryVariables = Exact<{
@@ -16477,6 +16806,7 @@ export type SpaceQuery = {
     __typename?: "Space";
     description?: string | null;
     accessStatus?: InviteStatusType | null;
+    albumEnabled?: boolean | null;
     _id: string;
     name: string;
     slug: string;
@@ -16529,6 +16859,7 @@ export type GetASpaceGlobalQuery = {
     __typename?: "Space";
     description?: string | null;
     accessStatus?: InviteStatusType | null;
+    albumEnabled?: boolean | null;
     _id: string;
     name: string;
     slug: string;
@@ -26471,6 +26802,779 @@ export const LibraryAccessFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<LibraryAccessFragment, unknown>;
+export const GetSpaceAlbumDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceAlbum" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceAlbum" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "photoCount" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "photos" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceId" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "tenantId" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "url" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "blurhash" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "caption" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "uploadedBy" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "uploadedAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "status" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetSpaceAlbumQuery, GetSpaceAlbumQueryVariables>;
+export const GetSpaceGalleriesDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceGalleries" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "publishedOnly" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceGalleries" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "publishedOnly" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "publishedOnly" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "coverPhotoId" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "photoIds" } },
+                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
+                { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceGalleriesQuery,
+  GetSpaceGalleriesQueryVariables
+>;
+export const GetGalleryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetGallery" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "galleryId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getGallery" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "galleryId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "galleryId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "coverPhotoId" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "photoIds" } },
+                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "deployments" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "channel" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "channelId" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "channelLabel" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "deployedAt" },
+                      },
+                    ],
+                  },
+                },
+                { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetGalleryQuery, GetGalleryQueryVariables>;
+export const AddPhotosToAlbumDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddPhotosToAlbum" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "photos" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: {
+                  kind: "NamedType",
+                  name: { kind: "Name", value: "PhotoInput" },
+                },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addPhotosToAlbum" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "photos" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "photos" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "blurhash" } },
+                { kind: "Field", name: { kind: "Name", value: "caption" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadedBy" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadedAt" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddPhotosToAlbumMutation,
+  AddPhotosToAlbumMutationVariables
+>;
+export const DeletePhotoDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeletePhoto" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "photoId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deletePhoto" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "photoId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "photoId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<DeletePhotoMutation, DeletePhotoMutationVariables>;
+export const CreateGalleryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateGallery" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "name" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "description" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "photoIds" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: {
+                  kind: "NamedType",
+                  name: { kind: "Name", value: "ID" },
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "coverPhotoId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createGallery" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "name" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "name" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "description" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "description" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "photoIds" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "photoIds" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "coverPhotoId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "coverPhotoId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "coverPhotoId" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "photoIds" } },
+                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
+                { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateGalleryMutation,
+  CreateGalleryMutationVariables
+>;
+export const UpdateGalleryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdateGallery" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "galleryId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "UpdateGalleryInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateGallery" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "galleryId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "galleryId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "coverPhotoId" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "photoIds" } },
+                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
+                { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateGalleryMutation,
+  UpdateGalleryMutationVariables
+>;
+export const DeleteGalleryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteGallery" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "galleryId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteGallery" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "galleryId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "galleryId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteGalleryMutation,
+  DeleteGalleryMutationVariables
+>;
+export const PublishGalleryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "PublishGallery" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "galleryId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "isPublished" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "Boolean" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "publishGallery" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "galleryId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "galleryId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "isPublished" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "isPublished" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  PublishGalleryMutation,
+  PublishGalleryMutationVariables
+>;
 export const BreadcrumbDocument = {
   kind: "Document",
   definitions: [
@@ -48220,6 +49324,10 @@ export const SpaceDocument = {
                     ],
                   },
                 },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "albumEnabled" },
+                },
               ],
             },
           },
@@ -48435,6 +49543,10 @@ export const GetASpaceGlobalDocument = {
                       },
                     ],
                   },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "albumEnabled" },
                 },
               ],
             },

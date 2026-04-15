@@ -23,6 +23,10 @@ interface CampaignLandingProps {
   ref?: string;
   sourceType?: string;
   sourceId?: string;
+  /** Override the "back to store" URL. Defaults to /[tenant]/shop */
+  backUrl?: string;
+  /** Callback for back navigation — when provided, overrides backUrl routing */
+  onBack?: () => void;
 }
 
 function formatDate(iso: string | null | undefined): string {
@@ -36,8 +40,12 @@ export const CampaignLanding = ({
   ref,
   sourceType = 'external',
   sourceId,
+  backUrl,
+  onBack,
 }: CampaignLandingProps): React.ReactElement => {
+  const storeUrl = backUrl ?? `/${tenant}/shop`;
   const router = useRouter();
+  const handleBack = onBack ?? (() => router.push(storeUrl));
   const { id: tenantId } = useTenant();
   const { campaign, loading: campaignLoading } = useGetCampaign(campaignId);
   const { products, loading: productsLoading } = useHubProducts(tenantId, 'ACTIVE');
@@ -85,7 +93,7 @@ export const CampaignLanding = ({
           type="button"
           className={styles.addToCartBtn}
           style={{ maxWidth: '12rem' }}
-          onClick={() => router.push(`/${tenant}/shop`)}
+          onClick={handleBack}
         >
           Visit Store
         </button>
@@ -131,9 +139,9 @@ export const CampaignLanding = ({
           <button
             type="button"
             className={styles.campaign__shopLink}
-            onClick={() => router.push(`/${tenant}/shop`)}
+            onClick={handleBack}
           >
-            View Full Store
+            {(onBack || backUrl) ? '← Back to Shop' : 'View Full Store'}
           </button>
         </div>
       </div>

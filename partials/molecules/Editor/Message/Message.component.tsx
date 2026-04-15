@@ -58,6 +58,7 @@ import { useUser } from "context/Auth.context";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 import AdminMessageToggle from "./partials/AdminMessageToggle";
 import { ShopLinkNode } from "../extensions/ShopLinkNode";
+import { GalleryLinkNode } from "../extensions/GalleryLinkNode";
 
 export interface MessageContent {
   content: string;
@@ -339,6 +340,7 @@ const MessageForm = forwardRef<EditorRef | null, DocumentEditorProps>(
         }),
         CodeBlock.configure({}),
         ShopLinkNode,
+        GalleryLinkNode,
       ],
       editorProps: {
         handleKeyDown: (view, event) => {

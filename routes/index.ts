@@ -28,6 +28,7 @@ const routes = Object.freeze({
     tasks: "toolbox/tasks",
     canvas: "toolbox/canvas",
     shop: "shop",
+    album: "album",
   },
   library_meetup: {
     shelves: "archive",

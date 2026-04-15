@@ -12,6 +12,9 @@ import { usePanel } from "context/Panel.context";
 import { useHubCampaigns } from "hooks/api/useShop";
 import { useTenant } from "context/Tenant.context";
 import { ShopRichLinkCard } from "partials/molecules/Editor/partials/ShopRichLinkCard";
+import { useSpaceGalleries } from "hooks/api/useGallery";
+import StreamGalleryCard from "partials/pages/album/StreamGalleryCard.component";
+import { useFitContext } from "context/Fit.context";
 import styles from "./EventCenterPanel.module.scss";
 
 const EventCenterPanel = (): React.ReactElement => {
@@ -20,7 +23,7 @@ const EventCenterPanel = (): React.ReactElement => {
   const router = useRouter();
   const params = useParams<{ tenant: string; space: string; room: string }>();
   const { id: tenantId } = useTenant();
-  const { openPanel } = usePanel();
+  const { openPanel, openShop } = usePanel();
 
   // Fetch pinned active RSVPs
   const { forms: rsvpForms, refetch: refetchRSVPs } = useRSVPForms(space._id, "ACTIVE");
@@ -30,7 +33,13 @@ const EventCenterPanel = (): React.ReactElement => {
   const { campaigns: allCampaigns } = useHubCampaigns(tenantId);
   const pinnedCampaigns = allCampaigns.filter((c) => c.isPublished && c.isActive);
 
-  const shopUrl = `/${params.tenant}/${params.space}/${params.room ?? "room"}/shop`;
+  // Published galleries — isPublished: true IS the pin flag (no separate pin mutation)
+  const { photoAlbumEnabled } = useFitContext();
+  const { galleries: allGalleries } = useSpaceGalleries(
+    photoAlbumEnabled ? space._id : "",
+    true, // publishedOnly
+  );
+  // useSpaceGalleries skips when spaceId is empty, so this is a no-op when feature is off
 
   const handleViewRSVPList = (): void => {
     router.push(`/${params.tenant}/${params.space}/${params.room}/rsvp`);
@@ -55,8 +64,11 @@ const EventCenterPanel = (): React.ReactElement => {
               key={c._id}
               linkType="campaign"
               entityId={c._id}
-              onClick={() => { openPanel("right"); router.push(shopUrl); }}
+              onClick={() => { openPanel("right"); openShop(c._id); }}
             />
+          ))}
+          {allGalleries.map((gallery) => (
+            <StreamGalleryCard key={gallery._id} gallery={gallery} />
           ))}
         </div>
         <SpaceThread key="EventThread" setShowBanner={setShowBanner} />

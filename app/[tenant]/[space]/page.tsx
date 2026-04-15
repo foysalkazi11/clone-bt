@@ -1,14 +1,14 @@
 "use client";
-import { use, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 interface SpaceDefaultPageProps {
-  params: Promise<{ tenant: string; space: string }>;
+  params: { tenant: string; space: string };
 }
 
 export default function SpaceDefaultPage({ params }: SpaceDefaultPageProps) {
   const router = useRouter();
-  const { tenant, space } = use(params);
+  const { tenant, space } = params;
 
   useEffect(() => {
     // Redirect to stream page as default

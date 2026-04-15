@@ -1,6 +1,9 @@
 // Event Landing Page Types
 // Designed for flexibility across event types (reunions, conferences, workshops, concerts, etc.)
 
+import type { GalleryEventConfig } from "types/album.types";
+export type { GalleryEventConfig };
+
 export interface TicketTier {
   id: string;
   name: string;
@@ -181,6 +184,9 @@ export interface EventData {
 
   // Config metadata — set when configJson is applied from the database
   configUpdatedAt?: string;
+
+  // Photo gallery deployed to this landing page (from configJson.gallery)
+  gallery?: GalleryEventConfig;
 }
 
 export type TabId =

@@ -169,7 +169,8 @@ const TicketsAndDonations = ({ active, tenantId }: TicketsAndDonationsProps) => 
   const shopSubtitle = watch("shopSubtitle");
 
   const { campaigns: hubCampaigns, loading: loadingCampaigns } = useHubCampaigns(tenantId);
-  const activeCampaigns = hubCampaigns.filter((c) => c.isActive && c.isPublished);
+  // Show all active campaigns — isPublished is the "pin to stream banner" flag, not a filter here
+  const activeCampaigns = hubCampaigns.filter((c) => c.isActive);
 
   const toggleCampaign = (id: string): void => {
     const next = shopCampaignIds.includes(id)

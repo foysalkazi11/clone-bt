@@ -34,6 +34,7 @@ interface FitContextValue {
   marketingEnabled: boolean;
   monetizationEnabled: boolean;
   ticketingEnabled: boolean;
+  photoAlbumEnabled: boolean;  // true when getFeatureAccess(MOD_PHOTO_ALBUM) === 'show'
 
   // Section gating — 3-state access check.
   // MVP: always returns 'show'. Phase 2: reads from subscription section_gating JSON.
@@ -73,21 +74,24 @@ const FitContext = createContext<FitContextValue | null>(null);
 export const FitProvider = ({ children }: React.PropsWithChildren): React.ReactElement => {
   const { space } = useSpace();
 
+  // Section gating — MVP: always 'show'. Phase 2: read from subscription section_gating.
+  // Defined outside `value` so derived booleans can reference it in the same object literal.
+  const getFeatureAccess = (_key: FeatureKey): 'show' | 'lock' | 'hide' => 'show';
+
   const value: FitContextValue = {
     spaceType: (space?.spaceType as unknown as FitContextValue['spaceType']) ?? 'work',
     market: 'membership', // MVP: hardcoded. Phase 2: from tenant subscription record
     userRole: '',          // MVP: informational only. Phase 2: from UserRoleAccess context
     subscriptionTier: 'tier3', // MVP: hardcoded. Phase 2: real tier check
 
-    // Section gating — MVP: always 'show'. Phase 2: read from subscription section_gating
-    getFeatureAccess: (_key: FeatureKey) => 'show' as const,
+    getFeatureAccess,
 
     // Extension Modules — derived from getFeatureAccess for convenience.
-    // Phase 2: getFeatureAccess(FEATURE_KEYS.MOD_SHOP) === 'show'
     shopEnabled: true,
     marketingEnabled: true,
     monetizationEnabled: true,
     ticketingEnabled: true,
+    photoAlbumEnabled: getFeatureAccess(FEATURE_KEYS.MOD_PHOTO_ALBUM) === 'show',
 
     // Nomenclature — MVP: defaults. Phase 2: read from tenant settings
     labels: DEFAULT_LABELS,
@@ -102,9 +106,6 @@ export const FitProvider = ({ children }: React.PropsWithChildren): React.ReactE
       webinars: space?.meetupSolutions?.webinars ?? false,
     },
   };
-
-  // Silence unused import lint warning — FEATURE_KEYS will be used by consumers
-  void FEATURE_KEYS;
 
   return <FitContext.Provider value={value}>{children}</FitContext.Provider>;
 };

@@ -71,6 +71,22 @@ const ParticipantAccess = () => {
           onChange={onChange}
           role={role}
         />
+        {/* Photo Album — backend-blocked: participantAccess.addingToAlbum + creatingGallery
+            not yet in AppSync schema. Dropdowns render but don't persist until backend ships. */}
+        <SingleAccess
+          name="Add to Photo Album"
+          inputName="participantAccess.addingToAlbum"
+          value={RoleType.User}
+          onChange={onChange}
+          role={role}
+        />
+        <SingleAccess
+          name="Create Gallery"
+          inputName="participantAccess.creatingGallery"
+          value={RoleType.User}
+          onChange={onChange}
+          role={role}
+        />
       </div>
     </div>
   );

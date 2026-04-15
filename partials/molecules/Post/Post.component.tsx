@@ -126,7 +126,7 @@ const Post = (props: PostProps) => {
   const { id: userId } = useUser();
   const { id: tenant } = useTenant();
   const status = useGetUserOnlineStatue();
-  const { navigate, openPanel } = usePanel();
+  const { navigate, openPanel, openShop } = usePanel();
   const router = useRouter();
   const navigation = useNavigation();
   const { currentSettingAccess } = useUserRoleAccess();
@@ -136,12 +136,16 @@ const Post = (props: PostProps) => {
   const output = useEditorContent(content!);
   const shopLinks = useShopLinksFromContent(content);
 
-  // Build shop URL directly — navigation.toSpace inRoom adds /rooms/ segment which is wrong for right-panel routes
+  // Build shop URL directly — used for product (non-campaign) links
   const shopUrl = `/${tenantSlug}/${spaceSlug}/${roomSlug}/shop`;
 
-  const handleShopCardClick = (): void => {
+  const handleShopCardClick = (campaignId?: string): void => {
     openPanel("right");
-    router.push(shopUrl);
+    if (campaignId) {
+      openShop(campaignId);
+    } else {
+      router.push(shopUrl);
+    }
   };
 
   const handlePinCampaign = async (campaignId: string): Promise<void> => {
@@ -300,7 +304,7 @@ const Post = (props: PostProps) => {
                   key={`${link.linkType}-${link.entityId}-${i}`}
                   linkType={link.linkType}
                   entityId={link.entityId}
-                  onClick={handleShopCardClick}
+                  onClick={link.linkType === "campaign" ? () => handleShopCardClick(link.entityId) : () => handleShopCardClick()}
                   isAdmin={isAdmin && link.linkType === "campaign"}
                   onPin={link.linkType === "campaign" ? () => handlePinCampaign(link.entityId) : undefined}
                 />

@@ -355,50 +355,36 @@ extend type Message {
 > **Note:** Library/Productivity tools (Notes, Tasks, Canvas, Posts) are NOT built in BigTopa. They come from Doerfy. Marketing modules also largely come from Doerfy's /admin.
 
 ## External References
-- **Notion workspace:** https://www.notion.so/poily/BigTopa-a2be4263b42b4fa9a2ec138a1ef27577
 - **Codebase audit:** `docs/Plans/Codebase_Audit_Feb2026.md`
-- **Competitive analysis, brand story, patents** — see Notion workspace
 
-## Shared Docs Sync
+## Shared Docs (Handoff)
 
-Two docs are shared with the backend repo via S3. **Always sync at the start of every session and after any update.**
+Shared docs live in a local directory accessible to any Claude Code session on this machine. Both frontend and backend agents read/write here directly — no S3 sync needed.
 
-**S3 bucket:** `development-bigtopa-bucket/shared-docs/`
-**Local paths:** `docs/architecture/back-front-colab.md`, `docs/architecture/back-front-kt.md`
+**Canonical location:** `C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\`
 
-```bash
-# Pull latest from S3 (run at session start):
-aws s3 cp s3://development-bigtopa-bucket/shared-docs/back-front-colab.md docs/architecture/back-front-colab.md
-aws s3 cp s3://development-bigtopa-bucket/shared-docs/back-front-kt.md docs/architecture/back-front-kt.md
+| File | Purpose |
+|------|---------|
+| `bigtopa_collab.md` | Priority queue, feature specs, backend/frontend status tables |
+| `bigtopa_kt.md` | Architecture patterns, AppSync auth rules, debugging cheatsheet |
 
-# Push to S3 (run after any doc update):
-aws s3 cp docs/architecture/back-front-colab.md s3://development-bigtopa-bucket/shared-docs/back-front-colab.md
-aws s3 cp docs/architecture/back-front-kt.md s3://development-bigtopa-bucket/shared-docs/back-front-kt.md
-```
+**Always read these at session start. Write all updates directly to this directory.**
+
+> **Backup:** The handoff directory is backed up to S3 daily (`s3://development-bigtopa-bucket/handoffs/`). Agents never touch S3 — it's recovery-only. If local files are missing, restore with:
+> ```bash
+> aws s3 cp s3://development-bigtopa-bucket/handoffs/bigtopa_collab.md "C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\bigtopa_collab.md"
+> aws s3 cp s3://development-bigtopa-bucket/handoffs/bigtopa_kt.md "C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\bigtopa_kt.md"
+> ```
 
 ---
 
 ## Agent Coordination
 
-**Start every session by opening the Agent Hub:**
-https://www.notion.so/3254da91025e8120ae16c6d113393a91
+**Start every session by reading the shared handoff docs:**
+`C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\bigtopa_collab.md`
 
 **Your role as frontend agent:**
-1. Read **Status Dashboard** in `Event_Backend_Handoff` — check for ✅ Done rows
-2. Read **Ready for Frontend** — these are completed backend tasks waiting for you to wire up. Each entry tells you exactly which file and how many lines.
-3. If blocked or need backend input, write to **Questions & Blockers** in the relevant handoff
-
-**Do not** edit Architecture docs or Roadmaps — those are architect-owned.
-
-**Notion MCP config** (`.mcp.json` at repo root):
-```json
-{
-  "mcpServers": {
-    "notion": {
-      "command": "npx",
-      "args": ["-y", "@notionhq/notion-mcp-server"],
-      "env": { "NOTION_TOKEN": "<your-integration-token>" }
-    }
-  }
-}
-```
+1. Read the **Backend Priority Queue** — check for items marked ✅ Done that need frontend wiring
+2. Read **Ready for Frontend** entries in the relevant feature section
+3. If blocked or need backend input, add to the **Questions & Blockers** section of the relevant feature in `bigtopa_collab.md`
+4. After any update to the handoff docs, write directly to `C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\`

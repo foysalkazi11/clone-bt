@@ -1,11 +1,12 @@
 'use client';
 import React, { useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useFitContext } from 'context/Fit.context';
 import { useUserRoleAccess } from 'context/UserRoleAccess.context';
 import { RoleAccessEnum } from '@type/graphql';
 import { FEATURE_KEYS } from 'constants/featureKeys';
 import { ShopStorefront } from 'partials/pages/shop/ShopStorefront.component';
+import { CampaignLanding } from 'partials/pages/shop/CampaignLanding.component';
 import { SpaceProductAssign } from '../settings/(space)/space-shop/partials/SpaceProductAssign.component';
 import { SpaceCampaigns } from '../settings/(space)/space-shop/partials/SpaceCampaigns.component';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -18,16 +19,30 @@ const ShopPage = (): React.ReactElement => {
   const { getFeatureAccess } = useFitContext();
   const { currentSettingAccess } = useUserRoleAccess();
   const params = useParams() as { tenant: string; space: string; room: string };
+  const searchParams = useSearchParams();
   const [adminMode, setAdminMode] = useState(false);
   const [adminTab, setAdminTab] = useState<TAdminTab>('Products');
 
   const isAdmin = currentSettingAccess?.root !== RoleAccessEnum.Na;
+  const campaignId = searchParams.get('campaign');
 
   if (getFeatureAccess(FEATURE_KEYS.MOD_SHOP) === 'hide') {
     return (
       <div className={styles.shopGated}>
         Shop is not available on your current plan.
       </div>
+    );
+  }
+
+  if (campaignId) {
+    const backUrl = `/${params.tenant}/${params.space}/${params.room}/shop`;
+    return (
+      <CampaignLanding
+        campaignId={campaignId}
+        tenant={params.tenant}
+        sourceType="stream"
+        backUrl={backUrl}
+      />
     );
   }
 

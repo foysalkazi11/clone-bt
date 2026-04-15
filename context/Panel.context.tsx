@@ -45,6 +45,10 @@ interface IPanelContext extends IPanelState {
   toggle: (panel: TPanel) => void;
   openPanel: (panel: TPanel) => void;
   closePanel: (panel: TPanel) => void;
+  /** Shop campaign overlay for event space right panel — avoids parallel route navigation issues */
+  shopCampaignId: string | null;
+  openShop: (campaignId?: string) => void;
+  closeShop: () => void;
 }
 
 const DEFAULT_PANEL_CONTEXT: IPanelContext = {
@@ -53,6 +57,9 @@ const DEFAULT_PANEL_CONTEXT: IPanelContext = {
   toggle: () => {},
   openPanel: () => {},
   closePanel: () => {},
+  shopCampaignId: null,
+  openShop: () => {},
+  closeShop: () => {},
 };
 const PanelContext = createContext(DEFAULT_PANEL_CONTEXT);
 
@@ -68,6 +75,14 @@ const PanelProvider = (prop: PropsWithChildren) => {
     ...DEFAULT_PANEL_STATE,
     // left: !Boolean(meetup || breakoutRoom),
   });
+
+  const [shopCampaignId, setShopCampaignId] = useState<string | null>(null);
+  const openShop = useCallback((campaignId?: string) => {
+    setShopCampaignId(campaignId ?? null);
+  }, []);
+  const closeShop = useCallback(() => {
+    setShopCampaignId(null);
+  }, []);
 
   useLayoutEffect(() => {
     if (isTablet) {
@@ -152,7 +167,7 @@ const PanelProvider = (prop: PropsWithChildren) => {
 
   return (
     <PanelContext.Provider
-      value={{ ...state, navigate, toggle, openPanel, closePanel }}
+      value={{ ...state, navigate, toggle, openPanel, closePanel, shopCampaignId, openShop, closeShop }}
     >
       {prop.children}
     </PanelContext.Provider>

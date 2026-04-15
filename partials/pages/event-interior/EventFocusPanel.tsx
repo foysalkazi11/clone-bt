@@ -49,7 +49,6 @@ const EventFocusPanel = (): React.ReactElement => {
   const room = useRoom();
   const router = useRouter();
   const params = useParams<{ tenant: string; space: string; room: string }>();
-
   // Fetch meetups for this space
   const { data: meetupData, loading: meetupsLoading } = useQuery(GET_MEETUP_LIST, {
     variables: { input: { space: space._id, room: room?._id, limit: 5 } },
