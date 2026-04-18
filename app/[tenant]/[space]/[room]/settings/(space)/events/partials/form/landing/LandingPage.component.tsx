@@ -19,8 +19,8 @@ interface LandingPageProps {
 }
 
 const LandingPage = ({ active }: LandingPageProps) => {
-  const { space } = useSpace();
-  const { galleries, loading: galleriesLoading } = useSpaceGalleries(space._id, false);
+  const { id: spaceId } = useSpace();
+  const { galleries, loading: galleriesLoading } = useSpaceGalleries(spaceId, false);
   const { watch, setValue } = useFormContext<TEvent>();
   const heroImage = watch("heroImage");
   const ogImage = watch("ogImage");

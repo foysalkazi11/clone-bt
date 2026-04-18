@@ -3,6 +3,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCloudArrowUp, faSpinner } from '@fortawesome/pro-regular-svg-icons';
 import { useAddPhotos } from 'hooks/api/useAlbum';
+import { useAddPhotosToGallery } from 'hooks/api/useGallery';
 import { useSpace } from 'context/Space.context';
 import { useUser } from 'context/Auth.context';
 import { useUserRoleAccess } from 'context/UserRoleAccess.context';
@@ -14,13 +15,17 @@ const MAX_FILES = 20;
 
 interface PhotoUploaderProps {
   onUploadComplete: () => void;
+  /** When set, uploads go to this gallery instead of the main album */
+  galleryId?: string;
 }
 
-const PhotoUploader = ({ onUploadComplete }: PhotoUploaderProps): React.ReactElement | null => {
+const PhotoUploader = ({ onUploadComplete, galleryId }: PhotoUploaderProps): React.ReactElement | null => {
   const { id: spaceId, tenant: tenantId } = useSpace();
   const user = useUser();
   const { currentSettingAccess } = useUserRoleAccess();
-  const { addPhotos, loading } = useAddPhotos();
+  const { addPhotos, loading: albumLoading } = useAddPhotos();
+  const { addPhotosToGallery, loading: galleryLoading } = useAddPhotosToGallery();
+  const loading = galleryId ? galleryLoading : albumLoading;
 
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -28,8 +33,6 @@ const PhotoUploader = ({ onUploadComplete }: PhotoUploaderProps): React.ReactEle
 
   // TODO: Replace with participantAccess.addingToAlbum check when backend ships the field
   const canUpload = currentSettingAccess?.root !== RoleAccessEnum.Na;
-
-  if (!canUpload) return null;
 
   const handleFiles = useCallback(async (files: FileList | File[]): Promise<void> => {
     const fileArray = Array.from(files);
@@ -46,12 +49,11 @@ const PhotoUploader = ({ onUploadComplete }: PhotoUploaderProps): React.ReactEle
     }
 
     try {
-      await addPhotos({
-        spaceId,
-        tenantId,
-        uploadedBy: user.id ?? '',
-        files: valid,
-      });
+      if (galleryId) {
+        await addPhotosToGallery({ galleryId, spaceId, tenantId, uploadedBy: user.id ?? '', files: valid });
+      } else {
+        await addPhotos({ spaceId, tenantId, uploadedBy: user.id ?? '', files: valid });
+      }
       onUploadComplete();
     } catch {
       setError('Upload failed — please try again');
@@ -72,6 +74,8 @@ const PhotoUploader = ({ onUploadComplete }: PhotoUploaderProps): React.ReactEle
   };
 
   const handleDragLeave = (): void => setIsDragging(false);
+
+  if (!canUpload) return null;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     if (e.target.files && e.target.files.length > 0) {

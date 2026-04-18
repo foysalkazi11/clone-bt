@@ -1,4 +1,4 @@
-import { gql } from "@type";
+import gql from 'graphql-tag';
 
 // ─── Album Queries ────────────────────────────────────────────────────────────
 
@@ -35,7 +35,18 @@ export const GET_SPACE_GALLERIES = gql(`
       name
       description
       coverPhotoId
-      photoIds
+      photoCount
+      photos {
+        _id
+        spaceId
+        tenantId
+        url
+        blurhash
+        caption
+        uploadedBy
+        uploadedAt
+        status
+      }
       isPublished
       createdBy
       createdAt
@@ -53,7 +64,18 @@ export const GET_GALLERY = gql(`
       name
       description
       coverPhotoId
-      photoIds
+      photoCount
+      photos {
+        _id
+        spaceId
+        tenantId
+        url
+        blurhash
+        caption
+        uploadedBy
+        uploadedAt
+        status
+      }
       isPublished
       deployments {
         _id
@@ -89,22 +111,79 @@ export const ADD_PHOTOS_TO_ALBUM = gql(`
   }
 `);
 
-// Soft delete — status set to "deleted", not hard-deleted (photos may be referenced in galleries).
+// Soft delete — status set to "deleted", not hard-deleted.
+// Works for both album photos and gallery photos (same space_photos collection).
 export const DELETE_PHOTO = gql(`
   mutation DeletePhoto($photoId: ID!) {
     deletePhoto(photoId: $photoId)
   }
 `);
 
-// ─── Gallery Mutations ────────────────────────────────────────────────────────
+// ─── Gallery Photo Mutations ──────────────────────────────────────────────────
 
+// Upload photos directly to a gallery — creates Photo records owned by the gallery.
+// These photos do NOT appear in the main space album.
+export const ADD_PHOTOS_TO_GALLERY = gql(`
+  mutation AddPhotosToGallery($galleryId: ID!, $spaceId: ID!, $tenantId: ID!, $photos: [PhotoInput!]!) {
+    addPhotosToGallery(galleryId: $galleryId, spaceId: $spaceId, tenantId: $tenantId, photos: $photos) {
+      _id
+      spaceId
+      tenantId
+      url
+      blurhash
+      caption
+      uploadedBy
+      uploadedAt
+      status
+    }
+  }
+`);
+
+// Promote a gallery photo to the main album (3-dot "Add to Album").
+// Creates a NEW Photo record in the album with the same URL — original gallery photo unchanged.
+export const ADD_GALLERY_PHOTO_TO_ALBUM = gql(`
+  mutation AddGalleryPhotoToAlbum($photoId: ID!, $spaceId: ID!, $tenantId: ID!) {
+    addGalleryPhotoToAlbum(photoId: $photoId, spaceId: $spaceId, tenantId: $tenantId) {
+      _id
+      spaceId
+      tenantId
+      url
+      blurhash
+      caption
+      uploadedBy
+      uploadedAt
+      status
+    }
+  }
+`);
+
+// Copy a main album photo into a gallery (3-dot "Add to Gallery").
+// Creates a NEW Photo record in the gallery with the same URL — original album photo unchanged.
+export const ADD_ALBUM_PHOTO_TO_GALLERY = gql(`
+  mutation AddAlbumPhotoToGallery($photoId: ID!, $galleryId: ID!) {
+    addAlbumPhotoToGallery(photoId: $photoId, galleryId: $galleryId) {
+      _id
+      spaceId
+      tenantId
+      url
+      blurhash
+      caption
+      uploadedBy
+      uploadedAt
+      status
+    }
+  }
+`);
+
+// ─── Gallery CRUD Mutations ───────────────────────────────────────────────────
+
+// Gallery starts empty — photos added separately via addPhotosToGallery.
 export const CREATE_GALLERY = gql(`
   mutation CreateGallery(
     $spaceId: ID!
     $tenantId: ID!
     $name: String!
     $description: String
-    $photoIds: [ID!]!
     $coverPhotoId: ID
   ) {
     createGallery(
@@ -112,7 +191,6 @@ export const CREATE_GALLERY = gql(`
       tenantId: $tenantId
       name: $name
       description: $description
-      photoIds: $photoIds
       coverPhotoId: $coverPhotoId
     ) {
       _id
@@ -121,7 +199,18 @@ export const CREATE_GALLERY = gql(`
       name
       description
       coverPhotoId
-      photoIds
+      photoCount
+      photos {
+        _id
+        spaceId
+        tenantId
+        url
+        blurhash
+        caption
+        uploadedBy
+        uploadedAt
+        status
+      }
       isPublished
       createdBy
       createdAt
@@ -130,8 +219,8 @@ export const CREATE_GALLERY = gql(`
   }
 `);
 
-// Partial update — only overwrites provided fields, updatedAt: now.
-// TODO: add landingPageConfig to selection set when landing page integration is complete.
+// Partial update — name, description, coverPhotoId only.
+// Photos are managed via addPhotosToGallery / deletePhoto — NOT via updateGallery.
 export const UPDATE_GALLERY = gql(`
   mutation UpdateGallery($galleryId: ID!, $input: UpdateGalleryInput!) {
     updateGallery(galleryId: $galleryId, input: $input) {
@@ -141,7 +230,18 @@ export const UPDATE_GALLERY = gql(`
       name
       description
       coverPhotoId
-      photoIds
+      photoCount
+      photos {
+        _id
+        spaceId
+        tenantId
+        url
+        blurhash
+        caption
+        uploadedBy
+        uploadedAt
+        status
+      }
       isPublished
       createdBy
       createdAt
@@ -156,8 +256,48 @@ export const DELETE_GALLERY = gql(`
   }
 `);
 
+// ─── Photo Metadata Mutations ─────────────────────────────────────────────────
+
+// Partial update — caption, description, tags only. Photos + url managed separately.
+export const UPDATE_PHOTO = gql(`
+  mutation UpdatePhoto($photoId: ID!, $input: UpdatePhotoInput!) {
+    updatePhoto(photoId: $photoId, input: $input) {
+      _id
+      url
+      caption
+      description
+      tags
+      status
+    }
+  }
+`);
+
+// ─── Gallery View Attribution ─────────────────────────────────────────────────
+
+// Public — @aws_api_key (GlobalBigtopaAPIsLambda). sourceType: email | social | external | qr
+export const RECORD_GALLERY_VIEW = gql(`
+  mutation RecordGalleryView($input: RecordGalleryViewInput!) {
+    recordGalleryView(input: $input) {
+      galleryId
+      sourceType
+      viewedAt
+    }
+  }
+`);
+
+export const GET_GALLERY_VIEWS = gql(`
+  query GetGalleryViews($galleryId: ID!) {
+    getGalleryViews(galleryId: $galleryId) {
+      galleryId
+      userId
+      sourceType
+      ref
+      viewedAt
+    }
+  }
+`);
+
 // isPublished: true IS the stream pin flag — no separate pin mutation.
-// When true, gallery is queryable by getSpaceGalleries(publishedOnly: true).
 export const PUBLISH_GALLERY = gql(`
   mutation PublishGallery($galleryId: ID!, $isPublished: Boolean!) {
     publishGallery(galleryId: $galleryId, isPublished: $isPublished) {

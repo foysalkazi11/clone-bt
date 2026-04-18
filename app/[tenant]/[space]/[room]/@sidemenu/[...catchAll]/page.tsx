@@ -37,7 +37,7 @@ import {
   faImages as faImagesSolid,
 } from "@fortawesome/pro-solid-svg-icons";
 import routes from "routes";
-import { useParams, usePathname } from "next/navigation";
+import { useParams } from "next/navigation";
 import { SpaceType } from "@type/graphql";
 import Sidemenu from "../partials/Sidemenu";
 import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU, EVENT_LIBRARY_MENU } from "data/menu";
@@ -45,46 +45,10 @@ import { useSpace } from "context/Space.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 import { useFitContext } from "context/Fit.context";
-import GalleryList from "@atomic/pages/album/GalleryList.component";
-import Panel from "@atomic/molecules/Panel/Panel.component";
-import { usePanel } from "context/Panel.context";
-import useSwipe from "library/swipeable";
-import { useSearchParams } from "next/navigation";
-
-// ── Album sidemenu — left panel shown when user is on the album route ──────────
-const AlbumSidemenu = ({ params }: { params: Params }): React.ReactElement => {
-  const { left, toggle } = usePanel();
-  const searchParams = useSearchParams();
-  const galleryParam = searchParams?.get("gallery") ?? null;
-  // Pre-select gallery from ?gallery= param (set by StreamGalleryCard navigation)
-  const [selectedGalleryId, setSelectedGalleryId] = React.useState<string | null>(galleryParam);
-  const leftPanel = useSwipe({ onSwipedLeft: () => toggle("left") });
-
-  return (
-    <Panel
-      always
-      open={left}
-      width={left ? "17%" : "0%"}
-      icon={faImages}
-      iconSolid={faImagesSolid}
-      direction="left"
-      onToggle={() => toggle("left")}
-    >
-      <div {...leftPanel} style={{ height: "100%", overflow: "hidden" }}>
-        <GalleryList
-          selectedGalleryId={selectedGalleryId}
-          onSelectGallery={setSelectedGalleryId}
-          onNewGallery={() => {}} // Editor is in the right panel of AlbumPage
-        />
-      </div>
-    </Panel>
-  );
-};
 
 // ── Main sidemenu ─────────────────────────────────────────────────────────────
 const SpaceSidemenu = () => {
   const params = useParams() as Params;
-  const pathname = usePathname();
   const { space, room } = params;
   const isHome = space === "home";
   const isRoom = room !== "room";
@@ -92,12 +56,6 @@ const SpaceSidemenu = () => {
   const spaceData = useSpace()?.space;
   const isEventSpace = spaceData?.spaceType === SpaceType.Event;
   const { photoAlbumEnabled } = useFitContext();
-
-  // Album route — swap left panel to gallery list
-  const isAlbumRoute = pathname?.endsWith("/album") || pathname?.includes("/album/");
-  if (isAlbumRoute) {
-    return <AlbumSidemenu params={params} />;
-  }
 
   const libraryMenus = accessibleMenu([
     {
@@ -191,7 +149,7 @@ const SpaceSidemenu = () => {
         ]
       : []),
     // Photo Album — shown when photoAlbumEnabled (plan) AND space.albumEnabled (admin toggle).
-    ...(photoAlbumEnabled && spaceData?.albumEnabled === true
+    ...(photoAlbumEnabled && spaceData?.albumEnabled !== false
       ? [
           {
             link: routes.library.album,
@@ -230,6 +188,22 @@ const SpaceSidemenu = () => {
     },
   ]);
 
+  // Build event library sections dynamically so Photo Album can be conditionally injected.
+  // The static EVENT_LIBRARY_MENU has a "Photo Gallery" placeholder (non-functional template
+  // item) — replace it with the real Photo Album nav entry when the feature is enabled.
+  const eventLibrarySections = EVENT_LIBRARY_MENU.map((section) => {
+    if (section.section !== "Family Hub") return section;
+    return {
+      ...section,
+      items: [
+        ...(photoAlbumEnabled && spaceData?.albumEnabled !== false
+          ? [{ link: routes.library.album, title: "Photo Album", icon: faImages, iconSolid: faImagesSolid }]
+          : []),
+        ...section.items.filter((item) => item.title !== "Photo Gallery"),
+      ],
+    };
+  });
+
   const spaceTypeForSettings = space === "home"
     ? SpaceType.All
     : isEventSpace
@@ -248,7 +222,7 @@ const SpaceSidemenu = () => {
       isHome={isHome}
       params={params}
       libraries={isEventSpace ? [] : libraryMenus}
-      librarySections={isEventSpace ? EVENT_LIBRARY_MENU : undefined}
+      librarySections={isEventSpace ? eventLibrarySections : undefined}
       settings={settingMenus}
     />
   );

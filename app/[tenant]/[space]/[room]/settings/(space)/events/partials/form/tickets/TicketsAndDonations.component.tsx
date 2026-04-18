@@ -26,6 +26,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { type TEvent, type TTicketTier, ticketTierDefault, type TDonationTier, donationTierDefault } from "../Form.schema";
 import { useHubCampaigns } from "hooks/api/useShop";
+import { useSpace } from "context/Space.context";
 import styles from "../EventForm.module.scss";
 
 // --- Sortable Feature Chip ---
@@ -168,9 +169,12 @@ const TicketsAndDonations = ({ active, tenantId }: TicketsAndDonationsProps) => 
   const shopCampaignIds = watch("shopCampaignIds");
   const shopSubtitle = watch("shopSubtitle");
 
+  const { space } = useSpace();
   const { campaigns: hubCampaigns, loading: loadingCampaigns } = useHubCampaigns(tenantId);
-  // Show all active campaigns — isPublished is the "pin to stream banner" flag, not a filter here
-  const activeCampaigns = hubCampaigns.filter((c) => c.isActive);
+  // Match what the space shop shows: this space's campaigns + hub-wide (spaceId === null)
+  const activeCampaigns = hubCampaigns.filter(
+    (c) => c.isActive && (c.spaceId === space._id || c.spaceId === null),
+  );
 
   const toggleCampaign = (id: string): void => {
     const next = shopCampaignIds.includes(id)
@@ -831,7 +835,7 @@ const TicketsAndDonations = ({ active, tenantId }: TicketsAndDonationsProps) => 
             <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>Loading campaigns…</p>
           ) : activeCampaigns.length === 0 ? (
             <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
-              No active campaigns found. Create and publish campaigns in Hub Settings → Shop → Campaigns.
+              No active campaigns found for this space. Create campaigns in this space's Shop settings or in Hub Settings → Shop → Campaigns.
             </p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>

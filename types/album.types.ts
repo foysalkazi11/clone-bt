@@ -11,6 +11,8 @@ export interface Photo {
   url: string;        // result.image from uploadImageByPath()
   blurhash?: string;  // result.blurhash_code from uploadImageByPath()
   caption?: string;
+  description?: string; // longer text — awaiting backend updatePhoto mutation
+  tags?: string[];      // label chips — awaiting backend updatePhoto mutation
   uploadedBy: string; // userId
   uploadedAt: string; // ISO
   status: PhotoStatus;
@@ -42,7 +44,8 @@ export interface Gallery {
   name: string;
   description?: string;
   coverPhotoId?: string;            // used as thumbnail in rich links and stream pin
-  photoIds: string[];               // ordered list of photo _ids from the space album
+  photos: Photo[];                  // gallery-owned photos — independent from the space album
+  photoCount: number;               // always populated; derived from photos.length on backend
   isPublished: boolean;             // true = shareable as rich link, pinnable to stream
   deployments?: GalleryDeployment[];
   landingPageConfig?: GalleryLandingPageConfig; // set when deployed to event landing page

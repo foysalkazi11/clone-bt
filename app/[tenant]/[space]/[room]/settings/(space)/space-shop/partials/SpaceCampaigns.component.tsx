@@ -26,22 +26,28 @@ export const SpaceCampaigns = (): React.ReactElement => {
     });
   }, [tenantId]);
 
-  // Filter to only campaigns scoped to this space
-  const campaigns = allCampaigns.filter((c) => c.spaceId === spaceId);
+  // Show campaigns belonging to this space + hub-wide campaigns (spaceId === null)
+  const campaigns = allCampaigns.filter((c) => c.spaceId === spaceId || c.spaceId === null);
 
   const formatDate = (iso?: string): string =>
     iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
 
   if (creating || editing) {
+    const handleBack = (): void => { setCreating(false); setEditing(null); };
     return (
-      <div className={styles.panel}>
+      <>
+        <div className={styles.formNav}>
+          <button type="button" className={styles.backBtn} onClick={handleBack}>
+            ← Campaigns
+          </button>
+        </div>
         <CampaignForm
           forcedSpaceId={spaceId}
           campaign={editing ?? undefined}
-          onSave={() => { setCreating(false); setEditing(null); refetch(); }}
-          onCancel={() => { setCreating(false); setEditing(null); }}
+          onSave={() => { handleBack(); refetch(); }}
+          onCancel={handleBack}
         />
-      </div>
+      </>
     );
   }
 

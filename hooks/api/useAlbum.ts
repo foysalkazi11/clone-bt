@@ -1,7 +1,7 @@
 'use client';
 import { useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
-import { GET_SPACE_ALBUM, ADD_PHOTOS_TO_ALBUM, DELETE_PHOTO } from '@graphql/album.graphql';
+import { GET_SPACE_ALBUM, ADD_PHOTOS_TO_ALBUM, DELETE_PHOTO, UPDATE_PHOTO } from '@graphql/album.graphql';
 import { uploadImageByPath } from 'utils/image/uploadImage';
 import type { SpaceAlbum, Photo } from 'types/album.types';
 
@@ -51,16 +51,21 @@ export const useAddPhotos = (): {
     uploadedBy,
     files,
   }: AddPhotosArgs): Promise<Photo[]> => {
-    // Step 1: upload all files to S3 via existing utility
+    // Step 1: upload all files to S3 via existing utility.
+    // Each file gets a unique path — batch timestamp + index prevents S3 key collisions
+    // when multiple files are uploaded in the same call.
+    const batchTs = Date.now();
     const uploadResults = await Promise.all(
-      files.map((file) => uploadImageByPath(file, `albums/${spaceId}`)),
+      files.map((file, index) =>
+        uploadImageByPath(file, `albums/${spaceId}/${batchTs}-${index}`),
+      ),
     );
 
     // Step 2: map upload results → PhotoInput shape for the mutation
-    // result.image is the canonical URL field; blurhash_code is the blurhash
-    const photos = uploadResults.map((result, i) => ({
-      url: result.image as string,
-      blurhash: result.blurhash_code as string | undefined,
+    // uploadImageByPath returns response.data; the actual URL is nested at result.data.image
+    const photos = uploadResults.map((result) => ({
+      url: (result?.data?.image ?? result?.image) as string,
+      blurhash: (result?.data?.blurhash_code ?? result?.blurhash_code) as string | undefined,
       caption: undefined,
       uploadedBy,
     }));
@@ -90,4 +95,30 @@ export const useDeletePhoto = (): {
   }, [deletePhotoMutation]);
 
   return { deletePhoto, loading };
+};
+
+// ─── useUpdatePhoto ───────────────────────────────────────────────────────────
+// Partial update — caption, description, tags. Fires updatePhoto mutation.
+
+interface UpdatePhotoInput {
+  caption?: string;
+  description?: string;
+  tags?: string[];
+}
+
+export const useUpdatePhoto = (): {
+  updatePhoto: (photoId: string, input: UpdatePhotoInput) => Promise<Photo | null>;
+  loading: boolean;
+} => {
+  const [updatePhotoMutation, { loading }] = useMutation(UPDATE_PHOTO);
+
+  const updatePhoto = useCallback(async (
+    photoId: string,
+    input: UpdatePhotoInput,
+  ): Promise<Photo | null> => {
+    const { data } = await updatePhotoMutation({ variables: { photoId, input } });
+    return (data?.updatePhoto ?? null) as Photo | null;
+  }, [updatePhotoMutation]);
+
+  return { updatePhoto, loading };
 };

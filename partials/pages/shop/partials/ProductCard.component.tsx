@@ -12,7 +12,8 @@ interface ProductCardProps {
 
 export const ProductCard = ({ product, campaigns }: ProductCardProps): React.ReactElement => {
   const { addItem } = useCart();
-  const availableVariants = product.variants.filter((v) => v.isAvailable);
+  // isAvailable may be null/undefined on older product data — treat missing as available
+  const availableVariants = (product.variants ?? []).filter((v) => v.isAvailable !== false);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
     availableVariants[0] ?? null,
   );

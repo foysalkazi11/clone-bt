@@ -60,8 +60,8 @@ const StreamGalleryCard = ({
       </div>
 
       <div className={styles.card__right}>
-        <span className={styles.card__count} aria-label={`${gallery.photoIds.length} photos`}>
-          {gallery.photoIds.length} {gallery.photoIds.length === 1 ? 'photo' : 'photos'}
+        <span className={styles.card__count} aria-label={`${gallery.photoCount} photos`}>
+          {gallery.photoCount} {gallery.photoCount === 1 ? 'photo' : 'photos'}
         </span>
         <button
           type="button"

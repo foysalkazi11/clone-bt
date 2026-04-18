@@ -59,15 +59,23 @@ export const CampaignList = ({ params }: CampaignListProps): React.ReactElement 
   };
 
   if (creating || editing) {
+    const handleBack = (): void => {
+      setCreating(false);
+      setEditing(null);
+    };
     return (
-      <CampaignForm
-        campaign={editing ?? undefined}
-        onSave={handleSave}
-        onCancel={() => {
-          setCreating(false);
-          setEditing(null);
-        }}
-      />
+      <>
+        <div className={styles.formNav}>
+          <button type="button" className={styles.backBtn} onClick={handleBack}>
+            ← Campaigns
+          </button>
+        </div>
+        <CampaignForm
+          campaign={editing ?? undefined}
+          onSave={handleSave}
+          onCancel={handleBack}
+        />
+      </>
     );
   }
 

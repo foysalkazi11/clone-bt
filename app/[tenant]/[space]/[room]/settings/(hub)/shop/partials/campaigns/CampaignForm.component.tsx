@@ -157,14 +157,11 @@ export const CampaignForm = ({
       <h2 className={styles.form__title}>{isEdit ? "Edit Campaign" : "New Campaign"}</h2>
 
       {/* Scope — read-only indicator, determined by context */}
-      {forcedSpaceId ? null : (
-        <div className={styles.field}>
-          <label className={styles.label}>
-            <input type="checkbox" checked readOnly style={{ marginRight: 8 }} />
-            Hub-wide (visible across all spaces)
-          </label>
+      {!forcedSpaceId && (
+        <div className={styles.scopeTag}>
+          <span className={styles.badge}>Hub-wide</span>
           <span className={styles.fieldHint}>
-            Hub campaigns are always hub-wide. Create space campaigns from within each space.
+            Visible across all spaces. Create space-scoped campaigns from within each space.
           </span>
         </div>
       )}

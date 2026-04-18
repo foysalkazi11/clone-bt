@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useGallery } from "hooks/api/useGallery";
-import { useSpaceAlbum } from "hooks/api/useAlbum";
 import type { GalleryEventConfig } from "utils/eventConfig";
 import type { Photo } from "types/album.types";
 import styles from "./EventGallery.module.scss";
@@ -207,20 +206,11 @@ const Carousel = ({ photos, autoplay, speed, transition, onPhotoClick }: Carouse
 
 // ── Main EventGallery component ───────────────────────────────────────────────
 const EventGallery = ({ galleryConfig, spaceId }: EventGalleryProps): React.ReactElement | null => {
-  const { gallery, loading: galleryLoading } = useGallery(galleryConfig.galleryId);
-  const { album, loading: albumLoading } = useSpaceAlbum(spaceId);
+  const { gallery, loading } = useGallery(galleryConfig.galleryId);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  // Ordered photos for this gallery
-  const photos = useMemo((): Photo[] => {
-    if (!gallery || !album) return [];
-    const photoMap = new Map(album.photos.map((p) => [p._id, p]));
-    return gallery.photoIds
-      .map((id) => photoMap.get(id))
-      .filter((p): p is Photo => !!p);
-  }, [gallery, album]);
-
-  const loading = galleryLoading || albumLoading;
+  // Gallery owns its own photos — no album cross-reference needed
+  const photos = gallery?.photos ?? [];
 
   if (loading) {
     return (
