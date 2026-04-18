@@ -8,6 +8,50 @@ const getStripe = (): Stripe => {
 };
 
 /**
+ * Compute the Stripe `application_fee_amount` (in cents) for a Connect
+ * destination charge.
+ *
+ * ┌─────────────────────────────────────────────────────────────────────┐
+ * │ Why this exists:                                                    │
+ * │   With destination charges, Stripe deducts its processing fee       │
+ * │   (2.9% + 30¢) from the PLATFORM account — not the connected one.   │
+ * │   If `application_fee_amount` is missing or only covers the         │
+ * │   platform's cut, the platform silently loses the Stripe fee on     │
+ * │   every charge and goes negative.                                   │
+ * │                                                                     │
+ * │ Formula:                                                            │
+ * │   application_fee_amount = stripeProcessingFee + platformFee        │
+ * │   where:                                                            │
+ * │     stripeProcessingFee = round(amount * 0.029) + 30                │
+ * │     platformFee         = round(amount * feePercent)                │
+ * │                                                                     │
+ * │ Connected account receives:                                         │
+ * │   amount − application_fee_amount ≈ net after Stripe + platform     │
+ * │                                                                     │
+ * │ Matches the UI disclosure in the Monetize settings page             │
+ * │ (PlatformFeeInfo): "On a $100 ticket you receive ~$97".             │
+ * └─────────────────────────────────────────────────────────────────────┘
+ *
+ * Env: STRIPE_PLATFORM_FEE_PERCENT — e.g. "0", "3", "5". Defaults to "0".
+ */
+function computeApplicationFee(amountInCents: number): {
+  applicationFeeAmount: number;
+  stripeProcessingFee: number;
+  platformFee: number;
+  feePercent: number;
+} {
+  const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "0");
+  const stripeProcessingFee = Math.round(amountInCents * 0.029) + 30; // 2.9% + 30¢
+  const platformFee = Math.round(amountInCents * (feePercent / 100));
+  // Cap at the charge amount — Stripe rejects application_fee_amount > amount.
+  const applicationFeeAmount = Math.min(
+    stripeProcessingFee + platformFee,
+    amountInCents,
+  );
+  return { applicationFeeAmount, stripeProcessingFee, platformFee, feePercent };
+}
+
+/**
  * Query AppSync (public API_KEY auth) to resolve:
  *   spaceEventId → spaceId → tenant.tenantId
  *
@@ -274,11 +318,17 @@ async function handleShopCheckout(body: CreatePaymentIntentBody): Promise<NextRe
   };
 
   if (connectedAccountId) {
-    const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "0") / 100;
+    // Destination charge: money routes to tenant; BigTopa must recoup the
+    // Stripe processing fee (2.9% + 30¢) via application_fee_amount, or the
+    // platform account goes negative. Platform fee (if any) is added on top.
+    const { applicationFeeAmount, stripeProcessingFee, platformFee, feePercent } =
+      computeApplicationFee(amountInCents);
     params.transfer_data = { destination: connectedAccountId };
-    if (feePercent > 0) {
-      params.application_fee_amount = Math.round(amountInCents * feePercent);
-    }
+    params.application_fee_amount = applicationFeeAmount;
+    console.log(
+      `[Shop][Connect] amount=${amountInCents}¢ stripeFee=${stripeProcessingFee}¢ ` +
+        `platformFee=${platformFee}¢ (${feePercent}%) applicationFee=${applicationFeeAmount}¢`,
+    );
   }
 
   // Step 1: Create Stripe PaymentIntent
@@ -441,13 +491,23 @@ export async function POST(req: Request): Promise<NextResponse> {
     };
 
     if (connectedAccountId) {
-      // Stripe Connect: money goes to tenant, BigTopa takes platform fee
-      const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "0") / 100;
-      console.log(`[Connect] Resolution: path=${resolutionPath}, tenant=${effectiveTenantId}, account=${connectedAccountId}, fee=${feePercent * 100}%`);
+      // Stripe Connect destination charge:
+      //   - transfer_data.destination sends the charge to the tenant
+      //   - application_fee_amount MUST cover Stripe's processing fee
+      //     (2.9% + 30¢), otherwise the platform account eats it and
+      //     drifts negative over time
+      //   - any platform fee (STRIPE_PLATFORM_FEE_PERCENT) is layered on top
+      const { applicationFeeAmount, stripeProcessingFee, platformFee, feePercent } =
+        computeApplicationFee(amountInCents);
+      console.log(
+        `[Connect] Resolution: path=${resolutionPath}, tenant=${effectiveTenantId}, account=${connectedAccountId}`,
+      );
+      console.log(
+        `[Connect] amount=${amountInCents}¢ stripeFee=${stripeProcessingFee}¢ ` +
+          `platformFee=${platformFee}¢ (${feePercent}%) applicationFee=${applicationFeeAmount}¢`,
+      );
       params.transfer_data = { destination: connectedAccountId };
-      if (feePercent > 0) {
-        params.application_fee_amount = Math.round(amountInCents * feePercent);
-      }
+      params.application_fee_amount = applicationFeeAmount;
     } else {
       console.warn(`[Connect] Resolution: path=${resolutionPath}, tenant=${effectiveTenantId}, account=NONE — payment goes to platform only`);
     }
