@@ -835,7 +835,7 @@ const TicketsAndDonations = ({ active, tenantId }: TicketsAndDonationsProps) => 
             <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>Loading campaigns…</p>
           ) : activeCampaigns.length === 0 ? (
             <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
-              No active campaigns found for this space. Create campaigns in this space's Shop settings or in Hub Settings → Shop → Campaigns.
+              No active campaigns found for this space. Create campaigns in this space&apos;s Shop settings or in Hub Settings → Shop → Campaigns.
             </p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
