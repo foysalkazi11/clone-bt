@@ -16,7 +16,6 @@ export async function generateMetadata(
       query: GET_GALLERY,
       variables: { galleryId: id },
     });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const gallery = (data as any)?.getGallery;
     const coverUrl: string | undefined = gallery?.photos?.[0]?.url;
     return {
