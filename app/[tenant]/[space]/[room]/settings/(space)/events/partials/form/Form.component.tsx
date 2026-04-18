@@ -64,6 +64,8 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     if (m.whatsIncluded) values.whatsIncluded = m.whatsIncluded;
     if (m.contactEmail) values.contactEmail = m.contactEmail;
     if (m.contactPhone) values.contactPhone = m.contactPhone;
+    if (m.shopSubtitle !== undefined) values.shopSubtitle = m.shopSubtitle;
+    if (m.shopCampaignIds && m.shopCampaignIds.length > 0) values.shopCampaignIds = m.shopCampaignIds;
   }
   const mon = config.monetize;
   if (mon) {
@@ -152,6 +154,17 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     }
     if (d.formFields && d.formFields.length > 0) values.formFields = d.formFields;
   }
+  if (config.gallery) {
+    const g = config.gallery;
+    values.galleryEnabled = true;
+    values.galleryId = g.galleryId;
+    values.galleryPosition = g.position;
+    values.galleryRelativeTo = g.relativeTo as "hero" | "content";
+    values.galleryLayout = g.layout;
+    values.galleryAutoplay = g.autoplay;
+    values.gallerySpeed = g.speed;
+    values.galleryTransition = g.transition;
+  }
   return values;
 }
 
@@ -193,6 +206,8 @@ export function formValuesToConfig(values: TEvent, tenantId?: string): EventLand
       whatsIncluded: values.whatsIncluded.filter(Boolean),
       contactEmail: values.contactEmail || undefined,
       contactPhone: values.contactPhone || undefined,
+      shopSubtitle: values.shopSubtitle || undefined,
+      shopCampaignIds: values.shopCampaignIds.length > 0 ? values.shopCampaignIds : undefined,
     },
     monetize: {
       ticketTiers: values.ticketTiers.map((t) => ({
@@ -261,6 +276,19 @@ export function formValuesToConfig(values: TEvent, tenantId?: string): EventLand
       },
       formFields: values.formFields,
     },
+    ...(values.galleryEnabled && values.galleryId
+      ? {
+          gallery: {
+            galleryId: values.galleryId,
+            position: values.galleryPosition,
+            relativeTo: values.galleryRelativeTo,
+            layout: values.galleryLayout,
+            autoplay: values.galleryAutoplay,
+            speed: Number(values.gallerySpeed),
+            transition: values.galleryTransition,
+          },
+        }
+      : {}),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -282,6 +310,7 @@ function eventToFormValues(ev: SimpleSpaceEvent): Partial<TEvent> {
   const basicValues: Partial<TEvent> = {
     name: ev.name || "",
     description: ev.description || "",
+    shopCampaignIds: (ev as any).shopCampaignIds ?? [],
     ...(ev.duration ? { endDate: new Date(new Date(ev.createdAtStringType || Date.now()).getTime() + ev.duration * 86400000) } : {}),
     ...(ev.createdAtStringType ? { startDate: new Date(ev.createdAtStringType) } : {}),
     ticketTiers: ev.tickets?.map((t: any) => ({
@@ -465,6 +494,7 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
       // Full event config — single JSON field carries everything the backend
       // doesn't have individual fields for (theme, schedule, locations, etc.)
       configJson: JSON.stringify(config),
+      shopCampaignIds: data.shopCampaignIds,
     };
 
     try {
@@ -546,7 +576,7 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
       >
         <Details active={tabValue} />
         <VenueSchedule active={tabValue} />
-        <TicketsAndDonations active={tabValue} />
+        <TicketsAndDonations active={tabValue} tenantId={tenantId} />
         <LandingPage active={tabValue} />
         <Registration active={tabValue} eventId={savedEventIdRef.current || event?._id} />
       </TabMenu>

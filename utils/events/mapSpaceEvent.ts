@@ -117,6 +117,8 @@ export function mapSpaceEventToEventData(event: GqlSpaceEvent): EventData {
     schedule: getExtendedField<ScheduleDay[]>(event, "schedule") ?? [],
     importantInfo: getExtendedField<ImportantInfo[]>(event, "importantInfo") ?? [],
     shopItems: getExtendedField<ShopItem[]>(event, "shopItems") ?? [],
+    shopCampaignIds: getExtendedField<string[]>(event, "shopCampaignIds"),
+    spaceId: getExtendedField<string>(event, "spaceId"),
 
     // --- Tickets ---
     ticketTiers: mapTickets(event),

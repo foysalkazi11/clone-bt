@@ -12,6 +12,7 @@ import { mapSpaceEventToEventData } from "utils/events/mapSpaceEvent";
 import { getEventData } from "data/events/meeks-reunion";
 import type { EventData } from "data/events/types";
 import EventLandingPage from "@atomic/pages/event-landing";
+import { getSession } from "library/amplify";
 
 /** Public Apollo client using API_KEY auth — no login required */
 function getPublicClient(): InstanceType<typeof ApolloClient> {
@@ -33,6 +34,28 @@ function getPublicClient(): InstanceType<typeof ApolloClient> {
 /** Check if the eventId looks like a MongoDB ObjectId (24-char hex) */
 function isObjectId(id: string): boolean {
   return /^[a-f0-9]{24}$/i.test(id);
+}
+
+const FACILITATOR_ROLES = new Set(["OWNER", "ADMIN", "ORGANIZER", "FACILITATOR"]);
+
+/**
+ * Determine if the current user is a facilitator by reading the JWT directly.
+ * The event URL tenant segment ("meeks-reunion") may differ from the user's
+ * profile key in custom:userInfo ("themeeksfamily"), so we check ALL tenant
+ * profiles rather than just the URL tenant slug.
+ */
+async function resolveIsFacilitator(): Promise<boolean> {
+  try {
+    const session = await getSession();
+    if (!session?.tokens?.idToken) return false;
+    const profileStr = session.tokens.idToken.payload["custom:userInfo"] as string;
+    const userProfiles: Record<string, { uId?: string; rl?: string }> = JSON.parse(profileStr);
+    return Object.values(userProfiles).some(
+      (p) => p?.uId && FACILITATOR_ROLES.has((p.rl ?? "").toUpperCase()),
+    );
+  } catch {
+    return false;
+  }
 }
 
 
@@ -126,7 +149,10 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
  * inside EventLandingPage (for settings page → landing page bridge).
  */
 const EventPage = async ({ params }: EventPageProps): Promise<React.ReactElement> => {
-  const event = await fetchEvent(params.eventId);
+  const [event, isFacilitator] = await Promise.all([
+    fetchEvent(params.eventId),
+    resolveIsFacilitator(),
+  ]);
 
   if (!event) {
     notFound();
@@ -139,7 +165,7 @@ const EventPage = async ({ params }: EventPageProps): Promise<React.ReactElement
     event.tenantId = params.tenant;
   }
 
-  return <EventLandingPage event={event} />;
+  return <EventLandingPage event={event} isFacilitator={isFacilitator} />;
 };
 
 export default EventPage;

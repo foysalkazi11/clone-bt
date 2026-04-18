@@ -23,6 +23,7 @@ import EventCenterPanel from "partials/pages/event-interior/EventCenterPanel";
 const ThreadView = () => {
   const params = useParams() as Params;
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const { closePanel, openPanel } = usePanel();
   const { centerPanelSwipe, centerPanelWidth } = useCalculateCenterPanelWidth();
   const { space } = useSpace();

@@ -1,6 +1,9 @@
 // Event Landing Page Types
 // Designed for flexibility across event types (reunions, conferences, workshops, concerts, etc.)
 
+import type { GalleryEventConfig } from "types/album.types";
+export type { GalleryEventConfig };
+
 export interface TicketTier {
   id: string;
   name: string;
@@ -151,6 +154,9 @@ export interface EventData {
   donors: Donor[];
   donationTiers?: DonationTier[];
   shopItems: ShopItem[];
+  shopCampaignIds?: string[];   // campaign IDs shown on Swag Shop tab (empty = tab hidden)
+  shopSubtitle?: string;        // editable subtitle shown on Swag Shop tab
+  spaceId?: string;             // MongoDB _id of the linked space (for product/campaign queries)
   importantInfo: ImportantInfo[];
   registrationDeadlines?: {
     earlyBird?: string;
@@ -178,6 +184,9 @@ export interface EventData {
 
   // Config metadata — set when configJson is applied from the database
   configUpdatedAt?: string;
+
+  // Photo gallery deployed to this landing page (from configJson.gallery)
+  gallery?: GalleryEventConfig;
 }
 
 export type TabId =

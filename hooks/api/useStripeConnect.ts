@@ -65,6 +65,7 @@ export const useStripeConnect = (
     variables: { tenantId },
     skip: !tenantId,
     fetchPolicy: "cache-and-network",
+    errorPolicy: "ignore",
   });
 
 

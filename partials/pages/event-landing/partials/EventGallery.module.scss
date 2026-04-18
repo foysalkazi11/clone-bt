@@ -1,0 +1,391 @@
+// EventGallery — inline gallery section on event landing page.
+// Supports grid, masonry, and carousel layouts with lightbox overlay.
+
+@import "mixins";
+
+// ── Section container ─────────────────────────────────────────────────────────
+.gallery {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+
+  @include respond(sm) {
+    padding: 2rem 1rem;
+  }
+
+  &__header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  &__title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+
+    @include respond(sm) {
+      font-size: 1.5rem;
+    }
+  }
+
+  &__description {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  // ── Grid / Masonry ──────────────────────────────────────────────────────────
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+
+    @include respond(md) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond(sm) {
+      grid-template-columns: 1fr;
+    }
+
+    // Masonry via CSS columns trick
+    &[data-layout="masonry"] {
+      display: block;
+      column-count: 3;
+      column-gap: 12px;
+
+      @include respond(md) {
+        column-count: 2;
+      }
+
+      @include respond(sm) {
+        column-count: 1;
+      }
+    }
+  }
+
+  // ── Thumbnail ───────────────────────────────────────────────────────────────
+  &__thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+
+    // Masonry: break-inside avoid
+    .gallery__grid[data-layout="masonry"] & {
+      break-inside: avoid;
+      aspect-ratio: unset;
+      margin-bottom: 12px;
+    }
+
+    &:hover {
+      .gallery__thumbOverlay {
+        opacity: 1;
+      }
+
+      .gallery__thumbImg {
+        transform: scale(1.04);
+      }
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--primary, #7c3aed);
+      outline-offset: 2px;
+    }
+  }
+
+  &__thumbImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+
+    .gallery__grid[data-layout="masonry"] & {
+      height: auto;
+    }
+  }
+
+  &__thumbOverlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, transparent 50%);
+    display: flex;
+    align-items: flex-end;
+    padding: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  &__thumbCaption {
+    font-size: 0.8125rem;
+    color: #fff;
+    line-height: 1.4;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+
+  // ── Loading skeleton ────────────────────────────────────────────────────────
+  &__skeleton {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+
+    @include respond(md) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__skeletonItem {
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e4e4e4 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// ── Carousel ──────────────────────────────────────────────────────────────────
+.carousel {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0f0f0f;
+
+  &__stage {
+    width: 100%;
+
+    &--fade {
+      animation: fadeIn 0.4s ease;
+    }
+  }
+
+  &__photoBtn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  &__image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 72px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+    color: #fff;
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  &__dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    background: #0f0f0f;
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.2s;
+
+    &--active {
+      background: #fff;
+      transform: scale(1.25);
+    }
+
+    &:hover:not(&--active) {
+      background: rgba(255, 255, 255, 0.6);
+    }
+  }
+
+  &__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    z-index: 2;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    &--prev {
+      left: 12px;
+    }
+
+    &--next {
+      right: 12px;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+// ── Lightbox ──────────────────────────────────────────────────────────────────
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+
+  &__content {
+    position: relative;
+    max-width: min(90vw, 1100px);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__image {
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: 6px;
+    display: block;
+    animation: fadeIn 0.25s ease;
+    user-select: none;
+  }
+
+  &__close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+  }
+
+  &__counter {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.7);
+    user-select: none;
+  }
+
+  &__caption {
+    margin-top: 12px;
+    font-size: 0.9375rem;
+    color: rgba(255, 255, 255, 0.85);
+    text-align: center;
+    max-width: 640px;
+    padding: 0 72px;
+
+    @include respond(sm) {
+      padding: 0 16px;
+    }
+  }
+
+  &__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    &--prev {
+      left: -72px;
+
+      @include respond(sm) {
+        left: -48px;
+      }
+    }
+
+    &--next {
+      right: -72px;
+
+      @include respond(sm) {
+        right: -48px;
+      }
+    }
+  }
+}

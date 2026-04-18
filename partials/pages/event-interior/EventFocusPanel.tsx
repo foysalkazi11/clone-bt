@@ -1,155 +1,249 @@
 "use client";
 
+import { useQuery } from "@apollo/client";
+import { useSpace } from "context/Space.context";
+import { useRoom } from "context/Room.context";
+import { useParams, useRouter } from "next/navigation";
+import { GET_MEETUP_LIST } from "@graphql/meetup.graphql";
+import { GET_SPACE_BLOGS } from "@graphql/blog.graphql";
+import { GET_EVENT_ACTIVITY } from "@graphql/event.graphql";
+import { MeetStatusEnum } from "@type/graphql";
 import styles from "./EventFocusPanel.module.scss";
 
-// Mock data — will be replaced with real queries later
-const MOCK_MEETUPS = [
-  {
-    id: "1",
-    title: "Virtual Welcome Session",
-    description: "Get to know everyone before the event",
-    date: "Today, 7:00 PM EST",
-    duration: "1 hour",
-    registered: 34,
-    type: "Webinar",
-    typeColor: "green",
-    active: true,
-  },
-  {
-    id: "2",
-    title: "Family Trivia Night",
-    description: "Test your family knowledge",
-    date: "June 28, 8:00 PM EST",
-    registered: 23,
-    type: "Meeting",
-    typeColor: "blue",
-    active: false,
-  },
-  {
-    id: "3",
-    title: "Grand Opening Ceremony",
-    description: "Official kickoff at the venue",
-    date: "July 12, 10:00 AM PST",
-    location: "Lake Tahoe Community Center",
-    type: "Broadcast",
-    typeColor: "purple",
-    active: false,
-  },
-];
+const MEETUP_TYPE_COLORS: Record<string, { bg: string; text: string }> = {
+  meet: { bg: "#dcfce7", text: "#15803d" },
+  meetings: { bg: "#dbeafe", text: "#1d4ed8" },
+  broadCast: { bg: "#f3e8ff", text: "#7c3aed" },
+  webinars: { bg: "#fef3c7", text: "#92400e" },
+};
 
-const MOCK_ACTIVITY = [
-  { initials: "AM", name: "Aunt Maria", action: "Posted in Main Hall", time: "5m ago", color: "#2dd4bf" },
-  { initials: "BT", name: "Brother Tom", action: "Joined Trivia Night", time: "12m ago", color: "#fb923c" },
-  { initials: "NL", name: "Niece Lucy", action: "Uploaded photo", time: "1h ago", color: "#818cf8" },
-];
+function formatDate(dateStr: string | null | undefined): string {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
 
-const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
-  green: { bg: "#dcfce7", text: "#15803d" },
-  blue: { bg: "#dbeafe", text: "#1d4ed8" },
-  purple: { bg: "#f3e8ff", text: "#7c3aed" },
+function formatShortDate(dateStr: string | null | undefined): string {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+function getInitials(name: string): string {
+  return name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
+}
+
+const AVATAR_COLORS = ["#2dd4bf", "#fb923c", "#818cf8", "#f472b6", "#34d399", "#fbbf24"];
+
+const ACTIVITY_TYPE_ICONS: Record<string, string> = {
+  REGISTRATION: "🎟",
+  DONATION: "💝",
+  MEETUP_START: "🎙",
+  MEETUP_END: "✅",
+  POST: "📝",
+  ANNOUNCEMENT: "📣",
 };
 
 const EventFocusPanel = (): React.ReactElement => {
+  const { space } = useSpace();
+  const room = useRoom();
+  const router = useRouter();
+  const params = useParams<{ tenant: string; space: string; room: string }>();
+  // Fetch meetups for this space
+  const { data: meetupData, loading: meetupsLoading } = useQuery(GET_MEETUP_LIST, {
+    variables: { input: { space: space._id, room: room?._id, limit: 5 } },
+    skip: !space._id,
+  });
+
+  // Fetch recent posts/blogs for this space
+  const { data: blogData, loading: blogsLoading } = useQuery(GET_SPACE_BLOGS, {
+    variables: { input: { spaceId: space._id, chatId: room?._id, limit: 5 } },
+    skip: !space._id,
+  });
+
+  // Fetch recent activity feed — gracefully returns [] until backend is wired
+  const { data: activityData, loading: activityLoading } = useQuery(GET_EVENT_ACTIVITY, {
+    variables: { input: { spaceId: space._id, limit: 10 } },
+    skip: !space._id,
+    errorPolicy: "ignore",
+  });
+
+  const meetups = meetupData?.getMeetUpList ?? [];
+  const blogs = blogData?.getAllSpaceBlogs?.blogs ?? [];
+  const activityItems: Array<{
+    _id: string;
+    type: string;
+    actorName: string;
+    message: string;
+    createdAt: string;
+  }> = activityData?.getEventActivity?.items ?? [];
+
+  const navigateToMeetup = (meetup: typeof meetups[number]): void => {
+    const slug = meetup.slug || meetup.meetId || meetup._id;
+    router.push(`/${params.tenant}/${params.space}/${params.room}/meetups/${slug}/stream`);
+  };
+
+  const navigateToBlog = (blogId: string): void => {
+    router.push(`/${params.tenant}/${params.space}/${params.room}/blogs/${blogId}`);
+  };
+
   return (
     <div className={styles.focus}>
       {/* Upcoming Meetups */}
       <h3 className={styles.focus__sectionTitle}>Upcoming Meetups</h3>
 
       <div className={styles.focus__meetups}>
-        {MOCK_MEETUPS.map((meetup) => {
-          const colors = TYPE_COLORS[meetup.typeColor] || TYPE_COLORS.blue;
+        {meetupsLoading && (
+          <div className={styles.focus__empty}>Loading meetups...</div>
+        )}
+        {!meetupsLoading && meetups.length === 0 && (
+          <div className={styles.focus__empty}>No meetups scheduled yet</div>
+        )}
+        {meetups.map((meetup) => {
+          const typeKey = meetup.meetupType || "meetings";
+          const colors = MEETUP_TYPE_COLORS[typeKey] || MEETUP_TYPE_COLORS.meetings;
+          const isActive = meetup.meetStatus === MeetStatusEnum.Started;
+
           return (
             <div
-              key={meetup.id}
-              className={`${styles.focus__card} ${!meetup.active ? styles["focus__card--dim"] : ""}`}
+              key={meetup._id}
+              className={`${styles.focus__card} ${!isActive ? styles["focus__card--dim"] : ""}`}
             >
               <div className={styles.focus__cardHeader}>
                 <div className={styles.focus__cardInfo}>
-                  <h4 className={styles.focus__cardTitle}>{meetup.title}</h4>
-                  <p className={styles.focus__cardDesc}>{meetup.description}</p>
+                  <h4 className={styles.focus__cardTitle}>{meetup.name}</h4>
+                  {meetup.description && (
+                    <p className={styles.focus__cardDesc}>{meetup.description}</p>
+                  )}
                 </div>
                 <span
                   className={styles.focus__cardBadge}
                   style={{ background: colors.bg, color: colors.text }}
                 >
-                  {meetup.type}
+                  {typeKey}
                 </span>
               </div>
 
               <div className={styles.focus__cardMeta}>
-                <div className={styles.focus__cardMetaItem}>
-                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  <span>{meetup.date}</span>
-                </div>
-                {meetup.duration && (
+                {(meetup.startedTime || meetup.createdAt) && (
                   <div className={styles.focus__cardMetaItem}>
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
-                    <span>{meetup.duration}</span>
+                    <span>{formatDate(meetup.startedTime || meetup.createdAt)}</span>
                   </div>
                 )}
-                {meetup.registered && (
+                {meetup.participants && meetup.participants.length > 0 && (
                   <div className={styles.focus__cardMetaItem}>
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
-                    <span>{meetup.registered} registered</span>
-                  </div>
-                )}
-                {meetup.location && (
-                  <div className={styles.focus__cardMetaItem}>
-                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>{meetup.location}</span>
+                    <span>{meetup.participants.length} participants</span>
                   </div>
                 )}
               </div>
 
-              {meetup.active ? (
-                <button type="button" className={styles.focus__cardBtnPrimary}>
+              {isActive ? (
+                <button
+                  type="button"
+                  className={styles.focus__cardBtnPrimary}
+                  onClick={() => navigateToMeetup(meetup)}
+                >
                   Join Meetup
                 </button>
-              ) : meetup.registered ? (
-                <button type="button" className={styles.focus__cardBtnOutline}>
-                  Register
-                </button>
               ) : (
-                <p className={styles.focus__cardNote}>Available to VIP ticket holders</p>
+                <button
+                  type="button"
+                  className={styles.focus__cardBtnOutline}
+                  onClick={() => navigateToMeetup(meetup)}
+                >
+                  View Details
+                </button>
               )}
             </div>
           );
         })}
       </div>
 
-      {/* Recent Activity */}
+      {/* Recent Posts */}
       <div className={styles.focus__activityHeader}>
-        <h3 className={styles.focus__sectionTitle}>Recent Activity</h3>
-        <button type="button" className={styles.focus__viewAll}>View all</button>
+        <h3 className={styles.focus__sectionTitle}>Recent Posts</h3>
+        {blogs.length > 0 && (
+          <button
+            type="button"
+            className={styles.focus__viewAll}
+            onClick={() => router.push(`/${params.tenant}/${params.space}/${params.room}/blogs`)}
+          >
+            View all
+          </button>
+        )}
       </div>
 
       <div className={styles.focus__activity}>
-        {MOCK_ACTIVITY.map((item) => (
-          <div key={item.name} className={styles.focus__activityItem}>
+        {blogsLoading && (
+          <div className={styles.focus__empty}>Loading posts...</div>
+        )}
+        {!blogsLoading && blogs.length === 0 && (
+          <div className={styles.focus__empty}>No posts yet</div>
+        )}
+        {blogs.map((blog, i) => {
+          const authorName = blog.author?.displayName
+            || `${blog.author?.firstName || ""} ${blog.author?.lastName || ""}`.trim()
+            || "Unknown";
+
+          return (
             <div
-              className={styles.focus__activityAvatar}
-              style={{ background: item.color }}
+              key={blog._id}
+              className={styles.focus__activityItem}
+              onClick={() => navigateToBlog(blog._id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === "Enter") navigateToBlog(blog._id); }}
             >
-              {item.initials}
+              <div
+                className={styles.focus__activityAvatar}
+                style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length] }}
+              >
+                {getInitials(authorName)}
+              </div>
+              <div className={styles.focus__activityInfo}>
+                <span className={styles.focus__activityName}>{blog.title || "Untitled Post"}</span>
+                <span className={styles.focus__activityAction}>
+                  {authorName} &middot; {formatShortDate(blog.updatedAt || blog.createdAt)}
+                </span>
+              </div>
             </div>
-            <div className={styles.focus__activityInfo}>
-              <span className={styles.focus__activityName}>{item.name}</span>
-              <span className={styles.focus__activityAction}>
-                {item.action} &middot; {item.time}
-              </span>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
+
+      {/* Activity Feed */}
+      {(activityLoading || activityItems.length > 0) && (
+        <>
+          <h3 className={styles.focus__sectionTitle} style={{ marginTop: "2rem" }}>Activity</h3>
+          <div className={styles.focus__activity}>
+            {activityLoading && (
+              <div className={styles.focus__empty}>Loading activity...</div>
+            )}
+            {activityItems.map((item, i) => (
+              <div key={item._id} className={styles.focus__activityItem}>
+                <div
+                  className={styles.focus__activityAvatar}
+                  style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length], fontSize: "1rem" }}
+                >
+                  {ACTIVITY_TYPE_ICONS[item.type] ?? "📌"}
+                </div>
+                <div className={styles.focus__activityInfo}>
+                  <span className={styles.focus__activityName}>{item.message}</span>
+                  <span className={styles.focus__activityAction}>
+                    {item.actorName} &middot; {formatShortDate(item.createdAt)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 };

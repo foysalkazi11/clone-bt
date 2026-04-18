@@ -11,12 +11,16 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import { STAT_TOKENS } from "utils/eventConfig";
 import { type TEvent, importantInfoDefault } from "../Form.schema";
 import styles from "../EventForm.module.scss";
+import { useSpace } from "context/Space.context";
+import { useSpaceGalleries } from "hooks/api/useGallery";
 
 interface LandingPageProps {
   active: string;
 }
 
 const LandingPage = ({ active }: LandingPageProps) => {
+  const { id: spaceId } = useSpace();
+  const { galleries, loading: galleriesLoading } = useSpaceGalleries(spaceId, false);
   const { watch, setValue } = useFormContext<TEvent>();
   const heroImage = watch("heroImage");
   const ogImage = watch("ogImage");
@@ -27,6 +31,11 @@ const LandingPage = ({ active }: LandingPageProps) => {
   const primaryColor = watch("primaryColor");
   const secondaryColor = watch("secondaryColor");
   const accentColor = watch("accentColor");
+  const galleryEnabled = watch("galleryEnabled");
+  const galleryId = watch("galleryId");
+  const galleryLayout = watch("galleryLayout");
+  const galleryAutoplay = watch("galleryAutoplay");
+  const galleryRelativeTo = watch("galleryRelativeTo");
 
   const {
     fields: stats,
@@ -341,6 +350,138 @@ const LandingPage = ({ active }: LandingPageProps) => {
               <Icon icon={faPlus} size={14} /> Add Item
             </button>
           </div>
+        </div>
+
+        {/* Photo Gallery */}
+        <div className={styles.section}>
+          <h3 className={styles.section__title}>Photo Gallery</h3>
+          <p className={styles.section__description}>
+            Embed a published gallery on this landing page. The gallery renders between sections, not as a tab.
+          </p>
+
+          {/* Enable toggle */}
+          <label className={styles.section__toggle}>
+            <input
+              type="checkbox"
+              checked={galleryEnabled}
+              onChange={(e) => setValue("galleryEnabled", e.target.checked)}
+            />
+            <span>Include photo gallery on this page</span>
+          </label>
+
+          {galleryEnabled && (
+            <div className={styles.galleryConfig}>
+              {/* Gallery picker */}
+              <div className={styles.galleryConfig__field}>
+                <label className={styles.section__label}>Gallery</label>
+                <select
+                  className={styles.galleryConfig__select}
+                  value={galleryId}
+                  onChange={(e) => setValue("galleryId", e.target.value)}
+                  aria-label="Select gallery"
+                >
+                  <option value="">— Select a published gallery —</option>
+                  {galleriesLoading ? (
+                    <option disabled>Loading galleries…</option>
+                  ) : (
+                    galleries.map((g) => (
+                      <option key={g._id} value={g._id}>
+                        {g.name}
+                      </option>
+                    ))
+                  )}
+                </select>
+                {galleries.length === 0 && !galleriesLoading && (
+                  <p className={styles.section__hint}>
+                    No published galleries yet. Publish one from the Photo Album page.
+                  </p>
+                )}
+              </div>
+
+              {/* Position */}
+              <div className={styles.galleryConfig__field}>
+                <label className={styles.section__label}>Position</label>
+                <select
+                  className={styles.galleryConfig__select}
+                  value={galleryRelativeTo}
+                  onChange={(e) => setValue("galleryRelativeTo", e.target.value as "hero" | "content")}
+                  aria-label="Gallery position"
+                >
+                  <option value="hero">After hero section</option>
+                  <option value="content">After content tabs</option>
+                </select>
+              </div>
+
+              {/* Layout */}
+              <div className={styles.galleryConfig__field}>
+                <label className={styles.section__label}>Display Layout</label>
+                <div className={styles.galleryConfig__radioGroup}>
+                  {(["grid", "masonry", "carousel"] as const).map((l) => (
+                    <label key={l} className={styles.galleryConfig__radioLabel}>
+                      <input
+                        type="radio"
+                        name="galleryLayout"
+                        value={l}
+                        checked={galleryLayout === l}
+                        onChange={() => setValue("galleryLayout", l)}
+                      />
+                      <span>{l.charAt(0).toUpperCase() + l.slice(1)}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Autoplay */}
+              <label className={styles.section__toggle}>
+                <input
+                  type="checkbox"
+                  checked={galleryAutoplay}
+                  onChange={(e) => setValue("galleryAutoplay", e.target.checked)}
+                />
+                <span>Autoplay (cycles photos automatically)</span>
+              </label>
+
+              {galleryAutoplay && (
+                <div className={styles.galleryConfig__autoplayFields}>
+                  {/* Speed */}
+                  <div className={styles.galleryConfig__field}>
+                    <label className={styles.section__label}>
+                      Slide speed: {watch("gallerySpeed") / 1000}s
+                    </label>
+                    <input
+                      type="range"
+                      min={1500}
+                      max={10000}
+                      step={500}
+                      value={watch("gallerySpeed")}
+                      onChange={(e) => setValue("gallerySpeed", Number(e.target.value))}
+                      className={styles.galleryConfig__range}
+                      aria-label="Slide speed in milliseconds"
+                    />
+                    <div className={styles.galleryConfig__rangeLabels}>
+                      <span>1.5s</span>
+                      <span>10s</span>
+                    </div>
+                  </div>
+
+                  {/* Transition */}
+                  <div className={styles.galleryConfig__field}>
+                    <label className={styles.section__label}>Transition</label>
+                    <select
+                      className={styles.galleryConfig__select}
+                      value={watch("galleryTransition")}
+                      onChange={(e) => setValue("galleryTransition", e.target.value as "fade" | "slide" | "none")}
+                      aria-label="Slide transition style"
+                    >
+                      <option value="fade">Fade</option>
+                      <option value="slide">Slide</option>
+                      <option value="none">None</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </TabContent>

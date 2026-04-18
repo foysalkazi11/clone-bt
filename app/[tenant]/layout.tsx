@@ -53,12 +53,28 @@ const TenantLayout = async ({
     } catch (error) {
       console.error("Error fetching tenant data:");
       // Let children render — event pages handle their own data via API_KEY
-      return <main>{children}</main>;
+      return (
+        <TenantProvider slug={tenant} tenant={null}>
+          <UserRoleAccessProvider>
+            <Meetup>
+              <main>{children}</main>
+            </Meetup>
+          </UserRoleAccessProvider>
+        </TenantProvider>
+      );
     }
   }
 
   if (!result) {
-    return <main>{children}</main>;
+    return (
+      <TenantProvider slug={tenant} tenant={null}>
+        <UserRoleAccessProvider>
+          <Meetup>
+            <main>{children}</main>
+          </Meetup>
+        </UserRoleAccessProvider>
+      </TenantProvider>
+    );
   }
 
   console.log("result", result); // re-deploy test

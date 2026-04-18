@@ -6,8 +6,6 @@ import type { EventData, TabId, AttendeeViewMode } from "data/events/types";
 import { useEventConfig } from "hooks/utils/useEventConfig";
 import { useEventRegistrations } from "hooks/api/useEventRegistrations";
 import { resolveStatToken } from "utils/eventConfig";
-import { useUser } from "context/Auth.context";
-import { RoleType } from "@type/graphql";
 import EventHero from "./partials/EventHero";
 import EventOverview from "./partials/EventOverview";
 import EventSchedule from "./partials/EventSchedule";
@@ -16,14 +14,17 @@ import EventAttendees from "./partials/EventAttendees";
 import EventDonors from "./partials/EventDonors";
 import EventShop from "./partials/EventShop";
 import EventFooter from "./partials/EventFooter";
+import EventGallery from "./partials/EventGallery";
 import { useEventAccess } from "./partials/useEventAccess";
 import styles from "./index.module.scss";
 
 interface EventLandingPageProps {
   event: EventData;
+  /** Resolved server-side — true when the current user has Owner/Admin/Organizer/Facilitator role in any tenant */
+  isFacilitator?: boolean;
 }
 
-const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: EventData, overrides: { attendeeCount?: number; donorCount?: number }) => number }[] = [
+const ALL_TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: EventData, overrides: { attendeeCount?: number; donorCount?: number }) => number }[] = [
   {
     id: "overview",
     label: "Overview",
@@ -82,16 +83,16 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: Event
   },
 ];
 
-const FACILITATOR_ROLES = new Set([RoleType.Owner, RoleType.Admin, RoleType.Organizer, RoleType.Facilitator]);
-
 const VIEW_MODE_LABELS: Record<AttendeeViewMode, string> = {
   facilitator: "Facilitator View",
   attendee: "Attendee View",
   public: "Public View",
 };
 
-const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.ReactElement => {
+const EventLandingPage = ({ event: baseEvent, isFacilitator = false }: EventLandingPageProps): React.ReactElement => {
   const event = useEventConfig(baseEvent);
+  const hasShop = (event.shopCampaignIds?.length ?? 0) > 0 && !!event.spaceId;
+  const TABS = ALL_TABS.filter((t) => t.id !== "shop" || hasShop);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const tabNavRef = useRef<HTMLElement>(null);
 
@@ -99,8 +100,6 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
     tabNavRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
   const { hasAccess, verifyCode } = useEventAccess(event.id, event.accessCode);
-  const user = useUser();
-  const isFacilitator = !!user?.id && FACILITATOR_ROLES.has(user.role);
   const [viewMode, setViewMode] = useState<AttendeeViewMode>(isFacilitator ? "facilitator" : "attendee");
   const { attendees, donors, hasLiveAttendees, hasLiveDonors, refetch: refetchRegistrations } = useEventRegistrations(
     event.id,
@@ -174,6 +173,10 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
       }
     : undefined;
 
+  // Gallery config — set by applyConfigToEvent from configJson.gallery
+  const galleryConfig = event.gallery ?? null;
+  const hasGallery = !!galleryConfig && !!galleryConfig.galleryId && !!event.spaceId;
+
   return (
     <div
       className={styles.eventPage}
@@ -184,6 +187,11 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
       } as React.CSSProperties}
     >
       <EventHero event={liveEvent} onRegisterClick={handleRegisterClick} onEnterEvent={handleEnterEvent} />
+
+      {/* Gallery — after hero section */}
+      {hasGallery && galleryConfig.relativeTo === "hero" && (
+        <EventGallery galleryConfig={galleryConfig} spaceId={event.spaceId!} />
+      )}
 
       {/* Tab Navigation */}
       <nav ref={tabNavRef} className={styles.tabNav}>
@@ -226,7 +234,14 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
         {activeTab === "overview" && <EventOverview event={liveEvent} onViewTickets={() => { setActiveTab("tickets"); scrollToTabs(); }} />}
         {activeTab === "schedule" && <EventSchedule event={liveEvent} />}
         {activeTab === "tickets" && <EventTickets event={liveEvent} onPaymentSuccess={handlePaymentSuccess} />}
-        {activeTab === "shop" && <EventShop event={liveEvent} />}
+        {activeTab === "shop" && hasShop && (
+          <EventShop
+            spaceId={liveEvent.spaceId!}
+            shopCampaignIds={liveEvent.shopCampaignIds!}
+            shopSubtitle={liveEvent.shopSubtitle}
+            tenantId={liveEvent.tenantId}
+          />
+        )}
 
         {/* Always mounted — hidden when not active, so Stripe fetches run on page load */}
         <div style={{ display: activeTab === "attendees" ? undefined : "none" }}>
@@ -253,6 +268,11 @@ const EventLandingPage = ({ event: baseEvent }: EventLandingPageProps): React.Re
           />
         </div>
       </div>
+
+      {/* Gallery — after content tabs */}
+      {hasGallery && galleryConfig.relativeTo === "content" && (
+        <EventGallery galleryConfig={galleryConfig} spaceId={event.spaceId!} />
+      )}
 
       {/* Footer */}
       <EventFooter event={liveEvent} onRegisterClick={handleRegisterClick} />

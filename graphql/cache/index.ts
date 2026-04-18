@@ -17,6 +17,12 @@ const cache: InMemoryCacheConfig = {
     ...USER_POLICIES,
     ...THREAD_TYPE_POLICIES,
     ...TASK_TYPE_POLICIES,
+    Product: {
+      keyFields: ["_id"],
+    },
+    ShopCampaign: {
+      keyFields: ["_id"],
+    },
     ChatParticipant: {
       keyFields: ["user", ["_id"]],
     },

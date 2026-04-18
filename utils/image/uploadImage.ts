@@ -4,7 +4,8 @@ import axios, { AxiosResponse } from "axios";
 interface AImage {
   data: {
     blurhash_code: string;
-    file_url: string;
+    image: string;       // URL of uploaded image (API returns { data: { image: url } })
+    file_url?: string;   // legacy field name, kept for compatibility
   };
 }
 

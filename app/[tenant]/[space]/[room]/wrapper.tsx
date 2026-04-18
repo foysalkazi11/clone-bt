@@ -16,6 +16,9 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { usePanel } from "context/Panel.context";
 import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
+import { CartProvider } from "context/Cart.context";
+import { CampaignLanding } from "partials/pages/shop/CampaignLanding.component";
+import { useTenant } from "context/Tenant.context";
 
 import styles from "./wrapper.module.scss";
 import { useMeetupContext } from "context/Meetup.context";
@@ -37,7 +40,8 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 
 const StreamLayout = ({ children }: any) => {
-  const { right, left, rightIcon, toggle, closePanel } = usePanel();
+  const { right, left, rightIcon, toggle, closePanel, shopCampaignId, closeShop } = usePanel();
+  const { slug: tenantSlug } = useTenant();
   const params = useParams<Params & { project: string }>();
   const rightPanel = useSwipe({
     onSwipedRight: () => toggle("right"),
@@ -84,7 +88,16 @@ const StreamLayout = ({ children }: any) => {
 
   const content = (
     <div className={styles.rightPanel} {...rightPanel}>
-      {children}
+      {shopCampaignId ? (
+        <CartProvider>
+          <CampaignLanding
+            campaignId={shopCampaignId}
+            tenant={tenantSlug}
+            sourceType="stream"
+            onBack={closeShop}
+          />
+        </CartProvider>
+      ) : children}
     </div>
   );
 

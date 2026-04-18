@@ -4,6 +4,18 @@ export interface NotificationAction {
   _id: string;
 }
 
+export interface NotificationBellUserListEntry {
+  userId: string;
+  read_status: boolean;
+  readAt?: string;
+}
+
+export interface NotificationBellCreatedBy {
+  userId?: string;
+  displayName?: string;
+  image?: string;
+}
+
 export interface INotification {
   _id?: string;
   target?: string;
@@ -22,4 +34,6 @@ export interface INotification {
   tag?: string;
   badge?: string;
   is_archived?: boolean;
+  createdBy?: NotificationBellCreatedBy;
+  userList?: NotificationBellUserListEntry[];
 }

@@ -2,6 +2,7 @@ import React from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import styles from "../QuickNavigation.module.scss";
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import getDateAgo from "utils/date/getDateAgo";
 
 interface NotificationNavigationItemProps {
   icon: IconDefinition;
@@ -22,21 +23,6 @@ const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
   onClick,
   className = "",
 }) => {
-  const formatTime = (date: Date) => {
-    const now = new Date();
-    const diffInHours = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60),
-    );
-
-    if (diffInHours < 1) return "Just now";
-    if (diffInHours < 24) return `${diffInHours}h ago`;
-
-    const diffInDays = Math.floor(diffInHours / 24);
-    if (diffInDays < 7) return `${diffInDays}d ago`;
-
-    return date.toLocaleDateString();
-  };
-
   return (
     <div
       className={`${styles.notificationItem} ${className} ${isUnread ? styles.notificationItem_unread : ""}`}
@@ -50,7 +36,7 @@ const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
         <div className={styles.notificationItem__header}>
           <h4 className={styles.notificationItem__title}>{title}</h4>
           <span className={styles.notificationItem__time}>
-            {formatTime(time)}
+            {getDateAgo(time)}
           </span>
         </div>
         <p className={styles.notificationItem__message}>{message}</p>

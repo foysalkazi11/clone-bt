@@ -1,66 +1,102 @@
 "use client";
 
-import type { EventData } from "data/events/types";
-import styles from "./EventShop.module.scss";
+import React, { useState } from "react";
+import { useSpaceCampaigns, useSpaceProducts } from "hooks/api/useShop";
+import { ProductCard } from "partials/pages/shop/partials/ProductCard.component";
+import { CartDrawer } from "partials/pages/shop/partials/CartDrawer.component";
+import BigTopaCheckout from "partials/organism/BigTopaCheckout/BigTopaCheckout.component";
+import { useCart } from "hooks/api/useCart";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCartShopping } from "@fortawesome/pro-solid-svg-icons";
+import type { ShopCampaign } from "types/product.types";
+import styles from "partials/pages/shop/shop.module.scss";
 
 interface EventShopProps {
-  event: EventData;
+  spaceId: string;
+  shopCampaignIds: string[];
+  shopSubtitle?: string;
+  tenantId?: string;
 }
 
-const EventShop = ({ event }: EventShopProps): React.ReactElement => {
-  const handleAddToCart = (itemName: string): void => {
-    alert(`"${itemName}" added to cart! (Mock — checkout coming soon)`);
-  };
+const EventShop = ({ spaceId, shopCampaignIds, shopSubtitle }: EventShopProps): React.ReactElement => {
+  const { campaigns: allCampaigns, loading: loadingCampaigns } = useSpaceCampaigns(spaceId);
+  const { products: allProducts, loading: loadingProducts } = useSpaceProducts(spaceId);
+  const { itemCount } = useCart();
+  const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  // Filter to only the campaigns selected for this event
+  const campaigns: ShopCampaign[] = allCampaigns.filter((c) =>
+    shopCampaignIds.includes(c._id) && c.isActive,
+  );
+
+  // Collect all product IDs referenced by selected campaigns
+  const campaignProductIds = new Set(campaigns.flatMap((c) => c.productIds));
+
+  // Filter to active products that appear in at least one selected campaign
+  const products = allProducts.filter(
+    (p) => p.status === "ACTIVE" && campaignProductIds.has(p._id),
+  );
+
+  const loading = loadingCampaigns || loadingProducts;
 
   return (
-    <div className={styles.shop}>
-      <h2 className="text-3xl font-bold text-gray-900 mb-2">Swag Shop</h2>
-      <p className="text-gray-600 mb-8">
-        Get your reunion merch! Items ship to your address or pick up at the event.
-      </p>
-
-      <div className={styles.shop__grid}>
-        {event.shopItems.map((item) => (
-          <div key={item.id} className={styles.shop__card}>
-            {/* Image placeholder */}
-            <div
-              className={styles.shop__image}
-              style={{ backgroundColor: item.color }}
-            >
-              <span className={styles.shop__imageIcon}>{item.icon}</span>
-            </div>
-
-            <div className={styles.shop__content}>
-              <h3 className="font-bold text-gray-900 mb-1">{item.name}</h3>
-              {item.description && (
-                <p className="text-sm text-gray-500 mb-2">{item.description}</p>
-              )}
-              {item.sizes && (
-                <div className="flex flex-wrap gap-1 mb-3">
-                  {item.sizes.map((size) => (
-                    <span
-                      key={size}
-                      className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded"
-                    >
-                      {size}
-                    </span>
-                  ))}
-                </div>
-              )}
-              <div className="flex items-center justify-between mt-auto">
-                <span className="text-xl font-bold text-gray-900">${item.price}</span>
-                <button
-                  type="button"
-                  className={styles.shop__addBtn}
-                  onClick={() => handleAddToCart(item.name)}
-                >
-                  Add to Cart
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "2rem 1.5rem" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "1.5rem" }}>
+        <div>
+          <h2 style={{ fontSize: "1.875rem", fontWeight: 700, margin: "0 0 0.375rem" }}>
+            Swag Shop
+          </h2>
+          <p style={{ color: "var(--text-secondary, #6b7280)", margin: 0 }}>
+            {shopSubtitle || "Shop products from this event."}
+          </p>
+        </div>
+        <button
+          type="button"
+          className={styles.cartBtn}
+          onClick={() => setCartOpen(true)}
+          aria-label={`Open cart, ${itemCount} item${itemCount !== 1 ? "s" : ""}`}
+        >
+          <FontAwesomeIcon icon={faCartShopping} />
+          {itemCount > 0 && <span className={styles.cartBadge}>{itemCount}</span>}
+        </button>
       </div>
+
+      {loading ? (
+        <p style={{ color: "var(--text-secondary, #6b7280)" }}>Loading products…</p>
+      ) : products.length === 0 ? (
+        <p style={{ color: "var(--text-secondary, #6b7280)" }}>No products available yet.</p>
+      ) : (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+            gap: "1.5rem",
+          }}
+        >
+          {products.map((product) => (
+            <ProductCard key={product._id} product={product} campaigns={campaigns} />
+          ))}
+        </div>
+      )}
+
+      <CartDrawer
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        onCheckout={() => {
+          setCartOpen(false);
+          setCheckoutOpen(true);
+        }}
+      />
+
+      <BigTopaCheckout
+        isOpen={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        onSuccess={(orderId) => {
+          setCheckoutOpen(false);
+          void orderId;
+        }}
+      />
     </div>
   );
 };

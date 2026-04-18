@@ -17,6 +17,8 @@ import {
   faMessages,
   faCommentLines,
   faToolbox,
+  faBagShopping as faBagShoppingLight,
+  faImages,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCameraWeb as faCameraWebSolid,
@@ -31,6 +33,8 @@ import {
   faFolders as faFoldersSolid,
   faMessages as faMessagesSolid,
   faCommentLines as faCommentLinesSolid,
+  faBagShopping,
+  faImages as faImagesSolid,
 } from "@fortawesome/pro-solid-svg-icons";
 import routes from "routes";
 import { useParams } from "next/navigation";
@@ -40,6 +44,9 @@ import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU, EVENT_LIBRARY_MENU } from "dat
 import { useSpace } from "context/Space.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { useFitContext } from "context/Fit.context";
+
+// ── Main sidemenu ─────────────────────────────────────────────────────────────
 const SpaceSidemenu = () => {
   const params = useParams() as Params;
   const { space, room } = params;
@@ -48,6 +55,7 @@ const SpaceSidemenu = () => {
   const { accessibleMenu } = useUserRoleAccess();
   const spaceData = useSpace()?.space;
   const isEventSpace = spaceData?.spaceType === SpaceType.Event;
+  const { photoAlbumEnabled } = useFitContext();
 
   const libraryMenus = accessibleMenu([
     {
@@ -130,6 +138,27 @@ const SpaceSidemenu = () => {
       icon: faRocket,
       iconSolid: faRocketSolid,
     },
+    ...(isHome
+      ? [
+          {
+            link: routes.library.shop,
+            title: "Shop",
+            icon: faBagShoppingLight,
+            iconSolid: faBagShopping,
+          },
+        ]
+      : []),
+    // Photo Album — shown when photoAlbumEnabled (plan) AND space.albumEnabled (admin toggle).
+    ...(photoAlbumEnabled && spaceData?.albumEnabled !== false
+      ? [
+          {
+            link: routes.library.album,
+            title: "Photo Album",
+            icon: faImages,
+            iconSolid: faImagesSolid,
+          },
+        ]
+      : []),
     {
       link: routes.library.tasks,
       title: "Toolbox",
@@ -159,6 +188,22 @@ const SpaceSidemenu = () => {
     },
   ]);
 
+  // Build event library sections dynamically so Photo Album can be conditionally injected.
+  // The static EVENT_LIBRARY_MENU has a "Photo Gallery" placeholder (non-functional template
+  // item) — replace it with the real Photo Album nav entry when the feature is enabled.
+  const eventLibrarySections = EVENT_LIBRARY_MENU.map((section) => {
+    if (section.section !== "Family Hub") return section;
+    return {
+      ...section,
+      items: [
+        ...(photoAlbumEnabled && spaceData?.albumEnabled !== false
+          ? [{ link: routes.library.album, title: "Photo Album", icon: faImages, iconSolid: faImagesSolid }]
+          : []),
+        ...section.items.filter((item) => item.title !== "Photo Gallery"),
+      ],
+    };
+  });
+
   const spaceTypeForSettings = space === "home"
     ? SpaceType.All
     : isEventSpace
@@ -177,7 +222,7 @@ const SpaceSidemenu = () => {
       isHome={isHome}
       params={params}
       libraries={isEventSpace ? [] : libraryMenus}
-      librarySections={isEventSpace ? EVENT_LIBRARY_MENU : undefined}
+      librarySections={isEventSpace ? eventLibrarySections : undefined}
       settings={settingMenus}
     />
   );

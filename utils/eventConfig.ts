@@ -15,6 +15,8 @@ import type {
   ShopItem,
   TabAccessConfig,
 } from "data/events/types";
+import type { GalleryEventConfig } from "types/album.types";
+export type { GalleryEventConfig };
 
 // --- Market Settings Config ---
 export interface MarketConfig {
@@ -35,6 +37,8 @@ export interface MarketConfig {
   whatsIncluded?: string[];
   contactEmail?: string;
   contactPhone?: string;
+  shopSubtitle?: string;
+  shopCampaignIds?: string[];
 }
 
 // --- Monetize Settings Config ---
@@ -87,6 +91,7 @@ export interface EventLandingConfig {
   market?: MarketConfig;
   monetize?: MonetizeConfig;
   details?: DetailsConfig;
+  gallery?: GalleryEventConfig; // Photo gallery deployed to the event landing page
   updatedAt?: string;
 }
 
@@ -330,6 +335,7 @@ export function applyConfigToEvent(
     if (m.whatsIncluded && m.whatsIncluded.length > 0) merged.whatsIncluded = m.whatsIncluded;
     if (m.contactEmail) merged.contactEmail = m.contactEmail;
     if (m.contactPhone) merged.contactPhone = m.contactPhone;
+    if (m.shopSubtitle !== undefined) merged.shopSubtitle = m.shopSubtitle;
   }
 
   // Monetize overrides
@@ -442,6 +448,11 @@ export function applyConfigToEvent(
     if (d.shopItems && d.shopItems.length > 0) merged.shopItems = d.shopItems;
     if (d.relationshipOptions && d.relationshipOptions.length > 0) merged.relationshipOptions = d.relationshipOptions;
     if (d.tshirtSizes && d.tshirtSizes.length > 0) merged.tshirtSizes = d.tshirtSizes;
+  }
+
+  // Gallery config
+  if (config.gallery) {
+    merged.gallery = config.gallery;
   }
 
   return merged;

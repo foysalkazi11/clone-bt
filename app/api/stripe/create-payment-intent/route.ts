@@ -8,6 +8,50 @@ const getStripe = (): Stripe => {
 };
 
 /**
+ * Compute the Stripe `application_fee_amount` (in cents) for a Connect
+ * destination charge.
+ *
+ * ┌─────────────────────────────────────────────────────────────────────┐
+ * │ Why this exists:                                                    │
+ * │   With destination charges, Stripe deducts its processing fee       │
+ * │   (2.9% + 30¢) from the PLATFORM account — not the connected one.   │
+ * │   If `application_fee_amount` is missing or only covers the         │
+ * │   platform's cut, the platform silently loses the Stripe fee on     │
+ * │   every charge and goes negative.                                   │
+ * │                                                                     │
+ * │ Formula:                                                            │
+ * │   application_fee_amount = stripeProcessingFee + platformFee        │
+ * │   where:                                                            │
+ * │     stripeProcessingFee = round(amount * 0.029) + 30                │
+ * │     platformFee         = round(amount * feePercent)                │
+ * │                                                                     │
+ * │ Connected account receives:                                         │
+ * │   amount − application_fee_amount ≈ net after Stripe + platform     │
+ * │                                                                     │
+ * │ Matches the UI disclosure in the Monetize settings page             │
+ * │ (PlatformFeeInfo): "On a $100 ticket you receive ~$97".             │
+ * └─────────────────────────────────────────────────────────────────────┘
+ *
+ * Env: STRIPE_PLATFORM_FEE_PERCENT — e.g. "0", "3", "5". Defaults to "0".
+ */
+function computeApplicationFee(amountInCents: number): {
+  applicationFeeAmount: number;
+  stripeProcessingFee: number;
+  platformFee: number;
+  feePercent: number;
+} {
+  const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "0");
+  const stripeProcessingFee = Math.round(amountInCents * 0.029) + 30; // 2.9% + 30¢
+  const platformFee = Math.round(amountInCents * (feePercent / 100));
+  // Cap at the charge amount — Stripe rejects application_fee_amount > amount.
+  const applicationFeeAmount = Math.min(
+    stripeProcessingFee + platformFee,
+    amountInCents,
+  );
+  return { applicationFeeAmount, stripeProcessingFee, platformFee, feePercent };
+}
+
+/**
  * Query AppSync (public API_KEY auth) to resolve:
  *   spaceEventId → spaceId → tenant.tenantId
  *
@@ -145,15 +189,35 @@ interface AttendeeDetail {
   relationship?: string;
 }
 
+// Product item sent by useShopCheckout — unitPrice is a hint only, validated server-side
+interface OrderItemBody {
+  productId: string;
+  variantId: string;
+  quantity: number;
+  unitPrice: number;   // base price in cents — backend applies campaign discount server-side
+  campaignId?: string; // optional — backend uses to compute and validate effective price
+}
+
+interface ShippingAddressBody {
+  name: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+}
+
 interface CreatePaymentIntentBody {
-  spaceEventId: string;
+  // ── Existing single-item path (tickets + donations) ──────────
+  spaceEventId?: string;
   resolvedTenantId?: string; // Server-resolved tenant ID (from event page SSR)
   tenantId?: string; // URL slug — may be space slug, not tenant ID
-  type: "ticket" | "donation";
-  amount: number; // dollars — converted to cents here
+  type?: "ticket" | "donation" | "product";
+  amount?: number; // dollars — converted to cents here (single-item path)
   currency?: string;
-  attendeeName: string;
-  attendeeEmail: string;
+  attendeeName?: string;
+  attendeeEmail?: string;
   ticketTierId?: string;
   donorMessage?: string;
   stripeConnectedAccountId?: string; // tenant's Connect account — enables split payments
@@ -164,11 +228,174 @@ interface CreatePaymentIntentBody {
     price: number;
   }>;
   attendees?: AttendeeDetail[];
+
+  // ── New multi-item path (shop products) ─────────────────────
+  // When `items` is present, use the shop checkout path.
+  // Backward compat: existing ticket/donation callers never send `items`.
+  items?: OrderItemBody[];
+  shippingAddress?: ShippingAddressBody;
+  campaignRef?: string; // deployment attribution — stored in PI metadata
+}
+
+// ── AppSync helper (shop checkout path) ───────────────────────────────────
+
+async function callAppSyncShop(
+  query: string,
+  variables: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT;
+  const apiKey = process.env.APPSYNC_API_KEY || process.env.NEXT_PUBLIC_APPSYNC_API_KEY;
+
+  if (!endpoint || !apiKey) throw new Error("[Shop] AppSync config missing");
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+    body: JSON.stringify({ query, variables }),
+  });
+
+  const data = await res.json();
+  if (data.errors?.length) throw new Error(data.errors[0].message);
+  return data.data ?? {};
+}
+
+/**
+ * Shop checkout path — handles items[] from useShopCheckout.
+ *
+ * Flow:
+ *   1. Create Stripe PaymentIntent with client-provided amount (hint)
+ *   2. Call createOrder mutation — server validates prices against MongoDB,
+ *      creates Order with status='pending', returns orderId
+ *   3. Update PI metadata with orderId so webhook can call updateOrderStatus
+ *   4. Return { clientSecret, paymentIntentId, orderId }
+ */
+async function handleShopCheckout(body: CreatePaymentIntentBody): Promise<NextResponse> {
+  const {
+    tenantId: urlSlug,
+    items = [],
+    attendeeName = "",
+    attendeeEmail = "",
+    shippingAddress,
+    stripeConnectedAccountId,
+    campaignRef,
+    currency = "usd",
+  } = body;
+
+  if (!items.length || !attendeeName || !attendeeEmail) {
+    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+  }
+
+  // Client-provided total used only to initialize the PaymentIntent.
+  // createOrder resolver validates all prices server-side against MongoDB.
+  const amountInCents = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+
+  if (amountInCents <= 0) {
+    return NextResponse.json({ error: "Order total must be greater than zero" }, { status: 400 });
+  }
+
+  // Resolve Connect account — same priority chain as single-item path
+  let connectedAccountId = stripeConnectedAccountId || null;
+  if (!connectedAccountId && urlSlug) {
+    connectedAccountId = await resolveConnectedAccount(urlSlug);
+  }
+
+  const metadata: Record<string, string> = {
+    type: "product",
+    attendeeName,
+    attendeeEmail,
+    itemCount: String(items.length),
+  };
+  if (urlSlug) metadata.tenantId = urlSlug;
+  if (campaignRef) metadata.deploymentRef = campaignRef;
+  if (shippingAddress) metadata.shippingAddress = JSON.stringify(shippingAddress);
+
+  const params: Stripe.PaymentIntentCreateParams = {
+    amount: amountInCents,
+    currency,
+    metadata,
+    receipt_email: attendeeEmail,
+    automatic_payment_methods: { enabled: true },
+  };
+
+  if (connectedAccountId) {
+    // Destination charge: money routes to tenant; BigTopa must recoup the
+    // Stripe processing fee (2.9% + 30¢) via application_fee_amount, or the
+    // platform account goes negative. Platform fee (if any) is added on top.
+    const { applicationFeeAmount, stripeProcessingFee, platformFee, feePercent } =
+      computeApplicationFee(amountInCents);
+    params.transfer_data = { destination: connectedAccountId };
+    params.application_fee_amount = applicationFeeAmount;
+    console.log(
+      `[Shop][Connect] amount=${amountInCents}¢ stripeFee=${stripeProcessingFee}¢ ` +
+        `platformFee=${platformFee}¢ (${feePercent}%) applicationFee=${applicationFeeAmount}¢`,
+    );
+  }
+
+  // Step 1: Create Stripe PaymentIntent
+  const paymentIntent = await getStripe().paymentIntents.create(params);
+
+  // Step 2: Create Order in MongoDB via createOrder mutation.
+  // Resolver validates prices server-side and returns the real orderId.
+  let orderId: string = paymentIntent.id; // fallback — overwritten on success
+  try {
+    const orderData = await callAppSyncShop(
+      `mutation CreateOrder($input: CreateOrderInput!) {
+        createOrder(input: $input) {
+          clientSecret
+          paymentIntentId
+          orderId
+        }
+      }`,
+      {
+        input: {
+          tenantId: urlSlug || "",
+          paymentIntentId: paymentIntent.id,
+          items: items.map((i) => ({
+            type: "product",
+            productId: i.productId,
+            variantId: i.variantId,
+            quantity: i.quantity,
+            unitPrice: i.unitPrice,
+            ...(i.campaignId ? { campaignId: i.campaignId } : {}),
+          })),
+          attendeeInfo: { name: attendeeName, email: attendeeEmail },
+          ...(shippingAddress ? { shippingAddress } : {}),
+        },
+      },
+    );
+
+    const returned = (orderData.createOrder as { orderId?: string } | null)?.orderId;
+    if (returned) orderId = returned;
+
+    // Step 3: Stamp orderId into PI metadata so webhook can call updateOrderStatus
+    await getStripe().paymentIntents.update(paymentIntent.id, {
+      metadata: { ...metadata, orderId },
+    });
+  } catch (err) {
+    // createOrder failed — cancel the PI to avoid a dangling charge with no order record
+    console.error("[Shop] createOrder failed — cancelling PaymentIntent:", err);
+    await getStripe().paymentIntents.cancel(paymentIntent.id).catch(() => {});
+    const message = err instanceof Error ? err.message : "Order creation failed";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+
+  return NextResponse.json({
+    clientSecret: paymentIntent.client_secret,
+    paymentIntentId: paymentIntent.id,
+    orderId,
+  });
 }
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
     const body: CreatePaymentIntentBody = await req.json();
+
+    // ── Shop checkout path — items[] present ──────────────────
+    if (body.items && body.items.length > 0) {
+      return await handleShopCheckout(body);
+    }
+
+    // ── Existing ticket / donation path ───────────────────────
     const {
       spaceEventId,
       resolvedTenantId,
@@ -242,13 +469,12 @@ export async function POST(req: Request): Promise<NextResponse> {
     const effectiveTenantId = canonicalTenantId || resolvedTenantId || urlSlug;
 
     // Build metadata for webhook handler
-    const metadata: Record<string, string> = {
-      spaceEventId,
-      type,
-      attendeeName,
-      attendeeEmail,
-    };
+    const metadata: Record<string, string> = {};
     if (effectiveTenantId) metadata.tenantId = effectiveTenantId;
+    if (spaceEventId) metadata.spaceEventId = spaceEventId;
+    if (type) metadata.type = type;
+    if (attendeeName) metadata.attendeeName = attendeeName;
+    if (attendeeEmail) metadata.attendeeEmail = attendeeEmail;
 
     if (ticketTierId) metadata.ticketTierId = ticketTierId;
     if (donorMessage) metadata.donorMessage = donorMessage;
@@ -265,13 +491,23 @@ export async function POST(req: Request): Promise<NextResponse> {
     };
 
     if (connectedAccountId) {
-      // Stripe Connect: money goes to tenant, BigTopa takes platform fee
-      const feePercent = parseFloat(process.env.STRIPE_PLATFORM_FEE_PERCENT || "0") / 100;
-      console.log(`[Connect] Resolution: path=${resolutionPath}, tenant=${effectiveTenantId}, account=${connectedAccountId}, fee=${feePercent * 100}%`);
+      // Stripe Connect destination charge:
+      //   - transfer_data.destination sends the charge to the tenant
+      //   - application_fee_amount MUST cover Stripe's processing fee
+      //     (2.9% + 30¢), otherwise the platform account eats it and
+      //     drifts negative over time
+      //   - any platform fee (STRIPE_PLATFORM_FEE_PERCENT) is layered on top
+      const { applicationFeeAmount, stripeProcessingFee, platformFee, feePercent } =
+        computeApplicationFee(amountInCents);
+      console.log(
+        `[Connect] Resolution: path=${resolutionPath}, tenant=${effectiveTenantId}, account=${connectedAccountId}`,
+      );
+      console.log(
+        `[Connect] amount=${amountInCents}¢ stripeFee=${stripeProcessingFee}¢ ` +
+          `platformFee=${platformFee}¢ (${feePercent}%) applicationFee=${applicationFeeAmount}¢`,
+      );
       params.transfer_data = { destination: connectedAccountId };
-      if (feePercent > 0) {
-        params.application_fee_amount = Math.round(amountInCents * feePercent);
-      }
+      params.application_fee_amount = applicationFeeAmount;
     } else {
       console.warn(`[Connect] Resolution: path=${resolutionPath}, tenant=${effectiveTenantId}, account=NONE — payment goes to platform only`);
     }

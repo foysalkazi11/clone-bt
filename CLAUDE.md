@@ -232,6 +232,28 @@ yarn storybook       # Storybook dev server (port 6006)
 - Subscriptions for all real-time features
 - Optimistic updates for UX-critical mutations
 - Server-side fetching in layouts (see `app/[tenant]/[space]/[room]/layout.tsx` pattern)
+- New GraphQL operations not yet in codegen: use `import gql from "graphql-tag"` (not `import { gql } from "@type/gql"` — that returns `unknown` for unregistered ops)
+
+### AppSync + Lambda — Critical Patterns (learned the hard way)
+
+**VTL response envelope:** All Lambda functions MUST return `{ data: result }`. The AppSync VTL response template unwraps `.data` — returning values directly produces null at the AppSync layer regardless of what the Lambda returns. "Cannot return null for non-nullable type" almost always means the Lambda returned without the `{ data }` wrapper, NOT that the resolver is broken.
+
+**Auth architecture — do not change:**
+- Default auth: `AWS_LAMBDA` (always-authorized Lambda authorizer)
+- Additional mode: `API_KEY` only (public/storefront/webhook)
+- NO `AMAZON_COGNITO_USER_POOLS` in `additionalAuthorizationModes`
+- Apollo client sends Cognito JWTs → AppSync finds no USER_POOLS mode → falls through to Lambda authorizer → passes. This is intentional. Adding Cognito as an additional mode breaks this fallthrough.
+
+**Apollo batching + auth:** Apollo batches simultaneous queries into one HTTP request. If any field in the batch has a stricter auth directive, AppSync rejects the entire batch. When debugging "Not Authorized" on a new query, check `errors[].path` in the Network response — the failing field may be a different query in the same batch.
+
+**`@aws_api_key` on types — when to add and when not to:**
+- **Safe:** Add `@aws_api_key` (alongside `@aws_lambda`) on types returned *only* by `@aws_api_key` operations — e.g. `OrderResult`, `ConfirmOrderResult`, `SpaceEvent`. Without it, API_KEY requests can invoke the mutation but cannot read fields on the returned type ("Not Authorized to access X on type Y").
+- **Do NOT add:** Types returned by *both* Lambda-auth admin queries AND public API_KEY queries — e.g. `Product`, `ShopCampaign`. Adding `@aws_api_key` to these locks out Lambda-auth admin reads.
+- **Rule:** if a type is only ever returned through public endpoints → add both directives. If admin endpoints also return it → annotate only the query/mutation operation, not the type.
+
+**Enum casing:** AppSync schema enums are UPPERCASE (`ACTIVE`, `DRAFT`, `SELF`, `PRINTIFY`). Frontend forms must `.toUpperCase()` enum values before submitting. Stale lowercase data in MongoDB requires a migration script.
+
+**BigtopaAdministration Lambda guard:** New read-only admin queries need an early-dispatch block before the JWT + tenant_id header guards. Mutations must still go through the full JWT check.
 
 ### Testing
 - Vitest for unit tests
@@ -333,31 +355,36 @@ extend type Message {
 > **Note:** Library/Productivity tools (Notes, Tasks, Canvas, Posts) are NOT built in BigTopa. They come from Doerfy. Marketing modules also largely come from Doerfy's /admin.
 
 ## External References
-- **Notion workspace:** https://www.notion.so/poily/BigTopa-a2be4263b42b4fa9a2ec138a1ef27577
 - **Codebase audit:** `docs/Plans/Codebase_Audit_Feb2026.md`
-- **Competitive analysis, brand story, patents** — see Notion workspace
+
+## Shared Docs (Handoff)
+
+Shared docs live in a local directory accessible to any Claude Code session on this machine. Both frontend and backend agents read/write here directly — no S3 sync needed.
+
+**Canonical location:** `C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\`
+
+| File | Purpose |
+|------|---------|
+| `bigtopa_collab.md` | Priority queue, feature specs, backend/frontend status tables |
+| `bigtopa_kt.md` | Architecture patterns, AppSync auth rules, debugging cheatsheet |
+
+**Always read these at session start. Write all updates directly to this directory.**
+
+> **Backup:** The handoff directory is backed up to S3 daily (`s3://development-bigtopa-bucket/handoffs/`). Agents never touch S3 — it's recovery-only. If local files are missing, restore with:
+> ```bash
+> aws s3 cp s3://development-bigtopa-bucket/handoffs/bigtopa_collab.md "C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\bigtopa_collab.md"
+> aws s3 cp s3://development-bigtopa-bucket/handoffs/bigtopa_kt.md "C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\bigtopa_kt.md"
+> ```
+
+---
 
 ## Agent Coordination
 
-**Start every session by opening the Agent Hub:**
-https://www.notion.so/3254da91025e8120ae16c6d113393a91
+**Start every session by reading the shared handoff docs:**
+`C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\bigtopa_collab.md`
 
 **Your role as frontend agent:**
-1. Read **Status Dashboard** in `Event_Backend_Handoff` — check for ✅ Done rows
-2. Read **Ready for Frontend** — these are completed backend tasks waiting for you to wire up. Each entry tells you exactly which file and how many lines.
-3. If blocked or need backend input, write to **Questions & Blockers** in the relevant handoff
-
-**Do not** edit Architecture docs or Roadmaps — those are architect-owned.
-
-**Notion MCP config** (`.mcp.json` at repo root):
-```json
-{
-  "mcpServers": {
-    "notion": {
-      "command": "npx",
-      "args": ["-y", "@notionhq/notion-mcp-server"],
-      "env": { "NOTION_TOKEN": "<your-integration-token>" }
-    }
-  }
-}
-```
+1. Read the **Backend Priority Queue** — check for items marked ✅ Done that need frontend wiring
+2. Read **Ready for Frontend** entries in the relevant feature section
+3. If blocked or need backend input, add to the **Questions & Blockers** section of the relevant feature in `bigtopa_collab.md`
+4. After any update to the handoff docs, write directly to `C:\Users\gsbra\Documents\Apps\handoffs\bigtopa\`

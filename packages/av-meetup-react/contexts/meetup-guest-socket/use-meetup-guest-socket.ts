@@ -4,12 +4,7 @@ import { MeetupSocketListener } from "@av-meetup-core/types";
 
 export function useMeetupGuestSocket() {
   const context = useContext(MeetupGuestSocketContext);
-  if (!context) {
-    throw new Error(
-      "useMeetupSocket must be used within a MeetupSocketProvider. Context is undefined.",
-    );
-  }
-
+  // Returns undefined when provider is absent (fallback/unauthenticated paths) — callers must guard
   return context;
 }
 
@@ -18,9 +13,10 @@ export function useMeetupGuestSocketListener<
 >(event: Ev, listener: MeetupSocketListener[Ev]) {
   const context = useMeetupGuestSocket();
   useEffect(() => {
+    if (!context) return;
     context.client.on(event, listener as never);
     return () => {
       context.client.off(event, listener as never);
     };
-  }, [event, listener, context.client]);
+  }, [event, listener, context]);
 }

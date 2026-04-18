@@ -12,8 +12,12 @@ const EventActivityHeader = ({
 }: EventActivityHeaderProps): React.ReactElement => {
   const { space } = useSpace();
 
+  const bannerStyle = space.banner
+    ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url(${space.banner})` }
+    : undefined;
+
   return (
-    <div className={styles.header}>
+    <div className={styles.header} style={bannerStyle}>
       <div className={styles.header__inner}>
         <div className={styles.header__badge}>
           <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">

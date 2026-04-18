@@ -28,7 +28,10 @@ import { EmojiClickData } from "emoji-picker-react";
 import { MessageParams } from "@atomic/organism/Threads/types";
 import TippyTooltip from "library/tippy";
 import { usePanel } from "context/Panel.context";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useUserRoleAccess } from "context/UserRoleAccess.context";
+import { RoleAccessEnum } from "@type/graphql";
+import { useUpdateCampaign } from "hooks/api/useShop";
 import { ContentFragment } from "@type/graphql";
 import Content from "../Content/Content.component";
 import imagePaths from "configs/images";
@@ -39,6 +42,8 @@ import getUserName from "utils/string/userName";
 import { UserPopupMenu } from "@atomic/organism/UserMenu/User.component";
 import { faWifi } from "@fortawesome/pro-regular-svg-icons";
 import useGetUserOnlineStatue from "hooks/api/user/useGetUserOnlineStatus";
+import { useShopLinksFromContent } from "hooks/utils/useShopLinksFromContent";
+import { ShopRichLinkCard } from "../Editor/partials/ShopRichLinkCard";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -117,14 +122,36 @@ const Post = (props: PostProps) => {
   // const userInfo = adminSenderInfo || senderInfo;
   const userInfo = senderInfo;
 
-  const { profile } = useParams<MessageParams>();
+  const { profile, tenant: tenantSlug, space: spaceSlug, room: roomSlug } = useParams<MessageParams>();
   const { id: userId } = useUser();
   const { id: tenant } = useTenant();
   const status = useGetUserOnlineStatue();
-  const { navigate } = usePanel();
+  const { navigate, openPanel, openShop } = usePanel();
+  const router = useRouter();
   const navigation = useNavigation();
+  const { currentSettingAccess } = useUserRoleAccess();
+  const { updateCampaign } = useUpdateCampaign();
+  const isAdmin = currentSettingAccess?.root !== RoleAccessEnum.Na;
 
   const output = useEditorContent(content!);
+  const shopLinks = useShopLinksFromContent(content);
+
+  // Build shop URL directly — used for product (non-campaign) links
+  const shopUrl = `/${tenantSlug}/${spaceSlug}/${roomSlug}/shop`;
+
+  const handleShopCardClick = (campaignId?: string): void => {
+    openPanel("right");
+    if (campaignId) {
+      openShop(campaignId);
+    } else {
+      router.push(shopUrl);
+    }
+  };
+
+  const handlePinCampaign = async (campaignId: string): Promise<void> => {
+    // publishCampaign has a backend CastError on deployments — use updateCampaign to set isPublished directly
+    await updateCampaign(campaignId, { isPublished: true });
+  };
 
   let touchTimer: any;
   const onTouchStart = () => {
@@ -269,6 +296,21 @@ const Post = (props: PostProps) => {
             className={styles.post__message}
             dangerouslySetInnerHTML={{ __html: output }}
           />
+
+          {shopLinks.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.5rem" }}>
+              {shopLinks.map((link, i) => (
+                <ShopRichLinkCard
+                  key={`${link.linkType}-${link.entityId}-${i}`}
+                  linkType={link.linkType}
+                  entityId={link.entityId}
+                  onClick={link.linkType === "campaign" ? () => handleShopCardClick(link.entityId) : () => handleShopCardClick()}
+                  isAdmin={isAdmin && link.linkType === "campaign"}
+                  onPin={link.linkType === "campaign" ? () => handlePinCampaign(link.entityId) : undefined}
+                />
+              ))}
+            </div>
+          )}
         </div>
         <section className={styles.files}>
           {files &&
