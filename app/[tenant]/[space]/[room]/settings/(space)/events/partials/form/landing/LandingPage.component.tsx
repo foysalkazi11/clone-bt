@@ -399,6 +399,18 @@ const LandingPage = ({ active }: LandingPageProps) => {
                 )}
               </div>
 
+              {/* Display Title */}
+              <div className={styles.galleryConfig__field}>
+                <Textfield
+                  label="Gallery Display Title"
+                  name="galleryDisplayTitle"
+                  className="mb-2"
+                />
+                <p className={styles.section__hint}>
+                  Public heading shown on the landing page. Leave blank to use the gallery&apos;s internal name.
+                </p>
+              </div>
+
               {/* Subtitle */}
               <div className={styles.galleryConfig__field}>
                 <Textfield
@@ -407,7 +419,7 @@ const LandingPage = ({ active }: LandingPageProps) => {
                   className="mb-2"
                 />
                 <p className={styles.section__hint}>
-                  Optional tagline shown below the gallery title (e.g. &quot;Browse our family memories&quot;)
+                  Optional tagline shown below the heading (e.g. &quot;A look back at Reunion 2024&quot;)
                 </p>
               </div>
 

@@ -8,9 +8,11 @@ import {
   faChevronLeft,
   faChevronRight,
   faXmark,
+  faPlay,
 } from '@fortawesome/pro-regular-svg-icons';
 import { useGallery, useRecordGalleryView } from 'hooks/api/useGallery';
 import type { Photo } from 'types/album.types';
+import MediaRenderer from './MediaRenderer.component';
 import styles from './GalleryPublicViewer.module.scss';
 
 // ─── Fullscreen Lightbox ──────────────────────────────────────────────────────
@@ -70,11 +72,11 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
           {activeIndex + 1} / {total}
         </span>
 
-        <img
+        <MediaRenderer
           key={photo._id}
-          src={photo.url}
-          alt={photo.caption ?? `Photo ${activeIndex + 1}`}
+          photo={photo}
           className={styles.lightbox__image}
+          alt={photo.caption ?? `Photo ${activeIndex + 1}`}
           draggable={false}
         />
 
@@ -236,15 +238,20 @@ const GalleryPublicViewer = ({
               role="listitem"
               className={styles.grid__item}
               onClick={() => setLightboxIndex(batchIndex * batchSize + index)}
-              aria-label={photo.caption ?? `View photo ${index + 1}`}
+              aria-label={photo.caption ?? (photo.mediaType === 'video' ? `Play video ${index + 1}` : `View photo ${index + 1}`)}
             >
-              <img
-                src={photo.url}
-                alt={photo.caption ?? ''}
+              <MediaRenderer
+                photo={photo}
                 className={styles.grid__img}
-                loading="lazy"
+                alt={photo.caption ?? ''}
+                thumbnailMode
                 draggable={false}
               />
+              {photo.mediaType === 'video' && (
+                <div className={styles.grid__playBadge} aria-hidden="true">
+                  <FontAwesomeIcon icon={faPlay} />
+                </div>
+              )}
               {(photo.caption ?? photo.tags?.length) && (
                 <div className={styles.grid__overlay}>
                   {photo.caption && (
