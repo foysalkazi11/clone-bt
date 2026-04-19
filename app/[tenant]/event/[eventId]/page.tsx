@@ -9,7 +9,6 @@ import { ApolloClient, InMemoryCache } from "@apollo/experimental-nextjs-app-sup
 import cache from "@graphql/cache";
 import { GET_SPACE_EVENT_GLOBAL, GET_SPACE_EVENT_BY_SLUG_GLOBAL } from "@graphql/event.graphql";
 import { mapSpaceEventToEventData } from "utils/events/mapSpaceEvent";
-import { getEventData } from "data/events/meeks-reunion";
 import type { EventData } from "data/events/types";
 import EventLandingPage from "@atomic/pages/event-landing";
 import { getSession } from "library/amplify";
@@ -90,12 +89,10 @@ async function fetchEvent(eventId: string): Promise<EventData | null> {
       }
     }
   } catch (err) {
-    // GraphQL unavailable or not authorized — fall through to mock data
-    console.warn("Event GraphQL fetch failed, trying mock data:", (err as Error).message);
+    console.warn("Event GraphQL fetch failed:", (err as Error).message);
   }
 
-  // 2. Fall back to mock data (removed once backend has API_KEY auth)
-  return getEventData(eventId) ?? null;
+  return null;
 }
 
 /** SEO metadata for social sharing and search engines */
