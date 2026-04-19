@@ -100,6 +100,23 @@
     }
   }
 
+  &__playBadge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.875rem;
+    pointer-events: none;
+  }
+
   &__overlay {
     position: absolute;
     inset: 0;
@@ -260,15 +277,25 @@
 }
 
 .lightbox__image {
-  // Fixed height (not max-height) prevents the container from resizing as you
-  // navigate between tall/wide photos — object-fit:contain fills the space cleanly.
-  width: 100%;
+  // Fixed height keeps container stable when navigating between portrait/landscape.
+  // width:auto + max-width:100% lets portrait images stay narrow rather than
+  // stretching to fill the container and appearing cropped.
+  // iframes (embedded videos) use width:100% so they fill the container at 16/9.
+  display: block;
   height: calc(100vh - 180px);
-  object-fit: contain;
+  width: auto;
+  max-width: 100%;
   object-position: center;
   user-select: none;
-  display: block;
   border-radius: 2px;
+  margin: 0 auto;
+
+  &:is(iframe, video) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: calc(100vh - 180px);
+  }
 
   @media (max-width: 640px) {
     height: calc(100vh - 140px);

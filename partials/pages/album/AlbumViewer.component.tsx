@@ -8,6 +8,7 @@ import { useSpaceAlbum } from 'hooks/api/useAlbum';
 import { useGallery } from 'hooks/api/useGallery';
 import type { Photo } from 'types/album.types';
 import { albumViewerStore } from './albumViewerStore';
+import MediaRenderer from './MediaRenderer.component';
 import styles from './AlbumViewer.module.scss';
 
 // ─── AlbumViewer ──────────────────────────────────────────────────────────────
@@ -118,14 +119,14 @@ const AlbumViewer = (): React.ReactElement | null => {
         </button>
       </div>
 
-      {/* ── Photo display ──────────────────────────────────────────────── */}
+      {/* ── Photo / video display ──────────────────────────────────────── */}
       <div className={styles.viewer__display}>
         {photo && (
-          <img
+          <MediaRenderer
             key={photo._id}
-            src={photo.url}
-            alt={photo.caption ?? `Photo ${selectedIndex + 1}`}
+            photo={photo}
             className={styles.viewer__img}
+            alt={photo.caption ?? `Photo ${selectedIndex + 1}`}
           />
         )}
 

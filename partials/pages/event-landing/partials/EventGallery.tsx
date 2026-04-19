@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlay } from "@fortawesome/pro-regular-svg-icons";
 import { useGallery } from "hooks/api/useGallery";
 import type { GalleryEventConfig } from "utils/eventConfig";
 import type { Photo } from "types/album.types";
+import MediaRenderer from "partials/pages/album/MediaRenderer.component";
 import styles from "./EventGallery.module.scss";
 
 interface EventGalleryProps {
@@ -63,12 +66,12 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
           {activeIndex + 1} / {total}
         </div>
 
-        {/* Image */}
-        <img
+        {/* Image / video */}
+        <MediaRenderer
           key={photo._id}
-          src={photo.url}
-          alt={photo.caption ?? `Photo ${activeIndex + 1}`}
+          photo={photo}
           className={styles.lightbox__image}
+          alt={photo.caption ?? `Photo ${activeIndex + 1}`}
           draggable={false}
         />
 
@@ -248,7 +251,7 @@ const EventGallery = ({ galleryConfig, spaceId }: EventGalleryProps): React.Reac
   return (
     <section className={styles.gallery} aria-label={`Photo gallery: ${gallery.name}`}>
       <div className={styles.gallery__header}>
-        <h2 className={styles.gallery__title}>{gallery.name}</h2>
+        <h2 className={styles.gallery__title}>{galleryConfig.displayTitle || gallery.name}</h2>
         {(galleryConfig.subtitle || gallery.description) && (
           <p className={styles.gallery__description}>
             {galleryConfig.subtitle || gallery.description}
@@ -282,15 +285,20 @@ const EventGallery = ({ galleryConfig, spaceId }: EventGalleryProps): React.Reac
                 role="listitem"
                 className={styles.gallery__thumb}
                 onClick={() => openLightbox(batchIndex * batchSize + index)}
-                aria-label={photo.caption ?? `View photo ${index + 1}`}
+                aria-label={photo.caption ?? (photo.mediaType === 'video' ? `Play video ${index + 1}` : `View photo ${index + 1}`)}
               >
-                <img
-                  src={photo.url}
-                  alt={photo.caption ?? `Photo ${index + 1}`}
+                <MediaRenderer
+                  photo={photo}
                   className={styles.gallery__thumbImg}
-                  loading="lazy"
+                  alt={photo.caption ?? `Photo ${index + 1}`}
+                  thumbnailMode
                   draggable={false}
                 />
+                {photo.mediaType === 'video' && (
+                  <div className={styles.gallery__playBadge} aria-hidden="true">
+                    <FontAwesomeIcon icon={faPlay} />
+                  </div>
+                )}
                 {photo.caption && (
                   <div className={styles.gallery__thumbOverlay}>
                     <span className={styles.gallery__thumbCaption}>{photo.caption}</span>

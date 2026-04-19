@@ -14,6 +14,8 @@ import {
   RECORD_GALLERY_VIEW,
 } from '@graphql/album.graphql';
 import { uploadImageByPath } from 'utils/image/uploadImage';
+import { uploadFile } from 'utils/image/uploadFile';
+import { getYoutubeThumbnailUrl } from 'utils/media/videoEmbed';
 import type { Gallery, Photo } from 'types/album.types';
 
 // ─── useSpaceGalleries ────────────────────────────────────────────────────────
@@ -176,21 +178,36 @@ export const useAddPhotosToGallery = (): {
     files,
   }: AddPhotosToGalleryArgs): Promise<Photo[]> => {
     const batchTs = Date.now();
-    const uploadResults = await Promise.all(
-      files.map((file, index) =>
-        uploadImageByPath(file, `albums/${spaceId}/galleries/${galleryId}/${batchTs}-${index}`),
-      ),
-    );
+    const imageFiles = files.filter((f) => f.type.startsWith('image/'));
+    const videoFiles = files.filter((f) => f.type.startsWith('video/'));
 
-    const photos = uploadResults.map((result) => ({
-      url: (result?.data?.image ?? result?.image) as string,
-      blurhash: (result?.data?.blurhash_code ?? result?.blurhash_code) as string | undefined,
-      caption: undefined,
-      uploadedBy,
-    }));
+    const photoInputs: Record<string, unknown>[] = [];
+
+    if (imageFiles.length > 0) {
+      const results = await Promise.all(
+        imageFiles.map((file, i) =>
+          uploadImageByPath(file, `albums/${spaceId}/galleries/${galleryId}/${batchTs}-${i}`),
+        ),
+      );
+      for (const result of results) {
+        photoInputs.push({
+          url: (result?.data?.image ?? result?.image) as string,
+          blurhash: (result?.data?.blurhash_code ?? result?.blurhash_code) as string | undefined,
+          mediaType: 'photo',
+          uploadedBy,
+        });
+      }
+    }
+
+    if (videoFiles.length > 0) {
+      const results = await Promise.all(videoFiles.map((file) => uploadFile({ file })));
+      for (const result of results) {
+        photoInputs.push({ url: result.url, mediaType: 'video', uploadedBy });
+      }
+    }
 
     const { data } = await addPhotosToGalleryMutation({
-      variables: { galleryId, spaceId, tenantId, photos },
+      variables: { galleryId, spaceId, tenantId, photos: photoInputs },
     });
 
     return (data?.addPhotosToGallery ?? []) as Photo[];
@@ -244,6 +261,53 @@ export const useRecordGalleryView = (): {
   }, [recordMutation]);
 
   return { recordGalleryView };
+};
+
+// ─── useAddVideoLinkToGallery ─────────────────────────────────────────────────
+// Adds a YouTube or Google Drive linked video to a gallery without any file upload.
+
+interface AddVideoLinkToGalleryArgs {
+  galleryId: string;
+  spaceId: string;
+  tenantId: string;
+  uploadedBy: string;
+  videoUrl: string;
+  caption?: string;
+}
+
+export const useAddVideoLinkToGallery = (): {
+  addVideoLink: (args: AddVideoLinkToGalleryArgs) => Promise<Photo | null>;
+  loading: boolean;
+} => {
+  const [addPhotosToGalleryMutation, { loading }] = useMutation(ADD_PHOTOS_TO_GALLERY);
+
+  const addVideoLink = useCallback(async ({
+    galleryId,
+    spaceId,
+    tenantId,
+    uploadedBy,
+    videoUrl,
+    caption,
+  }: AddVideoLinkToGalleryArgs): Promise<Photo | null> => {
+    const thumbnailUrl = getYoutubeThumbnailUrl(videoUrl) ?? '';
+    const { data } = await addPhotosToGalleryMutation({
+      variables: {
+        galleryId,
+        spaceId,
+        tenantId,
+        photos: [{
+          url: thumbnailUrl,
+          mediaType: 'video',
+          videoLinkUrl: videoUrl,
+          caption: caption || undefined,
+          uploadedBy,
+        }],
+      },
+    });
+    return ((data?.addPhotosToGallery ?? []) as Photo[])[0] ?? null;
+  }, [addPhotosToGalleryMutation]);
+
+  return { addVideoLink, loading };
 };
 
 // ─── useAddAlbumPhotoToGallery ────────────────────────────────────────────────
