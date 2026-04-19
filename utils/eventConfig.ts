@@ -202,14 +202,21 @@ export function eventDataToConfig(data: EventData): EventLandingConfig {
 }
 
 const STORAGE_KEY_PREFIX = "bigtopa_event_config_";
+const STORAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+interface StoredEventConfig {
+  config: EventLandingConfig;
+  savedAt: number;
+}
 
 function getStorageKey(eventId: string): string {
   return `${STORAGE_KEY_PREFIX}${eventId}`;
 }
 
 /**
- * Save event landing config to localStorage.
- * Called by Market/Monetize settings pages.
+ * Save event landing config to localStorage for live preview while editing.
+ * Entries expire after 7 days. After a successful backend save, call
+ * deleteEventConfig() instead — the backend is then authoritative.
  */
 export function saveEventConfig(
   eventId: string,
@@ -228,7 +235,8 @@ export function saveEventConfig(
   };
 
   try {
-    localStorage.setItem(getStorageKey(eventId), JSON.stringify(merged));
+    const stored: StoredEventConfig = { config: merged, savedAt: Date.now() };
+    localStorage.setItem(getStorageKey(eventId), JSON.stringify(stored));
   } catch (e) {
     console.warn("Failed to save event config to localStorage:", e);
   }
@@ -236,6 +244,7 @@ export function saveEventConfig(
 
 /**
  * Load event landing config from localStorage.
+ * Returns null if the entry is missing, expired (>7 days), or corrupt.
  */
 export function loadEventConfig(
   eventId: string
@@ -245,7 +254,20 @@ export function loadEventConfig(
   try {
     const raw = localStorage.getItem(getStorageKey(eventId));
     if (!raw) return null;
-    return JSON.parse(raw) as EventLandingConfig;
+
+    const parsed = JSON.parse(raw) as StoredEventConfig | EventLandingConfig;
+
+    // New format: { config, savedAt }
+    if ("savedAt" in parsed && "config" in parsed) {
+      if (Date.now() - (parsed as StoredEventConfig).savedAt > STORAGE_TTL_MS) {
+        localStorage.removeItem(getStorageKey(eventId));
+        return null;
+      }
+      return (parsed as StoredEventConfig).config;
+    }
+
+    // Legacy format: raw EventLandingConfig (no TTL — treat as valid)
+    return parsed as EventLandingConfig;
   } catch {
     return null;
   }
