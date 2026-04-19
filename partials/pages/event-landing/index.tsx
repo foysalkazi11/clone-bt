@@ -16,6 +16,7 @@ import EventShop from "./partials/EventShop";
 import EventFooter from "./partials/EventFooter";
 import EventGallery from "./partials/EventGallery";
 import { useEventAccess } from "./partials/useEventAccess";
+import { useCart } from "hooks/api/useCart";
 import styles from "./index.module.scss";
 
 interface EventLandingPageProps {
@@ -24,7 +25,10 @@ interface EventLandingPageProps {
   isFacilitator?: boolean;
 }
 
-const ALL_TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: EventData, overrides: { attendeeCount?: number; donorCount?: number }) => number }[] = [
+type TabCountOverrides = { attendeeCount?: number; donorCount?: number; cartItemCount?: number };
+type TabDef = { id: TabId; label: string; icon: React.ReactNode; count?: (e: EventData, overrides: TabCountOverrides) => number; hideIfZero?: boolean };
+
+const ALL_TABS: TabDef[] = [
   {
     id: "overview",
     label: "Overview",
@@ -80,6 +84,8 @@ const ALL_TABS: { id: TabId; label: string; icon: React.ReactNode; count?: (e: E
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
       </svg>
     ),
+    count: (_e, o) => o.cartItemCount ?? 0,
+    hideIfZero: true,
   },
 ];
 
@@ -92,6 +98,7 @@ const VIEW_MODE_LABELS: Record<AttendeeViewMode, string> = {
 const EventLandingPage = ({ event: baseEvent, isFacilitator = false }: EventLandingPageProps): React.ReactElement => {
   const event = useEventConfig(baseEvent);
   const hasShop = (event.shopCampaignIds?.length ?? 0) > 0 && !!event.spaceId;
+  const { itemCount: cartItemCount } = useCart();
   const TABS = ALL_TABS.filter((t) => t.id !== "shop" || hasShop);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const tabNavRef = useRef<HTMLElement>(null);
@@ -156,7 +163,7 @@ const EventLandingPage = ({ event: baseEvent, isFacilitator = false }: EventLand
     return resolved;
   });
 
-  const countOverrides = { attendeeCount: liveAttendeeCount, donorCount: liveDonorCount };
+  const countOverrides: TabCountOverrides = { attendeeCount: liveAttendeeCount, donorCount: liveDonorCount, cartItemCount };
 
   const router = useRouter();
   const params = useParams<{ tenant: string }>();
@@ -206,7 +213,7 @@ const EventLandingPage = ({ event: baseEvent, isFacilitator = false }: EventLand
               >
                 {tab.icon}
                 <span>{tab.label}</span>
-                {tab.count && (
+                {tab.count && !(tab.hideIfZero && tab.count(liveEvent, countOverrides) === 0) && (
                   <span className={styles.tabNav__count}>
                     ({tab.count(liveEvent, countOverrides)})
                   </span>

@@ -138,6 +138,8 @@
 
 // ── Product card ──────────────────────────────────────────────────────────────
 
+// ── Product card ──────────────────────────────────────────────────────────────
+
 .productCard {
   display: flex;
   flex-direction: column;
@@ -145,14 +147,35 @@
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   overflow: hidden;
-  transition: box-shadow 0.15s;
+  transition: box-shadow 0.2s, transform 0.2s;
+  cursor: default;
 
   &:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
+    transform: translateY(-2px);
+
+    .productCard__image img {
+      transform: scale(1.04);
+    }
+
+    .productCard__overlay {
+      opacity: 1;
+    }
+
+    .productCard__arrow {
+      opacity: 1;
+    }
   }
 }
 
+// ── Image wrap (badges + image + overlay + dots) ──────────────────────────────
+
+.productCard__imageWrap {
+  position: relative;
+}
+
 .productCard__image {
+  position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -163,8 +186,146 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.3s ease;
   }
 }
+
+.productCard__imagePlaceholder {
+  width: 100%;
+  height: 100%;
+  background: var(--background-dark);
+}
+
+// ── Badges ────────────────────────────────────────────────────────────────────
+
+.productCard__badges {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  z-index: 2;
+}
+
+.productCard__badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+
+  &--sale {
+    background: var(--event-primary, var(--color-primary));
+    color: #fff;
+  }
+
+  &--soldOut {
+    background: #ef4444;
+    color: #fff;
+  }
+
+  &--limited {
+    background: #f59e0b;
+    color: #fff;
+  }
+}
+
+// ── Hover overlay ─────────────────────────────────────────────────────────────
+
+.productCard__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 1;
+}
+
+.productCard__overlayBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--foreground-dark);
+  border: none;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: #fff;
+  }
+}
+
+// ── Carousel arrows ───────────────────────────────────────────────────────────
+
+.productCard__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--foreground-dark);
+  border: none;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.15s;
+
+  &:hover {
+    background: #fff;
+  }
+
+  &--prev {
+    left: 0.5rem;
+  }
+
+  &--next {
+    right: 0.5rem;
+  }
+}
+
+// ── Dot indicators ────────────────────────────────────────────────────────────
+
+.productCard__dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0 0.2rem;
+}
+
+.productCard__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--border);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+
+  &--active {
+    background: var(--color-primary);
+    transform: scale(1.25);
+  }
+}
+
+// ── Card body ─────────────────────────────────────────────────────────────────
 
 .productCard__body {
   display: flex;
@@ -192,6 +353,14 @@
   overflow: hidden;
 }
 
+.productCard__descFull {
+  font-size: 0.9rem;
+  color: var(--foreground-light);
+  margin: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
 .productCard__price {
   display: flex;
   align-items: baseline;
@@ -215,6 +384,63 @@
   font-weight: 700;
 }
 
+// ── Card actions (two-button row) ─────────────────────────────────────────────
+
+.productCard__actions {
+  display: flex;
+  border-top: 1px solid var(--border);
+}
+
+.viewDetailsBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  padding: 0.6rem 0.875rem;
+  background: transparent;
+  color: var(--foreground-light);
+  border: none;
+  border-right: 1px solid var(--border);
+  border-radius: 0 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--color-primary);
+    background: var(--background);
+  }
+}
+
+.quickAddBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex: 1;
+  padding: 0.6rem 1rem;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 0 0 0.5rem 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
 // ── Variant select ────────────────────────────────────────────────────────────
 
 .variantSelect {
@@ -233,29 +459,146 @@
   }
 }
 
-// ── Add-to-cart button ────────────────────────────────────────────────────────
+// ── Product detail drawer ─────────────────────────────────────────────────────
 
-.addToCartBtn {
+.drawerBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+
+  @media (min-width: 640px) {
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.drawerPanel {
+  position: relative;
+  background: var(--background-light);
+  border-radius: 1rem 1rem 0 0;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  animation: slideUp 0.22s ease;
+
+  @media (min-width: 640px) {
+    border-radius: 0.75rem;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    animation: fadeIn 0.18s ease;
+  }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.drawerClose {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  color: var(--foreground-light);
+  font-size: 0.9rem;
+  cursor: pointer;
+  z-index: 1;
+  transition: color 0.15s, border-color 0.15s;
+
+  &:hover {
+    color: var(--foreground-dark);
+    border-color: var(--foreground-light);
+  }
+}
+
+.drawerImageWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--background-dark);
+  border-radius: 1rem 1rem 0 0;
+
+  @media (min-width: 640px) {
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+}
+
+.drawerImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.drawerDots {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.drawerContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.drawerTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--foreground-dark);
+  margin: 0;
+  padding-right: 2rem;
+}
+
+.drawerAddToCartBtn {
   display: block;
   width: 100%;
-  padding: 0.65rem 1rem;
+  padding: 0.8rem 1rem;
   background: var(--color-primary);
   color: #fff;
   border: none;
-  border-radius: 0 0 0.5rem 0.5rem;
-  font-size: 0.9rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: opacity 0.15s;
+  margin-top: 0.25rem;
 
   &:hover:not(:disabled) {
     opacity: 0.88;
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.45;
     cursor: not-allowed;
   }
+}
+
+// Keep legacy addToCartBtn name so other components referencing it don't break
+.addToCartBtn {
+  @extend .drawerAddToCartBtn;
 }
 
 // ── Cart drawer backdrop ──────────────────────────────────────────────────────
