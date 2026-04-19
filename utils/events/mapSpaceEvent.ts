@@ -54,6 +54,20 @@ function getExtendedField<T>(event: GqlSpaceEvent, field: string): T | undefined
 }
 
 /**
+ * Parse shopDataJson scalar — a JSON string the Lambda embeds on SpaceEvent.
+ * Bypasses type-level auth issues on ShopCampaign/Product types.
+ */
+function parseShopDataJson(json: string | undefined): { shopCampaigns?: ShopCampaign[]; shopProducts?: Product[] } {
+  if (!json) return {};
+  try {
+    const parsed = JSON.parse(json) as { campaigns?: ShopCampaign[]; products?: Product[] };
+    return { shopCampaigns: parsed.campaigns, shopProducts: parsed.products };
+  } catch {
+    return {};
+  }
+}
+
+/**
  * Map backend EventTicketType[] to frontend TicketTier[].
  * The backend ticket type is simpler; we fill in display fields with defaults.
  */
@@ -119,8 +133,7 @@ export function mapSpaceEventToEventData(event: GqlSpaceEvent): EventData {
     importantInfo: getExtendedField<ImportantInfo[]>(event, "importantInfo") ?? [],
     shopItems: getExtendedField<ShopItem[]>(event, "shopItems") ?? [],
     shopCampaignIds: getExtendedField<string[]>(event, "shopCampaignIds"),
-    shopCampaigns: getExtendedField<ShopCampaign[]>(event, "shopCampaigns"),
-    shopProducts: getExtendedField<Product[]>(event, "shopProducts"),
+    ...parseShopDataJson(getExtendedField<string>(event, "shopDataJson")),
     spaceId: getExtendedField<string>(event, "spaceId"),
 
     // --- Tickets ---

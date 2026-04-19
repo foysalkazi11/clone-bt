@@ -52,6 +52,7 @@ export const SPACE_EVENT_FRAGMENT = gql`
     slug
     configJson
     shopCampaignIds
+    shopDataJson
     attendeeCount
     totalDonations
     tickets {
