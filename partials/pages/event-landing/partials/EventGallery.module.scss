@@ -351,9 +351,10 @@
 
   &__image {
     display: block;
-    height: calc(100vh - 160px);
     width: auto;
+    height: auto;
     max-width: 100%;
+    max-height: calc(100vh - 160px);
     border-radius: 6px;
     animation: fadeIn 0.25s ease;
     user-select: none;
@@ -368,7 +369,7 @@
     }
 
     @include respond(sm) {
-      height: calc(100vh - 120px);
+      max-height: calc(100vh - 120px);
 
       &:is(iframe, video) {
         max-height: calc(100vh - 120px);
