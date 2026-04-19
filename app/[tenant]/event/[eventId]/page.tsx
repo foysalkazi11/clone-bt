@@ -67,29 +67,43 @@ interface EventPageProps {
 
 /** Fetch event data from GraphQL — shared by page and generateMetadata */
 async function fetchEvent(eventId: string): Promise<EventData | null> {
-  // 1. Try GraphQL with public API_KEY client (no auth required)
+  // errorPolicy: 'all' returns partial data even when new schema fields are missing
+  // (e.g. dev AppSync lacking shopDataJson). Prevents the whole page from 404-ing
+  // due to a field that only affects the shop section.
   try {
     const client = getPublicClient();
 
     if (isObjectId(eventId)) {
-      const { data } = await client.query({
+      const { data, errors } = await client.query({
         query: GET_SPACE_EVENT_GLOBAL,
         variables: { spaceEventId: eventId },
+        errorPolicy: "all",
       });
+      if (errors?.length) {
+        console.warn("[EventPage] Partial GraphQL errors (event still loaded):", errors.map((e) => e.message));
+      }
       if (data?.getASpaceEventGlobal) {
         return mapSpaceEventToEventData(data.getASpaceEventGlobal);
       }
     } else {
-      const { data } = await client.query({
+      const { data, errors } = await client.query({
         query: GET_SPACE_EVENT_BY_SLUG_GLOBAL,
         variables: { spaceSlug: eventId },
+        errorPolicy: "all",
       });
+      if (errors?.length) {
+        console.warn("[EventPage] Partial GraphQL errors (event still loaded):", errors.map((e) => e.message));
+      }
       if (data?.getSpaceEventBySlugGlobal) {
         return mapSpaceEventToEventData(data.getSpaceEventBySlugGlobal);
       }
     }
   } catch (err) {
-    console.warn("Event GraphQL fetch failed:", (err as Error).message);
+    const e = err as Error & { graphQLErrors?: unknown[]; networkError?: unknown };
+    console.error("[EventPage] GraphQL fetch failed:", e.message, {
+      graphQLErrors: e.graphQLErrors,
+      networkError: e.networkError,
+    });
   }
 
   return null;

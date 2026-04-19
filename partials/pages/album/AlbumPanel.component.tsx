@@ -34,6 +34,7 @@ import { albumViewerStore } from './albumViewerStore';
 import PhotoUploader from './PhotoUploader.component';
 import GalleryCard from './GalleryCard.component';
 import GalleryCreateDialog from './GalleryCreateDialog.component';
+import MediaRenderer from './MediaRenderer.component';
 import styles from './AlbumPanel.module.scss';
 
 type AlbumTab = 'photos' | 'galleries';
@@ -80,7 +81,7 @@ const PhotoEditPanel = ({ photo, saving, onSave, onClose }: PhotoEditPanelProps)
 
       {/* Thumbnail */}
       <div className={styles.editPanel__thumb}>
-        <img src={photo.url} alt={caption || ''} />
+        <MediaRenderer photo={photo} alt={caption || ''} thumbnailMode />
       </div>
 
       {/* Form */}
@@ -198,11 +199,11 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
           {activeIndex + 1} / {total}
         </span>
 
-        <img
+        <MediaRenderer
           key={photo._id}
-          src={photo.url}
-          alt={photo.caption ?? `Photo ${activeIndex + 1}`}
+          photo={photo}
           className={styles.lightbox__image}
+          alt={photo.caption ?? `Photo ${activeIndex + 1}`}
           draggable={false}
         />
 
@@ -573,7 +574,7 @@ const AlbumPanel = (): React.ReactElement | null => {
                       aria-label={photo.caption ?? 'View photo'}
                       aria-pressed={selectedPhotoId === photo._id}
                     >
-                      <img src={photo.url} alt={photo.caption ?? ''} loading="lazy" />
+                      <MediaRenderer photo={photo} alt={photo.caption ?? ''} thumbnailMode />
                     </button>
 
                     {isAdmin && (

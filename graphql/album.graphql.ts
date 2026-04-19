@@ -15,6 +15,8 @@ export const GET_SPACE_ALBUM = gql(`
         tenantId
         url
         blurhash
+        mediaType
+        videoLinkUrl
         caption
         uploadedBy
         uploadedAt
@@ -42,6 +44,8 @@ export const GET_SPACE_GALLERIES = gql(`
         tenantId
         url
         blurhash
+        mediaType
+        videoLinkUrl
         caption
         uploadedBy
         uploadedAt
@@ -71,6 +75,8 @@ export const GET_GALLERY = gql(`
         tenantId
         url
         blurhash
+        mediaType
+        videoLinkUrl
         caption
         uploadedBy
         uploadedAt
@@ -206,6 +212,8 @@ export const CREATE_GALLERY = gql(`
         tenantId
         url
         blurhash
+        mediaType
+        videoLinkUrl
         caption
         uploadedBy
         uploadedAt
@@ -237,6 +245,8 @@ export const UPDATE_GALLERY = gql(`
         tenantId
         url
         blurhash
+        mediaType
+        videoLinkUrl
         caption
         uploadedBy
         uploadedAt

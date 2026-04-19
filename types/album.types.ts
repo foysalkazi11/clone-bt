@@ -1,4 +1,5 @@
 export type PhotoStatus = 'active' | 'deleted';
+export type PhotoMediaType = 'photo' | 'video';
 export type GalleryTransition = 'fade' | 'slide' | 'none';
 export type AlbumBrowserLayout = 'grid' | 'masonry'; // carousel not valid for album browser (Mode 1)
 export type GalleryLayout = 'grid' | 'masonry' | 'carousel'; // carousel valid for deployments only
@@ -8,8 +9,10 @@ export interface Photo {
   _id: string;
   spaceId: string;
   tenantId: string;
-  url: string;        // result.image from uploadImageByPath()
-  blurhash?: string;  // result.blurhash_code from uploadImageByPath()
+  url: string;          // S3 URL for photos; thumbnail/poster URL for videos
+  blurhash?: string;    // result.blurhash_code from uploadImageByPath()
+  mediaType?: PhotoMediaType; // defaults to 'photo' if absent
+  videoLinkUrl?: string;      // YouTube or Google Drive share URL for linked videos
   caption?: string;
   description?: string; // longer text — awaiting backend updatePhoto mutation
   tags?: string[];      // label chips — awaiting backend updatePhoto mutation
@@ -31,7 +34,8 @@ export interface GalleryDeployment {
 export interface GalleryLandingPageConfig {
   position: 'before' | 'after';
   relativeTo: string;    // section id the gallery is positioned relative to (e.g. 'schedule', 'tickets')
-  subtitle?: string;     // optional subtitle shown below the gallery title on the landing page
+  displayTitle?: string; // overrides gallery.name as the public heading on the landing page
+  subtitle?: string;     // optional tagline shown below the heading
   autoplay: boolean;
   transition: GalleryTransition;
   speed: number;         // ms between slides (carousel) or between batch rotations (grid/masonry)

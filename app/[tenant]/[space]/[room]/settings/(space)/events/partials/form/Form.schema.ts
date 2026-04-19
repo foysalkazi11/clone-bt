@@ -193,6 +193,7 @@ export const eventSchema = z.object({
   // Tab 4: Landing Page — Photo Gallery section
   galleryEnabled: z.boolean(),
   galleryId: z.string(),
+  galleryDisplayTitle: z.string(),
   gallerySubtitle: z.string(),
   galleryPosition: z.enum(["before", "after"]),
   galleryRelativeTo: z.enum(["hero", "content"]),
@@ -264,6 +265,7 @@ export const eventDefault: TEvent = {
   // Tab 4: Landing Page — Photo Gallery section
   galleryEnabled: false,
   galleryId: "",
+  galleryDisplayTitle: "",
   gallerySubtitle: "",
   galleryPosition: "after" as const,
   galleryRelativeTo: "hero" as const,

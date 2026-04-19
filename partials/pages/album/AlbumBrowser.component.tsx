@@ -1,7 +1,10 @@
 'use client';
 import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlay } from '@fortawesome/pro-regular-svg-icons';
 import type { Photo } from 'types/album.types';
 import type { AlbumBrowserLayout } from 'types/album.types';
+import MediaRenderer from './MediaRenderer.component';
 import styles from './AlbumBrowser.module.scss';
 
 interface AlbumBrowserProps {
@@ -50,15 +53,20 @@ const AlbumBrowser = ({
           type="button"
           className={styles.thumbnail}
           onClick={() => onPhotoClick(index)}
-          aria-label={photo.caption ?? `Photo ${index + 1}`}
+          aria-label={photo.caption ?? (photo.mediaType === 'video' ? `Video ${index + 1}` : `Photo ${index + 1}`)}
           role="listitem"
         >
-          <img
-            src={photo.url}
-            alt={photo.caption ?? `Photo ${index + 1}`}
+          <MediaRenderer
+            photo={photo}
             className={styles.thumbnail__img}
-            loading="lazy"
+            alt={photo.caption ?? `Photo ${index + 1}`}
+            thumbnailMode
           />
+          {photo.mediaType === 'video' && (
+            <div className={styles.thumbnail__play} aria-hidden="true">
+              <FontAwesomeIcon icon={faPlay} />
+            </div>
+          )}
           {photo.caption && (
             <div className={styles.thumbnail__overlay}>
               <span className={styles.thumbnail__caption}>{photo.caption}</span>

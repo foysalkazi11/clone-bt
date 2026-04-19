@@ -3,6 +3,8 @@ import { useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_SPACE_ALBUM, ADD_PHOTOS_TO_ALBUM, DELETE_PHOTO, UPDATE_PHOTO } from '@graphql/album.graphql';
 import { uploadImageByPath } from 'utils/image/uploadImage';
+import { uploadFile } from 'utils/image/uploadFile';
+import { getYoutubeThumbnailUrl } from 'utils/media/videoEmbed';
 import type { SpaceAlbum, Photo } from 'types/album.types';
 
 // ─── useSpaceAlbum ────────────────────────────────────────────────────────────
@@ -51,28 +53,37 @@ export const useAddPhotos = (): {
     uploadedBy,
     files,
   }: AddPhotosArgs): Promise<Photo[]> => {
-    // Step 1: upload all files to S3 via existing utility.
-    // Each file gets a unique path — batch timestamp + index prevents S3 key collisions
-    // when multiple files are uploaded in the same call.
     const batchTs = Date.now();
-    const uploadResults = await Promise.all(
-      files.map((file, index) =>
-        uploadImageByPath(file, `albums/${spaceId}/${batchTs}-${index}`),
-      ),
-    );
+    const imageFiles = files.filter((f) => f.type.startsWith('image/'));
+    const videoFiles = files.filter((f) => f.type.startsWith('video/'));
 
-    // Step 2: map upload results → PhotoInput shape for the mutation
-    // uploadImageByPath returns response.data; the actual URL is nested at result.data.image
-    const photos = uploadResults.map((result) => ({
-      url: (result?.data?.image ?? result?.image) as string,
-      blurhash: (result?.data?.blurhash_code ?? result?.blurhash_code) as string | undefined,
-      caption: undefined,
-      uploadedBy,
-    }));
+    const photoInputs: Record<string, unknown>[] = [];
 
-    // Step 3: persist to MongoDB via AppSync resolver
+    if (imageFiles.length > 0) {
+      const results = await Promise.all(
+        imageFiles.map((file, i) =>
+          uploadImageByPath(file, `albums/${spaceId}/${batchTs}-${i}`),
+        ),
+      );
+      for (const result of results) {
+        photoInputs.push({
+          url: (result?.data?.image ?? result?.image) as string,
+          blurhash: (result?.data?.blurhash_code ?? result?.blurhash_code) as string | undefined,
+          mediaType: 'photo',
+          uploadedBy,
+        });
+      }
+    }
+
+    if (videoFiles.length > 0) {
+      const results = await Promise.all(videoFiles.map((file) => uploadFile({ file })));
+      for (const result of results) {
+        photoInputs.push({ url: result.url, mediaType: 'video', uploadedBy });
+      }
+    }
+
     const { data } = await addPhotosToAlbum({
-      variables: { spaceId, tenantId, photos },
+      variables: { spaceId, tenantId, photos: photoInputs },
     });
 
     return (data?.addPhotosToAlbum ?? []) as Photo[];
@@ -95,6 +106,50 @@ export const useDeletePhoto = (): {
   }, [deletePhotoMutation]);
 
   return { deletePhoto, loading };
+};
+
+// ─── useAddVideoLink ──────────────────────────────────────────────────────────
+// Adds a YouTube or Google Drive linked video to the album without any file upload.
+
+interface AddVideoLinkArgs {
+  spaceId: string;
+  tenantId: string;
+  uploadedBy: string;
+  videoUrl: string;
+  caption?: string;
+}
+
+export const useAddVideoLink = (): {
+  addVideoLink: (args: AddVideoLinkArgs) => Promise<Photo | null>;
+  loading: boolean;
+} => {
+  const [addPhotosToAlbum, { loading }] = useMutation(ADD_PHOTOS_TO_ALBUM);
+
+  const addVideoLink = useCallback(async ({
+    spaceId,
+    tenantId,
+    uploadedBy,
+    videoUrl,
+    caption,
+  }: AddVideoLinkArgs): Promise<Photo | null> => {
+    const thumbnailUrl = getYoutubeThumbnailUrl(videoUrl) ?? '';
+    const { data } = await addPhotosToAlbum({
+      variables: {
+        spaceId,
+        tenantId,
+        photos: [{
+          url: thumbnailUrl,
+          mediaType: 'video',
+          videoLinkUrl: videoUrl,
+          caption: caption || undefined,
+          uploadedBy,
+        }],
+      },
+    });
+    return ((data?.addPhotosToAlbum ?? []) as Photo[])[0] ?? null;
+  }, [addPhotosToAlbum]);
+
+  return { addVideoLink, loading };
 };
 
 // ─── useUpdatePhoto ───────────────────────────────────────────────────────────
