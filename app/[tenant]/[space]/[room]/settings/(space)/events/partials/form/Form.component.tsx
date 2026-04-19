@@ -158,6 +158,7 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     const g = config.gallery;
     values.galleryEnabled = true;
     values.galleryId = g.galleryId;
+    values.galleryDisplayTitle = g.displayTitle ?? "";
     values.gallerySubtitle = g.subtitle ?? "";
     values.galleryPosition = g.position;
     values.galleryRelativeTo = g.relativeTo as "hero" | "content";
@@ -282,6 +283,7 @@ export function formValuesToConfig(values: TEvent, tenantId?: string): EventLand
       ? {
           gallery: {
             galleryId: values.galleryId,
+            displayTitle: values.galleryDisplayTitle || undefined,
             subtitle: values.gallerySubtitle || undefined,
             position: values.galleryPosition,
             relativeTo: values.galleryRelativeTo,
@@ -520,7 +522,8 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
       if (savedEventId) {
         // Track the ID so subsequent saves edit this event instead of creating a new one
         savedEventIdRef.current = savedEventId;
-        saveEventConfig(savedEventId, config);
+        // Backend is now authoritative — clear local draft so public page reads from server
+        deleteEventConfig(savedEventId);
       }
 
       // Prevent stale overrides (legacy key can collide across multiple events per space)
@@ -550,6 +553,9 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
   const activeLabel =
     TAB_LABELS[TAB_IDS.indexOf(tabValue as (typeof TAB_IDS)[number])] || "Details";
 
+  const { isDirty } = methods.formState;
+  const hasDraft = isDirty && !!draftEventId;
+
   return (
     <FormProvider {...methods}>
       <Actionbar title={title}>
@@ -569,6 +575,17 @@ const EventForm = ({ hideForm, event, mode = "edit", duplicateSource, duplicateF
         />
         <IconButton variant="outline" icon={faTimes} onClick={hideForm} />
       </Actionbar>
+      {hasDraft && (
+        <div style={{
+          background: "#fef3c7",
+          borderBottom: "1px solid #f59e0b",
+          padding: "0.5rem 1.25rem",
+          fontSize: "0.8125rem",
+          color: "#92400e",
+        }}>
+          Unsaved draft — only visible to you. Save to publish changes to the event page.
+        </div>
+      )}
       <TabMenu
         fluid
         className="mt-5 ml-5 mr-5"
