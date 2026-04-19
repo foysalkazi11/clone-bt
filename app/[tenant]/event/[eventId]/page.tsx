@@ -89,7 +89,11 @@ async function fetchEvent(eventId: string): Promise<EventData | null> {
       }
     }
   } catch (err) {
-    console.warn("Event GraphQL fetch failed:", (err as Error).message);
+    const e = err as Error & { graphQLErrors?: unknown[]; networkError?: unknown };
+    console.error("[EventPage] GraphQL fetch failed:", e.message, {
+      graphQLErrors: e.graphQLErrors,
+      networkError: e.networkError,
+    });
   }
 
   return null;
