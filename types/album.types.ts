@@ -31,9 +31,11 @@ export interface GalleryDeployment {
 export interface GalleryLandingPageConfig {
   position: 'before' | 'after';
   relativeTo: string;    // section id the gallery is positioned relative to (e.g. 'schedule', 'tickets')
+  subtitle?: string;     // optional subtitle shown below the gallery title on the landing page
   autoplay: boolean;
   transition: GalleryTransition;
-  speed: number;         // ms between slides when autoplay is true
+  speed: number;         // ms between slides (carousel) or between batch rotations (grid/masonry)
+  batchSize: number;     // photos shown per batch in grid/masonry autoplay
   layout: GalleryLayout;
 }
 

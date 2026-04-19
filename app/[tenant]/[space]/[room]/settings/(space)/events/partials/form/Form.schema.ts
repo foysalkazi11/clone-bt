@@ -193,11 +193,13 @@ export const eventSchema = z.object({
   // Tab 4: Landing Page — Photo Gallery section
   galleryEnabled: z.boolean(),
   galleryId: z.string(),
+  gallerySubtitle: z.string(),
   galleryPosition: z.enum(["before", "after"]),
   galleryRelativeTo: z.enum(["hero", "content"]),
   galleryLayout: z.enum(["grid", "masonry", "carousel"]),
   galleryAutoplay: z.boolean(),
   gallerySpeed: z.coerce.number(),
+  galleryBatchSize: z.coerce.number().min(1).max(24),
   galleryTransition: z.enum(["fade", "slide", "none"]),
 
   // Tab 5: Registration & Access
@@ -262,11 +264,13 @@ export const eventDefault: TEvent = {
   // Tab 4: Landing Page — Photo Gallery section
   galleryEnabled: false,
   galleryId: "",
+  gallerySubtitle: "",
   galleryPosition: "after" as const,
   galleryRelativeTo: "hero" as const,
   galleryLayout: "grid" as const,
   galleryAutoplay: false,
-  gallerySpeed: 4000,
+  gallerySpeed: 5000,
+  galleryBatchSize: 6,
   galleryTransition: "fade" as const,
 
   // Tab 5: Registration & Access

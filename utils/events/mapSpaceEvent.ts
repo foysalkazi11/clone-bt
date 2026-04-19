@@ -26,6 +26,7 @@ import type {
   EventLocation,
   TabAccessConfig,
 } from "data/events/types";
+import type { ShopCampaign, Product } from "types/product.types";
 import type { SpaceEvent as GqlSpaceEvent } from "@type/graphql";
 import { applyConfigToEvent, type EventLandingConfig } from "utils/eventConfig";
 
@@ -118,6 +119,9 @@ export function mapSpaceEventToEventData(event: GqlSpaceEvent): EventData {
     importantInfo: getExtendedField<ImportantInfo[]>(event, "importantInfo") ?? [],
     shopItems: getExtendedField<ShopItem[]>(event, "shopItems") ?? [],
     shopCampaignIds: getExtendedField<string[]>(event, "shopCampaignIds"),
+    // Pre-fetched by getSpaceEventGlobal via API_KEY — undefined until backend adds these fields
+    shopCampaigns: getExtendedField<ShopCampaign[]>(event, "shopCampaigns"),
+    shopProducts: getExtendedField<Product[]>(event, "shopProducts"),
     spaceId: getExtendedField<string>(event, "spaceId"),
 
     // --- Tickets ---

@@ -34,11 +34,10 @@ function resolveConfig(baseEvent: EventData): EventLandingConfig | null {
  * Polls every 2s for same-tab changes from settings pages.
  */
 export function useEventConfig(baseEvent: EventData): EventData {
-  // Apply config eagerly on first render (client-side only)
-  const [event, setEvent] = useState<EventData>(() => {
-    const config = resolveConfig(baseEvent);
-    return config ? applyConfigToEvent(baseEvent, config) : baseEvent;
-  });
+  // Always initialize with server value — prevents hydration mismatch.
+  // localStorage is client-only; reading it in the useState initializer
+  // produces different initial state on server vs client → crash.
+  const [event, setEvent] = useState<EventData>(baseEvent);
 
   const refresh = useCallback(() => {
     const config = resolveConfig(baseEvent);

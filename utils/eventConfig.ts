@@ -336,6 +336,7 @@ export function applyConfigToEvent(
     if (m.contactEmail) merged.contactEmail = m.contactEmail;
     if (m.contactPhone) merged.contactPhone = m.contactPhone;
     if (m.shopSubtitle !== undefined) merged.shopSubtitle = m.shopSubtitle;
+    if (m.shopCampaignIds && m.shopCampaignIds.length > 0) merged.shopCampaignIds = m.shopCampaignIds;
   }
 
   // Monetize overrides

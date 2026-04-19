@@ -8,7 +8,7 @@ import BigTopaCheckout from "partials/organism/BigTopaCheckout/BigTopaCheckout.c
 import { useCart } from "hooks/api/useCart";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCartShopping } from "@fortawesome/pro-solid-svg-icons";
-import type { ShopCampaign } from "types/product.types";
+import type { ShopCampaign, Product } from "types/product.types";
 import styles from "partials/pages/shop/shop.module.scss";
 
 interface EventShopProps {
@@ -16,14 +16,31 @@ interface EventShopProps {
   shopCampaignIds: string[];
   shopSubtitle?: string;
   tenantId?: string;
+  /** Pre-fetched server-side via API_KEY — skips client GraphQL queries when provided */
+  campaigns?: ShopCampaign[];
+  /** Pre-fetched server-side via API_KEY — skips client GraphQL queries when provided */
+  products?: Product[];
 }
 
-const EventShop = ({ spaceId, shopCampaignIds, shopSubtitle }: EventShopProps): React.ReactElement => {
-  const { campaigns: allCampaigns, loading: loadingCampaigns } = useSpaceCampaigns(spaceId);
-  const { products: allProducts, loading: loadingProducts } = useSpaceProducts(spaceId);
+const EventShop = ({
+  spaceId,
+  shopCampaignIds,
+  shopSubtitle,
+  campaigns: prefetchedCampaigns,
+  products: prefetchedProducts,
+}: EventShopProps): React.ReactElement => {
+  // Only fetch client-side when backend hasn't pre-fetched (auth gap fallback for authenticated users)
+  const skip = !!prefetchedCampaigns && !!prefetchedProducts;
+  const { campaigns: fetchedCampaigns, loading: loadingCampaigns } = useSpaceCampaigns(skip ? "" : spaceId);
+  const { products: fetchedProducts, loading: loadingProducts } = useSpaceProducts(skip ? "" : spaceId);
+
   const { itemCount } = useCart();
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  const allCampaigns = prefetchedCampaigns ?? fetchedCampaigns;
+  const allProducts = prefetchedProducts ?? fetchedProducts;
+  const loading = skip ? false : loadingCampaigns || loadingProducts;
 
   // Filter to only the campaigns selected for this event
   const campaigns: ShopCampaign[] = allCampaigns.filter((c) =>
@@ -37,8 +54,6 @@ const EventShop = ({ spaceId, shopCampaignIds, shopSubtitle }: EventShopProps): 
   const products = allProducts.filter(
     (p) => p.status === "ACTIVE" && campaignProductIds.has(p._id),
   );
-
-  const loading = loadingCampaigns || loadingProducts;
 
   return (
     <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "2rem 1.5rem" }}>

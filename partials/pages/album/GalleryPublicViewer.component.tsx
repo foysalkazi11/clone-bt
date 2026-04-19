@@ -96,27 +96,29 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
           </div>
         )}
 
-        {total > 1 && (
-          <>
-            <button
-              type="button"
-              className={`${styles.lightbox__arrow} ${styles['lightbox__arrow--prev']}`}
-              onClick={prev}
-              aria-label="Previous photo"
-            >
-              <FontAwesomeIcon icon={faChevronLeft} />
-            </button>
-            <button
-              type="button"
-              className={`${styles.lightbox__arrow} ${styles['lightbox__arrow--next']}`}
-              onClick={next}
-              aria-label="Next photo"
-            >
-              <FontAwesomeIcon icon={faChevronRight} />
-            </button>
-          </>
-        )}
       </div>
+
+      {/* Arrows outside the content box — position never depends on image size */}
+      {total > 1 && (
+        <>
+          <button
+            type="button"
+            className={`${styles.lightbox__arrow} ${styles['lightbox__arrow--prev']}`}
+            onClick={(e) => { e.stopPropagation(); prev(); }}
+            aria-label="Previous photo"
+          >
+            <FontAwesomeIcon icon={faChevronLeft} />
+          </button>
+          <button
+            type="button"
+            className={`${styles.lightbox__arrow} ${styles['lightbox__arrow--next']}`}
+            onClick={(e) => { e.stopPropagation(); next(); }}
+            aria-label="Next photo"
+          >
+            <FontAwesomeIcon icon={faChevronRight} />
+          </button>
+        </>
+      )}
     </div>
   );
 };
@@ -125,13 +127,22 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
 
 interface GalleryPublicViewerProps {
   galleryId: string;
+  autoplay?: boolean;
+  batchSize?: number;   // photos shown per batch (grid/masonry rotation)
+  intervalMs?: number;  // rotation interval in ms
 }
 
-const GalleryPublicViewer = ({ galleryId }: GalleryPublicViewerProps): React.ReactElement => {
+const GalleryPublicViewer = ({
+  galleryId,
+  autoplay = false,
+  batchSize = 6,
+  intervalMs = 5000,
+}: GalleryPublicViewerProps): React.ReactElement => {
   const { gallery, loading } = useGallery(galleryId);
   const { recordGalleryView } = useRecordGalleryView();
   const searchParams = useSearchParams();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [batchIndex, setBatchIndex] = useState(0);
 
   // Fire attribution once when gallery loads (non-blocking, swallows errors)
   useEffect(() => {
@@ -143,6 +154,23 @@ const GalleryPublicViewer = ({ galleryId }: GalleryPublicViewerProps): React.Rea
   }, [gallery?._id]);
 
   const photos = gallery?.photos ?? [];
+  const totalBatches = Math.ceil(photos.length / batchSize);
+
+  // Batch rotation — cycles through batchSize groups continuously
+  useEffect(() => {
+    if (!autoplay || totalBatches <= 1) return;
+    const id = setInterval(() => {
+      setBatchIndex((prev) => (prev + 1) % totalBatches);
+    }, intervalMs);
+    return () => clearInterval(id);
+  }, [autoplay, totalBatches, intervalMs]);
+
+  // Reset batch on new gallery load
+  useEffect(() => { setBatchIndex(0); }, [galleryId]);
+
+  const visiblePhotos = autoplay && totalBatches > 1
+    ? photos.slice(batchIndex * batchSize, (batchIndex + 1) * batchSize)
+    : photos;
 
   // Loading skeleton
   if (loading) {
@@ -195,14 +223,19 @@ const GalleryPublicViewer = ({ galleryId }: GalleryPublicViewerProps): React.Rea
           <p className={styles.empty__text}>No photos yet</p>
         </div>
       ) : (
-        <div className={styles.grid} role="list" aria-label={`${photos.length} photos`}>
-          {photos.map((photo, index) => (
+        <div
+          key={batchIndex}
+          className={`${styles.grid} ${autoplay ? styles['grid--batch'] : ''}`}
+          role="list"
+          aria-label={`${photos.length} photos`}
+        >
+          {visiblePhotos.map((photo, index) => (
             <button
               key={photo._id}
               type="button"
               role="listitem"
               className={styles.grid__item}
-              onClick={() => setLightboxIndex(index)}
+              onClick={() => setLightboxIndex(batchIndex * batchSize + index)}
               aria-label={photo.caption ?? `View photo ${index + 1}`}
             >
               <img
@@ -231,7 +264,22 @@ const GalleryPublicViewer = ({ galleryId }: GalleryPublicViewerProps): React.Rea
         </div>
       )}
 
-      {/* ── Lightbox ───────────────────────────────────────────────────────── */}
+      {/* ── Batch indicator dots ────────────────────────────────────────────── */}
+      {autoplay && totalBatches > 1 && (
+        <div className={styles.batchDots} aria-label={`Batch ${batchIndex + 1} of ${totalBatches}`}>
+          {Array.from({ length: totalBatches }).map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              className={`${styles.batchDots__dot} ${i === batchIndex ? styles['batchDots__dot--active'] : ''}`}
+              onClick={() => setBatchIndex(i)}
+              aria-label={`Go to batch ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* ── Lightbox — always uses full photos array ────────────────────────── */}
       {lightboxIndex !== null &&
         createPortal(
           <Lightbox

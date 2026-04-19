@@ -240,6 +240,8 @@ const EventLandingPage = ({ event: baseEvent, isFacilitator = false }: EventLand
             shopCampaignIds={liveEvent.shopCampaignIds!}
             shopSubtitle={liveEvent.shopSubtitle}
             tenantId={liveEvent.tenantId}
+            campaigns={liveEvent.shopCampaigns}
+            products={liveEvent.shopProducts}
           />
         )}
 
