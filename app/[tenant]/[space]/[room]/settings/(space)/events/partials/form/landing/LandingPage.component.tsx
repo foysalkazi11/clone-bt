@@ -35,6 +35,7 @@ const LandingPage = ({ active }: LandingPageProps) => {
   const galleryId = watch("galleryId");
   const galleryLayout = watch("galleryLayout");
   const galleryAutoplay = watch("galleryAutoplay");
+  const galleryBatchSize = watch("galleryBatchSize");
   const galleryRelativeTo = watch("galleryRelativeTo");
 
   const {
@@ -398,6 +399,18 @@ const LandingPage = ({ active }: LandingPageProps) => {
                 )}
               </div>
 
+              {/* Subtitle */}
+              <div className={styles.galleryConfig__field}>
+                <Textfield
+                  label="Gallery Subtitle"
+                  name="gallerySubtitle"
+                  className="mb-2"
+                />
+                <p className={styles.section__hint}>
+                  Optional tagline shown below the gallery title (e.g. &quot;Browse our family memories&quot;)
+                </p>
+              </div>
+
               {/* Position */}
               <div className={styles.galleryConfig__field}>
                 <label className={styles.section__label}>Position</label>
@@ -431,19 +444,67 @@ const LandingPage = ({ active }: LandingPageProps) => {
                 </div>
               </div>
 
-              {/* Autoplay */}
+              {/* Autoplay toggle — always shown */}
               <label className={styles.section__toggle}>
                 <input
                   type="checkbox"
                   checked={galleryAutoplay}
                   onChange={(e) => setValue("galleryAutoplay", e.target.checked)}
                 />
-                <span>Autoplay (cycles photos automatically)</span>
+                <span>
+                  {galleryLayout === 'carousel'
+                    ? 'Autoplay (slides through photos)'
+                    : 'Autoplay (rotates visible photos in batches)'}
+                </span>
               </label>
 
-              {galleryAutoplay && (
+              {/* Grid / Masonry autoplay: batch size + rotation interval */}
+              {galleryLayout !== 'carousel' && galleryAutoplay && (
                 <div className={styles.galleryConfig__autoplayFields}>
-                  {/* Speed */}
+                  <div className={styles.galleryConfig__field}>
+                    <label className={styles.section__label}>
+                      Photos per batch: {galleryBatchSize}
+                    </label>
+                    <input
+                      type="range"
+                      min={3}
+                      max={12}
+                      step={3}
+                      value={galleryBatchSize}
+                      onChange={(e) => setValue("galleryBatchSize", Number(e.target.value))}
+                      className={styles.galleryConfig__range}
+                      aria-label="Photos shown per batch"
+                    />
+                    <div className={styles.galleryConfig__rangeLabels}>
+                      <span>3</span>
+                      <span>12</span>
+                    </div>
+                  </div>
+                  <div className={styles.galleryConfig__field}>
+                    <label className={styles.section__label}>
+                      Rotation interval: {watch("gallerySpeed") / 1000}s
+                    </label>
+                    <input
+                      type="range"
+                      min={3000}
+                      max={15000}
+                      step={1000}
+                      value={watch("gallerySpeed")}
+                      onChange={(e) => setValue("gallerySpeed", Number(e.target.value))}
+                      className={styles.galleryConfig__range}
+                      aria-label="Batch rotation interval in milliseconds"
+                    />
+                    <div className={styles.galleryConfig__rangeLabels}>
+                      <span>3s</span>
+                      <span>15s</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Carousel autoplay: slide speed + transition */}
+              {galleryLayout === 'carousel' && galleryAutoplay && (
+                <div className={styles.galleryConfig__autoplayFields}>
                   <div className={styles.galleryConfig__field}>
                     <label className={styles.section__label}>
                       Slide speed: {watch("gallerySpeed") / 1000}s
@@ -463,8 +524,6 @@ const LandingPage = ({ active }: LandingPageProps) => {
                       <span>10s</span>
                     </div>
                   </div>
-
-                  {/* Transition */}
                   <div className={styles.galleryConfig__field}>
                     <label className={styles.section__label}>Transition</label>
                     <select

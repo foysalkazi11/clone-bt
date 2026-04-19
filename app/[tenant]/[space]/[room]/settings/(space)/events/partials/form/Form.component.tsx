@@ -158,11 +158,13 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     const g = config.gallery;
     values.galleryEnabled = true;
     values.galleryId = g.galleryId;
+    values.gallerySubtitle = g.subtitle ?? "";
     values.galleryPosition = g.position;
     values.galleryRelativeTo = g.relativeTo as "hero" | "content";
     values.galleryLayout = g.layout;
     values.galleryAutoplay = g.autoplay;
     values.gallerySpeed = g.speed;
+    values.galleryBatchSize = g.batchSize ?? 6;
     values.galleryTransition = g.transition;
   }
   return values;
@@ -280,11 +282,13 @@ export function formValuesToConfig(values: TEvent, tenantId?: string): EventLand
       ? {
           gallery: {
             galleryId: values.galleryId,
+            subtitle: values.gallerySubtitle || undefined,
             position: values.galleryPosition,
             relativeTo: values.galleryRelativeTo,
             layout: values.galleryLayout,
             autoplay: values.galleryAutoplay,
             speed: Number(values.gallerySpeed),
+            batchSize: Number(values.galleryBatchSize),
             transition: values.galleryTransition,
           },
         }

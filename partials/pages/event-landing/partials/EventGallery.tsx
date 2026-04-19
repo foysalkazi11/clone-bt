@@ -76,31 +76,29 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
         {photo.caption && (
           <div className={styles.lightbox__caption}>{photo.caption}</div>
         )}
+      </div>
 
-        {/* Prev arrow */}
-        {total > 1 && (
+      {/* Arrows outside content — fixed position regardless of image size */}
+      {total > 1 && (
+        <>
           <button
             type="button"
             className={`${styles.lightbox__arrow} ${styles["lightbox__arrow--prev"]}`}
-            onClick={prev}
+            onClick={(e) => { e.stopPropagation(); prev(); }}
             aria-label="Previous photo"
           >
             ‹
           </button>
-        )}
-
-        {/* Next arrow */}
-        {total > 1 && (
           <button
             type="button"
             className={`${styles.lightbox__arrow} ${styles["lightbox__arrow--next"]}`}
-            onClick={next}
+            onClick={(e) => { e.stopPropagation(); next(); }}
             aria-label="Next photo"
           >
             ›
           </button>
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 };
@@ -208,9 +206,26 @@ const Carousel = ({ photos, autoplay, speed, transition, onPhotoClick }: Carouse
 const EventGallery = ({ galleryConfig, spaceId }: EventGalleryProps): React.ReactElement | null => {
   const { gallery, loading } = useGallery(galleryConfig.galleryId);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [batchIndex, setBatchIndex] = useState(0);
 
   // Gallery owns its own photos — no album cross-reference needed
   const photos = gallery?.photos ?? [];
+  const batchSize = galleryConfig.batchSize ?? 6;
+  const totalBatches = Math.ceil(photos.length / batchSize);
+  const isGrid = galleryConfig.layout !== "carousel";
+
+  // Batch rotation for grid/masonry autoplay
+  useEffect(() => {
+    if (!galleryConfig.autoplay || !isGrid || totalBatches <= 1) return;
+    const id = setInterval(() => {
+      setBatchIndex((prev) => (prev + 1) % totalBatches);
+    }, galleryConfig.speed);
+    return () => clearInterval(id);
+  }, [galleryConfig.autoplay, galleryConfig.speed, isGrid, totalBatches]);
+
+  const visiblePhotos = isGrid && galleryConfig.autoplay && totalBatches > 1
+    ? photos.slice(batchIndex * batchSize, (batchIndex + 1) * batchSize)
+    : photos;
 
   if (loading) {
     return (
@@ -234,8 +249,10 @@ const EventGallery = ({ galleryConfig, spaceId }: EventGalleryProps): React.Reac
     <section className={styles.gallery} aria-label={`Photo gallery: ${gallery.name}`}>
       <div className={styles.gallery__header}>
         <h2 className={styles.gallery__title}>{gallery.name}</h2>
-        {gallery.description && (
-          <p className={styles.gallery__description}>{gallery.description}</p>
+        {(galleryConfig.subtitle || gallery.description) && (
+          <p className={styles.gallery__description}>
+            {galleryConfig.subtitle || gallery.description}
+          </p>
         )}
       </div>
 
@@ -250,36 +267,54 @@ const EventGallery = ({ galleryConfig, spaceId }: EventGalleryProps): React.Reac
         />
       ) : (
         /* Grid or Masonry layout */
-        <div
-          className={styles.gallery__grid}
-          data-layout={galleryConfig.layout}
-          role="list"
-          aria-label={`${photos.length} photos`}
-        >
-          {photos.map((photo, index) => (
-            <button
-              key={photo._id}
-              type="button"
-              role="listitem"
-              className={styles.gallery__thumb}
-              onClick={() => openLightbox(index)}
-              aria-label={photo.caption ?? `View photo ${index + 1}`}
-            >
-              <img
-                src={photo.url}
-                alt={photo.caption ?? `Photo ${index + 1}`}
-                className={styles.gallery__thumbImg}
-                loading="lazy"
-                draggable={false}
-              />
-              {photo.caption && (
-                <div className={styles.gallery__thumbOverlay}>
-                  <span className={styles.gallery__thumbCaption}>{photo.caption}</span>
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
+        <>
+          <div
+            key={batchIndex}
+            className={`${styles.gallery__grid} ${galleryConfig.autoplay && totalBatches > 1 ? styles['gallery__grid--batch'] : ''}`}
+            data-layout={galleryConfig.layout}
+            role="list"
+            aria-label={`${photos.length} photos`}
+          >
+            {visiblePhotos.map((photo, index) => (
+              <button
+                key={photo._id}
+                type="button"
+                role="listitem"
+                className={styles.gallery__thumb}
+                onClick={() => openLightbox(batchIndex * batchSize + index)}
+                aria-label={photo.caption ?? `View photo ${index + 1}`}
+              >
+                <img
+                  src={photo.url}
+                  alt={photo.caption ?? `Photo ${index + 1}`}
+                  className={styles.gallery__thumbImg}
+                  loading="lazy"
+                  draggable={false}
+                />
+                {photo.caption && (
+                  <div className={styles.gallery__thumbOverlay}>
+                    <span className={styles.gallery__thumbCaption}>{photo.caption}</span>
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Batch indicator dots */}
+          {galleryConfig.autoplay && totalBatches > 1 && (
+            <div className={styles.gallery__batchDots} aria-label={`Batch ${batchIndex + 1} of ${totalBatches}`}>
+              {Array.from({ length: totalBatches }).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`${styles.gallery__batchDot} ${i === batchIndex ? styles['gallery__batchDot--active'] : ''}`}
+                  onClick={() => setBatchIndex(i)}
+                  aria-label={`Go to batch ${i + 1}`}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {/* Lightbox */}

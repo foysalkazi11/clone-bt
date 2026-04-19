@@ -2,6 +2,7 @@
 // Designed for flexibility across event types (reunions, conferences, workshops, concerts, etc.)
 
 import type { GalleryEventConfig } from "types/album.types";
+import type { ShopCampaign, Product } from "types/product.types";
 export type { GalleryEventConfig };
 
 export interface TicketTier {
@@ -156,6 +157,8 @@ export interface EventData {
   shopItems: ShopItem[];
   shopCampaignIds?: string[];   // campaign IDs shown on Swag Shop tab (empty = tab hidden)
   shopSubtitle?: string;        // editable subtitle shown on Swag Shop tab
+  shopCampaigns?: ShopCampaign[]; // pre-fetched server-side with API_KEY — avoids auth gap for public visitors
+  shopProducts?: Product[];       // pre-fetched server-side with API_KEY — avoids auth gap for public visitors
   spaceId?: string;             // MongoDB _id of the linked space (for product/campaign queries)
   importantInfo: ImportantInfo[];
   registrationDeadlines?: {
