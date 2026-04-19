@@ -65,49 +65,8 @@ export const SPACE_EVENT_FRAGMENT = gql`
         name
       }
     }
-    shopCampaigns {
-      _id
-      tenantId
-      spaceId
-      name
-      description
-      productIds
-      discounts {
-        scope
-        productId
-        type
-        value
-      }
-      startDate
-      endDate
-      isActive
-      isPublished
-      createdAt
-      updatedAt
-    }
-    shopProducts {
-      _id
-      tenantId
-      name
-      description
-      images
-      basePrice
-      fulfillmentType
-      status
-      variants {
-        id
-        label
-        sku
-        price
-        inventory
-        printifyVariantId
-        isAvailable
-      }
-      pickupAvailable
-      assignedSpaces
-      createdAt
-      updatedAt
-    }
+    # shopCampaigns and shopProducts intentionally omitted until AppSync schema is deployed
+    # Re-add once backend confirms CDK/AppSync schema update is live (not just Lambda)
   }
 `;
 
