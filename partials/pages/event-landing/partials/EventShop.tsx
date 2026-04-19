@@ -42,13 +42,6 @@ const EventShop = ({
   const allProducts = prefetchedProducts ?? fetchedProducts;
   const loading = skip ? false : loadingCampaigns || loadingProducts;
 
-  // Temporary: log shop data source to diagnose prod "no products" issue
-  if (typeof window !== "undefined") {
-    console.log("[EventShop] source=", skip ? "prefetched" : "client-fetch",
-      "campaigns=", allCampaigns.length, "products=", allProducts.length,
-      "shopCampaignIds=", shopCampaignIds);
-  }
-
   // Filter to only the campaigns selected for this event.
   // isActive !== false: defensive against MongoDB serialization omitting the field.
   const campaigns: ShopCampaign[] = allCampaigns.filter((c) =>
