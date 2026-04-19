@@ -42,17 +42,25 @@ const EventShop = ({
   const allProducts = prefetchedProducts ?? fetchedProducts;
   const loading = skip ? false : loadingCampaigns || loadingProducts;
 
-  // Filter to only the campaigns selected for this event
+  // Temporary: log shop data source to diagnose prod "no products" issue
+  if (typeof window !== "undefined") {
+    console.log("[EventShop] source=", skip ? "prefetched" : "client-fetch",
+      "campaigns=", allCampaigns.length, "products=", allProducts.length,
+      "shopCampaignIds=", shopCampaignIds);
+  }
+
+  // Filter to only the campaigns selected for this event.
+  // isActive !== false: defensive against MongoDB serialization omitting the field.
   const campaigns: ShopCampaign[] = allCampaigns.filter((c) =>
-    shopCampaignIds.includes(c._id) && c.isActive,
+    shopCampaignIds.includes(c._id) && c.isActive !== false,
   );
 
   // Collect all product IDs referenced by selected campaigns
   const campaignProductIds = new Set(campaigns.flatMap((c) => c.productIds));
 
-  // Filter to active products that appear in at least one selected campaign
+  // Filter to active products — case-insensitive status to handle MongoDB serialization.
   const products = allProducts.filter(
-    (p) => p.status === "ACTIVE" && campaignProductIds.has(p._id),
+    (p) => (p.status ?? "").toUpperCase() === "ACTIVE" && campaignProductIds.has(p._id),
   );
 
   return (
