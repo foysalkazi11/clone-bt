@@ -65,8 +65,7 @@ export const SPACE_EVENT_FRAGMENT = gql`
         name
       }
     }
-    # shopCampaigns and shopProducts intentionally omitted until AppSync schema is deployed
-    # Re-add once backend confirms CDK/AppSync schema update is live (not just Lambda)
+    shopDataJson
   }
 `;
 
