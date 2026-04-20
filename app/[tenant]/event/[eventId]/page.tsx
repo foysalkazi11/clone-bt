@@ -70,53 +70,36 @@ interface EventPageProps {
   };
 }
 
-/** True when AppSync rejected the query because a field doesn't exist in the schema (dev lag) */
-function isSchemaValidationError(errors: readonly { message: string }[]): boolean {
-  return errors.some((e) =>
-    e.message.includes("doesn't exist on type") ||
-    e.message.includes("Cannot query field") ||
-    e.message.includes("Unknown field") ||
-    e.message.includes("Field '") && e.message.includes("not defined"),
-  );
-}
-
-/** Fetch event data from GraphQL — shared by page and generateMetadata */
+/** Fetch event data from GraphQL — shared by page and generateMetadata.
+ *  Two-stage: full fragment first; falls back to compat fragment when dev AppSync
+ *  schema is missing new fields (shopDataJson, attendeeCount, totalDonations). */
 async function fetchEvent(eventId: string): Promise<EventData | null> {
+  const client = getPublicClient();
+  const byId = isObjectId(eventId);
+  const fullQuery = byId ? GET_SPACE_EVENT_GLOBAL : GET_SPACE_EVENT_BY_SLUG_GLOBAL;
+  const compatQuery = byId ? GET_SPACE_EVENT_GLOBAL_COMPAT : GET_SPACE_EVENT_BY_SLUG_GLOBAL_COMPAT;
+  const vars = byId ? { spaceEventId: eventId } : { spaceSlug: eventId };
+
+  // Stage 1 — full fragment (prod path)
   try {
-    const client = getPublicClient();
-    const byId = isObjectId(eventId);
-
-    // Try full fragment first (has shopDataJson, attendeeCount, etc.)
-    const { data, errors } = await client.query({
-      query: byId ? GET_SPACE_EVENT_GLOBAL : GET_SPACE_EVENT_BY_SLUG_GLOBAL,
-      variables: byId ? { spaceEventId: eventId } : { spaceSlug: eventId },
-      errorPolicy: "all",
-    });
-
+    const { data, errors } = await client.query({ query: fullQuery, variables: vars, errorPolicy: "all" });
     const raw = byId ? data?.getASpaceEventGlobal : data?.getSpaceEventBySlugGlobal;
     if (raw) return mapSpaceEventToEventData(raw);
-
-    // Full fragment failed (dev AppSync schema lag) — retry with compat fragment
-    if (errors?.length && isSchemaValidationError(errors)) {
-      console.warn("[EventPage] Schema validation error on full fragment, retrying with compat fragment");
-      const { data: compatData } = await client.query({
-        query: byId ? GET_SPACE_EVENT_GLOBAL_COMPAT : GET_SPACE_EVENT_BY_SLUG_GLOBAL_COMPAT,
-        variables: byId ? { spaceEventId: eventId } : { spaceSlug: eventId },
-        errorPolicy: "all",
-      });
-      const compatRaw = byId ? compatData?.getASpaceEventGlobal : compatData?.getSpaceEventBySlugGlobal;
-      if (compatRaw) return mapSpaceEventToEventData(compatRaw);
-    }
-
-    if (errors?.length) {
-      console.warn("[EventPage] GraphQL errors:", errors.map((e) => e.message));
-    }
+    // data is null but no errors → event genuinely doesn't exist
+    if (!errors?.length) return null;
+    console.warn("[EventPage] Full fragment errors — retrying with compat:", errors.map((e) => e.message));
   } catch (err) {
-    const e = err as Error & { graphQLErrors?: unknown[]; networkError?: unknown };
-    console.error("[EventPage] GraphQL fetch failed:", e.message, {
-      graphQLErrors: e.graphQLErrors,
-      networkError: e.networkError,
-    });
+    // Apollo threw (network error, schema rejection as HTTP 400, etc.) — fall through to compat
+    console.warn("[EventPage] Full fragment threw — retrying with compat:", (err as Error).message);
+  }
+
+  // Stage 2 — compat fragment (dev/schema-lag path)
+  try {
+    const { data } = await client.query({ query: compatQuery, variables: vars, errorPolicy: "all" });
+    const raw = byId ? data?.getASpaceEventGlobal : data?.getSpaceEventBySlugGlobal;
+    if (raw) return mapSpaceEventToEventData(raw);
+  } catch (err) {
+    console.error("[EventPage] Compat fragment also failed:", (err as Error).message);
   }
 
   return null;
