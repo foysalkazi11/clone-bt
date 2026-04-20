@@ -316,7 +316,7 @@ function eventToFormValues(ev: SimpleSpaceEvent): Partial<TEvent> {
   const basicValues: Partial<TEvent> = {
     name: ev.name || "",
     description: ev.description || "",
-    shopCampaignIds: (ev as any).shopCampaignIds ?? [],
+    ...((ev as any).shopCampaignIds?.length > 0 ? { shopCampaignIds: (ev as any).shopCampaignIds } : {}),
     ...(ev.duration ? { endDate: new Date(new Date(ev.createdAtStringType || Date.now()).getTime() + ev.duration * 86400000) } : {}),
     ...(ev.createdAtStringType ? { startDate: new Date(ev.createdAtStringType) } : {}),
     ticketTiers: ev.tickets?.map((t: any) => ({
