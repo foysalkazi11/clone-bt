@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useSpaceCampaigns, useSpaceProducts } from "hooks/api/useShop";
+import { useHubCampaigns, useSpaceProducts } from "hooks/api/useShop";
 import { ProductCard } from "partials/pages/shop/partials/ProductCard.component";
 import { CartDrawer } from "partials/pages/shop/partials/CartDrawer.component";
 import BigTopaCheckout from "partials/organism/BigTopaCheckout/BigTopaCheckout.component";
@@ -26,12 +26,14 @@ const EventShop = ({
   spaceId,
   shopCampaignIds,
   shopSubtitle,
+  tenantId,
   campaigns: prefetchedCampaigns,
   products: prefetchedProducts,
 }: EventShopProps): React.ReactElement => {
-  // Only fetch client-side when backend hasn't pre-fetched (auth gap fallback for authenticated users)
+  // Only fetch client-side when backend hasn't pre-fetched (auth gap fallback for authenticated users).
+  // Use hub campaigns (tenantId) to match the admin form selector — includes hub-wide campaigns (spaceId=null).
   const skip = !!prefetchedCampaigns && !!prefetchedProducts;
-  const { campaigns: fetchedCampaigns, loading: loadingCampaigns } = useSpaceCampaigns(skip ? "" : spaceId);
+  const { campaigns: fetchedCampaigns, loading: loadingCampaigns } = useHubCampaigns(skip ? "" : (tenantId ?? ""));
   const { products: fetchedProducts, loading: loadingProducts } = useSpaceProducts(skip ? "" : spaceId);
 
   const { itemCount } = useCart();
