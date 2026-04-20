@@ -42,11 +42,11 @@ const EventShop = ({
   const allProducts = prefetchedProducts ?? fetchedProducts;
   const loading = skip ? false : loadingCampaigns || loadingProducts;
 
-  // Filter to only the campaigns selected for this event.
-  // isActive !== false: defensive against MongoDB serialization omitting the field.
-  const campaigns: ShopCampaign[] = allCampaigns.filter((c) =>
-    shopCampaignIds.includes(c._id) && c.isActive !== false,
-  );
+  // Filter by shopCampaignIds if provided; otherwise include all active campaigns
+  // (fallback for when pre-fetched shopDataJson campaigns have no explicit ID filter).
+  const campaigns: ShopCampaign[] = shopCampaignIds.length > 0
+    ? allCampaigns.filter((c) => shopCampaignIds.includes(c._id) && c.isActive !== false)
+    : allCampaigns.filter((c) => c.isActive !== false);
 
   // Collect all product IDs referenced by selected campaigns
   const campaignProductIds = new Set(campaigns.flatMap((c) => c.productIds));

@@ -97,7 +97,10 @@ const VIEW_MODE_LABELS: Record<AttendeeViewMode, string> = {
 
 const EventLandingPage = ({ event: baseEvent, isFacilitator = false }: EventLandingPageProps): React.ReactElement => {
   const event = useEventConfig(baseEvent);
-  const hasShop = (event.shopCampaignIds?.length ?? 0) > 0 && !!event.spaceId;
+  const hasShop = (
+    (event.shopCampaignIds?.length ?? 0) > 0 ||
+    (event.shopCampaigns?.length ?? 0) > 0
+  ) && !!event.spaceId;
   const { itemCount: cartItemCount } = useCart();
   const TABS = ALL_TABS.filter((t) => t.id !== "shop" || hasShop);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
@@ -244,7 +247,7 @@ const EventLandingPage = ({ event: baseEvent, isFacilitator = false }: EventLand
         {activeTab === "shop" && hasShop && (
           <EventShop
             spaceId={liveEvent.spaceId!}
-            shopCampaignIds={liveEvent.shopCampaignIds!}
+            shopCampaignIds={liveEvent.shopCampaignIds ?? []}
             shopSubtitle={liveEvent.shopSubtitle}
             tenantId={liveEvent.tenantId}
             campaigns={liveEvent.shopCampaigns}
