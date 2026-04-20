@@ -1,34 +1,86 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPenToSquare, faTrash, faGlobe, faLock, faLink, faCheck } from '@fortawesome/pro-regular-svg-icons';
+import {
+  faPenToSquare, faTrash, faGlobe, faLock, faLink, faCheck, faEllipsisVertical,
+} from '@fortawesome/pro-regular-svg-icons';
 import { useTenant } from 'context/Tenant.context';
-import type { Gallery } from 'types/album.types';
+import type { Gallery, Photo } from 'types/album.types';
 import styles from './GalleryCard.module.scss';
 
 interface GalleryCardProps {
   gallery: Gallery;
   onEdit: () => void;
   onDelete: () => void;
+  onPublishToggle?: (galleryId: string, isPublished: boolean) => void;
 }
 
-const GalleryCard = ({ gallery, onEdit, onDelete }: GalleryCardProps): React.ReactElement => {
+const getStripSrc = (photo: Photo): string => {
+  if (photo.mediaType === 'video' && !photo.videoLinkUrl) return '/icons/video-placeholder.svg';
+  return photo.url || '/icons/video-placeholder.svg';
+};
+
+const GalleryCard = ({ gallery, onEdit, onDelete, onPublishToggle }: GalleryCardProps): React.ReactElement => {
   const { id: tenantId } = useTenant();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const photoCount = gallery.photoCount;
+  const stripPhotos = gallery.photos.slice(0, 3);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onMouseDown = (e: MouseEvent): void => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    return () => document.removeEventListener('mousedown', onMouseDown);
+  }, [menuOpen]);
 
   const handleCopyLink = (): void => {
     const url = `${window.location.origin}/${tenantId}/gallery/${gallery._id}`;
     void navigator.clipboard.writeText(url).then(() => {
       setCopied(true);
+      setMenuOpen(false);
       setTimeout(() => setCopied(false), 2000);
     });
   };
 
+  const handlePublishToggle = (): void => {
+    setMenuOpen(false);
+    onPublishToggle?.(gallery._id, !gallery.isPublished);
+  };
+
+  const handleDelete = (): void => {
+    setMenuOpen(false);
+    onDelete();
+  };
+
   return (
     <div className={styles.card}>
+      {/* Image strip */}
+      <button
+        type="button"
+        className={styles.card__strip}
+        onClick={onEdit}
+        aria-label={`Open ${gallery.name}`}
+        tabIndex={-1}
+      >
+        {stripPhotos.map((p) => (
+          <img key={p._id} src={getStripSrc(p)} alt="" className={styles.card__stripImg} />
+        ))}
+        {Array.from({ length: Math.max(0, 3 - stripPhotos.length) }).map((_, i) => (
+          <div key={`empty-${i}`} className={styles.card__stripEmpty} aria-hidden="true" />
+        ))}
+      </button>
+
+      {/* Body */}
       <div className={styles.card__body}>
-        <p className={styles.card__name}>{gallery.name}</p>
+        <button type="button" className={styles.card__nameBtn} onClick={onEdit}>
+          {gallery.name}
+        </button>
         <p className={styles.card__meta}>
           {photoCount} {photoCount === 1 ? 'photo' : 'photos'}
           <span className={`${styles.card__badge} ${gallery.isPublished ? styles['card__badge--published'] : styles['card__badge--draft']}`}>
@@ -36,38 +88,61 @@ const GalleryCard = ({ gallery, onEdit, onDelete }: GalleryCardProps): React.Rea
             {gallery.isPublished ? 'Published' : 'Draft'}
           </span>
         </p>
-        {gallery.description && (
-          <p className={styles.card__desc}>{gallery.description}</p>
-        )}
       </div>
-      <div className={styles.card__actions}>
-        {gallery.isPublished && (
-          <button
-            type="button"
-            className={`${styles.card__btn} ${copied ? styles['card__btn--copied'] : ''}`}
-            onClick={handleCopyLink}
-            aria-label={copied ? 'Link copied' : 'Copy shareable link'}
-            title={copied ? 'Copied!' : 'Copy link'}
-          >
-            <FontAwesomeIcon icon={copied ? faCheck : faLink} />
-          </button>
-        )}
+
+      {/* Footer — hover-only edit + always-visible 3-dot */}
+      <div className={styles.card__footer}>
         <button
           type="button"
-          className={styles.card__btn}
+          className={styles.card__edit}
           onClick={onEdit}
-          aria-label={`Edit ${gallery.name}`}
+          aria-label={`Open ${gallery.name}`}
         >
           <FontAwesomeIcon icon={faPenToSquare} />
         </button>
-        <button
-          type="button"
-          className={`${styles.card__btn} ${styles['card__btn--danger']}`}
-          onClick={onDelete}
-          aria-label={`Delete ${gallery.name}`}
-        >
-          <FontAwesomeIcon icon={faTrash} />
-        </button>
+        <div ref={menuRef} className={styles.card__menuWrap}>
+          <button
+            type="button"
+            className={styles.card__dots}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="More options"
+            aria-expanded={menuOpen}
+          >
+            <FontAwesomeIcon icon={faEllipsisVertical} />
+          </button>
+          {menuOpen && (
+            <div className={styles.card__dropdown} role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.card__dropItem}
+                onClick={handleCopyLink}
+              >
+                <FontAwesomeIcon icon={copied ? faCheck : faLink} />
+                {copied ? 'Copied!' : 'Copy link'}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.card__dropItem}
+                onClick={handlePublishToggle}
+              >
+                <FontAwesomeIcon icon={gallery.isPublished ? faLock : faGlobe} />
+                {gallery.isPublished ? 'Unpublish' : 'Publish'}
+              </button>
+              <div className={styles.card__dropDivider} aria-hidden="true" />
+              <button
+                type="button"
+                role="menuitem"
+                className={`${styles.card__dropItem} ${styles['card__dropItem--danger']}`}
+                onClick={handleDelete}
+              >
+                <FontAwesomeIcon icon={faTrash} />
+                Delete
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -7,12 +7,17 @@ import {
   faMagnifyingGlass,
   faPlus,
   faEllipsis,
+  faEllipsisVertical,
   faChevronRight,
   faChevronLeft,
   faTrash,
   faArrowLeft,
   faXmark,
   faPenToSquare,
+  faGlobe,
+  faLock,
+  faLink,
+  faCheck,
 } from '@fortawesome/pro-regular-svg-icons';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useSpace } from 'context/Space.context';
@@ -26,6 +31,8 @@ import {
   useSpaceGalleries,
   useGallery,
   useDeleteGallery,
+  useUpdateGallery,
+  usePublishGallery,
   useAddAlbumPhotoToGallery,
   useAddGalleryPhotoToAlbum,
 } from 'hooks/api/useGallery';
@@ -283,7 +290,25 @@ const AlbumPanel = (): React.ReactElement | null => {
   const [addToMenuId, setAddToMenuId] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [editingPhoto, setEditingPhoto] = useState<Photo | null>(null);
+  const [galleryMenuOpen, setGalleryMenuOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renameName, setRenameName] = useState('');
+  const [galleryCopied, setGalleryCopied] = useState(false);
   const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const galleryMenuRef = useRef<HTMLDivElement>(null);
+  const renameInputRef = useRef<HTMLInputElement>(null);
+
+  // Close gallery header menu on outside click
+  useEffect(() => {
+    if (!galleryMenuOpen) return;
+    const onMouseDown = (e: MouseEvent): void => {
+      if (galleryMenuRef.current && !galleryMenuRef.current.contains(e.target as Node)) {
+        setGalleryMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    return () => document.removeEventListener('mousedown', onMouseDown);
+  }, [galleryMenuOpen]);
 
   // ── Data ────────────────────────────────────────────────────────────────────
   const { album, loading: albumLoading, refetch: refetchAlbum } = useSpaceAlbum(spaceId);
@@ -293,6 +318,8 @@ const AlbumPanel = (): React.ReactElement | null => {
   const { deletePhoto } = useDeletePhoto();
   const { updatePhoto, loading: updatingPhoto } = useUpdatePhoto();
   const { deleteGallery } = useDeleteGallery();
+  const { updateGallery } = useUpdateGallery();
+  const { publishGallery } = usePublishGallery();
   const { addAlbumPhotoToGallery } = useAddAlbumPhotoToGallery();
   const { addGalleryPhotoToAlbum } = useAddGalleryPhotoToAlbum();
 
@@ -322,6 +349,45 @@ const AlbumPanel = (): React.ReactElement | null => {
     setOpenMenuId(null);
     setAddToMenuId(null);
   }, []);
+
+  // ── Gallery header menu ──────────────────────────────────────────────────────
+
+  const handleGalleryRename = (): void => {
+    if (!galleryContext) return;
+    setGalleryMenuOpen(false);
+    setRenameName(galleryContext.name);
+    setRenameOpen(true);
+    setTimeout(() => renameInputRef.current?.select(), 0);
+  };
+
+  const handleRenameSubmit = async (): Promise<void> => {
+    if (!galleryContext || !renameName.trim()) { setRenameOpen(false); return; }
+    const updated = await updateGallery(galleryContext._id, { name: renameName.trim() });
+    if (updated) {
+      setGalleryContext({ ...galleryContext, name: updated.name });
+      void refetchGalleries();
+    }
+    setRenameOpen(false);
+  };
+
+  const handleGalleryPublishToggle = async (galleryId: string, isPublished: boolean): Promise<void> => {
+    setGalleryMenuOpen(false);
+    const updated = await publishGallery(galleryId, isPublished);
+    if (updated && galleryContext && galleryContext._id === galleryId) {
+      setGalleryContext({ ...galleryContext, isPublished: updated.isPublished });
+    }
+    void refetchGalleries();
+  };
+
+  const handleGalleryCopyLink = (): void => {
+    if (!galleryContext) return;
+    const url = `${window.location.origin}/${tenantId}/gallery/${galleryContext._id}`;
+    void navigator.clipboard.writeText(url).then(() => {
+      setGalleryCopied(true);
+      setGalleryMenuOpen(false);
+      setTimeout(() => setGalleryCopied(false), 2000);
+    });
+  };
 
   const selectPhoto = useCallback((photo: Photo): void => {
     const params = new URLSearchParams(searchParams.toString());
@@ -455,9 +521,25 @@ const AlbumPanel = (): React.ReactElement | null => {
           ) : (
             <FontAwesomeIcon icon={faImages} className={styles.header__icon} />
           )}
-          <h2 className={styles.header__title} title={galleryContext?.name}>
-            {galleryContext ? galleryContext.name : tab === 'photos' ? 'Photos' : 'Galleries'}
-          </h2>
+          {galleryContext && renameOpen ? (
+            <input
+              ref={renameInputRef}
+              type="text"
+              className={styles.header__renameInput}
+              value={renameName}
+              onChange={(e) => setRenameName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void handleRenameSubmit();
+                if (e.key === 'Escape') setRenameOpen(false);
+              }}
+              onBlur={() => void handleRenameSubmit()}
+              aria-label="Rename gallery"
+            />
+          ) : (
+            <h2 className={styles.header__title} title={galleryContext?.name}>
+              {galleryContext ? galleryContext.name : tab === 'photos' ? 'Photos' : 'Galleries'}
+            </h2>
+          )}
         </div>
         <div className={styles.header__actions}>
           <button
@@ -478,6 +560,68 @@ const AlbumPanel = (): React.ReactElement | null => {
             >
               <FontAwesomeIcon icon={faPlus} />
             </button>
+          )}
+          {isAdmin && galleryContext && (
+            <div ref={galleryMenuRef} className={styles.headerMenu}>
+              <button
+                type="button"
+                className={styles.header__btn}
+                onClick={() => setGalleryMenuOpen((v) => !v)}
+                aria-label="Gallery options"
+                aria-expanded={galleryMenuOpen}
+              >
+                <FontAwesomeIcon icon={faEllipsisVertical} />
+              </button>
+              {galleryMenuOpen && (
+                <div className={styles.headerMenu__dropdown} role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={styles.contextMenu__item}
+                    onClick={handleGalleryRename}
+                  >
+                    <FontAwesomeIcon icon={faPenToSquare} />
+                    Rename
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={styles.contextMenu__item}
+                    onClick={() => void handleGalleryPublishToggle(galleryContext._id, !galleryContext.isPublished)}
+                  >
+                    <FontAwesomeIcon icon={galleryContext.isPublished ? faLock : faGlobe} />
+                    {galleryContext.isPublished ? 'Unpublish' : 'Publish'}
+                  </button>
+                  {galleryContext.isPublished && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={styles.contextMenu__item}
+                      onClick={handleGalleryCopyLink}
+                    >
+                      <FontAwesomeIcon icon={galleryCopied ? faCheck : faLink} />
+                      {galleryCopied ? 'Copied!' : 'Copy link'}
+                    </button>
+                  )}
+                  <div className={styles.contextMenu__divider} aria-hidden="true" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={`${styles.contextMenu__item} ${styles['contextMenu__item--danger']}`}
+                    onClick={async () => {
+                      setGalleryMenuOpen(false);
+                      if (!window.confirm('Delete this gallery? Photos in the gallery will also be deleted.')) return;
+                      await deleteGallery(galleryContext._id);
+                      void refetchGalleries();
+                      exitGallery();
+                    }}
+                  >
+                    <FontAwesomeIcon icon={faTrash} />
+                    Delete gallery
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -691,6 +835,7 @@ const AlbumPanel = (): React.ReactElement | null => {
                   gallery={gallery}
                   onEdit={() => enterGallery(gallery)}
                   onDelete={() => void handleDeleteGallery(gallery._id)}
+                  onPublishToggle={(id, isPublished) => void handleGalleryPublishToggle(id, isPublished)}
                 />
               ))}
             </div>

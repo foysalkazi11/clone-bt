@@ -72,6 +72,7 @@ const MediaRenderer = ({
         src={photo.url}
         className={className}
         controls
+        loop
         playsInline
         aria-label={label}
         draggable={draggable}
