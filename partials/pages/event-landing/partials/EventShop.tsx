@@ -42,11 +42,11 @@ const EventShop = ({
   const allProducts = prefetchedProducts ?? fetchedProducts;
   const loading = skip ? false : loadingCampaigns || loadingProducts;
 
-  // Filter by shopCampaignIds if provided; otherwise include all active campaigns
-  // (fallback for when pre-fetched shopDataJson campaigns have no explicit ID filter).
+  // When shopCampaignIds are explicitly provided, admin intent is the gate — no secondary isActive check.
+  // publishCampaign sets isPublished (not isActive), so isActive is unreliable as a filter here.
   const campaigns: ShopCampaign[] = shopCampaignIds.length > 0
-    ? allCampaigns.filter((c) => shopCampaignIds.includes(c._id) && c.isActive !== false)
-    : allCampaigns.filter((c) => c.isActive !== false);
+    ? allCampaigns.filter((c) => shopCampaignIds.includes(c._id))
+    : allCampaigns.filter((c) => c.isPublished !== false);
 
   // Collect all product IDs referenced by selected campaigns
   const campaignProductIds = new Set(campaigns.flatMap((c) => c.productIds));

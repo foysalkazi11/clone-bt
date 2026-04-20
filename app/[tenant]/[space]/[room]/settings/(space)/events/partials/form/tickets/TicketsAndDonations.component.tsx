@@ -173,7 +173,7 @@ const TicketsAndDonations = ({ active, tenantId }: TicketsAndDonationsProps) => 
   const { campaigns: hubCampaigns, loading: loadingCampaigns } = useHubCampaigns(tenantId);
   // Match what the space shop shows: this space's campaigns + hub-wide (spaceId === null)
   const activeCampaigns = hubCampaigns.filter(
-    (c) => c.isActive && (c.spaceId === space._id || c.spaceId === null),
+    (c) => c.isPublished !== false && (c.spaceId === space._id || c.spaceId === null),
   );
 
   const toggleCampaign = (id: string): void => {
