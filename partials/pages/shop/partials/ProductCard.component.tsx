@@ -23,12 +23,47 @@ export interface ProductCardConfig {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const COLOR_MAP: Record<string, string> = {
+  // basics
   black: '#111', white: '#f5f5f5', navy: '#1a2c5b', red: '#dc2626',
   blue: '#2563eb', green: '#16a34a', gray: '#6b7280', grey: '#6b7280',
   yellow: '#fbbf24', orange: '#f97316', pink: '#ec4899', purple: '#9333ea',
   brown: '#92400e', tan: '#d4b896', cream: '#fffdd0', teal: '#0d9488',
   maroon: '#7f1d1d', olive: '#65a30d', coral: '#fb7185', lavender: '#c4b5fd',
   charcoal: '#374151', beige: '#e5d5b5', gold: '#d97706', silver: '#9ca3af',
+  // printify compound names
+  'dark grey': '#374151', 'dark gray': '#374151',
+  'sport grey': '#9ca3af', 'sport gray': '#9ca3af',
+  'heather grey': '#9ca3af', 'heather gray': '#9ca3af',
+  'athletic heather': '#b0b8c1',
+  'dark heather': '#4b5563',
+  'heather navy': '#2d3f6b', 'heather blue': '#5b89c8',
+  'heather red': '#c0392b', 'heather green': '#4a8c5c',
+  'heather purple': '#7e57c2', 'heather raspberry': '#c0456e',
+  'heather black': '#2d2d2d', 'heather charcoal': '#4a4a4a',
+  'heather orange': '#e8813a', 'heather yellow': '#e6c96b',
+  'heather teal': '#2a8a87',
+  'light blue': '#93c5fd', 'royal blue': '#1d4ed8', 'true royal': '#1d4ed8',
+  'carolina blue': '#5ba4cf', 'caribbean blue': '#0ea5c9',
+  'cobalt': '#1e40af', 'sapphire': '#1e3a8a', 'electric blue': '#3b82f6',
+  'dark navy': '#0f172a', 'midnight': '#1e1b4b', 'indigo': '#4f46e5',
+  'forest green': '#166534', 'kelly green': '#15803d', 'irish green': '#22c55e',
+  'military green': '#4d5d2a', 'dark green': '#14532d',
+  'lime': '#a3e635', 'mint': '#6ee7b7',
+  'light pink': '#fbcfe8', 'hot pink': '#ec4899', 'dusty rose': '#d4a0a0',
+  'mauve': '#c08080', 'fuchsia': '#d946ef', 'raspberry': '#be185d',
+  'neon pink': '#f72585', 'neon green': '#39ff14', 'neon yellow': '#fff01f',
+  'brick': '#b91c1c', 'rust': '#c2410c', 'burnt orange': '#c2410c',
+  'mustard': '#d97706', 'old gold': '#b45309', 'autumn': '#c2622d',
+  'natural': '#fef9c3', 'ivory': '#fffff0', 'off white': '#f9f6f0',
+  'vintage white': '#f5f0e8', 'soft cream': '#fff8e7',
+  'ash': '#d1d5db', 'smoke': '#6b7280', 'slate': '#475569',
+  'stone': '#78716c', 'pebble': '#a8a29e', 'sand': '#d4b896',
+  'light yellow': '#fef08a', 'lemon': '#fef08a',
+  'cardinal': '#9b1c1c', 'cardinal red': '#9b1c1c',
+  'dark chocolate': '#3b1f0a', 'chocolate': '#6b3f1f',
+  'purple rush': '#7e22ce', 'orchid': '#c084fc',
+  'aqua': '#22d3ee', 'jade': '#10b981', 'turquoise': '#06b6d4',
+  'dark red': '#991b1b', 'wine': '#7c1d2e', 'burgundy': '#6b1c30',
 };
 
 function stripHtml(html: string): string {

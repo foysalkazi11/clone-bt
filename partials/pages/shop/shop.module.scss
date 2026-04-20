@@ -158,6 +158,10 @@
       transform: scale(1.09);
     }
 
+    .productCard__overlay {
+      opacity: 1;
+    }
+
     .productCard__arrow {
       opacity: 1;
     }
@@ -249,7 +253,7 @@
 .productCard__overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.42);
+  background: rgba(0, 0, 0, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;

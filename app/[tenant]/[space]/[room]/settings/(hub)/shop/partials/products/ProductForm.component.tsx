@@ -1,11 +1,10 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useCreateProduct, useUpdateProduct } from "hooks/api/useShop";
 import { ProductVariants } from "./ProductVariants.component";
-import ImageUpload from "partials/organism/Upload/ImageUpload/ImageUpload.component";
 import { uploadImageByPath } from "utils/image/uploadImage";
 import type { Product, ProductFulfillmentType } from "types/product.types";
 import styles from "../../shop.module.scss";
@@ -57,9 +56,21 @@ export const ProductForm = ({
   const { createProduct, loading: creating } = useCreateProduct();
   const { updateProduct, loading: updating } = useUpdateProduct();
   const [serverError, setServerError] = useState<string | null>(null);
-  const [productImage, setProductImage] = useState<File | string | null>(
-    source?.images?.[0] ?? null,
+  const [productImages, setProductImages] = useState<(File | string)[]>(
+    source?.images ?? [],
   );
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAddImages = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
+    setProductImages((prev) => [...prev, ...files].slice(0, 8));
+    e.target.value = "";
+  }, []);
+
+  const handleRemoveImage = useCallback((index: number) => {
+    setProductImages((prev) => prev.filter((_, i) => i !== index));
+  }, []);
 
   const stripHtml = (html: string): string =>
     html.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
@@ -126,25 +137,17 @@ export const ProductForm = ({
     };
 
     try {
-      let imageUrl: string | undefined;
-      if (productImage instanceof File) {
-        // Use product _id (edit) or a fresh UUID (create) so each product gets a unique S3 key.
-        // Without a unique subfolder, every upload lands at the same path and overwrites the last.
-        const uploadPath = `products/${product?._id ?? crypto.randomUUID()}`;
-        const uploaded = await uploadImageByPath(productImage, uploadPath);
-        // uploadImageByPath returns response.data — API returns { data: { image: url } }
-        imageUrl = uploaded?.data?.image ?? uploaded?.data?.file_url ?? uploaded?.image ?? uploaded?.file_url;
-      } else if (typeof productImage === "string") {
-        imageUrl = productImage;
-      }
-
-      // On create: use uploaded URL or empty array
-      // On edit: use uploaded URL, or keep existing images if no new image selected
-      const images = imageUrl
-        ? [imageUrl]
-        : isEdit
-          ? (product!.images ?? [])
-          : [];
+      const productId = product?._id ?? crypto.randomUUID();
+      const images: string[] = await Promise.all(
+        productImages.map(async (img, i) => {
+          if (img instanceof File) {
+            const uploadPath = `products/${productId}/${i}`;
+            const uploaded = await uploadImageByPath(img, uploadPath);
+            return uploaded?.data?.image ?? uploaded?.data?.file_url ?? uploaded?.image ?? uploaded?.file_url ?? "";
+          }
+          return img;
+        }),
+      ).then((urls) => urls.filter(Boolean));
 
       // eslint-disable-next-line no-unused-vars
       const { tenantId: _t, status: _s, ...updateFields } = input;
@@ -232,10 +235,43 @@ export const ProductForm = ({
         </div>
 
         <div className={styles.field}>
-          <label className={styles.label}>Product Image</label>
-          <ImageUpload
-            existingImage={productImage}
-            onImageChange={setProductImage}
+          <label className={styles.label}>Product Images <span style={{ fontWeight: 400, color: 'var(--foreground-light)', fontSize: '0.8rem' }}>(up to 8 · first is primary)</span></label>
+          <div className={styles.imageGrid}>
+            {productImages.map((img, i) => (
+              <div key={i} className={styles.imageGridThumb}>
+                <img
+                  src={img instanceof File ? URL.createObjectURL(img) : img}
+                  alt={`Product image ${i + 1}`}
+                />
+                <button
+                  type="button"
+                  className={styles.imageGridRemove}
+                  onClick={() => handleRemoveImage(i)}
+                  aria-label="Remove image"
+                >
+                  ×
+                </button>
+                {i === 0 && <span className={styles.imageGridPrimary}>Primary</span>}
+              </div>
+            ))}
+            {productImages.length < 8 && (
+              <button
+                type="button"
+                className={styles.imageGridAdd}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <span>+</span>
+                <span>Add Image</span>
+              </button>
+            )}
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            style={{ display: 'none' }}
+            onChange={handleAddImages}
           />
         </div>
 
