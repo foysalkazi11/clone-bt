@@ -212,7 +212,7 @@ const EventLandingPage = ({ event: baseEvent, isFacilitator = false }: EventLand
                 onClick={() => { setActiveTab(tab.id); scrollToTabs(); }}
               >
                 {tab.icon}
-                <span>{tab.label}</span>
+                <span className={styles.tabNav__label}>{tab.label}</span>
                 {tab.count && !(tab.hideIfZero && tab.count(liveEvent, countOverrides) === 0) && (
                   <span className={styles.tabNav__count}>
                     ({tab.count(liveEvent, countOverrides)})
