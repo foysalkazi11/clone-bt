@@ -120,7 +120,7 @@
   min-width: 1.1rem;
   height: 1.1rem;
   padding: 0 0.2rem;
-  background: var(--color-primary);
+  background: var(--event-primary, var(--color-primary));
   color: #fff;
   border-radius: 9999px;
   font-size: 0.65rem;
@@ -155,11 +155,7 @@
     transform: translateY(-2px);
 
     .productCard__image img {
-      transform: scale(1.04);
-    }
-
-    .productCard__overlay {
-      opacity: 1;
+      transform: scale(1.09);
     }
 
     .productCard__arrow {
@@ -177,7 +173,7 @@
 .productCard__image {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   background: var(--background-dark);
 
@@ -186,8 +182,12 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.3s ease;
+    transition: transform 0.4s ease;
   }
+
+  &--square  { aspect-ratio: 1 / 1; }
+  &--portrait  { aspect-ratio: 3 / 4; }
+  &--landscape { aspect-ratio: 4 / 3; }
 }
 
 .productCard__imagePlaceholder {
@@ -230,6 +230,17 @@
   &--limited {
     background: #f59e0b;
     color: #fff;
+  }
+
+  &--new {
+    background: #16a34a;
+    color: #fff;
+  }
+
+  &--mto {
+    background: var(--background-dark);
+    color: var(--foreground-light);
+    border: 1px solid var(--border);
   }
 }
 
@@ -303,25 +314,31 @@
 // ── Dot indicators ────────────────────────────────────────────────────────────
 
 .productCard__dots {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0;
+  right: 0;
   display: flex;
   justify-content: center;
   gap: 0.3rem;
-  padding: 0.4rem 0 0.2rem;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .productCard__dot {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.45rem;
+  height: 0.45rem;
   border-radius: 9999px;
-  background: var(--border);
+  background: rgba(255, 255, 255, 0.55);
   border: none;
   padding: 0;
   cursor: pointer;
+  pointer-events: all;
   transition: background 0.15s, transform 0.15s;
 
   &--active {
-    background: var(--color-primary);
-    transform: scale(1.25);
+    background: #fff;
+    transform: scale(1.3);
   }
 }
 
@@ -380,7 +397,7 @@
 }
 
 .productCard__salePrice {
-  color: var(--color-primary);
+  color: var(--event-primary, var(--color-primary));
   font-weight: 700;
 }
 
@@ -422,7 +439,7 @@
   gap: 0.35rem;
   flex: 1;
   padding: 0.6rem 1rem;
-  background: var(--color-primary);
+  background: var(--event-primary, var(--color-primary));
   color: #fff;
   border: none;
   border-radius: 0 0 0.5rem 0;
@@ -459,39 +476,7 @@
   }
 }
 
-// ── Product detail drawer ─────────────────────────────────────────────────────
-
-.drawerBackdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 1000;
-  display: flex;
-  align-items: flex-end;
-
-  @media (min-width: 640px) {
-    align-items: center;
-    justify-content: center;
-  }
-}
-
-.drawerPanel {
-  position: relative;
-  background: var(--background-light);
-  border-radius: 1rem 1rem 0 0;
-  width: 100%;
-  max-height: 92vh;
-  overflow-y: auto;
-  animation: slideUp 0.22s ease;
-
-  @media (min-width: 640px) {
-    border-radius: 0.75rem;
-    width: 100%;
-    max-width: 520px;
-    max-height: 90vh;
-    animation: fadeIn 0.18s ease;
-  }
-}
+// ── Animations (shared) ───────────────────────────────────────────────────────
 
 @keyframes slideUp {
   from { transform: translateY(100%); }
@@ -503,80 +488,12 @@
   to   { opacity: 1; transform: scale(1); }
 }
 
-.drawerClose {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  color: var(--foreground-light);
-  font-size: 0.9rem;
-  cursor: pointer;
-  z-index: 1;
-  transition: color 0.15s, border-color 0.15s;
-
-  &:hover {
-    color: var(--foreground-dark);
-    border-color: var(--foreground-light);
-  }
-}
-
-.drawerImageWrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--background-dark);
-  border-radius: 1rem 1rem 0 0;
-
-  @media (min-width: 640px) {
-    border-radius: 0.75rem 0.75rem 0 0;
-  }
-}
-
-.drawerImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.drawerDots {
-  position: absolute;
-  bottom: 0.5rem;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  gap: 0.35rem;
-}
-
-.drawerContent {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-  padding: 1.25rem 1.25rem 1.5rem;
-}
-
-.drawerTitle {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--foreground-dark);
-  margin: 0;
-  padding-right: 2rem;
-}
-
+// Keep legacy class names so other components that reference them don't break
 .drawerAddToCartBtn {
   display: block;
   width: 100%;
   padding: 0.8rem 1rem;
-  background: var(--color-primary);
+  background: var(--event-primary, var(--color-primary));
   color: #fff;
   border: none;
   border-radius: 0.5rem;
@@ -584,19 +501,11 @@
   font-weight: 700;
   cursor: pointer;
   transition: opacity 0.15s;
-  margin-top: 0.25rem;
 
-  &:hover:not(:disabled) {
-    opacity: 0.88;
-  }
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
+  &:hover:not(:disabled) { opacity: 0.88; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
-// Keep legacy addToCartBtn name so other components referencing it don't break
 .addToCartBtn {
   @extend .drawerAddToCartBtn;
 }
@@ -797,7 +706,7 @@
   display: block;
   width: 100%;
   padding: 0.75rem 1rem;
-  background: var(--color-primary);
+  background: var(--event-primary, var(--color-primary));
   color: #fff;
   border: none;
   border-radius: 0.5rem;
@@ -925,4 +834,541 @@
     border-color: var(--color-primary);
     color: var(--color-primary);
   }
+}
+
+// ── Color swatches (card surface — informational) ─────────────────────────────
+
+.productCard__swatches {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.productCard__swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.productCard__swatchOverflow {
+  font-size: 0.7rem;
+  color: var(--foreground-light);
+  font-weight: 600;
+}
+
+// ── Inline badges (detail page — not absolute-positioned) ─────────────────────
+
+.productCard__badges--inline {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+// ── Product detail page overlay ───────────────────────────────────────────────
+
+.detailOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 0;
+
+  @media (min-width: 640px) {
+    padding: 2rem 1rem;
+    align-items: flex-start;
+  }
+}
+
+.detailPanel {
+  position: relative;
+  background: var(--background-light);
+  width: 100%;
+  min-height: 100vh;
+  animation: slideUp 0.22s ease;
+
+  @media (min-width: 640px) {
+    border-radius: 0.75rem;
+    max-width: 960px;
+    min-height: auto;
+    animation: fadeIn 0.18s ease;
+    margin: auto;
+  }
+}
+
+.detailClose {
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  color: var(--foreground-light);
+  font-size: 1rem;
+  cursor: pointer;
+  z-index: 10;
+  transition: color 0.15s, border-color 0.15s;
+
+  &:hover {
+    color: var(--foreground-dark);
+    border-color: var(--foreground-light);
+  }
+}
+
+// ── Detail layout (two-column desktop) ────────────────────────────────────────
+
+.detailLayout {
+  display: flex;
+  flex-direction: column;
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    align-items: flex-start;
+    min-height: 480px;
+  }
+}
+
+// ── Gallery ───────────────────────────────────────────────────────────────────
+
+.detailGallery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-shrink: 0;
+
+  @media (min-width: 640px) {
+    width: 55%;
+    padding: 1.5rem;
+    position: sticky;
+    top: 0;
+  }
+}
+
+.detailMainImage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--background-dark);
+  border-radius: 0 0 0 0;
+
+  @media (min-width: 640px) {
+    border-radius: 0.5rem;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .productCard__arrow {
+    opacity: 1;
+  }
+}
+
+.detailThumbs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0 1rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+
+  @media (min-width: 640px) {
+    padding: 0;
+    flex-wrap: wrap;
+  }
+}
+
+.detailThumb {
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.375rem;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  background: var(--background-dark);
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.15s;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &--active {
+    border-color: var(--event-primary, var(--color-primary));
+  }
+
+  &:hover:not(.detailThumb--active) {
+    border-color: var(--foreground-light);
+  }
+}
+
+// ── Info panel ────────────────────────────────────────────────────────────────
+
+.detailInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem 2rem;
+
+  @media (min-width: 640px) {
+    flex: 1;
+    padding: 1.5rem 1.75rem 2rem 0.75rem;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+  }
+}
+
+.detailTitle {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--foreground-dark);
+  margin: 0;
+  line-height: 1.25;
+  padding-right: 2rem;
+
+  @media (min-width: 640px) {
+    font-size: 1.6rem;
+  }
+}
+
+.detailPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.detailSalePrice {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--foreground-dark);
+}
+
+.detailSalePrice--discounted {
+  color: var(--event-primary, var(--color-primary));
+}
+
+.detailDiscountPill {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  background: var(--event-primary, var(--color-primary));
+  color: #fff;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+// ── Variant groups (color + size pills) ───────────────────────────────────────
+
+.detailVariantGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detailVariantLabel {
+  font-size: 0.85rem;
+  color: var(--foreground-light);
+  font-weight: 500;
+
+  strong {
+    color: var(--foreground-dark);
+    font-weight: 600;
+  }
+}
+
+.detailPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.detailColorPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border: 1.5px solid var(--border);
+  border-radius: 9999px;
+  background: var(--background);
+  color: var(--foreground-dark);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s;
+
+  &--active {
+    border-color: var(--event-primary, var(--color-primary));
+    background: var(--background-light);
+    font-weight: 600;
+  }
+
+  &:hover:not(.detailColorPill--active) {
+    border-color: var(--foreground-light);
+  }
+}
+
+.detailColorDot {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: var(--dot-color, #9ca3af);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.detailSizePill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 1.5px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--background);
+  color: var(--foreground-dark);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+
+  &--active {
+    border-color: var(--foreground-dark);
+    background: var(--foreground-dark);
+    color: var(--background-light);
+    font-weight: 600;
+  }
+
+  &--unavailable {
+    opacity: 0.38;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  &:hover:not(.detailSizePill--active):not(.detailSizePill--unavailable) {
+    border-color: var(--foreground-light);
+  }
+}
+
+// ── Qty + CTA ─────────────────────────────────────────────────────────────────
+
+.detailActions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.detailQty {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.detailQtyBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.75rem;
+  background: var(--background);
+  border: none;
+  color: var(--foreground-dark);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--background-dark);
+  }
+}
+
+.detailQtyCount {
+  min-width: 2rem;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--foreground-dark);
+  padding: 0 0.25rem;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.detailAddToCart {
+  flex: 1;
+  padding: 0.8rem 1.25rem;
+  background: var(--event-primary, var(--color-primary));
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.detailFulfillmentNote {
+  font-size: 0.8rem;
+  color: var(--foreground-light);
+  margin: -0.25rem 0 0;
+}
+
+// ── Detail tabs ───────────────────────────────────────────────────────────────
+
+.detailTabs {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+.detailTabNav {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+
+.detailTabBtn {
+  padding: 0.6rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--foreground-light);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -1px;
+
+  &--active {
+    color: var(--event-primary, var(--color-primary));
+    border-bottom-color: var(--event-primary, var(--color-primary));
+    font-weight: 600;
+  }
+
+  &:hover:not(.detailTabBtn--active) {
+    color: var(--foreground-dark);
+  }
+}
+
+.detailTabContent {
+  font-size: 0.9rem;
+  color: var(--foreground-light);
+  line-height: 1.6;
+}
+
+// ── Specs table ───────────────────────────────────────────────────────────────
+
+.specsTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.specsRow {
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.specsLabel {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--foreground-dark);
+  white-space: nowrap;
+  width: 40%;
+  vertical-align: top;
+}
+
+.specsValue {
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+  color: var(--foreground-light);
+  vertical-align: top;
+}
+
+// ── FAQ accordion ─────────────────────────────────────────────────────────────
+
+.faqList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.faqQuestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0;
+  background: none;
+  border: none;
+  color: var(--foreground-dark);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--event-primary, var(--color-primary));
+  }
+}
+
+.faqIcon {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--foreground-light);
+}
+
+.faqAnswer {
+  padding: 0 0 0.875rem;
+  font-size: 0.875rem;
+  color: var(--foreground-light);
+  line-height: 1.6;
 }
