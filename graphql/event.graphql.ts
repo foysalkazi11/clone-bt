@@ -136,6 +136,55 @@ export const GET_SPACE_EVENT_BY_SLUG_GLOBAL = gql`
   ${SPACE_EVENT_FRAGMENT}
 `;
 
+/**
+ * Compat fragment — only fields guaranteed to exist on all AppSync environments
+ * (dev schema lags behind prod). Used as a fallback when the full fragment is rejected.
+ */
+const SPACE_EVENT_FRAGMENT_COMPAT = gql`
+  fragment SpaceEventCompat on SpaceEvent {
+    _id
+    name
+    description
+    duration
+    createdBy
+    createdAtDateType
+    createdAtStringType
+    spaceId
+    slug
+    configJson
+    shopCampaignIds
+    tickets {
+      _id
+      name
+      price
+      quantity
+      meetups
+      rooms {
+        _id
+        name
+      }
+    }
+  }
+`;
+
+export const GET_SPACE_EVENT_GLOBAL_COMPAT = gql`
+  query GetASpaceEventGlobalCompat($spaceEventId: ID!) {
+    getASpaceEventGlobal(spaceEventId: $spaceEventId) {
+      ...SpaceEventCompat
+    }
+  }
+  ${SPACE_EVENT_FRAGMENT_COMPAT}
+`;
+
+export const GET_SPACE_EVENT_BY_SLUG_GLOBAL_COMPAT = gql`
+  query GetSpaceEventBySlugGlobalCompat($spaceSlug: String!) {
+    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {
+      ...SpaceEventCompat
+    }
+  }
+  ${SPACE_EVENT_FRAGMENT_COMPAT}
+`;
+
 export const GET_EVENT_REGISTRATIONS_GLOBAL = gql`
   query GetEventRegistrationsGlobal($eventId: ID!) {
     getEventRegistrationsGlobal(eventId: $eventId) {

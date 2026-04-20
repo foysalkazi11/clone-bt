@@ -7,7 +7,12 @@ export const dynamic = "force-dynamic";
 import { HttpLink } from "@apollo/client";
 import { ApolloClient, InMemoryCache } from "@apollo/experimental-nextjs-app-support";
 import cache from "@graphql/cache";
-import { GET_SPACE_EVENT_GLOBAL, GET_SPACE_EVENT_BY_SLUG_GLOBAL } from "@graphql/event.graphql";
+import {
+  GET_SPACE_EVENT_GLOBAL,
+  GET_SPACE_EVENT_BY_SLUG_GLOBAL,
+  GET_SPACE_EVENT_GLOBAL_COMPAT,
+  GET_SPACE_EVENT_BY_SLUG_GLOBAL_COMPAT,
+} from "@graphql/event.graphql";
 import { mapSpaceEventToEventData } from "utils/events/mapSpaceEvent";
 import type { EventData } from "data/events/types";
 import EventLandingPage from "@atomic/pages/event-landing";
@@ -65,38 +70,46 @@ interface EventPageProps {
   };
 }
 
+/** True when AppSync rejected the query because a field doesn't exist in the schema (dev lag) */
+function isSchemaValidationError(errors: readonly { message: string }[]): boolean {
+  return errors.some((e) =>
+    e.message.includes("doesn't exist on type") ||
+    e.message.includes("Cannot query field") ||
+    e.message.includes("Unknown field") ||
+    e.message.includes("Field '") && e.message.includes("not defined"),
+  );
+}
+
 /** Fetch event data from GraphQL — shared by page and generateMetadata */
 async function fetchEvent(eventId: string): Promise<EventData | null> {
-  // errorPolicy: 'all' returns partial data even when new schema fields are missing
-  // (e.g. dev AppSync lacking shopDataJson). Prevents the whole page from 404-ing
-  // due to a field that only affects the shop section.
   try {
     const client = getPublicClient();
+    const byId = isObjectId(eventId);
 
-    if (isObjectId(eventId)) {
-      const { data, errors } = await client.query({
-        query: GET_SPACE_EVENT_GLOBAL,
-        variables: { spaceEventId: eventId },
+    // Try full fragment first (has shopDataJson, attendeeCount, etc.)
+    const { data, errors } = await client.query({
+      query: byId ? GET_SPACE_EVENT_GLOBAL : GET_SPACE_EVENT_BY_SLUG_GLOBAL,
+      variables: byId ? { spaceEventId: eventId } : { spaceSlug: eventId },
+      errorPolicy: "all",
+    });
+
+    const raw = byId ? data?.getASpaceEventGlobal : data?.getSpaceEventBySlugGlobal;
+    if (raw) return mapSpaceEventToEventData(raw);
+
+    // Full fragment failed (dev AppSync schema lag) — retry with compat fragment
+    if (errors?.length && isSchemaValidationError(errors)) {
+      console.warn("[EventPage] Schema validation error on full fragment, retrying with compat fragment");
+      const { data: compatData } = await client.query({
+        query: byId ? GET_SPACE_EVENT_GLOBAL_COMPAT : GET_SPACE_EVENT_BY_SLUG_GLOBAL_COMPAT,
+        variables: byId ? { spaceEventId: eventId } : { spaceSlug: eventId },
         errorPolicy: "all",
       });
-      if (errors?.length) {
-        console.warn("[EventPage] Partial GraphQL errors (event still loaded):", errors.map((e) => e.message));
-      }
-      if (data?.getASpaceEventGlobal) {
-        return mapSpaceEventToEventData(data.getASpaceEventGlobal);
-      }
-    } else {
-      const { data, errors } = await client.query({
-        query: GET_SPACE_EVENT_BY_SLUG_GLOBAL,
-        variables: { spaceSlug: eventId },
-        errorPolicy: "all",
-      });
-      if (errors?.length) {
-        console.warn("[EventPage] Partial GraphQL errors (event still loaded):", errors.map((e) => e.message));
-      }
-      if (data?.getSpaceEventBySlugGlobal) {
-        return mapSpaceEventToEventData(data.getSpaceEventBySlugGlobal);
-      }
+      const compatRaw = byId ? compatData?.getASpaceEventGlobal : compatData?.getSpaceEventBySlugGlobal;
+      if (compatRaw) return mapSpaceEventToEventData(compatRaw);
+    }
+
+    if (errors?.length) {
+      console.warn("[EventPage] GraphQL errors:", errors.map((e) => e.message));
     }
   } catch (err) {
     const e = err as Error & { graphQLErrors?: unknown[]; networkError?: unknown };
