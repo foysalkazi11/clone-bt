@@ -91,7 +91,7 @@ export const ProductForm = ({
             priceDisplay: v.price / 100,
             inventory: v.inventory,
             sku: v.sku ?? "",
-            isAvailable: v.isAvailable,
+            isAvailable: v.isAvailable !== false,
           })),
         }
       : {

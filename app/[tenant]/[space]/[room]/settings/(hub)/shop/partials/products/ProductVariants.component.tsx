@@ -87,6 +87,15 @@ export const ProductVariants = (): React.ReactElement => {
             />
           </div>
 
+          <div className={styles.variants__field} style={{ maxWidth: 80, alignItems: 'center' }}>
+            <label className={styles.label}>Available</label>
+            <input
+              type="checkbox"
+              className={styles.variants__checkbox}
+              {...register(`variants.${index}.isAvailable`)}
+            />
+          </div>
+
           <button
             type="button"
             className={styles.variants__removeBtn}
