@@ -120,8 +120,8 @@ function extractVariantDimensions(variants: ProductVariant[]): { colors: string[
   variants.forEach((v) => {
     const parts = v.label.split('/').map((p) => p.trim());
     if (parts.length === 2) {
-      sizes.add(parts[0]);
-      colors.add(parts[1]);
+      colors.add(parts[0]);
+      sizes.add(parts[1]);
     }
   });
   return { colors: Array.from(colors), sizes: Array.from(sizes) };
@@ -130,6 +130,15 @@ function extractVariantDimensions(variants: ProductVariant[]): { colors: string[
 function colorDot(name: string): string {
   const key = name.toLowerCase();
   return COLOR_MAP[key] ?? '#9ca3af';
+}
+
+function colorNeedsRing(name: string): boolean {
+  const hex = COLOR_MAP[name.toLowerCase()] ?? '#9ca3af';
+  if (hex.length !== 7) return false;
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return r > 200 && g > 200 && b > 200;
 }
 
 function formatPrice(cents: number): string {
@@ -214,7 +223,7 @@ const ProductDetailPage = ({
     setSelectedColor(color);
     const v = availableVariants.find((av) => {
       const parts = av.label.split('/').map((p) => p.trim());
-      return parts[0] === selectedSize && parts[1] === color;
+      return parts[0] === color && parts[1] === selectedSize;
     }) ?? availableVariants.find((av) => av.label.includes(color)) ?? null;
     setSelectedVariant(v);
   };
@@ -223,7 +232,7 @@ const ProductDetailPage = ({
     setSelectedSize(size);
     const v = availableVariants.find((av) => {
       const parts = av.label.split('/').map((p) => p.trim());
-      return parts[0] === size && parts[1] === selectedColor;
+      return parts[0] === selectedColor && parts[1] === size;
     }) ?? availableVariants.find((av) => av.label.includes(size)) ?? null;
     setSelectedVariant(v);
   };
@@ -231,7 +240,7 @@ const ProductDetailPage = ({
   const isSizeAvailable = (size: string): boolean =>
     availableVariants.some((av) => {
       const parts = av.label.split('/').map((p) => p.trim());
-      return parts[0] === size && (selectedColor ? parts[1] === selectedColor : true);
+      return parts[1] === size && (selectedColor ? parts[0] === selectedColor : true);
     });
 
   const sections = product.description ? parseDescriptionSections(product.description) : null;
@@ -353,7 +362,10 @@ const ProductDetailPage = ({
                       aria-label={color}
                       style={{ '--dot-color': colorDot(color) } as React.CSSProperties}
                     >
-                      <span className={styles.detailColorDot} />
+                      <span
+                        className={styles.detailColorDot}
+                        style={colorNeedsRing(color) ? { boxShadow: 'inset 0 0 0 1.5px #d1d5db' } : undefined}
+                      />
                       <span>{color}</span>
                     </button>
                   ))}
@@ -632,23 +644,6 @@ export const ProductCard = ({ product, campaigns, config = {} }: ProductCardProp
 
           {showDescriptionExcerpt && product.description && (
             <TextBlock text={stripHtml(product.description).split('\n')[0] ?? ''} clamp />
-          )}
-
-          {showVariantSwatches && swatchColors.length > 0 && (
-            <div className={styles.productCard__swatches}>
-              {swatchColors.map((color) => (
-                <span
-                  key={color}
-                  className={styles.productCard__swatch}
-                  style={{ background: colorDot(color) }}
-                  title={color}
-                  aria-label={color}
-                />
-              ))}
-              {swatchOverflow > 0 && (
-                <span className={styles.productCard__swatchOverflow}>+{swatchOverflow}</span>
-              )}
-            </div>
           )}
 
           <div className={styles.productCard__price}>
