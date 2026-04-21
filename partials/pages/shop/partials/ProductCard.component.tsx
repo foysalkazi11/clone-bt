@@ -6,7 +6,7 @@ import { useCart } from 'hooks/api/useCart';
 import { getEffectivePrice, hasDiscount } from 'utils/shop/applyDiscounts';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faEye, faPlus, faXmark,
+  faCartShopping, faXmark,
   faChevronLeft, faChevronRight, faChevronDown, faChevronUp,
 } from '@fortawesome/pro-solid-svg-icons';
 import styles from '../shop.module.scss';
@@ -308,7 +308,7 @@ const ProductDetailPage = ({
                     key={i}
                     type="button"
                     className={`${styles.detailThumb} ${i === imageIndex ? styles['detailThumb--active'] : ''}`}
-                    onClick={() => setImageIndex(i)}
+                    onClick={(e) => { e.stopPropagation(); setImageIndex(i); }}
                     aria-label={`View image ${i + 1}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -528,7 +528,7 @@ export const ProductCard = ({ product, campaigns, config = {} }: ProductCardProp
   const isPrintify = product.fulfillmentType === 'PRINTIFY';
   const images = product.images?.length ? product.images : [];
 
-  const showDescriptionExcerpt = config.showDescriptionExcerpt ?? true;
+  const showDescriptionExcerpt = config.showDescriptionExcerpt ?? false;
   const showVariantSwatches = config.showVariantSwatches ?? true;
   const imageAspect = config.imageAspect ?? '1/1';
 
@@ -578,7 +578,8 @@ export const ProductCard = ({ product, campaigns, config = {} }: ProductCardProp
 
   return (
     <>
-      <div className={styles.productCard}>
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events,jsx-a11y/no-static-element-interactions */}
+      <div className={styles.productCard} onClick={() => setDetailOpen(true)}>
         {/* Image zone */}
         <div className={styles.productCard__imageWrap}>
           {(soldOut || discounted || isLimited || isNew || isPrintify) && (
@@ -614,11 +615,12 @@ export const ProductCard = ({ product, campaigns, config = {} }: ProductCardProp
               <button
                 type="button"
                 className={styles.productCard__overlayBtn}
-                onClick={() => setDetailOpen(true)}
-                aria-label={`View details for ${product.name}`}
+                onClick={(e) => { e.stopPropagation(); handleAddToCart(); }}
+                disabled={!selectedVariant || soldOut}
+                aria-label={soldOut ? `${product.name} is sold out` : `Add ${product.name} to cart`}
               >
-                <FontAwesomeIcon icon={faEye} />
-                <span>View Details</span>
+                <FontAwesomeIcon icon={faCartShopping} />
+                <span>{soldOut ? 'Sold Out' : 'Add to cart'}</span>
               </button>
             </div>
           </div>
@@ -674,27 +676,6 @@ export const ProductCard = ({ product, campaigns, config = {} }: ProductCardProp
           )}
         </div>
 
-        {/* Actions */}
-        <div className={styles.productCard__actions}>
-          <button
-            type="button"
-            className={styles.viewDetailsBtn}
-            onClick={() => setDetailOpen(true)}
-            aria-label={`View details for ${product.name}`}
-          >
-            <FontAwesomeIcon icon={faEye} />
-            <span>Details</span>
-          </button>
-          <button
-            type="button"
-            className={styles.quickAddBtn}
-            onClick={() => handleAddToCart()}
-            disabled={!selectedVariant || soldOut}
-            aria-label={soldOut ? `${product.name} is sold out` : `Add ${product.name} to cart`}
-          >
-            {soldOut ? <span>Sold Out</span> : <><FontAwesomeIcon icon={faPlus} /><span>Add</span></>}
-          </button>
-        </div>
       </div>
 
       {detailOpen && typeof document !== 'undefined' &&

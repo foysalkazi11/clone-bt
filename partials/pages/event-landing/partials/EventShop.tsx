@@ -32,7 +32,8 @@ const EventShop = ({
 }: EventShopProps): React.ReactElement => {
   // Only fetch client-side when backend hasn't pre-fetched (auth gap fallback for authenticated users).
   // Use hub campaigns (tenantId) to match the admin form selector — includes hub-wide campaigns (spaceId=null).
-  const skip = !!prefetchedCampaigns && !!prefetchedProducts;
+  // !![] = true in JS — skip only when prefetchedProducts is actually populated.
+  const skip = !!prefetchedCampaigns && (prefetchedProducts?.length ?? 0) > 0;
   const { campaigns: fetchedCampaigns, loading: loadingCampaigns } = useHubCampaigns(skip ? "" : (tenantId ?? ""));
   const { products: fetchedProducts, loading: loadingProducts } = useSpaceProducts(skip ? "" : spaceId);
 
