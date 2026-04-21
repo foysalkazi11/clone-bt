@@ -684,6 +684,25 @@
     accent-color: var(--color-primary);
   }
 
+  &__grip {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--text-secondary, #9ca3af);
+    cursor: grab;
+    touch-action: none;
+    padding: 0;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
   &__removeBtn {
     flex-shrink: 0;
     width: 1.5rem;
