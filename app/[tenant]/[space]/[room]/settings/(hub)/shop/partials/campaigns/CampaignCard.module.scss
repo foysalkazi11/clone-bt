@@ -1,0 +1,208 @@
+.card {
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  transition: box-shadow 0.15s;
+  margin-bottom: 8px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:hover {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.09);
+  }
+
+  // ── Product image strip ──────────────────────────────────────────────────────
+
+  &__strip {
+    display: flex;
+    width: 100%;
+    height: 72px;
+    overflow: hidden;
+    border-radius: 8px 8px 0 0;
+    background: #f3f4f6;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    gap: 2px;
+  }
+
+  &__stripImg {
+    flex: 1;
+    min-width: 0;
+    object-fit: cover;
+    display: block;
+    height: 100%;
+    background: #f9fafb;
+  }
+
+  &__stripEmpty {
+    flex: 1;
+    background: #e9eaec;
+    height: 100%;
+  }
+
+  &__stripPlaceholder {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+    color: #d1d5db;
+    font-size: 1.5rem;
+    height: 100%;
+  }
+
+  // ── Body ────────────────────────────────────────────────────────────────────
+
+  &__body {
+    padding: 10px 12px 12px;
+    min-width: 0;
+  }
+
+  &__titleRow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+
+  &__nameBtn {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+
+    &:hover {
+      color: #1d4ed8;
+    }
+  }
+
+  &__meta {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  &__dot {
+    color: #d1d5db;
+  }
+
+  &__window {
+    color: #6b7280;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.625rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 10px;
+
+    &--published {
+      background: #f0fdf4;
+      color: #16a34a;
+    }
+
+    &--draft {
+      background: #f3f4f6;
+      color: #9ca3af;
+    }
+  }
+
+  // ── 3-dot menu ──────────────────────────────────────────────────────────────
+
+  &__menuWrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  &__dots {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+    transition: background 0.12s, color 0.12s;
+
+    &:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #3b82f6;
+      outline-offset: 2px;
+    }
+  }
+
+  &__dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
+    z-index: 50;
+    min-width: 160px;
+    overflow: hidden;
+  }
+
+  &__dropItem {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 9px 13px;
+    font-size: 0.8125rem;
+    color: #374151;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: background 0.1s;
+
+    &:hover {
+      background: #f9fafb;
+    }
+
+    &--danger {
+      color: #ef4444;
+
+      &:hover {
+        background: #fef2f2;
+      }
+    }
+  }
+
+  &__dropDivider {
+    height: 1px;
+    background: #f3f4f6;
+    margin: 3px 0;
+  }
+}

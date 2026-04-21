@@ -38,18 +38,13 @@ export const GET_SPACE_GALLERIES = gql(`
       description
       coverPhotoId
       photoCount
+      stripPhotoUrls
+      viewCount
       photos {
         _id
-        spaceId
-        tenantId
         url
-        blurhash
         mediaType
         videoLinkUrl
-        caption
-        uploadedBy
-        uploadedAt
-        status
       }
       isPublished
       createdBy

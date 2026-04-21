@@ -1,10 +1,10 @@
 .card {
   border-radius: 8px;
   border: 1px solid #e5e7eb;
-  overflow: hidden;
   background: #fff;
   transition: box-shadow 0.15s;
   margin-bottom: 8px;
+  cursor: pointer;
 
   &:last-child {
     margin-bottom: 0;
@@ -12,10 +12,6 @@
 
   &:hover {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.09);
-
-    .card__edit {
-      opacity: 1;
-    }
   }
 
   // ── Image strip ─────────────────────────────────────────────────────────────
@@ -23,8 +19,9 @@
   &__strip {
     display: flex;
     width: 100%;
-    height: 72px;
+    height: 64px;
     overflow: hidden;
+    border-radius: 8px 8px 0 0;
     background: #f3f4f6;
     border: none;
     padding: 0;
@@ -42,31 +39,50 @@
 
   &__stripEmpty {
     flex: 1;
-    background: #e5e7eb;
+    background: #e9eaec;
+    height: 100%;
+  }
+
+  // Placeholder shown when no photos are loaded yet
+  &__stripPlaceholder {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+    color: #d1d5db;
+    font-size: 1.5rem;
     height: 100%;
   }
 
   // ── Body ────────────────────────────────────────────────────────────────────
 
   &__body {
-    padding: 10px 12px 4px;
+    padding: 10px 12px 12px;
     min-width: 0;
   }
 
+  // Name + 3-dot on same row
+  &__titleRow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+
   &__nameBtn {
-    display: block;
+    flex: 1;
+    min-width: 0;
     background: none;
     border: none;
     padding: 0;
     font-size: 0.875rem;
     font-weight: 600;
     color: #111827;
-    margin: 0 0 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: pointer;
-    width: 100%;
     text-align: left;
     font-family: inherit;
 
@@ -82,6 +98,10 @@
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+
+  &__views {
+    color: #9ca3af;
   }
 
   &__badge {
@@ -104,61 +124,25 @@
     }
   }
 
-  // ── Footer ──────────────────────────────────────────────────────────────────
+  // ── 3-dot menu ──────────────────────────────────────────────────────────────
 
-  &__footer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 4px 8px 8px;
-    gap: 2px;
+  &__menuWrap {
+    position: relative;
+    flex-shrink: 0;
   }
 
-  // Edit pencil — hidden until parent card is hovered
-  &__edit {
-    opacity: 0;
-    transition: opacity 0.12s;
-    width: 28px;
-    height: 28px;
+  &__dots {
+    width: 26px;
+    height: 26px;
     border-radius: 6px;
     border: none;
     background: transparent;
-    color: #6b7280;
+    color: #9ca3af;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 0.8125rem;
-
-    &:hover {
-      background: #f3f4f6;
-      color: #374151;
-    }
-
-    &:focus-visible {
-      outline: 2px solid #3b82f6;
-      outline-offset: 2px;
-      opacity: 1;
-    }
-  }
-
-  // 3-dot wrapper needs relative positioning for dropdown
-  &__menuWrap {
-    position: relative;
-  }
-
-  &__dots {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    border: none;
-    background: transparent;
-    color: #6b7280;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.875rem;
     transition: background 0.12s, color 0.12s;
 
     &:hover {
@@ -174,7 +158,7 @@
 
   &__dropdown {
     position: absolute;
-    bottom: calc(100% + 4px);
+    top: calc(100% + 4px);
     right: 0;
     background: #fff;
     border: 1px solid #e5e7eb;

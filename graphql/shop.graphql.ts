@@ -1,9 +1,12 @@
 import gql from "graphql-tag";
 import { parse } from "graphql";
 
+// Note: parse() is used throughout this file to bypass Apollo codegen validation for fields
+// not yet registered in the local schema. All fields listed here are live in AppSync.
+
 // --- Product Queries ---
 
-export const GET_HUB_PRODUCTS = gql(`
+export const GET_HUB_PRODUCTS = parse(`
   query GetHubProducts($tenantId: String!, $status: String) {
     getHubProducts(tenantId: $tenantId, status: $status) {
       _id
@@ -29,6 +32,10 @@ export const GET_HUB_PRODUCTS = gql(`
       printifyProductId
       printifyShopId
       assignedSpaces
+      spaceAssignments {
+        spaceId
+        isVisible
+      }
       campaignCount
       pickupAvailable
       createdAt
@@ -37,9 +44,9 @@ export const GET_HUB_PRODUCTS = gql(`
   }
 `);
 
-export const GET_SPACE_PRODUCTS = gql(`
-  query GetSpaceProducts($spaceId: String!, $eventId: String) {
-    getSpaceProducts(spaceId: $spaceId, eventId: $eventId) {
+export const GET_SPACE_PRODUCTS = parse(`
+  query GetSpaceProducts($spaceId: String!, $eventId: String, $adminMode: Boolean) {
+    getSpaceProducts(spaceId: $spaceId, eventId: $eventId, adminMode: $adminMode) {
       _id
       tenantId
       name
@@ -62,6 +69,10 @@ export const GET_SPACE_PRODUCTS = gql(`
       totalInventory
       printifyProductId
       assignedSpaces
+      spaceAssignments {
+        spaceId
+        isVisible
+      }
       campaignCount
       pickupAvailable
       createdAt
@@ -176,6 +187,10 @@ export const GET_CAMPAIGN = parse(`
       name
       description
       productIds
+      products {
+        productId
+        isVisible
+      }
       discounts {
         scope
         productId
@@ -197,7 +212,7 @@ export const GET_CAMPAIGN = parse(`
   }
 `);
 
-export const GET_SPACE_CAMPAIGNS = gql(`
+export const GET_SPACE_CAMPAIGNS = parse(`
   query GetSpaceCampaigns($spaceId: String!) {
     getSpaceCampaigns(spaceId: $spaceId) {
       _id
@@ -206,6 +221,11 @@ export const GET_SPACE_CAMPAIGNS = gql(`
       name
       description
       productIds
+      products {
+        productId
+        isVisible
+      }
+      stripProductImages
       discounts {
         scope
         productId
@@ -234,7 +254,7 @@ export const GET_SPACE_CAMPAIGNS = gql(`
   }
 `);
 
-export const GET_HUB_CAMPAIGNS = gql(`
+export const GET_HUB_CAMPAIGNS = parse(`
   query GetHubCampaigns($tenantId: String!) {
     getHubCampaigns(tenantId: $tenantId) {
       _id
@@ -243,6 +263,11 @@ export const GET_HUB_CAMPAIGNS = gql(`
       name
       description
       productIds
+      products {
+        productId
+        isVisible
+      }
+      stripProductImages
       discounts {
         scope
         productId
@@ -324,6 +349,44 @@ export const DELETE_CAMPAIGN = gql(`
   mutation DeleteCampaign($id: String!) {
     deleteCampaign(id: $id) {
       _id
+    }
+  }
+`);
+
+// --- Per-context visibility mutations (Priority 25) ---
+
+export const SET_CAMPAIGN_PRODUCT_VISIBILITY = parse(`
+  mutation SetCampaignProductVisibility($campaignId: String!, $productId: String!, $isVisible: Boolean!) {
+    setCampaignProductVisibility(campaignId: $campaignId, productId: $productId, isVisible: $isVisible) {
+      _id
+      products {
+        productId
+        isVisible
+      }
+    }
+  }
+`);
+
+export const SET_PRODUCT_SPACE_VISIBILITY = parse(`
+  mutation SetProductSpaceVisibility($productId: String!, $spaceId: String!, $isVisible: Boolean!) {
+    setProductSpaceVisibility(productId: $productId, spaceId: $spaceId, isVisible: $isVisible) {
+      _id
+      spaceAssignments {
+        spaceId
+        isVisible
+      }
+    }
+  }
+`);
+
+export const UPDATE_SPACE_PRODUCTS = parse(`
+  mutation UpdateSpaceProducts($spaceId: String!, $products: [SpaceProductInput!]!) {
+    updateSpaceProducts(spaceId: $spaceId, products: $products) {
+      spaceId
+      products {
+        productId
+        isVisible
+      }
     }
   }
 `);

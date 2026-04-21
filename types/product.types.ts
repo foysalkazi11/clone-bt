@@ -1,6 +1,16 @@
 export type ProductFulfillmentType = 'SELF' | 'PRINTIFY' | 'DIGITAL';
 export type ProductStatus = 'DRAFT' | 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
 
+export interface CampaignProduct {
+  productId: string;
+  isVisible: boolean;
+}
+
+export interface SpaceProductAssignment {
+  spaceId: string;
+  isVisible: boolean;
+}
+
 export interface ProductVariant {
   id: string;
   label: string;             // "Large / Black"
@@ -27,6 +37,7 @@ export interface Product {
   printifyProductId?: string;
   printifyShopId?: string;
   assignedSpaces: string[];
+  spaceAssignments?: SpaceProductAssignment[];  // per-space visibility; populated by admin queries
   campaignCount?: number;      // computed by API — count of campaigns this product appears in
   pickupAvailable?: boolean;   // SELF only — buyer can choose pickup vs ship at checkout
   shippingRate?: number;        // SELF only — flat shipping cost in cents (backend field pending)
@@ -70,11 +81,13 @@ export interface ShopCampaign {
   name: string;
   description?: string;
   productIds: string[];
+  products?: CampaignProduct[];    // per-product visibility; superset of productIds
   discounts: CampaignDiscount[];
   startDate?: string;        // ISO — undefined = always visible
   endDate?: string;          // ISO — undefined = always visible
   isActive: boolean;
   isPublished: boolean;      // true = can be pinned to stream / shared as rich link
+  stripProductImages?: string[]; // first 5 product primary images — populated by list resolvers
   // Campaign URL: /[tenant]/shop/campaign/[id]
   // Attribution:  /[tenant]/shop/campaign/[id]?ref=[deploymentId]
   createdAt: string;

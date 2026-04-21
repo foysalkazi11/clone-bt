@@ -3,10 +3,28 @@ import React, { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useCreateCampaign, useUpdateCampaign, useHubProducts } from "hooks/api/useShop";
+import { useCreateCampaign, useUpdateCampaign, useHubProducts, useSetCampaignProductVisibility } from "hooks/api/useShop";
 import { useTenant } from "context/Tenant.context";
+import { ProductPickerModal } from "partials/molecules/ProductPickerModal/ProductPickerModal.component";
 import type { ShopCampaign } from "types/product.types";
 import styles from "../../shop.module.scss";
+
+// ── Eye icon ──────────────────────────────────────────────────────
+const EyeIcon = ({ open }: { open: boolean }): React.ReactElement => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {open ? (
+      <>
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ) : (
+      <>
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+        <line x1="1" y1="1" x2="23" y2="23" />
+      </>
+    )}
+  </svg>
+);
 
 // ── Schema ────────────────────────────────────────────────────
 
@@ -56,7 +74,18 @@ export const CampaignForm = ({
   const { products } = useHubProducts(tenantId, "ACTIVE");
   const { createCampaign, loading: creating } = useCreateCampaign();
   const { updateCampaign, loading: updating } = useUpdateCampaign();
+  const { setCampaignProductVisibility } = useSetCampaignProductVisibility();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPicker, setShowPicker] = useState(false);
+
+  // Per-product visibility within campaign; prefer campaign.products (has isVisible), fall back to productIds
+  const [campaignProducts, setCampaignProducts] = useState<Array<{ productId: string; isVisible: boolean }>>(
+    campaign
+      ? (campaign.products?.length
+          ? campaign.products
+          : campaign.productIds.map(id => ({ productId: id, isVisible: true })))
+      : []
+  );
 
   const {
     register,
@@ -76,7 +105,7 @@ export const CampaignForm = ({
             scope: d.scope,
             productId: d.productId ?? "",
             type: d.type,
-            value: d.type === "fixed" ? d.value / 100 : d.value, // display dollars for fixed
+            value: d.type === "fixed" ? d.value / 100 : d.value,
           })),
           startDate: campaign.startDate ? campaign.startDate.slice(0, 10) : "",
           endDate: campaign.endDate ? campaign.endDate.slice(0, 10) : "",
@@ -98,17 +127,44 @@ export const CampaignForm = ({
     name: "discounts",
   });
 
-  const selectedProductIds = watch("productIds");
-
-  const toggleProduct = (productId: string): void => {
-    const current = selectedProductIds ?? [];
-    setValue(
-      "productIds",
-      current.includes(productId)
-        ? current.filter((id) => id !== productId)
-        : [...current, productId],
-    );
+  const syncFormProducts = (updated: Array<{ productId: string; isVisible: boolean }>): void => {
+    setValue("productIds", updated.filter(p => p.isVisible).map(p => p.productId));
   };
+
+  const handlePickerConfirm = (selectedIds: string[]): void => {
+    setShowPicker(false);
+    const existingIds = new Set(campaignProducts.map(p => p.productId));
+    const newProducts = selectedIds
+      .filter(id => !existingIds.has(id))
+      .map(id => ({ productId: id, isVisible: true }));
+    const merged = [...campaignProducts, ...newProducts];
+    setCampaignProducts(merged);
+    syncFormProducts(merged);
+  };
+
+  const handleToggleVisibility = (productId: string): void => {
+    const updated = campaignProducts.map(p =>
+      p.productId === productId ? { ...p, isVisible: !p.isVisible } : p
+    );
+    setCampaignProducts(updated);
+    syncFormProducts(updated);
+    // Persist to backend immediately for existing campaigns (optimistic local state already applied)
+    if (campaign?._id) {
+      const next = updated.find(p => p.productId === productId);
+      if (next) {
+        void setCampaignProductVisibility(campaign._id, productId, next.isVisible);
+      }
+    }
+  };
+
+  const handleRemoveProduct = (productId: string): void => {
+    const updated = campaignProducts.filter(p => p.productId !== productId);
+    setCampaignProducts(updated);
+    syncFormProducts(updated);
+  };
+
+  const visibleProductIds = campaignProducts.filter(p => p.isVisible).map(p => p.productId);
+  const pickerProducts = products.filter(p => !campaignProducts.some(cp => cp.productId === p._id));
 
   const onSubmit = async (data: CampaignFormData): Promise<void> => {
     setServerError(null);
@@ -116,13 +172,12 @@ export const CampaignForm = ({
       scope: d.scope,
       productId: d.productId || undefined,
       type: d.type,
-      value: d.type === "fixed" ? Math.round(d.value * 100) : d.value, // convert back to cents
+      value: d.type === "fixed" ? Math.round(d.value * 100) : d.value,
     }));
 
     try {
       const saved = isEdit
         ? await updateCampaign(campaign!._id, {
-            // tenantId and spaceId are NOT included — backend UpdateCampaignInput doesn't accept them
             name: data.name,
             description: data.description || undefined,
             productIds: data.productIds,
@@ -133,7 +188,7 @@ export const CampaignForm = ({
           })
         : await createCampaign({
             tenantId,
-            spaceId: forcedSpaceId ?? null, // null = hub-wide, string = space-scoped
+            spaceId: forcedSpaceId ?? null,
             name: data.name,
             description: data.description || undefined,
             productIds: data.productIds,
@@ -193,36 +248,91 @@ export const CampaignForm = ({
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label}>
-          <input type="checkbox" {...register("isActive")} style={{ marginRight: 8 }} />
-          Active (visible to members)
+        <label className={styles.checkboxLabel}>
+          <input type="checkbox" {...register("isActive")} />
+          Campaign is active
         </label>
       </div>
 
-      {/* Product picker */}
+      {/* Products */}
       <div className={styles.field}>
-        <label className={styles.label}>Products in this campaign</label>
+        <div className={styles.variants__header}>
+          <label className={styles.label}>Products in this campaign</label>
+          <button
+            type="button"
+            className={styles.btnSecondary}
+            onClick={() => setShowPicker(true)}
+            disabled={pickerProducts.length === 0}
+          >
+            + Add Products
+          </button>
+        </div>
+
         {errors.productIds && (
           <span className={styles.fieldError}>{errors.productIds.message}</span>
         )}
-        <div className={styles.productPicker}>
-          {products.length === 0 && (
-            <p className={styles.empty}>No active products yet. Create products first.</p>
-          )}
-          {products.map((product) => (
-            <label key={product._id} className={styles.productPicker__item}>
-              <input
-                type="checkbox"
-                checked={selectedProductIds?.includes(product._id) ?? false}
-                onChange={() => toggleProduct(product._id)}
-              />
-              <span className={styles.productPicker__name}>{product.name}</span>
-              <span className={styles.productPicker__price}>
-                ${(product.basePrice / 100).toFixed(2)}
-              </span>
-            </label>
-          ))}
-        </div>
+
+        {campaignProducts.length === 0 ? (
+          <p className={styles.empty} style={{ padding: '1rem 0', textAlign: 'left' }}>
+            No products yet.{' '}
+            {pickerProducts.length > 0 && (
+              <button type="button" className={styles.linkBtn} onClick={() => setShowPicker(true)}>
+                Add from hub catalog
+              </button>
+            )}
+          </p>
+        ) : (
+          <div className={styles.campaignProductList}>
+            {campaignProducts.map(({ productId, isVisible }) => {
+              const product = products.find(p => p._id === productId);
+              if (!product) return null;
+              return (
+                <div
+                  key={productId}
+                  className={`${styles.campaignProductRow}${!isVisible ? ` ${styles['campaignProductRow--hidden']}` : ''}`}
+                >
+                  {product.images?.[0] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={product.images[0]} alt="" className={styles.campaignProductRow__thumb} />
+                  ) : (
+                    <div className={styles.campaignProductRow__thumbPlaceholder} />
+                  )}
+
+                  <div className={styles.campaignProductRow__info}>
+                    <div className={styles.campaignProductRow__name}>{product.name}</div>
+                    <div className={styles.campaignProductRow__meta}>
+                      ${(product.basePrice / 100).toFixed(2)}
+                      {' · '}
+                      <span className={styles.badge}>{product.fulfillmentType}</span>
+                    </div>
+                  </div>
+
+                  <div className={styles.campaignProductRow__actions}>
+                    <button
+                      type="button"
+                      className={`${styles.eyeBtn}${isVisible ? ` ${styles['eyeBtn--on']}` : ''}`}
+                      onClick={() => handleToggleVisibility(productId)}
+                      aria-label={isVisible ? `Hide ${product.name} from campaign` : `Show ${product.name} in campaign`}
+                      title={isVisible ? 'Visible — click to hide' : 'Hidden — click to show'}
+                    >
+                      <EyeIcon open={isVisible} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.removeBtn}
+                      onClick={() => handleRemoveProduct(productId)}
+                      aria-label={`Remove ${product.name} from campaign`}
+                      title="Remove from campaign"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Discounts */}
@@ -250,12 +360,10 @@ export const CampaignForm = ({
             {watch(`discounts.${index}.scope`) === "product" && (
               <select className={styles.select} {...register(`discounts.${index}.productId`)}>
                 <option value="">Select product</option>
-                {(selectedProductIds ?? []).map((pid) => {
-                  const p = products.find((pr) => pr._id === pid);
+                {visibleProductIds.map(pid => {
+                  const p = products.find(pr => pr._id === pid);
                   return p ? (
-                    <option key={p._id} value={p._id}>
-                      {p.name}
-                    </option>
+                    <option key={p._id} value={p._id}>{p.name}</option>
                   ) : null;
                 })}
               </select>
@@ -304,6 +412,15 @@ export const CampaignForm = ({
           {loading ? "Saving..." : isEdit ? "Save Changes" : "Create Campaign"}
         </button>
       </div>
+
+      {showPicker && (
+        <ProductPickerModal
+          products={pickerProducts}
+          onConfirm={handlePickerConfirm}
+          onClose={() => setShowPicker(false)}
+          title="Add Products to Campaign"
+        />
+      )}
     </form>
   );
 };

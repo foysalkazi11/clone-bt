@@ -16,6 +16,9 @@ import {
   UPDATE_CAMPAIGN,
   DELETE_CAMPAIGN,
   PUBLISH_CAMPAIGN,
+  SET_CAMPAIGN_PRODUCT_VISIBILITY,
+  SET_PRODUCT_SPACE_VISIBILITY,
+  UPDATE_SPACE_PRODUCTS,
   CONNECT_PRINTIFY,
   GET_PRINTIFY_SHOPS,
   GET_PRINTIFY_CATALOG,
@@ -48,13 +51,14 @@ export const useHubProducts = (tenantId: string, status?: string): {
   };
 };
 
-export const useSpaceProducts = (spaceId: string, eventId?: string): {
+export const useSpaceProducts = (spaceId: string, eventId?: string, adminMode?: boolean): {
   products: Product[];
   loading: boolean;
   error: string | null;
+  refetch: () => void;
 } => {
-  const { data, loading, error } = useQuery(GET_SPACE_PRODUCTS, {
-    variables: { spaceId, eventId },
+  const { data, loading, error, refetch } = useQuery(GET_SPACE_PRODUCTS, {
+    variables: { spaceId, eventId, adminMode },
     skip: !spaceId,
     errorPolicy: 'all',
   });
@@ -63,6 +67,7 @@ export const useSpaceProducts = (spaceId: string, eventId?: string): {
     products: (data?.getSpaceProducts ?? []) as Product[],
     loading,
     error: error?.message ?? null,
+    refetch,
   };
 };
 
@@ -290,6 +295,56 @@ export const usePublishCampaign = (): {
   );
 
   return { publishCampaign, loading };
+};
+
+// --- Per-context visibility hooks (Priority 25) ---
+
+export const useSetCampaignProductVisibility = (): {
+  setCampaignProductVisibility: (campaignId: string, productId: string, isVisible: boolean) => Promise<void>;
+  loading: boolean;
+} => {
+  const [mutate, { loading }] = useMutation(SET_CAMPAIGN_PRODUCT_VISIBILITY);
+
+  const setCampaignProductVisibility = useCallback(
+    async (campaignId: string, productId: string, isVisible: boolean): Promise<void> => {
+      await mutate({ variables: { campaignId, productId, isVisible } });
+    },
+    [mutate],
+  );
+
+  return { setCampaignProductVisibility, loading };
+};
+
+export const useSetProductSpaceVisibility = (): {
+  setProductSpaceVisibility: (productId: string, spaceId: string, isVisible: boolean) => Promise<void>;
+  loading: boolean;
+} => {
+  const [mutate, { loading }] = useMutation(SET_PRODUCT_SPACE_VISIBILITY);
+
+  const setProductSpaceVisibility = useCallback(
+    async (productId: string, spaceId: string, isVisible: boolean): Promise<void> => {
+      await mutate({ variables: { productId, spaceId, isVisible } });
+    },
+    [mutate],
+  );
+
+  return { setProductSpaceVisibility, loading };
+};
+
+export const useUpdateSpaceProducts = (): {
+  updateSpaceProducts: (spaceId: string, products: Array<{ productId: string; isVisible: boolean }>) => Promise<void>;
+  loading: boolean;
+} => {
+  const [mutate, { loading }] = useMutation(UPDATE_SPACE_PRODUCTS);
+
+  const updateSpaceProducts = useCallback(
+    async (spaceId: string, products: Array<{ productId: string; isVisible: boolean }>): Promise<void> => {
+      await mutate({ variables: { spaceId, products } });
+    },
+    [mutate],
+  );
+
+  return { updateSpaceProducts, loading };
 };
 
 // --- Printify hooks ---

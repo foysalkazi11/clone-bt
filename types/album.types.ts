@@ -52,6 +52,8 @@ export interface Gallery {
   coverPhotoId?: string;            // used as thumbnail in rich links and stream pin
   photos: Photo[];                  // gallery-owned photos — independent from the space album
   photoCount: number;               // always populated; derived from photos.length on backend
+  stripPhotoUrls?: string[];        // first 5 photo URLs for card preview — awaiting backend (priority 22)
+  viewCount?: number;               // total views from GalleryView collection — awaiting backend (priority 23)
   isPublished: boolean;             // true = shareable as rich link, pinnable to stream
   deployments?: GalleryDeployment[];
   landingPageConfig?: GalleryLandingPageConfig; // set when deployed to event landing page

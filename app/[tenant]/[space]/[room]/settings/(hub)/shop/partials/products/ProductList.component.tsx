@@ -1,5 +1,21 @@
 "use client";
 import React, { useState, useRef, useEffect, useCallback } from "react";
+
+const EyeIcon = ({ open }: { open: boolean }): React.ReactElement => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {open ? (
+      <>
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ) : (
+      <>
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+        <line x1="1" y1="1" x2="23" y2="23" />
+      </>
+    )}
+  </svg>
+);
 import { useHubProducts, useArchiveProduct, useUpdateProduct, useDeleteProduct } from "hooks/api/useShop";
 import { useTenant } from "context/Tenant.context";
 import { ProductForm } from "./ProductForm.component";
@@ -304,24 +320,16 @@ export const ProductList = ({ params }: ProductListProps): React.ReactElement =>
                       Publish
                     </button>
                   )}
-                  {product.status === "ACTIVE" && (
+                  {(product.status === "ACTIVE" || product.status === "INACTIVE") && (
                     <button
                       type="button"
-                      className={styles.actionBtn}
-                      onClick={() => handleSetStatus(product._id, "INACTIVE")}
+                      className={`${styles.eyeBtn}${product.status === "ACTIVE" ? ` ${styles["eyeBtn--on"]}` : ""}`}
+                      onClick={() => handleSetStatus(product._id, product.status === "ACTIVE" ? "INACTIVE" : "ACTIVE")}
                       disabled={updatingStatus}
+                      aria-label={product.status === "ACTIVE" ? `Hide ${product.name} from shops` : `Show ${product.name} in shops`}
+                      title={product.status === "ACTIVE" ? "Visible — click to hide" : "Hidden — click to show"}
                     >
-                      Deactivate
-                    </button>
-                  )}
-                  {product.status === "INACTIVE" && (
-                    <button
-                      type="button"
-                      className={styles.actionBtn}
-                      onClick={() => handleSetStatus(product._id, "ACTIVE")}
-                      disabled={updatingStatus}
-                    >
-                      Reactivate
+                      <EyeIcon open={product.status === "ACTIVE"} />
                     </button>
                   )}
                   <KebabMenu
