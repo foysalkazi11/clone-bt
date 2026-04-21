@@ -164,9 +164,11 @@ interface LightboxProps {
   activeIndex: number;
   onIndexChange: (i: number) => void;
   onClose: () => void;
+  videoAutoplay?: boolean;
+  videoLoop?: boolean;
 }
 
-const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps): React.ReactElement => {
+const Lightbox = ({ photos, activeIndex, onIndexChange, onClose, videoAutoplay, videoLoop }: LightboxProps): React.ReactElement => {
   const total = photos.length;
   const prev = useCallback(() => onIndexChange((activeIndex - 1 + total) % total), [activeIndex, total, onIndexChange]);
   const next = useCallback(() => onIndexChange((activeIndex + 1) % total), [activeIndex, total, onIndexChange]);
@@ -212,6 +214,8 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
           className={styles.lightbox__image}
           alt={photo.caption ?? `Photo ${activeIndex + 1}`}
           draggable={false}
+          videoAutoplay={videoAutoplay}
+          videoLoop={videoLoop}
         />
 
         {(photo.caption ?? photo.description ?? (photo.tags && photo.tags.length > 0)) && (
@@ -291,12 +295,13 @@ const AlbumPanel = (): React.ReactElement | null => {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [editingPhoto, setEditingPhoto] = useState<Photo | null>(null);
   const [galleryMenuOpen, setGalleryMenuOpen] = useState(false);
-  const [renameOpen, setRenameOpen] = useState(false);
-  const [renameName, setRenameName] = useState('');
+  const [galleryEditOpen, setGalleryEditOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editAutoplay, setEditAutoplay] = useState(false);
+  const [editLoop, setEditLoop] = useState(true);
   const [galleryCopied, setGalleryCopied] = useState(false);
   const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const galleryMenuRef = useRef<HTMLDivElement>(null);
-  const renameInputRef = useRef<HTMLInputElement>(null);
 
   // Close gallery header menu on outside click
   useEffect(() => {
@@ -352,22 +357,36 @@ const AlbumPanel = (): React.ReactElement | null => {
 
   // ── Gallery header menu ──────────────────────────────────────────────────────
 
-  const handleGalleryRename = (): void => {
+  const openGalleryEdit = (): void => {
     if (!galleryContext) return;
     setGalleryMenuOpen(false);
-    setRenameName(galleryContext.name);
-    setRenameOpen(true);
-    setTimeout(() => renameInputRef.current?.select(), 0);
+    setEditTitle(galleryContext.name);
+    setEditAutoplay(galleryContext.videoAutoplay ?? false);
+    setEditLoop(galleryContext.videoLoop ?? true);
+    setGalleryEditOpen(true);
   };
 
-  const handleRenameSubmit = async (): Promise<void> => {
-    if (!galleryContext || !renameName.trim()) { setRenameOpen(false); return; }
-    const updated = await updateGallery(galleryContext._id, { name: renameName.trim() });
+  const handleEditTitleSubmit = async (): Promise<void> => {
+    if (!galleryContext || !editTitle.trim() || editTitle.trim() === galleryContext.name) return;
+    const updated = await updateGallery(galleryContext._id, { name: editTitle.trim() });
     if (updated) {
       setGalleryContext({ ...galleryContext, name: updated.name });
       void refetchGalleries();
     }
-    setRenameOpen(false);
+  };
+
+  const handleEditAutoplay = (val: boolean): void => {
+    if (!galleryContext) return;
+    setEditAutoplay(val);
+    setGalleryContext({ ...galleryContext, videoAutoplay: val });
+    void updateGallery(galleryContext._id, { videoAutoplay: val });
+  };
+
+  const handleEditLoop = (val: boolean): void => {
+    if (!galleryContext) return;
+    setEditLoop(val);
+    setGalleryContext({ ...galleryContext, videoLoop: val });
+    void updateGallery(galleryContext._id, { videoLoop: val });
   };
 
   const handleGalleryPublishToggle = async (galleryId: string, isPublished: boolean): Promise<void> => {
@@ -521,25 +540,9 @@ const AlbumPanel = (): React.ReactElement | null => {
           ) : (
             <FontAwesomeIcon icon={faImages} className={styles.header__icon} />
           )}
-          {galleryContext && renameOpen ? (
-            <input
-              ref={renameInputRef}
-              type="text"
-              className={styles.header__renameInput}
-              value={renameName}
-              onChange={(e) => setRenameName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') void handleRenameSubmit();
-                if (e.key === 'Escape') setRenameOpen(false);
-              }}
-              onBlur={() => void handleRenameSubmit()}
-              aria-label="Rename gallery"
-            />
-          ) : (
-            <h2 className={styles.header__title} title={galleryContext?.name}>
-              {galleryContext ? galleryContext.name : tab === 'photos' ? 'Photos' : 'Galleries'}
-            </h2>
-          )}
+          <h2 className={styles.header__title} title={galleryContext?.name}>
+            {galleryContext ? galleryContext.name : tab === 'photos' ? 'Photos' : 'Galleries'}
+          </h2>
         </div>
         <div className={styles.header__actions}>
           <button
@@ -578,10 +581,10 @@ const AlbumPanel = (): React.ReactElement | null => {
                     type="button"
                     role="menuitem"
                     className={styles.contextMenu__item}
-                    onClick={handleGalleryRename}
+                    onClick={openGalleryEdit}
                   >
                     <FontAwesomeIcon icon={faPenToSquare} />
-                    Rename
+                    Edit
                   </button>
                   <button
                     type="button"
@@ -625,6 +628,59 @@ const AlbumPanel = (): React.ReactElement | null => {
           )}
         </div>
       </div>
+
+      {/* ── Gallery edit panel ─────────────────────────────────────────────── */}
+      {galleryContext && galleryEditOpen && (
+        <div className={styles.galleryEdit}>
+          <button
+            type="button"
+            className={styles.galleryEdit__close}
+            onClick={() => setGalleryEditOpen(false)}
+            aria-label="Close edit panel"
+          >
+            ×
+          </button>
+
+          <div className={styles.galleryEdit__row}>
+            <span className={styles.galleryEdit__label}>Title</span>
+            <input
+              type="text"
+              className={styles.galleryEdit__input}
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void handleEditTitleSubmit();
+                if (e.key === 'Escape') setGalleryEditOpen(false);
+              }}
+              onBlur={() => void handleEditTitleSubmit()}
+              aria-label="Gallery title"
+              autoFocus
+            />
+          </div>
+
+          <div className={styles.galleryEdit__row}>
+            <span className={styles.galleryEdit__label}>Video</span>
+            <div className={styles.galleryEdit__toggleGroup}>
+              <label className={styles.galleryEdit__toggle}>
+                <input
+                  type="checkbox"
+                  checked={editAutoplay}
+                  onChange={(e) => handleEditAutoplay(e.target.checked)}
+                />
+                Autoplay
+              </label>
+              <label className={styles.galleryEdit__toggle}>
+                <input
+                  type="checkbox"
+                  checked={editLoop}
+                  onChange={(e) => handleEditLoop(e.target.checked)}
+                />
+                Loop
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Search bar ─────────────────────────────────────────────────────── */}
       {showSearch && (
@@ -881,6 +937,8 @@ const AlbumPanel = (): React.ReactElement | null => {
             activeIndex={lightboxIndex}
             onIndexChange={setLightboxIndex}
             onClose={() => setLightboxIndex(null)}
+            videoAutoplay={galleryContext?.videoAutoplay ?? false}
+            videoLoop={galleryContext?.videoLoop ?? true}
           />,
           document.body,
         )}

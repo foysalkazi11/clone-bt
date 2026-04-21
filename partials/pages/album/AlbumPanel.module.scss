@@ -121,6 +121,104 @@
   }
 }
 
+// ─── Gallery edit panel ───────────────────────────────────────────────────────
+
+.galleryEdit {
+  position: relative;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 10px 14px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+
+  &__close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: background 0.12s, color 0.12s;
+
+    &:hover {
+      background: #e5e7eb;
+      color: #374151;
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 28px; // clear close button
+  }
+
+  &__label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    min-width: 32px;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #111827;
+    background: #fff;
+    font-family: inherit;
+
+    &::placeholder { color: #9ca3af; }
+
+    &:focus {
+      outline: none;
+      border-color: #f97316;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15);
+    }
+  }
+
+  &__toggleGroup {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: #374151;
+    cursor: pointer;
+    user-select: none;
+
+    input[type='checkbox'] {
+      width: 14px;
+      height: 14px;
+      accent-color: #f97316;
+      cursor: pointer;
+    }
+  }
+}
+
 // ─── Search ───────────────────────────────────────────────────────────────────
 
 .search {

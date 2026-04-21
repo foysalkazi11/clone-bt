@@ -1,4 +1,5 @@
 import gql from 'graphql-tag';
+import { parse } from 'graphql';
 
 // ─── Album Queries ────────────────────────────────────────────────────────────
 
@@ -28,7 +29,7 @@ export const GET_SPACE_ALBUM = gql(`
 
 // ─── Gallery Queries ──────────────────────────────────────────────────────────
 
-export const GET_SPACE_GALLERIES = gql(`
+export const GET_SPACE_GALLERIES = parse(`
   query GetSpaceGalleries($spaceId: ID!, $publishedOnly: Boolean) {
     getSpaceGalleries(spaceId: $spaceId, publishedOnly: $publishedOnly) {
       _id
@@ -40,6 +41,8 @@ export const GET_SPACE_GALLERIES = gql(`
       photoCount
       stripPhotoUrls
       viewCount
+      videoAutoplay
+      videoLoop
       photos {
         _id
         url
@@ -54,7 +57,7 @@ export const GET_SPACE_GALLERIES = gql(`
   }
 `);
 
-export const GET_GALLERY = gql(`
+export const GET_GALLERY = parse(`
   query GetGallery($galleryId: ID!) {
     getGallery(galleryId: $galleryId) {
       _id
@@ -64,6 +67,8 @@ export const GET_GALLERY = gql(`
       description
       coverPhotoId
       photoCount
+      videoAutoplay
+      videoLoop
       photos {
         _id
         spaceId
@@ -224,7 +229,7 @@ export const CREATE_GALLERY = gql(`
 
 // Partial update — name, description, coverPhotoId only.
 // Photos are managed via addPhotosToGallery / deletePhoto — NOT via updateGallery.
-export const UPDATE_GALLERY = gql(`
+export const UPDATE_GALLERY = parse(`
   mutation UpdateGallery($galleryId: ID!, $input: UpdateGalleryInput!) {
     updateGallery(galleryId: $galleryId, input: $input) {
       _id
@@ -234,6 +239,8 @@ export const UPDATE_GALLERY = gql(`
       description
       coverPhotoId
       photoCount
+      videoAutoplay
+      videoLoop
       photos {
         _id
         spaceId

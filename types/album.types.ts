@@ -54,6 +54,8 @@ export interface Gallery {
   photoCount: number;               // always populated; derived from photos.length on backend
   stripPhotoUrls?: string[];        // first 5 photo URLs for card preview — awaiting backend (priority 22)
   viewCount?: number;               // total views from GalleryView collection — awaiting backend (priority 23)
+  videoAutoplay?: boolean;           // true = videos auto-play when navigated to in viewer
+  videoLoop?: boolean;               // true = videos loop after finishing (default true)
   isPublished: boolean;             // true = shareable as rich link, pinnable to stream
   deployments?: GalleryDeployment[];
   landingPageConfig?: GalleryLandingPageConfig; // set when deployed to event landing page

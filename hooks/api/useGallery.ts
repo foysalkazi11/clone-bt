@@ -95,6 +95,8 @@ interface UpdateGalleryInput {
   name?: string;
   description?: string;
   coverPhotoId?: string;
+  videoAutoplay?: boolean;
+  videoLoop?: boolean;
 }
 
 export const useUpdateGallery = (): {

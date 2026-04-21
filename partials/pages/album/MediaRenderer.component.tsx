@@ -12,6 +12,10 @@ interface MediaRendererProps {
   /** For grid thumbnails: show play icon overlay instead of full video player */
   thumbnailMode?: boolean;
   draggable?: boolean;
+  /** Whether videos auto-play when loaded in the full viewer (gallery setting) */
+  videoAutoplay?: boolean;
+  /** Whether videos loop in the full viewer — defaults to true */
+  videoLoop?: boolean;
 }
 
 const MediaRenderer = ({
@@ -20,6 +24,8 @@ const MediaRenderer = ({
   alt,
   thumbnailMode = false,
   draggable = false,
+  videoAutoplay = false,
+  videoLoop = true,
 }: MediaRendererProps): React.ReactElement => {
   const isVideo = photo.mediaType === 'video';
   const label = alt ?? photo.caption ?? 'Media';
@@ -72,7 +78,8 @@ const MediaRenderer = ({
         src={photo.url}
         className={className}
         controls
-        loop
+        autoPlay={videoAutoplay}
+        loop={videoLoop}
         playsInline
         aria-label={label}
         draggable={draggable}
