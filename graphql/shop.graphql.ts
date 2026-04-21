@@ -31,7 +31,6 @@ export const GET_HUB_PRODUCTS = gql(`
       assignedSpaces
       campaignCount
       pickupAvailable
-      shippingRate
       createdAt
       updatedAt
     }
@@ -65,7 +64,6 @@ export const GET_SPACE_PRODUCTS = gql(`
       assignedSpaces
       campaignCount
       pickupAvailable
-      shippingRate
       createdAt
       updatedAt
     }
