@@ -20,6 +20,7 @@ interface AttendeeDetail {
   type: string;
   city?: string;
   relationship?: string;
+  tshirtSize?: string;
 }
 
 interface EventCheckoutProps {
@@ -160,6 +161,7 @@ const EventCheckout = ({
             name={name}
             email={email}
             selections={selections}
+            attendees={attendees}
             donorMessage={donorMessage}
             loading={loading}
             error={error}
@@ -180,6 +182,7 @@ interface ConfirmStepProps {
   name: string;
   email: string;
   selections?: TicketSelection[];
+  attendees?: AttendeeDetail[];
   donorMessage?: string;
   loading: boolean;
   error: string | null;
@@ -193,6 +196,7 @@ const ConfirmStep = ({
   name,
   email,
   selections,
+  attendees,
   donorMessage,
   loading,
   error,
@@ -232,6 +236,17 @@ const ConfirmStep = ({
           <span className={styles.summary__label}>Email</span>
           <span>{email}</span>
         </div>
+        {!isDonation && attendees && attendees.some((a) => a.tshirtSize) && (
+          <div className={styles.summary__infoRow}>
+            <span className={styles.summary__label}>T-shirt Sizes</span>
+            <span>
+              {attendees
+                .filter((a) => a.tshirtSize)
+                .map((a) => `${a.firstName}: ${a.tshirtSize}`)
+                .join(", ")}
+            </span>
+          </div>
+        )}
         {isDonation && donorMessage && (
           <div className={styles.summary__infoRow}>
             <span className={styles.summary__label}>Message</span>
