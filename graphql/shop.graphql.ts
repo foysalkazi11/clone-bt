@@ -31,6 +31,7 @@ export const GET_HUB_PRODUCTS = gql(`
       assignedSpaces
       campaignCount
       pickupAvailable
+      shippingRate
       createdAt
       updatedAt
     }
@@ -64,6 +65,7 @@ export const GET_SPACE_PRODUCTS = gql(`
       assignedSpaces
       campaignCount
       pickupAvailable
+      shippingRate
       createdAt
       updatedAt
     }
@@ -99,6 +101,7 @@ export const CREATE_PRODUCT = gql(`
       printifyShopId
       assignedSpaces
       pickupAvailable
+      shippingRate
       createdAt
       updatedAt
     }
@@ -129,6 +132,7 @@ export const UPDATE_PRODUCT = gql(`
       totalInventory
       assignedSpaces
       pickupAvailable
+      shippingRate
       updatedAt
     }
   }

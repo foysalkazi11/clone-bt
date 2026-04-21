@@ -25,6 +25,7 @@ interface ShopCheckoutInput {
   attendeeName: string;
   attendeeEmail: string;
   shippingAddress?: ShippingAddress;        // required when requiresShipping
+  shippingCost?: number;                    // cents — flat rate added to order total
   stripeConnectedAccountId?: string;        // explicit override
   campaignRef?: string;                     // deployment attribution ref
 }
@@ -104,6 +105,7 @@ export const useShopCheckout = (): UseShopCheckoutReturn => {
             attendeeName: input.attendeeName,
             attendeeEmail: input.attendeeEmail,
             shippingAddress: input.shippingAddress,
+            shippingCost: input.shippingCost,
             stripeConnectedAccountId: connectedAccountId,
             campaignRef: input.campaignRef,
             currency: 'usd',

@@ -234,6 +234,7 @@ interface CreatePaymentIntentBody {
   // Backward compat: existing ticket/donation callers never send `items`.
   items?: OrderItemBody[];
   shippingAddress?: ShippingAddressBody;
+  shippingCost?: number; // cents — flat rate shipping added to order total
   campaignRef?: string; // deployment attribution — stored in PI metadata
 }
 
@@ -276,6 +277,7 @@ async function handleShopCheckout(body: CreatePaymentIntentBody): Promise<NextRe
     attendeeName = "",
     attendeeEmail = "",
     shippingAddress,
+    shippingCost = 0,
     stripeConnectedAccountId,
     campaignRef,
     currency = "usd",
@@ -287,7 +289,8 @@ async function handleShopCheckout(body: CreatePaymentIntentBody): Promise<NextRe
 
   // Client-provided total used only to initialize the PaymentIntent.
   // createOrder resolver validates all prices server-side against MongoDB.
-  const amountInCents = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const itemTotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const amountInCents = itemTotal + Math.max(0, Math.round(shippingCost));
 
   if (amountInCents <= 0) {
     return NextResponse.json({ error: "Order total must be greater than zero" }, { status: 400 });
@@ -308,6 +311,7 @@ async function handleShopCheckout(body: CreatePaymentIntentBody): Promise<NextRe
   if (urlSlug) metadata.tenantId = urlSlug;
   if (campaignRef) metadata.deploymentRef = campaignRef;
   if (shippingAddress) metadata.shippingAddress = JSON.stringify(shippingAddress);
+  if (shippingCost > 0) metadata.shippingCost = String(shippingCost);
 
   const params: Stripe.PaymentIntentCreateParams = {
     amount: amountInCents,

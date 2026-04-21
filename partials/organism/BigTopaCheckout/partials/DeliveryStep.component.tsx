@@ -5,12 +5,16 @@ import styles from '../BigTopaCheckout.module.scss';
 export type DeliveryMethod = 'pickup' | 'ship';
 
 interface DeliveryStepProps {
+  shippingRate?: number; // cents
   onNext: (method: DeliveryMethod) => void;
   onBack: () => void;
 }
 
-export const DeliveryStep = ({ onNext, onBack }: DeliveryStepProps): React.ReactElement => {
+export const DeliveryStep = ({ shippingRate = 0, onNext, onBack }: DeliveryStepProps): React.ReactElement => {
   const [method, setMethod] = useState<DeliveryMethod>('pickup');
+  const shippingDisplay = shippingRate > 0
+    ? (shippingRate / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+    : 'Free';
 
   return (
     <div className={styles.step}>
@@ -29,7 +33,7 @@ export const DeliveryStep = ({ onNext, onBack }: DeliveryStepProps): React.React
           />
           <div className={styles.deliveryOption__content}>
             <span className={styles.deliveryOption__title}>Pick up at the event</span>
-            <span className={styles.deliveryOption__desc}>Collect your order on the day</span>
+            <span className={styles.deliveryOption__desc}>Collect your order on the day · Free</span>
           </div>
         </label>
 
@@ -43,7 +47,7 @@ export const DeliveryStep = ({ onNext, onBack }: DeliveryStepProps): React.React
           />
           <div className={styles.deliveryOption__content}>
             <span className={styles.deliveryOption__title}>Ship to me</span>
-            <span className={styles.deliveryOption__desc}>We'll mail your order to your address</span>
+            <span className={styles.deliveryOption__desc}>We&apos;ll mail your order to your address · {shippingDisplay}</span>
           </div>
         </label>
       </div>

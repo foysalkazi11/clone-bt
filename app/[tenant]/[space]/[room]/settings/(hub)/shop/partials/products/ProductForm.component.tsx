@@ -25,6 +25,7 @@ const schema = z.object({
   fulfillmentType: z.enum(["SELF", "PRINTIFY", "DIGITAL"]),
   status: z.enum(["DRAFT", "ACTIVE", "INACTIVE", "ARCHIVED"]).optional(),
   pickupAvailable: z.boolean().default(false),
+  shippingRate: z.number().min(0).optional(), // dollars for UX, cents sent to API
   basePrice: z.number().min(0, "Price must be 0 or more"), // dollars for UX
   category: z.string().optional(),
   variants: z.array(variantSchema).min(1, "Add at least one variant"),
@@ -84,6 +85,7 @@ export const ProductForm = ({
           fulfillmentType: source.fulfillmentType ?? "SELF",
           status: source.status,
           pickupAvailable: source.pickupAvailable ?? false,
+          shippingRate: source.shippingRate ? source.shippingRate / 100 : undefined,
           basePrice: source.basePrice ? source.basePrice / 100 : 0,
           category: source.category ?? "",
           variants: (source.variants ?? []).map((v) => ({
@@ -98,6 +100,7 @@ export const ProductForm = ({
           name: "",
           description: "",
           fulfillmentType: "SELF" as ProductFulfillmentType,
+          shippingRate: undefined,
           basePrice: 0,
           category: "",
           variants: [{ label: "", priceDisplay: 0, inventory: undefined, sku: "", isAvailable: true }],
@@ -123,6 +126,9 @@ export const ProductForm = ({
       fulfillmentType: data.fulfillmentType,
       status: isEdit ? data.status : "DRAFT",
       pickupAvailable: data.fulfillmentType === "SELF" ? data.pickupAvailable : false,
+      shippingRate: data.fulfillmentType === "SELF" && data.shippingRate != null
+        ? Math.round(data.shippingRate * 100)
+        : undefined,
       basePrice: Math.round(data.basePrice * 100),
       category: data.category || undefined,
       images: [],
@@ -198,10 +204,24 @@ export const ProductForm = ({
               <option value="PRINTIFY">Print-on-demand (Printify)</option>
             </select>
             {watchedFulfillmentType === "SELF" && (
-              <label className={styles.checkboxLabel}>
-                <input type="checkbox" {...register("pickupAvailable")} />
-                Allow event pickup (buyer can choose pickup or shipping at checkout)
-              </label>
+              <>
+                <label className={styles.checkboxLabel}>
+                  <input type="checkbox" {...register("pickupAvailable")} />
+                  Allow event pickup (buyer can choose pickup or shipping at checkout)
+                </label>
+                <label className={styles.label} style={{ marginTop: '0.5rem' }}>
+                  Shipping Rate ($) <span style={{ fontWeight: 400, color: 'var(--foreground-light)', fontSize: '0.8rem' }}>(flat rate per order)</span>
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={0.01}
+                  placeholder="0.00"
+                  className={styles.input}
+                  style={{ maxWidth: 120 }}
+                  {...register("shippingRate", { valueAsNumber: true })}
+                />
+              </>
             )}
           </div>
 

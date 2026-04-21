@@ -537,6 +537,7 @@ export const ProductCard = ({ product, campaigns, config = {} }: ProductCardProp
         campaignId: activeCampaign?._id,
         fulfillmentType: product.fulfillmentType,
         pickupAvailable: product.pickupAvailable,
+        shippingRate: product.shippingRate,
         quantity: 1,
         image: images[0],
       });

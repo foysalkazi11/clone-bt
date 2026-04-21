@@ -12,6 +12,7 @@ export interface CartItem {
   campaignId?: string;       // campaign that applied the discount, if any
   fulfillmentType: ProductFulfillmentType;
   pickupAvailable?: boolean;  // SELF only — buyer can choose pickup vs ship
+  shippingRate?: number;      // SELF only — flat shipping cost in cents
   quantity: number;
   image?: string;
 }

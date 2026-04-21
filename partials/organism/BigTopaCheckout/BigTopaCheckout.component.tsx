@@ -78,6 +78,15 @@ const BigTopaCheckout = ({
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(null);
 
+  // Flat shipping rate — max shippingRate across all SELF items in cart (cents)
+  const cartShippingRate = Math.max(
+    0,
+    ...items
+      .filter((i) => i.fulfillmentType === 'SELF' && i.shippingRate)
+      .map((i) => i.shippingRate ?? 0),
+  );
+  const shippingCost = deliveryMethod === 'ship' ? cartShippingRate : 0;
+
   const stepList = requiresShipping
     ? STEPS_WITH_SHIPPING
     : hasPickupChoice
@@ -143,7 +152,7 @@ const BigTopaCheckout = ({
     }
 
     // Digital-only cart — go straight to payment
-    await initiatePayment(data, undefined);
+    await initiatePayment(data, undefined, 0);
   };
 
   // Delivery choice → Shipping form (ship) or Payment (pickup)
@@ -157,18 +166,19 @@ const BigTopaCheckout = ({
     }
 
     // Pickup — no address needed
-    await initiatePayment(attendeeData!, undefined);
+    await initiatePayment(attendeeData!, undefined, 0);
   };
 
   // Shipping → initiate checkout → Payment
   const handleShippingNext = async (address: ShippingAddress): Promise<void> => {
     setShippingData(address);
-    await initiatePayment(attendeeData!, address);
+    await initiatePayment(attendeeData!, address, cartShippingRate);
   };
 
   const initiatePayment = async (
     attendee: AttendeeFormData,
     shipping: ShippingAddress | undefined,
+    flatShippingCost: number,
   ): Promise<void> => {
     try {
       const result = await initiateCheckout({
@@ -177,6 +187,7 @@ const BigTopaCheckout = ({
         attendeeName: attendee.name,
         attendeeEmail: attendee.email,
         shippingAddress: shipping,
+        shippingCost: flatShippingCost,
       });
       setClientSecret(result.clientSecret);
       setStep('payment');
@@ -273,6 +284,7 @@ const BigTopaCheckout = ({
 
         {step === 'delivery' && (
           <DeliveryStep
+            shippingRate={cartShippingRate}
             onNext={handleDeliveryNext}
             onBack={() => setStep('attendee')}
           />
@@ -291,7 +303,7 @@ const BigTopaCheckout = ({
         {step === 'payment' && clientSecret && (
           <Elements stripe={stripePromise} options={{ clientSecret }}>
             <PaymentStep
-              total={total}
+              total={total + shippingCost}
               onSuccess={handlePaymentSuccess}
               onBack={() =>
                 requiresShipping
