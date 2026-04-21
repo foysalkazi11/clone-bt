@@ -3,11 +3,72 @@ import React, { useState, useRef, useCallback } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  rectSortingStrategy,
+  arrayMove,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { useCreateProduct, useUpdateProduct } from "hooks/api/useShop";
 import { ProductVariants } from "./ProductVariants.component";
 import { uploadImageByPath } from "utils/image/uploadImage";
 import type { Product, ProductFulfillmentType } from "types/product.types";
 import styles from "../../shop.module.scss";
+
+// ── Sortable image thumbnail ──────────────────────────────────
+
+interface SortableImageThumbProps {
+  id: string;
+  img: File | string;
+  index: number;
+  onRemove: () => void;
+}
+
+const SortableImageThumb = ({ id, img, index, onRemove }: SortableImageThumbProps): React.ReactElement => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  return (
+    <div
+      ref={setNodeRef}
+      className={styles.imageGridThumb}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.5 : 1,
+        cursor: 'grab',
+        touchAction: 'none',
+      }}
+      {...attributes}
+      {...listeners}
+    >
+      <img
+        src={img instanceof File ? URL.createObjectURL(img) : img}
+        alt={`Product image ${index + 1}`}
+        draggable={false}
+      />
+      <button
+        type="button"
+        className={styles.imageGridRemove}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={onRemove}
+        aria-label="Remove image"
+      >
+        ×
+      </button>
+      {index === 0 && <span className={styles.imageGridPrimary}>Primary</span>}
+    </div>
+  );
+};
 
 // ── Schema ────────────────────────────────────────────────────
 
@@ -71,6 +132,21 @@ export const ProductForm = ({
 
   const handleRemoveImage = useCallback((index: number) => {
     setProductImages((prev) => prev.filter((_, i) => i !== index));
+  }, []);
+
+  const imageSensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleImageDragEnd = useCallback((event: DragEndEvent): void => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setProductImages((prev) => {
+      const oldIndex = parseInt(String(active.id).replace('img-', ''), 10);
+      const newIndex = parseInt(String(over.id).replace('img-', ''), 10);
+      return arrayMove(prev, oldIndex, newIndex);
+    });
   }, []);
 
   const stripHtml = (html: string): string =>
@@ -256,35 +332,31 @@ export const ProductForm = ({
 
         <div className={styles.field}>
           <label className={styles.label}>Product Images <span style={{ fontWeight: 400, color: 'var(--foreground-light)', fontSize: '0.8rem' }}>(up to 8 · first is primary)</span></label>
-          <div className={styles.imageGrid}>
-            {productImages.map((img, i) => (
-              <div key={i} className={styles.imageGridThumb}>
-                <img
-                  src={img instanceof File ? URL.createObjectURL(img) : img}
-                  alt={`Product image ${i + 1}`}
-                />
-                <button
-                  type="button"
-                  className={styles.imageGridRemove}
-                  onClick={() => handleRemoveImage(i)}
-                  aria-label="Remove image"
-                >
-                  ×
-                </button>
-                {i === 0 && <span className={styles.imageGridPrimary}>Primary</span>}
+          <DndContext sensors={imageSensors} collisionDetection={closestCenter} onDragEnd={handleImageDragEnd}>
+            <SortableContext items={productImages.map((_, i) => `img-${i}`)} strategy={rectSortingStrategy}>
+              <div className={styles.imageGrid}>
+                {productImages.map((img, i) => (
+                  <SortableImageThumb
+                    key={`img-${i}`}
+                    id={`img-${i}`}
+                    img={img}
+                    index={i}
+                    onRemove={() => handleRemoveImage(i)}
+                  />
+                ))}
+                {productImages.length < 8 && (
+                  <button
+                    type="button"
+                    className={styles.imageGridAdd}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <span>+</span>
+                    <span>Add Image</span>
+                  </button>
+                )}
               </div>
-            ))}
-            {productImages.length < 8 && (
-              <button
-                type="button"
-                className={styles.imageGridAdd}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <span>+</span>
-                <span>Add Image</span>
-              </button>
-            )}
-          </div>
+            </SortableContext>
+          </DndContext>
           <input
             ref={fileInputRef}
             type="file"
