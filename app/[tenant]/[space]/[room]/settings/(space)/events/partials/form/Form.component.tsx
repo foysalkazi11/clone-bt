@@ -167,6 +167,7 @@ function configToFormValues(config: EventLandingConfig): Partial<TEvent> {
     values.gallerySpeed = g.speed;
     values.galleryBatchSize = g.batchSize ?? 6;
     values.galleryTransition = g.transition;
+    values.galleryMobileLayout = g.mobileLayout ?? 'photo-wall';
   }
   return values;
 }
@@ -292,6 +293,7 @@ export function formValuesToConfig(values: TEvent, tenantId?: string): EventLand
             speed: Number(values.gallerySpeed),
             batchSize: Number(values.galleryBatchSize),
             transition: values.galleryTransition,
+            mobileLayout: values.galleryMobileLayout,
           },
         }
       : {}),

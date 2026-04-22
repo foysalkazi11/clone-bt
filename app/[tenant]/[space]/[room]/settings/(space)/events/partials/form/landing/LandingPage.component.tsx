@@ -37,6 +37,7 @@ const LandingPage = ({ active }: LandingPageProps) => {
   const galleryAutoplay = watch("galleryAutoplay");
   const galleryBatchSize = watch("galleryBatchSize");
   const galleryRelativeTo = watch("galleryRelativeTo");
+  const galleryMobileLayout = watch("galleryMobileLayout");
 
   const {
     fields: stats,
@@ -451,6 +452,28 @@ const LandingPage = ({ active }: LandingPageProps) => {
                         onChange={() => setValue("galleryLayout", l)}
                       />
                       <span>{l.charAt(0).toUpperCase() + l.slice(1)}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Mobile option */}
+              <div className={styles.galleryConfig__field}>
+                <label className={styles.section__label}>Mobile option</label>
+                <div className={styles.galleryConfig__radioGroup}>
+                  {([
+                    { value: 'photo-wall', label: 'Photo wall' },
+                    { value: 'carousel', label: 'Carousel' },
+                  ] as const).map(({ value, label }) => (
+                    <label key={value} className={styles.galleryConfig__radioLabel}>
+                      <input
+                        type="radio"
+                        name="galleryMobileLayout"
+                        value={value}
+                        checked={galleryMobileLayout === value}
+                        onChange={() => setValue("galleryMobileLayout", value)}
+                      />
+                      <span>{label}</span>
                     </label>
                   ))}
                 </div>

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -39,7 +39,6 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
     return () => window.removeEventListener('keydown', handler);
   }, [prev, next, onClose]);
 
-  // Prevent body scroll while lightbox is open
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = ''; };
@@ -97,10 +96,8 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
             )}
           </div>
         )}
-
       </div>
 
-      {/* Arrows outside the content box — position never depends on image size */}
       {total > 1 && (
         <>
           <button
@@ -125,14 +122,153 @@ const Lightbox = ({ photos, activeIndex, onIndexChange, onClose }: LightboxProps
   );
 };
 
+// ─── Mobile Carousel ──────────────────────────────────────────────────────────
+
+interface MobileCarouselProps {
+  photos: Photo[];
+  autoplay: boolean;
+  intervalMs: number;
+  onPhotoTap: (index: number) => void;
+}
+
+const CAROUSEL_FADE_MS = 250;
+
+const MobileCarousel = ({ photos, autoplay, intervalMs, onPhotoTap }: MobileCarouselProps): React.ReactElement => {
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
+  const indexRef = useRef(0);
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
+
+  const total = photos.length;
+
+  const goTo = useCallback((next: number): void => {
+    if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    setVisible(false);
+    fadeTimerRef.current = setTimeout(() => {
+      const clamped = ((next % total) + total) % total;
+      indexRef.current = clamped;
+      setCarouselIndex(clamped);
+      setVisible(true);
+    }, CAROUSEL_FADE_MS);
+  }, [total]);
+
+  const prev = useCallback(() => goTo(indexRef.current - 1), [goTo]);
+  const next = useCallback(() => goTo(indexRef.current + 1), [goTo]);
+
+  useEffect(() => {
+    if (!autoplay || total <= 1) return;
+    const id = setInterval(() => goTo(indexRef.current + 1), intervalMs);
+    return () => {
+      clearInterval(id);
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    };
+  }, [autoplay, total, intervalMs, goTo]);
+
+  useEffect(() => () => {
+    if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+  }, []);
+
+  const handleTouchStart = (e: React.TouchEvent): void => {
+    touchStartXRef.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent): void => {
+    if (touchStartXRef.current === null) return;
+    const delta = e.changedTouches[0].clientX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(delta) >= 50) {
+      e.preventDefault();
+      if (delta < 0) next(); else prev();
+    }
+    // Short tap — click event fires naturally and opens lightbox
+  };
+
+  const photo = photos[carouselIndex];
+  if (!photo) return <></>;
+
+  const showDots = total <= 12;
+
+  return (
+    <div className={styles.mobileCarousel}>
+      <div
+        className={`${styles.mobileCarousel__slide} ${!visible ? styles['mobileCarousel__slide--fading'] : ''}`}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onClick={() => onPhotoTap(carouselIndex)}
+        role="button"
+        tabIndex={0}
+        aria-label={photo.caption ?? `View photo ${carouselIndex + 1}`}
+      >
+        <MediaRenderer
+          key={photo._id}
+          photo={photo}
+          className={styles.mobileCarousel__img}
+          alt={photo.caption ?? ''}
+          thumbnailMode
+          draggable={false}
+        />
+        {photo.mediaType === 'video' && (
+          <div className={styles.grid__playBadge} aria-hidden="true">
+            <FontAwesomeIcon icon={faPlay} />
+          </div>
+        )}
+      </div>
+
+      {total > 1 && (
+        <>
+          <button
+            type="button"
+            className={`${styles.mobileCarousel__arrow} ${styles['mobileCarousel__arrow--prev']}`}
+            onClick={(e) => { e.stopPropagation(); prev(); }}
+            aria-label="Previous photo"
+          >
+            <FontAwesomeIcon icon={faChevronLeft} />
+          </button>
+          <button
+            type="button"
+            className={`${styles.mobileCarousel__arrow} ${styles['mobileCarousel__arrow--next']}`}
+            onClick={(e) => { e.stopPropagation(); next(); }}
+            aria-label="Next photo"
+          >
+            <FontAwesomeIcon icon={faChevronRight} />
+          </button>
+        </>
+      )}
+
+      <div className={styles.mobileCarousel__footer}>
+        {showDots ? (
+          <div className={styles.mobileCarousel__dots}>
+            {Array.from({ length: total }).map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`${styles.mobileCarousel__dot} ${i === carouselIndex ? styles['mobileCarousel__dot--active'] : ''}`}
+                onClick={() => goTo(i)}
+                aria-label={`Go to photo ${i + 1}`}
+              />
+            ))}
+          </div>
+        ) : (
+          <span className={styles.mobileCarousel__counter}>
+            {carouselIndex + 1} / {total}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
 // ─── GalleryPublicViewer ──────────────────────────────────────────────────────
 
 interface GalleryPublicViewerProps {
   galleryId: string;
   autoplay?: boolean;
-  batchSize?: number;   // photos shown per batch (grid/masonry rotation)
-  intervalMs?: number;  // rotation interval in ms
+  batchSize?: number;
+  intervalMs?: number;
 }
+
+const FADE_MS = 400;
 
 const GalleryPublicViewer = ({
   galleryId,
@@ -145,8 +281,10 @@ const GalleryPublicViewer = ({
   const searchParams = useSearchParams();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [batchIndex, setBatchIndex] = useState(0);
+  const [batchVisible, setBatchVisible] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Fire attribution once when gallery loads (non-blocking, swallows errors)
   useEffect(() => {
     if (!gallery?._id) return;
     const sourceType = searchParams.get('sourceType') ?? 'external';
@@ -155,23 +293,43 @@ const GalleryPublicViewer = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gallery?._id]);
 
-  const photos = gallery?.photos ?? [];
-  const totalBatches = Math.ceil(photos.length / batchSize);
+  useEffect(() => {
+    const check = (): void => setIsMobile(window.innerWidth < 640);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
-  // Batch rotation — cycles through batchSize groups continuously
+  const photos = gallery?.photos ?? [];
+  const mobileLayout = gallery?.landingPageConfig?.mobileLayout ?? 'photo-wall';
+
+  // On mobile photo-wall mode, cap batch at 4 (2×2 grid)
+  const effectiveBatchSize = isMobile && mobileLayout === 'photo-wall'
+    ? Math.min(batchSize, 4)
+    : batchSize;
+
+  const totalBatches = Math.ceil(photos.length / effectiveBatchSize);
+
+  // Batch rotation — fade out → swap batch → fade in
   useEffect(() => {
     if (!autoplay || totalBatches <= 1) return;
     const id = setInterval(() => {
-      setBatchIndex((prev) => (prev + 1) % totalBatches);
+      setBatchVisible(false);
+      fadeTimerRef.current = setTimeout(() => {
+        setBatchIndex((prev) => (prev + 1) % totalBatches);
+        setBatchVisible(true);
+      }, FADE_MS);
     }, intervalMs);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    };
   }, [autoplay, totalBatches, intervalMs]);
 
-  // Reset batch on new gallery load
-  useEffect(() => { setBatchIndex(0); }, [galleryId]);
+  useEffect(() => { setBatchIndex(0); setBatchVisible(true); }, [galleryId]);
 
   const visiblePhotos = autoplay && totalBatches > 1
-    ? photos.slice(batchIndex * batchSize, (batchIndex + 1) * batchSize)
+    ? photos.slice(batchIndex * effectiveBatchSize, (batchIndex + 1) * effectiveBatchSize)
     : photos;
 
   // Loading skeleton
@@ -191,7 +349,6 @@ const GalleryPublicViewer = ({
     );
   }
 
-  // Not found or unpublished
   if (!gallery || !gallery.isPublished) {
     return (
       <div className={styles.page}>
@@ -202,6 +359,8 @@ const GalleryPublicViewer = ({
       </div>
     );
   }
+
+  const showMobileCarousel = isMobile && mobileLayout === 'carousel';
 
   return (
     <div className={styles.page}>
@@ -218,72 +377,82 @@ const GalleryPublicViewer = ({
         )}
       </header>
 
-      {/* ── Photo grid (CSS columns masonry) ───────────────────────────────── */}
+      {/* ── Content area ────────────────────────────────────────────────────── */}
       {photos.length === 0 ? (
         <div className={styles.empty}>
           <FontAwesomeIcon icon={faImages} className={styles.empty__icon} aria-hidden="true" />
           <p className={styles.empty__text}>No photos yet</p>
         </div>
+      ) : showMobileCarousel ? (
+        /* ── Mobile carousel ──────────────────────────────────────────────── */
+        <MobileCarousel
+          photos={photos}
+          autoplay={autoplay}
+          intervalMs={intervalMs}
+          onPhotoTap={(i) => setLightboxIndex(i)}
+        />
       ) : (
-        <div
-          key={batchIndex}
-          className={`${styles.grid} ${autoplay ? styles['grid--batch'] : ''}`}
-          role="list"
-          aria-label={`${photos.length} photos`}
-        >
-          {visiblePhotos.map((photo, index) => (
-            <button
-              key={photo._id}
-              type="button"
-              role="listitem"
-              className={styles.grid__item}
-              onClick={() => setLightboxIndex(batchIndex * batchSize + index)}
-              aria-label={photo.caption ?? (photo.mediaType === 'video' ? `Play video ${index + 1}` : `View photo ${index + 1}`)}
-            >
-              <MediaRenderer
-                photo={photo}
-                className={styles.grid__img}
-                alt={photo.caption ?? ''}
-                thumbnailMode
-                draggable={false}
-              />
-              {photo.mediaType === 'video' && (
-                <div className={styles.grid__playBadge} aria-hidden="true">
-                  <FontAwesomeIcon icon={faPlay} />
-                </div>
-              )}
-              {(photo.caption ?? photo.tags?.length) && (
-                <div className={styles.grid__overlay}>
-                  {photo.caption && (
-                    <span className={styles.grid__caption}>{photo.caption}</span>
-                  )}
-                  {photo.tags && photo.tags.length > 0 && (
-                    <div className={styles.grid__tags}>
-                      {photo.tags.map((tag) => (
-                        <span key={tag} className={styles.grid__tag}>{tag}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
+        /* ── Photo grid (CSS columns masonry / photo-wall) ────────────────── */
+        <>
+          <div
+            className={`${styles.grid} ${autoplay ? styles['grid--batch'] : ''} ${autoplay && !batchVisible ? styles['grid--fading'] : ''}`}
+            role="list"
+            aria-label={`${photos.length} photos`}
+          >
+            {visiblePhotos.map((photo, index) => (
+              <button
+                key={photo._id}
+                type="button"
+                role="listitem"
+                className={styles.grid__item}
+                onClick={() => setLightboxIndex(batchIndex * effectiveBatchSize + index)}
+                aria-label={photo.caption ?? (photo.mediaType === 'video' ? `Play video ${index + 1}` : `View photo ${index + 1}`)}
+              >
+                <MediaRenderer
+                  photo={photo}
+                  className={styles.grid__img}
+                  alt={photo.caption ?? ''}
+                  thumbnailMode
+                  draggable={false}
+                />
+                {photo.mediaType === 'video' && (
+                  <div className={styles.grid__playBadge} aria-hidden="true">
+                    <FontAwesomeIcon icon={faPlay} />
+                  </div>
+                )}
+                {(photo.caption ?? photo.tags?.length) && (
+                  <div className={styles.grid__overlay}>
+                    {photo.caption && (
+                      <span className={styles.grid__caption}>{photo.caption}</span>
+                    )}
+                    {photo.tags && photo.tags.length > 0 && (
+                      <div className={styles.grid__tags}>
+                        {photo.tags.map((tag) => (
+                          <span key={tag} className={styles.grid__tag}>{tag}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
 
-      {/* ── Batch indicator dots ────────────────────────────────────────────── */}
-      {autoplay && totalBatches > 1 && (
-        <div className={styles.batchDots} aria-label={`Batch ${batchIndex + 1} of ${totalBatches}`}>
-          {Array.from({ length: totalBatches }).map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`${styles.batchDots__dot} ${i === batchIndex ? styles['batchDots__dot--active'] : ''}`}
-              onClick={() => setBatchIndex(i)}
-              aria-label={`Go to batch ${i + 1}`}
-            />
-          ))}
-        </div>
+          {/* ── Batch indicator dots ──────────────────────────────────────── */}
+          {autoplay && totalBatches > 1 && (
+            <div className={styles.batchDots} aria-label={`Batch ${batchIndex + 1} of ${totalBatches}`}>
+              {Array.from({ length: totalBatches }).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`${styles.batchDots__dot} ${i === batchIndex ? styles['batchDots__dot--active'] : ''}`}
+                  onClick={() => setBatchIndex(i)}
+                  aria-label={`Go to batch ${i + 1}`}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {/* ── Lightbox — always uses full photos array ────────────────────────── */}

@@ -31,6 +31,8 @@ export interface GalleryDeployment {
   viewCount?: number;
 }
 
+export type GalleryMobileLayout = 'photo-wall' | 'carousel';
+
 export interface GalleryLandingPageConfig {
   position: 'before' | 'after';
   relativeTo: string;    // section id the gallery is positioned relative to (e.g. 'schedule', 'tickets')
@@ -41,6 +43,7 @@ export interface GalleryLandingPageConfig {
   speed: number;         // ms between slides (carousel) or between batch rotations (grid/masonry)
   batchSize: number;     // photos shown per batch in grid/masonry autoplay
   layout: GalleryLayout;
+  mobileLayout: GalleryMobileLayout; // mobile-specific display: 2×2 photo wall or swipe carousel
 }
 
 export interface Gallery {

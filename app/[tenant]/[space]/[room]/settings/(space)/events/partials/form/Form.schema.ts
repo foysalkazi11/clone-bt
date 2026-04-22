@@ -202,6 +202,7 @@ export const eventSchema = z.object({
   gallerySpeed: z.coerce.number(),
   galleryBatchSize: z.coerce.number().min(1).max(24),
   galleryTransition: z.enum(["fade", "slide", "none"]),
+  galleryMobileLayout: z.enum(["photo-wall", "carousel"]),
 
   // Tab 5: Registration & Access
   registrationDeadlineEarlyBird: z.string(),
@@ -274,6 +275,7 @@ export const eventDefault: TEvent = {
   gallerySpeed: 5000,
   galleryBatchSize: 6,
   galleryTransition: "fade" as const,
+  galleryMobileLayout: "photo-wall" as const,
 
   // Tab 5: Registration & Access
   registrationDeadlineEarlyBird: "",
