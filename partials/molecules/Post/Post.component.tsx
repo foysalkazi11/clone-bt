@@ -44,6 +44,8 @@ import { faWifi } from "@fortawesome/pro-regular-svg-icons";
 import useGetUserOnlineStatue from "hooks/api/user/useGetUserOnlineStatus";
 import { useShopLinksFromContent } from "hooks/utils/useShopLinksFromContent";
 import { ShopRichLinkCard } from "../Editor/partials/ShopRichLinkCard";
+import { useGalleryLinksFromContent } from "hooks/utils/useGalleryLinksFromContent";
+import { GalleryRichLinkCard } from "../Editor/partials/GalleryRichLinkCard";
 
 export type TSelectedMessage = {
   parent: Message | null;
@@ -135,6 +137,7 @@ const Post = (props: PostProps) => {
 
   const output = useEditorContent(content!);
   const shopLinks = useShopLinksFromContent(content);
+  const galleryLinks = useGalleryLinksFromContent(content);
 
   // Build shop URL directly — used for product (non-campaign) links
   const shopUrl = `/${tenantSlug}/${spaceSlug}/${roomSlug}/shop`;
@@ -308,6 +311,14 @@ const Post = (props: PostProps) => {
                   isAdmin={isAdmin && link.linkType === "campaign"}
                   onPin={link.linkType === "campaign" ? () => handlePinCampaign(link.entityId) : undefined}
                 />
+              ))}
+            </div>
+          )}
+
+          {galleryLinks.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.5rem" }}>
+              {galleryLinks.map((galleryId) => (
+                <GalleryRichLinkCard key={galleryId} galleryId={galleryId} />
               ))}
             </div>
           )}

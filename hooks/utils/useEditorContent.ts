@@ -8,6 +8,7 @@ import Mention from "@tiptap/extension-mention";
 
 import { ExtendedMention } from "@atomic/molecules/Editor/Message/partials/Mentions";
 import { ShopLinkNode } from "@atomic/molecules/Editor/extensions/ShopLinkNode";
+import { GalleryLinkNode } from "@atomic/molecules/Editor/extensions/GalleryLinkNode";
 
 const useEditorContent = (content: string | null | undefined) => {
   const output = useMemo(() => {
@@ -20,6 +21,7 @@ const useEditorContent = (content: string | null | undefined) => {
         Link,
         Image,
         ShopLinkNode,
+        GalleryLinkNode,
         Mention.extend({ name: ExtendedMention.Mention }).configure({
           renderHTML({ node }) {
             return [
