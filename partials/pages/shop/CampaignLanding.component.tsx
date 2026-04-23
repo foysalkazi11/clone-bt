@@ -9,7 +9,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTenant } from 'context/Tenant.context';
-import { useGetCampaign, useHubProducts, useRecordCampaignView } from 'hooks/api/useShop';
+import { useHubCampaigns, useHubProducts, useRecordCampaignView } from 'hooks/api/useShop';
 import { useCart } from 'hooks/api/useCart';
 import { CartDrawer } from './partials/CartDrawer.component';
 import { ProductCard } from './partials/ProductCard.component';
@@ -47,7 +47,8 @@ export const CampaignLanding = ({
   const router = useRouter();
   const handleBack = onBack ?? (() => router.push(storeUrl));
   const { id: tenantId } = useTenant();
-  const { campaign, loading: campaignLoading } = useGetCampaign(campaignId);
+  const { campaigns, loading: campaignLoading } = useHubCampaigns(tenantId);
+  const campaign = campaigns.find((c) => c._id === campaignId) ?? null;
   const { products, loading: productsLoading } = useHubProducts(tenantId, 'ACTIVE');
   const { recordView } = useRecordCampaignView();
   const { itemCount } = useCart();

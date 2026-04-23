@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { useHubCampaigns, useDeleteCampaign, usePublishCampaign, useUpdateCampaign } from "hooks/api/useShop";
 import { useTenant } from "context/Tenant.context";
+import { usePanel } from "context/Panel.context";
 import { CampaignForm } from "./CampaignForm.component";
 import CampaignCard from "./CampaignCard.component";
 import type { ShopCampaign } from "types/product.types";
@@ -14,6 +15,7 @@ interface CampaignListProps {
 export const CampaignList = ({ params }: CampaignListProps): React.ReactElement => {
   const { id: tenantId } = useTenant();
   const { campaigns, loading, error, refetch } = useHubCampaigns(tenantId);
+  const { openPanel, openShop } = usePanel();
   const { deleteCampaign } = useDeleteCampaign();
   const { publishCampaign } = usePublishCampaign();
   const { updateCampaign } = useUpdateCampaign();
@@ -90,6 +92,7 @@ export const CampaignList = ({ params }: CampaignListProps): React.ReactElement 
               key={campaign._id}
               campaign={campaign}
               tenantId={tenantId}
+              onView={() => { openPanel("right"); openShop(campaign._id); }}
               onEdit={() => setEditing(campaign)}
               onPublishToggle={(id, isPublished) => void handlePublishToggle(id, isPublished)}
               onDelete={() => void handleDelete(campaign._id)}

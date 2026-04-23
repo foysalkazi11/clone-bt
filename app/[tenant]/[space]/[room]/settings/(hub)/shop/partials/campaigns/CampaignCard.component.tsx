@@ -11,6 +11,7 @@ import styles from './CampaignCard.module.scss';
 interface CampaignCardProps {
   campaign: ShopCampaign;
   tenantId: string;
+  onView?: () => void;
   onEdit: () => void;
   onPublishToggle: (campaignId: string, isPublished: boolean) => void;
   onDelete?: () => void;
@@ -31,6 +32,7 @@ const formatDateRange = (start?: string, end?: string): string => {
 const CampaignCard = ({
   campaign,
   tenantId,
+  onView,
   onEdit,
   onPublishToggle,
   onDelete,
@@ -85,8 +87,8 @@ const CampaignCard = ({
       <button
         type="button"
         className={styles.card__strip}
-        onClick={onEdit}
-        aria-label={`Open ${campaign.name}`}
+        onClick={onView ?? onEdit}
+        aria-label={`View ${campaign.name} in shop`}
         tabIndex={-1}
       >
         {hasImages ? (
@@ -108,7 +110,7 @@ const CampaignCard = ({
       {/* Body — name + 3-dot on same row */}
       <div className={styles.card__body}>
         <div className={styles.card__titleRow}>
-          <button type="button" className={styles.card__nameBtn} onClick={onEdit}>
+          <button type="button" className={styles.card__nameBtn} onClick={onView ?? onEdit}>
             {campaign.name}
           </button>
           <div ref={menuRef} className={styles.card__menuWrap}>
