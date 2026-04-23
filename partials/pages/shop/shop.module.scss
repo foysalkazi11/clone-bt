@@ -769,22 +769,10 @@
 
 .campaign__hero {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border);
-
-  @media (max-width: 600px) {
-    flex-direction: column;
-  }
-}
-
-.campaign__heroContent {
-  display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  flex: 1;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .campaign__title {
@@ -829,7 +817,35 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  flex-shrink: 0;
+  margin-top: 0.5rem;
+}
+
+.cartIconBtn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 2.25rem;
+  background: var(--background-light);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.3rem 0;
+  cursor: pointer;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  transition: border-color 0.15s, color 0.15s;
+
+  &:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  &__count {
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-primary);
+  }
 }
 
 .campaign__shopLink {

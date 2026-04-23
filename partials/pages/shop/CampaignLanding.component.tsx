@@ -108,44 +108,42 @@ export const CampaignLanding = ({
     <div className={styles.storefront}>
       {/* Campaign header */}
       <div className={styles.campaign__hero}>
-        <div className={styles.campaign__heroContent}>
-          <h1 className={styles.campaign__title}>{campaign.name}</h1>
-          {campaign.description && (
-            <p className={styles.campaign__desc}>{campaign.description}</p>
+        <h1 className={styles.campaign__title}>{campaign.name}</h1>
+        {campaign.description && (
+          <p className={styles.campaign__desc}>{campaign.description}</p>
+        )}
+        <div className={styles.campaign__meta}>
+          {campaign.startDate && (
+            <span className={styles.campaign__metaItem}>
+              From {formatDate(campaign.startDate)}
+            </span>
           )}
-          <div className={styles.campaign__meta}>
-            {campaign.startDate && (
-              <span className={styles.campaign__metaItem}>
-                From {formatDate(campaign.startDate)}
-              </span>
-            )}
-            {campaign.endDate && (
-              <span className={styles.campaign__metaItem}>
-                Until {formatDate(campaign.endDate)}
-              </span>
-            )}
-            {!campaign.isActive && (
-              <span className={styles.campaign__badge}>Campaign ended</span>
-            )}
-          </div>
+          {campaign.endDate && (
+            <span className={styles.campaign__metaItem}>
+              Until {formatDate(campaign.endDate)}
+            </span>
+          )}
+          {!campaign.isActive && (
+            <span className={styles.campaign__badge}>Campaign ended</span>
+          )}
         </div>
 
         <div className={styles.campaign__actions}>
-          <button
-            type="button"
-            className={styles.cartBtn}
-            onClick={() => setCartOpen(true)}
-            aria-label={`Open cart, ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
-          >
-            <FontAwesomeIcon icon={faCartShopping} />
-            {itemCount > 0 && <span className={styles.cartBadge}>{itemCount}</span>}
-          </button>
           <button
             type="button"
             className={styles.campaign__shopLink}
             onClick={handleBack}
           >
             {(onBack || backUrl) ? '← Shop' : 'View Store'}
+          </button>
+          <button
+            type="button"
+            className={styles.cartIconBtn}
+            onClick={() => setCartOpen(true)}
+            aria-label={`Open cart, ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
+          >
+            <FontAwesomeIcon icon={faCartShopping} />
+            {itemCount > 0 && <span className={styles.cartIconBtn__count}>{itemCount}</span>}
           </button>
         </div>
       </div>
