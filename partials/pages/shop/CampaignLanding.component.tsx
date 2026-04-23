@@ -14,6 +14,8 @@ import { useCart } from 'hooks/api/useCart';
 import { CartDrawer } from './partials/CartDrawer.component';
 import { ProductCard } from './partials/ProductCard.component';
 import BigTopaCheckout from 'partials/organism/BigTopaCheckout/BigTopaCheckout.component';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCartShopping } from '@fortawesome/pro-solid-svg-icons';
 import styles from './shop.module.scss';
 import type { ShopCampaign } from 'types/product.types';
 
@@ -135,14 +137,15 @@ export const CampaignLanding = ({
             onClick={() => setCartOpen(true)}
             aria-label={`Open cart, ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
           >
-            Cart {itemCount > 0 && <span className={styles.cartBadge}>{itemCount}</span>}
+            <FontAwesomeIcon icon={faCartShopping} />
+            {itemCount > 0 && <span className={styles.cartBadge}>{itemCount}</span>}
           </button>
           <button
             type="button"
             className={styles.campaign__shopLink}
             onClick={handleBack}
           >
-            {(onBack || backUrl) ? '← Back to Shop' : 'View Full Store'}
+            {(onBack || backUrl) ? '← Shop' : 'View Store'}
           </button>
         </div>
       </div>

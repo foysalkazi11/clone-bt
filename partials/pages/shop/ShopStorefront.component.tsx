@@ -7,8 +7,7 @@ import { ProductGrid } from './partials/ProductGrid.component';
 import { CartDrawer } from './partials/CartDrawer.component';
 import BigTopaCheckout from 'partials/organism/BigTopaCheckout/BigTopaCheckout.component';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCartShopping, faPenToSquare, faArrowLeft } from '@fortawesome/pro-solid-svg-icons';
-import { usePanel } from 'context/Panel.context';
+import { faCartShopping, faPenToSquare } from '@fortawesome/pro-solid-svg-icons';
 import styles from './shop.module.scss';
 
 type Params = { tenant: string; space: string; room: string };
@@ -22,7 +21,6 @@ interface ShopStorefrontProps {
 export const ShopStorefront = ({ params: _params, isAdmin, onAdminClick }: ShopStorefrontProps): React.ReactElement => {
   const { space } = useSpace();
   const spaceId = space._id;
-  const { closePanel } = usePanel();
   const { products, loading: loadingProducts, error: productsError } = useSpaceProducts(spaceId);
   const { campaigns, loading: loadingCampaigns } = useSpaceCampaigns(spaceId);
   const { itemCount } = useCart();
@@ -34,15 +32,6 @@ export const ShopStorefront = ({ params: _params, isAdmin, onAdminClick }: ShopS
   return (
     <div className={styles.storefront}>
       <div className={styles.storefront__header}>
-        <button
-          type="button"
-          className={styles.adminBtn}
-          onClick={() => closePanel('right')}
-          aria-label="Close shop"
-          title="Close"
-        >
-          <FontAwesomeIcon icon={faArrowLeft} />
-        </button>
         <h1 className={styles.storefront__title}>Shop</h1>
         <div className={styles.storefront__actions}>
           {isAdmin && onAdminClick && (

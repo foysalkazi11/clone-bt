@@ -32,11 +32,13 @@ import {
   faCommentLines as faCommentLinesLight,
   faFolders as faFoldersLight,
   faFileCircleCheck as faFileCircleCheckLight,
+  faBagShopping as faBagShoppingLight,
   // faMirror as faMirrorLight,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCommentLines,
   faFileCircleCheck,
+  faBagShopping,
 } from "@fortawesome/pro-solid-svg-icons";
 
 const StreamLayout = ({ children }: any) => {
@@ -84,7 +86,9 @@ const StreamLayout = ({ children }: any) => {
     }
   };
 
-  const iconResult = getIcon(pathname, params, spaceType);
+  const iconResult = shopCampaignId
+    ? { icon: faBagShoppingLight, iconSolid: faBagShopping }
+    : getIcon(pathname, params, spaceType);
 
   const content = (
     <div className={styles.rightPanel} {...rightPanel}>
