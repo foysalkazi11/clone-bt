@@ -18,6 +18,7 @@ import useSwipe from "library/swipeable";
 import { useSpace } from "context/Space.context";
 import { CartProvider } from "context/Cart.context";
 import { CampaignLanding } from "partials/pages/shop/CampaignLanding.component";
+import { ShopStorefront } from "partials/pages/shop/ShopStorefront.component";
 import { useTenant } from "context/Tenant.context";
 
 import styles from "./wrapper.module.scss";
@@ -42,7 +43,7 @@ import {
 } from "@fortawesome/pro-solid-svg-icons";
 
 const StreamLayout = ({ children }: any) => {
-  const { right, left, rightIcon, toggle, closePanel, shopCampaignId, closeShop } = usePanel();
+  const { right, left, rightIcon, toggle, closePanel, shopStorefrontOpen, shopCampaignId, openShop, closeShop } = usePanel();
   const { slug: tenantSlug } = useTenant();
   const params = useParams<Params & { project: string }>();
   const rightPanel = useSwipe({
@@ -86,7 +87,7 @@ const StreamLayout = ({ children }: any) => {
     }
   };
 
-  const iconResult = shopCampaignId
+  const iconResult = (shopCampaignId || shopStorefrontOpen)
     ? { icon: faBagShoppingLight, iconSolid: faBagShopping }
     : getIcon(pathname, params, spaceType);
 
@@ -98,8 +99,12 @@ const StreamLayout = ({ children }: any) => {
             campaignId={shopCampaignId}
             tenant={tenantSlug}
             sourceType="stream"
-            onBack={closeShop}
+            onBack={() => openShop()}
           />
+        </CartProvider>
+      ) : shopStorefrontOpen ? (
+        <CartProvider>
+          <ShopStorefront params={params as { tenant: string; space: string; room: string }} />
         </CartProvider>
       ) : children}
     </div>
