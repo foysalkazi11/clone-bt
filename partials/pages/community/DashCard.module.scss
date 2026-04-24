@@ -1,0 +1,88 @@
+.dashCard {
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  overflow: hidden;
+
+  &:hover {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.09);
+    border-color: #d1d5db;
+  }
+
+  // ── Image strip ──────────────────────────────────────────────────────────────
+
+  &__strip {
+    display: flex;
+    width: 100%;
+    height: 64px;
+    overflow: hidden;
+    background: #f3f4f6;
+    gap: 2px;
+  }
+
+  &__stripImg {
+    flex: 1;
+    min-width: 0;
+    object-fit: cover;
+    display: block;
+    height: 100%;
+  }
+
+  &__stripEmpty {
+    flex: 1;
+    background: #e9eaec;
+    height: 100%;
+  }
+
+  &__stripPlaceholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #d1d5db;
+    font-size: 1.5rem;
+  }
+
+  // ── Body ─────────────────────────────────────────────────────────────────────
+
+  &__body {
+    padding: 10px 12px 12px;
+    min-width: 0;
+  }
+
+  &__titleRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  &__metaIcon {
+    color: #d1d5db;
+    display: flex;
+    align-items: center;
+  }
+}

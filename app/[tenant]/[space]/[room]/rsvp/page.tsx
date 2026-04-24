@@ -1,6 +1,6 @@
 "use client";
 
-import RSVPTracker from "partials/pages/event-interior/RSVPTracker";
+import RSVPTracker from "partials/pages/community/RSVPTracker";
 import React from "react";
 
 const RSVPPage = (): React.ReactElement => {

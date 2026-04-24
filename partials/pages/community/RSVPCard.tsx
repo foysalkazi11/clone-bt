@@ -9,6 +9,8 @@ interface RSVPCardProps {
   form: RSVPForm;
   onViewList?: (formId: string) => void;
   onResponded?: () => void;
+  /** Deep link URL for sharing this RSVP — enables copy link button */
+  shareUrl?: string;
 }
 
 const STATUS_LABELS: Record<RSVPStatus, string> = {
@@ -28,6 +30,7 @@ const RSVPCard = ({
   form,
   onViewList,
   onResponded,
+  shareUrl,
 }: RSVPCardProps): React.ReactElement => {
   const user = useUser();
   const { respond, loading } = useRespondToRSVP();
@@ -37,6 +40,7 @@ const RSVPCard = ({
 
   const [localStatus, setLocalStatus] = useState<RSVPStatus | null>(null);
   const [showOptions, setShowOptions] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   // Sync localStatus from fetched response (persists across refreshes)
   useEffect(() => {
@@ -47,6 +51,14 @@ const RSVPCard = ({
 
   const hasResponded = !!localStatus && localStatus !== "PENDING";
   const count = form.responseCount ?? 0;
+
+  const handleCopyLink = async (e: React.MouseEvent): Promise<void> => {
+    e.stopPropagation();
+    if (!shareUrl) return;
+    await navigator.clipboard.writeText(shareUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handleRespond = async (status: RSVPStatus): Promise<void> => {
     if (!user.existInTenant) return;
@@ -72,6 +84,25 @@ const RSVPCard = ({
       </div>
 
       <div className={styles.card__right}>
+        {shareUrl && (
+          <button
+            type="button"
+            className={`${styles.card__copyBtn}${copied ? ` ${styles["card__copyBtn--copied"]}` : ""}`}
+            onClick={handleCopyLink}
+            aria-label={copied ? "Link copied" : "Copy RSVP link"}
+            title={copied ? "Copied!" : "Copy link"}
+          >
+            {copied ? (
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+            )}
+          </button>
+        )}
         {form.targetDate && (
           <span className={styles.card__date}>{formatDate(form.targetDate)}</span>
         )}

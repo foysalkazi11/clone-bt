@@ -472,10 +472,10 @@ export const LIBRARY_MENU_FOR_MEETING_FOR_GUEST: TLink[] = [
   },
 ];
 
-// Event Space Library Menu (sectioned)
-export const EVENT_LIBRARY_MENU: TLibrarySection[] = [
+// Community Space Library Menu (sectioned)
+export const COMMUNITY_LIBRARY_MENU: TLibrarySection[] = [
   {
-    section: "Core",
+    section: "",
     items: [
       {
         link: routes.library.stream,
@@ -508,19 +508,25 @@ export const EVENT_LIBRARY_MENU: TLibrarySection[] = [
         iconSolid: faFolder,
       },
       {
+        link: routes.library.rooms,
+        title: "Rooms",
+        icon: faDoorClosedLight,
+        iconSolid: faDoorOpen,
+      },
+    ],
+  },
+  {
+    section: "Apps",
+    items: [
+      {
         link: routes.library.shop,
         title: "Shop",
         icon: faBagShoppingLight,
         iconSolid: faBagShopping,
       },
-    ],
-  },
-  {
-    section: "Family Hub",
-    items: [
       {
-        link: "photos",
-        title: "Photo Gallery",
+        link: routes.library.album,
+        title: "Photo Album",
         icon: faImagesLight,
         iconSolid: faImages,
       },
@@ -529,17 +535,6 @@ export const EVENT_LIBRARY_MENU: TLibrarySection[] = [
         title: "RSVP Tracker",
         icon: faClipboardCheckLight,
         iconSolid: faClipboardCheck,
-      },
-    ],
-  },
-  {
-    section: "Event Rooms",
-    items: [
-      {
-        link: routes.library.rooms,
-        title: "Rooms",
-        icon: faDoorClosedLight,
-        iconSolid: faDoorOpen,
       },
     ],
   },

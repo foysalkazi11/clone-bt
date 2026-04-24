@@ -7,7 +7,7 @@ import ThreadHeader from '@atomic/organism/Threads/partials/Header.component';
 import Categories from '@atomic/organism/Threads/partials/Categories.component';
 import Contents from '@atomic/organism/Threads/partials/Contents.component';
 import SpaceThread from '@atomic/organism/Threads/Space/SpaceThread.component';
-import EventCenterPanel from 'partials/pages/event-interior/EventCenterPanel';
+import CommunityCenterPanel from 'partials/pages/community/CommunityCenterPanel';
 import AlbumViewer from '@atomic/pages/album/AlbumViewer.component';
 import { useAlbumViewer } from 'partials/pages/album/albumViewerStore';
 import { SearchParams } from '@atomic/organism/Threads/types/enums';
@@ -22,7 +22,7 @@ const AlbumCenterPage = (): React.ReactElement => {
   const { photoId } = useAlbumViewer();
   const { space } = useSpace();
   const searchParams = useSearchParams();
-  const isEventSpace = space.spaceType === SpaceType.Event;
+  const isCommunitySpace = space.spaceType === SpaceType.Community;
 
   // Photo selected — show the viewer
   if (photoId !== null) {
@@ -30,8 +30,8 @@ const AlbumCenterPage = (): React.ReactElement => {
   }
 
   // No photo selected — show the stream so the center isn't blank
-  if (isEventSpace) {
-    return <EventCenterPanel />;
+  if (isCommunitySpace) {
+    return <CommunityCenterPanel />;
   }
 
   const type = searchParams.get(SearchParams.MESSAGE_TYPE) || '';

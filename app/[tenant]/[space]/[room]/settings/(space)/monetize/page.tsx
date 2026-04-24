@@ -986,7 +986,7 @@ const ConnectStatusBanner = (): React.ReactElement | null => {
 
 const SpaceMonetize = (): React.ReactElement => {
   const { space } = useSpace();
-  const isEventSpace = space.spaceType === SpaceType.Event;
+  const isCommunitySpace = space.spaceType === SpaceType.Community;
   const isHub = space.spaceType === SpaceType.All;
 
   const [eventTabValue, setEventTabValue] = useState<(typeof EventTabs)[number]>("Tickets");
@@ -1006,12 +1006,12 @@ const SpaceMonetize = (): React.ReactElement => {
   // for the revenue search (payments may use _id, slug, or slug-with-year)
   const { data: eventsData } = useQuery(GET_ALL_SPACE_EVENTS, {
     variables: { spaceId: space._id },
-    skip: !isEventSpace,
+    skip: !isCommunitySpace,
   });
 
   // Save monetize config to localStorage for landing page bridge
   useEffect(() => {
-    if (!isEventSpace) return;
+    if (!isCommunitySpace) return;
     const eventId = space.slug || space._id;
     if (!eventId) return;
 
@@ -1026,7 +1026,7 @@ const SpaceMonetize = (): React.ReactElement => {
         donorMessages,
       },
     });
-  }, [tiers, donationsEnabled, showDonorAmounts, donorMessages, isEventSpace, space.slug, space._id]);
+  }, [tiers, donationsEnabled, showDonorAmounts, donorMessages, isCommunitySpace, space.slug, space._id]);
 
   const tierMethods = useForm<TierFormValues>({
     defaultValues: tierFormDefaults,
@@ -1130,7 +1130,7 @@ const SpaceMonetize = (): React.ReactElement => {
     );
   }
 
-  if (!isEventSpace) {
+  if (!isCommunitySpace) {
     return (
       <SettingPageWrapper
         headerProps={{

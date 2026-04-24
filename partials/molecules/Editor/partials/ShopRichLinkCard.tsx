@@ -8,7 +8,7 @@ import type { ShopLinkType } from "../extensions/ShopLinkNode";
 interface ShopRichLinkCardProps {
   linkType: ShopLinkType;
   entityId: string;
-  /** Called when the user clicks the card CTA — opens shop in right panel */
+  /** Called when the user clicks the card — opens shop in right panel */
   onClick?: () => void;
   /** Whether the node is selected in the editor (adds focus ring) */
   selected?: boolean;
@@ -40,11 +40,10 @@ export const ShopRichLinkCard = ({
     setPinned(true);
     setPinning(false);
   };
-  const { id: tenantId } = useTenant();
 
+  const { id: tenantId } = useTenant();
   const { products, loading: loadingProducts } = useHubProducts(tenantId, "ACTIVE");
   const { campaigns, loading: loadingCampaigns } = useHubCampaigns(tenantId);
-
   const loading = loadingProducts || loadingCampaigns;
 
   const cardStyle: React.CSSProperties = {
@@ -53,7 +52,7 @@ export const ShopRichLinkCard = ({
     border: `1.5px solid ${selected ? "var(--color-primary)" : "var(--border, #e4e4e7)"}`,
     borderRadius: "0.75rem",
     overflow: "hidden",
-    maxWidth: "22rem",
+    maxWidth: "28rem",
     width: "100%",
     background: "var(--background, #fff)",
     boxShadow: selected
@@ -90,50 +89,27 @@ export const ShopRichLinkCard = ({
     }
 
     return (
-      <div style={cardStyle}>
+      <div style={{ ...cardStyle, cursor: onClick ? "pointer" : "default" }} onClick={onClick}>
         {product.images?.[0] && (
           <div style={{ height: "9rem", overflow: "hidden", flexShrink: 0 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={product.images[0]}
               alt={product.name}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
             />
           </div>
         )}
-
         <div style={{ padding: "0.75rem 1rem" }}>
-          {/* Source badge */}
           <div style={{ fontSize: "0.7rem", fontWeight: 600, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.25rem" }}>
             Shop
           </div>
-
           <div style={{ fontWeight: 700, marginBottom: "0.2rem", lineHeight: 1.3 }}>
             {product.name}
           </div>
-
-          <div style={{ color: "var(--foreground-light, #71717a)", marginBottom: "0.625rem" }}>
+          <div style={{ color: "var(--foreground-light, #71717a)" }}>
             {formatPrice(product.basePrice)}
           </div>
-
-          {onClick && (
-            <button
-              type="button"
-              onClick={onClick}
-              style={{
-                padding: "0.375rem 0.875rem",
-                background: "var(--color-primary)",
-                color: "#fff",
-                border: "none",
-                borderRadius: "0.375rem",
-                fontWeight: 600,
-                fontSize: "0.8rem",
-                cursor: "pointer",
-              }}
-            >
-              View in Shop
-            </button>
-          )}
         </div>
       </div>
     );
@@ -152,20 +128,25 @@ export const ShopRichLinkCard = ({
     );
   }
 
-  // Up to 3 product previews
-  const previewProducts = campaign.productIds
-    .slice(0, 3)
-    .map((id) => products.find((p) => p._id === id))
-    .filter(Boolean) as typeof products;
+  const imageUrls = (
+    campaign.stripProductImages?.length
+      ? campaign.stripProductImages
+      : campaign.productIds
+          .slice(0, 5)
+          .map((id) => products.find((p) => p._id === id)?.images?.[0])
+          .filter((url): url is string => !!url)
+  ).slice(0, 5);
 
-  const discountLabel = campaign.discounts[0]
-    ? campaign.discounts[0].type === "percent"
-      ? `${campaign.discounts[0].value}% OFF`
-      : `$${(campaign.discounts[0].value / 100).toFixed(0)} OFF`
-    : null;
+  const itemCount = campaign.productIds.length;
 
   return (
-    <div style={{ ...cardStyle, position: "relative" }}>
+    <div
+      style={{ ...cardStyle, cursor: onClick ? "pointer" : "default", position: "relative" }}
+      onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => { if (e.key === "Enter" || e.key === " ") onClick(); } : undefined}
+    >
       {/* Admin pin button */}
       {isAdmin && onPin && (
         <button
@@ -177,6 +158,7 @@ export const ShopRichLinkCard = ({
             position: "absolute",
             top: "0.5rem",
             right: "0.5rem",
+            zIndex: 1,
             background: pinned ? "var(--color-primary)" : "rgba(0,0,0,0.45)",
             color: "#fff",
             border: "none",
@@ -191,98 +173,44 @@ export const ShopRichLinkCard = ({
           {pinned ? "📌 Pinned" : pinning ? "…" : "📌 Pin"}
         </button>
       )}
-      <div style={{ padding: "0.75rem 1rem" }}>
-        {/* Header row */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.625rem" }}>
-          <div>
-            <div style={{ fontSize: "0.7rem", fontWeight: 600, color: "var(--color-primary)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.15rem" }}>
-              Campaign
+
+      {/* Image strip */}
+      <div style={{ display: "flex", height: "6.5rem", overflow: "hidden", flexShrink: 0 }}>
+        {imageUrls.length > 0 ? (
+          imageUrls.map((url, i) => (
+            <div
+              key={i}
+              style={{
+                flex: 1,
+                overflow: "hidden",
+                borderRight: i < imageUrls.length - 1 ? "2px solid #fff" : "none",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={url}
+                alt=""
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
             </div>
-            <div style={{ fontWeight: 700, lineHeight: 1.3 }}>{campaign.name}</div>
-          </div>
-          {discountLabel && (
-            <span style={{
-              background: "color-mix(in srgb, var(--color-primary) 12%, transparent)",
-              color: "var(--color-primary)",
-              fontWeight: 700,
-              fontSize: "0.8rem",
-              padding: "0.25rem 0.6rem",
-              borderRadius: "9999px",
-              flexShrink: 0,
-              marginLeft: "0.5rem",
-            }}>
-              {discountLabel}
-            </span>
-          )}
-        </div>
-
-        {/* Product thumbnails */}
-        {previewProducts.length > 0 && (
-          <div style={{ display: "flex", gap: "0.375rem", marginBottom: "0.625rem" }}>
-            {previewProducts.map((p) => (
-              <div
-                key={p._id}
-                style={{
-                  width: "3.5rem",
-                  height: "3.5rem",
-                  borderRadius: "0.375rem",
-                  overflow: "hidden",
-                  background: "var(--background-dark, #f4f4f5)",
-                  flexShrink: 0,
-                }}
-              >
-                {p.images?.[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={p.images[0]}
-                    alt={p.name}
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                ) : (
-                  <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.25rem" }}>
-                    🛍️
-                  </div>
-                )}
-              </div>
-            ))}
-            {campaign.productIds.length > 3 && (
-              <div style={{
-                width: "3.5rem",
-                height: "3.5rem",
-                borderRadius: "0.375rem",
-                background: "var(--background-dark, #f4f4f5)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "0.75rem",
-                fontWeight: 600,
-                color: "var(--foreground-light, #71717a)",
-                flexShrink: 0,
-              }}>
-                +{campaign.productIds.length - 3}
-              </div>
-            )}
+          ))
+        ) : (
+          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--background-dark, #f4f4f5)", color: "var(--foreground-light, #9ca3af)" }}>
+            <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
           </div>
         )}
+      </div>
 
-        {onClick && (
-          <button
-            type="button"
-            onClick={onClick}
-            style={{
-              padding: "0.375rem 0.875rem",
-              background: "var(--color-primary)",
-              color: "#fff",
-              border: "none",
-              borderRadius: "0.375rem",
-              fontWeight: 600,
-              fontSize: "0.8rem",
-              cursor: "pointer",
-            }}
-          >
-            Shop Now
-          </button>
-        )}
+      {/* Footer */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0.625rem 0.875rem", gap: "0.5rem" }}>
+        <span style={{ fontWeight: 700, fontSize: "0.9375rem", color: "var(--foreground, #111827)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
+          {campaign.name}
+        </span>
+        <span style={{ fontSize: "0.8125rem", color: "var(--foreground-light, #6b7280)", flexShrink: 0 }}>
+          {itemCount} {itemCount === 1 ? "item" : "items"}
+        </span>
       </div>
     </div>
   );

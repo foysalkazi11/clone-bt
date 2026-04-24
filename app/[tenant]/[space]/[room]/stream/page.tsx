@@ -4,17 +4,17 @@ import HubDashboard from "./partials/HubDashboard.component";
 import SpaceDashboard from "./partials/SpaceDashboard.component";
 import { useSpace } from "context/Space.context";
 import { SpaceType } from "@type/graphql";
-import EventFocusPanel from "partials/pages/event-interior/EventFocusPanel";
+import CommunityFocusPanel from "partials/pages/community/CommunityFocusPanel";
 import { useParams } from "next/navigation";
 
 const Stream = () => {
   const { space } = useParams() as Params;
   const isHub = space === "home";
   const { space: spaceData } = useSpace();
-  const isEventSpace = spaceData.spaceType === SpaceType.Event;
+  const isCommunity = spaceData.spaceType === SpaceType.Community;
 
   if (isHub) return <HubDashboard />;
-  if (isEventSpace) return <EventFocusPanel />;
+  if (isCommunity) return <CommunityFocusPanel />;
   return <SpaceDashboard />;
 };
 

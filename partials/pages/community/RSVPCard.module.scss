@@ -169,4 +169,34 @@
 
     &:hover { color: #374151; }
   }
+
+  &__copyBtn {
+    width: 1.75rem;
+    height: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    cursor: pointer;
+    border-radius: 0.375rem;
+    padding: 0;
+    transition: color 0.15s, background 0.15s;
+    flex-shrink: 0;
+
+    &:hover {
+      color: #7c3aed;
+      background: #f5f3ff;
+    }
+  }
+
+  &__copyBtn--copied {
+    color: #15803d;
+
+    &:hover {
+      color: #15803d;
+      background: #dcfce7;
+    }
+  }
 }

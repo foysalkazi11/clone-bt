@@ -10,16 +10,16 @@ import Categories from "@atomic/organism/Threads/partials/Categories.component";
 import Contents from "@atomic/organism/Threads/partials/Contents.component";
 import { useSpace } from "context/Space.context";
 import { SpaceType } from "@type/graphql";
-import EventCenterPanel from "partials/pages/event-interior/EventCenterPanel";
+import CommunityCenterPanel from "partials/pages/community/CommunityCenterPanel";
 
 const Stream = () => {
   const searchParams = useSearchParams();
   const type = searchParams.get(SearchParams.MESSAGE_TYPE) || "";
   const { space } = useSpace();
-  const isEventSpace = space.spaceType === SpaceType.Event;
+  const isCommunitySpace = space.spaceType === SpaceType.Community;
 
-  if (isEventSpace) {
-    return <EventCenterPanel />;
+  if (isCommunitySpace) {
+    return <CommunityCenterPanel />;
   }
 
   return (

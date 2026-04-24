@@ -1,15 +1,15 @@
 "use client";
 
 import { useSpace } from "context/Space.context";
-import styles from "./EventActivityHeader.module.scss";
+import styles from "./CommunityActivityHeader.module.scss";
 
-interface EventActivityHeaderProps {
+interface CommunityActivityHeaderProps {
   accessLabel?: string;
 }
 
-const EventActivityHeader = ({
+const CommunityActivityHeader = ({
   accessLabel = "Registered Attendee",
-}: EventActivityHeaderProps): React.ReactElement => {
+}: CommunityActivityHeaderProps): React.ReactElement => {
   const { space } = useSpace();
 
   const bannerStyle = space.banner
@@ -36,4 +36,4 @@ const EventActivityHeader = ({
   );
 };
 
-export default EventActivityHeader;
+export default CommunityActivityHeader;

@@ -1,20 +1,20 @@
 "use client";
 
-import styles from "./EventMeetupBanner.module.scss";
+import styles from "./CommunityMeetupBanner.module.scss";
 
-interface EventMeetupBannerProps {
+interface CommunityMeetupBannerProps {
   title?: string;
   description?: string;
   time?: string;
   onJoin?: () => void;
 }
 
-const EventMeetupBanner = ({
+const CommunityMeetupBanner = ({
   title = "Virtual Welcome Session",
   description = "Get to know everyone before the event",
   time = "Today at 7:00 PM EST",
   onJoin,
-}: EventMeetupBannerProps): React.ReactElement => {
+}: CommunityMeetupBannerProps): React.ReactElement => {
   return (
     <div className={styles.banner}>
       <div className={styles.banner__left}>
@@ -38,4 +38,4 @@ const EventMeetupBanner = ({
   );
 };
 
-export default EventMeetupBanner;
+export default CommunityMeetupBanner;

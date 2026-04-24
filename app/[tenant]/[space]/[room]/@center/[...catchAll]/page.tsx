@@ -18,7 +18,7 @@ import Categories from "@atomic/organism/Threads/partials/Categories.component";
 import Contents from "@atomic/organism/Threads/partials/Contents.component";
 import { useCalculateCenterPanelWidth } from "hooks/interface/useCalculateCenterPanelWidth";
 import { SpaceType } from "@type/graphql";
-import EventCenterPanel from "partials/pages/event-interior/EventCenterPanel";
+import CommunityCenterPanel from "partials/pages/community/CommunityCenterPanel";
 
 const ThreadView = () => {
   const params = useParams() as Params;
@@ -31,7 +31,7 @@ const ThreadView = () => {
   const type = searchParams.get(SearchParams.MESSAGE_TYPE);
   const mediaId = searchParams.get(SearchParams.MEDIA_ID) ?? "";
   const [showBanner, setShowBanner] = useState(true);
-  const isEventSpace = space.spaceType === SpaceType.Event;
+  const isCommunitySpace = space.spaceType === SpaceType.Community;
 
   const banner = React.useMemo(() => {
     let url = "";
@@ -43,10 +43,10 @@ const ThreadView = () => {
     return url;
   }, [discoveryImage, isRoom, space.banner]);
 
-  if (isEventSpace) {
+  if (isCommunitySpace) {
     return (
       <div style={centerPanelWidth} {...centerPanelSwipe}>
-        <EventCenterPanel />
+        <CommunityCenterPanel />
       </div>
     );
   }

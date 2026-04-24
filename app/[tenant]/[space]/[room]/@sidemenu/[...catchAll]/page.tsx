@@ -40,7 +40,7 @@ import routes from "routes";
 import { useParams } from "next/navigation";
 import { SpaceType } from "@type/graphql";
 import Sidemenu from "../partials/Sidemenu";
-import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU, EVENT_LIBRARY_MENU } from "data/menu";
+import { ROOM_SETTINGS_MENU, SPACE_SETTINGS_MENU, COMMUNITY_LIBRARY_MENU } from "data/menu";
 import { useSpace } from "context/Space.context";
 import { SearchParams } from "@atomic/organism/Threads/types/enums";
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
@@ -54,7 +54,7 @@ const SpaceSidemenu = () => {
   const isRoom = room !== "room";
   const { accessibleMenu } = useUserRoleAccess();
   const spaceData = useSpace()?.space;
-  const isEventSpace = spaceData?.spaceType === SpaceType.Event;
+  const isCommunitySpace = spaceData?.spaceType === SpaceType.Community;
   const { photoAlbumEnabled } = useFitContext();
 
   const libraryMenus = accessibleMenu([
@@ -188,27 +188,21 @@ const SpaceSidemenu = () => {
     },
   ]);
 
-  // Build event library sections dynamically so Photo Album can be conditionally injected.
-  // The static EVENT_LIBRARY_MENU has a "Photo Gallery" placeholder (non-functional template
-  // item) — replace it with the real Photo Album nav entry when the feature is enabled.
-  const eventLibrarySections = EVENT_LIBRARY_MENU.map((section) => {
-    if (section.section !== "Family Hub") return section;
+  // Build community library sections — inject Photo Album into Apps section when enabled.
+  const communityLibrarySections = COMMUNITY_LIBRARY_MENU.map((section) => {
+    if (section.section !== "Apps") return section;
     return {
       ...section,
       items: [
+        ...section.items.filter((item) => item.title !== "Photo Album"),
         ...(photoAlbumEnabled && spaceData?.albumEnabled !== false
           ? [{ link: routes.library.album, title: "Photo Album", icon: faImages, iconSolid: faImagesSolid }]
           : []),
-        ...section.items.filter((item) => item.title !== "Photo Gallery"),
       ],
     };
   });
 
-  const spaceTypeForSettings = space === "home"
-    ? SpaceType.All
-    : isEventSpace
-      ? SpaceType.Event
-      : SpaceType.Community;
+  const spaceTypeForSettings = space === "home" ? SpaceType.All : SpaceType.Community;
 
   const settingMenus = accessibleMenu(
     isRoom
@@ -221,8 +215,8 @@ const SpaceSidemenu = () => {
     <Sidemenu
       isHome={isHome}
       params={params}
-      libraries={isEventSpace ? [] : libraryMenus}
-      librarySections={isEventSpace ? eventLibrarySections : undefined}
+      libraries={isCommunitySpace ? [] : libraryMenus}
+      librarySections={isCommunitySpace ? communityLibrarySections : undefined}
       settings={settingMenus}
     />
   );
