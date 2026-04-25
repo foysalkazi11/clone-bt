@@ -12,6 +12,20 @@ const CommunityActivityHeader = ({
 }: CommunityActivityHeaderProps): React.ReactElement => {
   const { space } = useSpace();
 
+  const overlayEnabled = space.bannerOverlayEnabled ?? true;
+  const overlayOpacity = (space.bannerOverlayOpacity ?? 40) / 100;
+  const overlayDirection = space.bannerOverlayDirection ?? "bottom";
+  const titleVisible = space.bannerTitleVisible ?? true;
+
+  const overlayStyle = overlayEnabled
+    ? {
+        background:
+          overlayDirection === "bottom"
+            ? `linear-gradient(to bottom, transparent 0%, rgba(0,0,0,${overlayOpacity}) 100%)`
+            : `linear-gradient(to top, transparent 0%, rgba(0,0,0,${overlayOpacity}) 100%)`,
+      }
+    : { display: "none" as const };
+
   return (
     <div className={styles.header}>
       {space.banner && (
@@ -29,7 +43,7 @@ const CommunityActivityHeader = ({
             aria-hidden="true"
           />
         )}
-        <div className={styles.header__overlay} />
+        <div className={styles.header__overlay} style={overlayStyle} />
         <div className={styles.header__inner}>
           <div className={styles.header__badge}>
             <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
@@ -37,9 +51,11 @@ const CommunityActivityHeader = ({
             </svg>
             Your Access: {accessLabel}
           </div>
-          <h1 className={styles.header__title}>
-            Welcome to {space.name}!
-          </h1>
+          {titleVisible && (
+            <h1 className={styles.header__title}>
+              Welcome to {space.name}!
+            </h1>
+          )}
           <p className={styles.header__subtitle}>
             {space.description || "Connect, celebrate, and make memories together"}
           </p>
