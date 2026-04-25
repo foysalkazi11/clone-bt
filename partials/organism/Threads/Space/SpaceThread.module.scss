@@ -74,8 +74,8 @@ $banner: 14.875rem;
     background: var(--background);
   }
   &__content {
-    flex-grow: 1;
-    //  overflow: auto;
+    flex: 1;
+    min-height: 0;
     overflow: hidden;
     overflow-y: auto;
     display: flex;
@@ -93,6 +93,7 @@ $banner: 14.875rem;
     margin: 1.25rem 1.25rem 2.5rem;
   }
   &__editor {
+    flex-shrink: 0;
     width: 100%;
     padding: 0.9375rem;
     border-top: 1px solid var(--border);

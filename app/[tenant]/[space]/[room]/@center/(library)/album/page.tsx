@@ -22,7 +22,7 @@ const AlbumCenterPage = (): React.ReactElement => {
   const { photoId } = useAlbumViewer();
   const { space } = useSpace();
   const searchParams = useSearchParams();
-  const isCommunitySpace = space.spaceType === SpaceType.Community;
+  const isCommunitySpace = space.spaceType?.toUpperCase() === SpaceType.Community;
 
   // Photo selected — show the viewer
   if (photoId !== null) {

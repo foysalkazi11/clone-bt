@@ -1,5 +1,12 @@
 @import "mixins";
 
+.communityCenter {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--header));
+  overflow: hidden;
+}
+
 .thread {
   min-width: 50%;
   margin: 0 3.125rem;

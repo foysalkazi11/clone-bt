@@ -5,7 +5,7 @@ import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import { faTimes, faTrash, faTrashCan } from "@fortawesome/pro-light-svg-icons";
+import { faTimes, faTrash, faTrashCan, faSliders } from "@fortawesome/pro-light-svg-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -16,6 +16,8 @@ import { z } from "zod";
 import styles from "./ProfileSettings.module.scss";
 import getImage from "utils/image/getImage";
 import Icon from "@atomic/atoms/Icon/Icon.component";
+import Togglebutton from "@atomic/atoms/Forms/togglebutton/Toggle.component";
+
 const spaceProfileSchema = z.object({
   name: z.string(),
   description: z.string(),
@@ -31,6 +33,10 @@ export type TEditableObject = {
   discoveryImage: string;
   name: string;
   description: string;
+  bannerOverlayEnabled?: boolean;
+  bannerOverlayOpacity?: number;
+  bannerOverlayDirection?: string;
+  bannerTitleVisible?: boolean;
 };
 
 export type ProfileSettingsProps = {
@@ -47,6 +53,10 @@ export type ProfileSettingsProps = {
   contentTitle: string;
   onDelete?: () => void;
   onDeleteLoading?: boolean;
+  bannerOverlayEnabled?: boolean;
+  bannerOverlayOpacity?: number;
+  bannerOverlayDirection?: string;
+  bannerTitleVisible?: boolean;
 };
 
 const ProfileSettings = (props: ProfileSettingsProps) => {
@@ -60,6 +70,11 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
 
   const [banner, setBanner] = useState<File | string>("");
   const [image, setImage] = useState<File | Image | null>(null);
+  const [overlayOpen, setOverlayOpen] = useState(false);
+  const [overlayEnabled, setOverlayEnabled] = useState(props.bannerOverlayEnabled ?? true);
+  const [overlayOpacity, setOverlayOpacity] = useState(props.bannerOverlayOpacity ?? 40);
+  const [overlayDirection, setOverlayDirection] = useState(props.bannerOverlayDirection ?? "bottom");
+  const [titleVisible, setTitleVisible] = useState(props.bannerTitleVisible ?? true);
 
   useEffect(() => {
     methods.reset({
@@ -108,6 +123,10 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
         ...data,
         image: spaceImage,
         discoveryImage,
+        bannerOverlayEnabled: overlayEnabled,
+        bannerOverlayOpacity: overlayOpacity,
+        bannerOverlayDirection: overlayDirection,
+        bannerTitleVisible: titleVisible,
       });
 
       // Update local state to saved URLs so preview reflects confirmed save
@@ -140,7 +159,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
             icon={faSave}
             variant="outline"
             onClick={methods.handleSubmit(onSpaceChange)}
-          /> 
+          />
         </Actionbar> */}
         <div
           className={styles.form}
@@ -164,9 +183,19 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
               <div className={styles.uploadFileContainer}>
                 <div>
                   <fieldset className={styles.upload}>
-                    <h3 className={styles.form__title}>Banner</h3>
+                    <div className={styles.bannerHeader}>
+                      <h3 className={styles.form__title}>Banner</h3>
+                      <button
+                        type="button"
+                        className={styles.overlayToggleBtn}
+                        onClick={() => setOverlayOpen((o) => !o)}
+                        title="Overlay settings"
+                      >
+                        <Icon icon={faSliders} />
+                      </button>
+                    </div>
                     <p>
-                      Recommended <strong>1200x360</strong>
+                      Recommended <strong>4:1</strong> — e.g. 1200×300
                     </p>
                     <div className={styles.upload__banner}>
                       {banner ? (
@@ -194,6 +223,71 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
                       )}
                     </div>
                   </fieldset>
+                  {overlayOpen && (
+                    <div className={styles.overlayControls}>
+                      <div className={styles.overlayRow}>
+                        <span>Overlay</span>
+                        <Togglebutton
+                          checked={overlayEnabled}
+                          onChange={(e) =>
+                            setOverlayEnabled(
+                              (e.target as HTMLInputElement).checked,
+                            )
+                          }
+                          size={36}
+                        />
+                      </div>
+                      <div className={styles.overlayRow}>
+                        <span>Opacity</span>
+                        <input
+                          type="range"
+                          min={10}
+                          max={80}
+                          value={overlayOpacity}
+                          className={styles.overlaySlider}
+                          onChange={(e) =>
+                            setOverlayOpacity(Number(e.target.value))
+                          }
+                          disabled={!overlayEnabled}
+                        />
+                        <span>{overlayOpacity}%</span>
+                      </div>
+                      <div className={styles.overlayRow}>
+                        <span>Direction</span>
+                        <div className={styles.overlayDirGroup}>
+                          {(["top", "bottom"] as const).map((dir) => (
+                            <button
+                              key={dir}
+                              type="button"
+                              disabled={!overlayEnabled}
+                              onClick={() => setOverlayDirection(dir)}
+                              className={[
+                                styles.overlayDirBtn,
+                                overlayDirection === dir
+                                  ? styles["overlayDirBtn--active"]
+                                  : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" ")}
+                            >
+                              {dir}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  <div className={styles.titleCheckbox}>
+                    <input
+                      type="checkbox"
+                      id="bannerTitleVisible"
+                      checked={titleVisible}
+                      onChange={(e) => setTitleVisible(e.target.checked)}
+                    />
+                    <label htmlFor="bannerTitleVisible">
+                      Show space name on banner
+                    </label>
+                  </div>
                 </div>
                 <div>
                   <fieldset className={styles.upload}>
@@ -230,55 +324,10 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
                   </fieldset>
                 </div>
               </div>
-              {/* <div className={styles.submitBtn}>
-                <Button
-                  type="submit"
-                  align="center"
-                  variant="contained"
-                  color="primary"
-                  butSize="md"
-                  style={{ backgroundColor: "var(--color-warning)" }}
-                  // onClick={handleInvite}
-                  disabled={props.profileUpdateLoading}
-                >
-                  {props.profileUpdateLoading ? (
-                    <Spinner size={24} />
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <Icon icon={faTrashCan} color="white" />
-                      <span> Delete</span>
-                    </div>
-                  )}
-                </Button>
-              </div> */}
             </div>
           </div>
 
           <div className={styles.submitBtn}>
-            <Button
-              type="button"
-              align="center"
-              variant="contained"
-              color="primary"
-              butSize="md"
-              style={{ backgroundColor: "var(--color-warning)" }}
-              onClick={(e) => {
-                e.stopPropagation();
-                props?.onDelete && props?.onDelete();
-              }}
-              disabled={props.onDeleteLoading}
-            >
-              {props?.onDeleteLoading ? (
-                <span>
-                  <Spinner size={24} />
-                </span>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <Icon icon={faTrashCan} color="white" />
-                  <span> Delete</span>
-                </div>
-              )}
-            </Button>
             <Button
               type="button"
               align="center"
@@ -296,6 +345,19 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
                 "Save Profile"
               )}
             </Button>
+            {props.onDelete && (
+              <button
+                type="button"
+                className={styles.deleteLink}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  props.onDelete?.();
+                }}
+                disabled={props.onDeleteLoading}
+              >
+                {props.onDeleteLoading ? "Deleting…" : "Delete space"}
+              </button>
+            )}
           </div>
         </div>
       </FormProvider>

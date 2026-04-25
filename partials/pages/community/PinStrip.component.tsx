@@ -101,15 +101,17 @@ const PinStrip = ({ items, spaceId }: PinStripProps): React.ReactElement | null 
               <span className={styles.card__subtitle}>{item.subtitle}</span>
             )}
           </div>
-          <button
-            type="button"
-            className={styles.card__cta}
-            onClick={item.onCta}
-            aria-label={`${item.ctaLabel} — ${item.title}`}
-          >
-            <span className={styles.card__ctaIcon}>{PIN_ICONS[item.type]}</span>
-            <span className={styles.card__ctaLabel}>{item.ctaLabel}</span>
-          </button>
+          <div className={styles.card__actions}>
+            <button
+              type="button"
+              className={styles.card__cta}
+              onClick={item.onCta}
+              aria-label={`${item.ctaLabel} — ${item.title}`}
+            >
+              <span className={styles.card__ctaIcon}>{PIN_ICONS[item.type]}</span>
+              <span className={styles.card__ctaLabel}>{item.ctaLabel}</span>
+            </button>
+          </div>
           <button
             type="button"
             className={styles.card__dismiss}
