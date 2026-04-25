@@ -64,7 +64,10 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
   const params = useParams();
   const methods = useForm<TSpaceProfile>({
     resolver: zodResolver(spaceProfileSchema),
-    defaultValues: spaceProfileDefault,
+    defaultValues: {
+      name: props.name || "",
+      description: props.description || "",
+    },
   });
 
   const [banner, setBanner] = useState<File | string>("");

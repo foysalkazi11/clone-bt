@@ -894,6 +894,7 @@ export type CreateEditSpace = {
   bannerOverlayDirection?: InputMaybe<Scalars["String"]["input"]>;
   bannerOverlayEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   bannerOverlayOpacity?: InputMaybe<Scalars["Int"]["input"]>;
+  bannerTitleVisible?: InputMaybe<Scalars["Boolean"]["input"]>;
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   /**
@@ -7070,6 +7071,7 @@ export type Space = {
   bannerOverlayDirection?: Maybe<Scalars["String"]["output"]>;
   bannerOverlayEnabled?: Maybe<Scalars["Boolean"]["output"]>;
   bannerOverlayOpacity?: Maybe<Scalars["Int"]["output"]>;
+  bannerTitleVisible?: Maybe<Scalars["Boolean"]["output"]>;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   /**
    *   isEnabledJoin: Boolean
@@ -16894,6 +16896,7 @@ export type SpaceFragment = {
   bannerOverlayEnabled?: boolean | null;
   bannerOverlayOpacity?: number | null;
   bannerOverlayDirection?: string | null;
+  bannerTitleVisible?: boolean | null;
   banner?: string | null;
   image?: {
     __typename?: "ImageWithHash";
@@ -16939,6 +16942,7 @@ export type SpaceQuery = {
     bannerOverlayEnabled?: boolean | null;
     bannerOverlayOpacity?: number | null;
     bannerOverlayDirection?: string | null;
+    bannerTitleVisible?: boolean | null;
     banner?: string | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
@@ -16995,6 +16999,7 @@ export type GetASpaceGlobalQuery = {
     bannerOverlayEnabled?: boolean | null;
     bannerOverlayOpacity?: number | null;
     bannerOverlayDirection?: string | null;
+    bannerTitleVisible?: boolean | null;
     banner?: string | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
@@ -17163,6 +17168,7 @@ export type MySpacesQuery = {
     bannerOverlayEnabled?: boolean | null;
     bannerOverlayOpacity?: number | null;
     bannerOverlayDirection?: string | null;
+    bannerTitleVisible?: boolean | null;
     banner?: string | null;
     image?: {
       __typename?: "ImageWithHash";
@@ -17195,6 +17201,7 @@ export type CreateSpaceMutation = {
     bannerOverlayEnabled?: boolean | null;
     bannerOverlayOpacity?: number | null;
     bannerOverlayDirection?: string | null;
+    bannerTitleVisible?: boolean | null;
     banner?: string | null;
     image?: {
       __typename?: "ImageWithHash";
@@ -17220,6 +17227,7 @@ export type EditSpaceMutation = {
     bannerOverlayEnabled?: boolean | null;
     bannerOverlayOpacity?: number | null;
     bannerOverlayDirection?: string | null;
+    bannerTitleVisible?: boolean | null;
     banner?: string | null;
     image?: {
       __typename?: "ImageWithHash";
@@ -25151,6 +25159,10 @@ export const SpaceFragmentDoc = {
           {
             kind: "Field",
             name: { kind: "Name", value: "bannerOverlayDirection" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerTitleVisible" },
           },
         ],
       },
@@ -49566,6 +49578,10 @@ export const SpaceDocument = {
             kind: "Field",
             name: { kind: "Name", value: "bannerOverlayDirection" },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerTitleVisible" },
+          },
         ],
       },
     },
@@ -49797,6 +49813,10 @@ export const GetASpaceGlobalDocument = {
           {
             kind: "Field",
             name: { kind: "Name", value: "bannerOverlayDirection" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerTitleVisible" },
           },
         ],
       },
@@ -50326,6 +50346,10 @@ export const MySpacesDocument = {
             kind: "Field",
             name: { kind: "Name", value: "bannerOverlayDirection" },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerTitleVisible" },
+          },
         ],
       },
     },
@@ -50440,6 +50464,10 @@ export const CreateSpaceDocument = {
             kind: "Field",
             name: { kind: "Name", value: "bannerOverlayDirection" },
           },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerTitleVisible" },
+          },
         ],
       },
     },
@@ -50537,6 +50565,10 @@ export const EditSpaceDocument = {
           {
             kind: "Field",
             name: { kind: "Name", value: "bannerOverlayDirection" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerTitleVisible" },
           },
         ],
       },

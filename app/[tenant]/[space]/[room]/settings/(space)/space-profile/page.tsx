@@ -50,6 +50,7 @@ const SpaceProfile = () => {
     bannerOverlayEnabled: space.bannerOverlayEnabled ?? true,
     bannerOverlayOpacity: space.bannerOverlayOpacity ?? 40,
     bannerOverlayDirection: space.bannerOverlayDirection ?? "bottom",
+    bannerTitleVisible: space.bannerTitleVisible ?? true,
     updateProfile: async (value) => {
       await changeSettings({
         variables: {
@@ -66,6 +67,7 @@ const SpaceProfile = () => {
               bannerOverlayEnabled: value.bannerOverlayEnabled,
               bannerOverlayOpacity: value.bannerOverlayOpacity,
               bannerOverlayDirection: value.bannerOverlayDirection,
+              bannerTitleVisible: value.bannerTitleVisible,
             },
           },
         },
