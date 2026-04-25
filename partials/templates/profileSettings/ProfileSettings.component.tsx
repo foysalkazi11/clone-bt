@@ -1,3 +1,5 @@
+"use client";
+
 import Button from "@atomic/ui/button/default/Button.component";
 import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
@@ -141,16 +143,9 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
   return (
     <SpaceWrapper>
       <FormProvider {...methods}>
-        {/* <Actionbar title={props?.headerTitle}>
-           <IconButton
-            icon={faSave}
-            variant="outline"
-            onClick={methods.handleSubmit(onSpaceChange)}
-          />
-        </Actionbar> */}
-        <div
+        <form
           className={styles.form}
-          // onSubmit={methods.handleSubmit(onSpaceChange)}
+          onSubmit={methods.handleSubmit(onSpaceChange)}
         >
           <div className={styles.form__contentContainer}>
             <div>
@@ -316,12 +311,11 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
 
           <div className={styles.submitBtn}>
             <Button
-              type="button"
+              type="submit"
               align="center"
               variant="contained"
               color="secondary"
               width={220}
-              onClick={methods.handleSubmit(onSpaceChange)}
               disabled={props.profileUpdateLoading}
             >
               {props.profileUpdateLoading ? (
@@ -346,7 +340,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
               </button>
             )}
           </div>
-        </div>
+        </form>
       </FormProvider>
     </SpaceWrapper>
   );
