@@ -10,7 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useForm, SubmitHandler, FormProvider } from "react-hook-form";
-import { toast } from "react-toastify";
+import { toastSuccess, toastError } from "library/toast";
 import { uploadImage, uploadImageByPath } from "utils/image/uploadImage";
 import { z } from "zod";
 import styles from "./ProfileSettings.module.scss";
@@ -78,24 +78,23 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
 
   useEffect(() => {
     methods.reset({
-      name: props?.name || "",
-      description: props?.description || "",
+      name: props.name || "",
+      description: props.description || "",
     });
     setBanner(props.discoveryImage || "");
     if (props.image?.url) {
-      setImage({
-        hash: props.image?.hash || "",
-        url: props.image?.url || "",
-      });
+      setImage({ hash: props.image.hash || "", url: props.image.url });
     }
-  }, [methods, props]);
+    setOverlayEnabled(props.bannerOverlayEnabled ?? true);
+    setOverlayOpacity(props.bannerOverlayOpacity ?? 40);
+    setOverlayDirection(props.bannerOverlayDirection ?? "bottom");
+    setTitleVisible(props.bannerTitleVisible ?? true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.name, props.description, props.discoveryImage, props.image?.url]);
 
   const onSpaceChange: SubmitHandler<TSpaceProfile> = async (data) => {
-    const id = toast.loading("Loading");
-
     try {
       let spaceImage: Image;
-      const folder = `${tenant}/${space}${room !== "room" ? `/${room}` : ""}`;
       if (image instanceof File) {
         const result = await uploadImage({
           file: image,
@@ -119,6 +118,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
       } else {
         discoveryImage = banner;
       }
+
       await props.updateProfile({
         ...data,
         image: spaceImage,
@@ -129,25 +129,12 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
         bannerTitleVisible: titleVisible,
       });
 
-      // Update local state to saved URLs so preview reflects confirmed save
       setBanner(discoveryImage);
       setImage(spaceImage);
 
-      toast.update(id, {
-        render: "Space is updated successfully",
-        type: "success",
-        isLoading: false,
-        autoClose: 5000,
-      });
+      toastSuccess("Space profile saved");
     } catch (error: any) {
-      console.log({ error });
-
-      toast.update(id, {
-        render: error.message || "Space  updated failed",
-        type: "error",
-        isLoading: false,
-        autoClose: 3000,
-      });
+      toastError(error.message || "Failed to save space profile");
     }
   };
 
