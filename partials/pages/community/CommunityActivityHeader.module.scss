@@ -80,12 +80,4 @@
     }
   }
 
-  &__subtitle {
-    font-size: 0.9375rem;
-    opacity: 0.9;
-
-    @include respond(sm) {
-      font-size: 0.875rem;
-    }
-  }
 }
