@@ -47,6 +47,9 @@ const SpaceProfile = () => {
       url: space.image?.url ?? "",
     },
     discoveryImage: space.banner || "",
+    bannerOverlayEnabled: space.bannerOverlayEnabled ?? true,
+    bannerOverlayOpacity: space.bannerOverlayOpacity ?? 40,
+    bannerOverlayDirection: space.bannerOverlayDirection ?? "bottom",
     updateProfile: async (value) => {
       await changeSettings({
         variables: {
@@ -60,6 +63,9 @@ const SpaceProfile = () => {
                 url: value.image?.url ?? "",
               },
               discoveryImage: value.discoveryImage,
+              bannerOverlayEnabled: value.bannerOverlayEnabled,
+              bannerOverlayOpacity: value.bannerOverlayOpacity,
+              bannerOverlayDirection: value.bannerOverlayDirection,
             },
           },
         },

@@ -565,6 +565,17 @@ export type CampaignDiscountInput = {
   value: Scalars["Int"]["input"];
 };
 
+export type CampaignProduct = {
+  __typename?: "CampaignProduct";
+  isVisible: Scalars["Boolean"]["output"];
+  productId: Scalars["String"]["output"];
+};
+
+export type CampaignProductInput = {
+  isVisible?: InputMaybe<Scalars["Boolean"]["input"]>;
+  productId: Scalars["String"]["input"];
+};
+
 export type CampaignSourceContext = {
   __typename?: "CampaignSourceContext";
   contextId: Scalars["String"]["output"];
@@ -880,6 +891,9 @@ export type CreateEditProjectState = {
 };
 
 export type CreateEditSpace = {
+  bannerOverlayDirection?: InputMaybe<Scalars["String"]["input"]>;
+  bannerOverlayEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  bannerOverlayOpacity?: InputMaybe<Scalars["Int"]["input"]>;
   createdAtStringType?: InputMaybe<Scalars["String"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   /**
@@ -1455,6 +1469,7 @@ export type CreateProductInput = {
   pickupAvailable?: InputMaybe<Scalars["Boolean"]["input"]>;
   printifyProductId?: InputMaybe<Scalars["String"]["input"]>;
   printifyShopId?: InputMaybe<Scalars["String"]["input"]>;
+  shippingRate?: InputMaybe<Scalars["Int"]["input"]>;
   status?: InputMaybe<Scalars["String"]["input"]>;
   tags?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   tenantId: Scalars["String"]["input"];
@@ -2291,10 +2306,15 @@ export type Gallery = {
   isPublished: Scalars["Boolean"]["output"];
   landingPageConfig?: Maybe<GalleryLandingPageConfig>;
   name: Scalars["String"]["output"];
-  photoIds: Array<Scalars["ID"]["output"]>;
+  photoCount: Scalars["Int"]["output"];
+  photos: Array<Photo>;
   spaceId: Scalars["ID"]["output"];
+  stripPhotoUrls?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
   tenantId: Scalars["ID"]["output"];
   updatedAt: Scalars["AWSDateTime"]["output"];
+  videoAutoplay?: Maybe<Scalars["Boolean"]["output"]>;
+  videoLoop?: Maybe<Scalars["Boolean"]["output"]>;
+  viewCount?: Maybe<Scalars["Int"]["output"]>;
 };
 
 export type GalleryDeployment = {
@@ -2324,6 +2344,16 @@ export type GalleryLandingPageConfigInput = {
   relativeTo: Scalars["String"]["input"];
   speed: Scalars["Int"]["input"];
   transition: Scalars["String"]["input"];
+};
+
+export type GalleryView = {
+  __typename?: "GalleryView";
+  _id: Scalars["ID"]["output"];
+  galleryId: Scalars["ID"]["output"];
+  ref?: Maybe<Scalars["String"]["output"]>;
+  sourceType: Scalars["String"]["output"];
+  userId?: Maybe<Scalars["ID"]["output"]>;
+  viewedAt: Scalars["AWSDateTime"]["output"];
 };
 
 export type GetARoleAccessInput = {
@@ -3737,7 +3767,9 @@ export type Mutation = {
   acceptTenantInvite: Scalars["String"]["output"];
   activateUsers: Scalars["String"]["output"];
   addAUserToFavorite: Scalars["Boolean"]["output"];
+  addAlbumPhotoToGallery: Photo;
   addEmojis: Scalars["String"]["output"];
+  addGalleryPhotoToAlbum: Photo;
   addMediaRating: MediaRating;
   /**   Application */
   addNewApplicationForAdmin: ApplicationSetting;
@@ -3756,6 +3788,7 @@ export type Mutation = {
   addOrRemoveItemsOnGroups: Array<NewGroupItemsCount>;
   /**   ── Photo Album ────────────────────────────────────────────────── */
   addPhotosToAlbum: Array<Photo>;
+  addPhotosToGallery: Array<Photo>;
   approveBlogForHub: Scalars["String"]["output"];
   archiveProduct: Product;
   assignProductToSpaces: Product;
@@ -3915,6 +3948,7 @@ export type Mutation = {
   publishGallery: Gallery;
   /**   ── Shop — Track 4 Campaign attribution ─────────────────────── */
   recordCampaignView: CampaignView;
+  recordGalleryView: GalleryView;
   registerForEvent: EventAttendee;
   registerForEventGlobal: EventAttendee;
   removeAMeetForStream: Scalars["String"]["output"];
@@ -3940,6 +3974,8 @@ export type Mutation = {
   sendMeetAdminMessage: Scalars["String"]["output"];
   sendMeetingReminderNotification: Scalars["Boolean"]["output"];
   sendMessagesToMeetParticipants: Scalars["String"]["output"];
+  setCampaignProductVisibility: ShopCampaign;
+  setProductSpaceVisibility: Product;
   toggleMuteStatusForABlog: Scalars["Boolean"]["output"];
   toggleMuteStatusForAMedia: Scalars["Boolean"]["output"];
   togglePinMessage: Scalars["Boolean"]["output"];
@@ -3957,10 +3993,12 @@ export type Mutation = {
   updateGallery: Gallery;
   updateLastSpaceAccess: Scalars["String"]["output"];
   updateOrderStatus: Order;
+  updatePhoto: Photo;
   updateProduct: Product;
   updateRSVPForm: RsvpForm;
   /**   Role */
   updateRoleAccessInfo: AccessControlType;
+  updateSpaceProducts: Array<Product>;
   updateSystemRole: Scalars["String"]["output"];
   updateTicketTier: SpaceEvent;
   updateUser: Scalars["String"]["output"];
@@ -4005,8 +4043,19 @@ export type MutationAddAUserToFavoriteArgs = {
   userId: Scalars["String"]["input"];
 };
 
+export type MutationAddAlbumPhotoToGalleryArgs = {
+  galleryId: Scalars["ID"]["input"];
+  photoId: Scalars["ID"]["input"];
+};
+
 export type MutationAddEmojisArgs = {
   input: AddEmojiInput;
+};
+
+export type MutationAddGalleryPhotoToAlbumArgs = {
+  photoId: Scalars["ID"]["input"];
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
 };
 
 export type MutationAddMediaRatingArgs = {
@@ -4058,6 +4107,13 @@ export type MutationAddOrRemoveItemsOnGroupsArgs = {
 };
 
 export type MutationAddPhotosToAlbumArgs = {
+  photos: Array<PhotoInput>;
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+};
+
+export type MutationAddPhotosToGalleryArgs = {
+  galleryId: Scalars["ID"]["input"];
   photos: Array<PhotoInput>;
   spaceId: Scalars["ID"]["input"];
   tenantId: Scalars["ID"]["input"];
@@ -4118,7 +4174,6 @@ export type MutationCreateGalleryArgs = {
   coverPhotoId?: InputMaybe<Scalars["ID"]["input"]>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   name: Scalars["String"]["input"];
-  photoIds: Array<Scalars["ID"]["input"]>;
   spaceId: Scalars["ID"]["input"];
   tenantId: Scalars["ID"]["input"];
 };
@@ -4513,6 +4568,10 @@ export type MutationRecordCampaignViewArgs = {
   input: RecordCampaignViewInput;
 };
 
+export type MutationRecordGalleryViewArgs = {
+  input: RecordGalleryViewInput;
+};
+
 export type MutationRegisterForEventArgs = {
   input: EventRegistrationInput;
 };
@@ -4613,6 +4672,18 @@ export type MutationSendMessagesToMeetParticipantsArgs = {
   input: CreateMeetInviteInput;
 };
 
+export type MutationSetCampaignProductVisibilityArgs = {
+  campaignId: Scalars["String"]["input"];
+  isVisible: Scalars["Boolean"]["input"];
+  productId: Scalars["String"]["input"];
+};
+
+export type MutationSetProductSpaceVisibilityArgs = {
+  isVisible: Scalars["Boolean"]["input"];
+  productId: Scalars["String"]["input"];
+  spaceId: Scalars["String"]["input"];
+};
+
 export type MutationToggleMuteStatusForABlogArgs = {
   blogId: Scalars["String"]["input"];
 };
@@ -4683,6 +4754,11 @@ export type MutationUpdateOrderStatusArgs = {
   status: Scalars["String"]["input"];
 };
 
+export type MutationUpdatePhotoArgs = {
+  input: UpdatePhotoInput;
+  photoId: Scalars["ID"]["input"];
+};
+
 export type MutationUpdateProductArgs = {
   id: Scalars["String"]["input"];
   input: UpdateProductInput;
@@ -4694,6 +4770,11 @@ export type MutationUpdateRsvpFormArgs = {
 
 export type MutationUpdateRoleAccessInfoArgs = {
   input: UpdateRoleAccessInput;
+};
+
+export type MutationUpdateSpaceProductsArgs = {
+  products: Array<SpaceProductInput>;
+  spaceId: Scalars["String"]["input"];
 };
 
 export type MutationUpdateSystemRoleArgs = {
@@ -5065,20 +5146,27 @@ export type Photo = {
   _id: Scalars["ID"]["output"];
   blurhash?: Maybe<Scalars["String"]["output"]>;
   caption?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  galleryId?: Maybe<Scalars["ID"]["output"]>;
+  mediaType?: Maybe<Scalars["String"]["output"]>;
   spaceId: Scalars["ID"]["output"];
   status: Scalars["String"]["output"];
+  tags?: Maybe<Array<Scalars["String"]["output"]>>;
   tenantId: Scalars["ID"]["output"];
   uploadedAt: Scalars["AWSDateTime"]["output"];
   uploadedBy: Scalars["ID"]["output"];
   url: Scalars["String"]["output"];
+  videoLinkUrl?: Maybe<Scalars["String"]["output"]>;
 };
 
 /**   ── Photo Album inputs ─────────────────────────────────────────── */
 export type PhotoInput = {
   blurhash?: InputMaybe<Scalars["String"]["input"]>;
   caption?: InputMaybe<Scalars["String"]["input"]>;
+  mediaType?: InputMaybe<Scalars["String"]["input"]>;
   uploadedBy: Scalars["ID"]["input"];
   url: Scalars["String"]["input"];
+  videoLinkUrl?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type PinListQueryInput = {
@@ -5210,6 +5298,8 @@ export type Product = {
   pickupAvailable?: Maybe<Scalars["Boolean"]["output"]>;
   printifyProductId?: Maybe<Scalars["String"]["output"]>;
   printifyShopId?: Maybe<Scalars["String"]["output"]>;
+  shippingRate?: Maybe<Scalars["Int"]["output"]>;
+  spaceAssignments: Array<SpaceProductAssignment>;
   status: ProductStatus;
   tags?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
   tenantId: Scalars["String"]["output"];
@@ -5492,6 +5582,7 @@ export type Query = {
   getEventRegistrationsGlobal: Array<EventAttendee>;
   getFileLoadingStatus: Scalars["Boolean"]["output"];
   getGallery: Gallery;
+  getGalleryViews: Array<GalleryView>;
   getHomeIds: Array<Scalars["String"]["output"]>;
   getHubCampaigns: Array<ShopCampaign>;
   getHubOrders: Array<Order>;
@@ -6039,6 +6130,10 @@ export type QueryGetGalleryArgs = {
   galleryId: Scalars["ID"]["input"];
 };
 
+export type QueryGetGalleryViewsArgs = {
+  galleryId: Scalars["ID"]["input"];
+};
+
 export type QueryGetHubCampaignsArgs = {
   tenantId: Scalars["String"]["input"];
 };
@@ -6165,6 +6260,7 @@ export type QueryGetSpaceMuteStatusArgs = {
 };
 
 export type QueryGetSpaceProductsArgs = {
+  adminMode?: InputMaybe<Scalars["Boolean"]["input"]>;
   eventId?: InputMaybe<Scalars["String"]["input"]>;
   spaceId: Scalars["String"]["input"];
 };
@@ -6393,6 +6489,13 @@ export type RecordCampaignViewInput = {
   sourceId?: InputMaybe<Scalars["String"]["input"]>;
   sourceType: Scalars["String"]["input"];
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type RecordGalleryViewInput = {
+  galleryId: Scalars["ID"]["input"];
+  ref?: InputMaybe<Scalars["String"]["input"]>;
+  sourceType: Scalars["String"]["input"];
+  userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export enum Recording {
@@ -6806,9 +6909,11 @@ export type ShopCampaign = {
   isPublished: Scalars["Boolean"]["output"];
   name: Scalars["String"]["output"];
   productIds: Array<Scalars["String"]["output"]>;
+  products: Array<CampaignProduct>;
   sourceContext?: Maybe<CampaignSourceContext>;
   spaceId?: Maybe<Scalars["String"]["output"]>;
   startDate?: Maybe<Scalars["String"]["output"]>;
+  stripProductImages?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
   tenantId: Scalars["String"]["output"];
   updatedAt: Scalars["String"]["output"];
 };
@@ -6962,6 +7067,9 @@ export type Space = {
   _id: Scalars["ID"]["output"];
   accessStatus?: Maybe<InviteStatusType>;
   albumEnabled?: Maybe<Scalars["Boolean"]["output"]>;
+  bannerOverlayDirection?: Maybe<Scalars["String"]["output"]>;
+  bannerOverlayEnabled?: Maybe<Scalars["Boolean"]["output"]>;
+  bannerOverlayOpacity?: Maybe<Scalars["Int"]["output"]>;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   /**
    *   isEnabledJoin: Boolean
@@ -7100,7 +7208,10 @@ export type SpaceEvent = {
   registrationDeadlines?: Maybe<EventRegistrationDeadlines>;
   schedule?: Maybe<Array<Maybe<EventScheduleDay>>>;
   shopCampaignIds?: Maybe<Array<Maybe<Scalars["String"]["output"]>>>;
+  shopCampaigns?: Maybe<Array<Maybe<ShopCampaign>>>;
+  shopDataJson?: Maybe<Scalars["String"]["output"]>;
   shopItems?: Maybe<Array<Maybe<EventShopItem>>>;
+  shopProducts?: Maybe<Array<Maybe<Product>>>;
   shortLocation?: Maybe<Scalars["String"]["output"]>;
   showDonorAmounts?: Maybe<Scalars["Boolean"]["output"]>;
   slug?: Maybe<Scalars["String"]["output"]>;
@@ -7170,6 +7281,17 @@ export type SpaceMessageInput = {
   taskId?: InputMaybe<Scalars["String"]["input"]>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SpaceProductAssignment = {
+  __typename?: "SpaceProductAssignment";
+  isVisible: Scalars["Boolean"]["output"];
+  spaceId: Scalars["String"]["output"];
+};
+
+export type SpaceProductInput = {
+  isVisible?: InputMaybe<Scalars["Boolean"]["input"]>;
+  productId: Scalars["String"]["input"];
 };
 
 export type SpaceRoleManager = {
@@ -7876,6 +7998,7 @@ export type UpdateCampaignInput = {
   isPublished?: InputMaybe<Scalars["Boolean"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   productIds?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  products?: InputMaybe<Array<InputMaybe<CampaignProductInput>>>;
   startDate?: InputMaybe<Scalars["String"]["input"]>;
 };
 
@@ -7907,7 +8030,14 @@ export type UpdateGalleryInput = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   landingPageConfig?: InputMaybe<GalleryLandingPageConfigInput>;
   name?: InputMaybe<Scalars["String"]["input"]>;
-  photoIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  videoAutoplay?: InputMaybe<Scalars["Boolean"]["input"]>;
+  videoLoop?: InputMaybe<Scalars["Boolean"]["input"]>;
+};
+
+export type UpdatePhotoInput = {
+  caption?: InputMaybe<Scalars["String"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  tags?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
 export type UpdateProductInput = {
@@ -7920,6 +8050,7 @@ export type UpdateProductInput = {
   pickupAvailable?: InputMaybe<Scalars["Boolean"]["input"]>;
   printifyProductId?: InputMaybe<Scalars["String"]["input"]>;
   printifyShopId?: InputMaybe<Scalars["String"]["input"]>;
+  shippingRate?: InputMaybe<Scalars["Int"]["input"]>;
   status?: InputMaybe<Scalars["String"]["input"]>;
   tags?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   variants?: InputMaybe<Array<InputMaybe<ProductVariantInput>>>;
@@ -8439,64 +8570,13 @@ export type GetSpaceAlbumQuery = {
       tenantId: string;
       url: string;
       blurhash?: string | null;
+      mediaType?: string | null;
+      videoLinkUrl?: string | null;
       caption?: string | null;
       uploadedBy: string;
       uploadedAt: any;
       status: string;
     }>;
-  };
-};
-
-export type GetSpaceGalleriesQueryVariables = Exact<{
-  spaceId: Scalars["ID"]["input"];
-  publishedOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
-}>;
-
-export type GetSpaceGalleriesQuery = {
-  __typename?: "Query";
-  getSpaceGalleries: Array<{
-    __typename?: "Gallery";
-    _id: string;
-    spaceId: string;
-    tenantId: string;
-    name: string;
-    description?: string | null;
-    coverPhotoId?: string | null;
-    photoIds: Array<string>;
-    isPublished: boolean;
-    createdBy: string;
-    createdAt: any;
-    updatedAt: any;
-  }>;
-};
-
-export type GetGalleryQueryVariables = Exact<{
-  galleryId: Scalars["ID"]["input"];
-}>;
-
-export type GetGalleryQuery = {
-  __typename?: "Query";
-  getGallery: {
-    __typename?: "Gallery";
-    _id: string;
-    spaceId: string;
-    tenantId: string;
-    name: string;
-    description?: string | null;
-    coverPhotoId?: string | null;
-    photoIds: Array<string>;
-    isPublished: boolean;
-    createdBy: string;
-    createdAt: any;
-    updatedAt: any;
-    deployments?: Array<{
-      __typename?: "GalleryDeployment";
-      _id: string;
-      channel: string;
-      channelId?: string | null;
-      channelLabel?: string | null;
-      deployedAt: any;
-    } | null> | null;
   };
 };
 
@@ -8531,12 +8611,77 @@ export type DeletePhotoMutation = {
   deletePhoto: boolean;
 };
 
+export type AddPhotosToGalleryMutationVariables = Exact<{
+  galleryId: Scalars["ID"]["input"];
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+  photos: Array<PhotoInput> | PhotoInput;
+}>;
+
+export type AddPhotosToGalleryMutation = {
+  __typename?: "Mutation";
+  addPhotosToGallery: Array<{
+    __typename?: "Photo";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    url: string;
+    blurhash?: string | null;
+    caption?: string | null;
+    uploadedBy: string;
+    uploadedAt: any;
+    status: string;
+  }>;
+};
+
+export type AddGalleryPhotoToAlbumMutationVariables = Exact<{
+  photoId: Scalars["ID"]["input"];
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+}>;
+
+export type AddGalleryPhotoToAlbumMutation = {
+  __typename?: "Mutation";
+  addGalleryPhotoToAlbum: {
+    __typename?: "Photo";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    url: string;
+    blurhash?: string | null;
+    caption?: string | null;
+    uploadedBy: string;
+    uploadedAt: any;
+    status: string;
+  };
+};
+
+export type AddAlbumPhotoToGalleryMutationVariables = Exact<{
+  photoId: Scalars["ID"]["input"];
+  galleryId: Scalars["ID"]["input"];
+}>;
+
+export type AddAlbumPhotoToGalleryMutation = {
+  __typename?: "Mutation";
+  addAlbumPhotoToGallery: {
+    __typename?: "Photo";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    url: string;
+    blurhash?: string | null;
+    caption?: string | null;
+    uploadedBy: string;
+    uploadedAt: any;
+    status: string;
+  };
+};
+
 export type CreateGalleryMutationVariables = Exact<{
   spaceId: Scalars["ID"]["input"];
   tenantId: Scalars["ID"]["input"];
   name: Scalars["String"]["input"];
   description?: InputMaybe<Scalars["String"]["input"]>;
-  photoIds: Array<Scalars["ID"]["input"]> | Scalars["ID"]["input"];
   coverPhotoId?: InputMaybe<Scalars["ID"]["input"]>;
 }>;
 
@@ -8550,34 +8695,25 @@ export type CreateGalleryMutation = {
     name: string;
     description?: string | null;
     coverPhotoId?: string | null;
-    photoIds: Array<string>;
+    photoCount: number;
     isPublished: boolean;
     createdBy: string;
     createdAt: any;
     updatedAt: any;
-  };
-};
-
-export type UpdateGalleryMutationVariables = Exact<{
-  galleryId: Scalars["ID"]["input"];
-  input: UpdateGalleryInput;
-}>;
-
-export type UpdateGalleryMutation = {
-  __typename?: "Mutation";
-  updateGallery: {
-    __typename?: "Gallery";
-    _id: string;
-    spaceId: string;
-    tenantId: string;
-    name: string;
-    description?: string | null;
-    coverPhotoId?: string | null;
-    photoIds: Array<string>;
-    isPublished: boolean;
-    createdBy: string;
-    createdAt: any;
-    updatedAt: any;
+    photos: Array<{
+      __typename?: "Photo";
+      _id: string;
+      spaceId: string;
+      tenantId: string;
+      url: string;
+      blurhash?: string | null;
+      mediaType?: string | null;
+      videoLinkUrl?: string | null;
+      caption?: string | null;
+      uploadedBy: string;
+      uploadedAt: any;
+      status: string;
+    }>;
   };
 };
 
@@ -8588,6 +8724,54 @@ export type DeleteGalleryMutationVariables = Exact<{
 export type DeleteGalleryMutation = {
   __typename?: "Mutation";
   deleteGallery: boolean;
+};
+
+export type UpdatePhotoMutationVariables = Exact<{
+  photoId: Scalars["ID"]["input"];
+  input: UpdatePhotoInput;
+}>;
+
+export type UpdatePhotoMutation = {
+  __typename?: "Mutation";
+  updatePhoto: {
+    __typename?: "Photo";
+    _id: string;
+    url: string;
+    caption?: string | null;
+    description?: string | null;
+    tags?: Array<string> | null;
+    status: string;
+  };
+};
+
+export type RecordGalleryViewMutationVariables = Exact<{
+  input: RecordGalleryViewInput;
+}>;
+
+export type RecordGalleryViewMutation = {
+  __typename?: "Mutation";
+  recordGalleryView: {
+    __typename?: "GalleryView";
+    galleryId: string;
+    sourceType: string;
+    viewedAt: any;
+  };
+};
+
+export type GetGalleryViewsQueryVariables = Exact<{
+  galleryId: Scalars["ID"]["input"];
+}>;
+
+export type GetGalleryViewsQuery = {
+  __typename?: "Query";
+  getGalleryViews: Array<{
+    __typename?: "GalleryView";
+    galleryId: string;
+    userId?: string | null;
+    sourceType: string;
+    ref?: string | null;
+    viewedAt: any;
+  }>;
 };
 
 export type PublishGalleryMutationVariables = Exact<{
@@ -11655,6 +11839,7 @@ export type SpaceEventFragment = {
   slug?: string | null;
   configJson?: string | null;
   shopCampaignIds?: Array<string | null> | null;
+  shopDataJson?: string | null;
   attendeeCount?: number | null;
   totalDonations?: number | null;
   tickets?: Array<{
@@ -11691,6 +11876,7 @@ export type GetASpaceEventQuery = {
     slug?: string | null;
     configJson?: string | null;
     shopCampaignIds?: Array<string | null> | null;
+    shopDataJson?: string | null;
     attendeeCount?: number | null;
     totalDonations?: number | null;
     tickets?: Array<{
@@ -11813,6 +11999,7 @@ export type GetSpaceEventBySlugQuery = {
     slug?: string | null;
     configJson?: string | null;
     shopCampaignIds?: Array<string | null> | null;
+    shopDataJson?: string | null;
     attendeeCount?: number | null;
     totalDonations?: number | null;
     tickets?: Array<{
@@ -11850,6 +12037,7 @@ export type GetASpaceEventGlobalQuery = {
     slug?: string | null;
     configJson?: string | null;
     shopCampaignIds?: Array<string | null> | null;
+    shopDataJson?: string | null;
     attendeeCount?: number | null;
     totalDonations?: number | null;
     tickets?: Array<{
@@ -11887,8 +12075,107 @@ export type GetSpaceEventBySlugGlobalQuery = {
     slug?: string | null;
     configJson?: string | null;
     shopCampaignIds?: Array<string | null> | null;
+    shopDataJson?: string | null;
     attendeeCount?: number | null;
     totalDonations?: number | null;
+    tickets?: Array<{
+      __typename?: "EventTicketType";
+      _id: string;
+      name: string;
+      price?: number | null;
+      quantity?: number | null;
+      meetups?: Array<string> | null;
+      rooms?: Array<{
+        __typename?: "SimpleSpaceRoom";
+        _id: string;
+        name: string;
+      }> | null;
+    }> | null;
+  };
+};
+
+export type SpaceEventCompatFragment = {
+  __typename?: "SpaceEvent";
+  _id: string;
+  name: string;
+  description?: string | null;
+  duration?: number | null;
+  createdBy?: string | null;
+  createdAtDateType?: any | null;
+  createdAtStringType?: string | null;
+  spaceId?: string | null;
+  slug?: string | null;
+  configJson?: string | null;
+  shopCampaignIds?: Array<string | null> | null;
+  tickets?: Array<{
+    __typename?: "EventTicketType";
+    _id: string;
+    name: string;
+    price?: number | null;
+    quantity?: number | null;
+    meetups?: Array<string> | null;
+    rooms?: Array<{
+      __typename?: "SimpleSpaceRoom";
+      _id: string;
+      name: string;
+    }> | null;
+  }> | null;
+};
+
+export type GetASpaceEventGlobalCompatQueryVariables = Exact<{
+  spaceEventId: Scalars["ID"]["input"];
+}>;
+
+export type GetASpaceEventGlobalCompatQuery = {
+  __typename?: "Query";
+  getASpaceEventGlobal: {
+    __typename?: "SpaceEvent";
+    _id: string;
+    name: string;
+    description?: string | null;
+    duration?: number | null;
+    createdBy?: string | null;
+    createdAtDateType?: any | null;
+    createdAtStringType?: string | null;
+    spaceId?: string | null;
+    slug?: string | null;
+    configJson?: string | null;
+    shopCampaignIds?: Array<string | null> | null;
+    tickets?: Array<{
+      __typename?: "EventTicketType";
+      _id: string;
+      name: string;
+      price?: number | null;
+      quantity?: number | null;
+      meetups?: Array<string> | null;
+      rooms?: Array<{
+        __typename?: "SimpleSpaceRoom";
+        _id: string;
+        name: string;
+      }> | null;
+    }> | null;
+  };
+};
+
+export type GetSpaceEventBySlugGlobalCompatQueryVariables = Exact<{
+  spaceSlug: Scalars["String"]["input"];
+}>;
+
+export type GetSpaceEventBySlugGlobalCompatQuery = {
+  __typename?: "Query";
+  getSpaceEventBySlugGlobal: {
+    __typename?: "SpaceEvent";
+    _id: string;
+    name: string;
+    description?: string | null;
+    duration?: number | null;
+    createdBy?: string | null;
+    createdAtDateType?: any | null;
+    createdAtStringType?: string | null;
+    spaceId?: string | null;
+    slug?: string | null;
+    configJson?: string | null;
+    shopCampaignIds?: Array<string | null> | null;
     tickets?: Array<{
       __typename?: "EventTicketType";
       _id: string;
@@ -16128,85 +16415,6 @@ export type ShelfThumbnailsQuery = {
   };
 };
 
-export type GetHubProductsQueryVariables = Exact<{
-  tenantId: Scalars["String"]["input"];
-  status?: InputMaybe<Scalars["String"]["input"]>;
-}>;
-
-export type GetHubProductsQuery = {
-  __typename?: "Query";
-  getHubProducts: Array<{
-    __typename?: "Product";
-    _id: string;
-    tenantId: string;
-    name: string;
-    description?: string | null;
-    images: Array<string>;
-    basePrice: number;
-    fulfillmentType: ProductFulfillmentType;
-    status: ProductStatus;
-    category?: string | null;
-    tags?: Array<string | null> | null;
-    totalInventory?: number | null;
-    printifyProductId?: string | null;
-    printifyShopId?: string | null;
-    assignedSpaces: Array<string>;
-    campaignCount?: number | null;
-    pickupAvailable?: boolean | null;
-    createdAt: string;
-    updatedAt: string;
-    variants: Array<{
-      __typename?: "ProductVariant";
-      id: string;
-      label: string;
-      sku?: string | null;
-      price: number;
-      inventory?: number | null;
-      printifyVariantId?: number | null;
-      isAvailable: boolean;
-    }>;
-  }>;
-};
-
-export type GetSpaceProductsQueryVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
-  eventId?: InputMaybe<Scalars["String"]["input"]>;
-}>;
-
-export type GetSpaceProductsQuery = {
-  __typename?: "Query";
-  getSpaceProducts: Array<{
-    __typename?: "Product";
-    _id: string;
-    tenantId: string;
-    name: string;
-    description?: string | null;
-    images: Array<string>;
-    basePrice: number;
-    fulfillmentType: ProductFulfillmentType;
-    status: ProductStatus;
-    category?: string | null;
-    tags?: Array<string | null> | null;
-    totalInventory?: number | null;
-    printifyProductId?: string | null;
-    assignedSpaces: Array<string>;
-    campaignCount?: number | null;
-    pickupAvailable?: boolean | null;
-    createdAt: string;
-    updatedAt: string;
-    variants: Array<{
-      __typename?: "ProductVariant";
-      id: string;
-      label: string;
-      sku?: string | null;
-      price: number;
-      inventory?: number | null;
-      printifyVariantId?: number | null;
-      isAvailable: boolean;
-    }>;
-  }>;
-};
-
 export type CreateProductMutationVariables = Exact<{
   input: CreateProductInput;
 }>;
@@ -16230,6 +16438,7 @@ export type CreateProductMutation = {
     printifyShopId?: string | null;
     assignedSpaces: Array<string>;
     pickupAvailable?: boolean | null;
+    shippingRate?: number | null;
     createdAt: string;
     updatedAt: string;
     variants: Array<{
@@ -16266,6 +16475,7 @@ export type UpdateProductMutation = {
     totalInventory?: number | null;
     assignedSpaces: Array<string>;
     pickupAvailable?: boolean | null;
+    shippingRate?: number | null;
     updatedAt: string;
     variants: Array<{
       __typename?: "ProductVariant";
@@ -16316,94 +16526,6 @@ export type AssignProductToSpacesMutation = {
     assignedSpaces: Array<string>;
     updatedAt: string;
   };
-};
-
-export type GetSpaceCampaignsQueryVariables = Exact<{
-  spaceId: Scalars["String"]["input"];
-}>;
-
-export type GetSpaceCampaignsQuery = {
-  __typename?: "Query";
-  getSpaceCampaigns: Array<{
-    __typename?: "ShopCampaign";
-    _id: string;
-    tenantId: string;
-    spaceId?: string | null;
-    name: string;
-    description?: string | null;
-    productIds: Array<string>;
-    startDate?: string | null;
-    endDate?: string | null;
-    isActive: boolean;
-    isPublished: boolean;
-    createdAt: string;
-    updatedAt: string;
-    discounts: Array<{
-      __typename?: "CampaignDiscount";
-      scope: string;
-      productId?: string | null;
-      type: string;
-      value: number;
-    }>;
-    sourceContext?: {
-      __typename?: "CampaignSourceContext";
-      level: string;
-      contextId: string;
-      contextLabel?: string | null;
-    } | null;
-    deployments?: Array<{
-      __typename?: "CampaignDeployment";
-      _id: string;
-      channel: string;
-      channelId?: string | null;
-      channelLabel?: string | null;
-      deployedAt: string;
-    } | null> | null;
-  }>;
-};
-
-export type GetHubCampaignsQueryVariables = Exact<{
-  tenantId: Scalars["String"]["input"];
-}>;
-
-export type GetHubCampaignsQuery = {
-  __typename?: "Query";
-  getHubCampaigns: Array<{
-    __typename?: "ShopCampaign";
-    _id: string;
-    tenantId: string;
-    spaceId?: string | null;
-    name: string;
-    description?: string | null;
-    productIds: Array<string>;
-    startDate?: string | null;
-    endDate?: string | null;
-    isActive: boolean;
-    isPublished: boolean;
-    createdAt: string;
-    updatedAt: string;
-    discounts: Array<{
-      __typename?: "CampaignDiscount";
-      scope: string;
-      productId?: string | null;
-      type: string;
-      value: number;
-    }>;
-    sourceContext?: {
-      __typename?: "CampaignSourceContext";
-      level: string;
-      contextId: string;
-      contextLabel?: string | null;
-    } | null;
-    deployments?: Array<{
-      __typename?: "CampaignDeployment";
-      _id: string;
-      channel: string;
-      channelId?: string | null;
-      channelLabel?: string | null;
-      deployedAt: string;
-    } | null> | null;
-  }>;
 };
 
 export type CreateCampaignMutationVariables = Exact<{
@@ -16769,6 +16891,9 @@ export type SpaceFragment = {
   description?: string | null;
   slug: string;
   spaceType: SpaceType;
+  bannerOverlayEnabled?: boolean | null;
+  bannerOverlayOpacity?: number | null;
+  bannerOverlayDirection?: string | null;
   banner?: string | null;
   image?: {
     __typename?: "ImageWithHash";
@@ -16811,6 +16936,9 @@ export type SpaceQuery = {
     name: string;
     slug: string;
     spaceType: SpaceType;
+    bannerOverlayEnabled?: boolean | null;
+    bannerOverlayOpacity?: number | null;
+    bannerOverlayDirection?: string | null;
     banner?: string | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
@@ -16864,6 +16992,9 @@ export type GetASpaceGlobalQuery = {
     name: string;
     slug: string;
     spaceType: SpaceType;
+    bannerOverlayEnabled?: boolean | null;
+    bannerOverlayOpacity?: number | null;
+    bannerOverlayDirection?: string | null;
     banner?: string | null;
     hubSettingInfo?: {
       __typename?: "HubSettingPopulated";
@@ -17029,6 +17160,9 @@ export type MySpacesQuery = {
     description?: string | null;
     slug: string;
     spaceType: SpaceType;
+    bannerOverlayEnabled?: boolean | null;
+    bannerOverlayOpacity?: number | null;
+    bannerOverlayDirection?: string | null;
     banner?: string | null;
     image?: {
       __typename?: "ImageWithHash";
@@ -17058,6 +17192,9 @@ export type CreateSpaceMutation = {
     description?: string | null;
     slug: string;
     spaceType: SpaceType;
+    bannerOverlayEnabled?: boolean | null;
+    bannerOverlayOpacity?: number | null;
+    bannerOverlayDirection?: string | null;
     banner?: string | null;
     image?: {
       __typename?: "ImageWithHash";
@@ -17080,6 +17217,9 @@ export type EditSpaceMutation = {
     description?: string | null;
     slug: string;
     spaceType: SpaceType;
+    bannerOverlayEnabled?: boolean | null;
+    bannerOverlayOpacity?: number | null;
+    bannerOverlayDirection?: string | null;
     banner?: string | null;
     image?: {
       __typename?: "ImageWithHash";
@@ -23771,6 +23911,7 @@ export const SpaceEventFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "configJson" } },
           { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
+          { kind: "Field", name: { kind: "Name", value: "shopDataJson" } },
           { kind: "Field", name: { kind: "Name", value: "attendeeCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalDonations" } },
           {
@@ -23803,6 +23944,63 @@ export const SpaceEventFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<SpaceEventFragment, unknown>;
+export const SpaceEventCompatFragmentDoc = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceEventCompat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceEvent" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAtDateType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdAtStringType" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "configJson" } },
+          { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "tickets" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "price" } },
+                { kind: "Field", name: { kind: "Name", value: "quantity" } },
+                { kind: "Field", name: { kind: "Name", value: "meetups" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "rooms" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<SpaceEventCompatFragment, unknown>;
 export const RsvpFormFieldsFragmentDoc = {
   kind: "Document",
   definitions: [
@@ -24942,6 +25140,18 @@ export const SpaceFragmentDoc = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayEnabled" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayOpacity" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayDirection" },
+          },
         ],
       },
     },
@@ -26866,6 +27076,14 @@ export const GetSpaceAlbumDocument = {
                       },
                       {
                         kind: "Field",
+                        name: { kind: "Name", value: "mediaType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "videoLinkUrl" },
+                      },
+                      {
+                        kind: "Field",
                         name: { kind: "Name", value: "caption" },
                       },
                       {
@@ -26891,173 +27109,6 @@ export const GetSpaceAlbumDocument = {
     },
   ],
 } as unknown as DocumentNode<GetSpaceAlbumQuery, GetSpaceAlbumQueryVariables>;
-export const GetSpaceGalleriesDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetSpaceGalleries" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "publishedOnly" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "Boolean" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getSpaceGalleries" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "publishedOnly" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "publishedOnly" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
-                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "coverPhotoId" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "photoIds" } },
-                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
-                { kind: "Field", name: { kind: "Name", value: "createdBy" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  GetSpaceGalleriesQuery,
-  GetSpaceGalleriesQueryVariables
->;
-export const GetGalleryDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetGallery" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "galleryId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getGallery" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "galleryId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "galleryId" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
-                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "coverPhotoId" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "photoIds" } },
-                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "deployments" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channel" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channelId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channelLabel" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "deployedAt" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "createdBy" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<GetGalleryQuery, GetGalleryQueryVariables>;
 export const AddPhotosToAlbumDocument = {
   kind: "Document",
   definitions: [
@@ -27206,6 +27257,306 @@ export const DeletePhotoDocument = {
     },
   ],
 } as unknown as DocumentNode<DeletePhotoMutation, DeletePhotoMutationVariables>;
+export const AddPhotosToGalleryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddPhotosToGallery" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "galleryId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "photos" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "ListType",
+              type: {
+                kind: "NonNullType",
+                type: {
+                  kind: "NamedType",
+                  name: { kind: "Name", value: "PhotoInput" },
+                },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addPhotosToGallery" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "galleryId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "galleryId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "photos" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "photos" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "blurhash" } },
+                { kind: "Field", name: { kind: "Name", value: "caption" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadedBy" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadedAt" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddPhotosToGalleryMutation,
+  AddPhotosToGalleryMutationVariables
+>;
+export const AddGalleryPhotoToAlbumDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddGalleryPhotoToAlbum" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "photoId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addGalleryPhotoToAlbum" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "photoId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "photoId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "blurhash" } },
+                { kind: "Field", name: { kind: "Name", value: "caption" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadedBy" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadedAt" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddGalleryPhotoToAlbumMutation,
+  AddGalleryPhotoToAlbumMutationVariables
+>;
+export const AddAlbumPhotoToGalleryDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "AddAlbumPhotoToGallery" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "photoId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "galleryId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "addAlbumPhotoToGallery" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "photoId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "photoId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "galleryId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "galleryId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "blurhash" } },
+                { kind: "Field", name: { kind: "Name", value: "caption" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadedBy" } },
+                { kind: "Field", name: { kind: "Name", value: "uploadedAt" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  AddAlbumPhotoToGalleryMutation,
+  AddAlbumPhotoToGalleryMutationVariables
+>;
 export const CreateGalleryDocument = {
   kind: "Document",
   definitions: [
@@ -27259,26 +27610,6 @@ export const CreateGalleryDocument = {
           kind: "VariableDefinition",
           variable: {
             kind: "Variable",
-            name: { kind: "Name", value: "photoIds" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "ListType",
-              type: {
-                kind: "NonNullType",
-                type: {
-                  kind: "NamedType",
-                  name: { kind: "Name", value: "ID" },
-                },
-              },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
             name: { kind: "Name", value: "coverPhotoId" },
           },
           type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
@@ -27325,14 +27656,6 @@ export const CreateGalleryDocument = {
               },
               {
                 kind: "Argument",
-                name: { kind: "Name", value: "photoIds" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "photoIds" },
-                },
-              },
-              {
-                kind: "Argument",
                 name: { kind: "Name", value: "coverPhotoId" },
                 value: {
                   kind: "Variable",
@@ -27352,7 +27675,54 @@ export const CreateGalleryDocument = {
                   kind: "Field",
                   name: { kind: "Name", value: "coverPhotoId" },
                 },
-                { kind: "Field", name: { kind: "Name", value: "photoIds" } },
+                { kind: "Field", name: { kind: "Name", value: "photoCount" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "photos" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "spaceId" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "tenantId" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "url" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "blurhash" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "mediaType" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "videoLinkUrl" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "caption" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "uploadedBy" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "uploadedAt" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "status" },
+                      },
+                    ],
+                  },
+                },
                 { kind: "Field", name: { kind: "Name", value: "isPublished" } },
                 { kind: "Field", name: { kind: "Name", value: "createdBy" } },
                 { kind: "Field", name: { kind: "Name", value: "createdAt" } },
@@ -27367,92 +27737,6 @@ export const CreateGalleryDocument = {
 } as unknown as DocumentNode<
   CreateGalleryMutation,
   CreateGalleryMutationVariables
->;
-export const UpdateGalleryDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "mutation",
-      name: { kind: "Name", value: "UpdateGallery" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "galleryId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "input" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "UpdateGalleryInput" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "updateGallery" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "galleryId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "galleryId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "input" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "input" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
-                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "coverPhotoId" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "photoIds" } },
-                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
-                { kind: "Field", name: { kind: "Name", value: "createdBy" } },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  UpdateGalleryMutation,
-  UpdateGalleryMutationVariables
 >;
 export const DeleteGalleryDocument = {
   kind: "Document",
@@ -27498,6 +27782,192 @@ export const DeleteGalleryDocument = {
 } as unknown as DocumentNode<
   DeleteGalleryMutation,
   DeleteGalleryMutationVariables
+>;
+export const UpdatePhotoDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdatePhoto" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "photoId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "UpdatePhotoInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updatePhoto" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "photoId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "photoId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "url" } },
+                { kind: "Field", name: { kind: "Name", value: "caption" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "tags" } },
+                { kind: "Field", name: { kind: "Name", value: "status" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<UpdatePhotoMutation, UpdatePhotoMutationVariables>;
+export const RecordGalleryViewDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "RecordGalleryView" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "RecordGalleryViewInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "recordGalleryView" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "galleryId" } },
+                { kind: "Field", name: { kind: "Name", value: "sourceType" } },
+                { kind: "Field", name: { kind: "Name", value: "viewedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  RecordGalleryViewMutation,
+  RecordGalleryViewMutationVariables
+>;
+export const GetGalleryViewsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetGalleryViews" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "galleryId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getGalleryViews" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "galleryId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "galleryId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "galleryId" } },
+                { kind: "Field", name: { kind: "Name", value: "userId" } },
+                { kind: "Field", name: { kind: "Name", value: "sourceType" } },
+                { kind: "Field", name: { kind: "Name", value: "ref" } },
+                { kind: "Field", name: { kind: "Name", value: "viewedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetGalleryViewsQuery,
+  GetGalleryViewsQueryVariables
 >;
 export const PublishGalleryDocument = {
   kind: "Document",
@@ -34033,6 +34503,7 @@ export const GetASpaceEventDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "configJson" } },
           { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
+          { kind: "Field", name: { kind: "Name", value: "shopDataJson" } },
           { kind: "Field", name: { kind: "Name", value: "attendeeCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalDonations" } },
           {
@@ -34377,6 +34848,7 @@ export const GetSpaceEventBySlugDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "configJson" } },
           { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
+          { kind: "Field", name: { kind: "Name", value: "shopDataJson" } },
           { kind: "Field", name: { kind: "Name", value: "attendeeCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalDonations" } },
           {
@@ -34485,6 +34957,7 @@ export const GetASpaceEventGlobalDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "configJson" } },
           { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
+          { kind: "Field", name: { kind: "Name", value: "shopDataJson" } },
           { kind: "Field", name: { kind: "Name", value: "attendeeCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalDonations" } },
           {
@@ -34596,6 +35069,7 @@ export const GetSpaceEventBySlugGlobalDocument = {
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "configJson" } },
           { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
+          { kind: "Field", name: { kind: "Name", value: "shopDataJson" } },
           { kind: "Field", name: { kind: "Name", value: "attendeeCount" } },
           { kind: "Field", name: { kind: "Name", value: "totalDonations" } },
           {
@@ -34630,6 +35104,221 @@ export const GetSpaceEventBySlugGlobalDocument = {
 } as unknown as DocumentNode<
   GetSpaceEventBySlugGlobalQuery,
   GetSpaceEventBySlugGlobalQueryVariables
+>;
+export const GetASpaceEventGlobalCompatDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetASpaceEventGlobalCompat" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceEventId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getASpaceEventGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceEventId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceEventId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "SpaceEventCompat" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceEventCompat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceEvent" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAtDateType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdAtStringType" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "configJson" } },
+          { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "tickets" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "price" } },
+                { kind: "Field", name: { kind: "Name", value: "quantity" } },
+                { kind: "Field", name: { kind: "Name", value: "meetups" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "rooms" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetASpaceEventGlobalCompatQuery,
+  GetASpaceEventGlobalCompatQueryVariables
+>;
+export const GetSpaceEventBySlugGlobalCompatDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceEventBySlugGlobalCompat" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceSlug" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceEventBySlugGlobal" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceSlug" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceSlug" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "FragmentSpread",
+                  name: { kind: "Name", value: "SpaceEventCompat" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: "FragmentDefinition",
+      name: { kind: "Name", value: "SpaceEventCompat" },
+      typeCondition: {
+        kind: "NamedType",
+        name: { kind: "Name", value: "SpaceEvent" },
+      },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          { kind: "Field", name: { kind: "Name", value: "_id" } },
+          { kind: "Field", name: { kind: "Name", value: "name" } },
+          { kind: "Field", name: { kind: "Name", value: "description" } },
+          { kind: "Field", name: { kind: "Name", value: "duration" } },
+          { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+          { kind: "Field", name: { kind: "Name", value: "createdAtDateType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createdAtStringType" },
+          },
+          { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+          { kind: "Field", name: { kind: "Name", value: "slug" } },
+          { kind: "Field", name: { kind: "Name", value: "configJson" } },
+          { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "tickets" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "price" } },
+                { kind: "Field", name: { kind: "Name", value: "quantity" } },
+                { kind: "Field", name: { kind: "Name", value: "meetups" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "rooms" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "_id" } },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceEventBySlugGlobalCompatQuery,
+  GetSpaceEventBySlugGlobalCompatQueryVariables
 >;
 export const GetEventRegistrationsGlobalDocument = {
   kind: "Document",
@@ -46764,265 +47453,6 @@ export const ShelfThumbnailsDocument = {
   ShelfThumbnailsQuery,
   ShelfThumbnailsQueryVariables
 >;
-export const GetHubProductsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetHubProducts" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "tenantId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "status" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getHubProducts" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "tenantId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "tenantId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "status" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "status" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "images" } },
-                { kind: "Field", name: { kind: "Name", value: "basePrice" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "fulfillmentType" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "status" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "variants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "id" } },
-                      { kind: "Field", name: { kind: "Name", value: "label" } },
-                      { kind: "Field", name: { kind: "Name", value: "sku" } },
-                      { kind: "Field", name: { kind: "Name", value: "price" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "inventory" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "printifyVariantId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "isAvailable" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "category" } },
-                { kind: "Field", name: { kind: "Name", value: "tags" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "totalInventory" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "printifyProductId" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "printifyShopId" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "assignedSpaces" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "campaignCount" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "pickupAvailable" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<GetHubProductsQuery, GetHubProductsQueryVariables>;
-export const GetSpaceProductsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetSpaceProducts" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "eventId" },
-          },
-          type: { kind: "NamedType", name: { kind: "Name", value: "String" } },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getSpaceProducts" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
-                },
-              },
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "eventId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "eventId" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "images" } },
-                { kind: "Field", name: { kind: "Name", value: "basePrice" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "fulfillmentType" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "status" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "variants" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "id" } },
-                      { kind: "Field", name: { kind: "Name", value: "label" } },
-                      { kind: "Field", name: { kind: "Name", value: "sku" } },
-                      { kind: "Field", name: { kind: "Name", value: "price" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "inventory" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "printifyVariantId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "isAvailable" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "category" } },
-                { kind: "Field", name: { kind: "Name", value: "tags" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "totalInventory" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "printifyProductId" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "assignedSpaces" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "campaignCount" },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "pickupAvailable" },
-                },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  GetSpaceProductsQuery,
-  GetSpaceProductsQueryVariables
->;
 export const CreateProductDocument = {
   kind: "Document",
   definitions: [
@@ -47122,6 +47552,10 @@ export const CreateProductDocument = {
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "pickupAvailable" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "shippingRate" },
                 },
                 { kind: "Field", name: { kind: "Name", value: "createdAt" } },
                 { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
@@ -47245,6 +47679,10 @@ export const UpdateProductDocument = {
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "pickupAvailable" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "shippingRate" },
                 },
                 { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
               ],
@@ -47448,256 +47886,6 @@ export const AssignProductToSpacesDocument = {
 } as unknown as DocumentNode<
   AssignProductToSpacesMutation,
   AssignProductToSpacesMutationVariables
->;
-export const GetSpaceCampaignsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetSpaceCampaigns" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "spaceId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getSpaceCampaigns" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "spaceId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "spaceId" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
-                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "productIds" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "discounts" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "scope" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "productId" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "type" } },
-                      { kind: "Field", name: { kind: "Name", value: "value" } },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "startDate" } },
-                { kind: "Field", name: { kind: "Name", value: "endDate" } },
-                { kind: "Field", name: { kind: "Name", value: "isActive" } },
-                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "sourceContext" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "level" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "contextId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "contextLabel" },
-                      },
-                    ],
-                  },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "deployments" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channel" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channelId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channelLabel" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "deployedAt" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  GetSpaceCampaignsQuery,
-  GetSpaceCampaignsQueryVariables
->;
-export const GetHubCampaignsDocument = {
-  kind: "Document",
-  definitions: [
-    {
-      kind: "OperationDefinition",
-      operation: "query",
-      name: { kind: "Name", value: "GetHubCampaigns" },
-      variableDefinitions: [
-        {
-          kind: "VariableDefinition",
-          variable: {
-            kind: "Variable",
-            name: { kind: "Name", value: "tenantId" },
-          },
-          type: {
-            kind: "NonNullType",
-            type: {
-              kind: "NamedType",
-              name: { kind: "Name", value: "String" },
-            },
-          },
-        },
-      ],
-      selectionSet: {
-        kind: "SelectionSet",
-        selections: [
-          {
-            kind: "Field",
-            name: { kind: "Name", value: "getHubCampaigns" },
-            arguments: [
-              {
-                kind: "Argument",
-                name: { kind: "Name", value: "tenantId" },
-                value: {
-                  kind: "Variable",
-                  name: { kind: "Name", value: "tenantId" },
-                },
-              },
-            ],
-            selectionSet: {
-              kind: "SelectionSet",
-              selections: [
-                { kind: "Field", name: { kind: "Name", value: "_id" } },
-                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
-                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
-                { kind: "Field", name: { kind: "Name", value: "name" } },
-                { kind: "Field", name: { kind: "Name", value: "description" } },
-                { kind: "Field", name: { kind: "Name", value: "productIds" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "discounts" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "scope" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "productId" },
-                      },
-                      { kind: "Field", name: { kind: "Name", value: "type" } },
-                      { kind: "Field", name: { kind: "Name", value: "value" } },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "startDate" } },
-                { kind: "Field", name: { kind: "Name", value: "endDate" } },
-                { kind: "Field", name: { kind: "Name", value: "isActive" } },
-                { kind: "Field", name: { kind: "Name", value: "isPublished" } },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "sourceContext" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "level" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "contextId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "contextLabel" },
-                      },
-                    ],
-                  },
-                },
-                {
-                  kind: "Field",
-                  name: { kind: "Name", value: "deployments" },
-                  selectionSet: {
-                    kind: "SelectionSet",
-                    selections: [
-                      { kind: "Field", name: { kind: "Name", value: "_id" } },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channel" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channelId" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "channelLabel" },
-                      },
-                      {
-                        kind: "Field",
-                        name: { kind: "Name", value: "deployedAt" },
-                      },
-                    ],
-                  },
-                },
-                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
-                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  GetHubCampaignsQuery,
-  GetHubCampaignsQueryVariables
 >;
 export const CreateCampaignDocument = {
   kind: "Document",
@@ -49366,6 +49554,18 @@ export const SpaceDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayEnabled" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayOpacity" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayDirection" },
+          },
         ],
       },
     },
@@ -49586,6 +49786,18 @@ export const GetASpaceGlobalDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayEnabled" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayOpacity" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayDirection" },
+          },
         ],
       },
     },
@@ -50102,6 +50314,18 @@ export const MySpacesDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayEnabled" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayOpacity" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayDirection" },
+          },
         ],
       },
     },
@@ -50204,6 +50428,18 @@ export const CreateSpaceDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayEnabled" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayOpacity" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayDirection" },
+          },
         ],
       },
     },
@@ -50290,6 +50526,18 @@ export const EditSpaceDocument = {
             },
           },
           { kind: "Field", name: { kind: "Name", value: "spaceType" } },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayEnabled" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayOpacity" },
+          },
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "bannerOverlayDirection" },
+          },
         ],
       },
     },

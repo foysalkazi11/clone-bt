@@ -12,6 +12,9 @@ export const SPACE_FRAGMENT = gql(`
       url
     }
     spaceType
+    bannerOverlayEnabled
+    bannerOverlayOpacity
+    bannerOverlayDirection
   }
 `);
 
