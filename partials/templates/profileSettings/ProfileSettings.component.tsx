@@ -5,15 +5,14 @@ import Textarea from "@atomic/atoms/Forms/textarea/Textarea.component";
 import Textfield from "@atomic/atoms/Forms/textfield/Textfield.component";
 import IconButton from "@atomic/ui/button/icon/IconButton.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
-import Actionbar from "@atomic/organism/Actionbar/Actionbar.component";
 import SpaceWrapper from "@atomic/organism/Wrapper/Wrapper.component";
-import { faTimes, faTrash, faTrashCan, faSliders } from "@fortawesome/pro-light-svg-icons";
+import { faTimes, faSliders } from "@fortawesome/pro-light-svg-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useForm, SubmitHandler, FormProvider } from "react-hook-form";
 import { toastSuccess, toastError } from "library/toast";
-import { uploadImage, uploadImageByPath } from "utils/image/uploadImage";
+import { uploadImage } from "utils/image/uploadImage";
 import { z } from "zod";
 import styles from "./ProfileSettings.module.scss";
 import getImage from "utils/image/getImage";
@@ -63,8 +62,6 @@ export type ProfileSettingsProps = {
 
 const ProfileSettings = (props: ProfileSettingsProps) => {
   const params = useParams();
-  const { space, room, tenant } = params;
-  const router = useRouter();
   const methods = useForm<TSpaceProfile>({
     resolver: zodResolver(spaceProfileSchema),
     defaultValues: spaceProfileDefault,
@@ -145,7 +142,7 @@ const ProfileSettings = (props: ProfileSettingsProps) => {
       <FormProvider {...methods}>
         <form
           className={styles.form}
-          onSubmit={methods.handleSubmit(onSpaceChange)}
+          onSubmit={methods.handleSubmit(onSpaceChange, (errs) => console.error("[ProfileSettings] validation errors:", errs))}
         >
           <div className={styles.form__contentContainer}>
             <div>
