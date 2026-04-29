@@ -12,10 +12,6 @@ export const SPACE_FRAGMENT = gql(`
       url
     }
     spaceType
-    bannerOverlayEnabled
-    bannerOverlayOpacity
-    bannerOverlayDirection
-    bannerTitleVisible
   }
 `);
 
@@ -71,7 +67,6 @@ export const GET_SPACE_BY_ID = gql(`
         meetings
         webinars
       }
-      albumEnabled
     }
   }
 `);
@@ -105,7 +100,6 @@ export const GET_A_SPACE_GLOBAL = gql(`
         meetings
         webinars
       }
-      albumEnabled
     }
   }
 `);
