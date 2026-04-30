@@ -81,15 +81,22 @@ const SpaceProvider = (props: SpaceProviderProps) => {
   const { children, params, data } = props;
   const { space, tenant } = params;
 
-  const [state, dispatch] = useReducer(reducer, DefaultSpaceContext);
+  const [state, dispatch] = useReducer(reducer, null, () => ({
+    ...DefaultSpaceContext,
+    id: space,
+    isHome: space === "home",
+    tenant,
+    space: data,
+  }));
 
+  // Sync state when props change on client-side navigation between spaces
   useEffect(() => {
     dispatch({
       type: "SET_SPACE_INFO",
       payload: {
         id: space,
         isHome: space === "home",
-        tenant: tenant,
+        tenant,
         space: data,
       },
     });
