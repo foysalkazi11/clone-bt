@@ -78,8 +78,10 @@ export const FitProvider = ({ children }: React.PropsWithChildren): React.ReactE
   // Defined outside `value` so derived booleans can reference it in the same object literal.
   const getFeatureAccess = (_key: FeatureKey): 'show' | 'lock' | 'hide' => 'show';
 
+  const spaceType = (space?.spaceType as unknown as FitContextValue['spaceType']) ?? 'work';
+
   const value: FitContextValue = {
-    spaceType: (space?.spaceType as unknown as FitContextValue['spaceType']) ?? 'work',
+    spaceType,
     market: 'membership', // MVP: hardcoded. Phase 2: from tenant subscription record
     userRole: '',          // MVP: informational only. Phase 2: from UserRoleAccess context
     subscriptionTier: 'tier3', // MVP: hardcoded. Phase 2: real tier check
@@ -91,7 +93,8 @@ export const FitProvider = ({ children }: React.PropsWithChildren): React.ReactE
     marketingEnabled: true,
     monetizationEnabled: true,
     ticketingEnabled: true,
-    photoAlbumEnabled: getFeatureAccess(FEATURE_KEYS.MOD_PHOTO_ALBUM) === 'show',
+    // Photos only available in Community/Provider/Event — not Work spaces
+    photoAlbumEnabled: spaceType !== 'work' && getFeatureAccess(FEATURE_KEYS.MOD_PHOTO_ALBUM) === 'show',
 
     // Nomenclature — MVP: defaults. Phase 2: read from tenant settings
     labels: DEFAULT_LABELS,
