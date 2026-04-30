@@ -12108,7 +12108,6 @@ export type SpaceEventCompatFragment = {
   spaceId?: string | null;
   slug?: string | null;
   configJson?: string | null;
-  shopCampaignIds?: Array<string | null> | null;
   tickets?: Array<{
     __typename?: "EventTicketType";
     _id: string;
@@ -12142,7 +12141,6 @@ export type GetASpaceEventGlobalCompatQuery = {
     spaceId?: string | null;
     slug?: string | null;
     configJson?: string | null;
-    shopCampaignIds?: Array<string | null> | null;
     tickets?: Array<{
       __typename?: "EventTicketType";
       _id: string;
@@ -12177,7 +12175,6 @@ export type GetSpaceEventBySlugGlobalCompatQuery = {
     spaceId?: string | null;
     slug?: string | null;
     configJson?: string | null;
-    shopCampaignIds?: Array<string | null> | null;
     tickets?: Array<{
       __typename?: "EventTicketType";
       _id: string;
@@ -23978,7 +23975,6 @@ export const SpaceEventCompatFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "spaceId" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "configJson" } },
-          { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "tickets" },
@@ -35189,7 +35185,6 @@ export const GetASpaceEventGlobalCompatDocument = {
           { kind: "Field", name: { kind: "Name", value: "spaceId" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "configJson" } },
-          { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "tickets" },
@@ -35298,7 +35293,6 @@ export const GetSpaceEventBySlugGlobalCompatDocument = {
           { kind: "Field", name: { kind: "Name", value: "spaceId" } },
           { kind: "Field", name: { kind: "Name", value: "slug" } },
           { kind: "Field", name: { kind: "Name", value: "configJson" } },
-          { kind: "Field", name: { kind: "Name", value: "shopCampaignIds" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "tickets" },

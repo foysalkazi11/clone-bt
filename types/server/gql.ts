@@ -92,7 +92,7 @@ type Documents = {
   "\n  query GetSpaceEventBySlug($spaceSlug: String!) {\n    getSpaceEventBySlug(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetSpaceEventBySlugDocument;
   "\n  query GetASpaceEventGlobal($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetASpaceEventGlobalDocument;
   "\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n": typeof types.GetSpaceEventBySlugGlobalDocument;
-  "\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    shopCampaignIds\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n": typeof types.SpaceEventCompatFragmentDoc;
+  "\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n": typeof types.SpaceEventCompatFragmentDoc;
   "\n  query GetASpaceEventGlobalCompat($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEventCompat\n    }\n  }\n  \n": typeof types.GetASpaceEventGlobalCompatDocument;
   "\n  query GetSpaceEventBySlugGlobalCompat($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEventCompat\n    }\n  }\n  \n": typeof types.GetSpaceEventBySlugGlobalCompatDocument;
   "\n  query GetEventRegistrationsGlobal($eventId: ID!) {\n    getEventRegistrationsGlobal(eventId: $eventId) {\n      _id\n      eventId\n      name\n      email\n      ticketType\n      paymentIntentId\n      formData\n      status\n      registeredDate\n    }\n  }\n": typeof types.GetEventRegistrationsGlobalDocument;
@@ -507,7 +507,7 @@ const documents: Documents = {
     types.GetASpaceEventGlobalDocument,
   "\n  query GetSpaceEventBySlugGlobal($spaceSlug: String!) {\n    getSpaceEventBySlugGlobal(spaceSlug: $spaceSlug) {\n      ...SpaceEvent\n    }\n  }\n  \n":
     types.GetSpaceEventBySlugGlobalDocument,
-  "\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    shopCampaignIds\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n":
+  "\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n":
     types.SpaceEventCompatFragmentDoc,
   "\n  query GetASpaceEventGlobalCompat($spaceEventId: ID!) {\n    getASpaceEventGlobal(spaceEventId: $spaceEventId) {\n      ...SpaceEventCompat\n    }\n  }\n  \n":
     types.GetASpaceEventGlobalCompatDocument,
@@ -1509,8 +1509,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    shopCampaignIds\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n",
-): (typeof documents)["\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    shopCampaignIds\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n"];
+  source: "\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n",
+): (typeof documents)["\n  fragment SpaceEventCompat on SpaceEvent {\n    _id\n    name\n    description\n    duration\n    createdBy\n    createdAtDateType\n    createdAtStringType\n    spaceId\n    slug\n    configJson\n    tickets {\n      _id\n      name\n      price\n      quantity\n      meetups\n      rooms {\n        _id\n        name\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

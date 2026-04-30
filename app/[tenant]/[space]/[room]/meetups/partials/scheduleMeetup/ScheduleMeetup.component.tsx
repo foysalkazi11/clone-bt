@@ -184,7 +184,7 @@ const defaultMeetupDetails: TMeetupDetails = {
   description: "",
   date: "",
   time: "",
-  duration: 0,
+  duration: 30,
   durationUnit: DurationUnit.Minutes,
   recurring: ReoccurringIntervalEnum.None,
   daysOccursOn: ["workDays"],
@@ -419,7 +419,7 @@ const ScheduleMeetup = ({
       durationUnit: value?.durationUnit,
       //@ts-ignore
       startTime: new Date(
-        `${value.date} ${value?.time}` || new Date(),
+        value.date && value.time ? `${value.date}T${value.time}:00` : new Date(),
       ).toISOString(),
     };
     if (value.recurring !== ReoccurringIntervalEnum.None) {
@@ -558,7 +558,7 @@ const ScheduleMeetup = ({
         isScheduleMeetup: true,
         scheduleMessageSetting: {
           date: new Date(
-            `${value.date} ${value?.time}` || new Date(),
+            value.date && value.time ? `${value.date}T${value.time}:00` : new Date(),
           ).toISOString(),
           duration: `${value.duration || 0}`,
           recurring: capitalizeFirstLetter(value.recurring),
@@ -605,10 +605,10 @@ const ScheduleMeetup = ({
       //handleChangePanel();
       updateEditMeetupId(response.id || "");
     } catch (error: any) {
-      notification(
-        "error",
-        error?.response?.data?.message || error?.message || "creating meetup",
-      );
+      console.error("[ScheduleMeetup] create failed:", error);
+      const graphqlMsg = error?.graphQLErrors?.[0]?.message;
+      const msg = graphqlMsg || error?.message || "Failed to create meetup";
+      notification("error", msg);
       setCreateMeetupLoading(false);
     }
   };
