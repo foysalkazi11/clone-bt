@@ -194,9 +194,9 @@ const SpaceSidemenu = () => {
     return {
       ...section,
       items: [
-        ...section.items.filter((item) => item.title !== "Photo Album"),
+        ...section.items.filter((item) => item.link !== routes.library.album),
         ...(photoAlbumEnabled && spaceData?.albumEnabled !== false
-          ? [{ link: routes.library.album, title: "Photo Album", icon: faImages, iconSolid: faImagesSolid }]
+          ? [{ link: routes.library.album, title: "Photos", icon: faImages, iconSolid: faImagesSolid }]
           : []),
       ],
     };
