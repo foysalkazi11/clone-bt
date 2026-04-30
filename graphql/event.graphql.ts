@@ -152,7 +152,6 @@ const SPACE_EVENT_FRAGMENT_COMPAT = gql`
     spaceId
     slug
     configJson
-    shopCampaignIds
     tickets {
       _id
       name
