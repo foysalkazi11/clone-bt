@@ -153,7 +153,7 @@ const SpaceSidemenu = () => {
       ? [
           {
             link: routes.library.album,
-            title: "Photo Album",
+            title: "Photos",
             icon: faImages,
             iconSolid: faImagesSolid,
           },

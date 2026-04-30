@@ -1,6 +1,7 @@
 'use client';
 import React, { createContext, useContext } from 'react';
 import { useSpace } from 'context/Space.context';
+import { SpaceType } from '@type/graphql';
 import { FEATURE_KEYS, type FeatureKey } from 'constants/featureKeys';
 
 // Tenant domain market — determines which Extension Modules are available
@@ -78,7 +79,8 @@ export const FitProvider = ({ children }: React.PropsWithChildren): React.ReactE
   // Defined outside `value` so derived booleans can reference it in the same object literal.
   const getFeatureAccess = (_key: FeatureKey): 'show' | 'lock' | 'hide' => 'show';
 
-  const spaceType = (space?.spaceType as unknown as FitContextValue['spaceType']) ?? 'work';
+  const rawSpaceType = space?.spaceType;
+  const spaceType = (rawSpaceType as unknown as FitContextValue['spaceType']) ?? 'work';
 
   const value: FitContextValue = {
     spaceType,
@@ -94,7 +96,7 @@ export const FitProvider = ({ children }: React.PropsWithChildren): React.ReactE
     monetizationEnabled: true,
     ticketingEnabled: true,
     // Photos only available in Community/Provider/Event — not Work spaces
-    photoAlbumEnabled: spaceType !== 'work' && getFeatureAccess(FEATURE_KEYS.MOD_PHOTO_ALBUM) === 'show',
+    photoAlbumEnabled: rawSpaceType !== SpaceType.Work && getFeatureAccess(FEATURE_KEYS.MOD_PHOTO_ALBUM) === 'show',
 
     // Nomenclature — MVP: defaults. Phase 2: read from tenant settings
     labels: DEFAULT_LABELS,

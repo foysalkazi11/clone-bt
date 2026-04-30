@@ -526,13 +526,13 @@ export const COMMUNITY_LIBRARY_MENU: TLibrarySection[] = [
       },
       {
         link: routes.library.album,
-        title: "Photo Album",
+        title: "Photos",
         icon: faImagesLight,
         iconSolid: faImages,
       },
       {
         link: "rsvp",
-        title: "RSVP Tracker",
+        title: "RSVP",
         icon: faClipboardCheckLight,
         iconSolid: faClipboardCheck,
       },
