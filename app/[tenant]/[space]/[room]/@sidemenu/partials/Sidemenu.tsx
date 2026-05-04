@@ -73,7 +73,7 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
   const { space } = params;
   const isMeetup = params?.meetup ? params?.meetup !== "meetup" : false;
   const { left, toggle, right, closePanel } = usePanel();
-  const { currentSettingAccess } = useUserRoleAccess();
+  const { currentSettingAccess, hasAccessData } = useUserRoleAccess();
 
   const navigation = useNavigation();
 
@@ -82,12 +82,12 @@ const Sidemenu: React.FC<SidemenuProps> = (props) => {
 
   // Dynamically create PARENT_MENU based on access
   const PARENT_MENU = React.useMemo(() => {
-    let menu: TMenuType[] = [...(BASE_PARENT_MENU as TMenuType[])]; // Explicitly cast BASE_PARENT_MENU
-    if (currentSettingAccess.root === RoleAccessEnum.Na) {
+    let menu: TMenuType[] = [...(BASE_PARENT_MENU as TMenuType[])];
+    if (hasAccessData && currentSettingAccess.root === RoleAccessEnum.Na) {
       menu = menu.filter((m) => m !== "Settings");
     }
     return menu;
-  }, [currentSettingAccess.root]);
+  }, [currentSettingAccess.root, hasAccessData]);
 
   const [active, setActive] = useState<TMenuType>("Library");
   useEffect(() => {

@@ -55,7 +55,6 @@ import withMeetupParticipantProvider from "@atomic/hoc/meetup/withMeetupParticip
 import { useUserRoleAccess } from "context/UserRoleAccess.context";
 import { useLogger } from "@av-meetup-react/hooks/useLogger";
 import { useMeetupContext } from "../../../../../../../../../context/Meetup.context";
-import { useRecording } from "./recording/useRecording";
 import { useRecordingContext } from "./recording/RecordingProvider.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
 
@@ -114,7 +113,7 @@ const Toolbar = () => {
   );
   const { toolbarPosition, setToolbarPosition, isMeetupHide } =
     useMeetupLayout();
-  const { modalState, setIsOpenModal, openRecordingSetup } =
+  const { modalState, setIsOpenModal, openRecordingSetup, showStopConfirmation } =
     useRecordingContext();
   const [leaveMeetupLoading, setLeaveMeetupLoading] = useState(false);
 
@@ -176,33 +175,6 @@ const Toolbar = () => {
     // toggle("right");
   }, [router, navigation, meetup, queryParamsObject]);
 
-  const handleStartRecording = useCallback(() => {
-    service
-      ?.startRecording({
-        meetupId: meetup as string,
-        title: currentMeetup!.title,
-      })
-      .then((result) => {
-        console.log("Recording started:", result.egressId);
-      })
-      .catch((error) => {
-        console.error("Failed to start recording:", error);
-      });
-  }, [service, meetup, currentMeetup]);
-
-  const handleStopRecording = useCallback(() => {
-    if (!meetup) return;
-
-    service
-      ?.stopRecording({ meetupId: meetup as string })
-      .then((result) => {
-        console.log("Recording stopped:", result.message);
-      })
-      .catch((error) => {
-        console.error("Failed to stop recording:", error);
-      });
-  }, [service, meetup]);
-
   const toolbarMenus: {
     name: string;
     icon: TFontawesomeIcon;
@@ -252,13 +224,17 @@ const Toolbar = () => {
         handler: mirrorRoute,
         active: pathname.includes("/mirror"),
       },
-      {
-        name: state.isRecording ? "Stop Recording" : "Start Recording",
-        icon: faRecordVinyl,
-        handler: openRecordingSetup,
-        active: state.isRecording,
-        activeColor: "rgb(239 68 68/1)",
-      },
+      ...(participantState.userInfo?.permissions?.canCloseMeetForAll
+        ? [
+            {
+              name: state.isRecording ? "Stop Recording" : "Start Recording",
+              icon: faRecordVinyl,
+              handler: state.isRecording ? showStopConfirmation : openRecordingSetup,
+              active: state.isRecording,
+              activeColor: "rgb(239 68 68/1)",
+            },
+          ]
+        : []),
       {
         name: "Pause",
         icon: faCirclePause,
@@ -277,7 +253,9 @@ const Toolbar = () => {
       mirrorRoute,
       pathname,
       openRecordingSetup,
+      showStopConfirmation,
       participantState.isPaused,
+      participantState.userInfo?.permissions?.canCloseMeetForAll,
       actions,
     ],
   );

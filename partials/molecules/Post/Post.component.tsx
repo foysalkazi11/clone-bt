@@ -84,6 +84,8 @@ export interface PostProps extends Message {
   onDelete?: (id: string, space: string) => void;
   /** Handler to react to message */
   onReact?: (id: string, emoji: Partial<EmojiClickData>) => void;
+  /** Suppress avatar + name header for same-sender stacked messages */
+  hideHeader?: boolean;
 }
 
 const Post = (props: PostProps) => {
@@ -93,6 +95,7 @@ const Post = (props: PostProps) => {
     sameDay,
     postRef,
     hasActions = true,
+    hideHeader = false,
     onModal = () => {},
     onReply,
     onShowOptions,
@@ -176,39 +179,38 @@ const Post = (props: PostProps) => {
   return (
     <article
       ref={postRef}
-      className={styles.post}
+      className={`${styles.post}${hideHeader ? ` ${styles["post--stacked"]}` : ""}`}
       style={
         isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}
       }
       {...(onShowOptions ? { onTouchStart, onTouchEnd } : {})}
     >
-      <button onClick={() => navigate("right", participantURL)}>
-        <TippyTooltip
-          content={<UserPopupMenu userInfo={userInfo} />}
-          interactive={true}
-        >
-          <Link href={participantURL}>
-            <Avatar
-              size="2.5000rem"
-              // src={
-              //   adminSenderInfo
-              //     ? imagePaths.tenant.logo(tenant, true)
-              //     : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
-              // }
-              src={
-                messageAsAdmin
-                  ? userInfo?.image ||
-                    imagePaths.profile(tenant, userInfo!._id, "avatar", true)
-                  : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
-              }
-              className="mr-5"
-            />
-          </Link>
-        </TippyTooltip>
-      </button>
+      {hideHeader ? (
+        <div className={styles.post__stack_time}>{format(date, "h:mm")}</div>
+      ) : (
+        <button onClick={() => navigate("right", participantURL)}>
+          <TippyTooltip
+            content={<UserPopupMenu userInfo={userInfo} />}
+            interactive={true}
+          >
+            <Link href={participantURL}>
+              <Avatar
+                size="2.5000rem"
+                src={
+                  messageAsAdmin
+                    ? userInfo?.image ||
+                      imagePaths.profile(tenant, userInfo!._id, "avatar", true)
+                    : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
+                }
+                className="mr-5"
+              />
+            </Link>
+          </TippyTooltip>
+        </button>
+      )}
       <div className={styles.post__content}>
         <div className={styles.post__content_main}>
-          {inheritance?.link && !isReply && !isComment && !profile && (
+          {!hideHeader && inheritance?.link && !isReply && !isComment && !profile && (
             <TippyTooltip content={inheritance.breadcrumb}>
               <Link href={inheritance?.link} className={styles.post__space}>
                 {mediaId && (
@@ -221,7 +223,7 @@ const Post = (props: PostProps) => {
               </Link>
             </TippyTooltip>
           )}
-          <header className={styles.post__header}>
+          {!hideHeader && <header className={styles.post__header}>
             <div className={styles.post__info}>
               <h4>
                 {`${getUserName(userInfo)} ${adminSenderInfo ? `(Admin)` : ""}`}
@@ -294,7 +296,7 @@ const Post = (props: PostProps) => {
                 )}
               </div>
             )}
-          </header>
+          </header>}
           <p
             className={styles.post__message}
             dangerouslySetInnerHTML={{ __html: output }}

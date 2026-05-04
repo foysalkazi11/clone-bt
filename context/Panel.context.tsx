@@ -1,7 +1,7 @@
 "use client";
 
 import { useMediaQuery } from "hooks/interface/useMediaQuery";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import React, {
   PropsWithChildren,
   createContext,
@@ -12,6 +12,9 @@ import React, {
   useState,
 } from "react";
 import { useSpace } from "./Space.context";
+import routes from "routes";
+
+const LAST_HUB_DATE_KEY = "lastHubDate";
 
 interface IPanelState {
   left: boolean;
@@ -67,9 +70,28 @@ const PanelContext = createContext(DEFAULT_PANEL_CONTEXT);
 
 const PanelProvider = (prop: PropsWithChildren) => {
   const isTriggered = useRef<TPanel | null>(null);
-  const { isHome } = useSpace();
-  const { meetup, breakoutRoom } = useParams<Params>();
+  const { isHome, space } = useSpace();
+  const { meetup, breakoutRoom, tenant, space: spaceSlug, room } = useParams<Params>();
   const pathname = usePathname();
+  const router = useRouter();
+
+  // First-daily-visit: auto-land on Hub.
+  // defaultCenterPanel wired here once yarn compile includes the field in the query.
+  useEffect(() => {
+    if (!tenant || !spaceSlug || !room || meetup || breakoutRoom) return;
+    const today = new Date().toDateString();
+    const lastDate = typeof window !== "undefined"
+      ? localStorage.getItem(LAST_HUB_DATE_KEY)
+      : null;
+    if (lastDate !== today) {
+      localStorage.setItem(LAST_HUB_DATE_KEY, today);
+      const hubPath = `/${tenant}/${spaceSlug}/${room}/${routes.library.hub}`;
+      if (!pathname.endsWith(`/${routes.library.hub}`)) {
+        router.replace(hubPath);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenant, spaceSlug, room]);
   // const isMobile = useMediaQuery("md");
   const isTablet = useMediaQuery("lg");
 

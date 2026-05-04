@@ -332,6 +332,7 @@ gql(`
       _id
       chatUserName
     }
+    channelId
     tenantId
     inheritance @client {
       source

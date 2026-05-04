@@ -20,6 +20,7 @@ import {
   faBagShopping as faBagShoppingLight,
   faImages,
 } from "@fortawesome/pro-light-svg-icons";
+import { faBtHub } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import {
   faCameraWeb as faCameraWebSolid,
   faCircleUser as faCircleUserSolid,
@@ -58,6 +59,12 @@ const SpaceSidemenu = () => {
   const { photoAlbumEnabled } = useFitContext();
 
   const libraryMenus = accessibleMenu([
+    {
+      link: routes.library.hub,
+      title: "Hub",
+      icon: faBtHub,
+      iconSolid: faBtHub,
+    },
     {
       link: routes.library.stream,
       title: "Stream",

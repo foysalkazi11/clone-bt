@@ -251,47 +251,51 @@ const SpaceThread = ({
     >
       <Viewer {...modal} />
 
-      <div
-        ref={wrapperRef}
-        className={styles.feed__content}
-        onScroll={onFeedScroll}
-      >
-        {loading && data?.prevToken && <PostSkeleton />}
-        <div id="bottom" ref={bottomRef} />
-        <Streams
-          selected={selected}
-          streams={posts}
-          streamsElements={postsRef.current}
-          onModal={modal.onShow}
-          onReplies={onReply}
-          onViewReply={onViewReplies}
-          onSubscribe={onSubscribe}
-          onDelete={onDeleteMessage}
-          onReact={onReactMessage}
-          onPinMessage={onPinMessage}
-          onEdit={(message) => {
-            editorRef.current?.edit(message);
-            setSelected({ parent: message, sibling: null });
-          }}
-          onShowOptions={(message) => {
-            setSelected({ parent: message, sibling: null });
-            setShowDrawer(true);
-          }}
-        />
-        <div id="top" ref={topRef} />
-        {loading && data?.nextToken && <PostSkeleton />}
+      {/* Explicit wrapper so Viewer's inline DOM doesn't break the flex-column pinned-editor layout */}
+      <div className={styles.feed}>
+        <div
+          ref={wrapperRef}
+          className={styles.feed__content}
+          onScroll={onFeedScroll}
+        >
+          {loading && data?.prevToken && <PostSkeleton />}
+          <div id="bottom" ref={bottomRef} />
+          <Streams
+            selected={selected}
+            streams={posts}
+            streamsElements={postsRef.current}
+            onModal={modal.onShow}
+            onReplies={onReply}
+            onViewReply={onViewReplies}
+            onSubscribe={onSubscribe}
+            onDelete={onDeleteMessage}
+            onReact={onReactMessage}
+            onPinMessage={onPinMessage}
+            onEdit={(message) => {
+              editorRef.current?.edit(message);
+              setSelected({ parent: message, sibling: null });
+            }}
+            onShowOptions={(message) => {
+              setSelected({ parent: message, sibling: null });
+              setShowDrawer(true);
+            }}
+          />
+          <div id="top" ref={topRef} />
+          {loading && data?.nextToken && <PostSkeleton />}
+        </div>
+
+        <div className={styles.feed__editor}>
+          <MessageForm
+            id="Editor"
+            key="Thread"
+            ref={editorRef}
+            draftKeys={[tenant, space.slug, roomSlug]}
+            placeholder={`Message ${roomName || space.name} `}
+            onClick={onPostMessage}
+          />
+        </div>
       </div>
 
-      <div className={`${styles.feed__editor}`}>
-        <MessageForm
-          id="Editor"
-          key="Thread"
-          ref={editorRef}
-          draftKeys={[tenant, space.slug, roomSlug]}
-          placeholder={`Message ${roomName || space.name} `}
-          onClick={onPostMessage}
-        />
-      </div>
       <OptionDrawer
         selected={selected}
         onHide={onHideDrawer}

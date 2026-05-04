@@ -6,6 +6,11 @@ $editor: 8.75rem;
 $banner: 14.875rem;
 
 .feed {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+
   &__date {
     position: absolute;
     top: 0;

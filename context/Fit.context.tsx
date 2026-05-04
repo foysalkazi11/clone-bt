@@ -36,6 +36,7 @@ interface FitContextValue {
   monetizationEnabled: boolean;
   ticketingEnabled: boolean;
   photoAlbumEnabled: boolean;  // true when getFeatureAccess(MOD_PHOTO_ALBUM) === 'show'
+  channelsEnabled: boolean;    // true for Community/Provider/Event spaces (not Work)
 
   // Section gating — 3-state access check.
   // MVP: always returns 'show'. Phase 2: reads from subscription section_gating JSON.
@@ -97,6 +98,8 @@ export const FitProvider = ({ children }: React.PropsWithChildren): React.ReactE
     ticketingEnabled: true,
     // Photos only available in Community/Provider/Event — not Work spaces
     photoAlbumEnabled: rawSpaceType !== SpaceType.Work && getFeatureAccess(FEATURE_KEYS.MOD_PHOTO_ALBUM) === 'show',
+    // Channels available in Community/Provider/Event spaces — not Work
+    channelsEnabled: rawSpaceType !== SpaceType.Work,
 
     // Nomenclature — MVP: defaults. Phase 2: read from tenant settings
     labels: DEFAULT_LABELS,

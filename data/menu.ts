@@ -65,6 +65,7 @@ import routes from "routes";
 import {
   faMirror,
   faSpacesOpen,
+  faBtHub,
 } from "@awesome.me/kit-9001a4104b/icons/kit/custom";
 import { faCommentLines } from "@fortawesome/pro-solid-svg-icons";
 
@@ -477,6 +478,12 @@ export const COMMUNITY_LIBRARY_MENU: TLibrarySection[] = [
   {
     section: "",
     items: [
+      {
+        link: routes.library.hub,
+        title: "Hub",
+        icon: faBtHub,
+        iconSolid: faBtHub,
+      },
       {
         link: routes.library.stream,
         title: "Stream",
