@@ -72,7 +72,7 @@
     "livekit-client": "^2.13.3",
     "lodash": "^4.17.21",
     "next": "^14.2.25",
-    "next-nprogress-bar": "^2.3.5",
+    "nextjs-toploader": "^3.9.17",
     "notion-client": "^6.16.0",
     "notion-compat": "^6.16.0",
     "postcss": "^8.5.2",
