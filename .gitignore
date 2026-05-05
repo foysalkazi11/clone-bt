@@ -53,3 +53,5 @@ next-env.d.ts
 public/service-worker.js
 public/workbox-*.js
 .npmrc
+
+.playwright-mcp

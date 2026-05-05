@@ -16750,15 +16750,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"next-nprogress-bar@npm:^2.3.5":
-  version: 2.4.7
-  resolution: "next-nprogress-bar@npm:2.4.7"
-  dependencies:
-    nprogress-v2: "npm:^1.0.4"
-  checksum: 10/f15a2b17b575e9aad2ddc62bcbc7fa7af18500973fa3b0e5129f7e3be6581ed99cb36098f722bb6df2119509b150e279056731e1ea17387af03260bebe208615
-  languageName: node
-  linkType: hard
-
 "next@npm:^14.2.25":
   version: 14.2.35
   resolution: "next@npm:14.2.35"
@@ -16814,6 +16805,20 @@ __metadata:
   bin:
     next: dist/bin/next
   checksum: 10/3647056e208cf0b19821d761841b378c8fb489b291acc8dc4d80a7afe6b1850b30dad91e1766301feda03360275347881d6ead068f1f944d823b4f91177f35ae
+  languageName: node
+  linkType: hard
+
+"nextjs-toploader@npm:^3.9.17":
+  version: 3.9.17
+  resolution: "nextjs-toploader@npm:3.9.17"
+  dependencies:
+    nprogress: "npm:^0.2.0"
+    prop-types: "npm:^15.8.1"
+  peerDependencies:
+    next: ">= 6.0.0"
+    react: ">= 16.0.0"
+    react-dom: ">= 16.0.0"
+  checksum: 10/74e881fb576f1c596a1f68414a48d7cef36c54c1de4ae48cf02b18409ec602c79cb00fc7a5a9437fb2b09c87bc8c44963e4a1807f1affb91e4221b8b5caebb67
   languageName: node
   linkType: hard
 
@@ -17128,10 +17133,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nprogress-v2@npm:^1.0.4":
-  version: 1.1.10
-  resolution: "nprogress-v2@npm:1.1.10"
-  checksum: 10/ed2560a890c6c0214f6bd79359f9700160d0c38d636ed7c227bc04a37c6743e59cdd5a4cdacc58893af145d21eaeb3b6967926ffa969488f7bf53d472219eb17
+"nprogress@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "nprogress@npm:0.2.0"
+  checksum: 10/1870a74c054c01899f89e85122d7548832d083b5fa5d3cc6aafc2d4f92901e15face402ef557be5b103aed7b6e1406c656b842dec32b553b4b052031ea1b0935
   languageName: node
   linkType: hard
 
@@ -20570,7 +20575,7 @@ __metadata:
     livekit-client: "npm:^2.13.3"
     lodash: "npm:^4.17.21"
     next: "npm:^14.2.25"
-    next-nprogress-bar: "npm:^2.3.5"
+    nextjs-toploader: "npm:^3.9.17"
     notion-client: "npm:^6.16.0"
     notion-compat: "npm:^6.16.0"
     postcss: "npm:^8.5.2"
