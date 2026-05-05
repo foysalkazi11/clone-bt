@@ -1,0 +1,42 @@
+.block {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  &--panel {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--background-light);
+  }
+
+  &--section {
+    background: transparent;
+  }
+
+  // Activity feed block expands to consume remaining row height
+  &--feed {
+    flex: 1;
+    min-height: 0;
+  }
+
+  // Featured cards row — empty until useFeaturedCards wired
+  &--featured {
+    min-height: 0;
+  }
+
+  &__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 80px;
+  }
+
+  &__label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted, #aaa);
+  }
+}

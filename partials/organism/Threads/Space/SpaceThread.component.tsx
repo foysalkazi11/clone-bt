@@ -232,10 +232,10 @@ const SpaceThread = ({
     onSubscribe();
   }, [onSubscribe]);
 
-  const onFeedScroll = () => {
+  const onFeedScroll = (e: React.UIEvent<HTMLDivElement>) => {
     setHero(false);
     if (setShowBanner) {
-      setShowBanner(false);
+      setShowBanner(e.currentTarget.scrollTop === 0);
     }
   };
 

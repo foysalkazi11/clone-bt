@@ -3,4 +3,15 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+
+  &__row {
+    display: grid;
+    gap: 8px;
+    padding: 0 8px;
+    overflow: hidden;
+
+    &:first-child {
+      padding-top: 8px;
+    }
+  }
 }
