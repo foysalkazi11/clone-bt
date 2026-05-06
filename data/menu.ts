@@ -300,7 +300,15 @@ export const SPACE_SETTINGS_MENU = {
       iconSolid: faBlog,
     },
   ],
-  [SpaceType.Community]: [...COMMON_SPACE_DETAILS_SETTINGS_MENU],
+  [SpaceType.Community]: [
+    ...COMMON_SPACE_DETAILS_SETTINGS_MENU,
+    {
+      link: routes.settings.space.events,
+      title: "Events",
+      icon: faClipboardCheckLight,
+      iconSolid: faClipboardCheck,
+    },
+  ],
   [SpaceType.Event]: [
     ...COMMON_SPACE_DETAILS_SETTINGS_MENU,
     {
