@@ -3,6 +3,7 @@ import IconButton, {
 } from "@atomic/ui/button/icon/IconButton.component";
 import {
   faBell,
+  faDownload,
   faPlayCircle,
   faVideo,
 } from "@fortawesome/pro-solid-svg-icons";
@@ -141,12 +142,8 @@ const NotificationMenu = ({
 export default NotificationMenu;
 
 function getNotificationIcon(notification: INotification) {
-  if (
-    notification.type === "Meeting" &&
-    notification.subtype === "Reminder"
-  ) {
-    return faVideo;
-  }
+  if (notification.tag?.startsWith("recording-ready-")) return faDownload;
+  if (notification.type === "Meeting" && notification.subtype === "Reminder") return faVideo;
   return faPlayCircle;
 }
 
@@ -261,6 +258,39 @@ const NotificationContent = ({
                   tenantId,
                 );
                 const id = notification._id;
+                const tag = notification.tag ?? "";
+                const isMeetingReminder = tag.startsWith("meeting-reminder-");
+                const isRecordingReady = tag.startsWith("recording-ready-");
+
+                const action = isMeetingReminder && actionUrl ? (
+                  <a
+                    href={actionUrl}
+                    className={styles.actionLink}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void markBellAsRead(id ?? "");
+                      router.push(actionUrl);
+                      hideModal();
+                    }}
+                  >
+                    Join now
+                  </a>
+                ) : isRecordingReady && notification.link ? (
+                  <a
+                    href={notification.link}
+                    download
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.actionLink}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void markBellAsRead(id ?? "");
+                    }}
+                  >
+                    Download recording
+                  </a>
+                ) : undefined;
+
                 return (
                   <li key={key}>
                     <NotificationNavigationItem
@@ -272,6 +302,7 @@ const NotificationContent = ({
                       }
                       time={time}
                       isUnread={notification?.read_status !== true}
+                      action={action}
                       onClick={() => {
                         void (async () => {
                           if (id) await markBellAsRead(id);

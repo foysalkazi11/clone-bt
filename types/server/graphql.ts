@@ -594,6 +594,19 @@ export type CampaignView = {
   userId?: Maybe<Scalars["String"]["output"]>;
 };
 
+export type Channel = {
+  __typename?: "Channel";
+  _id: Scalars["ID"]["output"];
+  createdAt: Scalars["AWSDateTime"]["output"];
+  createdBy: Scalars["ID"]["output"];
+  description?: Maybe<Scalars["String"]["output"]>;
+  name: Scalars["String"]["output"];
+  slug: Scalars["String"]["output"];
+  spaceId: Scalars["ID"]["output"];
+  tenantId: Scalars["ID"]["output"];
+  updatedAt: Scalars["AWSDateTime"]["output"];
+};
+
 export type ChatBasicInfo = {
   __typename?: "ChatBasicInfo";
   _id: Scalars["ID"]["output"];
@@ -800,6 +813,14 @@ export type CreateCampaignInput = {
   tenantId: Scalars["String"]["input"];
 };
 
+export type CreateChannelInput = {
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  name: Scalars["String"]["input"];
+  slug: Scalars["String"]["input"];
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+};
+
 export type CreateEditChatInfo = {
   altName?: InputMaybe<Scalars["String"]["input"]>;
   chatLogo?: InputMaybe<Scalars["String"]["input"]>;
@@ -815,6 +836,7 @@ export type CreateEditGroup = {
 };
 
 export type CreateEditHubSettingInput = {
+  defaultCenterPanel?: InputMaybe<Scalars["String"]["input"]>;
   embeddedCode: Scalars["String"]["input"];
   enablingAddingMembers: Scalars["Boolean"]["input"];
   link: Scalars["String"]["input"];
@@ -1129,6 +1151,20 @@ export type CreateEditWorkLog = {
   description?: InputMaybe<Scalars["String"]["input"]>;
   duration?: InputMaybe<EstimatedTimeInput>;
   time?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type CreateFeaturedCardInput = {
+  cardType: FeaturedCardType;
+  ctaLabel?: InputMaybe<Scalars["String"]["input"]>;
+  dismissible?: InputMaybe<Scalars["Boolean"]["input"]>;
+  displayOrder?: InputMaybe<Scalars["Int"]["input"]>;
+  isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
+  spaceId: Scalars["ID"]["input"];
+  subtitle?: InputMaybe<Scalars["String"]["input"]>;
+  targetId?: InputMaybe<Scalars["ID"]["input"]>;
+  targetUrl?: InputMaybe<Scalars["String"]["input"]>;
+  tenantId: Scalars["ID"]["input"];
+  title: Scalars["String"]["input"];
 };
 
 export type CreateMeetInviteInput = {
@@ -2175,6 +2211,31 @@ export type FacilitatorInput = {
   userId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
+export type FeaturedCard = {
+  __typename?: "FeaturedCard";
+  _id: Scalars["ID"]["output"];
+  cardType: FeaturedCardType;
+  createdAt: Scalars["AWSDateTime"]["output"];
+  ctaLabel?: Maybe<Scalars["String"]["output"]>;
+  dismissible: Scalars["Boolean"]["output"];
+  displayOrder: Scalars["Int"]["output"];
+  isActive: Scalars["Boolean"]["output"];
+  spaceId: Scalars["ID"]["output"];
+  subtitle?: Maybe<Scalars["String"]["output"]>;
+  targetId?: Maybe<Scalars["ID"]["output"]>;
+  targetUrl?: Maybe<Scalars["String"]["output"]>;
+  tenantId: Scalars["ID"]["output"];
+  title: Scalars["String"]["output"];
+  updatedAt: Scalars["AWSDateTime"]["output"];
+};
+
+export enum FeaturedCardType {
+  Announcement = "ANNOUNCEMENT",
+  Join = "JOIN",
+  Rsvp = "RSVP",
+  Shop = "SHOP",
+}
+
 export type FileBundleFilter = {
   blogStatus?: InputMaybe<Array<BlogStatusEnum>>;
   blogType?: InputMaybe<BlogTypeEnum>;
@@ -2701,6 +2762,47 @@ export type GuestFacilitator = {
   message: Scalars["String"]["output"];
 };
 
+export type HubLayout = {
+  __typename?: "HubLayout";
+  rows: Array<HubLayoutRow>;
+};
+
+export type HubLayoutBlock = {
+  __typename?: "HubLayoutBlock";
+  id: Scalars["ID"]["output"];
+  span?: Maybe<Scalars["Int"]["output"]>;
+  style?: Maybe<Scalars["String"]["output"]>;
+  type: Scalars["String"]["output"];
+  viewMode?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type HubLayoutBlockInput = {
+  id: Scalars["ID"]["input"];
+  span?: InputMaybe<Scalars["Int"]["input"]>;
+  style?: InputMaybe<Scalars["String"]["input"]>;
+  type: Scalars["String"]["input"];
+  viewMode?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type HubLayoutInput = {
+  rows: Array<HubLayoutRowInput>;
+};
+
+export type HubLayoutRow = {
+  __typename?: "HubLayoutRow";
+  blocks: Array<HubLayoutBlock>;
+  height?: Maybe<Scalars["String"]["output"]>;
+  id: Scalars["ID"]["output"];
+  ratio: Scalars["String"]["output"];
+};
+
+export type HubLayoutRowInput = {
+  blocks: Array<HubLayoutBlockInput>;
+  height?: InputMaybe<Scalars["String"]["input"]>;
+  id: Scalars["ID"]["input"];
+  ratio: Scalars["String"]["input"];
+};
+
 export enum HubMessageFilterTypeEnum {
   All = "ALL",
   Comments = "COMMENTS",
@@ -2711,8 +2813,10 @@ export enum HubMessageFilterTypeEnum {
 
 export type HubSetting = {
   __typename?: "HubSetting";
+  defaultCenterPanel?: Maybe<Scalars["String"]["output"]>;
   embeddedCode: Scalars["String"]["output"];
   enablingAddingMembers: Scalars["Boolean"]["output"];
+  hubLayout?: Maybe<HubLayout>;
   link: Scalars["String"]["output"];
   participantAccess: ParticipantAccess;
   profileVisibility: ProfileVisibility;
@@ -3575,6 +3679,7 @@ export type Message = ICommonMessage & {
   archiveInfo?: Maybe<BasicSpaceArchive>;
   blogId?: Maybe<Scalars["ID"]["output"]>;
   blogInfo?: Maybe<BasicSpaceBlog>;
+  channelId?: Maybe<Scalars["ID"]["output"]>;
   chatId?: Maybe<Scalars["String"]["output"]>;
   chatInfo?: Maybe<ChatInfo>;
   content?: Maybe<Scalars["String"]["output"]>;
@@ -3656,6 +3761,7 @@ export type MessageInput = {
   /**   linkData: LinkData */
   archiveId?: InputMaybe<Scalars["ID"]["input"]>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
+  channelId?: InputMaybe<Scalars["ID"]["input"]>;
   chatId?: InputMaybe<Scalars["ID"]["input"]>;
   content: Scalars["String"]["input"];
   files?: InputMaybe<Array<MediaFileInput>>;
@@ -3736,6 +3842,7 @@ export type MessageInputSubscription = {
 export enum MessageOrderType {
   Ascending = "ASCENDING",
   Descending = "DESCENDING",
+  RecentActivity = "RECENT_ACTIVITY",
 }
 
 export enum MessageType {
@@ -3802,7 +3909,11 @@ export type Mutation = {
   connectPrintify: Scalars["Boolean"]["output"];
   createAReoccurringMeeting: Scalars["String"]["output"];
   createCampaign: ShopCampaign;
+  /**   ── Channels ────────────────────────────────────────────────────────── */
+  createChannel?: Maybe<Channel>;
   createDirectMessage?: Maybe<Message>;
+  /**   ── Featured Action Cards ───────────────────────────────────────────── */
+  createFeaturedCard?: Maybe<FeaturedCard>;
   createGallery: Gallery;
   createHomeMessage?: Maybe<Message>;
   createIndividualDirectMessage?: Maybe<ChatData>;
@@ -3895,6 +4006,8 @@ export type Mutation = {
   deleteAnApplicationForAdmin: Scalars["String"]["output"];
   deleteAnApplicationForUser: Scalars["String"]["output"];
   deleteCampaign: ShopCampaign;
+  deleteChannel?: Maybe<Scalars["Boolean"]["output"]>;
+  deleteFeaturedCard?: Maybe<Scalars["Boolean"]["output"]>;
   deleteFileInfo: Scalars["String"]["output"];
   deleteGallery: Scalars["Boolean"]["output"];
   deletePhoto: Scalars["Boolean"]["output"];
@@ -3906,6 +4019,7 @@ export type Mutation = {
   deleteSpaceRoom: Scalars["String"]["output"];
   denyBlogForHub: Scalars["String"]["output"];
   disconnectStripeConnect: DisconnectStripeConnectResult;
+  dismissFeaturedCard?: Maybe<Scalars["Boolean"]["output"]>;
   donateToEvent: EventDonor;
   donateToEventGlobal: EventDonor;
   editAChatInfo: ChatInfo;
@@ -3971,10 +4085,13 @@ export type Mutation = {
   removeUserFromTenant: Scalars["String"]["output"];
   removeUsers: Scalars["String"]["output"];
   requestSpaceAccess: Scalars["String"]["output"];
+  /**   ── Hub Layout ──────────────────────────────────────────────────────── */
+  saveHubLayout: Space;
   scheduledBlogPublishForHub: Scalars["String"]["output"];
   sendMeetAdminMessage: Scalars["String"]["output"];
   sendMeetingReminderNotification: Scalars["Boolean"]["output"];
   sendMessagesToMeetParticipants: Scalars["String"]["output"];
+  sendRecordingReadyNotification: Scalars["Boolean"]["output"];
   setCampaignProductVisibility: ShopCampaign;
   setProductSpaceVisibility: Product;
   toggleMuteStatusForABlog: Scalars["Boolean"]["output"];
@@ -3988,7 +4105,9 @@ export type Mutation = {
   updateAnApplicationSettingForAdmin: ApplicationSetting;
   updateAnApplicationSettingForUser: ApplicationSetting;
   updateCampaign: ShopCampaign;
+  updateChannel?: Maybe<Channel>;
   updateEventRSVP: EventRsvp;
+  updateFeaturedCard?: Maybe<FeaturedCard>;
   updateFileInfo: UpdatedMediaDataType;
   updateFirstNameLastNameOfMeetGuest: BasicMeetup;
   updateGallery: Gallery;
@@ -4167,8 +4286,16 @@ export type MutationCreateCampaignArgs = {
   input: CreateCampaignInput;
 };
 
+export type MutationCreateChannelArgs = {
+  input: CreateChannelInput;
+};
+
 export type MutationCreateDirectMessageArgs = {
   input?: InputMaybe<MessageInput>;
+};
+
+export type MutationCreateFeaturedCardArgs = {
+  input: CreateFeaturedCardInput;
 };
 
 export type MutationCreateGalleryArgs = {
@@ -4379,6 +4506,14 @@ export type MutationDeleteCampaignArgs = {
   id: Scalars["String"]["input"];
 };
 
+export type MutationDeleteChannelArgs = {
+  channelId: Scalars["ID"]["input"];
+};
+
+export type MutationDeleteFeaturedCardArgs = {
+  cardId: Scalars["ID"]["input"];
+};
+
 export type MutationDeleteFileInfoArgs = {
   mediaId: Scalars["String"]["input"];
 };
@@ -4417,6 +4552,11 @@ export type MutationDeleteSpaceRoomArgs = {
 
 export type MutationDenyBlogForHubArgs = {
   input: ApproveBlogForHub;
+};
+
+export type MutationDismissFeaturedCardArgs = {
+  cardId: Scalars["ID"]["input"];
+  userId: Scalars["ID"]["input"];
 };
 
 export type MutationDonateToEventArgs = {
@@ -4657,6 +4797,12 @@ export type MutationRequestSpaceAccessArgs = {
   input: RequestAccessInput;
 };
 
+export type MutationSaveHubLayoutArgs = {
+  layout: HubLayoutInput;
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+};
+
 export type MutationScheduledBlogPublishForHubArgs = {
   input: ApproveBlogForHub;
 };
@@ -4671,6 +4817,10 @@ export type MutationSendMeetingReminderNotificationArgs = {
 
 export type MutationSendMessagesToMeetParticipantsArgs = {
   input: CreateMeetInviteInput;
+};
+
+export type MutationSendRecordingReadyNotificationArgs = {
+  input: SendRecordingReadyInput;
 };
 
 export type MutationSetCampaignProductVisibilityArgs = {
@@ -4729,8 +4879,18 @@ export type MutationUpdateCampaignArgs = {
   input: UpdateCampaignInput;
 };
 
+export type MutationUpdateChannelArgs = {
+  channelId: Scalars["ID"]["input"];
+  input: UpdateChannelInput;
+};
+
 export type MutationUpdateEventRsvpArgs = {
   input: EventRsvpInput;
+};
+
+export type MutationUpdateFeaturedCardArgs = {
+  cardId: Scalars["ID"]["input"];
+  input: UpdateFeaturedCardInput;
 };
 
 export type MutationUpdateFileInfoArgs = {
@@ -5586,6 +5746,8 @@ export type Query = {
   getGalleryViews: Array<GalleryView>;
   getHomeIds: Array<Scalars["String"]["output"]>;
   getHubCampaigns: Array<ShopCampaign>;
+  /**   ── Featured Action Cards ───────────────────────────────────────────── */
+  getHubFeaturedCards: Array<FeaturedCard>;
   getHubOrders: Array<Order>;
   /**
    *   ── Shop — Product queries ────────────────────────────────────────
@@ -5624,6 +5786,8 @@ export type Query = {
   getSpaceById: Space;
   /**   ── Shop — Campaign + Order queries (Lambda auth default) ───────── */
   getSpaceCampaigns: Array<ShopCampaign>;
+  /**   ── Channels ────────────────────────────────────────────────────────── */
+  getSpaceChannels: Array<Channel>;
   getSpaceEventBySlug: SpaceEvent;
   getSpaceEventBySlugGlobal: SpaceEvent;
   getSpaceGalleries: Array<Gallery>;
@@ -6139,6 +6303,12 @@ export type QueryGetHubCampaignsArgs = {
   tenantId: Scalars["String"]["input"];
 };
 
+export type QueryGetHubFeaturedCardsArgs = {
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+  userId: Scalars["ID"]["input"];
+};
+
 export type QueryGetHubOrdersArgs = {
   fulfillmentStatus?: InputMaybe<Scalars["String"]["input"]>;
   status?: InputMaybe<Scalars["String"]["input"]>;
@@ -6237,6 +6407,11 @@ export type QueryGetSpaceByIdArgs = {
 
 export type QueryGetSpaceCampaignsArgs = {
   spaceId: Scalars["String"]["input"];
+};
+
+export type QueryGetSpaceChannelsArgs = {
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
 };
 
 export type QueryGetSpaceEventBySlugArgs = {
@@ -6795,6 +6970,14 @@ export type SendMeetingReminderInput = {
   title?: InputMaybe<Scalars["String"]["input"]>;
 };
 
+export type SendRecordingReadyInput = {
+  downloadUrl: Scalars["String"]["input"];
+  meetupId: Scalars["String"]["input"];
+  tenant: Scalars["String"]["input"];
+  title: Scalars["String"]["input"];
+  userId: Scalars["String"]["input"];
+};
+
 export type SettingsAccessControlInput = {
   access: RoleAccessEnum;
   blogs: RoleAccessEnum;
@@ -7257,6 +7440,7 @@ export type SpaceMessageInput = {
   adminChatIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   approvalContextIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   blogId?: InputMaybe<Scalars["String"]["input"]>;
+  channelId?: InputMaybe<Scalars["ID"]["input"]>;
   chatId?: InputMaybe<Scalars["String"]["input"]>;
   directMessageId?: InputMaybe<Scalars["String"]["input"]>;
   directMessagesReceiverIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -8002,6 +8186,24 @@ export type UpdateCampaignInput = {
   productIds?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   products?: InputMaybe<Array<InputMaybe<CampaignProductInput>>>;
   startDate?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UpdateChannelInput = {
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  slug?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UpdateFeaturedCardInput = {
+  cardType?: InputMaybe<FeaturedCardType>;
+  ctaLabel?: InputMaybe<Scalars["String"]["input"]>;
+  dismissible?: InputMaybe<Scalars["Boolean"]["input"]>;
+  displayOrder?: InputMaybe<Scalars["Int"]["input"]>;
+  isActive?: InputMaybe<Scalars["Boolean"]["input"]>;
+  subtitle?: InputMaybe<Scalars["String"]["input"]>;
+  targetId?: InputMaybe<Scalars["ID"]["input"]>;
+  targetUrl?: InputMaybe<Scalars["String"]["input"]>;
+  title?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type UpdateFileInfoInput = {
@@ -9448,6 +9650,73 @@ export type BlogStatusQuery = {
     publishedCount: number;
     scheduleCount: number;
   };
+};
+
+export type GetSpaceChannelsQueryVariables = Exact<{
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+}>;
+
+export type GetSpaceChannelsQuery = {
+  __typename?: "Query";
+  getSpaceChannels: Array<{
+    __typename?: "Channel";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    createdBy: string;
+    createdAt: any;
+    updatedAt: any;
+  }>;
+};
+
+export type CreateChannelMutationVariables = Exact<{
+  input: CreateChannelInput;
+}>;
+
+export type CreateChannelMutation = {
+  __typename?: "Mutation";
+  createChannel?: {
+    __typename?: "Channel";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    createdBy: string;
+    createdAt: any;
+    updatedAt: any;
+  } | null;
+};
+
+export type UpdateChannelMutationVariables = Exact<{
+  channelId: Scalars["ID"]["input"];
+  input: UpdateChannelInput;
+}>;
+
+export type UpdateChannelMutation = {
+  __typename?: "Mutation";
+  updateChannel?: {
+    __typename?: "Channel";
+    _id: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    updatedAt: any;
+  } | null;
+};
+
+export type DeleteChannelMutationVariables = Exact<{
+  channelId: Scalars["ID"]["input"];
+}>;
+
+export type DeleteChannelMutation = {
+  __typename?: "Mutation";
+  deleteChannel?: boolean | null;
 };
 
 export type GetAllGroupsForATenantQueryVariables = Exact<{
@@ -12614,6 +12883,174 @@ export type GetEventActivityQuery = {
   };
 };
 
+export type GetHubFeaturedCardsQueryVariables = Exact<{
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+  userId: Scalars["ID"]["input"];
+}>;
+
+export type GetHubFeaturedCardsQuery = {
+  __typename?: "Query";
+  getHubFeaturedCards: Array<{
+    __typename?: "FeaturedCard";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    cardType: FeaturedCardType;
+    title: string;
+    subtitle?: string | null;
+    ctaLabel?: string | null;
+    targetId?: string | null;
+    targetUrl?: string | null;
+    isActive: boolean;
+    displayOrder: number;
+    dismissible: boolean;
+    createdAt: any;
+    updatedAt: any;
+  }>;
+};
+
+export type CreateFeaturedCardMutationVariables = Exact<{
+  input: CreateFeaturedCardInput;
+}>;
+
+export type CreateFeaturedCardMutation = {
+  __typename?: "Mutation";
+  createFeaturedCard?: {
+    __typename?: "FeaturedCard";
+    _id: string;
+    spaceId: string;
+    tenantId: string;
+    cardType: FeaturedCardType;
+    title: string;
+    subtitle?: string | null;
+    ctaLabel?: string | null;
+    targetId?: string | null;
+    targetUrl?: string | null;
+    isActive: boolean;
+    displayOrder: number;
+    dismissible: boolean;
+    createdAt: any;
+    updatedAt: any;
+  } | null;
+};
+
+export type UpdateFeaturedCardMutationVariables = Exact<{
+  cardId: Scalars["ID"]["input"];
+  input: UpdateFeaturedCardInput;
+}>;
+
+export type UpdateFeaturedCardMutation = {
+  __typename?: "Mutation";
+  updateFeaturedCard?: {
+    __typename?: "FeaturedCard";
+    _id: string;
+    cardType: FeaturedCardType;
+    title: string;
+    subtitle?: string | null;
+    ctaLabel?: string | null;
+    targetId?: string | null;
+    targetUrl?: string | null;
+    isActive: boolean;
+    displayOrder: number;
+    dismissible: boolean;
+    updatedAt: any;
+  } | null;
+};
+
+export type DeleteFeaturedCardMutationVariables = Exact<{
+  cardId: Scalars["ID"]["input"];
+}>;
+
+export type DeleteFeaturedCardMutation = {
+  __typename?: "Mutation";
+  deleteFeaturedCard?: boolean | null;
+};
+
+export type DismissFeaturedCardMutationVariables = Exact<{
+  cardId: Scalars["ID"]["input"];
+  userId: Scalars["ID"]["input"];
+}>;
+
+export type DismissFeaturedCardMutation = {
+  __typename?: "Mutation";
+  dismissFeaturedCard?: boolean | null;
+};
+
+export type GetSpaceHubSettingsQueryVariables = Exact<{
+  spaceId: Scalars["String"]["input"];
+}>;
+
+export type GetSpaceHubSettingsQuery = {
+  __typename?: "Query";
+  getSpaceById: {
+    __typename?: "Space";
+    _id: string;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: {
+        __typename?: "HubSetting";
+        defaultCenterPanel?: string | null;
+        hubLayout?: {
+          __typename?: "HubLayout";
+          rows: Array<{
+            __typename?: "HubLayoutRow";
+            id: string;
+            ratio: string;
+            height?: string | null;
+            blocks: Array<{
+              __typename?: "HubLayoutBlock";
+              id: string;
+              type: string;
+              viewMode?: string | null;
+              style?: string | null;
+              span?: number | null;
+            }>;
+          }>;
+        } | null;
+      };
+    } | null;
+  };
+};
+
+export type SaveHubLayoutMutationVariables = Exact<{
+  spaceId: Scalars["ID"]["input"];
+  tenantId: Scalars["ID"]["input"];
+  layout: HubLayoutInput;
+}>;
+
+export type SaveHubLayoutMutation = {
+  __typename?: "Mutation";
+  saveHubLayout: {
+    __typename?: "Space";
+    _id: string;
+    hubSettingInfo?: {
+      __typename?: "HubSettingPopulated";
+      settings: {
+        __typename?: "HubSetting";
+        defaultCenterPanel?: string | null;
+        hubLayout?: {
+          __typename?: "HubLayout";
+          rows: Array<{
+            __typename?: "HubLayoutRow";
+            id: string;
+            ratio: string;
+            height?: string | null;
+            blocks: Array<{
+              __typename?: "HubLayoutBlock";
+              id: string;
+              type: string;
+              viewMode?: string | null;
+              style?: string | null;
+              span?: number | null;
+            }>;
+          }>;
+        } | null;
+      };
+    } | null;
+  };
+};
+
 export type GetTenantInviteInfoQueryVariables = Exact<{
   input: GetTenantInviteInfoInput;
 }>;
@@ -14224,6 +14661,7 @@ export type UserMessagesQuery = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      channelId?: string | null;
       tenantId?: string | null;
       replies?: Array<{
         __typename?: "Message";
@@ -14242,6 +14680,7 @@ export type UserMessagesQuery = {
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
+        channelId?: string | null;
         tenantId?: string | null;
         privateMessageReceivers?: Array<{
           __typename?: "UserProfile";
@@ -18815,6 +19254,7 @@ export type SpaceMessageQuery = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      channelId?: string | null;
       tenantId?: string | null;
       replies?: Array<{
         __typename?: "Message";
@@ -18833,6 +19273,7 @@ export type SpaceMessageQuery = {
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
+        channelId?: string | null;
         tenantId?: string | null;
         privateMessageReceivers?: Array<{
           __typename?: "UserProfile";
@@ -19236,6 +19677,7 @@ export type SpaceMessageGlobalQuery = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      channelId?: string | null;
       tenantId?: string | null;
       replies?: Array<{
         __typename?: "Message";
@@ -19254,6 +19696,7 @@ export type SpaceMessageGlobalQuery = {
         parentId?: string | null;
         isPinned?: boolean | null;
         totalReplies?: number | null;
+        channelId?: string | null;
         tenantId?: string | null;
         privateMessageReceivers?: Array<{
           __typename?: "UserProfile";
@@ -19610,6 +20053,7 @@ export type OnSpaceMessageSubscription = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    channelId?: string | null;
     tenantId?: string | null;
     replies?: Array<{
       __typename?: "Message";
@@ -19628,6 +20072,7 @@ export type OnSpaceMessageSubscription = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      channelId?: string | null;
       tenantId?: string | null;
       privateMessageReceivers?: Array<{
         __typename?: "UserProfile";
@@ -19979,6 +20424,7 @@ export type OnHubMessageSubscription = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    channelId?: string | null;
     tenantId?: string | null;
     replies?: Array<{
       __typename?: "Message";
@@ -19997,6 +20443,7 @@ export type OnHubMessageSubscription = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      channelId?: string | null;
       tenantId?: string | null;
       privateMessageReceivers?: Array<{
         __typename?: "UserProfile";
@@ -20356,6 +20803,7 @@ export type CreatePostMutation = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    channelId?: string | null;
     tenantId?: string | null;
     replies?: Array<{
       __typename?: "Message";
@@ -20374,6 +20822,7 @@ export type CreatePostMutation = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      channelId?: string | null;
       tenantId?: string | null;
       privateMessageReceivers?: Array<{
         __typename?: "UserProfile";
@@ -20724,6 +21173,7 @@ export type EditPostMutation = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    channelId?: string | null;
     tenantId?: string | null;
     replies?: Array<{
       __typename?: "Message";
@@ -20742,6 +21192,7 @@ export type EditPostMutation = {
       parentId?: string | null;
       isPinned?: boolean | null;
       totalReplies?: number | null;
+      channelId?: string | null;
       tenantId?: string | null;
       privateMessageReceivers?: Array<{
         __typename?: "UserProfile";
@@ -21140,6 +21591,7 @@ export type MessageFragmentFragment = {
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
+  channelId?: string | null;
   tenantId?: string | null;
   privateMessageReceivers?: Array<{
     __typename?: "UserProfile";
@@ -21319,6 +21771,7 @@ export type MessageFragment = {
   parentId?: string | null;
   isPinned?: boolean | null;
   totalReplies?: number | null;
+  channelId?: string | null;
   tenantId?: string | null;
   replies?: Array<{
     __typename?: "Message";
@@ -21337,6 +21790,7 @@ export type MessageFragment = {
     parentId?: string | null;
     isPinned?: boolean | null;
     totalReplies?: number | null;
+    channelId?: string | null;
     tenantId?: string | null;
     privateMessageReceivers?: Array<{
       __typename?: "UserProfile";
@@ -26212,6 +26666,7 @@ export const MessageFragmentFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "channelId" } },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -26811,6 +27266,7 @@ export const MessageFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "channelId" } },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -30147,6 +30603,268 @@ export const BlogStatusDocument = {
     },
   ],
 } as unknown as DocumentNode<BlogStatusQuery, BlogStatusQueryVariables>;
+export const GetSpaceChannelsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceChannels" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceChannels" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceChannelsQuery,
+  GetSpaceChannelsQueryVariables
+>;
+export const CreateChannelDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateChannel" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateChannelInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createChannel" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "createdBy" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateChannelMutation,
+  CreateChannelMutationVariables
+>;
+export const UpdateChannelDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdateChannel" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "channelId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "UpdateChannelInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateChannel" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "channelId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "channelId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "name" } },
+                { kind: "Field", name: { kind: "Name", value: "slug" } },
+                { kind: "Field", name: { kind: "Name", value: "description" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateChannelMutation,
+  UpdateChannelMutationVariables
+>;
+export const DeleteChannelDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteChannel" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "channelId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteChannel" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "channelId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "channelId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteChannelMutation,
+  DeleteChannelMutationVariables
+>;
 export const GetAllGroupsForATenantDocument = {
   kind: "Document",
   definitions: [
@@ -36726,6 +37444,738 @@ export const GetEventActivityDocument = {
   GetEventActivityQuery,
   GetEventActivityQueryVariables
 >;
+export const GetHubFeaturedCardsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetHubFeaturedCards" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getHubFeaturedCards" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "userId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "cardType" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "subtitle" } },
+                { kind: "Field", name: { kind: "Name", value: "ctaLabel" } },
+                { kind: "Field", name: { kind: "Name", value: "targetId" } },
+                { kind: "Field", name: { kind: "Name", value: "targetUrl" } },
+                { kind: "Field", name: { kind: "Name", value: "isActive" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "displayOrder" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "dismissible" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetHubFeaturedCardsQuery,
+  GetHubFeaturedCardsQueryVariables
+>;
+export const CreateFeaturedCardDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateFeaturedCard" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateFeaturedCardInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createFeaturedCard" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "spaceId" } },
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "cardType" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "subtitle" } },
+                { kind: "Field", name: { kind: "Name", value: "ctaLabel" } },
+                { kind: "Field", name: { kind: "Name", value: "targetId" } },
+                { kind: "Field", name: { kind: "Name", value: "targetUrl" } },
+                { kind: "Field", name: { kind: "Name", value: "isActive" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "displayOrder" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "dismissible" } },
+                { kind: "Field", name: { kind: "Name", value: "createdAt" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  CreateFeaturedCardMutation,
+  CreateFeaturedCardMutationVariables
+>;
+export const UpdateFeaturedCardDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdateFeaturedCard" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "cardId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "UpdateFeaturedCardInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateFeaturedCard" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "cardId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "cardId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                { kind: "Field", name: { kind: "Name", value: "cardType" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "subtitle" } },
+                { kind: "Field", name: { kind: "Name", value: "ctaLabel" } },
+                { kind: "Field", name: { kind: "Name", value: "targetId" } },
+                { kind: "Field", name: { kind: "Name", value: "targetUrl" } },
+                { kind: "Field", name: { kind: "Name", value: "isActive" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "displayOrder" },
+                },
+                { kind: "Field", name: { kind: "Name", value: "dismissible" } },
+                { kind: "Field", name: { kind: "Name", value: "updatedAt" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateFeaturedCardMutation,
+  UpdateFeaturedCardMutationVariables
+>;
+export const DeleteFeaturedCardDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DeleteFeaturedCard" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "cardId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "deleteFeaturedCard" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "cardId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "cardId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DeleteFeaturedCardMutation,
+  DeleteFeaturedCardMutationVariables
+>;
+export const DismissFeaturedCardDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "DismissFeaturedCard" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "cardId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "userId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "dismissFeaturedCard" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "cardId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "cardId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "userId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "userId" },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  DismissFeaturedCardMutation,
+  DismissFeaturedCardMutationVariables
+>;
+export const GetSpaceHubSettingsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GetSpaceHubSettings" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "getSpaceById" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "hubSettingInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "defaultCenterPanel",
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "hubLayout" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "rows" },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "id" },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "blocks",
+                                          },
+                                          selectionSet: {
+                                            kind: "SelectionSet",
+                                            selections: [
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "id",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "type",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "viewMode",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "style",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "span",
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "ratio",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "height",
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GetSpaceHubSettingsQuery,
+  GetSpaceHubSettingsQueryVariables
+>;
+export const SaveHubLayoutDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "SaveHubLayout" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "spaceId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "layout" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "HubLayoutInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "saveHubLayout" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "spaceId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "spaceId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "layout" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "layout" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "_id" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "hubSettingInfo" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "settings" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "defaultCenterPanel",
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "hubLayout" },
+                              selectionSet: {
+                                kind: "SelectionSet",
+                                selections: [
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "rows" },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "id" },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "blocks",
+                                          },
+                                          selectionSet: {
+                                            kind: "SelectionSet",
+                                            selections: [
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "id",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "type",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "viewMode",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "style",
+                                                },
+                                              },
+                                              {
+                                                kind: "Field",
+                                                name: {
+                                                  kind: "Name",
+                                                  value: "span",
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "ratio",
+                                          },
+                                        },
+                                        {
+                                          kind: "Field",
+                                          name: {
+                                            kind: "Name",
+                                            value: "height",
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  SaveHubLayoutMutation,
+  SaveHubLayoutMutationVariables
+>;
 export const GetTenantInviteInfoDocument = {
   kind: "Document",
   definitions: [
@@ -41737,6 +43187,7 @@ export const UserMessagesDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "channelId" } },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -56147,6 +57598,7 @@ export const SpaceMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "channelId" } },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -56992,6 +58444,7 @@ export const SpaceMessageGlobalDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "channelId" } },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -57496,6 +58949,7 @@ export const OnSpaceMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "channelId" } },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -58006,6 +59460,7 @@ export const OnHubMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "channelId" } },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -58539,6 +59994,7 @@ export const CreatePostDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "channelId" } },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",
@@ -59024,6 +60480,7 @@ export const EditPostDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "channelId" } },
           { kind: "Field", name: { kind: "Name", value: "tenantId" } },
           {
             kind: "Field",

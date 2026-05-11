@@ -12,6 +12,7 @@ interface NotificationNavigationItemProps {
   isUnread?: boolean;
   onClick?: () => void;
   className?: string;
+  action?: React.ReactNode;
 }
 
 const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
@@ -22,6 +23,7 @@ const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
   isUnread = false,
   onClick,
   className = "",
+  action,
 }) => {
   return (
     <div
@@ -40,6 +42,7 @@ const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
           </span>
         </div>
         <p className={styles.notificationItem__message}>{message}</p>
+        {action && <div className={styles.notificationItem__action}>{action}</div>}
       </div>
 
       {isUnread && <div className={styles.notificationItem__indicator} />}
