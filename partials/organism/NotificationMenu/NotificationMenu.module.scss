@@ -316,3 +316,19 @@ $padding: 0 1rem;
   justify-content: center;
   pointer-events: none;
 }
+
+.actionLink {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--primary);
+  border-radius: 0.25rem;
+  display: inline-block;
+
+  &:hover {
+    background-color: var(--primary);
+    color: #fff;
+  }
+}

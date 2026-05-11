@@ -11,10 +11,8 @@ export function getNotificationActionUrl(
   params: NotificationActionUrlParams,
   fallbackTenant: string
 ): string | null {
-  console.log("notification", notification);
-  // if (notification.link && typeof notification.link === "string") {
-  //   return notification.link;
-  // }
+  if (notification.tag?.startsWith("recording-ready-")) return null;
+
   const isRoom  = params.room !== "room";
   const meetId =
     notification.metadata && typeof notification.metadata.meetId === "string"
