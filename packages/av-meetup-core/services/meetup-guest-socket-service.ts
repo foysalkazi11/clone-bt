@@ -38,6 +38,24 @@ export class MeetupGuestSocketService {
     });
   }
 
+  waitForConnect(timeout = 5000): Promise<void> {
+    if (this.client.connected) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new Error("Socket connection timeout")),
+        timeout,
+      );
+      this.client.once("connect", () => {
+        clearTimeout(timer);
+        resolve();
+      });
+      this.client.once("connect_error", (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+
   requestToJoinMeetup(request: RequestToJoinMeetup) {
     return this.client.emitWithAck("request-to-join", request);
   }

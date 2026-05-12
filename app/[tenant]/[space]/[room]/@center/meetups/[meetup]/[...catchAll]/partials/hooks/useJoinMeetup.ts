@@ -199,6 +199,7 @@ const useJoinMeetup = (meetId?: string) => {
       throw new Error("Socket not connected");
     }
 
+    await socket.waitForConnect();
     setLoading(true);
     try {
       await socket.requestToJoinMeetup({
