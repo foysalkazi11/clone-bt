@@ -194,7 +194,12 @@ const MeetupEmailAccessLanding = () => {
             lastName: data.lastName,
           },
         });
-        await handleJoinMeetup();
+        if (passcode) {
+          // arrived via invite link — must use passcode path even as a registered user
+          await handleJoinMeetForGuest();
+        } else {
+          await handleJoinMeetup();
+        }
       } else {
         await guestUserInfoUpdate({
           variables: {
