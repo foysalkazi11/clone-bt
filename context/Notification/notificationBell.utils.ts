@@ -54,6 +54,7 @@ export function mapBellItemToNotification(item: BellItem): INotification {
       read_status: u.read_status,
       readAt: u.readAt != null ? toIsoString(u.readAt) : undefined,
     })),
+    isJoinable: item.isJoinable ?? undefined,
   };
 }
 

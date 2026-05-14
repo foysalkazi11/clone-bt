@@ -6,14 +6,17 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { NetworkStatus, useMutation, useQuery } from "@apollo/client";
+import { toast } from "react-toastify";
+import { NetworkStatus, useMutation, useQuery, useSubscription } from "@apollo/client";
 import { useUser } from "./Auth.context";
 import playNotification from "utils/ui/playNotification";
 import { usePusherNotificationChannel } from "./Notification/usePusherNotificationChannel";
 import type { INotification } from "./Notification/notification.types";
 import {
   LIST_NOTIFICATION_BELL,
-  MARK_NOTIFICATION_BELL_AS_READ,
+  MARK_SINGLE_NOTIFICATION_AS_READ,
+  MARK_ALL_NOTIFICATIONS_AS_READ,
+  ON_MEET_JOINABLE_STATUS_CHANGED,
 } from "@graphql/notification.graphql";
 import {
   bellHasMoreNextPage,
@@ -76,7 +79,8 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
   const loadingMore = networkStatus === NetworkStatus.fetchMore;
 
-  const [markBellMutation] = useMutation(MARK_NOTIFICATION_BELL_AS_READ);
+  const [markSingleMutation] = useMutation(MARK_SINGLE_NOTIFICATION_AS_READ);
+  const [markAllMutation] = useMutation(MARK_ALL_NOTIFICATIONS_AS_READ);
 
   const nextFromData = normalizeBellNextToken(data?.listNotificationBell?.nextToken);
   const effectiveNext = nextFromData ?? nextToken;
@@ -96,11 +100,38 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     if (payload?.priority?.toLowerCase() === "high") {
       playNotification();
     }
+    if (payload.tag?.startsWith("recording-ready-") && payload.link) {
+      toast(
+        <span>
+          <strong>{payload.title}</strong>
+          <br />
+          <a href={payload.link} download target="_blank" rel="noreferrer">
+            Download recording
+          </a>
+        </span>,
+        { autoClose: false, closeOnClick: false },
+      );
+    }
     setNotifications((prev) => mergeBellIntoList(prev, payload));
     setFallbackUnreadBump((b) => b + 1);
   }, []);
 
   usePusherNotificationChannel(handlePusherNotification);
+
+  useSubscription(ON_MEET_JOINABLE_STATUS_CHANGED, {
+    variables: { tenantId: tenant ?? "" },
+    skip: !canFetch,
+    onData({ data }) {
+      const result = data.data?.onMeetJoinableStatusChanged;
+      if (!result) return;
+      const { meetId, isJoinable } = result;
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.metadata?.meetId === meetId ? { ...n, isJoinable } : n,
+        ),
+      );
+    },
+  });
 
   const newCountReset = useCallback(() => {
     setFallbackUnreadBump(0);
@@ -151,28 +182,25 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
         ),
       );
       try {
-        await markBellMutation({
-          variables: {
-            input: { notificationId, read_status: true },
-          },
+        await markSingleMutation({
+          variables: { input: { notificationId } },
         });
       } catch {
         await refetchBell();
       }
     },
-    [markBellMutation, refetchBell],
+    [markSingleMutation, refetchBell],
   );
 
   const markAllBellAsRead = useCallback(async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read_status: true })));
     try {
-      await markBellMutation({
-        variables: { input: { markAll: true, read_status: true } },
-      });
+      await markAllMutation();
+      await refetchBell();
     } catch {
       await refetchBell();
     }
-  }, [markBellMutation, refetchBell]);
+  }, [markAllMutation, refetchBell]);
 
   const value = useMemo(
     () => ({

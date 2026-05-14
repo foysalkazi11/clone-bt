@@ -386,6 +386,7 @@ export type BasicMeetup = {
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<UserProfile>;
   description?: Maybe<Scalars["String"]["output"]>;
+  isJoinable?: Maybe<Scalars["Boolean"]["output"]>;
   isScheduleMeetup?: Maybe<Scalars["Boolean"]["output"]>;
   meetId?: Maybe<Scalars["String"]["output"]>;
   meetNowEndTime?: Maybe<Scalars["AWSDateTime"]["output"]>;
@@ -3100,6 +3101,10 @@ export type MarkNotificationBellAsReadResult = {
   success: Scalars["Boolean"]["output"];
 };
 
+export type MarkSingleNotificationInput = {
+  notificationId: Scalars["String"]["input"];
+};
+
 export type MediaDataInputSubscription = {
   _id: Scalars["ID"]["input"];
   access?: InputMaybe<SpaceAccessEnum>;
@@ -3429,6 +3434,13 @@ export type MeetInfoGlobalInput = {
   meetId: Scalars["String"]["input"];
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
   userId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type MeetJoinableStatus = {
+  __typename?: "MeetJoinableStatus";
+  isJoinable: Scalars["Boolean"]["output"];
+  meetId: Scalars["String"]["output"];
+  tenantId: Scalars["String"]["output"];
 };
 
 export type MeetLinkInfo = {
@@ -4055,7 +4067,9 @@ export type Mutation = {
   installDefaultRoleManager: Scalars["String"]["output"];
   joinASpace: Scalars["String"]["output"];
   leaveASpace: Scalars["String"]["output"];
+  markAllNotificationsAsRead: MarkNotificationBellAsReadResult;
   markNotificationBellAsRead: MarkNotificationBellAsReadResult;
+  markSingleNotificationAsRead: MarkNotificationBellAsReadResult;
   muteASpace: Scalars["Boolean"]["output"];
   muteAUser: Scalars["Boolean"]["output"];
   publishBlogForHub: Scalars["String"]["output"];
@@ -4112,6 +4126,7 @@ export type Mutation = {
   updateFirstNameLastNameOfMeetGuest: BasicMeetup;
   updateGallery: Gallery;
   updateLastSpaceAccess: Scalars["String"]["output"];
+  updateMeetJoinableStatus?: Maybe<MeetJoinableStatus>;
   updateOrderStatus: Order;
   updatePhoto: Photo;
   updateProduct: Product;
@@ -4682,6 +4697,10 @@ export type MutationMarkNotificationBellAsReadArgs = {
   input?: InputMaybe<MarkNotificationBellAsReadInput>;
 };
 
+export type MutationMarkSingleNotificationAsReadArgs = {
+  input: MarkSingleNotificationInput;
+};
+
 export type MutationMuteASpaceArgs = {
   input: LeaveASpaceInput;
 };
@@ -4910,6 +4929,12 @@ export type MutationUpdateLastSpaceAccessArgs = {
   spaceId: Scalars["String"]["input"];
 };
 
+export type MutationUpdateMeetJoinableStatusArgs = {
+  isJoinable: Scalars["Boolean"]["input"];
+  meetId: Scalars["String"]["input"];
+  tenantId: Scalars["String"]["input"];
+};
+
 export type MutationUpdateOrderStatusArgs = {
   orderId: Scalars["String"]["input"];
   status: Scalars["String"]["input"];
@@ -5078,6 +5103,7 @@ export type NotificationBellItem = {
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<NotificationBellActor>;
   icon?: Maybe<Scalars["String"]["output"]>;
+  isJoinable?: Maybe<Scalars["Boolean"]["output"]>;
   is_archived?: Maybe<Scalars["Boolean"]["output"]>;
   link?: Maybe<Scalars["String"]["output"]>;
   message: Scalars["String"]["output"];
@@ -7799,6 +7825,7 @@ export type Subscription = {
   onCreateMessageMentioned: MentionedMessages;
   onCreateMessageNotification: Notification;
   onCreateNewMeetup: Message;
+  onMeetJoinableStatusChanged: MeetJoinableStatus;
   onOpenNewActiveChat: NewChatOpenNotification;
   /**
    *   onThumbnailUploadConfirmed(fileId: String!): ThumbUploadConfirmation!
@@ -7864,6 +7891,10 @@ export type SubscriptionOnCreateNewMeetupArgs = {
   room?: InputMaybe<Scalars["String"]["input"]>;
   space?: InputMaybe<Scalars["String"]["input"]>;
   tenantId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type SubscriptionOnMeetJoinableStatusChangedArgs = {
+  tenantId: Scalars["String"]["input"];
 };
 
 export type SubscriptionOnOpenNewActiveChatArgs = {
@@ -10258,6 +10289,7 @@ export type DirectMessageFragmentFragment = {
     slug?: string | null;
     createdAt?: any | null;
     _id?: string | null;
+    isJoinable?: boolean | null;
     participants?: Array<{
       __typename?: "Member";
       _id: string;
@@ -10425,6 +10457,7 @@ export type DirectMessageFragment = {
       slug?: string | null;
       createdAt?: any | null;
       _id?: string | null;
+      isJoinable?: boolean | null;
       participants?: Array<{
         __typename?: "Member";
         _id: string;
@@ -10569,6 +10602,7 @@ export type DirectMessageFragment = {
     slug?: string | null;
     createdAt?: any | null;
     _id?: string | null;
+    isJoinable?: boolean | null;
     participants?: Array<{
       __typename?: "Member";
       _id: string;
@@ -10814,6 +10848,7 @@ export type AdminMessageQuery = {
           slug?: string | null;
           createdAt?: any | null;
           _id?: string | null;
+          isJoinable?: boolean | null;
           participants?: Array<{
             __typename?: "Member";
             _id: string;
@@ -10958,6 +10993,7 @@ export type AdminMessageQuery = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -11149,6 +11185,7 @@ export type DirectMessageQuery = {
           slug?: string | null;
           createdAt?: any | null;
           _id?: string | null;
+          isJoinable?: boolean | null;
           participants?: Array<{
             __typename?: "Member";
             _id: string;
@@ -11293,6 +11330,7 @@ export type DirectMessageQuery = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -11468,6 +11506,7 @@ export type PostDirectMessageMutation = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -11612,6 +11651,7 @@ export type PostDirectMessageMutation = {
       slug?: string | null;
       createdAt?: any | null;
       _id?: string | null;
+      isJoinable?: boolean | null;
       participants?: Array<{
         __typename?: "Member";
         _id: string;
@@ -11787,6 +11827,7 @@ export type OnDirectMessageSubscription = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -11931,6 +11972,7 @@ export type OnDirectMessageSubscription = {
       slug?: string | null;
       createdAt?: any | null;
       _id?: string | null;
+      isJoinable?: boolean | null;
       participants?: Array<{
         __typename?: "Member";
         _id: string;
@@ -13838,6 +13880,8 @@ export type GetAScheduleMeetupDetailsViewQuery = {
     meetupType?: MeetupTypeEnum | null;
     name?: string | null;
     description?: string | null;
+    meetStatus?: MeetStatusEnum | null;
+    isJoinable?: boolean | null;
     createdBy?: {
       __typename?: "UserProfile";
       _id: string;
@@ -14011,6 +14055,7 @@ export type GetMeetUpListQuery = {
     slug?: string | null;
     createdAt?: any | null;
     messageId?: string | null;
+    isJoinable?: boolean | null;
     participants?: Array<{
       __typename?: "Member";
       _id: string;
@@ -14494,6 +14539,7 @@ export type NotificationBellItemFieldsFragment = {
   tag?: string | null;
   badge?: string | null;
   is_archived?: boolean | null;
+  isJoinable?: boolean | null;
   createdBy?: {
     __typename?: "NotificationBellActor";
     userId?: string | null;
@@ -14534,6 +14580,7 @@ export type ListNotificationBellQuery = {
       tag?: string | null;
       badge?: string | null;
       is_archived?: boolean | null;
+      isJoinable?: boolean | null;
       createdBy?: {
         __typename?: "NotificationBellActor";
         userId?: string | null;
@@ -14560,6 +14607,46 @@ export type MarkNotificationBellAsReadMutation = {
     __typename?: "MarkNotificationBellAsReadResult";
     success: boolean;
     modifiedCount: number;
+  };
+};
+
+export type MarkSingleNotificationAsReadMutationVariables = Exact<{
+  input: MarkSingleNotificationInput;
+}>;
+
+export type MarkSingleNotificationAsReadMutation = {
+  __typename?: "Mutation";
+  markSingleNotificationAsRead: {
+    __typename?: "MarkNotificationBellAsReadResult";
+    success: boolean;
+    modifiedCount: number;
+  };
+};
+
+export type MarkAllNotificationsAsReadMutationVariables = Exact<{
+  [key: string]: never;
+}>;
+
+export type MarkAllNotificationsAsReadMutation = {
+  __typename?: "Mutation";
+  markAllNotificationsAsRead: {
+    __typename?: "MarkNotificationBellAsReadResult";
+    success: boolean;
+    modifiedCount: number;
+  };
+};
+
+export type OnMeetJoinableStatusChangedSubscriptionVariables = Exact<{
+  tenantId: Scalars["String"]["input"];
+}>;
+
+export type OnMeetJoinableStatusChangedSubscription = {
+  __typename?: "Subscription";
+  onMeetJoinableStatusChanged: {
+    __typename?: "MeetJoinableStatus";
+    tenantId: string;
+    meetId: string;
+    isJoinable: boolean;
   };
 };
 
@@ -14771,6 +14858,7 @@ export type UserMessagesQuery = {
           slug?: string | null;
           createdAt?: any | null;
           _id?: string | null;
+          isJoinable?: boolean | null;
           participants?: Array<{
             __typename?: "Member";
             _id: string;
@@ -14935,6 +15023,7 @@ export type UserMessagesQuery = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -19364,6 +19453,7 @@ export type SpaceMessageQuery = {
           slug?: string | null;
           createdAt?: any | null;
           _id?: string | null;
+          isJoinable?: boolean | null;
           participants?: Array<{
             __typename?: "Member";
             _id: string;
@@ -19528,6 +19618,7 @@ export type SpaceMessageQuery = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -19787,6 +19878,7 @@ export type SpaceMessageGlobalQuery = {
           slug?: string | null;
           createdAt?: any | null;
           _id?: string | null;
+          isJoinable?: boolean | null;
           participants?: Array<{
             __typename?: "Member";
             _id: string;
@@ -19951,6 +20043,7 @@ export type SpaceMessageGlobalQuery = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -20163,6 +20256,7 @@ export type OnSpaceMessageSubscription = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -20323,6 +20417,7 @@ export type OnSpaceMessageSubscription = {
       slug?: string | null;
       createdAt?: any | null;
       _id?: string | null;
+      isJoinable?: boolean | null;
       participants?: Array<{
         __typename?: "Member";
         _id: string;
@@ -20534,6 +20629,7 @@ export type OnHubMessageSubscription = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -20694,6 +20790,7 @@ export type OnHubMessageSubscription = {
       slug?: string | null;
       createdAt?: any | null;
       _id?: string | null;
+      isJoinable?: boolean | null;
       participants?: Array<{
         __typename?: "Member";
         _id: string;
@@ -20913,6 +21010,7 @@ export type CreatePostMutation = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -21073,6 +21171,7 @@ export type CreatePostMutation = {
       slug?: string | null;
       createdAt?: any | null;
       _id?: string | null;
+      isJoinable?: boolean | null;
       participants?: Array<{
         __typename?: "Member";
         _id: string;
@@ -21283,6 +21382,7 @@ export type EditPostMutation = {
         slug?: string | null;
         createdAt?: any | null;
         _id?: string | null;
+        isJoinable?: boolean | null;
         participants?: Array<{
           __typename?: "Member";
           _id: string;
@@ -21443,6 +21543,7 @@ export type EditPostMutation = {
       slug?: string | null;
       createdAt?: any | null;
       _id?: string | null;
+      isJoinable?: boolean | null;
       participants?: Array<{
         __typename?: "Member";
         _id: string;
@@ -21678,6 +21779,7 @@ export type MessageFragmentFragment = {
     slug?: string | null;
     createdAt?: any | null;
     _id?: string | null;
+    isJoinable?: boolean | null;
     participants?: Array<{
       __typename?: "Member";
       _id: string;
@@ -21877,6 +21979,7 @@ export type MessageFragment = {
       slug?: string | null;
       createdAt?: any | null;
       _id?: string | null;
+      isJoinable?: boolean | null;
       participants?: Array<{
         __typename?: "Member";
         _id: string;
@@ -22037,6 +22140,7 @@ export type MessageFragment = {
     slug?: string | null;
     createdAt?: any | null;
     _id?: string | null;
+    isJoinable?: boolean | null;
     participants?: Array<{
       __typename?: "Member";
       _id: string;
@@ -22144,6 +22248,7 @@ export type MeetupFragmentFragment = {
   slug?: string | null;
   createdAt?: any | null;
   _id?: string | null;
+  isJoinable?: boolean | null;
   participants?: Array<{
     __typename?: "Member";
     _id: string;
@@ -23477,6 +23582,7 @@ export const MeetupFragmentFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -23821,6 +23927,7 @@ export const DirectMessageFragmentFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -24046,6 +24153,7 @@ export const DirectMessageFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -24955,6 +25063,7 @@ export const NotificationBellItemFieldsFragmentDoc = {
           { kind: "Field", name: { kind: "Name", value: "tag" } },
           { kind: "Field", name: { kind: "Name", value: "badge" } },
           { kind: "Field", name: { kind: "Name", value: "is_archived" } },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createdBy" },
@@ -26797,6 +26906,7 @@ export const MessageFragmentFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -26995,6 +27105,7 @@ export const MessageFragmentDoc = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -33074,6 +33185,7 @@ export const AdminMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -33706,6 +33818,7 @@ export const DirectMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -34148,6 +34261,7 @@ export const PostDirectMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -34618,6 +34732,7 @@ export const OnDirectMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -39704,6 +39819,8 @@ export const GetAScheduleMeetupDetailsViewDocument = {
                     ],
                   },
                 },
+                { kind: "Field", name: { kind: "Name", value: "meetStatus" } },
+                { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
               ],
             },
           },
@@ -40214,6 +40331,7 @@ export const GetMeetUpListDocument = {
                 { kind: "Field", name: { kind: "Name", value: "slug" } },
                 { kind: "Field", name: { kind: "Name", value: "createdAt" } },
                 { kind: "Field", name: { kind: "Name", value: "messageId" } },
+                { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
               ],
             },
           },
@@ -42214,6 +42332,7 @@ export const ListNotificationBellDocument = {
           { kind: "Field", name: { kind: "Name", value: "tag" } },
           { kind: "Field", name: { kind: "Name", value: "badge" } },
           { kind: "Field", name: { kind: "Name", value: "is_archived" } },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
           {
             kind: "Field",
             name: { kind: "Name", value: "createdBy" },
@@ -42303,6 +42422,152 @@ export const MarkNotificationBellAsReadDocument = {
 } as unknown as DocumentNode<
   MarkNotificationBellAsReadMutation,
   MarkNotificationBellAsReadMutationVariables
+>;
+export const MarkSingleNotificationAsReadDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "MarkSingleNotificationAsRead" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "MarkSingleNotificationInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "markSingleNotificationAsRead" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "success" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "modifiedCount" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  MarkSingleNotificationAsReadMutation,
+  MarkSingleNotificationAsReadMutationVariables
+>;
+export const MarkAllNotificationsAsReadDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "MarkAllNotificationsAsRead" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "markAllNotificationsAsRead" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "success" } },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "modifiedCount" },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  MarkAllNotificationsAsReadMutation,
+  MarkAllNotificationsAsReadMutationVariables
+>;
+export const OnMeetJoinableStatusChangedDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "subscription",
+      name: { kind: "Name", value: "OnMeetJoinableStatusChanged" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "tenantId" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "String" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "onMeetJoinableStatusChanged" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tenantId" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tenantId" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "tenantId" } },
+                { kind: "Field", name: { kind: "Name", value: "meetId" } },
+                { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  OnMeetJoinableStatusChangedSubscription,
+  OnMeetJoinableStatusChangedSubscriptionVariables
 >;
 export const GetAllMembersDocument = {
   kind: "Document",
@@ -42916,6 +43181,7 @@ export const UserMessagesDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -57327,6 +57593,7 @@ export const SpaceMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -58173,6 +58440,7 @@ export const SpaceMessageGlobalDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -58678,6 +58946,7 @@ export const OnSpaceMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -59189,6 +59458,7 @@ export const OnHubMessageDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -59723,6 +59993,7 @@ export const CreatePostDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },
@@ -60209,6 +60480,7 @@ export const EditPostDocument = {
               ],
             },
           },
+          { kind: "Field", name: { kind: "Name", value: "isJoinable" } },
         ],
       },
     },

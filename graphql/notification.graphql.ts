@@ -81,6 +81,7 @@ gql(`
     tag
     badge
     is_archived
+    isJoinable
     createdBy {
       userId
       displayName
@@ -110,6 +111,34 @@ export const MARK_NOTIFICATION_BELL_AS_READ = gql(`
     markNotificationBellAsRead(input: $input) {
       success
       modifiedCount
+    }
+  }
+`);
+
+export const MARK_SINGLE_NOTIFICATION_AS_READ = gql(`
+  mutation MarkSingleNotificationAsRead($input: MarkSingleNotificationInput!) {
+    markSingleNotificationAsRead(input: $input) {
+      success
+      modifiedCount
+    }
+  }
+`);
+
+export const MARK_ALL_NOTIFICATIONS_AS_READ = gql(`
+  mutation MarkAllNotificationsAsRead {
+    markAllNotificationsAsRead {
+      success
+      modifiedCount
+    }
+  }
+`);
+
+export const ON_MEET_JOINABLE_STATUS_CHANGED = gql(`
+  subscription OnMeetJoinableStatusChanged($tenantId: String!) {
+    onMeetJoinableStatusChanged(tenantId: $tenantId) {
+      tenantId
+      meetId
+      isJoinable
     }
   }
 `);

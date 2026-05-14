@@ -262,7 +262,7 @@ const NotificationContent = ({
                 const isMeetingReminder = tag.startsWith("meeting-reminder-");
                 const isRecordingReady = tag.startsWith("recording-ready-");
 
-                const action = isMeetingReminder && actionUrl ? (
+                const action = isMeetingReminder && actionUrl && notification.isJoinable === true ? (
                   <a
                     href={actionUrl}
                     className={styles.actionLink}

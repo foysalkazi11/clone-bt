@@ -36,4 +36,5 @@ export interface INotification {
   is_archived?: boolean;
   createdBy?: NotificationBellCreatedBy;
   userList?: NotificationBellUserListEntry[];
+  isJoinable?: boolean | null;
 }
