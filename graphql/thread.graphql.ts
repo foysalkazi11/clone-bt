@@ -393,5 +393,6 @@ gql(`
           time
           durationUnit
         }
+      isJoinable
   }
 `);

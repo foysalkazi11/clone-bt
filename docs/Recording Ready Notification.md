@@ -1,76 +1,78 @@
 # Recording Ready Notification — Frontend Handoff
 
-## What changed on the backend
+## What was added
 
-A new GraphQL mutation was added:
+A dedicated HTTP endpoint that the meeting service calls after a recording finishes processing. The frontend does **not** call anything — it only needs to **receive and display** the resulting notification.
 
-```graphql
-mutation sendRecordingReadyNotification(input: SendRecordingReadyInput!): Boolean!
+---
 
-input SendRecordingReadyInput {
-  tenant: String!
-  meetupId: String!
-  userId: String!
-  title: String!
-  downloadUrl: String!
+## How the notification reaches the frontend
+
+```
+Meeting service
+  → POST /recording-ready  (MeetingReminderEndpoint Lambda — HTTP, no AppSync)
+    → backend fires EventBridge event
+      → NotificationEventProcessor Lambda runs
+
+          Path A — Pusher configured (real-time)
+            → triggers event "notification" on Pusher channel "user-{userId}"
+            → frontend receives it instantly via Pusher subscription
+
+          Path B — Pusher not configured (fallback)
+            → POST /api/v1/push-notification  (browser push via service worker)
+
+          Always (both paths)
+            → POST /api/v1/notifications  (persists to the bell feed)
+```
+
+**There is no AppSync subscription for this.** Do not wait for a WebSocket event — it will never come.
+
+---
+
+## Real-time: Pusher (Path A)
+
+If the app uses Pusher, the notification arrives on this channel/event:
+
+| | Value |
+|---|---|
+| Channel | `user-{userId}` (the logged-in user's ID) |
+| Event | `notification` |
+
+The payload is the same shape as all other Pusher notification payloads. Identify a recording-ready notification by checking:
+
+```ts
+payload.tag?.startsWith('recording-ready-')
+// or
+payload.metadata?.meetStatus === 'ENDED'
+```
+
+Full payload shape:
+
+```ts
+{
+  type: 'Meeting',
+  subtype: 'Notification',
+  title: 'Recording ready: <meeting title>',
+  message: 'Your recording of "<meeting title>" is ready.',
+  link: '<direct download URL>',
+  tag: 'recording-ready-<meetupId>',
+  metadata: {
+    meetId: '<meetupId>',
+    meetStatus: 'ENDED',
+    meetupType: 'MEETING',
+  },
+  read_status: false,
+  _id: '<bell entry ID>',   // use this to mark as read later
 }
 ```
 
-The AV backend calls this after a recording finishes. It creates a `NotificationBell` entry for the user and fires an EventBridge event for push delivery.
-
-**No new GraphQL types were added.** The notification lands in the existing `listNotificationBell` feed using the existing `NotificationBellItem` type.
+When this arrives, show a toast / in-app alert with a download button pointing to `payload.link`.
 
 ---
 
-## How to identify a recording-ready notification
+## Bell feed: listNotificationBell (both paths)
 
-When reading items from `listNotificationBell`, check:
-
-```ts
-item.type === 'Meeting' && item.tag?.startsWith('recording-ready-')
-```
-
-| Field | Value |
-|---|---|
-| `type` | `"Meeting"` |
-| `subtype` | `"Notification"` |
-| `tag` | `"recording-ready-{meetupId}"` |
-| `link` | Direct R2 download URL |
-| `metadata.meetId` | The meetup ID |
-| `metadata.meetStatus` | `"ENDED"` |
-| `metadata.meetupType` | `"MEETING"` |
-
-> `metadata` is `AWSJSON` — parse it with `JSON.parse(item.metadata)` before reading fields.
-
----
-
-## What to render
-
-In the notification bell / feed, when the tag matches `recording-ready-*`, render a download action instead of a navigation link:
-
-```tsx
-{item.tag?.startsWith('recording-ready-') && item.link ? (
-  <a href={item.link} download target="_blank" rel="noreferrer">
-    Download recording
-  </a>
-) : (
-  // existing navigation handling
-)}
-```
-
-The `title` will be `"Recording ready: {meeting title}"` and `message` will be `"Your recording of "{title}" is ready."` — display them as-is.
-
----
-
-## No subscription needed
-
-There is no new AppSync subscription for this notification. The frontend receives it through the existing notification bell poll / `listNotificationBell` query. If real-time delivery is needed in future, a new `@aws_subscribe` subscription would need to be added on both sides.
-
----
-
-## GraphQL query — no changes needed
-
-The existing `listNotificationBell` query already returns all required fields:
+The notification is always persisted to the bell feed — no query changes needed. The existing `listNotificationBell` query already returns all required fields:
 
 ```graphql
 query ListNotificationBell($input: NotificationBellListInput) {
@@ -81,14 +83,73 @@ query ListNotificationBell($input: NotificationBellListInput) {
       subtype
       title
       message
-      link      # <-- download URL is here
-      tag       # <-- use this to detect recording-ready
-      metadata  # <-- AWSJSON: { meetId, meetStatus, meetupType }
+      link        # the download URL
+      tag         # "recording-ready-{meetupId}" — use this to detect
+      metadata    # AWSJSON — parse before reading: { meetId, meetStatus, meetupType }
       read_status
       timestamp
       createdBy { userId displayName image }
     }
     nextToken
   }
+}
+```
+
+> `metadata` is `AWSJSON` — always parse it: `const meta = JSON.parse(item.metadata)` before accessing `meta.meetId` etc.
+
+---
+
+## How to detect a recording-ready item
+
+```ts
+const isRecordingReady = (item: NotificationBellItem) =>
+  item.tag?.startsWith('recording-ready-');
+```
+
+| Field | Value |
+|---|---|
+| `type` | `"Meeting"` |
+| `subtype` | `"Notification"` |
+| `tag` | `"recording-ready-{meetupId}"` |
+| `link` | Direct download URL |
+| `metadata.meetId` | The meetup ID |
+| `metadata.meetStatus` | `"ENDED"` |
+| `metadata.meetupType` | `"MEETING"` |
+
+---
+
+## What to render
+
+In the bell list, render a download link instead of a navigation link when the tag matches:
+
+```tsx
+{isRecordingReady(item) && item.link ? (
+  <a href={item.link} download target="_blank" rel="noreferrer">
+    Download recording
+  </a>
+) : (
+  // existing navigation handling
+)}
+```
+
+`title` is always `"Recording ready: {meeting title}"` and `message` is always `"Your recording of "{title}" is ready."` — display them as-is.
+
+---
+
+## Meeting service HTTP call (reference only)
+
+The meeting service POSTs to this endpoint — the frontend never calls it:
+
+```
+POST <MEETING_REMINDER_ENDPOINT_URL>recording-ready
+Content-Type: application/json
+X-Api-Key: <MEETING_REMINDER_API_KEY>   (if configured)
+
+{
+  "tenant": "<tenantId>",
+  "meetupId": "<meetupId>",
+  "userId": "<userId of the recorder>",
+  "title": "<meeting title>",
+  "downloadUrl": "<recording download URL>"
 }
 ```
