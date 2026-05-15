@@ -10,6 +10,7 @@ interface NavigationSectionProps {
   children: React.ReactNode;
   className?: string;
   showTitle?: boolean;
+  action?: React.ReactNode;
 }
 
 const NavigationSection: React.FC<NavigationSectionProps> = ({
@@ -19,12 +20,16 @@ const NavigationSection: React.FC<NavigationSectionProps> = ({
   children,
   className = "",
   showTitle = true,
+  action,
 }) => {
   return (
     <div className={`${styles.navigationSection} ${className}`}>
       {showTitle && (
         <h3 className={styles.navigationSection__title}>
-          {title} <Icon icon={icon} color={iconColor} />
+          <span>
+            {title} <Icon icon={icon} color={iconColor} />
+          </span>
+          {action && <span>{action}</span>}
         </h3>
       )}
       {children}

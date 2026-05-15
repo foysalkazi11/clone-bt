@@ -228,13 +228,18 @@ const NotificationContent = ({
             <option value="unread">Unread</option>
             <option value="read">Read</option>
           </select>
-          <Menu items={menuItems}>
-            <IconButton icon={faEllipsisV} />
-          </Menu>
         </div>
       )}
 
-      <NavigationSection title="Today" icon={faBell}>
+      <NavigationSection
+        title="Today"
+        icon={faBell}
+        action={
+          <Menu items={menuItems}>
+            <IconButton icon={faEllipsisV} />
+          </Menu>
+        }
+      >
         <NavigationList>
           {filteredNotifications.length > 0 ? (
             <>
@@ -291,6 +296,7 @@ const NotificationContent = ({
                   </a>
                 ) : undefined;
 
+                const isUnread = notification?.read_status !== true;
                 return (
                   <li key={key}>
                     <NotificationNavigationItem
@@ -301,8 +307,13 @@ const NotificationContent = ({
                         "Please Check Bigtopa for more details"
                       }
                       time={time}
-                      isUnread={notification?.read_status !== true}
+                      isUnread={isUnread}
                       action={action}
+                      onMarkRead={
+                        isUnread && id
+                          ? () => { void markBellAsRead(id); }
+                          : undefined
+                      }
                       onClick={() => {
                         void (async () => {
                           if (id) await markBellAsRead(id);
