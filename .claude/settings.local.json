@@ -199,7 +199,9 @@
       "Bash(grep -l \"NotificationsContext\\\\|useNotifications\" \"h:\\\\\\\\git repo\\\\\\\\Gabriel repo\\\\\\\\blending-space\\\\\\\\partials\"/**/*.tsx)",
       "Bash(grep -r \"useNotifications\\(\\)\" \"h:\\\\\\\\git repo\\\\\\\\Gabriel repo\\\\\\\\blending-space\" --include=\"*.tsx\" --include=\"*.ts\")",
       "Bash(yarn tsc *)",
-      "Bash(grep -v \"^$\")"
+      "Bash(grep -v \"^$\")",
+      "Bash(Get-ChildItem -Path \"h:\\\\git repo\\\\Gabriel repo\\\\blending-space\" -Recurse -Directory)",
+      "Bash(Select-Object -ExpandProperty FullName)"
     ],
     "additionalDirectories": [
       "C:\\Users\\gsbra\\Documents\\Apps\\bigtopa-frontend-app\\app\\[tenant]\\[space]\\[room]\\settings\\(space)\\shop",

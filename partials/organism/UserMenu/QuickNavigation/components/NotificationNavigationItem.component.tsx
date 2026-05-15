@@ -2,6 +2,7 @@ import React from "react";
 import Icon from "@atomic/atoms/Icon/Icon.component";
 import styles from "../QuickNavigation.module.scss";
 import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { faCheck } from "@fortawesome/pro-solid-svg-icons";
 import getDateAgo from "utils/date/getDateAgo";
 
 interface NotificationNavigationItemProps {
@@ -11,6 +12,7 @@ interface NotificationNavigationItemProps {
   time: Date;
   isUnread?: boolean;
   onClick?: () => void;
+  onMarkRead?: () => void;
   className?: string;
   action?: React.ReactNode;
 }
@@ -22,6 +24,7 @@ const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
   time,
   isUnread = false,
   onClick,
+  onMarkRead,
   className = "",
   action,
 }) => {
@@ -46,6 +49,19 @@ const NotificationNavigationItem: React.FC<NotificationNavigationItemProps> = ({
       </div>
 
       {isUnread && <div className={styles.notificationItem__indicator} />}
+
+      {isUnread && onMarkRead && (
+        <button
+          className={styles.notificationItem__markRead}
+          aria-label="Mark as read"
+          onClick={(e) => {
+            e.stopPropagation();
+            onMarkRead();
+          }}
+        >
+          <Icon icon={faCheck} size={10} color="inherit" />
+        </button>
+      )}
     </div>
   );
 };
