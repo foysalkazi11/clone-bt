@@ -57,6 +57,8 @@ import { useLogger } from "@av-meetup-react/hooks/useLogger";
 import { useMeetupContext } from "../../../../../../../../../context/Meetup.context";
 import { useRecordingContext } from "./recording/RecordingProvider.component";
 import Spinner from "@atomic/atoms/Spinner/Spinner.component";
+import notification from "library/notification";
+import { useUser } from "context/Auth.context";
 
 const toolBoxMenus: {
   name: string;
@@ -116,15 +118,30 @@ const Toolbar = () => {
   const { modalState, setIsOpenModal, openRecordingSetup, showStopConfirmation } =
     useRecordingContext();
   const [leaveMeetupLoading, setLeaveMeetupLoading] = useState(false);
+  const { id: userId } = useUser();
 
   // logger.log("state in toolbarPosition", state);
 
   const leaveMeetup = React.useCallback(async () => {
+    const meetupId = meetup as string;
+    if (!meetupId) {
+      notification("error", "No meetup found !!!");
+      return;
+    }
+    if (!service) {
+      notification("error", "Service not found !!!");
+      return;
+    }
     try {
       setLeaveMeetupLoading(true);
       // await handleLeaveMeetup();
-      await service?.kickTheMeetupParticipant(meetup as string);
-      setLeaveMeetupLoading(false);
+      const ok = await service.kickTheMeetupParticipant({
+        meetupId,
+        ...(userId ? { userId } : {}),
+      });
+      if (!ok) {
+        notification("error", "Failed to leave the meetup !!!");
+      }
       updateUserMeetupStatus({
         isPreviewed: false,
         isJoined: false,
@@ -133,12 +150,11 @@ const Toolbar = () => {
       handleRedirect();
     } catch (error) {
       console.error(error);
-      setLeaveMeetupLoading(false);
       handleRedirect();
     } finally {
       setLeaveMeetupLoading(false);
     }
-  }, [service, meetup, handleRedirect]);
+  }, [service, meetup, userId, handleRedirect, updateUserMeetupStatus]);
 
   const leaveMeetupForAll = React.useCallback(async () => {
     try {

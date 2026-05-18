@@ -30,6 +30,7 @@ import { meetIcon } from "utils/meetup/meetupFilter";
 import useJoinMeetup from "app/[tenant]/[space]/[room]/@center/meetups/[meetup]/[...catchAll]/partials/hooks/useJoinMeetup";
 import notification from "library/notification";
 import { useMeetupContext } from "context/Meetup.context";
+import { useUser } from "context/Auth.context";
 
 // Import reusable navigation components
 import {
@@ -115,6 +116,7 @@ const QuickNavigationContent = ({
   const router = useRouter();
 
   const { switchingMeetup } = useMeetupContext();
+  const { id: userId } = useUser();
   const [currentJoinMeetup, setCurrentJoinMeetup] = useState<string>("");
   const [getMyActiveMeetupsLoading, setGetMyActiveMeetupsLoading] =
     useState(false);
@@ -147,9 +149,14 @@ const QuickNavigationContent = ({
       if (!service) return notification("error", "Service not found !!!");
       setCurrentJoinMeetup(meetupId);
       try {
-        const response = await service?.kickTheMeetupParticipant(meetupId);
-        console.log({ response });
+        const ok = await service.kickTheMeetupParticipant({
+          meetupId,
+          ...(userId ? { userId } : {}),
+        });
         setCurrentJoinMeetup("");
+        if (!ok) {
+          return notification("error", "Failed to leave the meetup !!!");
+        }
         notification("success", "Left the meetup successfully !!!");
         if (state.meetupId === meetupId) {
           handleRedirect();
@@ -160,7 +167,7 @@ const QuickNavigationContent = ({
         notification("error", "Failed to leave the meetup !!!");
       }
     },
-    [service],
+    [service, userId, state.meetupId, handleRedirect],
   );
 
   const handleGetMyActiveMeetups = useCallback(async () => {

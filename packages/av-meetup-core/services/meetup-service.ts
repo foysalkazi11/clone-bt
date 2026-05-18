@@ -23,6 +23,7 @@ import {
   GetGuestMeetupInput,
   GuestRequestActionTypes,
   KickParticipantInput,
+  KickTheParticipantInput,
   MeetupUpdateInput,
   NextUpcomingMeetingScheduleInput,
   ParticipantInput,
@@ -1376,16 +1377,23 @@ export class MeetupService {
       throw new ApolloError(error as ApolloError);
     }
   }
-  async kickTheMeetupParticipant(meetupId: string): Promise<string> {
+  async kickTheMeetupParticipant(
+    data: KickTheParticipantInput,
+  ): Promise<boolean> {
     try {
       const response = await this.client.mutate<
         KickTheMeetupParticipantResponse,
         KickTheMeetupParticipantVariables
       >({
         mutation: KICK_THE_MEETUP_PARTICIPANT,
-        variables: { meetupId },
+        variables: {
+          data:
+            data.userId !== undefined && data.userId !== ""
+              ? { meetupId: data.meetupId, userId: data.userId }
+              : { meetupId: data.meetupId },
+        },
       });
-      return response.data?.kickTheParticipant ?? "";
+      return response.data?.kickTheParticipant === true;
     } catch (error) {
       throw new ApolloError(error as ApolloError);
     }
