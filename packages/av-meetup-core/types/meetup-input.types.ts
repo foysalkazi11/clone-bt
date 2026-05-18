@@ -184,6 +184,11 @@ export interface KickParticipantInput {
   identity: string;
 }
 
+export interface KickTheParticipantInput {
+  meetupId: string;
+  userId?: string;
+}
+
 export interface GetGuestMeetupInput {
   id: string;
   passcode: string;
