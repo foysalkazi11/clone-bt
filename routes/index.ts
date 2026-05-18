@@ -62,6 +62,7 @@ const routes = Object.freeze({
       users: "settings/users",
       invited: "settings/invited",
       blogs: "settings/blogs",
+      featuredCards: "settings/featured-cards",
     },
     community: {
       profile: "settings/space-profile",

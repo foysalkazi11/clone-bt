@@ -39,4 +39,130 @@
     text-transform: uppercase;
     color: var(--text-muted, #aaa);
   }
+
+  // ── Panel block header ──────────────────────────────────────────────────────
+
+  &__panelHeader {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  &__panelTitle {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted, #888);
+  }
+
+  &__panelLoading {
+    padding: 12px 10px;
+    font-size: 0.75rem;
+    color: var(--text-muted, #aaa);
+  }
+}
+
+// ── Channel list ───────────────────────────────────────────────────────────────
+
+.channelList {
+  list-style: none;
+  padding: 4px 0;
+  margin: 0;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+    color: var(--text-muted, #888);
+    transition: background 0.12s, color 0.12s;
+
+    &:hover {
+      background: var(--hover, #f5f5f5);
+      color: var(--text, #333);
+    }
+
+    &--active {
+      background: var(--hover, #f5f5f5);
+      color: var(--primary, #fe5d1f);
+    }
+  }
+
+  &__hash {
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  &__name {
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__empty {
+    padding: 10px;
+    font-size: 0.75rem;
+    color: var(--text-muted, #aaa);
+  }
+}
+
+// ── Member list ────────────────────────────────────────────────────────────────
+
+.memberList {
+  list-style: none;
+  padding: 4px 0;
+  margin: 0;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    transition: background 0.12s;
+
+    &:hover {
+      background: var(--hover, #f5f5f5);
+    }
+  }
+
+  &__avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  &__avatarFallback {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--primary, #fe5d1f);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__name {
+    font-size: 0.8rem;
+    color: var(--text, #333);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__empty {
+    padding: 10px;
+    font-size: 0.75rem;
+    color: var(--text-muted, #aaa);
+  }
 }

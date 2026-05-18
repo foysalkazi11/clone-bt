@@ -70,6 +70,8 @@ const SpaceThread = ({
       ?.toUpperCase() as HubMessageFilterTypeEnum) ??
     HubMessageFilterTypeEnum.All;
 
+  const channelId = searchParams.get(SearchParams.CHANNEL_ID) ?? undefined;
+
   const { id, space, isHome } = useSpace();
   const {
     roomSlug,
@@ -101,7 +103,8 @@ const SpaceThread = ({
     messageId: messagePointer,
     receiver: memberName !== "" ? profile : "",
     hubMessageFilterType,
-  };
+    channelId,
+  } as Parameters<typeof useSpaceMessage>[0];
 
   const { data, loading, fetchMore, subscribeToMore, client } = useSpaceMessage(
     variables,

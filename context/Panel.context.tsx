@@ -75,8 +75,13 @@ const PanelProvider = (prop: PropsWithChildren) => {
   const pathname = usePathname();
   const router = useRouter();
 
-  // First-daily-visit: auto-land on Hub.
-  // defaultCenterPanel wired here once yarn compile includes the field in the query.
+  // Read admin setting — defaults to "hub" when absent
+  const defaultCenterPanel = (
+    (space.hubSettingInfo?.settings as Record<string, unknown> | undefined)
+      ?.defaultCenterPanel as string | undefined
+  ) ?? 'hub';
+
+  // First-daily-visit: auto-land on the admin-configured default panel.
   useEffect(() => {
     if (!tenant || !spaceSlug || !room || meetup || breakoutRoom) return;
     const today = new Date().toDateString();
@@ -85,9 +90,12 @@ const PanelProvider = (prop: PropsWithChildren) => {
       : null;
     if (lastDate !== today) {
       localStorage.setItem(LAST_HUB_DATE_KEY, today);
-      const hubPath = `/${tenant}/${spaceSlug}/${room}/${routes.library.hub}`;
-      if (!pathname.endsWith(`/${routes.library.hub}`)) {
-        router.replace(hubPath);
+      const targetPage = defaultCenterPanel === 'stream'
+        ? routes.library.stream
+        : routes.library.hub;
+      const targetPath = `/${tenant}/${spaceSlug}/${room}/${targetPage}`;
+      if (!pathname.endsWith(`/${targetPage}`)) {
+        router.replace(targetPath);
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

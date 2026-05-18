@@ -86,6 +86,8 @@ export interface PostProps extends Message {
   onReact?: (id: string, emoji: Partial<EmojiClickData>) => void;
   /** Suppress avatar + name header for same-sender stacked messages */
   hideHeader?: boolean;
+  /** Render as DM bubble layout (left/right, self vs other) */
+  isDm?: boolean;
 }
 
 const Post = (props: PostProps) => {
@@ -96,6 +98,7 @@ const Post = (props: PostProps) => {
     postRef,
     hasActions = true,
     hideHeader = false,
+    isDm = false,
     onModal = () => {},
     onReply,
     onShowOptions,
@@ -129,6 +132,7 @@ const Post = (props: PostProps) => {
 
   const { profile, tenant: tenantSlug, space: spaceSlug, room: roomSlug } = useParams<MessageParams>();
   const { id: userId } = useUser();
+  const isSelf = isDm && userInfo?._id === userId;
   const { id: tenant } = useTenant();
   const status = useGetUserOnlineStatue();
   const { navigate, openPanel, openShop } = usePanel();
@@ -179,7 +183,11 @@ const Post = (props: PostProps) => {
   return (
     <article
       ref={postRef}
-      className={`${styles.post}${hideHeader ? ` ${styles["post--stacked"]}` : ""}`}
+      className={[
+        styles.post,
+        hideHeader ? styles["post--stacked"] : "",
+        isSelf ? styles["post--dm-self"] : isDm ? styles["post--dm-other"] : "",
+      ].filter(Boolean).join(" ")}
       style={
         isReply ? { padding: "0.6250rem 1.2500rem 0.6250rem 5.0000rem" } : {}
       }
@@ -187,7 +195,7 @@ const Post = (props: PostProps) => {
     >
       {hideHeader ? (
         <div className={styles.post__stack_time}>{format(date, "h:mm")}</div>
-      ) : (
+      ) : isSelf ? null : (
         <button onClick={() => navigate("right", participantURL)}>
           <TippyTooltip
             content={<UserPopupMenu userInfo={userInfo} />}
@@ -298,7 +306,10 @@ const Post = (props: PostProps) => {
             )}
           </header>}
           <p
-            className={styles.post__message}
+            className={[
+              styles.post__message,
+              isDm ? styles["post__message--bubble"] : "",
+            ].filter(Boolean).join(" ")}
             dangerouslySetInnerHTML={{ __html: output }}
           />
 

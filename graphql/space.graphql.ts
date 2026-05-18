@@ -50,6 +50,7 @@ export const GET_SPACE_BY_ID = gql(`
       hubSettingInfo {
         settings {
           spaceAccess
+          defaultCenterPanel
           profileVisibility {
             directMessage
             directMeet
@@ -84,6 +85,7 @@ export const GET_A_SPACE_GLOBAL = gql(`
       hubSettingInfo {
         settings {
           spaceAccess
+          defaultCenterPanel
           profileVisibility {
             directMessage
             directMeet

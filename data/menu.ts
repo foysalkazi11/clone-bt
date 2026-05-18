@@ -30,6 +30,7 @@ import {
   faImages as faImagesLight,
   faClipboardCheck as faClipboardCheckLight,
   faBagShopping as faBagShoppingLight,
+  faStar as faStarLight,
 } from "@fortawesome/pro-light-svg-icons";
 import {
   faCameraWeb,
@@ -59,6 +60,7 @@ import {
   faClipboardCheck,
   faDoorOpen,
   faBagShopping,
+  faStar,
 } from "@fortawesome/pro-solid-svg-icons";
 import { SpaceType } from "@type/graphql";
 import routes from "routes";
@@ -228,6 +230,12 @@ const COMMON_SPACE_DETAILS_SETTINGS_MENU = [
     title: "Market",
     icon: faMegaphoneLight,
     iconSolid: faMegaphone,
+  },
+  {
+    link: routes.settings.space.featuredCards,
+    title: "Featured Cards",
+    icon: faStarLight,
+    iconSolid: faStar,
   },
   // {
   //   link: routes.settings.community.streams,

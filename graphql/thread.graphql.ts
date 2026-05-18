@@ -17,6 +17,7 @@ export const GET_SPACE_MESSAGES = gql(`
     $getPastMeetUp: Boolean
     $meetFilter: MeetFilterInput
     $hubMessageFilterType: HubMessageFilterTypeEnum
+    $channelId: ID
   ) {
     listMessagesForSpace(
       input: {
@@ -36,6 +37,7 @@ export const GET_SPACE_MESSAGES = gql(`
         getPastMeetUp: $getPastMeetUp
         meetFilter: $meetFilter
         hubMessageFilterType: $hubMessageFilterType
+        channelId: $channelId
       }
     ) {
       nextToken

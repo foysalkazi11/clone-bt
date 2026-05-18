@@ -20,6 +20,7 @@ import { CartProvider } from "context/Cart.context";
 import { CampaignLanding } from "partials/pages/shop/CampaignLanding.component";
 import { ShopStorefront } from "partials/pages/shop/ShopStorefront.component";
 import { useTenant } from "context/Tenant.context";
+import HubRightPanel from "partials/pages/hub/HubRightPanel";
 
 import styles from "./wrapper.module.scss";
 import { useMeetupContext } from "context/Meetup.context";
@@ -59,6 +60,7 @@ const StreamLayout = ({ children }: any) => {
   const router = useRouter();
   const pathname = usePathname();
   const isSettings = pathname.includes("/settings");
+  const isHub = params?.room === routes.library.hub;
   const meetupActions = useMeetupActions();
   const isTablet = useMediaQuery("lg");
   const isMobile = useMediaQuery("md");
@@ -91,22 +93,28 @@ const StreamLayout = ({ children }: any) => {
     ? { icon: faBagShoppingLight, iconSolid: faBagShopping }
     : getIcon(pathname, params, spaceType);
 
+  const panelChildren = shopCampaignId ? (
+    <CartProvider>
+      <CampaignLanding
+        campaignId={shopCampaignId}
+        tenant={tenantSlug}
+        sourceType="stream"
+        onBack={() => openShop()}
+      />
+    </CartProvider>
+  ) : shopStorefrontOpen ? (
+    <CartProvider>
+      <ShopStorefront params={params as { tenant: string; space: string; room: string }} />
+    </CartProvider>
+  ) : isHub ? (
+    <HubRightPanel />
+  ) : (
+    children
+  );
+
   const content = (
     <div className={styles.rightPanel} {...rightPanel}>
-      {shopCampaignId ? (
-        <CartProvider>
-          <CampaignLanding
-            campaignId={shopCampaignId}
-            tenant={tenantSlug}
-            sourceType="stream"
-            onBack={() => openShop()}
-          />
-        </CartProvider>
-      ) : shopStorefrontOpen ? (
-        <CartProvider>
-          <ShopStorefront params={params as { tenant: string; space: string; room: string }} />
-        </CartProvider>
-      ) : children}
+      {panelChildren}
     </div>
   );
 
@@ -116,13 +124,14 @@ const StreamLayout = ({ children }: any) => {
 
   return (
     <Panel
-      width={right ? "33%" : "0%"}
+      width={isHub || right ? "33%" : "0%"}
       icon={iconResult?.icon}
       iconSolid={iconResult?.iconSolid}
       always={!params.project}
       direction="right"
-      open={right}
-      onToggle={togglePanel}
+      open={isHub || right}
+      showFloatButton={!isHub}
+      onToggle={isHub ? undefined : togglePanel}
     >
       {content}
     </Panel>

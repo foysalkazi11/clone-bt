@@ -33,6 +33,8 @@ export interface StreamsProps extends PostProps {
   onViewReply?: (id: string) => void;
   /** message view from client or admin */
   viewFrom?: MessageViewFrom;
+  /** Render messages as DM bubbles (left/right, self vs other) */
+  isDm?: boolean;
 }
 
 const STACKING_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
@@ -46,6 +48,7 @@ export const Streams = (props: StreamsProps) => {
     onReplies,
     onViewReply,
     viewFrom = "client",
+    isDm = false,
     ...methods
   } = props;
 
@@ -143,6 +146,7 @@ export const Streams = (props: StreamsProps) => {
               {...stream}
               {...methods}
               hideHeader={isStacked}
+              isDm={isDm}
               onReply={() => onReplies({ parent: stream, sibling: null })}
             />
           )}
@@ -175,6 +179,7 @@ export const Streams = (props: StreamsProps) => {
                   isReply
                   {...reply}
                   {...methods}
+                  isDm={isDm}
                   onReply={() => onReplies({ parent: stream, sibling: reply })}
                 />
               </div>

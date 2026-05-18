@@ -1,0 +1,42 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 1rem;
+  background: var(--background-light);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted, #888);
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.link {
+  color: var(--primary, #fe5d1f);
+  font-weight: 500;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 0.75;
+  }
+}
+
+.separator {
+  color: var(--text-muted, #bbb);
+  user-select: none;
+  font-size: 0.65rem;
+}
+
+.current {
+  font-weight: 500;
+  color: var(--foreground-dark, #222);
+}

@@ -6,7 +6,9 @@ import { useRoom } from 'context/Room.context';
 import { useUserRoleAccess } from 'context/UserRoleAccess.context';
 import { RoleAccessEnum } from '@type/graphql';
 import HubCenterPanel from 'partials/pages/hub/HubCenterPanel';
+import HubFeedTabs from 'partials/pages/hub/partials/HubFeedTabs';
 import HubLayoutDialog from 'partials/pages/hub/partials/HubLayoutDialog';
+import HubLevelNav from 'partials/pages/hub/partials/HubLevelNav';
 
 const HubPage = (): React.ReactElement => {
   const { space } = useSpace();
@@ -46,6 +48,8 @@ const HubPage = (): React.ReactElement => {
         />
       )}
 
+      <HubLevelNav />
+      <HubFeedTabs />
       <HubCenterPanel setShowBanner={setShowBanner} />
 
       {isDialogOpen && (
