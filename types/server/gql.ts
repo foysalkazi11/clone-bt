@@ -179,7 +179,7 @@ type Documents = {
   "\n  mutation SetUserStatus($status: Boolean!) {\n    updateUserStatus(input: { online: $status }) {\n      userId\n    }\n  }\n": typeof types.SetUserStatusDocument;
   "\n  subscription OnUserActivity($tenantId: String!) {\n    onUpdateUserStatus(tenantId: $tenantId) {\n      userId\n      online\n      isInMeet\n    }\n  }\n": typeof types.OnUserActivityDocument;
   "\n  fragment NotificationBellItemFields on NotificationBellItem {\n    _id\n    type\n    subtype\n    title\n    message\n    timestamp\n    createdAt\n    priority\n    read_status\n    metadata\n    icon\n    link\n    tag\n    badge\n    is_archived\n    isJoinable\n    createdBy {\n      userId\n      displayName\n      image\n    }\n    userList {\n      userId\n      read_status\n      readAt\n    }\n  }\n": typeof types.NotificationBellItemFieldsFragmentDoc;
-  "\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n": typeof types.ListNotificationBellDocument;
+  "\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      unreadCount\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n": typeof types.ListNotificationBellDocument;
   "\n  mutation MarkNotificationBellAsRead($input: MarkNotificationBellAsReadInput!) {\n    markNotificationBellAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n": typeof types.MarkNotificationBellAsReadDocument;
   "\n  mutation MarkSingleNotificationAsRead($input: MarkSingleNotificationInput!) {\n    markSingleNotificationAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n": typeof types.MarkSingleNotificationAsReadDocument;
   "\n  mutation MarkAllNotificationsAsRead {\n    markAllNotificationsAsRead {\n      success\n      modifiedCount\n    }\n  }\n": typeof types.MarkAllNotificationsAsReadDocument;
@@ -695,7 +695,7 @@ const documents: Documents = {
     types.OnUserActivityDocument,
   "\n  fragment NotificationBellItemFields on NotificationBellItem {\n    _id\n    type\n    subtype\n    title\n    message\n    timestamp\n    createdAt\n    priority\n    read_status\n    metadata\n    icon\n    link\n    tag\n    badge\n    is_archived\n    isJoinable\n    createdBy {\n      userId\n      displayName\n      image\n    }\n    userList {\n      userId\n      read_status\n      readAt\n    }\n  }\n":
     types.NotificationBellItemFieldsFragmentDoc,
-  "\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n":
+  "\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      unreadCount\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n":
     types.ListNotificationBellDocument,
   "\n  mutation MarkNotificationBellAsRead($input: MarkNotificationBellAsReadInput!) {\n    markNotificationBellAsRead(input: $input) {\n      success\n      modifiedCount\n    }\n  }\n":
     types.MarkNotificationBellAsReadDocument,
@@ -2073,8 +2073,8 @@ export function gql(
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(
-  source: "\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n",
-): (typeof documents)["\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n"];
+  source: "\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      unreadCount\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n",
+): (typeof documents)["\n  query ListNotificationBell($input: NotificationBellListInput) {\n    listNotificationBell(input: $input) {\n      nextToken\n      unreadCount\n      items {\n        ...NotificationBellItemFields\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

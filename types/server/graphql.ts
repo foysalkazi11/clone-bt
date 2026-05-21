@@ -14565,6 +14565,7 @@ export type ListNotificationBellQuery = {
   listNotificationBell: {
     __typename?: "NotificationBellList";
     nextToken?: string | null;
+    unreadCount: number;
     items: Array<{
       __typename?: "NotificationBellItem";
       _id: string;
@@ -42290,6 +42291,7 @@ export const ListNotificationBellDocument = {
               kind: "SelectionSet",
               selections: [
                 { kind: "Field", name: { kind: "Name", value: "nextToken" } },
+                { kind: "Field", name: { kind: "Name", value: "unreadCount" } },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "items" },

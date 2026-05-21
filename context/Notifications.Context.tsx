@@ -59,7 +59,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
 
   const [notifications, setNotifications] = useState<INotification[]>([]);
   const [nextToken, setNextToken] = useState<string | null>(null);
-  const [fallbackUnreadBump, setFallbackUnreadBump] = useState(0);
+  const [bellUnreadCount, setBellUnreadCount] = useState(0);
 
   const { data, loading, networkStatus, fetchMore, refetch } = useQuery(
     LIST_NOTIFICATION_BELL,
@@ -72,7 +72,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
         if (!bell) return;
         setNotifications(mapBellItemsToNotifications(bell.items));
         setNextToken(normalizeBellNextToken(bell.nextToken));
-        setFallbackUnreadBump(0);
+        setBellUnreadCount(bell.unreadCount);
       },
     },
   );
@@ -86,15 +86,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
   const effectiveNext = nextFromData ?? nextToken;
   const hasMore = bellHasMoreNextPage(effectiveNext);
 
-  const unreadFromList = useMemo(
-    () => notifications.filter((n) => n.read_status !== true).length,
-    [notifications],
-  );
-
-  const newCount =
-    loading && notifications.length === 0
-      ? fallbackUnreadBump
-      : unreadFromList;
+  const newCount = bellUnreadCount;
 
   const handlePusherNotification = useCallback((payload: INotification) => {
     if (payload?.priority?.toLowerCase() === "high") {
@@ -113,7 +105,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
       );
     }
     setNotifications((prev) => mergeBellIntoList(prev, payload));
-    setFallbackUnreadBump((b) => b + 1);
+    setBellUnreadCount((c) => c + 1);
   }, []);
 
   usePusherNotificationChannel(handlePusherNotification);
@@ -134,7 +126,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
   });
 
   const newCountReset = useCallback(() => {
-    setFallbackUnreadBump(0);
+    // no-op: badge is server-seeded; refetchBell corrects any drift on bell open
   }, []);
 
   const refetchBell = useCallback(async () => {
@@ -146,8 +138,8 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
     if (bell) {
       setNotifications(mapBellItemsToNotifications(bell.items));
       setNextToken(normalizeBellNextToken(bell.nextToken));
+      setBellUnreadCount(bell.unreadCount);
     }
-    setFallbackUnreadBump(0);
   }, [canFetch, refetch]);
 
   const loadMore = useCallback(async () => {
@@ -163,6 +155,7 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
           ...prev,
           listNotificationBell: {
             ...fetchMoreResult.listNotificationBell,
+            unreadCount: prev.listNotificationBell.unreadCount,
             items: [
               ...prev.listNotificationBell.items,
               ...fetchMoreResult.listNotificationBell.items,
@@ -176,15 +169,25 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
   const markBellAsRead = useCallback(
     async (notificationId: string) => {
       if (!notificationId) return;
+
+      let wasUnread = false;
       setNotifications((prev) =>
-        prev.map((n) =>
-          n._id === notificationId ? { ...n, read_status: true } : n,
-        ),
+        prev.map((n) => {
+          if (n._id === notificationId) {
+            wasUnread = n.read_status !== true;
+            return { ...n, read_status: true };
+          }
+          return n;
+        }),
       );
+
       try {
-        await markSingleMutation({
+        const result = await markSingleMutation({
           variables: { input: { notificationId } },
         });
+        if (result.data?.markSingleNotificationAsRead?.success && wasUnread) {
+          setBellUnreadCount((c) => Math.max(0, c - 1));
+        }
       } catch {
         await refetchBell();
       }
@@ -195,7 +198,10 @@ const NotificationsProvider = ({ children }: { children: React.ReactNode }) => {
   const markAllBellAsRead = useCallback(async () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read_status: true })));
     try {
-      await markAllMutation();
+      const result = await markAllMutation();
+      if (result.data?.markAllNotificationsAsRead?.success) {
+        setBellUnreadCount(0);
+      }
       await refetchBell();
     } catch {
       await refetchBell();
