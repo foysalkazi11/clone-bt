@@ -99,6 +99,7 @@ export const LIST_NOTIFICATION_BELL = gql(`
   query ListNotificationBell($input: NotificationBellListInput) {
     listNotificationBell(input: $input) {
       nextToken
+      unreadCount
       items {
         ...NotificationBellItemFields
       }
