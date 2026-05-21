@@ -2903,6 +2903,7 @@ export type ImageWithHash = {
 export type Invite = {
   __typename?: "Invite";
   _id?: Maybe<Scalars["String"]["output"]>;
+  chatId?: Maybe<Scalars["String"]["output"]>;
   createdAt?: Maybe<Scalars["AWSDateTime"]["output"]>;
   createdBy?: Maybe<UserProfile>;
   email?: Maybe<Scalars["String"]["output"]>;
@@ -5122,6 +5123,7 @@ export type NotificationBellList = {
   __typename?: "NotificationBellList";
   items: Array<NotificationBellItem>;
   nextToken?: Maybe<Scalars["String"]["output"]>;
+  unreadCount: Scalars["Int"]["output"];
 };
 
 export type NotificationBellListInput = {
@@ -17474,6 +17476,7 @@ export type SpaceQuery = {
       settings: {
         __typename?: "HubSetting";
         spaceAccess: SpaceAccessEnum;
+        defaultCenterPanel?: string | null;
         profileVisibility: {
           __typename?: "ProfileVisibility";
           directMessage: boolean;
@@ -17531,6 +17534,7 @@ export type GetASpaceGlobalQuery = {
       settings: {
         __typename?: "HubSetting";
         spaceAccess: SpaceAccessEnum;
+        defaultCenterPanel?: string | null;
         profileVisibility: {
           __typename?: "ProfileVisibility";
           directMessage: boolean;
@@ -19289,6 +19293,7 @@ export type SpaceMessageQueryVariables = Exact<{
   getPastMeetUp?: InputMaybe<Scalars["Boolean"]["input"]>;
   meetFilter?: InputMaybe<MeetFilterInput>;
   hubMessageFilterType?: InputMaybe<HubMessageFilterTypeEnum>;
+  channelId?: InputMaybe<Scalars["ID"]["input"]>;
 }>;
 
 export type SpaceMessageQuery = {
@@ -51133,6 +51138,13 @@ export const SpaceDocument = {
                               kind: "Field",
                               name: {
                                 kind: "Name",
+                                value: "defaultCenterPanel",
+                              },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
                                 value: "profileVisibility",
                               },
                               selectionSet: {
@@ -51364,6 +51376,13 @@ export const GetASpaceGlobalDocument = {
                             {
                               kind: "Field",
                               name: { kind: "Name", value: "spaceAccess" },
+                            },
+                            {
+                              kind: "Field",
+                              name: {
+                                kind: "Name",
+                                value: "defaultCenterPanel",
+                              },
                             },
                             {
                               kind: "Field",
@@ -57229,6 +57248,14 @@ export const SpaceMessageDocument = {
             name: { kind: "Name", value: "HubMessageFilterTypeEnum" },
           },
         },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "channelId" },
+          },
+          type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+        },
       ],
       selectionSet: {
         kind: "SelectionSet",
@@ -57366,6 +57393,14 @@ export const SpaceMessageDocument = {
                       value: {
                         kind: "Variable",
                         name: { kind: "Name", value: "hubMessageFilterType" },
+                      },
+                    },
+                    {
+                      kind: "ObjectField",
+                      name: { kind: "Name", value: "channelId" },
+                      value: {
+                        kind: "Variable",
+                        name: { kind: "Name", value: "channelId" },
                       },
                     },
                   ],
