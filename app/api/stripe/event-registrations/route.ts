@@ -64,6 +64,9 @@ export async function GET(req: Request): Promise<NextResponse> {
 
       if (meta.type === "ticket") {
         // Parse individual attendee details if available
+        // Support both storage formats:
+        //   Legacy — single `attendees` key with a JSON array (may exceed 500-char Stripe limit)
+        //   Current — indexed `attendee_0`, `attendee_1`, … keys (one object per key)
         const attendeeDetails: Array<{
           firstName: string;
           lastName: string;
@@ -71,7 +74,13 @@ export async function GET(req: Request): Promise<NextResponse> {
           city?: string;
           relationship?: string;
           tshirtSize?: string;
-        }> = meta.attendees ? JSON.parse(meta.attendees) : [];
+        }> = meta.attendees
+          ? JSON.parse(meta.attendees)
+          : meta.attendeeCount
+            ? Array.from({ length: Number(meta.attendeeCount) }, (_, i) =>
+                meta[`attendee_${i}`] ? JSON.parse(meta[`attendee_${i}`]) : null,
+              ).filter(Boolean)
+            : [];
 
         const payerName = meta.attendeeName || "";
         const amountDollars = pi.amount / 100;
