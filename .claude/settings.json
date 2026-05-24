@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"require\\('@apollo/client'\\); console.log\\(process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT\\)\")",
+      "Bash(node -e \"const codes = require\\('c:/Users/gsbra/Documents/Apps/bigtopa-frontend-app/node_modules/@apollo/client/invariantErrorCodes.js'\\); console.log\\(codes[31] || codes['31']\\)\")",
+      "Bash(node -e \"const codes = require\\('c:/Users/gsbra/Documents/Apps/bigtopa-frontend-app/node_modules/@apollo/client/invariantErrorCodes.js'\\); console.log\\(JSON.stringify\\(Object.keys\\(codes\\).slice\\(0,50\\)\\)\\)\")",
+      "Bash(node -e \"const codes = require\\('c:/Users/gsbra/Documents/Apps/bigtopa-frontend-app/node_modules/@apollo/client/invariantErrorCodes.js'\\); const ec = codes.errorCodes; console.log\\(JSON.stringify\\(ec[31] || ec['31']\\)\\)\")",
+      "Bash(echo \"EXIT:$?\")",
+      "Read(//c/Users/gsbra/Documents/Apps/bigtopa-frontend-app/app/**)",
+      "PowerShell(Get-ChildItem \"c:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\bigtopa-frontend-app\\\\app\" -Recurse -File | Select-Object -ExpandProperty FullName | Where-Object { $_ -match \"center\" } | Sort-Object)",
+      "PowerShell(New-Item -ItemType Directory -Force -Path \"c:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\bigtopa-frontend-app\\\\partials\\\\pages\\\\hub\\\\partials\")",
+      "Read(//c/Users/gsbra/Documents/ShareX/Screenshots/2026-05/**)",
+      "Read(//c/Users/gsbra/ShareX/Screenshots/2026-05/**)",
+      "Read(//c/Users/gsbra/Documents/ShareX/Screenshots/**)",
+      "Read(//c/Users/gsbra/Documents/Apps/handoffs/**)",
+      "PowerShell(cmd /c dir \"C:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\handoffs\\\\\" /s /b)",
+      "PowerShell(cmd /c dir \"C:\\\\Users\\\\gsbra\\\\Documents\\\\ShareX\\\\Screenshots\\\\2026-05\\\\chrome_Uv6lCHr8mD.png\" 2>&1)",
+      "PowerShell(cmd /c dir \"C:\\\\Users\\\\gsbra\\\\Documents\\\\ShareX\\\\Screenshots\\\\2026-05\\\\chrome_EFjSBPPA54.png\" 2>&1)",
+      "PowerShell(cmd /c dir \"C:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\handoffs\\\\bigtopa\\\\\" /b)",
+      "Bash(git show *)",
+      "Bash(git ls-tree *)",
+      "Read(//c/Users/gsbra/Documents/Apps/doerfy/docs/knowledge/**)",
+      "Read(//c/Users/gsbra/Documents/Apps/doerfy/apps/web/src/**)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\bigtopa-frontend-app\\\\partials\\\\pages\\\\hub\\\\\" -File | Select-Object -ExpandProperty FullName)",
+      "Bash(Remove-Item \"c:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\bigtopa-frontend-app\\\\app\\\\[tenant]\\\\[space]\\\\[room]\\\\stream\\\\partials\\\\HubDashboard.component.tsx\")",
+      "PowerShell($path = \"c:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\bigtopa-frontend-app\\\\app\"; $items = Get-ChildItem -Path $path -Directory | Where-Object { $_.Name -match '\\\\[' }; $items | ForEach-Object { Get-ChildItem -Path $_.FullName -Depth 0 -Directory | Select-Object @{n='Parent';e={$_.Parent.Name}}, Name })",
+      "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\bigtopa-frontend-app\\\\app\\\\[tenant]\" -Recurse | Select-Object FullName | ForEach-Object { $_.FullName -replace [regex]::Escape\\(\"c:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\bigtopa-frontend-app\\\\\"\\), \"\" })",
+      "Bash(git -C \"c:/Users/gsbra/Documents/Apps/bigtopa-frontend-app\" diff --staged)",
+      "Bash(git -C \"c:/Users/gsbra/Documents/Apps/bigtopa-frontend-app\" status)",
+      "Bash(mkdir -p \"c:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\bigtopa-frontend-app\\\\app\\\\[tenant]\\\\[space]\\\\[room]\\\\settings\\\\\\(hub\\)\\\\featured-cards\" 2>/dev/null; mkdir -p \"c:\\\\Users\\\\gsbra\\\\Documents\\\\Apps\\\\bigtopa-frontend-app\\\\partials\\\\pages\\\\hub\\\\settings\" 2>/dev/null; echo \"done\")",
+      "Bash(git checkout *)",
+      "Bash(git add *)",
+      "Bash(git stash *)",
+      "Bash(git push *)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\gsbra\\Documents\\Apps\\bigtopa-frontend-app\\app\\[tenant]\\[space]\\[room]\\@center\\meetups\\[meetup]\\[...catchAll]\\partials\\recording",
+      "c:\\Users\\gsbra\\Documents\\Apps\\bigtopa-frontend-app\\app\\[tenant]\\[space]\\[room]\\@center\\(library)",
+      "c:\\Users\\gsbra\\Documents\\Apps\\bigtopa-frontend-app\\app\\[tenant]\\[space]\\[room]\\stream\\partials",
+      "c:\\Users\\gsbra\\Documents\\Apps\\bigtopa-frontend-app\\app\\[tenant]\\[space]\\[room]\\settings\\(hub)"
+    ]
+  }
+}
