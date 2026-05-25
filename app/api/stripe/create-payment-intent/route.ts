@@ -483,7 +483,15 @@ export async function POST(req: Request): Promise<NextResponse> {
     if (ticketTierId) metadata.ticketTierId = ticketTierId;
     if (donorMessage) metadata.donorMessage = donorMessage;
     if (selections) metadata.selections = JSON.stringify(selections);
-    if (attendees) metadata.attendees = JSON.stringify(attendees);
+    // Store each attendee as its own metadata key (attendee_0, attendee_1, …).
+    // Stripe caps each metadata value at 500 chars; a single serialised array
+    // easily exceeds this with 4+ attendees. Per-attendee keys stay ~100–150 chars.
+    if (attendees && attendees.length > 0) {
+      metadata.attendeeCount = String(attendees.length);
+      attendees.forEach((a, i) => {
+        metadata[`attendee_${i}`] = JSON.stringify(a);
+      });
+    }
 
     // Build PaymentIntent params — Connect mode if tenant has a connected account
     const params: Stripe.PaymentIntentCreateParams = {
