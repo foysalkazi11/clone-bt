@@ -158,7 +158,7 @@ export const GET_SPACE_MESSAGES_GLOBAL = gql(`
 export const SUBSCRIBE_SPACE_MESSAGE = gql(`
   subscription OnSpaceMessage($space: String, $tenantId: String!) {
     onCreateMessageBySpaceId(space: $space, tenantId: $tenantId) {
-      ...Message
+      ...SubscriptionMessage
     }
   }
 `);
@@ -166,7 +166,15 @@ export const SUBSCRIBE_SPACE_MESSAGE = gql(`
 export const SUBSCRIBE_HUB_MESSAGE = gql(`
   subscription OnHubMessage($chatId: String!, $tenantId: String!) {
     onCreateHomeMessage(chatId: $chatId, tenantId: $tenantId) {
-      ...Message
+      ...SubscriptionMessage
+    }
+  }
+`);
+
+export const SUBSCRIBE_ROOM_MESSAGE = gql(`
+  subscription OnRoomMessage($space: String!, $room: String!) {
+    onCreateMessageByRoom(space: $space, room: $room) {
+      ...SubscriptionMessage
     }
   }
 `);
@@ -256,6 +264,62 @@ export const SEARCH_MESSAGE = gql(`
 `);
 
 gql(`
+  fragment SubscriptionMessage on Message {
+    _id
+    space
+    content
+    plainContent
+    createdAt
+    mediaId
+    blogId
+    senderId
+    chatId
+    isPrivate
+    messageAsAdmin
+    privateMessageReceivers {
+      _id
+    }
+    senderInfo {
+      _id
+      displayName
+      firstName
+      lastName
+      isInMeet
+      image
+    }
+    receiverId
+    files {
+      ...Content
+    }
+    parentId
+    isPinned
+    totalReplies
+    links {
+      ...Content
+    }
+    spaceInfo {
+      slug
+      name
+      spaceType
+    }
+    roomInfo {
+      name
+      slug
+    }
+    meetInfo {
+      ...MeetupFragment
+    }
+    emojis {
+      ...EmojiFragment
+    }
+    channelId
+    tenantId
+    inheritance @client {
+      source
+      link
+      breadcrumb
+    }
+  }
   fragment MessageFragment on Message {
     _id
     space
@@ -355,6 +419,7 @@ gql(`
     name
     emoji
     emojiCode
+    emojiCount
     image
     skinTone
     userList {
@@ -362,7 +427,7 @@ gql(`
         _id
         displayName
         firstName
-      lastName
+        lastName
       }
     }
   }

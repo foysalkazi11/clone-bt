@@ -23,6 +23,52 @@ gql(`
 `);
 
 gql(`
+  fragment SubscriptionDirectMessage on Message {
+    _id
+    content
+    createdAt
+    plainContent
+    files {
+      ...Content
+    }
+    links {
+      ...Content
+    }
+    emojis {
+      ...EmojiFragment
+    }
+    senderId
+    senderInfo {
+      _id
+      displayName
+      lastName
+      firstName
+      image
+    }
+    inviteInfo {
+      status
+      inviteType
+    }
+    tenantId
+    parentId
+    totalReplies
+    chatId
+    adminSenderInfo {
+      _id
+      displayName
+      lastName
+      firstName
+      image
+    }
+    meetInfo {
+      ...MeetupFragment
+    }
+    inheritance @client {
+      source
+      link
+      breadcrumb
+    }
+  }
   fragment DirectMessageFragment on Message {
     _id
     content
@@ -198,7 +244,7 @@ export const CREATE_DIRECT_MESSAGE = gql(`
 export const SUBSCRIBE_TO_DIRECT_MESSAGE = gql(`
   subscription OnDirectMessage($tenantId: String!, $chatId: String!) {
     onUserMessageCreatedByParticipant(tenantId: $tenantId, chatId: $chatId) {
-      ...DirectMessage
+      ...SubscriptionDirectMessage
     }
   }
 `);
