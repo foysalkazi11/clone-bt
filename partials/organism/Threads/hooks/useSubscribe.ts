@@ -44,6 +44,20 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           const message = subscriptionData?.data?.onCreateHomeMessage;
           if (!message) return prev;
 
+          // If the message is already visible in the current list it is an update
+          // (reaction, edit) — bypass new-message filters and apply immediately.
+          // Checking prev.items rather than cache.readFragment because Apollo
+          // normalizes subscription data into the cache before updateQuery runs,
+          // making every incoming message appear "in cache" regardless of whether
+          // it is new or an update.
+          const isAlreadyInList = prev?.listMessagesForSpace?.items?.some(
+            (item: any) => item?._id === message._id,
+          );
+          if (isAlreadyInList) {
+            handleToUpdateCacheMessage(cache, message);
+            return prev;
+          }
+
           const isHomeMessage = !message.chatId && message.space === "home";
           const isMyMessage = isHomeMessage && message.senderId === id;
           if (isMyMessage) return prev;
@@ -72,6 +86,21 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           if (!subscriptionData.data) return prev;
           const message = (subscriptionData.data as OnSpaceMessageSubscription)
             ?.onCreateMessageBySpaceId;
+
+          // If the message is already visible in the current list it is an update
+          // (reaction, edit) — bypass new-message filters and apply immediately.
+          // NOTE: prev.items is checked instead of cache.readFragment because
+          // Apollo normalizes subscription data before updateQuery runs, so every
+          // incoming message is "in cache" by the time we get here. Only messages
+          // already displayed are genuine updates.
+          const isAlreadyInList = prev?.listMessagesForSpace?.items?.some(
+            (item: any) => item?._id === message._id,
+          );
+          if (isAlreadyInList) {
+            handleToUpdateCacheMessage(cache, message);
+            return prev;
+          }
+
           const isMyMessage = message.senderId === id;
           if (isMyMessage) return prev;
 

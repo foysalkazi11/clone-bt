@@ -1,6 +1,27 @@
-import { ApolloCache, Reference } from "@apollo/client";
+import { ApolloCache, gql, Reference } from "@apollo/client";
 import { GET_CONVERSATION } from "@graphql/direct-message.graphql";
 import { ConversationFragment, DirectMessageFragment } from "@type/graphql";
+
+const DM_EMOJI_UPDATE_FRAGMENT = gql`
+  fragment DMEmojiUpdate on Message {
+    emojis {
+      name
+      emoji
+      emojiCode
+      emojiCount
+      image
+      skinTone
+      userList {
+        userId {
+          _id
+          displayName
+          firstName
+          lastName
+        }
+      }
+    }
+  }
+`;
 
 export const QUERY_POLICIES = {
   listChatsUsers: {
@@ -86,6 +107,14 @@ export function addDirectMessageToThread(
 ) {
   const cacheId = cache.identify(message);
   if (!cacheId) return;
+
+  if (message.emojis !== undefined) {
+    cache.writeFragment({
+      id: cacheId,
+      fragment: DM_EMOJI_UPDATE_FRAGMENT,
+      data: { emojis: message.emojis ?? [] },
+    });
+  }
 
   if (message.parentId === "") {
     // Updating the cache for direct posts

@@ -201,7 +201,12 @@
       "Bash(yarn tsc *)",
       "Bash(grep -v \"^$\")",
       "Bash(Get-ChildItem -Path \"h:\\\\git repo\\\\Gabriel repo\\\\blending-space\" -Recurse -Directory)",
-      "Bash(Select-Object -ExpandProperty FullName)"
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Get-ChildItem -Path \"h:\\\\git repo\\\\Gabriel repo\\\\blending-space\" -Recurse -File -Filter \"*.graphql.ts\" -ErrorAction SilentlyContinue)",
+      "Bash(Head -20)",
+      "Bash(Get-ChildItem -Path \"h:\\\\git repo\\\\Gabriel repo\\\\blending-space\" -Directory -Depth 1 -ErrorAction SilentlyContinue)",
+      "PowerShell(head -30)",
+      "Bash(grep -E \"\\\\.\\(tsx|ts\\)$\")"
     ],
     "additionalDirectories": [
       "C:\\Users\\gsbra\\Documents\\Apps\\bigtopa-frontend-app\\app\\[tenant]\\[space]\\[room]\\settings\\(space)\\shop",

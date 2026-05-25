@@ -174,10 +174,12 @@ const Post = (props: PostProps) => {
     clearTimeout(touchTimer);
   };
 
-  const participantURL = navigation.toSpace({
-    page: routes.library.participants,
-    extension: [userInfo!._id],
-  });
+  const participantURL = userInfo?._id
+    ? navigation.toSpace({
+        page: routes.library.participants,
+        extension: [userInfo._id],
+      })
+    : "";
 
   const date = parseISO(createdAt);
   return (
@@ -207,8 +209,8 @@ const Post = (props: PostProps) => {
                 src={
                   messageAsAdmin
                     ? userInfo?.image ||
-                      imagePaths.profile(tenant, userInfo!._id, "avatar", true)
-                    : imagePaths.profile(tenant, userInfo!._id, "avatar", true)
+                      imagePaths.profile(tenant, userInfo?._id ?? "", "avatar", true)
+                    : imagePaths.profile(tenant, userInfo?._id ?? "", "avatar", true)
                 }
                 className="mr-5"
               />
