@@ -1,4 +1,4 @@
-import { OperationVariables, useApolloClient } from "@apollo/client";
+import { useApolloClient } from "@apollo/client";
 import {
   addCommentToMedia,
   addMessageToThread,
@@ -6,15 +6,12 @@ import {
 } from "@graphql/cache/_thread";
 import {
   SUBSCRIBE_HUB_MESSAGE,
+  SUBSCRIBE_ROOM_MESSAGE,
   SUBSCRIBE_SPACE_MESSAGE,
 } from "@graphql/thread.graphql";
 import {
-  Exact,
-  InputMaybe,
-  MeetFilterInput,
   OnHubMessageSubscription,
   OnSpaceMessageSubscription,
-  Scalars,
   SpaceMessageQuery,
 } from "@type/graphql";
 import { useUser } from "context/Auth.context";
@@ -23,7 +20,12 @@ import { useCallback } from "react";
 import useUpdateCacheMessage from "./useUpdateCacheMessage";
 import { useTenant } from "context/Tenant.context";
 
-const useSubscribe = (space: string, subscribeToMore: any) => {
+const useSubscribe = (
+  space: string,
+  subscribeToMore: any,
+  roomSlug?: string,
+  isRoom?: boolean,
+) => {
   const { id } = useUser();
   const { cache } = useApolloClient();
   const { slug: tenant } = useTenant();
@@ -44,12 +46,7 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           const message = subscriptionData?.data?.onCreateHomeMessage;
           if (!message) return prev;
 
-          // If the message is already visible in the current list it is an update
-          // (reaction, edit) — bypass new-message filters and apply immediately.
-          // Checking prev.items rather than cache.readFragment because Apollo
-          // normalizes subscription data into the cache before updateQuery runs,
-          // making every incoming message appear "in cache" regardless of whether
-          // it is new or an update.
+          // Existing message = reaction/edit update — bypass new-message filters.
           const isAlreadyInList = prev?.listMessagesForSpace?.items?.some(
             (item: any) => item?._id === message._id,
           );
@@ -72,6 +69,42 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           handleToUpdateCacheMessage(cache, message);
         },
       });
+    } else if (isRoom && roomSlug) {
+      subscribeToMore({
+        document: SUBSCRIBE_ROOM_MESSAGE,
+        variables: { space, room: roomSlug },
+        updateQuery: (
+          prev: SpaceMessageQuery,
+          { subscriptionData }: { subscriptionData: { data: any } },
+        ) => {
+          if (!subscriptionData?.data) return prev;
+          const message = subscriptionData.data?.onCreateMessageByRoom;
+          if (!message) return prev;
+
+          // Existing message = reaction/edit update — apply in-place.
+          const isAlreadyInList = prev?.listMessagesForSpace?.items?.some(
+            (item: any) => item?._id === message._id,
+          );
+          if (isAlreadyInList) {
+            handleToUpdateCacheMessage(cache, message);
+            return prev;
+          }
+
+          const isMyMessage = message.senderId === id;
+          if (isMyMessage) return prev;
+
+          const isNotMyPrivateMessage =
+            message.isPrivate &&
+            message.privateMessageReceivers &&
+            message.privateMessageReceivers.length > 0 &&
+            !message.privateMessageReceivers.some(
+              (receiver: any) => receiver._id === id,
+            );
+          if (isNotMyPrivateMessage) return prev;
+
+          handleToUpdateCacheMessage(cache, message);
+        },
+      });
     } else {
       subscribeToMore({
         document: SUBSCRIBE_SPACE_MESSAGE,
@@ -87,12 +120,7 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
           const message = (subscriptionData.data as OnSpaceMessageSubscription)
             ?.onCreateMessageBySpaceId;
 
-          // If the message is already visible in the current list it is an update
-          // (reaction, edit) — bypass new-message filters and apply immediately.
-          // NOTE: prev.items is checked instead of cache.readFragment because
-          // Apollo normalizes subscription data before updateQuery runs, so every
-          // incoming message is "in cache" by the time we get here. Only messages
-          // already displayed are genuine updates.
+          // Existing message = reaction/edit update — apply in-place.
           const isAlreadyInList = prev?.listMessagesForSpace?.items?.some(
             (item: any) => item?._id === message._id,
           );
@@ -111,10 +139,8 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
             !message.privateMessageReceivers.some(
               (receiver) => receiver._id === id,
             );
-          // console.log(isNotMyPrivateMessage, message);
           if (isNotMyPrivateMessage) return prev;
 
-          //addMessageToThread(cache, data?.createMessage);
           handleToUpdateCacheMessage(cache, message);
         },
       });
@@ -124,6 +150,8 @@ const useSubscribe = (space: string, subscribeToMore: any) => {
     handleToUpdateCacheMessage,
     id,
     isHome,
+    isRoom,
+    roomSlug,
     space,
     subscribeToMore,
     tenant,

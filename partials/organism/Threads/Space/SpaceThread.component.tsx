@@ -146,7 +146,7 @@ const SpaceThread = ({
   const user = useUser();
   const { isNotShowUserMessage } = useUserRoleAccess();
 
-  const onSubscribe = useSubscribe(spaceSlug, subscribeToMore);
+  const onSubscribe = useSubscribe(spaceSlug, subscribeToMore, roomSlug, isRoom);
   const { topRef, bottomRef } = usePagination(
     data,
     loading,
