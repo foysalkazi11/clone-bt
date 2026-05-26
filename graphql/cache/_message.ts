@@ -109,10 +109,20 @@ export function addDirectMessageToThread(
   if (!cacheId) return;
 
   if (message.emojis !== undefined) {
+    const existingDm = cache.readFragment<{ emojis: typeof message.emojis }>({
+      id: cacheId,
+      fragment: DM_EMOJI_UPDATE_FRAGMENT,
+    });
+    const safeEmojis =
+      message.emojis && message.emojis.length > 0
+        ? message.emojis
+        : existingDm?.emojis?.length
+          ? existingDm.emojis
+          : message.emojis;
     cache.writeFragment({
       id: cacheId,
       fragment: DM_EMOJI_UPDATE_FRAGMENT,
-      data: { emojis: message.emojis ?? [] },
+      data: { emojis: safeEmojis },
     });
   }
 

@@ -388,6 +388,23 @@ export function editMessageToThread(
   message: Message,
 ) {}
 
+// Guards against the stale createHomeMessage fan-out (Lambda container reuse)
+// delivering emojis:[] after the correct updateMessageSubscription has already
+// written live reactions into the cache. Only preserves existing when incoming
+// is empty AND the cache already holds at least one emoji.
+function resolveEmojis(
+  cache: ApolloCache<object>,
+  cacheId: string,
+  incoming: Message["emojis"],
+): Message["emojis"] {
+  if (incoming && incoming.length > 0) return incoming;
+  const existing = cache.readFragment<{ emojis: Message["emojis"] }>({
+    id: cacheId,
+    fragment: EMOJI_UPDATE_FRAGMENT,
+  });
+  return existing?.emojis?.length ? existing.emojis : incoming;
+}
+
 export const addCommentToMedia = (
   cache: ApolloCache<object>,
   message: Message,
@@ -404,7 +421,7 @@ export const addCommentToMedia = (
     cache.writeFragment({
       id: cacheId,
       fragment: EMOJI_UPDATE_FRAGMENT,
-      data: { emojis: message.emojis ?? [] },
+      data: { emojis: resolveEmojis(cache, cacheId, message.emojis) },
     });
   }
 
@@ -454,7 +471,7 @@ export const addCommentToMeetStream = (
     cache.writeFragment({
       id: cacheId,
       fragment: EMOJI_UPDATE_FRAGMENT,
-      data: { emojis: message.emojis ?? [] },
+      data: { emojis: resolveEmojis(cache, cacheId, message.emojis) },
     });
   }
 
